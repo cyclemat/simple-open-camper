@@ -30,6 +30,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 🏠 **Symbolkatalog von Home Assistant** *(Beta)* – Knopf „HA“ in der Symbolauswahl des Editors durchsucht die Material
   Design Icons (englische Namen wie hinter `mdi:`); das gewählte Symbol wird als eigenes Symbol `mdi-<name>` aufs Panel
   geladen (Browser braucht Internet). Platz für eigene Symbole 32 → 96 je Panel.
+- 🔌 **Shelly Plus Uni per Bluetooth: Messwerte** *(Beta, ungetestet)* – Spannung, Temperatur-/Feuchtefühler
+  (DS18B20/DHT22), Eingänge und Impulszähler erscheinen in der Unterzeile der Uni-Kacheln. Victron-Edition (Waveshare 7"):
+  Shelly per Bluetooth jetzt eingebaut (ab Werk aus, Einstellungen → Shelly (BT)).
+
+**Behoben**
+- Englisch: Wechselrichter hießen „Inverting“ statt „Inverter“ (Gerätename und Zustand waren dasselbe Wort). Der
+  Zustand heißt jetzt „Wechselrichter an“ / „Inverting“ (auch Spanisch/Französisch).
 
 ## 0.2.9 – 2026-11-26
 

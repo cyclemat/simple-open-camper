@@ -272,7 +272,7 @@
 {"Verbunden, warte auf die Portal-ID des GX …", "Connected, waiting for the GX portal ID …"},  // src/cerbo.cpp:605
 {"Cerbo GX ", "Cerbo GX "},  // src/cerbo.cpp:656
 {"Ladegerät", "Charger"},  // src/cerbo.cpp:710
-{"Wechselrichter", "Inverting"},  // src/cerbo.cpp:737
+{"Wechselrichter", "Inverter"},  // src/cerbo.cpp:737
 {"DC-System", "DC system"},  // src/cerbo.cpp:754
 {"Solarregler", "Solar charger"},  // src/cerbo.cpp:777
 {"Lichtmaschinenregler", "Alternator regulator"},  // src/cerbo.cpp:804
@@ -1925,4 +1925,5 @@
 {"Router/GX", "Router/GX"},
 {"DC-Energiezaehler", "DC energy meter"},
 {"Reifen", "Tyre"},
+{"Wechselrichter an", "Inverting"},  // src/victron.cpp
 // clang-format on

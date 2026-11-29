@@ -12,7 +12,7 @@
 #include "app_config.h"
 #include "esp_random.h"
 #include "mbedtls/sha256.h"
-#include "i18n/i18n.h"
+#include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
 
 namespace {
 
@@ -34,6 +34,7 @@ struct Dev {
   uint8_t type = 0;
   bool auth = false, info_done = false;
   std::vector<ShbChannel> ch;
+  std::vector<ShbSensor> sens;
   std::vector<Cmd> cmds;
   uint32_t last_ok = 0, next_poll = 0;
   int rssi = 0;
@@ -196,6 +197,45 @@ bool rpc(NimBLEClient *c, const std::string &method, const std::string &params, 
   return false;
 }
 
+// Messwerte aus Shelly.GetStatus (Plus Uni / Plus Add-on): voltmeter:N {voltage}, temperature:N {tC},
+// humidity:N {rh}, input:N {state} bzw. Zaehler {counts.total} bzw. Analog {percent}
+void parse_sensors(JsonObjectConst r, std::vector<ShbSensor> &out) {
+  out.clear();
+  for (JsonPairConst kv : r) {
+    std::string k = kv.key().c_str();
+    JsonObjectConst v = kv.value().as<JsonObjectConst>();
+    ShbSensor s;
+    s.comp = k;
+    if (k.rfind("voltmeter:", 0) == 0 && v["voltage"].is<float>()) {
+      s.kind = 'V';
+      s.val = v["voltage"];
+    } else if (k.rfind("temperature:", 0) == 0 && v["tC"].is<float>()) {
+      s.kind = 'T';
+      s.val = v["tC"];
+    } else if (k.rfind("humidity:", 0) == 0 && v["rh"].is<float>()) {
+      s.kind = 'H';
+      s.val = v["rh"];
+    } else if (k.rfind("input:", 0) == 0) {
+      if (v["state"].is<bool>()) {
+        s.kind = 'I';
+        s.val = v["state"].as<bool>() ? 1 : 0;
+      } else if (v["counts"]["total"].is<float>()) {
+        s.kind = 'C';
+        s.val = v["counts"]["total"];
+      } else if (v["percent"].is<float>()) {
+        s.kind = 'P';
+        s.val = v["percent"];
+      } else {
+        continue;   // Taster-Modus: kein Zustand
+      }
+    } else {
+      continue;
+    }
+    if (out.size() < 12) out.push_back(s);
+  }
+  std::sort(out.begin(), out.end(), [](const ShbSensor &a, const ShbSensor &b) { return a.comp < b.comp; });
+}
+
 // Kanaele aus Shelly.GetStatus (switch:N mit output/apower/aenergy, light:N mit output/brightness)
 std::vector<ShbChannel> parse_status(JsonObjectConst r) {
   std::vector<ShbChannel> out;
@@ -252,6 +292,19 @@ void fill_view(const Dev &d, const ShbChannel &c, ControlView &v) {
   if (!isnan(c.power)) {
     v.info = fmt_num(c.power, c.power < 10 ? 1 : 0) + " W";
     if (!isnan(c.energy)) v.info += "  ·  " + fmt_num(c.energy, 2) + " kWh";
+  }
+  // Messwerte (Plus Uni / Plus Add-on) in die Unterzeile der Kachel
+  for (auto &s : d.sens) {
+    std::string t;
+    int n = atoi(s.comp.c_str() + s.comp.find(':') + 1);
+    switch (s.kind) {
+      case 'V': t = fmt_num(s.val, 2) + " V"; break;
+      case 'T': t = fmt_num(s.val, 1) + " °C"; break;
+      case 'H': case 'P': t = fmt_num(s.val, 0) + " %"; break;
+      case 'C': t = std::to_string((long)lroundf(s.val)); break;
+      case 'I': t = std::string(tr("Eingang")) + " " + std::to_string(n + 1) + " " + (s.val > 0.5f ? tr("an") : tr("aus")); break;
+    }
+    if (!t.empty()) v.info += (v.info.empty() ? "" : "  ·  ") + t;
   }
 }
 
@@ -315,6 +368,7 @@ std::vector<ShbInfo> shb_list() {
     i.age_s = d.last_ok ? (int32_t)((millis() - d.last_ok) / 1000) : -1;
     i.rssi = d.rssi;
     i.ch = d.ch;
+    i.sens = d.sens;
     r.push_back(i);
   }
   return r;
@@ -522,6 +576,7 @@ void shb_connect_now() {
   std::string err, model = job.model;
   bool auth_needed = false, info_ok = job.info_done;
   std::vector<ShbChannel> ch;
+  std::vector<ShbSensor> sens;
   if (ok) {
     JsonDocument res;
     if (!info_ok && rpc(c, "Shelly.GetDeviceInfo", "", job.pw, res, err, auth_needed)) {
@@ -538,8 +593,10 @@ void shb_connect_now() {
                            (light && m.bri >= 0 ? ",\"brightness\":" + std::to_string(m.bri) : "") + "}";
       if (!rpc(c, method, params, job.pw, res, err, auth_needed)) break;
     }
-    if (err.empty() && rpc(c, "Shelly.GetStatus", "", job.pw, res, err, auth_needed))
+    if (err.empty() && rpc(c, "Shelly.GetStatus", "", job.pw, res, err, auth_needed)) {
       ch = parse_status(res["result"].as<JsonObjectConst>());
+      parse_sensors(res["result"].as<JsonObjectConst>(), sens);
+    }
     c->disconnect();
   } else {
     err = tr("nicht erreichbar – in Reichweite? Bluetooth am Shelly an?");
@@ -553,6 +610,7 @@ void shb_connect_now() {
   d->info_done = info_ok;
   if (err.empty()) {
     d->ch = ch;
+    d->sens = sens;
     d->last_ok = millis();
     d->status = "";
     d->fails = 0;

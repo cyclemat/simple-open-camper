@@ -1873,4 +1873,5 @@
 {"TD40/TD200", "TD40/TD200"},
 {"Gas/Heizung", "Gaz/Chauffage"},
 {"vor ", "il y a"},
+{"Wechselrichter an", "Onduleur en marche"},  // src/victron.cpp
 // clang-format on

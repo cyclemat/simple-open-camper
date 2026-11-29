@@ -692,7 +692,7 @@ const char *victron_state_text(int s) {
     case 6: return "Lagerung";
     case 7: return "Ausgleichsladung";
     case 8: return "Durchleitung";
-    case 9: return "Wechselrichter";
+    case 9: return "Wechselrichter an";   // Zustand "Inverting" (nicht der Geraetename "Wechselrichter")
     case 10: return "Power Assist";
     case 11: return "Netzteil";
     case 245: return "Startet";
