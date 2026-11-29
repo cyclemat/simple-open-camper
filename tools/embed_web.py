@@ -67,6 +67,13 @@ if "BOARD_CROWPANEL146" in _defs:
         if os.path.exists(_c):
             splash = _c
             break
+# CrowPanel Advanced 5" (P4, 800x480): eigenes Bild splash_800.jpg – das grosse waere breiter als der Bildschirm und
+# wuerde von splash.cpp abgelehnt
+elif "P4_LCD_W=800" in _defs:
+    for _c in (os.path.join(root, "splash_800.jpg"), os.path.join(root, "assets", "splash_800.jpg")):
+        if os.path.exists(_c):
+            splash = _c
+            break
 sdst = os.path.join(root, "src", "generated", "splash_jpg.h")
 head = "// Automatisch erzeugt von tools/embed_web.py aus splash.jpg bzw. assets/splash.jpg - nicht bearbeiten.\n#pragma once\n#include <stdint.h>\n#include <stddef.h>\n\n"
 if os.path.exists(splash):
