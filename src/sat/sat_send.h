@@ -13,3 +13,6 @@ uint32_t sat_adv_count();         // Geraete in der Bluetooth-Rotation
 String sat_ble_name_now();        // "Satellite-<MAC>"
 void sat_send_adv_suspend(bool on);   // Einrichtungsmodus: normale Werbepakete pausieren
 uint32_t sat_cmd_count();         // angenommene Schaltbefehle (UDP/Bluetooth)
+String sat_rs485_status();        // Kabel (RS485): "" = aus, sonst Statustext
+bool sat_rs485_connected();       // das Panel hat in den letzten 30 s abgefragt
+int sat_rs485_uart_count();       // Zahl der Hardware-UARTs des Chips

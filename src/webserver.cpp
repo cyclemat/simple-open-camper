@@ -28,6 +28,7 @@
 #include "hymer_cloud.h"
 #include "hobby.h"
 #include "votronic.h"
+#include "rs485.h"
 #include "level.h"
 #include "audio.h"
 #include "victron_ctl.h"
@@ -211,6 +212,9 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["hobby"] = (bool)WITH_HOBBY;
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
+#endif
+#if WITH_RS485
+  d["feat"]["rs485"] = true;
 #endif
 #if WITH_LEVEL
   d["feat"]["level"] = true;
@@ -1790,6 +1794,7 @@ static esp_err_t h_hobby_get(httpd_req_t *req) {
     o["idx"] = p.idx;
     o["name"] = p.name;
     o["kind"] = p.kind == SP_SWITCH ? "switch" : p.kind == SP_INPUT ? "input" : "value";
+    if (p.kind == SP_SWITCH && p.bri >= 0) o["bri"] = p.bri;   // Dimmer
     o["onoff"] = p.cls == SC_ONOFF;
     o["on"] = p.on;
     o["unit"] = p.unit;
@@ -1921,6 +1926,99 @@ static esp_err_t h_votronic_post(httpd_req_t *req) {
     c.mac_type = 0;
   }
   votronic_set_cfg(c);
+  return send_ok(req);
+}
+#endif
+
+#if WITH_RS485
+// RS485 (Beta): Busse, gefundene Satelliten und Modbus-Relaisplatinen. Solange die Seite offen ist, sucht das Panel oefter.
+static esp_err_t h_rs485_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  d["uart_n"] = rs485_uart_count();
+  d["sat_ok"] = (bool)WITH_SATELLITES;
+  JsonArray ba = d["buses"].to<JsonArray>();
+  for (int b = 0; b < RS485_BUSES; b++) {
+    Rs485Cfg c = rs485_cfg(b);
+    JsonObject o = ba.add<JsonObject>();
+    o["on"] = c.on;
+    o["mode"] = c.mode;
+    o["uart"] = c.uart;
+    o["rx"] = c.rx;
+    o["tx"] = c.tx;
+    o["de"] = c.de;
+    o["baud"] = c.baud;
+    o["status"] = rs485_status(b);
+  }
+  if (rs485_active()) rs485_search(15000);
+  JsonArray sa = d["sats"].to<JsonArray>();
+  std::vector<SatNode> nodes = panelsat_nodes();
+  for (auto &x : rs485_sats()) {
+    JsonObject o = sa.add<JsonObject>();
+    o["id"] = x.id;
+    o["online"] = x.online;
+    o["age"] = x.age_s;
+    for (auto &n : nodes)
+      if (n.id == x.id) {
+        o["name"] = n.name;
+        o["fw"] = n.fw;
+        o["devices"] = n.devices;
+      }
+  }
+  JsonArray da = d["devs"].to<JsonArray>();
+  for (auto &x : rs485_devices()) {
+    JsonObject o = da.add<JsonObject>();
+    o["slot"] = x.slot;
+    o["addr"] = x.addr;
+    o["ch"] = x.channels;
+    o["name"] = x.name;
+    o["fw"] = x.fw;
+    o["online"] = x.online;
+    o["bits"] = x.bits;
+  }
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+
+// {"bus":0,"on","mode","uart","rx","tx","de","baud"} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
+static esp_err_t h_rs485_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 1024, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["forget_sat"].is<const char *>()) {
+    panelsat_forget(d["forget_sat"].as<const char *>());
+    return send_ok(req);
+  }
+  if (d["forget_dev"].is<int>()) {
+    rs485_dev_forget((uint8_t)constrain((int)d["forget_dev"], 0, 255));
+    return send_ok(req);
+  }
+  if (d["rename_dev"].is<int>()) {
+    rs485_dev_rename((uint8_t)constrain((int)d["rename_dev"], 0, 255), d["name"] | "");
+    return send_ok(req);
+  }
+  int bus = d["bus"] | -1;
+  if (bus < 0 || bus >= RS485_BUSES) return send_err(req, "400 Bad Request", "Ungültiger Bus");
+  Rs485Cfg c = rs485_cfg(bus);
+  if (d["on"].is<bool>()) c.on = d["on"];
+  if (d["mode"].is<int>()) c.mode = (uint8_t)constrain((int)d["mode"], 0, 1);
+  if (d["uart"].is<int>()) {
+    int u = d["uart"];
+    if (u < 1 || u >= rs485_uart_count()) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
+    c.uart = (int8_t)u;
+  }
+  if (d["rx"].is<int>()) c.rx = (int8_t)constrain((int)d["rx"], -1, 60);
+  if (d["tx"].is<int>()) c.tx = (int8_t)constrain((int)d["tx"], -1, 60);
+  if (d["de"].is<int>()) c.de = (int8_t)constrain((int)d["de"], -1, 60);
+  if (d["baud"].is<int>()) {
+    int bd = d["baud"];
+    c.baud = bd >= 1200 && bd <= 1000000 ? (uint32_t)bd : 0;
+  }
+  rs485_set_cfg(bus, c);
   return send_ok(req);
 }
 #endif
@@ -2207,8 +2305,11 @@ static esp_err_t h_sat_post(httpd_req_t *req) {
     std::string err = satpair_start(d["pair"].as<const char *>());
     if (!err.empty()) return send_err(req, "409 Conflict", err.c_str());
   }
-  // Schalter am Satelliten: {"switch":"satio:<sat>/switch1","on":true}
-  if (d["switch"].is<const char *>()) {
+  // Schalter am Satelliten: {"switch":"satio:<sat>/switch1","on":true}; Dimmer: {"switch":..,"bri":40} (0 = aus)
+  if (d["switch"].is<const char *>() && d["bri"].is<int>()) {
+    std::string err;
+    if (!panelsat_dim(d["switch"].as<const char *>(), d["bri"].as<int>(), &err)) return send_err(req, "409 Conflict", err.c_str());
+  } else if (d["switch"].is<const char *>()) {
     std::string err;
     if (!panelsat_switch(d["switch"].as<const char *>(), d["on"] | false, &err)) return send_err(req, "409 Conflict", err.c_str());
   }
@@ -2634,7 +2735,7 @@ void web_start() {
   if (s_srv) return;
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
   cfg.stack_size = 10240;
-  cfg.max_uri_handlers = 76;
+  cfg.max_uri_handlers = 80;
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.
   cfg.max_open_sockets = 3;
@@ -2721,6 +2822,10 @@ void web_start() {
 #if WITH_VOTRONIC
   reg("/api/votronic", HTTP_GET, h_votronic_get);
   reg("/api/votronic", HTTP_POST, h_votronic_post);
+#endif
+#if WITH_RS485
+  reg("/api/rs485", HTTP_GET, h_rs485_get);
+  reg("/api/rs485", HTTP_POST, h_rs485_post);
 #endif
 #if WITH_LEVEL
   reg("/api/level", HTTP_GET, h_level_get);

@@ -11,6 +11,7 @@
 #include "cerbo.h"
 #include "net.h"
 #include "settings.h"
+#include "rs485.h"
 
 #if WITH_SATELLITES
 #include <Arduino.h>
@@ -30,7 +31,7 @@
 #include "ui/ui_remote.h"
 
 static const uint32_t NODE_STALE_MS = 5 * 60 * 1000;   // UDP/Bluetooth: so lange ohne Paket gilt der Satellit als weg
-static const uint8_t VIA_MQTT = 1, VIA_UDP = 2, VIA_BLE = 4;
+static const uint8_t VIA_MQTT = 1, VIA_UDP = 2, VIA_BLE = 4, VIA_RS485 = 8;
 
 struct Dev {
   std::string sat;          // Kennung des Satelliten ("" = nur per Bluetooth bekannt)
@@ -347,6 +348,26 @@ static void udp_task(void *) {
   }
 }
 
+// ---------------------------------------------------------------- RS485 (Kabel): Zeilen im UDP-Format, aus rs485.cpp
+void panelsat_rs485_feed(JsonObjectConst d) {
+  std::string sat = d["sat"] | "";
+  std::string type = d["type"] | "";
+  if (sat.empty() || !s_mtx) return;
+  if (type == "info") {
+    store_info(sat, d["d"].as<JsonObjectConst>(), VIA_RS485);
+    return;
+  }
+  SatType t;
+  std::string mac = d["mac"] | "";
+  if (!type_of(type, t) || mac.empty()) return;
+  {
+    Lock l;
+    Node &nd = s_nodes[sat];
+    if (d["name"].is<const char *>()) nd.name = d["name"].as<const char *>();
+  }
+  store_json(sat, t, mac, d["d"].as<JsonObjectConst>(), VIA_RS485);
+}
+
 // ---------------------------------------------------------------- Bluetooth
 bool panelsat_on_adv(const std::string &sender, const uint8_t *md, size_t len, int rssi) {
   SatType type;
@@ -439,6 +460,7 @@ static std::string node_name(const std::string &sat) {
 
 static bool node_offline(const Dev &x) {
   if (x.sat.empty()) return false;
+  if (x.via == VIA_RS485) return !rs485_sat_online(x.sat);   // nur am Kabel: antwortet er noch?
   auto it = s_nodes.find(x.sat);
   return it != s_nodes.end() && it->second.mqtt_online == 0 && !(x.via & (VIA_UDP | VIA_BLE));
 }
@@ -588,6 +610,7 @@ static std::string sat_via_text_raw(const std::string &key) {
   if (x->via & VIA_MQTT) via += "MQTT";
   if (x->via & VIA_UDP) via += via.empty() ? "UDP" : ", UDP";
   if (x->via & VIA_BLE) via += via.empty() ? "Bluetooth" : ", Bluetooth";
+  if (x->via & VIA_RS485) via += via.empty() ? "RS485" : ", RS485";
   return node_name(x->sat) + " (" + via + ")";
 }
 
@@ -661,13 +684,17 @@ static bool udp_send_to(const std::string &ip, const uint8_t *md, size_t len) {
   return ok;
 }
 
-static bool sat_switch_raw(const std::string &key, bool on, std::string *err) {
+// val: 0 aus, 1 an, SAT_VAL_BRI0 + Helligkeit 0..100 (Dimmer)
+static bool sat_set_raw(const std::string &key, uint8_t val, std::string *err) {
   static uint16_t counter = (uint16_t)esp_random();
   std::string sat, pid, ip, ble;
   uint8_t key16[16];
   uint32_t nonce;
   uint8_t idx;
-  int via = 0;   // Bits: 1 MQTT, 2 UDP
+  int via = 0;   // Bits: 1 MQTT, 2 UDP, 4 RS485
+  bool dim = val >= SAT_VAL_BRI0;
+  int bri = dim ? std::min(100, (int)val - SAT_VAL_BRI0) : 0;
+  bool on = dim ? bri > 0 : val == 1;
   {
     Lock l;
     const Dev *x = dev_of_key(key);
@@ -678,6 +705,10 @@ static bool sat_switch_raw(const std::string &key, bool on, std::string *err) {
     auto it = s_nodes.find(x->sat);
     if (it == s_nodes.end()) {
       if (err) *err = tr("Satellit unbekannt.");
+      return false;
+    }
+    if (dim && x->p.bri < 0) {
+      if (err) *err = tr("Dieser Schalter ist nicht dimmbar.");
       return false;
     }
     const Node &n = it->second;
@@ -694,15 +725,25 @@ static bool sat_switch_raw(const std::string &key, bool on, std::string *err) {
     // wird nichts (MQTT: fester Zustand, UDP: Nonce nach der ersten Schaltung verbraucht).
     if (n.mqtt_online == 1 && z2m_connected()) via |= 1;
     if ((x->via & VIA_UDP) && !ip.empty() && !ble.empty()) via |= 2;
+    if ((x->via & VIA_RS485) && rs485_sat_online(sat)) via |= 4;
+  }
+  // Am Kabel (RS485) mit Quittung und Wiederholung – dann nichts doppelt ueber Funk schicken
+  if (via & 4) {
+    std::string cmd = "{\"switch\":\"" + pid + "\"," + (dim ? "\"bri\":" + std::to_string(bri) : std::string(on ? "\"on\":true" : "\"on\":false")) + "}";
+    if (rs485_sat_cmd(sat, cmd)) via = 4;
+    else via &= ~4;
   }
   if (!via) {
     if (err) *err = tr("Der Satellit ist gerade nicht erreichbar.");
     return false;
   }
-  if (via & 1) z2m_publish(std::string(SAT_BASE) + "/" + sat + "/switch/" + pid + "/set", on ? "ON" : "OFF");
+  if (via & 1) {
+    if (dim) z2m_publish(std::string(SAT_BASE) + "/" + sat + "/cmd", "{\"switch\":\"" + pid + "\",\"bri\":" + std::to_string(bri) + "}");
+    else z2m_publish(std::string(SAT_BASE) + "/" + sat + "/switch/" + pid + "/set", on ? "ON" : "OFF");
+  }
   if (via & 2) {
     uint8_t md[20];
-    size_t len = sat_cmd_seal(md, sizeof(md), key16, ble, ++counter, SP_SWITCH, idx, on ? 1 : 0, nonce);
+    size_t len = sat_cmd_seal(md, sizeof(md), key16, ble, ++counter, SP_SWITCH, idx, val, nonce);
     bool sent = len > 0;
     if (sent) sent = udp_send_to(ip, md, len);
     // UDP kann verloren gehen: kurz danach nochmal (der Satellit fuehrt es nur einmal aus - danach ist die Nonce verbraucht)
@@ -719,13 +760,20 @@ static bool sat_switch_raw(const std::string &key, bool on, std::string *err) {
   auto it = s_devs.find("point/" + sat + "/" + pid);
   if (it != s_devs.end()) {
     it->second.p.on = on;   // sofort anzeigen, der Satellit bestaetigt
+    if (dim && bri > 0) it->second.p.bri = (int8_t)bri;
     it->second.pending_ms = millis();
   }
   s_ver++;
   return true;
 }
 
+static bool sat_switch_raw(const std::string &key, bool on, std::string *err) { return sat_set_raw(key, on ? 1 : 0, err); }
+static bool sat_dim_raw(const std::string &key, int pct, std::string *err) {
+  return sat_set_raw(key, (uint8_t)(SAT_VAL_BRI0 + std::max(0, std::min(100, pct))), err);
+}
+
 void panelsat_forget(const std::string &id) {
+  rs485_sat_forget(id);
   Lock l;
   s_nodes.erase(id);
   auto kn = std::find(s_known.begin(), s_known.end(), id);
@@ -754,6 +802,7 @@ std::vector<SatNode> panelsat_nodes() {
     n.via = e.second.via;
     n.age_s = e.second.seen_ms ? (int32_t)((now - e.second.seen_ms) / 1000) : -1;
     n.online = e.second.mqtt_online == 1 || (e.second.seen_ms && now - e.second.seen_ms < NODE_STALE_MS);
+    if (e.second.via == VIA_RS485) n.online = rs485_sat_online(e.first);   // nur am Kabel: sofort wissen, ob er antwortet
     for (auto &d : s_devs)
       if (d.second.sat == e.first) n.devices++;
     r.push_back(n);
@@ -793,6 +842,8 @@ void panelsat_set_password(const std::string &) {}
 static std::vector<SatPoint> sat_point_list_raw() { return {}; }
 static bool sat_point_get_raw(const std::string &, SatPoint &) { return false; }
 static bool sat_switch_raw(const std::string &, bool, std::string *) { return false; }
+static bool sat_dim_raw(const std::string &, int, std::string *) { return false; }
+void panelsat_rs485_feed(JsonObjectConst) {}
 
 #endif
 
@@ -866,6 +917,19 @@ static SatPoint hb_local(SatPoint p) {
   return p;
 }
 
+// ---------------------------------------------------------------- RS485: Modbus-Relaisplatinen (rs485.cpp)
+// Relais wie die Schalter eines Satelliten "RS485": Schluessel "satio:RS485/switch<n>".
+static const std::string &rs_prefix() {
+  static const std::string p = std::string(SATIO_KEY_PREFIX) + RS485_SAT_ID + "/";
+  return p;
+}
+static bool rs_key(const std::string &k) { return WITH_RS485 && k.rfind(rs_prefix(), 0) == 0; }
+static SatPoint rs_local(SatPoint p) {
+  p.sat = RS485_SAT_ID;
+  p.key = rs_prefix() + p.id;
+  return p;
+}
+
 bool panelsat_victron_get(const std::string &key, VictronInfo &out) {
   if (key == HOBBY_BAT_KEY) return hobby_battery(out);
 #if WITH_VOTRONIC
@@ -892,7 +956,8 @@ std::vector<VictronInfo> panelsat_victron_list() {
 
 uint32_t panelsat_version() {
   return sat_version_raw() + (hy_on() ? hymer_version() * 131 : 0) + (gx_on() ? cerbo_version() * 977 : 0) +
-         hobby_version() * 7919 + votronic_version() * 15485863u + level_version() * 7727 + audio_version() * 6007 + mqd_version() * 104729 + ha_link_version() * 1299709;
+         hobby_version() * 7919 + votronic_version() * 15485863u + level_version() * 7727 + audio_version() * 6007 + mqd_version() * 104729 + ha_link_version() * 1299709 +
+         rs485_version() * 611953;
 }
 
 std::vector<SatPoint> panelsat_point_list() {
@@ -904,10 +969,19 @@ std::vector<SatPoint> panelsat_point_list() {
   for (auto &p : hobby_points()) r.push_back(hb_local(p));
   for (auto &p : mqd_points()) r.push_back(mq_local(p));
   for (auto &p : ha_link_points()) r.push_back(ha_local(p));
+  for (auto &p : rs485_points()) r.push_back(rs_local(p));
   return r;
 }
 
 bool panelsat_point_get(const std::string &key, SatPoint &out) {
+  if (rs_key(key)) {
+    for (auto &p : rs485_points())
+      if (rs_prefix() + p.id == key) {
+        out = rs_local(p);
+        return true;
+      }
+    return false;
+  }
   if (ha_key(key)) {
     for (auto &p : ha_link_points())
       if (ha_prefix() + p.id == key) {
@@ -951,9 +1025,22 @@ bool panelsat_point_get(const std::string &key, SatPoint &out) {
   return false;
 }
 
+bool panelsat_dim(const std::string &key, int pct, std::string *err) {
+  if (rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
+    if (err) *err = tr("Dieser Schalter ist nicht dimmbar.");
+    return false;
+  }
+  return sat_dim_raw(key, pct, err);
+}
+
 bool panelsat_switch(const std::string &key, bool on, std::string *err) {
   SatPointKind k;
   uint8_t idx;
+  if (rs_key(key)) {
+    if (sat_point_parse(key.substr(rs_prefix().size()), k, idx) && k == SP_SWITCH) return rs485_switch(idx, on, err);
+    if (err) *err = tr("Schalter nicht gefunden.");
+    return false;
+  }
   if (ha_key(key)) {
     if (sat_point_parse(key.substr(ha_prefix().size()), k, idx) && k == SP_SWITCH) return ha_link_switch(idx, on, err);
     if (err) *err = tr("Home Assistant ist nicht verbunden.");
@@ -987,6 +1074,13 @@ bool panelsat_switch(const std::string &key, bool on, std::string *err) {
 }
 
 std::string panelsat_via_text(const std::string &key) {
+  if (rs_key(key)) {
+    SatPointKind k;
+    uint8_t idx;
+    std::string dn;
+    if (sat_point_parse(key.substr(rs_prefix().size()), k, idx)) dn = rs485_point_device(idx);
+    return dn.empty() ? std::string("RS485") : dn + " (RS485)";
+  }
   if (ha_key(key)) {
     SatPointKind k;
     uint8_t idx;

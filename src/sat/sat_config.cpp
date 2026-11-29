@@ -49,7 +49,12 @@ void sat_config_load() {
 #endif
   // Sendewege: MQTT und UDP (ab Werk aus; die Einrichtung per Knopf schaltet UDP ein). Bluetooth als Datenweg ist
   // entfallen (zu langsam) – Bluetooth dient nur noch zum Einrichten (sat_pair.cpp)
-  g_sat.modes = p.getUChar("modes", 0) & (SAT_M_MQTT | SAT_M_UDP);
+  g_sat.modes = p.getUChar("modes", 0) & (SAT_M_MQTT | SAT_M_UDP | SAT_M_RS485);
+  g_sat.rs_uart = p.getChar("rsu", 1);
+  g_sat.rs_rx = p.getChar("rsrx", -1);
+  g_sat.rs_tx = p.getChar("rstx", -1);
+  g_sat.rs_de = p.getChar("rsde", -1);
+  g_sat.rs_baud = p.getULong("rsbd", 115200);
   g_sat.udp_target = p.getString("udpip", "");
   g_sat.ble_pw = p.getString("bpw", SAT_DEFAULT_PASSWORD);
   p.end();
@@ -77,6 +82,11 @@ void sat_config_save() {
 #endif
   p.putUChar("ble", g_sat.ble);
   p.putUChar("modes", g_sat.modes);
+  p.putChar("rsu", g_sat.rs_uart);
+  p.putChar("rsrx", g_sat.rs_rx);
+  p.putChar("rstx", g_sat.rs_tx);
+  p.putChar("rsde", g_sat.rs_de);
+  p.putULong("rsbd", g_sat.rs_baud);
   p.putString("udpip", g_sat.udp_target);
   p.putString("bpw", g_sat.ble_pw);
   p.end();

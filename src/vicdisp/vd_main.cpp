@@ -513,6 +513,7 @@ void h_state() {
       if (!isnan(v.bat_i)) o["i"] = v.bat_i;
       if (v.kind == VIC_SOLAR && !isnan(v.pv_w)) o["pv"] = v.pv_w;
       if (v.kind == VIC_SHUNT && !isnan(v.soc)) o["soc"] = v.soc;
+      if (v.kind == VIC_INVERTER && !isnan(v.ac_w)) o["ac"] = v.ac_w;
       if (v.state >= 0) o["state_text"] = tr(victron_state_text(v.state));
     }
   }

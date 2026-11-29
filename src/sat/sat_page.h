@@ -94,6 +94,12 @@ button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.d{color:v
 </div>
 <label class="ck"><input type="checkbox" id="mUdp">UDP direkt ans Panel (im WLAN, ohne Broker)</label>
 <div id="udpBox" style="margin-left:28px"><label class="f"><span>Panel-IP (leer = an alle im Netz)</span><input id="uIp" placeholder="leer = Broadcast" class="mono"></label></div>
+<label class="ck"><input type="checkbox" id="mRs">RS485-Kabel zum Panel (Beta, ohne WLAN)</label>
+<div id="rsBox" style="margin-left:28px">
+<div class="row"><label class="f"><span>Schnittstelle</span><select id="rsUart"></select></label><label class="f"><span>Baudrate</span><select id="rsBaud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></label></div>
+<div class="row"><label class="f"><span>RX (GPIO)</span><input id="rsRx" type="number" min="-1" max="48"></label><label class="f"><span>TX (GPIO)</span><input id="rsTx" type="number" min="-1" max="48"></label><label class="f"><span>Richtung DE (GPIO, -1 = keiner)</span><input id="rsDe" type="number" min="-1" max="48"></label></div>
+<p class="hint">RS485-Wandler an RX/TX des Satelliten, A und B an den Bus zum Panel. Wandler mit automatischer Umschaltung brauchen keinen DE-Pin. Am Panel unter Einstellungen → RS485 den Modus „Satelliten“ einschalten – der Satellit wird dort von selbst gefunden. <span id="rsStat"></span></p>
+</div>
 <div id="bleBox"><label class="f"><span>Satelliten-Passwort (wie im Panel unter Einstellungen → Geräte → Satelliten, verschlüsselt die Pakete)</span><input id="sBlePw" maxlength="32" autocomplete="off"></label>
 <p class="hint" id="bleName"></p></div>
 
@@ -224,12 +230,14 @@ const num=(v,d,u)=>v==null?'–':v.toFixed(d).replace('.',',')+' '+u;
 function fill(){
  $('#cName').value=S.name;$('#cId').value=S.id;$('#cSsid').value=S.wifi.ssid;
  $('#mMqtt').checked=S.modes.mqtt;$('#mUdp').checked=S.modes.udp;
+ if(S.rs485){$('#mRs').checked=!!S.modes.rs485;const u=$('#rsUart');u.innerHTML='';for(let i=1;i<S.rs485.uarts;i++)u.add(new Option('UART'+i,i));u.value=S.rs485.uart;
+  $('#rsBaud').value=S.rs485.baud;$('#rsRx').value=S.rs485.rx;$('#rsTx').value=S.rs485.tx;$('#rsDe').value=S.rs485.de}
  $('#qHost').value=S.mqtt.host;$('#qPort').value=S.mqtt.port;$('#qUser').value=S.mqtt.user;$('#qBase').value=S.mqtt.base;
  $('#qHa').value=S.mqtt.ha_prefix;$('#qHaOn').checked=S.mqtt.ha;$('#qPass').placeholder=S.mqtt.has_pass?'unverändert':'kein Passwort';
  $('#uIp').value=S.udp_target;$('#sBlePw').value=S.ble_pw;$('#pTruma').checked=S.ble.truma;$('#pMopeka').checked=S.ble.mopeka;$('#pVictron').checked=S.ble.victron;if('hymer' in S.ble){$('#pHymerL').style.display='';$('#pHymer').checked=S.ble.hymer}
  $('#trInt').value=S.truma.interval;boxes();
 }
-function boxes(){$('#mqttBox').style.display=$('#mMqtt').checked?'':'none';$('#udpBox').style.display=$('#mUdp').checked?'':'none'}
+function boxes(){$('#mqttBox').style.display=$('#mMqtt').checked?'':'none';$('#udpBox').style.display=$('#mUdp').checked?'':'none';$('#rsBox').style.display=$('#mRs').checked?'':'none'}
 function render(){
  $('#hName').textContent=S.name;document.title=S.name+' – PanelSat';
  $('#hSub').textContent='Kennung '+S.id+(S.wifi.ip?' · '+S.wifi.ip:'');
@@ -237,6 +245,7 @@ function render(){
  if(S.wifi.ap)c.push(['','Einrichtungs-WLAN '+S.wifi.ap_ssid]);
  if(S.modes.mqtt)c.push([S.mqtt.connected?'ok':'err','MQTT: '+S.mqtt.status]);
  if(S.modes.udp&&!S.remote)c.push(['ok','UDP: '+S.udp_sent+' Pakete']);
+ if(S.modes.rs485&&S.rs485){c.push([S.rs485.connected?'ok':'err','RS485: '+S.rs485.status]);const rs=$('#rsStat');if(rs)rs.textContent='Status: '+S.rs485.status+'.'}
  if(S.remote){c.push([/^verbunden/.test(S.rd)?'ok':'err','Hauptpanel: '+S.rd]);$('#rdCard').style.display='';
   ['#ioCard','#trCard','#moCard','#viCard','#bleH'].forEach(s=>{const e=$(s);if(e)e.style.display='none'});
   ['#pTruma','#pMopeka','#pVictron','#mUdp'].forEach(s=>{const e=$(s);if(e)e.closest('label').style.display='none'});
@@ -362,7 +371,8 @@ function ioRender(){const C=IO;$('#ioInt').value=C.interval;$('#ioTInt').value=C
  C.switches.forEach((x,i)=>{if(x.pin<0)return;const b=`switches.${i}`;
   h+=`<div class="io"><div class="ioh"><b>Schalter ${i+1}</b><span class="live" id="ls${i}"></span><button class="s" data-iosw="${i+1}">Umschalten</button><button class="d s" data-iodel="switch:${i}">Entfernen</button></div>
   <div class="row">${fld('Name',inp(b+'.name',x.name,'maxlength="32" placeholder="z. B. Wasserpumpe"'))}${fld('Ausgang',pinSel(b+'.pin',x.pin,'out'))}</div>
-  <div class="row">${fld('Ansteuerung',sel(b+'.low',x.low?1:0,[[0,'High = an'],[1,'Low = an (viele Relaismodule)']]))}${fld('Nach dem Start',sel(b+'.boot',x.boot,[[0,'aus'],[1,'an'],[2,'wie zuletzt']]))}</div></div>`});
+  <div class="row">${fld('Ansteuerung',sel(b+'.low',x.low?1:0,[[0,'High = an'],[1,'Low = an (viele Relaismodule)']]))}${fld('Nach dem Start',sel(b+'.boot',x.boot,[[0,'aus'],[1,'an'],[2,'wie zuletzt']]))}</div>
+  ${ck(b+'.pwm',x.pwm,'Dimmer (PWM-Ausgang für MOSFET/LED-Treiber, nicht für Relais)')}${x.pwm?`<div class="row"><label class="f"><span>Helligkeit testen</span><input type="range" min="0" max="100" data-iobri="${i+1}" value="${(S&&S.io&&S.io.bri?S.io.bri[i]:100)}"></label></div>`:''}</div>`});
  if(C.switches.some(x=>x.pin<0))h+='<button data-ioadd="switch">+ Schalter</button>';
  // Eingaenge
  h+='<h2 class="sec">Eingänge (Kontakt, Taster)</h2>';
@@ -379,7 +389,7 @@ function ioLive(){if(!IO||!S||!S.io)return;const L=S.io;
  IO.ds.forEach((d,i)=>{const e=$('#ld'+i);if(e)e.textContent=L.ds[i].ok?fmt(L.ds[i].t,1)+' °C':'keine Antwort'});
  IO.analog.forEach((a,i)=>{const e=$('#la'+i);if(e)e.textContent=L.analog[i].mv<0?'noch keine Messung':L.analog[i].mv+' mV → '+fmt(L.analog[i].v,a.dec)+' '+(a.unit||'')});
  const m=$('#lm');if(m)m.innerHTML=L.mpu.ok?(L.mpu.x!=null?`längs ${fmt(L.mpu.x,1)}° · quer ${fmt(L.mpu.y,1)}°`+(L.mpu.moving?' · <span style="color:var(--warn)">bewegt sich – Wert gehalten</span>':''):'misst …'):`<span style="color:var(--err)">${esc(L.mpu.error||'nicht gespeichert')}</span>`;
- IO.switches.forEach((x,i)=>{const e=$('#ls'+i);if(e)e.innerHTML=L.switches[i]?'<b style="color:var(--ok)">an</b>':'aus'});
+ IO.switches.forEach((x,i)=>{const e=$('#ls'+i);if(e)e.innerHTML=L.switches[i]?'<b style="color:var(--ok)">an'+(x.pwm&&L.bri?' · '+L.bri[i]+' %':'')+'</b>':'aus'});
  IO.inputs.forEach((x,i)=>{const e=$('#li'+i);if(e)e.textContent=L.inputs[i]?'Kontakt geschlossen':'offen'});
  const io=S.io;void io}
 async function ioLoad(){try{const r=await (await fetch('/api/io')).json();IO=r.config;PINS=r.pins;ioRender();if(window.snRender)snRender()}catch(e){$('#ioBody').innerHTML='<p class="hint">Belegung konnte nicht geladen werden.</p>'}}
@@ -405,11 +415,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.ioact)act('/api/io/action',JSON.parse(d.ioact),'Erledigt.').then(()=>ioLoad());
  if(d.iosw)act('/api/io/action',{switch:+d.iosw});
 });
-$('#mMqtt').onchange=$('#mUdp').onchange=boxes;
+$('#mMqtt').onchange=$('#mUdp').onchange=$('#mRs').onchange=boxes;
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.iobri)act('/api/io/action',{switch:+t.dataset.iobri,bri:+t.value})});
 $('#bSave').onclick=()=>{
  const d={name:$('#cName').value.trim(),id:$('#cId').value.trim(),wifi:{ssid:$('#cSsid').value.trim()},
   mqtt:{host:$('#qHost').value.trim(),port:+$('#qPort').value||1883,user:$('#qUser').value.trim(),base:$('#qBase').value.trim(),ha:$('#qHaOn').checked,ha_prefix:$('#qHa').value.trim()},
-  modes:{mqtt:$('#mMqtt').checked,udp:$('#mUdp').checked},udp_target:$('#uIp').value.trim(),ble_pw:$('#sBlePw').value.trim(),
+  modes:{mqtt:$('#mMqtt').checked,udp:$('#mUdp').checked,rs485:$('#mRs').checked},
+  rs485:{uart:+$('#rsUart').value||1,baud:+$('#rsBaud').value||115200,rx:$('#rsRx').value===''?-1:+$('#rsRx').value,tx:$('#rsTx').value===''?-1:+$('#rsTx').value,de:$('#rsDe').value===''?-1:+$('#rsDe').value},udp_target:$('#uIp').value.trim(),ble_pw:$('#sBlePw').value.trim(),
   ble:{truma:$('#pTruma').checked,mopeka:$('#pMopeka').checked,victron:$('#pVictron').checked,...('hymer' in S.ble?{hymer:$('#pHymer').checked}:{})}};
  if($('#cWpass').value)d.wifi.pass=$('#cWpass').value;if($('#qPass').value)d.mqtt.pass=$('#qPass').value;
  post('/api/config',d).then(r=>{toast(r.restart?'Gespeichert – der Satellit startet neu und verbindet sich mit dem WLAN.':'Gespeichert.');$('#cWpass').value='';$('#qPass').value='';loaded=false;setTimeout(load,r.restart?8000:500)}).catch(e=>toast(e.message,true));

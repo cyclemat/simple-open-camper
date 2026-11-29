@@ -18,7 +18,8 @@ enum VicKind : uint8_t {
   VIC_GRID = 4,      // Netz/Landstrom am AC-Eingang
   VIC_CHARGER = 5,   // Wechselrichter/Lader (Multi, Quattro) oder Netzladegeraet
   VIC_DCSYS = 6,     // DC-Verbraucher ("DC-System")
-  VIC_INVERTER = 7,  // Wechselrichter (Phoenix, Multi RS, Ausgang von MultiPlus/Quattro) – ueber den Cerbo GX
+  VIC_INVERTER = 7,  // Wechselrichter (Phoenix, Multi RS, Ausgang von MultiPlus/Quattro) – ueber den Cerbo GX oder
+                     // Phoenix Inverter Smart per Bluetooth (Datensatz 0x03, Beta)
   VIC_PSTATION = 8,  // Power Station (bms.cpp: Bluetti, Allpowers …)
   VIC_PROTECT = 9,   // Smart BatteryProtect (Lasttrenner, Datensatz 0x09)
   VIC_LITHIUM = 10,  // Smart Lithium Akku (Datensatz 0x05)
@@ -66,6 +67,7 @@ struct VictronInfo {
   bool can_limit = false;   // Eingangsstrom-Begrenzung (ac_limit, A)
   bool can_mode = false;    // Schalter (mode)
   uint8_t mode_set = 0;     // 0 MultiPlus/Quattro (1 nur Laden, 2 nur Wechselrichter, 3 ein, 4 aus), 1 Ladegeraet (1 ein, 4 aus)
+                            // 2 Wechselrichter per Bluetooth (2 ein, 4 aus, 5 ECO)
   bool bms = false;         // Akku mit eigenem BMS (bms.cpp), Schluessel "bms:<mac>"
   // Power Station (VIC_PSTATION): Leistungen in W, Ausgaenge -1 unbekannt / 0 aus / 1 an
   float ps_in_w = NAN, ps_out_w = NAN, ps_ac_in_w = NAN, ps_dc_in_w = NAN, ps_ac_out_w = NAN, ps_dc_out_w = NAN;

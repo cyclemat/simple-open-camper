@@ -355,3 +355,108 @@ void ui_detail_open(const std::string &key) {
   d->t_touch = 0;
   ui_detail_update();
 }
+
+// ---------------------------------------------------------------- Dimmer am Satelliten (Schalter mit Helligkeit)
+// Kleines Fenster: Ein/Aus und Helligkeit. Gesendet wird beim Ziehen hoechstens alle 300 ms und beim Loslassen.
+#include "../panelsat.h"
+
+struct DimWin {
+  std::string key;
+  lv_obj_t *overlay = nullptr, *slider = nullptr, *val = nullptr, *power_lbl = nullptr, *power = nullptr;
+  uint32_t t_send = 0;
+  bool on = false;
+};
+static DimWin *s_dim = nullptr;
+
+static void dim_delete_cb(lv_event_t *e) {
+  DimWin *d = (DimWin *)lv_event_get_user_data(e);
+  if (d == s_dim) s_dim = nullptr;
+  delete d;
+}
+
+static void dim_overlay_cb(lv_event_t *e) {
+  if (s_dim && lv_event_get_target(e) == lv_event_get_current_target(e)) lv_obj_del_async(s_dim->overlay);
+}
+
+static void dim_show(bool on, int pct) {
+  if (!s_dim) return;
+  s_dim->on = on;
+  lv_obj_set_style_bg_color(s_dim->power, on ? C_AMBER : C_FIELD, 0);
+  lv_obj_set_style_text_color(s_dim->power_lbl, on ? C_INK : C_TEXT, 0);
+  lv_label_set_text(s_dim->power_lbl, on ? "An" : "Aus");
+  set_val_text(s_dim->val, "%d\xE2\x80\xAF%%", pct);
+}
+
+static void dim_slider_cb(lv_event_t *e) {
+  if (!s_dim) return;
+  int v = lv_slider_get_value(s_dim->slider);
+  bool released = lv_event_get_code(e) == LV_EVENT_RELEASED;
+  uint32_t now = millis();
+  dim_show(true, v);
+  if (!released && now - s_dim->t_send < 300) return;
+  s_dim->t_send = now;
+  std::string err;
+  if (!panelsat_dim(s_dim->key, v, &err) && released) ui_toast(err.c_str());
+}
+
+static void dim_power_cb(lv_event_t *) {
+  if (!s_dim) return;
+  std::string err;
+  bool on = !s_dim->on;
+  if (!panelsat_switch(s_dim->key, on, &err)) {
+    ui_toast(err.c_str());
+    return;
+  }
+  dim_show(on, lv_slider_get_value(s_dim->slider));
+}
+
+void ui_dim_open(const std::string &key, const std::string &title) {
+  SatPoint p;
+  if (!panelsat_point_get(key, p) || p.kind != SP_SWITCH || p.bri < 0) return;
+  if (s_dim) lv_obj_del(s_dim->overlay);
+  DimWin *d = new DimWin();
+  s_dim = d;
+  d->key = key;
+  d->overlay = lv_obj_create(lv_layer_top());
+  ui_plain(d->overlay);
+  lv_obj_set_size(d->overlay, LV_HOR_RES, LV_VER_RES);
+  lv_obj_set_style_bg_color(d->overlay, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(d->overlay, LV_OPA_60, 0);
+  lv_obj_add_flag(d->overlay, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(d->overlay, dim_overlay_cb, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(d->overlay, dim_delete_cb, LV_EVENT_DELETE, d);
+
+  lv_obj_t *card = lv_obj_create(d->overlay);
+  ui_plain(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_size(card, LV_MIN(560, LV_HOR_RES - 40), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(card, C_CARD, 0);
+  lv_obj_set_style_radius(card, 26, 0);
+  lv_obj_set_style_border_width(card, 1, 0);
+  lv_obj_set_style_border_color(card, C_LINE, 0);
+  lv_obj_set_style_pad_all(card, 28, 0);
+  lv_obj_set_style_pad_row(card, 22, 0);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_center(card);
+
+  lv_obj_t *t = ui_label(card, "", F_TITLE, C_TEXT);
+  (lv_label_set_text)(t, title.empty() ? p.name.c_str() : title.c_str());   // Geraetename: nicht uebersetzen
+  lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
+  lv_obj_set_width(t, lv_pct(100));
+
+  d->power = lv_obj_create(card);
+  ui_plain(d->power);
+  lv_obj_add_flag(d->power, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_size(d->power, lv_pct(100), 64);
+  lv_obj_set_style_radius(d->power, 18, 0);
+  lv_obj_set_style_bg_opa(d->power, LV_OPA_COVER, 0);
+  lv_obj_add_event_cb(d->power, dim_power_cb, LV_EVENT_CLICKED, nullptr);
+  d->power_lbl = ui_label(d->power, "", F_BODY, C_TEXT);
+  lv_obj_center(d->power_lbl);
+
+  lv_obj_t *box = section(card, ICON_SUN, "Helligkeit", &d->val);
+  d->slider = make_slider(box, 1, 100, dim_slider_cb, C_AMBER);
+  lv_slider_set_value(d->slider, LV_MAX(1, (int)p.bri), LV_ANIM_OFF);
+  dim_show(p.on, LV_MAX(1, (int)p.bri));
+}

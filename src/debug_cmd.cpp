@@ -17,6 +17,7 @@
 #include "hymer.h"
 #include "hobby.h"
 #include "votronic.h"
+#include "rs485.h"
 #include <lwip/sockets.h>
 #include "dbglog.h"
 #include "victron_ctl.h"
@@ -280,6 +281,10 @@ static void run(const char *cmd) {
 #if WITH_VOTRONIC
   } else if (!strcmp(cmd, "votronic")) {
     votronic_print_debug();
+#endif
+#if WITH_RS485
+  } else if (!strcmp(cmd, "rs485")) {
+    rs485_print_debug();
 #endif
   } else if (!strcmp(cmd, "sockets")) {   // belegte lwIP-Sockets (Vorrat ist klein, z. B. 16 fuer alles)
     int used = 0;

@@ -95,7 +95,8 @@ struct SatPoint {
   bool ok = false;           // Wert vorhanden
   float value = NAN;
   bool on = false;           // Schalter/Eingang
-  uint8_t probes = 0;        // Tank: Sonden mit Wasserkontakt (Bit 0 = Sonde 1)
+  int8_t bri = -1;           // Schalter mit PWM (Dimmer): Helligkeit 1..100 %, -1 = nicht dimmbar
+  uint8_t probes = 0;       // Tank: Sonden mit Wasserkontakt (Bit 0 = Sonde 1)
   uint8_t probes_n = 0;      // Tank: Zahl der Sonden
   bool odd = false;          // Tank: Sonden widersprechen sich (oben nass, unten trocken)
   uint32_t nonce = 0;        // Schalter: aktuelle Befehls-Nonce (UDP/Bluetooth)
@@ -125,6 +126,27 @@ size_t sat_cmd_seal(uint8_t *out, size_t cap, const uint8_t key[16], const std::
                     SatPointKind kind, uint8_t idx, uint8_t val, uint32_t nonce);
 bool sat_cmd_open(const uint8_t *in, size_t len, const uint8_t key[16], const std::string &own_ble_mac, SatPointKind &kind,
                   uint8_t &idx, uint8_t &val, uint32_t &nonce);
+
+// Schaltwert "val" in Befehlen: 0 aus, 1 an, 2 umschalten, 10..110 = Helligkeit 0..100 % (nur Dimmer; 0 % = aus)
+#define SAT_VAL_BRI0 10
+
+// ---------------------------------------------------------------- RS485 (Kabel, Modus "Satelliten")
+// Das Panel ist Master. Jede Nachricht ist eine Textzeile "{JSON}*XXXX\n", XXXX = CRC-16/Modbus ueber das JSON
+// (4 Hex-Zeichen). 115200 Baud 8N1. Angesprochen wird ein Satellit ueber seine Kennung, Busadressen gibt es nicht.
+//   Panel:    {"who":1}                          Rundruf: wer wurde 30 s lang nicht aufgerufen? (neue Satelliten)
+//             {"to":<id>,"poll":1[,"all":1]}     Werte abholen (all = alles, sonst nur Geaendertes)
+//             {"to":<id>,"cmd":{..}}             Befehl wie MQTT "cmd": {"switch":"switch1","on":true} / {"bri":40}
+//   Satellit: {"sat":<id>,"type":"info","d":{..}}                       auf "who" (nach 0–80 ms Zufallswartezeit)
+//             {"sat":<id>,"name":..,"type":..,"mac":..,"d":{..}} ...    wie die UDP-Pakete, je Geraet/Punkt eine Zeile
+//             {"sat":<id>,"end":1}                                      Ende der Antwort auf "poll"/"cmd"
+// Zeilen mit "sat" stammen von Satelliten, Zeilen ohne vom Panel – so stoert auch ein Echo des Wandlers nicht.
+#define SAT_RS485_BAUD 115200
+#define SAT_RS485_LINE_MAX 700
+#define SAT_RS485_WHO_QUIET_MS 30000   // so lange nicht aufgerufen: der Satellit antwortet auf "who"
+#define SAT_RS485_WHO_SLOT_MS 80       // Zufallswartezeit vor der Antwort auf "who"
+uint16_t sat_crc16_modbus(const uint8_t *d, size_t n);
+std::string sat_line_seal(const std::string &json);   // haengt "*XXXX\n" an
+bool sat_line_open(char *line, size_t &len);          // prueft "*XXXX", schneidet es ab (len = Laenge des JSON)
 
 void sat_to_json(JsonObject o, const TrumaInfo &t);
 void sat_to_json(JsonObject o, const MopekaInfo &m);

@@ -25,7 +25,7 @@ static bool remote(const std::string &key, const VictronInfo &v) {
   return v.gx || key == "hobby:bat" || key.rfind("vot:", 0) == 0 || key == LEVEL_KEY || key == AUDIO_KEY || !panelsat_sat_of(key).empty();   // Hobby/Votronic: eigene Module
 }
 
-// Schalter/Begrenzung senden: ueber den Cerbo GX oder per Bluetooth direkt (Orion, victron_ctl.cpp)
+// Schalter/Begrenzung senden: ueber den Cerbo GX oder per Bluetooth direkt (Orion, Phoenix Inverter – victron_ctl.cpp)
 bool ui_vic_set_mode(const std::string &key, int mode) {
   if (cerbo_is_key(key)) return cerbo_set_mode(key, mode);
   if (key.rfind(VICTRON_KEY_PREFIX, 0) == 0) return vctl_set_mode(key.substr(strlen(VICTRON_KEY_PREFIX)), mode);
@@ -477,8 +477,10 @@ static void ctl_build(lv_obj_t *card, const VictronInfo &v) {
     static const int MP_VAL[4] = {3, 4, 1, 2};
     static const char *CH_TXT[2] = {"Ein", "Aus"};
     static const int CH_VAL[2] = {1, 4};
-    bool mp = v.mode_set == 0;
-    d->nmode = mp ? 4 : 2;
+    static const char *IV_TXT[3] = {"Ein", "Aus", "ECO"};   // Wechselrichter per Bluetooth
+    static const int IV_VAL[3] = {2, 4, 5};
+    bool mp = v.mode_set == 0, iv = v.mode_set == 2;
+    d->nmode = mp ? 4 : iv ? 3 : 2;
     lv_obj_t *r = lv_obj_create(card);
     ui_plain(r);
     lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
@@ -486,8 +488,8 @@ static void ctl_build(lv_obj_t *card, const VictronInfo &v) {
     lv_obj_set_style_pad_column(r, 8, 0);
     int w = (640 - 48 - 8 * (d->nmode - 1)) / d->nmode;
     for (int i = 0; i < d->nmode; i++) {
-      d->mode_val[i] = mp ? MP_VAL[i] : CH_VAL[i];
-      d->mode_btn[i] = ctl_btn(r, mp ? MP_TXT[i] : CH_TXT[i], w, ctl_mode_cb, i);
+      d->mode_val[i] = mp ? MP_VAL[i] : iv ? IV_VAL[i] : CH_VAL[i];
+      d->mode_btn[i] = ctl_btn(r, mp ? MP_TXT[i] : iv ? IV_TXT[i] : CH_TXT[i], w, ctl_mode_cb, i);
     }
     ctl_show_mode(v.mode);
   }

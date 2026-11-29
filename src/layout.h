@@ -11,6 +11,7 @@ struct Tile {
   std::string key;     // ControlView::key
   int16_t x = 0, y = 0, w = 184, h = 116;
   std::string icon;    // Icon-ID, leer = automatisch
+  std::string style;   // "" = normale Kachel, "icon" = nur das Symbol (ohne Rahmen/Text, waechst mit der Kachel)
 };
 struct Page {
   std::string id, name;

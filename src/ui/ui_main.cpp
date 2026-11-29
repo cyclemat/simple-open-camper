@@ -43,6 +43,7 @@
 #include <Arduino.h>
 #include <time.h>
 #include <math.h>
+#include "esp_heap_caps.h"   // Symbol-Kacheln: Deckungsbild im PSRAM
 #include <algorithm>
 #include <vector>
 
@@ -53,6 +54,8 @@ struct TileUi {
   int w = 0, h = 0;
   bool small = false, big = false;
   bool gas = false, vic = false, heat = false, sio = false;   // sio: Anschluss eines Satelliten
+  bool icon_only = false;   // Kachel-Art "nur Symbol": kein Rahmen, kein Text, Symbol so gross wie die Kachel
+  int img_idx = -1;         // nur Symbol: Eintrag in s_icon_imgs
   lv_obj_t *pct = nullptr;  // grosser Wert: Gasflaschen und Victron (Pegel nutzt "fill")
   uint32_t sig = 0;
 };
@@ -331,8 +334,9 @@ static SioText sio_text(const SatPoint &p, bool small) {
       r.accent = p.on ? C_GREEN : C_TEXT2;
       break;
     case SP_SWITCH:
-      r.icon = ICON_PLUG;
+      r.icon = p.bri >= 0 ? ICON_BULB : ICON_PLUG;   // Dimmer (Schalter mit Helligkeit) als Licht
       r.value = p.on ? tr("An") : tr("Aus");
+      if (p.on && p.bri >= 0) r.value = std::to_string((int)p.bri) + "â¯%";
       r.accent = p.on ? C_AMBER : C_TEXT2;   // kein Hinweis "Tippen zum Schalten": lag ueber dem Namen
       break;
     default:
@@ -394,6 +398,19 @@ static void sio_click(const std::string &key, bool long_press) {
     std::string err;
     if (!panelsat_switch(key, !p.on, &err)) ui_toast(err.c_str());
     tiles_update_one(key);
+    return;
+  }
+  if (p.kind == SP_SWITCH && p.bri >= 0) {   // Dimmer, lang gedrueckt
+#if UI_ROUND
+    // rundes Panel (kein Dimm-Fenster): Helligkeit in Stufen weiterschalten
+    int next = p.bri < 25 ? 25 : p.bri < 50 ? 50 : p.bri < 75 ? 75 : p.bri < 100 ? 100 : 25;
+    std::string err;
+    if (!panelsat_dim(key, next, &err)) ui_toast(err.c_str());
+    tiles_update_one(key);
+#else
+    auto nm = s_lay.names.find(key);
+    ui_dim_open(key, nm != s_lay.names.end() ? nm->second : std::string());
+#endif
     return;
   }
   // Kurzinfo: Wert, Satellit und Weg
@@ -530,6 +547,122 @@ static void tile_event(lv_event_t *e) {
   }
 }
 
+// ---------------------------------------------------------------- Kachel-Art "nur Symbol"
+// Fuer Grundrisse und freie Anordnung (wie im open-simple-HA Display): nur das Symbol, vergroessert auf die Kachel.
+// Farbe = Zustand (an: Lichtfarbe bzw. Bernstein, aus: grau). Antippen und langes Druecken wie bei der normalen Kachel.
+// Das Symbol wird aus der Symbolschrift (44 px) als Deckungsbild geholt und als Bild vergroessert – Bilder kann LVGL
+// sauber skalieren, Schrift nicht. Nur Licht/Schalter (z2m-Schluessel); Gas, Victron, Heizung, Satelliten bleiben normal.
+#if !UI_ROUND
+struct IconImg {
+  lv_img_dsc_t dsc = {};
+  uint8_t *px = nullptr;
+  uint32_t letter = 0;
+};
+static std::vector<IconImg *> s_icon_imgs;
+
+static void icon_imgs_free() {
+  for (auto *i : s_icon_imgs) {
+    if (i->px) heap_caps_free(i->px);
+    delete i;
+  }
+  s_icon_imgs.clear();
+}
+
+// true = Bild neu gebaut (anderes Symbol)
+static bool icon_img_build(IconImg &im, const char *utf8) {
+  uint32_t pos = 0;
+  uint32_t letter = _lv_txt_encoded_next(utf8, &pos);
+  if (letter == im.letter && im.px) return false;
+  lv_font_glyph_dsc_t g;
+  if (!lv_font_get_glyph_dsc(F_ICON_L, &g, letter, 0) || !g.box_w || !g.box_h) return false;
+  const lv_font_t *rf = g.resolved_font ? g.resolved_font : F_ICON_L;
+  const uint8_t *bmp = lv_font_get_glyph_bitmap(rf, letter);
+  if (!bmp) return false;
+  // Format "Farbe + Deckung" (3 Byte je Bildpunkt: RGB565 weiss + Alpha): das einzige, das LVGL 8 auch vergroessert
+  // zeichnet (reine Deckungsbilder nur unvergroessert). Die Farbe kommt beim Zeichnen ueber img_recolor.
+  size_t n = (size_t)g.box_w * g.box_h;
+  uint8_t *px = (uint8_t *)heap_caps_malloc(n * 3, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!px) return false;
+  const int bpp = g.bpp ? g.bpp : 4, maxv = (1 << bpp) - 1;
+  size_t bit = 0;
+  for (size_t k = 0; k < n; k++, bit += bpp) {
+    int a = g.bpp == 8 ? bmp[k] : ((bmp[bit >> 3] >> (8 - bpp - (bit & 7))) & maxv) * 255 / maxv;
+    px[k * 3] = 0xFF;
+    px[k * 3 + 1] = 0xFF;
+    px[k * 3 + 2] = (uint8_t)a;
+  }
+  if (im.px) heap_caps_free(im.px);
+  im.px = px;
+  im.letter = letter;
+  im.dsc.header.always_zero = 0;
+  im.dsc.header.cf = LV_IMG_CF_TRUE_COLOR_ALPHA;
+  im.dsc.header.w = g.box_w;
+  im.dsc.header.h = g.box_h;
+  im.dsc.data_size = n * 3;
+  im.dsc.data = px;
+  return true;
+}
+
+static void icon_paint(TileUi &t, bool force) {
+  ControlView v;
+  bool found = z2m_get(t.key, v);
+  const char *icon = icon_any(t.icon_id.empty() ? auto_icon(found ? &v : nullptr) : t.icon_id.c_str());
+  lv_color_t col = lv_color_hex(0x9AA5B1);
+  if (found && v.online && v.known && v.on) col = light_display_color(v);   // Licht: echte Farbe, Schalter: Blau
+  bool dim = !found || !v.online;
+  uint32_t sig = 5;
+  for (const char *c = icon; *c; c++) sig = sig * 31 + (uint8_t)*c;
+  sig = sig * 31 + lv_color_to32(col);
+  sig = sig * 31 + dim;
+  if (!force && sig == t.sig) return;
+  t.sig = sig;
+  if (t.img_idx >= 0 && t.img_idx < (int)s_icon_imgs.size()) {
+    IconImg &im = *s_icon_imgs[t.img_idx];
+    if (icon_img_build(im, icon)) {
+      lv_img_cache_invalidate_src(&im.dsc);
+      lv_img_set_src(t.icon, &im.dsc);
+      int target = LV_MAX(20, LV_MIN(t.w, t.h) * 8 / 10);   // 80 % der kleineren Seite
+      int side = LV_MAX(im.dsc.header.w, im.dsc.header.h);
+      lv_img_set_zoom(t.icon, (uint16_t)LV_CLAMP(64, target * 256 / LV_MAX(1, side), 2048));
+      lv_obj_center(t.icon);
+    }
+  }
+  lv_obj_set_style_img_recolor(t.icon, col, 0);
+  lv_obj_set_style_img_recolor_opa(t.icon, LV_OPA_COVER, 0);
+  lv_obj_set_style_opa(t.obj, dim ? LV_OPA_50 : LV_OPA_COVER, 0);
+}
+
+static void create_icon_tile(const Tile &t) {
+  TileUi tu;
+  tu.key = t.key;
+  tu.icon_id = t.icon;
+  tu.w = t.w;
+  tu.h = t.h;
+  tu.icon_only = true;
+  lv_obj_t *o = lv_obj_create(s_content);
+  ui_plain(o);
+  tu.obj = o;
+  lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(o, LV_OBJ_FLAG_GESTURE_BUBBLE);
+  lv_obj_set_pos(o, t.x, t.y);
+  lv_obj_set_size(o, t.w, t.h);
+  lv_obj_set_style_radius(o, 18, 0);
+  lv_obj_set_style_outline_color(o, lv_color_white(), 0);
+  lv_obj_set_style_outline_pad(o, 2, 0);
+  lv_obj_set_style_outline_width(o, 3, LV_STATE_PRESSED);
+  lv_obj_set_style_outline_opa(o, LV_OPA_40, LV_STATE_PRESSED);
+  tu.icon = lv_img_create(o);   // Bild und Groesse setzt icon_paint
+  lv_img_set_antialias(tu.icon, true);
+  lv_obj_center(tu.icon);
+  s_icon_imgs.push_back(new IconImg());
+  tu.img_idx = (int)s_icon_imgs.size() - 1;
+  size_t idx = s_tiles.size();
+  lv_obj_add_event_cb(o, tile_event, LV_EVENT_SHORT_CLICKED, (void *)(intptr_t)idx);
+  lv_obj_add_event_cb(o, tile_event, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)idx);
+  s_tiles.push_back(tu);
+}
+#endif   // !UI_ROUND
+
 static void create_tile(const Tile &t) {
   if (panelsat_is_point_key(t.key)) {
     create_gas_tile(t, false, false, true);
@@ -539,6 +672,12 @@ static void create_tile(const Tile &t) {
     create_gas_tile(t, victron_is_key(t.key), truma_heat_is_key(t.key));
     return;
   }
+#if !UI_ROUND
+  if (t.style == "icon") {
+    create_icon_tile(t);
+    return;
+  }
+#endif
   TileUi tu;
   tu.key = t.key;
   tu.icon_id = t.icon;
@@ -613,6 +752,9 @@ static void tiles_update(bool force) {
     else if (t.vic) vic_paint(t, force);
     else if (t.heat) heat_paint(t, force);
     else if (t.sio) sio_paint(t, force);
+#if !UI_ROUND
+    else if (t.icon_only) icon_paint(t, force);
+#endif
     else tile_paint(t, force);
   }
 }
@@ -1144,7 +1286,7 @@ static void rc_btn_cb(lv_event_t *e) {
     return;
   }
   bool ok;
-  if (rc_vic(v)) ok = v.can_mode && ui_vic_set_mode(s_rc_key, v.mode == 4 ? (v.mode_set == 0 ? 3 : 1) : 4);
+  if (rc_vic(v)) ok = v.can_mode && ui_vic_set_mode(s_rc_key, v.mode == 4 ? (v.mode_set == 0 ? 3 : v.mode_set == 2 ? 2 : 1) : 4);
   else if (v.kind == VIC_PSTATION) ok = bms_set_output(v.mac, x == 0, !((x == 0 ? v.ac_on : v.dc_on) == 1));
   else if (v.kind == VIC_HEATER) ok = bms_heater_cmd(v.mac, 0, v.ht_on == 1 ? 0 : 1);
   else ok = bms_fridge_cmd(v.mac, 0, v.fr_on == 1 ? 0 : 1);
@@ -1466,6 +1608,7 @@ void ui_main_rebuild() {
   build_tabs();
   lv_obj_clean(s_content);
   s_tiles.clear();
+  icon_imgs_free();   // Deckungsbilder der Symbol-Kacheln (die lv_img-Objekte sind mit s_content weg)
 
   const Page &pg = s_lay.pages[s_page];
   const lv_img_dsc_t *dsc = pg.bg ? bg_get(pg.id) : nullptr;
@@ -1600,6 +1743,7 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
       m.act = 1;
       m.lit = p.on;
       m.sub.clear();
+      if (p.bri >= 0) m.bri = p.on ? (int)p.bri : 0;   // Dimmer: Dimm-Fenster am Zusatzdisplay
     }
     return true;
   }
@@ -1638,7 +1782,7 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
     m.fill = tt.fill;
     m.dim = tt.stale;
     if (v.can_mode) {   // ueber den GX oder per Bluetooth schaltbar: Bedienfenster am Zusatzdisplay
-      m.vset = v.mode_set == 0 ? 1 : 2;
+      m.vset = v.mode_set == 0 ? 1 : v.mode_set == 2 ? 3 : 2;   // 3 = Wechselrichter (Ein/Aus/ECO)
       m.vmode = v.mode;
     }
     if (v.can_limit && !isnan(v.ac_limit)) m.vlim = (int)lroundf(v.ac_limit * 10);
@@ -1693,6 +1837,13 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
 }
 
 bool ui_tile_set(const std::string &key, char what, int value) {
+  if (panelsat_is_point_key(key)) {   // Dimmer am Satelliten (Schalter mit Helligkeit)
+    SatPoint p;
+    if (what != 'b' || !panelsat_point_get(key, p) || p.kind != SP_SWITCH || p.bri < 0) return false;
+    bool ok = panelsat_dim(key, std::max(0, std::min(100, value)));
+    tiles_update_one(key);
+    return ok;
+  }
 #if WITH_CERBO
   if (victron_is_key(key)) {   // MultiPlus/Ladegeraet ueber den GX (nur was der GX als einstellbar meldet)
     VictronInfo vi;

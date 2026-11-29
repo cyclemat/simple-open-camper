@@ -13,7 +13,7 @@
 #endif
 
 #define USER_ICON_PREFIX "my:"
-#define USER_ICONS_MAX 32
+#define USER_ICONS_MAX 96   // Platz fuer Symbole aus dem Katalog von Home Assistant (je 3,5 KB PSRAM)
 #define USER_ICON_PNG_MAX (300 * 1024)
 
 #if WITH_USER_ICONS

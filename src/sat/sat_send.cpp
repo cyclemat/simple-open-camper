@@ -123,17 +123,25 @@ bool sat_mqtt_publish(const std::string &topic, const std::string &payload) {
   return true;
 }
 
+static void handle_cmd_obj(JsonObjectConst d) {
+  if (d["measure"].is<const char *>()) truma_measure(d["measure"].as<const char *>());
+  // {"switch":"switch1","on":true}  (ohne "on": umschalten); Dimmer: {"switch":"switch1","bri":40} (0 = aus)
+  if (d["switch"].is<const char *>()) {
+    SatPointKind k;
+    uint8_t idx;
+    if (sat_point_parse(d["switch"].as<const char *>(), k, idx) && k == SP_SWITCH) {
+      uint8_t val = d["bri"].is<int>() ? SAT_VAL_BRI0 + constrain(d["bri"].as<int>(), 0, 100)
+                                       : d["on"].is<bool>() ? (d["on"].as<bool>() ? 1 : 0) : 2;
+      sat_io_switch(idx, val);
+    }
+  }
+  if (d["reboot"] | false) ESP.restart();
+}
+
 static void handle_cmd(const char *data, int len) {
   JsonDocument d;
   if (deserializeJson(d, data, len)) return;
-  if (d["measure"].is<const char *>()) truma_measure(d["measure"].as<const char *>());
-  if (d["switch"].is<const char *>()) {   // {"switch":"switch1","on":true}  (ohne "on": umschalten)
-    SatPointKind k;
-    uint8_t idx;
-    if (sat_point_parse(d["switch"].as<const char *>(), k, idx) && k == SP_SWITCH)
-      sat_io_switch(idx, d["on"].is<bool>() ? (d["on"].as<bool>() ? 1 : 0) : 2);
-  }
-  if (d["reboot"] | false) ESP.restart();
+  handle_cmd_obj(d.as<JsonObjectConst>());
 }
 
 // <base>/<id>/switch/<punkt>/set  "ON" / "OFF" / "TOGGLE" (auch 1/0, true/false)
@@ -665,6 +673,186 @@ static void adv_next(const std::vector<Snap> &snaps, bool urgent) {
 uint32_t sat_adv_count() { return s_adv_n; }
 String sat_ble_name_now() { return s_adv_name.empty() ? sat_ble_name(sat_ble_mac().c_str()).c_str() : s_adv_name.c_str(); }
 
+// ---------------------------------------------------------------- RS485 (Kabel) – Protokoll siehe sat_proto.h
+// Eigener Task, nur solange RS485 eingeschaltet und eingerichtet ist: Das Panel wartet nur kurz auf die Antwort, die
+// Hauptschleife (Sensoren, Display, Web) kann laenger brauchen. Zeilenpuffer und Schnittstelle werden mit dem Task
+// angelegt und wieder freigegeben.
+static TaskHandle_t s_rs_task = nullptr;
+static volatile bool s_rs_stop = false;
+static volatile uint32_t s_rs_polled_ms = 0, s_rs_lines = 0, s_rs_bad = 0;
+static int8_t s_rs_uart = -1, s_rs_rx = -1, s_rs_tx = -1, s_rs_de = -1;
+static uint32_t s_rs_baud = 0;
+
+int sat_rs485_uart_count() { return SOC_UART_HP_NUM; }
+bool sat_rs485_connected() { return s_rs_task && s_rs_polled_ms && millis() - s_rs_polled_ms < SAT_RS485_WHO_QUIET_MS; }
+
+String sat_rs485_status() {
+  if (!(g_sat.modes & SAT_M_RS485)) return "";
+  if (!s_rs_task) return "RX- und TX-Pin einstellen";
+  if (sat_rs485_connected()) return "verbunden mit dem Panel";
+  if (s_rs_polled_ms) return "das Panel fragt nicht mehr ab";
+  if (s_rs_bad > 5 && !s_rs_lines) return "Empfange Daten, aber keine gültigen Zeilen – Baudrate/Pins prüfen";
+  return "warte auf das Panel …";
+}
+
+static void rs_send(HardwareSerial &ser, const std::string &json) {
+  std::string l = sat_line_seal(json);
+  if (s_rs_de >= 0) digitalWrite(s_rs_de, HIGH);
+  ser.write((const uint8_t *)l.data(), l.size());
+  ser.flush();   // wartet, bis alles gesendet ist – erst dann die Leitung freigeben
+  if (s_rs_de >= 0) digitalWrite(s_rs_de, LOW);
+}
+
+static void rs_send_info(HardwareSerial &ser) {
+  JsonDocument d;
+  d["sat"] = g_sat.id.c_str();
+  d["type"] = "info";
+  d["d"] = serialized(info_json());
+  std::string p;
+  serializeJson(d, p);
+  rs_send(ser, p);
+}
+
+// Antwort auf "poll"/"cmd": geaenderte Geraete und Punkte (all = alle), sonst jedes spaetestens alle 30 s, dann "end"
+static void rs_reply(HardwareSerial &ser, const std::vector<Snap> &snaps, std::map<std::string, std::string> &sig,
+                     std::map<std::string, uint32_t> &sent_ms, uint32_t &info_ms, bool all) {
+  uint32_t now = millis();
+  if (all || !info_ms || now - info_ms > 60000) {
+    info_ms = now ? now : 1;
+    rs_send_info(ser);
+  }
+  for (auto &s : snaps) {
+    std::string key = dev_key(s);
+    auto it = sig.find(key);
+    if (!all && it != sig.end() && it->second == s.sig && now - sent_ms[key] < 30000) continue;
+    JsonDocument d;
+    d["sat"] = g_sat.id.c_str();
+    d["name"] = g_sat.name.c_str();
+    d["type"] = type_name(s.type);
+    d["mac"] = s.mac;
+    d["d"] = serialized(s.json);
+    std::string p;
+    serializeJson(d, p);
+    if (p.size() + 6 > SAT_RS485_LINE_MAX) continue;   // passt nicht in eine Zeile (kommt praktisch nicht vor)
+    rs_send(ser, p);
+    sig[key] = s.sig;
+    sent_ms[key] = now;
+  }
+  JsonDocument e;
+  e["sat"] = g_sat.id.c_str();
+  e["end"] = 1;
+  std::string p;
+  serializeJson(e, p);
+  rs_send(ser, p);
+}
+
+static void rs_task(void *) {
+  HardwareSerial ser(s_rs_uart);
+  ser.setRxBufferSize(1024);
+  ser.begin(s_rs_baud, SERIAL_8N1, s_rs_rx, s_rs_tx);
+  if (s_rs_de >= 0) {
+    pinMode(s_rs_de, OUTPUT);
+    digitalWrite(s_rs_de, LOW);
+  }
+  log_i("RS485: UART%d RX %d TX %d DE %d, %lu Baud", s_rs_uart, s_rs_rx, s_rs_tx, s_rs_de, (unsigned long)s_rs_baud);
+  char *line = (char *)malloc(SAT_RS485_LINE_MAX + 1);
+  std::vector<Snap> snaps;
+  std::map<std::string, std::string> sig;
+  std::map<std::string, uint32_t> sent_ms;
+  uint32_t seen_ver = 0, snap_ms = 0, info_ms = 0, who_at = 0;
+  size_t len = 0;
+  bool skip = false;
+  auto refresh = [&]() {
+    uint32_t ver = truma_version() * 7 + mopeka_version() * 13 + victron_version() * 31 + sat_io_version() * 61;
+    uint32_t now = millis();
+    if (ver != seen_ver || now - snap_ms > 5000 || snaps.empty()) {
+      seen_ver = ver;
+      snap_ms = now;
+      snaps = collect();
+    }
+  };
+  while (!s_rs_stop && line) {
+    if (!ser.available()) {
+      // Antwort auf "who" nach der Zufallswartezeit – nur wenn gerade niemand anderes sendet
+      if (who_at && (int32_t)(millis() - who_at) >= 0) {
+        who_at = 0;
+        rs_send_info(ser);
+      }
+      vTaskDelay(pdMS_TO_TICKS(2));
+      continue;
+    }
+    int ch = ser.read();
+    if (ch < 0) continue;
+    if (ch != '\n') {
+      if (len < SAT_RS485_LINE_MAX) line[len++] = (char)ch;
+      else skip = true;
+      continue;
+    }
+    size_t n = len;
+    bool bad = skip;
+    len = 0;
+    skip = false;
+    if (bad || !n) continue;
+    if (!sat_line_open(line, n)) {
+      s_rs_bad = s_rs_bad + 1;
+      who_at = 0;   // gestoerte Zeile: es sendet gerade jemand – auf den naechsten Rundruf warten
+      continue;
+    }
+    s_rs_lines = s_rs_lines + 1;
+    JsonDocument d;
+    if (deserializeJson(d, line, n)) continue;
+    if (!d["sat"].isNull()) {   // Zeile eines anderen Satelliten (oder das eigene Echo)
+      who_at = 0;
+      continue;
+    }
+    uint32_t now = millis();
+    if (d["who"] | 0) {
+      if (!s_rs_polled_ms || now - s_rs_polled_ms > SAT_RS485_WHO_QUIET_MS) {
+        who_at = now + 2 + esp_random() % SAT_RS485_WHO_SLOT_MS;
+        if (!who_at) who_at = 1;
+      }
+      continue;
+    }
+    if (strcmp(g_sat.id.c_str(), d["to"] | "")) continue;
+    s_rs_polled_ms = now ? now : 1;
+    who_at = 0;
+    if (d["cmd"].is<JsonObjectConst>()) handle_cmd_obj(d["cmd"].as<JsonObjectConst>());
+    else if (!(d["poll"] | 0)) continue;
+    vTaskDelay(pdMS_TO_TICKS(2));   // dem Wandler des Panels Zeit zum Umschalten auf Empfang geben
+    refresh();
+    rs_reply(ser, snaps, sig, sent_ms, info_ms, (d["all"] | 0) != 0);
+  }
+  free(line);
+  ser.end();
+  if (s_rs_de >= 0) pinMode(s_rs_de, INPUT);
+  s_rs_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+static void rs_apply() {
+  bool want = (g_sat.modes & SAT_M_RS485) && g_sat.rs_rx >= 0 && g_sat.rs_tx >= 0 && g_sat.rs_uart >= 0 &&
+              g_sat.rs_uart < sat_rs485_uart_count();
+  bool same = s_rs_uart == g_sat.rs_uart && s_rs_rx == g_sat.rs_rx && s_rs_tx == g_sat.rs_tx && s_rs_de == g_sat.rs_de &&
+              s_rs_baud == g_sat.rs_baud;
+  if (s_rs_task && want && same) return;
+  if (s_rs_task) {
+    s_rs_stop = true;
+    for (int i = 0; i < 150 && s_rs_task; i++) delay(20);
+  }
+  s_rs_polled_ms = 0;
+  s_rs_lines = 0;
+  s_rs_bad = 0;
+  if (!want) return;
+  s_rs_uart = g_sat.rs_uart;
+  s_rs_rx = g_sat.rs_rx;
+  s_rs_tx = g_sat.rs_tx;
+  s_rs_de = g_sat.rs_de;
+  s_rs_baud = g_sat.rs_baud ? g_sat.rs_baud : SAT_RS485_BAUD;
+  g_sat.rs_baud = s_rs_baud;
+  s_rs_stop = false;
+  xTaskCreate(rs_task, "rs485", 6144, nullptr, 3, &s_rs_task);
+}
+
 // ---------------------------------------------------------------- Ablauf
 static uint32_t s_last_ms = 0, s_info_ms = 0, s_udp_info_ms = 0, s_seen_ver = 0;
 static std::vector<Snap> s_snaps;
@@ -679,6 +867,7 @@ void sat_send_reconfigure() {
   if ((g_sat.modes & SAT_M_UDP) && !s_udp_on) s_udp_on = s_udp.begin(SAT_UDP_PORT);
   s_udp_sig.clear();
   if (!(g_sat.modes & SAT_M_BLE)) adv_stop();
+  rs_apply();
   s_seen_ver = 0;
 }
 

@@ -3,6 +3,34 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.10 – 2026-11-29
+
+**Neu**
+- 🔌 **Phoenix Inverter Smart per Bluetooth** *(Beta, ungetestet)* – Victron-Datensatz 0x03 („Instant Readout“):
+  Kachel „Wechselrichter“ mit AC-Leistung (VA), Zustand, AC-Spannung/-Strom und Batteriespannung – wie die anderen
+  Victron-Geräte mit dem Schlüssel aus VictronConnect hinzufügen. **Ein / Aus / ECO** im Bedienfenster der Kachel (Panel,
+  Zusatzdisplays, Victron-Display) – wie beim Orion per kurzer Bluetooth-Verbindung mit der PIN aus VictronConnect.
+- 🔌 **RS485: Geräte per Kabel** *(Beta, an echter Hardware noch nicht getestet)* – am P4 und am runden Panel ein
+  RS485-Wandler an einer seriellen Schnittstelle (Vorgabe: UART-Buchse hinten; Schnittstelle, RX, TX und wahlweise ein
+  Richtungs-Pin sind wählbar). Zwei Busse, je Bus ein Modus, ab Werk aus (Editor → Einstellungen → RS485):
+  - **Satelliten** – eigenes Protokoll (JSON-Zeilen mit Prüfsumme, 115200 Baud, das Panel fragt reihum ab). Satelliten
+    werden von selbst gefunden und aufgenommen; Sensoren, Schalter und Dimmer erscheinen wie bei WLAN in der Geräteliste.
+    Schalten mit Quittung und Wiederholung. Am Satelliten: Weboberfläche → Wege zum Panel → „RS485-Kabel zum Panel“
+    (alle Chip-Varianten, läuft ohne WLAN).
+  - **Modbus RTU** – vorerst Waveshare „Modbus RTU Relay“ (8/16/32 Kanäle). Eine neu angesteckte Platine meldet sich auf
+    Adresse 1, bekommt vom Panel die nächste freie Adresse (2–8) und erscheint mit ihren Relais unter „RS485“. Immer nur
+    eine neue Platine auf einmal anstecken.
+  `/api/rs485`, serieller Befehl `rs485`, Build-Schalter `-DWITH_RS485=0`.
+- 💡 **Dimmer am Satelliten** *(Beta)* – ein Schalter-Ausgang kann als „Dimmer (PWM)“ laufen (MOSFET/LED-Treiber, nicht
+  für Relais). Kachel zeigt die Helligkeit, langes Drücken öffnet den Regler (rundes Panel: Stufen 25/50/75/100 %).
+  Über RS485, MQTT (`{"switch":"switch1","bri":40}` auf `…/cmd`) und UDP; `/api/satellites` nimmt `{"switch":…,"bri":…}`.
+- 🔘 **Kachel-Art „Nur Symbol“** *(Beta)* – aus dem open-simple-HA Display übernommen: im Editor bei Lampen und Schaltern
+  unter „Darstellung“ einschalten. Ohne Rahmen und Text, das Symbol füllt die Kachel und wächst mit (ab 40 × 40 Pixel);
+  Farbe = Zustand, Antippen und langes Drücken wie gewohnt. Für Grundrisse als Seitenhintergrund. Nicht auf dem runden Panel.
+- 🏠 **Symbolkatalog von Home Assistant** *(Beta)* – Knopf „HA“ in der Symbolauswahl des Editors durchsucht die Material
+  Design Icons (englische Namen wie hinter `mdi:`); das gewählte Symbol wird als eigenes Symbol `mdi-<name>` aufs Panel
+  geladen (Browser braucht Internet). Platz für eigene Symbole 32 → 96 je Panel.
+
 ## 0.2.9 – 2026-11-26
 
 **Neu**

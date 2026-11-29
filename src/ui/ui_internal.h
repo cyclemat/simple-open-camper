@@ -25,6 +25,7 @@ void ui_detail_open(const std::string &key);
 void ui_detail_update();
 void ui_detail_close();
 bool ui_detail_is_open();
+void ui_dim_open(const std::string &key, const std::string &title);   // Dimmer am Satelliten: Ein/Aus und Helligkeit
 
 // ui_settings.cpp
 void ui_settings_open(int section);
@@ -120,7 +121,8 @@ struct TileModel {
   int hue = -1, sat = -1;               // aktuelle Farbe 0..360 / 0..100
   int ct = -1, ct_min = 0, ct_max = 0;  // Farbtemperatur in Mired (-1 = keine)
   // MultiPlus/Ladegeraet ueber den GX – fuer das Bedienfenster der Zusatzdisplays
-  uint8_t vset = 0;                     // 0 nicht schaltbar, 1 MultiPlus (1/2/3/4), 2 Ladegeraet (1 ein, 4 aus)
+  uint8_t vset = 0;                     // 0 nicht schaltbar, 1 MultiPlus (1/2/3/4), 2 Ladegeraet (1 ein, 4 aus),
+                                        // 3 Wechselrichter (2 ein, 4 aus, 5 ECO)
   int vmode = -1;                       // aktuelle Schalterstellung
   int vlim = -1;                        // Netzstrom-Begrenzung in 0,1 A, -1 = nicht einstellbar
 };

@@ -114,6 +114,16 @@ static void h_state() {
   md["mqtt"] = (g_sat.modes & SAT_M_MQTT) != 0;
   md["udp"] = (g_sat.modes & SAT_M_UDP) != 0;
   md["ble"] = (g_sat.modes & SAT_M_BLE) != 0;
+  md["rs485"] = (g_sat.modes & SAT_M_RS485) != 0;
+  JsonObject rs = d["rs485"].to<JsonObject>();
+  rs["uart"] = g_sat.rs_uart;
+  rs["rx"] = g_sat.rs_rx;
+  rs["tx"] = g_sat.rs_tx;
+  rs["de"] = g_sat.rs_de;
+  rs["baud"] = g_sat.rs_baud;
+  rs["uarts"] = sat_rs485_uart_count();
+  rs["status"] = sat_rs485_status();
+  rs["connected"] = sat_rs485_connected();
   d["udp_target"] = g_sat.udp_target;
   d["udp_sent"] = sat_udp_sent();
   d["adv_count"] = sat_adv_count();
@@ -286,6 +296,19 @@ static void h_config() {
     };
     set_bit("mqtt", SAT_M_MQTT);
     set_bit("udp", SAT_M_UDP);
+    set_bit("rs485", SAT_M_RS485);
+  }
+  JsonObject rs = d["rs485"];
+  if (!rs.isNull()) {
+    auto pin = [&](const char *k, int8_t old) -> int8_t {
+      return rs[k].is<int>() ? (int8_t)constrain(rs[k].as<int>(), -1, 48) : old;
+    };
+    g_sat.rs_uart = (int8_t)constrain((int)(rs["uart"] | (int)g_sat.rs_uart), 0, sat_rs485_uart_count() - 1);
+    g_sat.rs_rx = pin("rx", g_sat.rs_rx);
+    g_sat.rs_tx = pin("tx", g_sat.rs_tx);
+    g_sat.rs_de = pin("de", g_sat.rs_de);
+    uint32_t bd = rs["baud"] | g_sat.rs_baud;
+    g_sat.rs_baud = bd >= 1200 && bd <= 1000000 ? bd : 115200;
   }
   if (d["ble_pw"].is<const char *>()) {
     g_sat.ble_pw = (const char *)d["ble_pw"];

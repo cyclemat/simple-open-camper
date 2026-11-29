@@ -61,3 +61,5 @@ std::vector<SatPoint> panelsat_point_list();
 bool panelsat_point_get(const std::string &key, SatPoint &out);
 // Schalter am Satelliten setzen – per MQTT, UDP oder Bluetooth (verschluesselt), je nachdem was erreichbar ist
 bool panelsat_switch(const std::string &key, bool on, std::string *err = nullptr);
+// Dimmer am Satelliten (Schalter mit Helligkeit, SatPoint.bri >= 0): 0 = aus, 1..100 %
+bool panelsat_dim(const std::string &key, int pct, std::string *err = nullptr);

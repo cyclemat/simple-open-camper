@@ -87,6 +87,7 @@ of your motorhome. You build the layout in the browser editor served by the pane
 - ⚖️ **Senso4s** *(beta)* – Basic/Plus gas cylinder scale over Bluetooth, level in % and kg
 - ☀️ **Victron** over Bluetooth ("Instant Readout") – solar chargers, battery monitors, DC-DC chargers
 - ⚡ **Votronic** *(beta)* – battery computer/Smart Shunt, solar chargers, chargers and DC-DC chargers via Bluetooth (S-BC) or cable (Display Link)
+- 🔌 **RS485 and Modbus** *(beta)* – devices by cable instead of radio: your own satellites (relays, dimmers, sensors) are found automatically, plus Modbus relay boards from Waveshare (P4 and round panel)
 - 🔋 **Victron Cerbo GX** (Venus OS) over MQTT – solar, grid/shore power, charger, battery (SOC) and DC system
 - 🔥 **Truma heating** (Combi/VarioHeat) – via **CP Plus** (LIN bus) or **iNet X** (Bluetooth)
 - ♨️ **Alde hydronic heating** (Compact 3020, 3030, 3030 Plus) via LIN bus
@@ -239,7 +240,7 @@ on the panel yet.
 
 | Socket | Pins | GPIO / notes |
 |---|---|---|
-| **UART1** (HY2.0-4P, J2) | 1 RX, 2 TX, 3 3V3, 4 GND | **GPIO 48 (RX) / 47 (TX)**, directly on the P4, 3.3 V – free, e.g. for Hobby, Votronic or a LIN transceiver |
+| **UART1** (HY2.0-4P, J2) | 1 RX, 2 TX, 3 3V3, 4 GND | **GPIO 48 (RX) / 47 (TX)**, directly on the P4, 3.3 V – free, e.g. for Hobby, Votronic, an RS485 transceiver or a LIN transceiver |
 | **I2C** (HY2.0-4P, J13) | 1 SCL, 2 SDA, 3 3V3, 4 GND | I²C1 **GPIO 46 (SCL) / 45 (SDA)** through level shifters (BSS138), 3.3 V; same bus as the touch controller (0x5D) and the module slot – more devices with a free address are possible, but the firmware does not read anything there yet |
 | **UART3-IN** (XH2.54-4P, J10) | 1 TX, 2 RX, 3 5 V in, 4 GND | **GPIO 34 (TX) / 33 (RX)** through MOSFET level shifters with **5 V level**; also the panel's 5 V power input. GPIO 34 is a strapping pin – a device pulling the line low at power-up can disturb booting |
 | **Module slot** (2 × 7 pins, J9/J11) | SPI, UART, I²C, 3V3 (own regulator), 5 V | SPI2 **GPIO 8/7/6** (SCK/MISO/MOSI), **GPIO 9/10**, UART2 **GPIO 27 (TX) / 28 (RX)**, I²C1. Occupied by the Zigbee module (H2) when plugged in – without a module GPIO 6–10, 27 and 28 are free on the socket strips |
@@ -660,6 +661,143 @@ no phone needed.
   `hobby` lists all received values (unknown ones too) – please include it for other models.
 - Protocol: [`docs/protokolle/hobby_ble_cibus.md`](docs/protokolle/hobby_ble_cibus.md) (German).
 
+### 🔌 RS485 and Modbus (devices by cable) *(beta, untested)*
+
+Satellites and relay boards can be wired to the panel – without Wi-Fi, over an RS485 bus. Built into the **P4** and the
+**round panel**, off by default. **Not yet tested on real hardware.**
+
+- **On the panel:** a TTL-RS485 transceiver with **automatic direction control** on a serial port, easiest on the UART
+  socket on the back (P4: UART1, GPIO 48 RX / 47 TX, 3.3 V; round panel: GPIO 44 RX / 43 TX – otherwise used for the
+  Zigbee module). Transceivers with a DE/RE pin additionally need a free GPIO as direction pin.
+- **Setup:** editor → **Settings → RS485** – enable the bus, choose mode, port, RX/TX (and optionally the direction
+  pin). Two buses are possible, one mode per bus. A port can only do one job (not Hobby, Votronic or the Zigbee module
+  at the same time).
+- **Wiring:** twisted pair (A/B) plus ground, as a chain from device to device, 120 ohms at both ends.
+
+| Mode | Devices | Discovery | Baud rate |
+|---|---|---|---|
+| **Satellites** | your own satellites: relays, dimmers, all sensors | automatic – just connect | 115200 |
+| **Modbus RTU** | Waveshare "Modbus RTU Relay" (8/16/32 channels) | connect new boards one at a time, the panel assigns the address | 9600 |
+
+**"Satellites" mode** – own protocol: JSON lines with checksum, the panel is the master and polls in turn.
+- On the satellite, enable **RS485 cable to the panel** in its web interface under "Ways to the panel" and enter the
+  port and the GPIOs of its transceiver. All chip variants (ESP32, C3, S3, C6).
+- The panel regularly calls "who is new?" on the bus, finds the satellite within about 10 seconds and adds it. Several
+  new satellites at once are fine. There are no bus addresses – a satellite is addressed by its ID.
+- Sensors, switches and dimmers appear in the device list under the satellite's name, as with Wi-Fi. Tiles stay valid
+  when a satellite moves from Wi-Fi to the cable.
+- Switching and dimming with acknowledgement, up to three attempts without a reply. Contacts and buttons on the
+  satellite are reported at the next poll (about half a second).
+- The satellite then needs Wi-Fi only for setup and updates.
+
+**"Modbus RTU" mode** – for now only the relay boards from Waveshare.
+- The boards ship with **address 1**. The panel keeps this address free for new connections: connect a new board, it
+  gets the next free address (2–8) and appears with its relays under **"RS485"** in the device list.
+- **Connect only one new board at a time** – two boards on address 1 disturb each other; the panel reports that.
+- Up to 7 boards. Rename and remove on the RS485 page. The panel finds the channel count by probing.
+
+**Dimmer on the satellite** *(beta)*: a switch output can run as "dimmer (PWM)" – for a MOSFET or LED driver, not for
+relays. On the panel: tap = on/off, long press = brightness (round panel: steps 25/50/75/100 %).
+
+#### 📜 The protocol in "Satellites" mode
+
+To listen in or put your own device on the bus you only need a USB-RS485 stick and a terminal program: everything is
+readable text.
+
+**Basic rules**
+- 115200 baud, 8 data bits, no parity, 1 stop bit. Half duplex: only one device transmits at a time.
+- **The panel is the only master.** A satellite transmits only when it has been called – the one exception is the
+  reply to the discovery call.
+- Every message is **one line**: `{JSON}*XXXX` and a line end (`\n`). At most 700 characters.
+- `XXXX` is the **CRC-16/Modbus** checksum (initial value `FFFF`, polynomial `A001`) over the characters of the JSON,
+  as four upper-case hex digits. Lines with a wrong checksum are dropped silently.
+- There are no bus addresses. A satellite is addressed by its **ID** (factory default `Satellite-<MAC>`).
+- Lines **with** the field `"sat"` come from a satellite, lines **without** it from the panel. That way a transceiver
+  that echoes what was sent does no harm either.
+- No encryption: whoever is on the cable can listen and switch.
+
+**Messages from the panel**
+
+| Purpose | Line (shown without checksum) |
+|---|---|
+| Discovery call to all | `{"who":1}` |
+| Fetch values | `{"to":"Satellite-A1B2C3D4E5F6","poll":1}` |
+| Request all values | `{"to":"Satellite-A1B2C3D4E5F6","poll":1,"all":1}` |
+| Switch | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"switch":"switch1","on":true}}` |
+| Toggle | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"switch":"switch1"}}` |
+| Dim (0 = off) | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"switch":"switch1","bri":40}}` |
+| Measure gas cylinder again | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"measure":"<MAC of the LevelControl>"}}` |
+
+**Replies from the satellite** – one line per device or connection, always ending with `end`:
+
+```
+{"sat":"Satellite-A1B2C3D4E5F6","type":"info","d":{"name":"Satellit Heck","fw":"0.2.10","chip":"ESP32-C3","uptime":812,"heap":141200}}
+{"sat":"Satellite-A1B2C3D4E5F6","name":"Satellit Heck","type":"sensor","mac":"temp1","d":{"name":"Innen","kind":"temp","unit":"°C","ok":true,"value":21.4,"age":0}}
+{"sat":"Satellite-A1B2C3D4E5F6","name":"Satellit Heck","type":"switch","mac":"switch1","d":{"name":"Deckenlicht","kind":"switch","ok":true,"on":true,"bri":40,"age":0}}
+{"sat":"Satellite-A1B2C3D4E5F6","end":1}
+```
+
+| Field | Meaning |
+|---|---|
+| `sat` | ID of the satellite |
+| `name` | display name of the satellite |
+| `type` | `info`, `sensor`, `switch`, plus `truma`, `mopeka`, `victron` for Bluetooth devices the satellite collects |
+| `mac` | connection on the satellite (`tank1`, `temp2`, `analog1`, `tilt1`, `input1`, `switch1` …) or the MAC of the Bluetooth device |
+| `d` | the values – the same fields as with MQTT and UDP |
+| `d.kind` | `tank`, `temp`, `analog`, `tilt`, `input`, `switch` |
+| `d.ok` | value present |
+| `d.value` / `d.on` | reading or state (switch, input) |
+| `d.bri` | dimmers only: brightness 1–100 % |
+| `d.age` | age of the value in seconds when sent |
+
+On `poll` the satellite sends **only what has changed**; every value at the latest every 30 seconds, the `info` line
+every 60 seconds. If nothing changed, the reply consists of the `end` line only. With `"all":1` everything is sent –
+the panel requests that on the first call and after a failure. A command (`cmd`) is answered the same way: the new
+switch state is part of the reply and thereby the acknowledgement.
+
+**Automatic discovery**
+1. The panel sends `{"who":1}` – every second during the first 60 seconds after start and while the RS485 page is open
+   in the editor, otherwise every 10 seconds.
+2. Only satellites that have **not been called for 30 seconds** reply (new or lost ones).
+3. Each one first waits a **random time of up to about 80 ms** and then sends its `info` line. If it sees someone
+   else's line while waiting, it stays quiet until the next discovery call.
+4. If two transmit at once anyway, the checksum is wrong and the panel drops the line – at the next discovery call
+   both pick a new random delay.
+5. The panel remembers the ID permanently and polls the satellite from then on.
+
+**Timing and failures**
+
+| What | Value |
+|---|---|
+| poll interval per satellite | about 0.5 s |
+| panel waits for the first character | 250 ms |
+| longest gap between two lines of a reply | 120 ms |
+| longest reply | 3 s |
+| "not reachable" after | 3 polls without a complete reply |
+| unreachable satellites | one attempt every 10 s |
+| command without acknowledgement | up to 3 attempts, commands take priority over polls |
+
+**Your own device on the bus:** it is enough to answer `who`, `poll` and `cmd` with your own ID, to ignore lines with
+`"sat"` and to finish every reply with `{"sat":"<ID>","end":1}`. The ID must not start with `Display-`.
+
+#### 📜 What the panel sends in "Modbus RTU" mode
+
+Standard Modbus RTU, 9600 baud 8N1, CRC-16/Modbus checksum (low byte first). Commands and registers follow Waveshare's
+public documentation; `AA` is the board's address.
+
+| Purpose | Request (hex, without checksum) | When |
+|---|---|---|
+| Read software version | `AA 03 80 00 00 01` | search on address 1 (every 3 s), check after changing the address |
+| Find the channel count | `AA 01 00 00 00 NN` with NN = 32, 16, 8, 4, 2, 1 | once per new board – the largest count without an error reply wins |
+| Set address | `01 06 40 00 00 AA` | new board from address 1 to the next free one (2–8) |
+| Read relay states | `AA 01 00 00 00 NN` | every 2 s per board, unreachable ones every 10 s |
+| Switch a relay | `AA 05 00 KK FF 00` (on) / `AA 05 00 KK 00 00` (off), KK = channel from 0 | on demand, then the states are read back as a check (up to 3 attempts) |
+
+A board's relays appear as `satio:RS485/switch<n>` with n = (address − 2) × 32 + channel + 1.
+
+Diagnostics: serial command `rs485` (valid and corrupted replies, devices found). API `/api/rs485`.
+Remove from the build: `-DWITH_RS485=0`. Satellite protocol: header of [`src/sat_proto.h`](src/sat_proto.h).
+
 ### 🔌 Wired connections (LIN bus and CI-BUS)
 
 Truma CP Plus, Alde and the Hobby CI-BUS are wired to the panel. **Hymer Connect needs no cable** – it only uses
@@ -811,10 +949,18 @@ built-in groups **Home** (lamps, socket, fan, heating, rooms …) and **Boat and
 engine, fuel, waves for the bilge pump, water, shower, toilet, pipe, compass, lighthouse, lifebuoy, siren, radio, wind,
 awning, ladder, fish, flashlight, solar, cooling). The icons come from the Phosphor set (MIT).
 
-**Custom icons** (group “Custom”, up to 32 per panel):
+**“Icon only” tile** *(beta)*: enable it for a tile under **Appearance** in the editor (lights and switches). Frame and
+text disappear, the icon fills the tile and grows with it when you resize (minimum 40 × 40 pixels). The colour shows
+the state (light in its colour, switch blue, off grey); tap and long press work like on the normal tile – for example
+for lamps on a floor plan used as page background. Not on the round panel.
+
+**Custom icons** (group “Custom”, up to 96 per panel):
 - **Upload in the editor:** press **+** in the icon picker or use Settings → Display → Custom icons “Upload PNG”. The
   browser scales the image to 96 × 96 pixels and sends it to the panel (flash). Name = file name without extension
   (lower case, a–z, 0–9, - and _).
+- **Home Assistant icon catalogue:** the **HA** button in the icon picker searches the Material Design Icons (English
+  names as after `mdi:` in Home Assistant, e.g. `sofa`, `garage`, `robot-vacuum`). The chosen icon is loaded onto the
+  panel as custom icon `mdi-<name>`; the browser needs internet access for this (jsDelivr).
 - **SD card** (P4 and Waveshare): put PNG files into the folder `icons`, file name = icon name. After inserting the
   card use Settings → Display “Rescan SD card” or restart the panel.
 - **Image guideline:** transparent background, drawing in one colour (white or black), square, 96 to 512 pixels, at
@@ -1141,6 +1287,7 @@ protocol analysis has no licence. This is not legal advice.
 | pioarduino | [pioarduino/platform-espressif32](https://github.com/pioarduino/platform-espressif32) | Apache-2.0 | PlatformIO platform |
 | Inter | [rsms/inter](https://github.com/rsms/inter) | SIL OFL 1.1 | Font (converted in `src/fonts/`) |
 | Phosphor Icons | [phosphor-icons/core](https://github.com/phosphor-icons/core) | MIT | Icons (`tools/gen_icons.py` or `tools/gen_icons.js`) |
+| Material Design Icons | [Pictogrammers](https://pictogrammers.com/library/mdi/) | Apache-2.0 | Icon catalogue in the editor (“HA” button, fetched from the internet only on request) |
 
 ---
 

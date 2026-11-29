@@ -44,6 +44,7 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 
 ### Satelliten und Displays
 - [Satelliten](Satelliten)
+- [RS485 und Modbus (Geräte per Kabel)](RS485)
 - [Victron Edition (eigene Firmware)](Victron-Display)
 
 ### Bedienen und Fernzugriff

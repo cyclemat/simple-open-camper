@@ -631,8 +631,9 @@ static int pages() {
 struct PopV {
   std::string name;
   bool dcdc = false;      // Orion: "Ladestrom (max.)" 1–50 A statt Netzstrom-Begrenzung
+  bool bt = false;        // direkt per Bluetooth (victron_ctl): Stand beim Oeffnen lesen
   bool can_limit = false, can_mode = false;
-  uint8_t mode_set = 0;   // 0 MultiPlus, 1 Ladegeraet
+  uint8_t mode_set = 0;   // 0 MultiPlus, 1 Ladegeraet/Orion, 2 Wechselrichter (Ein/Aus/ECO)
   int mode = -1;
   float limit = NAN;
 };
@@ -642,7 +643,7 @@ static bool pop_get(const std::string &key, PopV &p) {
   if (!rd_tile(key, t) || (!t.vset && t.vlim < 0)) return false;
   p.name = t.name;
   p.can_mode = t.vset != 0;
-  p.mode_set = t.vset == 2 ? 1 : 0;
+  p.mode_set = t.vset == 3 ? 2 : t.vset == 2 ? 1 : 0;
   p.mode = t.vmode;
   p.can_limit = t.vlim >= 0;
   p.limit = t.vlim >= 0 ? t.vlim / 10.f : NAN;
@@ -652,6 +653,7 @@ static bool pop_get(const std::string &key, PopV &p) {
   if (!victron_get(key, v) || (!v.can_limit && !v.can_mode)) return false;
   p.name = v.mode_set == 0 ? std::string("MultiPlus") : v.name;
   p.dcdc = v.kind == VIC_DCDC;
+  p.bt = key.rfind(VICTRON_KEY_PREFIX, 0) == 0;
   p.can_limit = v.can_limit;
   p.can_mode = v.can_mode;
   p.mode_set = v.mode_set;
@@ -765,7 +767,7 @@ static void pop_open(const std::string &key) {
   s_pop_dcdc = v.dcdc;
   s_pop_val = v.limit;
 #if !SAT_REMOTE
-  if (v.dcdc && key.rfind(VICTRON_KEY_PREFIX, 0) == 0) vctl_refresh(key.substr(strlen(VICTRON_KEY_PREFIX)));   // Stand lesen
+  if (v.bt) vctl_refresh(key.substr(strlen(VICTRON_KEY_PREFIX)));   // Orion/Wechselrichter: Stand lesen
 #endif
   s_pop_send_ms = s_pop_edit_ms = 0;
   s_pop = lv_obj_create(lv_scr_act());
@@ -798,12 +800,15 @@ static void pop_open(const std::string &key) {
     static const int MP_VAL[4] = {3, 4, 1, 2};
     static const char *CH_TXT[2] = {"Ein", "Aus"};
     static const int CH_VAL[2] = {1, 4};
-    s_pop_nm = v.mode_set == 0 ? 4 : 2;
+    static const char *IV_TXT[3] = {"Ein", "Aus", "ECO"};   // Wechselrichter per Bluetooth
+    static const int IV_VAL[3] = {2, 4, 5};
+    const char *const *txt = v.mode_set == 0 ? MP_TXT : v.mode_set == 2 ? IV_TXT : CH_TXT;
+    const int *val = v.mode_set == 0 ? MP_VAL : v.mode_set == 2 ? IV_VAL : CH_VAL;
+    s_pop_nm = v.mode_set == 0 ? 4 : v.mode_set == 2 ? 3 : 2;
     int bw = (W - 36) / 2, bh = 40;
     for (int i = 0; i < s_pop_nm; i++) {
-      s_pop_mval[i] = v.mode_set == 0 ? MP_VAL[i] : CH_VAL[i];
-      s_pop_mbtn[i] = pop_btn(v.mode_set == 0 ? MP_TXT[i] : CH_TXT[i], 12 + (i % 2) * (bw + 12), y + (i / 2) * (bh + 6),
-                              bw, bh, pop_mode_cb, i);
+      s_pop_mval[i] = val[i];
+      s_pop_mbtn[i] = pop_btn(txt[i], 12 + (i % 2) * (bw + 12), y + (i / 2) * (bh + 6), bw, bh, pop_mode_cb, i);
     }
     pop_show_mode(v.mode);
   }

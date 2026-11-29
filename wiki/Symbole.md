@@ -7,10 +7,19 @@ eingebauten Gruppen **Wohnen** (Lampen, Steckdose, Ventilator, Heizung, Räume �
 Segelboot, Motor, Kraftstoff, Wellen für die Bilgepumpe, Wasser, Dusche, WC, Rohr, Kompass, Leuchtturm, Rettungsring,
 Sirene, Funk, Wind, Markise, Leiter, Fisch, Taschenlampe, Solar, Kühlen). Die Symbole stammen aus dem Phosphor-Satz (MIT).
 
-**Eigene Symbole** (Gruppe „Eigene“, bis zu 32 je Panel):
+**Kachel-Art „Nur Symbol“** *(Beta)*: im Editor bei der Kachel unter **Darstellung** einschalten (Lampen und Schalter).
+Rahmen und Text fallen weg, das Symbol füllt die Kachel und wächst mit, wenn du sie größer oder kleiner ziehst
+(ab 40 × 40 Pixel). Die Farbe zeigt den Zustand (Licht in seiner Farbe, Schalter blau, aus grau), Antippen und langes
+Drücken wirken wie bei der normalen Kachel – zum Beispiel für Lampen auf einem Grundriss als Seitenhintergrund.
+Nicht auf dem runden Panel.
+
+**Eigene Symbole** (Gruppe „Eigene“, bis zu 96 je Panel):
 - **Hochladen im Editor:** in der Symbolauswahl auf **+** oder unter Einstellungen → Anzeige → Eigene Symbole
   „PNG hochladen“. Der Browser bringt das Bild auf 96 × 96 Pixel und schickt es ins Panel (Flash). Name = Dateiname
   ohne Endung (klein, a–z, 0–9, - und _).
+- **Symbolkatalog von Home Assistant:** Knopf **HA** in der Symbolauswahl öffnet die Suche in den Material Design
+  Icons (englische Namen wie hinter `mdi:` in Home Assistant, z. B. `sofa`, `garage`, `robot-vacuum`). Das gewählte
+  Symbol wird als eigenes Symbol `mdi-<name>` aufs Panel geladen; dafür braucht der Browser Internet (jsDelivr).
 - **SD-Karte** (P4 und Waveshare): PNG-Dateien in den Ordner `icons` legen, Dateiname = Name des Symbols. Nach dem
   Einstecken unter Einstellungen → Anzeige „SD-Karte neu einlesen“ oder das Panel neu starten.
 - **Bildvorgabe:** durchsichtiger Hintergrund, Zeichnung in einer Farbe (weiß oder schwarz), quadratisch, 96 bis

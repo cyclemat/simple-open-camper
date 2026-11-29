@@ -76,11 +76,13 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
       Tile tl;
       tl.key = t["key"] | "";
       if (tl.key.empty()) continue;
-      tl.w = constrain((int)(t["w"] | 184), 72, LCD_H_RES);
-      tl.h = constrain((int)(t["h"] | 116), 56, UI_CONTENT_H);
+      tl.style = std::string(t["style"] | "").substr(0, 8);
+      bool ico = tl.style == "icon";   // Symbol-Kacheln duerfen kleiner sein
+      tl.w = constrain((int)(t["w"] | 184), ico ? 40 : 72, LCD_H_RES);
+      tl.h = constrain((int)(t["h"] | 116), ico ? 40 : 56, UI_CONTENT_H);
       tl.x = constrain((int)(t["x"] | 0), 0, LCD_H_RES - tl.w);
       tl.y = constrain((int)(t["y"] | 0), 0, UI_CONTENT_H - tl.h);
-      tl.icon = std::string(t["icon"] | "").substr(0, 16);
+      tl.icon = std::string(t["icon"] | "").substr(0, 24);   // "my:" + bis zu 20 Zeichen
       pg.tiles.push_back(tl);
     }
     out.pages.push_back(pg);
@@ -116,6 +118,7 @@ static std::string serialize(const Layout &l) {
       to["w"] = t.w;
       to["h"] = t.h;
       if (!t.icon.empty()) to["icon"] = t.icon;
+      if (!t.style.empty()) to["style"] = t.style;
     }
   }
   std::string s;

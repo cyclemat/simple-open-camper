@@ -392,14 +392,18 @@ void cp_open() {
     static const int MP_VAL[4] = {3, 4, 1, 2};
     static const char *CH_TXT[2] = {"Ein", "Aus"};
     static const int CH_VAL[2] = {1, 4};
-    bool mp = t.vset == 1;
-    s_cp_n = mp ? 4 : 2;
+    static const char *IV_TXT[3] = {"Ein", "Aus", "ECO"};   // Wechselrichter per Bluetooth
+    static const int IV_VAL[3] = {2, 4, 5};
+    bool mp = t.vset == 1, iv = t.vset == 3;
+    s_cp_n = mp ? 4 : iv ? 3 : 2;
     for (int i = 0; i < s_cp_n; i++) {
-      s_cp_val[i] = mp ? MP_VAL[i] : CH_VAL[i];
-      s_cp_btn[i] = cp_btn(mp ? MP_TXT[i] : CH_TXT[i], (i % 2) ? 68 : -68, y + (i / 2) * 52, 128, 46, cp_mode_cb, i);
+      s_cp_val[i] = mp ? MP_VAL[i] : iv ? IV_VAL[i] : CH_VAL[i];
+      bool alone = (i % 2) == 0 && i == s_cp_n - 1;   // ungerade Anzahl: letzter Knopf mittig
+      s_cp_btn[i] = cp_btn(mp ? MP_TXT[i] : iv ? IV_TXT[i] : CH_TXT[i], alone ? 0 : (i % 2) ? 68 : -68, y + (i / 2) * 52, 128,
+                           46, cp_mode_cb, i);
     }
     cp_show_mode(t.vmode);
-    y += (s_cp_n / 2) * 52;
+    y += ((s_cp_n + 1) / 2) * 52;
   }
   cp_btn("Fertig", 0, std::max(y + 6, 292), 96, 36, [](lv_event_t *) { cp_close(); }, 0);
 }

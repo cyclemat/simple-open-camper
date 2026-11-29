@@ -86,6 +86,7 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 - ⚖️ **Senso4s** *(Beta)* – Gasflaschen-Waage Basic/Plus per Bluetooth, Füllstand in % und kg
 - ☀️ **Victron** per Bluetooth („Instant Readout“) – Solarregler, Batteriemonitor, Ladebooster
 - ⚡ **Votronic** *(Beta)* – Batteriecomputer/Smart Shunt, Solarregler, Ladegeräte und Ladebooster per Bluetooth (S-BC) oder Kabel (Display-Link)
+- 🔌 **RS485 und Modbus** *(Beta)* – Geräte per Kabel statt Funk: eigene Satelliten (Relais, Dimmer, Sensoren) werden von selbst gefunden, dazu Modbus-Relaisplatinen von Waveshare (P4 und rundes Panel)
 - 🔋 **Victron Cerbo GX** (Venus OS) per MQTT – Solar, Netz/Landstrom, Ladegerät, Batterie (SOC) und DC-System
 - 🔥 **Truma-Heizung** (Combi/VarioHeat) – über **CP Plus** (LIN-Bus) oder **iNet X** (Bluetooth)
 - ♨️ **Alde-Warmwasserheizung** (Compact 3020, 3030, 3030 Plus) über den LIN-Bus
@@ -237,7 +238,7 @@ noch keine Einstellung.
 
 | Buchse | Pins | GPIO / Hinweis |
 |---|---|---|
-| **UART1** (HY2.0-4P, J2) | 1 RX, 2 TX, 3 3V3, 4 GND | **GPIO 48 (RX) / 47 (TX)**, direkt am P4, 3,3 V – frei, z. B. für Hobby, Votronic oder einen LIN-Transceiver |
+| **UART1** (HY2.0-4P, J2) | 1 RX, 2 TX, 3 3V3, 4 GND | **GPIO 48 (RX) / 47 (TX)**, direkt am P4, 3,3 V – frei, z. B. für Hobby, Votronic, einen RS485-Wandler oder einen LIN-Transceiver |
 | **I2C** (HY2.0-4P, J13) | 1 SCL, 2 SDA, 3 3V3, 4 GND | I²C1 **GPIO 46 (SCL) / 45 (SDA)** über Pegelwandler (BSS138), 3,3 V; derselbe Bus wie Touch (0x5D) und Modul-Steckplatz – weitere Geräte mit freier Adresse möglich, die Firmware liest dort aber noch nichts aus |
 | **UART3-IN** (XH2.54-4P, J10) | 1 TX, 2 RX, 3 5 V ein, 4 GND | **GPIO 34 (TX) / 33 (RX)** über MOSFET-Pegelwandler mit **5-V-Pegel**; zugleich 5-V-Versorgung des Panels. GPIO 34 ist ein Strapping-Pin – ein Gerät, das die Leitung beim Start auf Low zieht, kann den Start stören |
 | **Modul-Steckplatz** (2 × 7 Pins, J9/J11) | SPI, UART, I²C, 3V3 (eigener Regler), 5 V | SPI2 **GPIO 8/7/6** (SCK/MISO/MOSI), **GPIO 9/10**, UART2 **GPIO 27 (TX) / 28 (RX)**, I²C1. Mit gestecktem Zigbee-Modul (H2) belegt – ohne Modul sind GPIO 6–10, 27 und 28 über die Buchsenleisten frei |
@@ -692,6 +693,144 @@ Der P4 hat einen Lautsprecher-Anschluss (I2S-Verstärker). Das Panel spielt dar�
   zeigt alle empfangenen Werte (auch unbekannte) – bitte bei anderen Modellen mitschicken.
 - Protokoll: [`docs/protokolle/hobby_ble_cibus.md`](docs/protokolle/hobby_ble_cibus.md).
 
+### 🔌 RS485 und Modbus (Geräte per Kabel) *(Beta, ungetestet)*
+
+Satelliten und Relaisplatinen lassen sich per Kabel ans Panel hängen – ohne WLAN, über einen RS485-Bus. Eingebaut im
+**P4** und im **runden Panel**, ab Werk aus. **Noch nicht an echter Hardware getestet.**
+
+- **Am Panel:** ein TTL-RS485-Wandler mit **automatischer Richtungsumschaltung** an einer seriellen Schnittstelle, am
+  einfachsten an der UART-Buchse hinten (P4: UART1, GPIO 48 RX / 47 TX, 3,3 V; rundes Panel: GPIO 44 RX / 43 TX – dort
+  sonst für das Zigbee-Modul). Wandler mit DE/RE-Pin brauchen zusätzlich einen freien GPIO als Richtungs-Pin.
+- **Einrichten:** Editor → **Einstellungen → RS485** – Bus einschalten, Modus, Schnittstelle, RX/TX (und wahlweise
+  Richtungs-Pin) wählen. Zwei Busse sind möglich, je Bus ein Modus. Eine Schnittstelle kann nur eine Aufgabe haben
+  (nicht gleichzeitig Hobby, Votronic oder Zigbee-Modul).
+- **Verkabelung:** verdrilltes Adernpaar (A/B) plus Masse, als Kette von Gerät zu Gerät, an beiden Enden 120 Ohm.
+
+| Modus | Geräte | Erkennung | Baudrate |
+|---|---|---|---|
+| **Satelliten** | eigene Satelliten: Relais, Dimmer, alle Sensoren | von selbst – anstecken genügt | 115200 |
+| **Modbus RTU** | Waveshare „Modbus RTU Relay“ (8/16/32 Kanäle) | neue Platine einzeln anstecken, das Panel vergibt die Adresse | 9600 |
+
+**Modus „Satelliten“** – eigenes Protokoll: JSON-Zeilen mit Prüfsumme, das Panel ist Master und fragt reihum ab.
+- Am Satelliten in der Weboberfläche unter „Wege zum Panel“ **RS485-Kabel zum Panel** einschalten, Schnittstelle und
+  die GPIOs seines Wandlers eintragen. Alle Chip-Varianten (ESP32, C3, S3, C6).
+- Das Panel ruft regelmäßig „Wer ist neu?“ in den Bus, findet den Satelliten innerhalb von etwa 10 Sekunden und nimmt
+  ihn auf. Mehrere neue Satelliten gleichzeitig sind erlaubt. Busadressen gibt es nicht – angesprochen wird die Kennung.
+- Sensoren, Schalter und Dimmer erscheinen in der Geräteliste unter dem Namen des Satelliten, wie bei WLAN. Kacheln
+  bleiben gültig, wenn ein Satellit von WLAN aufs Kabel umzieht.
+- Schalten und Dimmen mit Quittung, ohne Antwort bis zu drei Versuche. Kontakte und Taster am Satelliten meldet das
+  Panel erst bei der nächsten Abfrage (etwa eine halbe Sekunde).
+- WLAN braucht der Satellit dann nur noch zum Einrichten und für Updates.
+
+**Modus „Modbus RTU“** – vorerst nur die Relaisplatinen von Waveshare.
+- Die Platinen kommen mit **Adresse 1**. Das Panel hält diese Adresse für Neuanschlüsse frei: neue Platine anstecken,
+  sie bekommt die nächste freie Adresse (2–8) und erscheint mit ihren Relais unter **„RS485“** in der Geräteliste.
+- **Immer nur eine neue Platine auf einmal anstecken** – zwei mit Adresse 1 stören sich; das Panel meldet das.
+- Bis zu 7 Platinen. Name ändern und Entfernen auf der Seite RS485. Die Kanalzahl ermittelt das Panel durch Probieren.
+
+**Dimmer am Satelliten** *(Beta)*: Ein Schalter-Ausgang kann als „Dimmer (PWM)“ laufen – für MOSFET oder LED-Treiber,
+nicht für Relais. Am Panel: antippen = an/aus, lang drücken = Helligkeit (rundes Panel: Stufen 25/50/75/100 %).
+
+#### 📜 Das Protokoll im Modus „Satelliten“
+
+Wer mitlesen oder ein eigenes Gerät an den Bus hängen will, braucht nur einen USB-RS485-Stick und ein Terminalprogramm:
+Alles ist lesbarer Text.
+
+**Grundregeln**
+- 115200 Baud, 8 Datenbits, keine Parität, 1 Stoppbit. Halbduplex: Es sendet immer nur ein Gerät.
+- **Das Panel ist der einzige Master.** Ein Satellit sendet nur, wenn er aufgerufen wurde – einzige Ausnahme ist die
+  Antwort auf den Suchruf.
+- Jede Nachricht ist **eine Zeile**: `{JSON}*XXXX` und ein Zeilenende (`\n`). Höchstens 700 Zeichen.
+- `XXXX` ist die Prüfsumme **CRC-16/Modbus** (Startwert `FFFF`, Polynom `A001`) über die Zeichen des JSON, als vier
+  Hex-Ziffern in Großbuchstaben. Zeilen mit falscher Prüfsumme werden stillschweigend verworfen.
+- Es gibt keine Busadressen. Ein Satellit wird über seine **Kennung** angesprochen (ab Werk `Satellite-<MAC>`).
+- Zeilen **mit** dem Feld `"sat"` stammen von einem Satelliten, Zeilen **ohne** vom Panel. So stört auch ein Wandler
+  nicht, der das Gesendete als Echo zurückgibt.
+- Keine Verschlüsselung: Wer am Kabel hängt, kann mitlesen und schalten.
+
+**Nachrichten des Panels**
+
+| Zweck | Zeile (ohne Prüfsumme gezeigt) |
+|---|---|
+| Suchruf an alle | `{"who":1}` |
+| Werte abholen | `{"to":"Satellite-A1B2C3D4E5F6","poll":1}` |
+| Alle Werte anfordern | `{"to":"Satellite-A1B2C3D4E5F6","poll":1,"all":1}` |
+| Schalten | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"switch":"switch1","on":true}}` |
+| Umschalten | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"switch":"switch1"}}` |
+| Dimmen (0 = aus) | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"switch":"switch1","bri":40}}` |
+| Gasflasche neu messen | `{"to":"Satellite-A1B2C3D4E5F6","cmd":{"measure":"<MAC des LevelControl>"}}` |
+
+**Antworten des Satelliten** – je Gerät oder Anschluss eine Zeile, am Ende immer `end`:
+
+```
+{"sat":"Satellite-A1B2C3D4E5F6","type":"info","d":{"name":"Satellit Heck","fw":"0.2.10","chip":"ESP32-C3","uptime":812,"heap":141200}}
+{"sat":"Satellite-A1B2C3D4E5F6","name":"Satellit Heck","type":"sensor","mac":"temp1","d":{"name":"Innen","kind":"temp","unit":"°C","ok":true,"value":21.4,"age":0}}
+{"sat":"Satellite-A1B2C3D4E5F6","name":"Satellit Heck","type":"switch","mac":"switch1","d":{"name":"Deckenlicht","kind":"switch","ok":true,"on":true,"bri":40,"age":0}}
+{"sat":"Satellite-A1B2C3D4E5F6","end":1}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `sat` | Kennung des Satelliten |
+| `name` | Anzeigename des Satelliten |
+| `type` | `info`, `sensor`, `switch`, außerdem `truma`, `mopeka`, `victron` für Bluetooth-Geräte, die der Satellit einsammelt |
+| `mac` | Anschluss am Satelliten (`tank1`, `temp2`, `analog1`, `tilt1`, `input1`, `switch1` …) bzw. die MAC des Bluetooth-Geräts |
+| `d` | die Werte – dieselben Felder wie bei MQTT und UDP |
+| `d.kind` | `tank`, `temp`, `analog`, `tilt`, `input`, `switch` |
+| `d.ok` | Wert vorhanden |
+| `d.value` / `d.on` | Messwert bzw. Zustand (Schalter, Eingang) |
+| `d.bri` | nur bei Dimmern: Helligkeit 1–100 % |
+| `d.age` | Alter des Werts in Sekunden beim Senden |
+
+Der Satellit schickt bei `poll` **nur, was sich geändert hat**; jeden Wert spätestens alle 30 Sekunden, die `info`-Zeile
+alle 60 Sekunden. Hat sich nichts geändert, besteht die Antwort nur aus der `end`-Zeile. Mit `"all":1` kommt alles –
+das Panel fordert es beim ersten Aufruf und nach einem Ausfall an. Auf einen Befehl (`cmd`) antwortet der Satellit
+genauso: Der neue Schalterzustand steht in der Antwort und ist damit die Quittung.
+
+**Automatische Erkennung**
+1. Das Panel sendet `{"who":1}` – in den ersten 60 Sekunden nach dem Start und solange die Seite RS485 im Editor offen
+   ist jede Sekunde, sonst alle 10 Sekunden.
+2. Es antworten nur Satelliten, die **30 Sekunden lang nicht aufgerufen** wurden (also neue oder verlorene).
+3. Jeder wartet vorher eine **zufällige Zeit bis etwa 80 ms** und schickt dann seine `info`-Zeile. Sieht er in der
+   Wartezeit eine fremde Zeile, schweigt er bis zum nächsten Suchruf.
+4. Senden doch zwei gleichzeitig, ist die Prüfsumme falsch und das Panel verwirft die Zeile – beim nächsten Suchruf
+   würfeln beide neu.
+5. Das Panel merkt sich die Kennung dauerhaft und fragt den Satelliten ab sofort ab.
+
+**Zeiten und Ausfälle**
+
+| Was | Wert |
+|---|---|
+| Abstand der Abfragen je Satellit | etwa 0,5 s |
+| Wartezeit des Panels auf das erste Zeichen | 250 ms |
+| größte Pause zwischen zwei Zeilen einer Antwort | 120 ms |
+| längste Antwort | 3 s |
+| „nicht erreichbar“ nach | 3 Abfragen ohne vollständige Antwort |
+| nicht erreichbare Satelliten | ein Versuch alle 10 s |
+| Befehl ohne Quittung | bis zu 3 Versuche, Befehle haben Vorrang vor Abfragen |
+
+**Eigenes Gerät am Bus:** Es genügt, auf `who`, `poll` und `cmd` mit der eigenen Kennung zu antworten, Zeilen mit
+`"sat"` zu ignorieren und jede Antwort mit `{"sat":"<Kennung>","end":1}` abzuschließen. Die Kennung darf nicht mit
+`Display-` beginnen.
+
+#### 📜 Was das Panel im Modus „Modbus RTU“ sendet
+
+Standard-Modbus-RTU, 9600 Baud 8N1, Prüfsumme CRC-16/Modbus (niederwertiges Byte zuerst). Befehle und Register nach der
+öffentlichen Anleitung von Waveshare; `AA` ist die Adresse der Platine.
+
+| Zweck | Anfrage (hex, ohne Prüfsumme) | Wann |
+|---|---|---|
+| Softwareversion lesen | `AA 03 80 00 00 01` | Suche auf Adresse 1 (alle 3 s), Kontrolle nach dem Umstellen |
+| Kanalzahl ermitteln | `AA 01 00 00 00 NN` mit NN = 32, 16, 8, 4, 2, 1 | einmal je neuer Platine – die größte Zahl ohne Fehlermeldung gilt |
+| Adresse setzen | `01 06 40 00 00 AA` | neue Platine von Adresse 1 auf die nächste freie (2–8) |
+| Relaiszustände lesen | `AA 01 00 00 00 NN` | alle 2 s je Platine, nicht erreichbare alle 10 s |
+| Relais schalten | `AA 05 00 KK FF 00` (an) / `AA 05 00 KK 00 00` (aus), KK = Kanal ab 0 | bei Bedarf, danach Zustände zur Kontrolle zurücklesen (bis zu 3 Versuche) |
+
+Die Relais einer Platine erscheinen als `satio:RS485/switch<n>` mit n = (Adresse − 2) × 32 + Kanal + 1.
+
+Diagnose: serieller Befehl `rs485` (gültige und gestörte Antworten, gefundene Geräte). Schnittstelle `/api/rs485`.
+Ausbauen: `-DWITH_RS485=0`. Protokoll der Satelliten: Kopf von [`src/sat_proto.h`](src/sat_proto.h).
+
 ### 🔌 Kabelanschlüsse (LIN-Bus und CI-BUS)
 
 Truma CP Plus, Alde und der Hobby-CI-BUS hängen per Kabel am Panel. **Hymer Connect braucht kein Kabel** – das
@@ -844,10 +983,19 @@ eingebauten Gruppen **Wohnen** (Lampen, Steckdose, Ventilator, Heizung, Räume �
 Segelboot, Motor, Kraftstoff, Wellen für die Bilgepumpe, Wasser, Dusche, WC, Rohr, Kompass, Leuchtturm, Rettungsring,
 Sirene, Funk, Wind, Markise, Leiter, Fisch, Taschenlampe, Solar, Kühlen). Die Symbole stammen aus dem Phosphor-Satz (MIT).
 
-**Eigene Symbole** (Gruppe „Eigene“, bis zu 32 je Panel):
+**Kachel-Art „Nur Symbol“** *(Beta)*: im Editor bei der Kachel unter **Darstellung** einschalten (Lampen und Schalter).
+Rahmen und Text fallen weg, das Symbol füllt die Kachel und wächst mit, wenn du sie größer oder kleiner ziehst
+(ab 40 × 40 Pixel). Die Farbe zeigt den Zustand (Licht in seiner Farbe, Schalter blau, aus grau), Antippen und langes
+Drücken wirken wie bei der normalen Kachel – zum Beispiel für Lampen auf einem Grundriss als Seitenhintergrund.
+Nicht auf dem runden Panel.
+
+**Eigene Symbole** (Gruppe „Eigene“, bis zu 96 je Panel):
 - **Hochladen im Editor:** in der Symbolauswahl auf **+** oder unter Einstellungen → Anzeige → Eigene Symbole
   „PNG hochladen“. Der Browser bringt das Bild auf 96 × 96 Pixel und schickt es ins Panel (Flash). Name = Dateiname
   ohne Endung (klein, a–z, 0–9, - und _).
+- **Symbolkatalog von Home Assistant:** Knopf **HA** in der Symbolauswahl öffnet die Suche in den Material Design
+  Icons (englische Namen wie hinter `mdi:` in Home Assistant, z. B. `sofa`, `garage`, `robot-vacuum`). Das gewählte
+  Symbol wird als eigenes Symbol `mdi-<name>` aufs Panel geladen; dafür braucht der Browser Internet (jsDelivr).
 - **SD-Karte** (P4 und Waveshare): PNG-Dateien in den Ordner `icons` legen, Dateiname = Name des Symbols. Nach dem
   Einstecken unter Einstellungen → Anzeige „SD-Karte neu einlesen“ oder das Panel neu starten.
 - **Bildvorgabe:** durchsichtiger Hintergrund, Zeichnung in einer Farbe (weiß oder schwarz), quadratisch, 96 bis
@@ -1218,6 +1366,7 @@ der ursprünglichen Protokoll-Analyse ohne Lizenz. Das ist keine Rechtsberatung.
 | pioarduino | [pioarduino/platform-espressif32](https://github.com/pioarduino/platform-espressif32) | Apache-2.0 | PlatformIO-Plattform |
 | Inter | [rsms/inter](https://github.com/rsms/inter) | SIL OFL 1.1 | Schrift (in `src/fonts/` umgewandelt) |
 | Phosphor Icons | [phosphor-icons/core](https://github.com/phosphor-icons/core) | MIT | Symbole (`tools/gen_icons.py` bzw. `tools/gen_icons.js`) |
+| Material Design Icons | [Pictogrammers](https://pictogrammers.com/library/mdi/) | Apache-2.0 | Symbolkatalog im Editor (Knopf „HA“, nur auf Wunsch aus dem Internet geladen) |
 
 ---
 

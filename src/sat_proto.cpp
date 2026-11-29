@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <algorithm>
 #include <ctype.h>
 #include "mbedtls/aes.h"
@@ -207,8 +208,38 @@ void sat_to_json(JsonObject o, const SatPoint &p) {
     if (p.odd) o["odd"] = true;
   }
   if (p.kind == SP_SWITCH) o["nonce"] = p.nonce;
+  if (p.kind == SP_SWITCH && p.bri >= 0) o["bri"] = p.bri;
   if (!p.status.empty()) o["status"] = p.status;
   o["age"] = p.age_s;
+}
+
+// ---------------------------------------------------------------- RS485: Zeilen mit Pruefsumme
+uint16_t sat_crc16_modbus(const uint8_t *d, size_t n) {
+  uint16_t crc = 0xFFFF;
+  for (size_t i = 0; i < n; i++) {
+    crc ^= d[i];
+    for (int b = 0; b < 8; b++) crc = (crc & 1) ? (crc >> 1) ^ 0xA001 : crc >> 1;
+  }
+  return crc;
+}
+
+std::string sat_line_seal(const std::string &json) {
+  char b[8];
+  snprintf(b, sizeof(b), "*%04X\n", (unsigned)sat_crc16_modbus((const uint8_t *)json.data(), json.size()));
+  return json + b;
+}
+
+bool sat_line_open(char *line, size_t &len) {
+  while (len && (line[len - 1] == '\n' || line[len - 1] == '\r')) len--;
+  if (len < 7 || line[len - 5] != '*' || line[0] != '{') return false;
+  char hex[5] = {line[len - 4], line[len - 3], line[len - 2], line[len - 1], 0};
+  char *end = nullptr;
+  unsigned long want = strtoul(hex, &end, 16);
+  if (end != hex + 4) return false;
+  len -= 5;
+  if (sat_crc16_modbus((const uint8_t *)line, len) != want) return false;
+  line[len] = 0;
+  return true;
 }
 
 void sat_from_json(JsonObjectConst o, SatPoint &p) {
@@ -225,6 +256,7 @@ void sat_from_json(JsonObjectConst o, SatPoint &p) {
   p.probes_n = o["n"] | 0;
   p.odd = o["odd"] | false;
   p.nonce = o["nonce"] | 0u;
+  p.bri = (int8_t)std::max(-1, std::min(100, (int)(o["bri"] | -1)));
   p.status = o["status"] | "";
   p.age_s = o["age"] | -1;
 }

@@ -27,6 +27,7 @@ PAGES = [
     ('Sensoren', 'Sensoren (BTHome, Ruuvi, SwitchBot) und Wasserwaage', ['BTHome', 'Ruuvi und SwitchBot', 'Wasserwaage']),
     ('Heizung-und-Kuehlbox', 'Heizung und Kühlbox', ['Truma-Heizung', 'Alde', 'Dieselheizung', 'Kühlbox']),
     ('Fahrzeug', 'Fahrzeug: Hymer und Hobby', ['Hymer Connect', 'Hobby']),
+    ('RS485', 'RS485 und Modbus (Geräte per Kabel)', ['RS485 und Modbus']),
     ('Kabelanschluesse', 'Kabelanschlüsse (LIN, CI-BUS, Zigbee-Modul)', ['Kabelanschlüsse']),
     ('App', 'App „S.O.C. Live“ (Android)', ['App S.O.C. Live']),
     ('Live-Ansicht', 'Live-Ansicht', ['Live-Ansicht']),
@@ -46,7 +47,7 @@ PAGES = [
 ]
 GROUPS = [('Start', ['Funktionen', 'Panels-und-Voraussetzungen', 'Installation', 'Konfiguration']),
           ('Geräte', ['Gas-und-Tanks', 'Akkus-und-Victron', 'Sensoren', 'Heizung-und-Kuehlbox', 'Fahrzeug', 'Shelly-ESPHome-WLED']),
-          ('Satelliten und Displays', ['Satelliten', 'Victron-Display']),
+          ('Satelliten und Displays', ['Satelliten', 'RS485', 'Victron-Display']),
           ('Bedienen und Fernzugriff', ['App', 'Live-Ansicht', 'Ton-und-Musik', 'Tailscale', 'Home-Assistant']),
           ('Technik', ['Kabelanschluesse', 'Startbild', 'Symbole', 'Fehlersuche', 'REST-API']),
           ('Projekt', ['Quellen-und-Lizenzen', 'Mitmachen'])]

@@ -254,6 +254,7 @@ struct SwCfg {
   int8_t pin = -1;
   bool low = false;     // aktiv Low (viele Relaismodule)
   uint8_t boot = 0;     // nach dem Start: 0 aus, 1 an, 2 wie zuletzt
+  bool pwm = false;     // Dimmer: Ausgang per PWM (MOSFET/LED-Treiber), Helligkeit 1..100 %
 };
 struct InCfg {
   String name;
@@ -322,6 +323,7 @@ static uint32_t s_moving_ms = 0;
 static float s_gyro = 0;
 static uint32_t s_mpu_ms = 0;
 static bool s_sw[SAT_IO_SWITCHES];
+static uint8_t s_bri[SAT_IO_SWITCHES];   // Dimmer: Helligkeit 1..100 % (0 = noch nie gesetzt -> 100)
 static bool s_in[SAT_IO_INPUTS];
 static uint8_t s_in_cnt[SAT_IO_INPUTS];
 static uint32_t s_nonce = 0, s_sw_ms = 0;
@@ -642,13 +644,27 @@ static void sensors_measure_analog() {
   }
 }
 
+// Ausgang eines Schalters setzen. Dimmer (PWM, nicht am Schieberegister): Helligkeit quadratisch auf die Pulsbreite
+// umgerechnet (das Auge sieht kleine Stufen unten staerker), 8 Bit bei 1 kHz (analogWrite = LEDC).
+static void sw_out(int i) {
+  const SwCfg &c = s_cfg.sw[i];
+  if (c.pin < 0) return;
+  if (c.pwm && !is_sr(c.pin)) {
+    int b = s_bri[i] ? s_bri[i] : 100;
+    int duty = s_sw[i] ? max(1, b * b * 255 / 10000) : 0;
+    analogWrite(c.pin, c.low ? 255 - duty : duty);
+    return;
+  }
+  out_write(c.pin, s_sw[i] != c.low);
+}
+
 // ---------------------------------------------------------------- Pins anwenden
 static void apply_pins() {
   for (int i = 0; i < SAT_IO_SWITCHES; i++) {
     const SwCfg &c = s_cfg.sw[i];
     if (c.pin < 0) continue;
     out_mode(c.pin);
-    out_write(c.pin, s_sw[i] != c.low);
+    sw_out(i);
   }
   for (int i = 0; i < SAT_IO_INPUTS; i++) {
     const InCfg &c = s_cfg.in[i];
@@ -684,6 +700,9 @@ static void save_switch_states() {
   } else if (p.getULong("swl", 0) != bits) {
     p.putULong("swl", bits);
   }
+  uint8_t old[SAT_IO_SWITCHES] = {};
+  p.getBytes("bri", old, sizeof(old));
+  if (memcmp(old, s_bri, sizeof(old))) p.putBytes("bri", s_bri, sizeof(s_bri));
   p.end();
 }
 
@@ -749,6 +768,7 @@ static void cfg_to_json(JsonObject o) {
     x["pin"] = s.pin;
     x["low"] = s.low;
     x["boot"] = s.boot;
+    if (s.pwm) x["pwm"] = true;
   }
   JsonArray ia = o["inputs"].to<JsonArray>();
   for (auto &s : s_cfg.in) {
@@ -826,6 +846,7 @@ static void cfg_from_json(JsonObjectConst o, IoCfg &c) {
     c.sw[i].pin = pin_of(sa[i]["pin"]);
     c.sw[i].low = sa[i]["low"] | false;
     c.sw[i].boot = constrain((int)(sa[i]["boot"] | 0), 0, 2);
+    c.sw[i].pwm = sa[i]["pwm"] | false;
   }
   JsonArrayConst ia = o["inputs"];
   for (int i = 0; i < SAT_IO_INPUTS && i < (int)ia.size(); i++) {
@@ -920,7 +941,10 @@ void sat_io_begin() {
   p.begin("satio", true);
   String s = p.getString("cfg", "");
   uint32_t bits = SAT_IO_SWITCHES <= 8 ? p.getUChar("sw", 0) : p.getULong("swl", 0);
+  p.getBytes("bri", s_bri, sizeof(s_bri));
   p.end();
+  for (auto &b : s_bri)
+    if (b < 1 || b > 100) b = 100;
 #if SAT_SR595_BITS
   sr_begin();
   if (s.isEmpty()) {
@@ -1006,8 +1030,13 @@ bool sat_io_switch(uint8_t idx, uint8_t val) {
     const SwCfg &c = s_cfg.sw[i];
     if (c.pin < 0) return false;
     bool on = val == 2 ? !s_sw[i] : val == 1;
+    if (val >= SAT_VAL_BRI0) {   // Helligkeit 0..100 %: 0 = aus; ohne PWM nur an/aus
+      int b = min(100, (int)val - SAT_VAL_BRI0);
+      on = b > 0;
+      if (on && c.pwm) s_bri[i] = (uint8_t)b;
+    }
     s_sw[i] = on;
-    out_write(c.pin, on != c.low);
+    sw_out(i);
     s_nonce = esp_random();   // jede Schaltung macht alte Befehlspakete wertlos
     s_sw_ms = millis();
     s_ver++;
@@ -1117,6 +1146,7 @@ std::vector<SatPoint> sat_io_points() {
     p.on = s_sw[i];
     p.value = s_sw[i] ? 1 : 0;
     p.nonce = s_nonce;
+    if (c.pwm && !is_sr(c.pin)) p.bri = (int8_t)s_bri[i];
     p.age_s = 0;
   }
   // Hymer Connect (Bluetooth zur SCU): Werte und Lichter als eigene Punkte ab Nummer HYMER_IDX_BASE
@@ -1309,6 +1339,8 @@ void sat_io_state_json(JsonObject o) {
   }
   JsonArray sa = o["switches"].to<JsonArray>();
   for (int i = 0; i < SAT_IO_SWITCHES; i++) sa.add(s_sw[i]);
+  JsonArray ba = o["bri"].to<JsonArray>();
+  for (int i = 0; i < SAT_IO_SWITCHES; i++) ba.add(s_bri[i]);
   JsonArray ia = o["inputs"].to<JsonArray>();
   for (int i = 0; i < SAT_IO_INPUTS; i++) ia.add(s_in[i]);
 }
@@ -1316,7 +1348,9 @@ void sat_io_state_json(JsonObject o) {
 String sat_io_action(JsonObjectConst o) {
   if (o["tanks_now"] | false) s_tank_now = true;
   if (o["switch"].is<int>()) {
-    if (!sat_io_switch(o["switch"].as<int>(), o["on"].is<bool>() ? (o["on"].as<bool>() ? 1 : 0) : 2))
+    uint8_t val = o["bri"].is<int>() ? SAT_VAL_BRI0 + constrain(o["bri"].as<int>(), 0, 100)
+                                     : o["on"].is<bool>() ? (o["on"].as<bool>() ? 1 : 0) : 2;
+    if (!sat_io_switch(o["switch"].as<int>(), val))
       return "Schalter nicht eingerichtet";
   }
   if (o["tilt_zero"] | false) {
