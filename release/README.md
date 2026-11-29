@@ -1,6 +1,6 @@
 # Fertige Firmware – Version 0.2.10
 
-Gebaut aus Commit 9772fa3 (2026-11-29 05:00 UTC).
+Gebaut aus Commit 29c1713 (2026-11-29 14:38 UTC).
 
 **Per USB (komplett, Adresse 0x0):** die Datei des Boards in diesem Ordner, z. B.
 `esptool.py write_flash 0x0 panel-waveshare-7b.bin` – fuer neue Geraete. **Achtung: loescht die Einstellungen**
@@ -15,11 +15,14 @@ Gebaut aus Commit 9772fa3 (2026-11-29 05:00 UTC).
 |---|---|---|---|---|
 | panel-crowpanel-146-es | 0.2.10 (9772fa3) | [panel-crowpanel-146-es.bin](panel-crowpanel-146-es.bin) (3960 KB) | [ota/panel-crowpanel-146-es.bin](ota/panel-crowpanel-146-es.bin) (3896 KB) | – |
 | panel-crowpanel-146-fr | 0.2.10 (9772fa3) | [panel-crowpanel-146-fr.bin](panel-crowpanel-146-fr.bin) (3963 KB) | [ota/panel-crowpanel-146-fr.bin](ota/panel-crowpanel-146-fr.bin) (3899 KB) | – |
-| panel-crowpanel-146 | 0.2.10 (9772fa3) | [panel-crowpanel-146.bin](panel-crowpanel-146.bin) (3885 KB) | [ota/panel-crowpanel-146.bin](ota/panel-crowpanel-146.bin) (3821 KB) | – |
+| panel-crowpanel-146 | 0.2.10 (6149b95) | [panel-crowpanel-146.bin](panel-crowpanel-146.bin) (3890 KB) | [ota/panel-crowpanel-146.bin](ota/panel-crowpanel-146.bin) (3826 KB) | – |
+| panel-crowpanel-p4-5-es | 0.2.10 (29c1713) | [panel-crowpanel-p4-5-es.bin](panel-crowpanel-p4-5-es.bin) (4458 KB) | [ota/panel-crowpanel-p4-5-es.bin](ota/panel-crowpanel-p4-5-es.bin) (4394 KB) | – |
+| panel-crowpanel-p4-5-fr | 0.2.10 (29c1713) | [panel-crowpanel-p4-5-fr.bin](panel-crowpanel-p4-5-fr.bin) (4461 KB) | [ota/panel-crowpanel-p4-5-fr.bin](ota/panel-crowpanel-p4-5-fr.bin) (4397 KB) | – |
+| panel-crowpanel-p4-5 | 0.2.10 (29c1713) | [panel-crowpanel-p4-5.bin](panel-crowpanel-p4-5.bin) (4381 KB) | [ota/panel-crowpanel-p4-5.bin](ota/panel-crowpanel-p4-5.bin) (4317 KB) | – |
 | panel-crowpanel-p4-es | 0.2.10 (9772fa3) | [panel-crowpanel-p4-es.bin](panel-crowpanel-p4-es.bin) (4468 KB) | [ota/panel-crowpanel-p4-es.bin](ota/panel-crowpanel-p4-es.bin) (4404 KB) | – |
 | panel-crowpanel-p4-fr | 0.2.10 (9772fa3) | [panel-crowpanel-p4-fr.bin](panel-crowpanel-p4-fr.bin) (4471 KB) | [ota/panel-crowpanel-p4-fr.bin](ota/panel-crowpanel-p4-fr.bin) (4407 KB) | – |
-| panel-crowpanel-p4 | 0.2.10 (9772fa3) | [panel-crowpanel-p4.bin](panel-crowpanel-p4.bin) (4391 KB) | [ota/panel-crowpanel-p4.bin](ota/panel-crowpanel-p4.bin) (4327 KB) | – |
-| panel-waveshare-7b | 0.2.10 (9772fa3) | [panel-waveshare-7b.bin](panel-waveshare-7b.bin) (3626 KB) | [ota/panel-waveshare-7b.bin](ota/panel-waveshare-7b.bin) (3562 KB) | – |
+| panel-crowpanel-p4 | 0.2.10 (6149b95) | [panel-crowpanel-p4.bin](panel-crowpanel-p4.bin) (4413 KB) | [ota/panel-crowpanel-p4.bin](ota/panel-crowpanel-p4.bin) (4349 KB) | – |
+| panel-waveshare-7b | 0.2.10 (6149b95) | [panel-waveshare-7b.bin](panel-waveshare-7b.bin) (3631 KB) | [ota/panel-waveshare-7b.bin](ota/panel-waveshare-7b.bin) (3567 KB) | – |
 | satellit-cyd | 0.2.10 (9772fa3) | [satellit-cyd.bin](satellit-cyd.bin) (2101 KB) | [ota/satellit-cyd.bin](ota/satellit-cyd.bin) (2037 KB) | – |
 | satellit-esp32-c3-oled | 0.2.10 (9772fa3) | [satellit-esp32-c3-oled.bin](satellit-esp32-c3-oled.bin) (2026 KB) | [ota/satellit-esp32-c3-oled.bin](ota/satellit-esp32-c3-oled.bin) (1962 KB) | – |
 | satellit-esp32-c3 | 0.2.10 (9772fa3) | [satellit-esp32-c3.bin](satellit-esp32-c3.bin) (1998 KB) | [ota/satellit-esp32-c3.bin](ota/satellit-esp32-c3.bin) (1934 KB) | – |

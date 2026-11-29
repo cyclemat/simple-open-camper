@@ -31,6 +31,96 @@
    ]
   },
   {
+   "id": "p45",
+   "sec": "panel",
+   "name": "CrowPanel Advanced 5\" (Beta)",
+   "desc": "ESP32-P4, 800 × 480 – eigene Firmware (Display per RGB statt MIPI-DSI, Licht über den STC8-Chip), Zigbee-Funkmodul im Steckplatz wie beim 7\", Akkumessung. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Deutsch",
+     "version": "0.2.10",
+     "komplett": "m/p45-release-komplett.json",
+     "update": "m/p45-release-update.json"
+    },
+    {
+     "key": "release-es",
+     "label": "Español (Spanisch)",
+     "version": "0.2.10",
+     "komplett": "m/p45-release-es-komplett.json",
+     "update": "m/p45-release-es-update.json"
+    },
+    {
+     "key": "release-fr",
+     "label": "Français (Französisch)",
+     "version": "0.2.10",
+     "komplett": "m/p45-release-fr-komplett.json",
+     "update": "m/p45-release-fr-update.json"
+    }
+   ]
+  },
+  {
+   "id": "p49",
+   "sec": "panel",
+   "name": "CrowPanel Advanced 9\" (Beta)",
+   "desc": "ESP32-P4, 1024 × 600 – nutzt die Firmware des 7\" (laut Elecrow gleiche Platine V1.2). Beta: auf dem 9\" noch nicht getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Deutsch",
+     "version": "0.2.10",
+     "komplett": "m/p49-release-komplett.json",
+     "update": "m/p49-release-update.json"
+    },
+    {
+     "key": "release-es",
+     "label": "Español (Spanisch)",
+     "version": "0.2.10",
+     "komplett": "m/p49-release-es-komplett.json",
+     "update": "m/p49-release-es-update.json"
+    },
+    {
+     "key": "release-fr",
+     "label": "Français (Französisch)",
+     "version": "0.2.10",
+     "komplett": "m/p49-release-fr-komplett.json",
+     "update": "m/p49-release-fr-update.json"
+    }
+   ]
+  },
+  {
+   "id": "p410",
+   "sec": "panel",
+   "name": "CrowPanel Advanced 10,1\" (Beta)",
+   "desc": "ESP32-P4, 1024 × 600 – nutzt die Firmware des 7\" (laut Elecrow gleiche Platine V1.2). Beta: auf dem 10,1\" noch nicht getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Deutsch",
+     "version": "0.2.10",
+     "komplett": "m/p410-release-komplett.json",
+     "update": "m/p410-release-update.json"
+    },
+    {
+     "key": "release-es",
+     "label": "Español (Spanisch)",
+     "version": "0.2.10",
+     "komplett": "m/p410-release-es-komplett.json",
+     "update": "m/p410-release-es-update.json"
+    },
+    {
+     "key": "release-fr",
+     "label": "Français (Französisch)",
+     "version": "0.2.10",
+     "komplett": "m/p410-release-fr-komplett.json",
+     "update": "m/p410-release-fr-update.json"
+    }
+   ]
+  },
+  {
    "id": "ws7",
    "sec": "panel",
    "name": "Waveshare 7\" (7B)",
