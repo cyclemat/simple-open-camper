@@ -1,6 +1,6 @@
-# Fertige Firmware – Version 0.2.9
+# Fertige Firmware – Version 0.2.10
 
-Gebaut aus Commit eb86dba (2026-11-26 02:31 UTC).
+Gebaut aus Commit 9772fa3 (2026-11-29 05:00 UTC).
 
 **Per USB (komplett, Adresse 0x0):** die Datei des Boards in diesem Ordner, z. B.
 `esptool.py write_flash 0x0 panel-waveshare-7b.bin` – fuer neue Geraete. **Achtung: loescht die Einstellungen**
@@ -13,25 +13,25 @@ Gebaut aus Commit eb86dba (2026-11-26 02:31 UTC).
 
 | Board | Version | Komplett (USB) | Update (Weboberflaeche) | vorige Fassung |
 |---|---|---|---|---|
-| panel-crowpanel-146-es | 0.2.9 (eb86dba) | [panel-crowpanel-146-es.bin](panel-crowpanel-146-es.bin) (3922 KB) | [ota/panel-crowpanel-146-es.bin](ota/panel-crowpanel-146-es.bin) (3858 KB) | – |
-| panel-crowpanel-146-fr | 0.2.9 (eb86dba) | [panel-crowpanel-146-fr.bin](panel-crowpanel-146-fr.bin) (3925 KB) | [ota/panel-crowpanel-146-fr.bin](ota/panel-crowpanel-146-fr.bin) (3861 KB) | – |
-| panel-crowpanel-146 | 0.2.9 (eb86dba) | [panel-crowpanel-146.bin](panel-crowpanel-146.bin) (3849 KB) | [ota/panel-crowpanel-146.bin](ota/panel-crowpanel-146.bin) (3785 KB) | – |
-| panel-crowpanel-p4-es | 0.2.9 (eb86dba) | [panel-crowpanel-p4-es.bin](panel-crowpanel-p4-es.bin) (4420 KB) | [ota/panel-crowpanel-p4-es.bin](ota/panel-crowpanel-p4-es.bin) (4356 KB) | – |
-| panel-crowpanel-p4-fr | 0.2.9 (eb86dba) | [panel-crowpanel-p4-fr.bin](panel-crowpanel-p4-fr.bin) (4423 KB) | [ota/panel-crowpanel-p4-fr.bin](ota/panel-crowpanel-p4-fr.bin) (4359 KB) | – |
-| panel-crowpanel-p4 | 0.2.9 (eb86dba) | [panel-crowpanel-p4.bin](panel-crowpanel-p4.bin) (4345 KB) | [ota/panel-crowpanel-p4.bin](ota/panel-crowpanel-p4.bin) (4281 KB) | – |
-| panel-waveshare-7b | 0.2.9 (eb86dba) | [panel-waveshare-7b.bin](panel-waveshare-7b.bin) (3586 KB) | [ota/panel-waveshare-7b.bin](ota/panel-waveshare-7b.bin) (3522 KB) | – |
-| satellit-cyd | 0.2.9 (eb86dba) | [satellit-cyd.bin](satellit-cyd.bin) (2087 KB) | [ota/satellit-cyd.bin](ota/satellit-cyd.bin) (2023 KB) | – |
-| satellit-esp32-c3-oled | 0.2.9 (eb86dba) | [satellit-esp32-c3-oled.bin](satellit-esp32-c3-oled.bin) (1987 KB) | [ota/satellit-esp32-c3-oled.bin](ota/satellit-esp32-c3-oled.bin) (1923 KB) | – |
-| satellit-esp32-c3 | 0.2.9 (eb86dba) | [satellit-esp32-c3.bin](satellit-esp32-c3.bin) (1959 KB) | [ota/satellit-esp32-c3.bin](ota/satellit-esp32-c3.bin) (1895 KB) | – |
-| satellit-esp32-c6 | 0.2.9 (eb86dba) | [satellit-esp32-c6.bin](satellit-esp32-c6.bin) (2028 KB) | [ota/satellit-esp32-c6.bin](ota/satellit-esp32-c6.bin) (1964 KB) | – |
-| satellit-esp32-s3 | 0.2.9 (eb86dba) | [satellit-esp32-s3.bin](satellit-esp32-s3.bin) (1774 KB) | [ota/satellit-esp32-s3.bin](ota/satellit-esp32-s3.bin) (1710 KB) | – |
-| satellit-esp32 | 0.2.9 (eb86dba) | [satellit-esp32.bin](satellit-esp32.bin) (1842 KB) | [ota/satellit-esp32.bin](ota/satellit-esp32.bin) (1778 KB) | – |
-| satellit-relay16 | 0.2.9 (eb86dba) | [satellit-relay16.bin](satellit-relay16.bin) (1843 KB) | [ota/satellit-relay16.bin](ota/satellit-relay16.bin) (1779 KB) | – |
-| satellit-shunt-c3 | 0.2.9 (eb86dba) | [satellit-shunt-c3.bin](satellit-shunt-c3.bin) (1958 KB) | [ota/satellit-shunt-c3.bin](ota/satellit-shunt-c3.bin) (1894 KB) | – |
-| updater-esp32 | 0.2.9 (eb86dba) | – | [ota/updater-esp32.bin](ota/updater-esp32.bin) (936 KB) | – |
-| zigbee-modul-h2 | 0.2.9 (eb86dba) | [zigbee-modul-h2.bin](zigbee-modul-h2.bin) (3549 KB) | [ota/zigbee-modul-h2.bin](ota/zigbee-modul-h2.bin) (826 KB) | – |
-| zusatzdisplay-146 | 0.2.9 (eb86dba) | [zusatzdisplay-146.bin](zusatzdisplay-146.bin) (2199 KB) | [ota/zusatzdisplay-146.bin](ota/zusatzdisplay-146.bin) (2135 KB) | – |
-| zusatzdisplay-cyd | 0.2.9 (eb86dba) | [zusatzdisplay-cyd.bin](zusatzdisplay-cyd.bin) (3944 KB) | [ota/zusatzdisplay-cyd.bin](ota/zusatzdisplay-cyd.bin) (2262 KB) | – |
+| panel-crowpanel-146-es | 0.2.10 (9772fa3) | [panel-crowpanel-146-es.bin](panel-crowpanel-146-es.bin) (3960 KB) | [ota/panel-crowpanel-146-es.bin](ota/panel-crowpanel-146-es.bin) (3896 KB) | – |
+| panel-crowpanel-146-fr | 0.2.10 (9772fa3) | [panel-crowpanel-146-fr.bin](panel-crowpanel-146-fr.bin) (3963 KB) | [ota/panel-crowpanel-146-fr.bin](ota/panel-crowpanel-146-fr.bin) (3899 KB) | – |
+| panel-crowpanel-146 | 0.2.10 (9772fa3) | [panel-crowpanel-146.bin](panel-crowpanel-146.bin) (3885 KB) | [ota/panel-crowpanel-146.bin](ota/panel-crowpanel-146.bin) (3821 KB) | – |
+| panel-crowpanel-p4-es | 0.2.10 (9772fa3) | [panel-crowpanel-p4-es.bin](panel-crowpanel-p4-es.bin) (4468 KB) | [ota/panel-crowpanel-p4-es.bin](ota/panel-crowpanel-p4-es.bin) (4404 KB) | – |
+| panel-crowpanel-p4-fr | 0.2.10 (9772fa3) | [panel-crowpanel-p4-fr.bin](panel-crowpanel-p4-fr.bin) (4471 KB) | [ota/panel-crowpanel-p4-fr.bin](ota/panel-crowpanel-p4-fr.bin) (4407 KB) | – |
+| panel-crowpanel-p4 | 0.2.10 (9772fa3) | [panel-crowpanel-p4.bin](panel-crowpanel-p4.bin) (4391 KB) | [ota/panel-crowpanel-p4.bin](ota/panel-crowpanel-p4.bin) (4327 KB) | – |
+| panel-waveshare-7b | 0.2.10 (9772fa3) | [panel-waveshare-7b.bin](panel-waveshare-7b.bin) (3626 KB) | [ota/panel-waveshare-7b.bin](ota/panel-waveshare-7b.bin) (3562 KB) | – |
+| satellit-cyd | 0.2.10 (9772fa3) | [satellit-cyd.bin](satellit-cyd.bin) (2101 KB) | [ota/satellit-cyd.bin](ota/satellit-cyd.bin) (2037 KB) | – |
+| satellit-esp32-c3-oled | 0.2.10 (9772fa3) | [satellit-esp32-c3-oled.bin](satellit-esp32-c3-oled.bin) (2026 KB) | [ota/satellit-esp32-c3-oled.bin](ota/satellit-esp32-c3-oled.bin) (1962 KB) | – |
+| satellit-esp32-c3 | 0.2.10 (9772fa3) | [satellit-esp32-c3.bin](satellit-esp32-c3.bin) (1998 KB) | [ota/satellit-esp32-c3.bin](ota/satellit-esp32-c3.bin) (1934 KB) | – |
+| satellit-esp32-c6 | 0.2.10 (9772fa3) | [satellit-esp32-c6.bin](satellit-esp32-c6.bin) (2061 KB) | [ota/satellit-esp32-c6.bin](ota/satellit-esp32-c6.bin) (1997 KB) | – |
+| satellit-esp32-s3 | 0.2.10 (9772fa3) | [satellit-esp32-s3.bin](satellit-esp32-s3.bin) (1797 KB) | [ota/satellit-esp32-s3.bin](ota/satellit-esp32-s3.bin) (1733 KB) | – |
+| satellit-esp32 | 0.2.10 (9772fa3) | [satellit-esp32.bin](satellit-esp32.bin) (1867 KB) | [ota/satellit-esp32.bin](ota/satellit-esp32.bin) (1803 KB) | – |
+| satellit-relay16 | 0.2.10 (9772fa3) | [satellit-relay16.bin](satellit-relay16.bin) (1868 KB) | [ota/satellit-relay16.bin](ota/satellit-relay16.bin) (1804 KB) | – |
+| satellit-shunt-c3 | 0.2.10 (9772fa3) | [satellit-shunt-c3.bin](satellit-shunt-c3.bin) (1984 KB) | [ota/satellit-shunt-c3.bin](ota/satellit-shunt-c3.bin) (1920 KB) | – |
+| updater-esp32 | 0.2.10 (9772fa3) | – | [ota/updater-esp32.bin](ota/updater-esp32.bin) (936 KB) | – |
+| zigbee-modul-h2 | 0.2.10 (9772fa3) | [zigbee-modul-h2.bin](zigbee-modul-h2.bin) (3549 KB) | [ota/zigbee-modul-h2.bin](ota/zigbee-modul-h2.bin) (826 KB) | – |
+| zusatzdisplay-146 | 0.2.10 (9772fa3) | [zusatzdisplay-146.bin](zusatzdisplay-146.bin) (2224 KB) | [ota/zusatzdisplay-146.bin](ota/zusatzdisplay-146.bin) (2160 KB) | – |
+| zusatzdisplay-cyd | 0.2.10 (9772fa3) | [zusatzdisplay-cyd.bin](zusatzdisplay-cyd.bin) (3944 KB) | [ota/zusatzdisplay-cyd.bin](ota/zusatzdisplay-cyd.bin) (2274 KB) | – |
 
 **P4 – neue Speicheraufteilung seit 0.2.7** (2 x 6 MB Programm): Umstieg ohne Einstellungsverlust per USB
 `esptool.py --chip esp32p4 write_flash 0x2000 ota/p4-bootloader.bin 0x8000 ota/p4-partitionen.bin 0x10000 ota/panel-crowpanel-p4.bin`
