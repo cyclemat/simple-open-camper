@@ -30,6 +30,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 🏠 **Symbolkatalog von Home Assistant** *(Beta)* – Knopf „HA“ in der Symbolauswahl des Editors durchsucht die Material
   Design Icons (englische Namen wie hinter `mdi:`); das gewählte Symbol wird als eigenes Symbol `mdi-<name>` aufs Panel
   geladen (Browser braucht Internet). Platz für eigene Symbole 32 → 96 je Panel.
+- 🖥️ **Elecrow CrowPanel Advanced 5" (ESP32-P4, 800 × 480)** *(Beta, an echter Hardware noch nicht getestet)* –
+  eigene Firmware-Variante `panel-crowpanel-p4-5.bin` (de/es/fr, Umgebung `crowpanel-p4-5`), eigener Eintrag im
+  Online-Flasher. Display parallel per RGB (statt MIPI-DSI), Hintergrundlicht und Verstärker über den Hilfs-Controller
+  STC8 (I2C 0x2F), Funkchip C6 an GPIO 49–54. Oberfläche und Editor richten sich nach der Bildschirmgröße (der Editor
+  liest sie aus `/api/info`); automatische Kachel-Verteilung 3 × 3 statt 5 × 4. Zigbee-Funkmodul im Steckplatz wie beim 7" (dort GPIO 31/32 statt
+  27/28). Akkuspannung (Akku an J3) über den STC8 in der Kopfleiste.
+- 🖥️ **CrowPanel Advanced 9" und 10,1"** *(Beta, ungetestet)* – laut Elecrow gleiche Platine wie der 7" (V1.2): Die
+  7"-Firmware sollte darauf laufen. Eigene Einträge im Online-Flasher, README mit Bezugsquellen.
+- 📖 **Doku: CrowPanel Advance 7" mit 800 × 480** – Hinweis im Board-Vergleich (README/Wiki): Dieses Panel hat einen
+  ESP32-S3 statt des P4 und wird nicht unterstützt; Gegenüberstellung mit dem 5".
 - 🔌 **Shelly Plus Uni per Bluetooth: Messwerte** *(Beta, ungetestet)* – Spannung, Temperatur-/Feuchtefühler
   (DS18B20/DHT22), Eingänge und Impulszähler erscheinen in der Unterzeile der Uni-Kacheln. Victron-Edition (Waveshare 7"):
   Shelly per Bluetooth jetzt eingebaut (ab Werk aus, Einstellungen → Shelly (BT)).

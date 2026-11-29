@@ -1951,7 +1951,7 @@ void ui_init() {
 
   s_tabs = lv_obj_create(s_bar);
   ui_plain(s_tabs);
-  lv_obj_set_size(s_tabs, 700, UI_TOPBAR_H);
+  lv_obj_set_size(s_tabs, LCD_H_RES - 324, UI_TOPBAR_H);   // rechts Uhr, Status und Zahnrad
   lv_obj_set_pos(s_tabs, 8, 0);
   lv_obj_set_flex_flow(s_tabs, LV_FLEX_FLOW_ROW);
   lv_obj_add_flag(s_tabs, LV_OBJ_FLAG_SCROLLABLE);

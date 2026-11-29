@@ -880,7 +880,7 @@ static void clock_open_cb(lv_event_t *) {
   lv_obj_add_flag(s_cd_ov, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_t *card = lv_obj_create(s_cd_ov);
   ui_plain(card);
-  lv_obj_set_size(card, 820, LV_SIZE_CONTENT);
+  lv_obj_set_size(card, LV_MIN(820, LV_HOR_RES - 40), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(card, C_CARD, 0);
   lv_obj_set_style_radius(card, 26, 0);

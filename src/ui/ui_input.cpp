@@ -57,7 +57,8 @@ static lv_obj_t *make_keyboard(lv_obj_t *parent, bool numeric) {
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_SPECIAL, (const char **)kb_special, kb_special_ctrl);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_NUMBER, (const char **)kb_num, kb_num_ctrl);
   lv_keyboard_set_mode(kb, numeric ? LV_KEYBOARD_MODE_NUMBER : LV_KEYBOARD_MODE_TEXT_LOWER);
-  lv_obj_set_size(kb, LV_HOR_RES, numeric ? 300 : 320);
+  // kleiner Bildschirm (800x480): niedrigere Tastatur, damit Eingabefeld und Haken darueber frei bleiben
+  lv_obj_set_size(kb, LV_HOR_RES, LV_VER_RES < 600 ? (numeric ? 230 : 240) : (numeric ? 300 : 320));
   lv_obj_align(kb, LV_ALIGN_BOTTOM_MID, 0, 0);
   lv_obj_set_style_text_font(kb, F_BODY, LV_PART_ITEMS);
   lv_obj_set_style_bg_color(kb, C_BAR, 0);
@@ -136,7 +137,7 @@ void ui_input_open(const InputOptions &opt) {
   lv_obj_set_pos(t, 40, 26);
   if (!opt.hint.empty()) {
     lv_obj_t *h = ui_label(ov, opt.hint.c_str(), F_SMALL, C_TEXT2);
-    lv_obj_set_width(h, 640);
+    lv_obj_set_width(h, LV_MIN(640, LV_HOR_RES - 80));
     lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
     lv_obj_set_pos(h, 40, 66);
   }
@@ -151,7 +152,7 @@ void ui_input_open(const InputOptions &opt) {
   lv_textarea_set_text(st->ta, opt.initial.c_str());
   lv_textarea_set_password_mode(st->ta, opt.password);
   if (opt.numeric) lv_textarea_set_accepted_chars(st->ta, "0123456789.");
-  lv_obj_set_size(st->ta, opt.password ? 868 : 944, 72);
+  lv_obj_set_size(st->ta, LV_HOR_RES - (opt.password ? 156 : 80), 72);
   lv_obj_set_pos(st->ta, 40, 112);
   lv_obj_set_style_text_font(st->ta, F_TITLE, 0);
   lv_obj_set_style_bg_color(st->ta, C_FIELD, 0);
@@ -170,7 +171,7 @@ void ui_input_open(const InputOptions &opt) {
     ui_plain(eye);
     lv_obj_add_flag(eye, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_size(eye, 64, 72);
-    lv_obj_set_pos(eye, 920, 112);
+    lv_obj_set_pos(eye, LV_HOR_RES - 104, 112);
     lv_obj_set_style_radius(eye, 14, 0);
     lv_obj_set_style_bg_opa(eye, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(eye, C_FIELD, 0);

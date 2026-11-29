@@ -129,7 +129,7 @@ of your motorhome. You build the layout in the browser editor served by the pane
 
 - A panel – see [Which panel?](#which-panel) for a comparison:
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) or, as a
-  small round panel, the **Elecrow CrowPanel 1.46" Rotary** (EC-S3-1.46)
+  small round panel, the **Elecrow CrowPanel 1.46" Rotary** (EC-S3-1.46); *(beta)* also CrowPanel Advanced 5", 9" and 10.1"
 - MQTT broker with **Zigbee2MQTT** (e.g. SMHUB Nano)
 - VS Code with **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD card (FAT32/exFAT) for backgrounds and backups
@@ -147,18 +147,15 @@ only where it matters for the firmware).
 | Code | Device |
 |---|---|
 | **EC-P4-7-V1.2** | Elecrow CrowPanel Advanced 7" HMI (ESP32-P4), board V1.2 – later revisions accordingly V1.3 etc. |
+| **EC-P4-5-V1.0** | Elecrow CrowPanel Advanced 5" HMI (ESP32-P4), 800 × 480 – own firmware *(beta)* |
+| **EC-P4-9-V1.2** / **EC-P4-10.1-V1.2** | Elecrow CrowPanel Advanced 9" / 10.1" HMI (ESP32-P4), 1024 × 600 – 7" firmware *(beta)* |
+| **EC-S3-7-V1.5** | Elecrow CrowPanel Advance 7" HMI (**ESP32-S3**), 800 × 480 – different chip, **not supported** (see below) |
 | **WS-S3-7B** | Waveshare ESP32-S3-Touch-LCD-7B |
 | **EC-S3-1.46** | Elecrow CrowPanel 1.46" Rotary (round, ESP32-S3) |
 | **CYD-ESP32-2.8** | "Cheap Yellow Display" ESP32-2432S028R (2.8", ESP32) – Victron display, satellite, extra display |
 
 Both large panels are 7 inch with 1024 × 600 pixels and run the same firmware and the same editor. The difference is
 the chip – and therefore how much can run at the same time.
-
-> ℹ️ **Elecrow CrowPanel Advanced 9" and 10.1" (ESP32-P4): not tested yet.** According to Elecrow both also have
-> 1024 × 600 pixels, the same chip (ESP32-P4 + ESP32-C6 radio chip) and the same wiring as the 7" model. I therefore
-> expect the **7" firmware** (`panel-crowpanel-p4.bin`, in the online flasher "CrowPanel Advanced 7"") to run on them
-> as well. If you have one: please try it and report as a
-> [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) (display, touch, Wi-Fi, Bluetooth, SD card).
 
 | | **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2) | **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) |
 |---|---|---|
@@ -191,6 +188,61 @@ share memory and antenna.
 > (`[features]`, `[truma]`, `[alde]` in `platformio.ini`) – `check-all` is for test builds only, not for uploading.
 > Also switch off Bluetooth protocols you don't use on the panel (e.g. iNet X without pairing): disabled modules
 > use no RAM. If you want many modules at the same time, choose the **P4**.
+
+#### More CrowPanel Advanced (ESP32-P4): 5", 9" and 10.1" *(beta, not yet tested)*
+
+| Panel | Pixels | Firmware | Where to buy |
+|---|---|---|---|
+| **CrowPanel Advanced 5"** (EC-P4-5-V1.0) | 800 × 480 | **own variant** `panel-crowpanel-p4-5.bin` (environment `crowpanel-p4-5`), in the online flasher "CrowPanel Advanced 5" (Beta)" | [on Amazon](https://link.amazon/B0dm5UhlV) |
+| **CrowPanel Advanced 9"** (EC-P4-9-V1.2) | 1024 × 600 | the **7"** one (`panel-crowpanel-p4.bin`) – should work | [on Amazon](https://link.amazon/B08MuMOni) |
+| **CrowPanel Advanced 10.1"** (EC-P4-10.1-V1.2) | 1024 × 600 | the **7"** one (`panel-crowpanel-p4.bin`) – should work | [on Amazon](https://link.amazon/B01JFBGPf) |
+
+- **9" and 10.1":** according to Elecrow's documents (board V1.2) wired exactly like the 7" model – same display driver
+  (EK79007, MIPI-DSI), same pins for touch, backlight, SD card and radio chip, same timings. The **7" firmware should
+  therefore run unchanged**; the online flasher offers its own entry for both with exactly this firmware.
+- **5":** different hardware – the display is connected in **parallel (RGB, 16 bit)** instead of MIPI-DSI, backlight
+  and speaker amplifier are switched by a small helper controller (STC8, I2C), the ESP32-C6 radio chip uses other pins.
+  Hence an **own firmware** with 800 × 480; the editor adapts to the panel's size. Tiles are arranged smaller (3 × 3
+  instead of 5 × 4 per page). The **Zigbee radio module (ESP32-H2)** fits the same socket as on the 7" (the firmware
+  talks to it via GPIO 31/32 instead of 27/28 there). **Battery** (3.7 V, connector J3): the 5" measures it itself
+  via the STC8 – the voltage is shown in the top bar as on the Waveshare. UART
+  socket for RS485 etc.: GPIO 48 (RX) / 47 (TX) as on the 7" – set the DIP switch to UART.
+- If you have one: please try it and report as a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues)
+  (picture, touch, backlight, Wi-Fi, Bluetooth, SD card, sound).
+
+#### Don't mix them up: CrowPanel Advance 7" with 800 × 480 (ESP32-S3) – **not supported**
+
+Under an almost identical name Elecrow also sells a **7" panel with 800 × 480** (model DIS02170A, "CrowPanel Advance
+7.0 HMI ESP32 AI Display"). It looks like a big 5", but it has **no ESP32-P4 – it has an ESP32-S3**. The P4 firmware
+(including the 5" one) does **not** run on it. All 7" panels with a **P4** have 1024 × 600.
+
+| | **CrowPanel Advanced 5"** (EC-P4-5-V1.0) | **CrowPanel Advance 7" 800 × 480** (EC-S3-7-V1.5) |
+|---|---|---|
+| Chip | ESP32-P4, 2 cores RISC-V, 400 MHz | ESP32-S3-WROOM-1-N16R8, 2 cores Xtensa LX7, 240 MHz |
+| Internal RAM | 768 KB | 512 KB – as tight as on the Waveshare |
+| PSRAM / flash | 32 MB / 16 MB | 8 MB / 16 MB |
+| Wi-Fi / Bluetooth | own radio chip ESP32-C6 (Wi-Fi 6) | inside the S3 (Wi-Fi 4, BLE 5) |
+| Display | 5", 800 × 480, parallel RGB | 7" IPS, 800 × 480, parallel RGB, driver SC7277 |
+| Touch | GT911 | GT911 (I2C 0x5D, GPIO 15/16) |
+| Backlight, amplifier | helper controller STC8 (I2C) | helper controller STC8H1K28 (I2C 0x30) – from board V1.2, V1.0 still uses a PCA9557 |
+| Sound | I2S, amplifier via STC8 | I2S speaker and I2S microphone |
+| SD card | own pins | SPI on GPIO 4/5/6 – **shares pins** with sound and the radio module |
+| Radio module socket (H2, C6, LoRa, nRF24) | yes, own pins (GPIO 31/32) | yes, but a **function switch S0/S1** selects radio module **or** microphone/speaker **or** SD card |
+| Battery | connector J3, measured via STC8 | PH2.0 with charger; voltage measurement not described by Elecrow |
+| UART sockets | GPIO 48/47 | UART0 GPIO 44/43, UART1 GPIO 19/20 |
+| Boards | V1.0 | V1.0 – V1.5 (on sale V1.4/V1.5; V1.4 = different button, V1.5 = silkscreen or touch connector only) |
+| Firmware here | own variant *(beta)* | **none** |
+| Where to buy | [on Amazon](https://link.amazon/B0dm5UhlV) | [on Amazon](https://link.amazon/B06Ek5hg3) |
+
+- **In common** they only have the 800 × 480 resolution, the GT911 touch chip and the helper-controller idea for
+  backlight and amplifier. Chip, memory, radio and all pins differ.
+- An own firmware would be possible (the S3 part exists for the Waveshare), but this panel is **even tighter than the
+  Waveshare**: the same scarce RAM, and Zigbee module, sound and SD card **cannot be used at the same time**. Without a
+  device to test nothing is planned – if you have one and want to use it, please open a
+  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues).
+- Data from Elecrow's [wiki](https://www.elecrow.com/wiki/ESP32_Display-7.0_inch%28Advance_Series%29wiki.html) and
+  [GitHub](https://github.com/Elecrow-RD/CrowPanel-Advance-7-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480); the
+  speaker and SD card pins partly contradict each other there – check the schematic before soldering.
 
 **Round panel – Elecrow CrowPanel 1.46" Rotary** (EC-S3-1.46; ESP32-S3R8, 8 MB PSRAM, 16 MB flash, round 360 × 360, rotary knob,
 LED ring; environment `crowpanel-146`, folder `crowpanel146/`): small panel or additional display with one tile per

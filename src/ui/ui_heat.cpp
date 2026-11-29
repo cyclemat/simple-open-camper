@@ -305,7 +305,8 @@ void ui_heat_open(const std::string &key) {
   lv_obj_t *card = lv_obj_create(d->ov);
   ui_plain(card);
   lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_size(card, 860, LV_SIZE_CONTENT);
+  lv_obj_set_size(card, LV_MIN(860, LV_HOR_RES - 40), LV_SIZE_CONTENT);
+  lv_obj_set_style_max_height(card, LV_VER_RES - 20, 0);   // kleiner Bildschirm: scrollen statt abschneiden
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(card, C_CARD, 0);
   lv_obj_set_style_radius(card, 26, 0);

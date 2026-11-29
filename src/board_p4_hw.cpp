@@ -16,6 +16,7 @@
 #include "esp_lcd_mipi_dsi.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
+#include "esp_lcd_panel_rgb.h"
 #include "esp_ldo_regulator.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -74,8 +75,54 @@ static bool i2c_probe(uint8_t addr) {
   return Wire.endTransmission() == 0;
 }
 
+// ---------------------------------------------------------------- Hilfs-Controller STC8H1K (CrowPanel Advanced 5")
+// I2C 0x2F, je Register ein Byte: 0x18+n = Ausgang n (2 = Verstaerker, Low = an), 0x20 = Licht-PWM 0..100 %.
+static const uint8_t STC8_ADDR = 0x2F, STC8_REG_AMP = 0x18 + 2, STC8_REG_BL = 0x20;
+
+static bool stc8_write(uint8_t reg, uint8_t val) {
+  if (!s_i2c_mtx) return false;
+  I2CLock l;
+  Wire.beginTransmission(STC8_ADDR);
+  Wire.write(reg);
+  Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+
+static bool stc8_read(uint8_t reg, uint8_t &val) {
+  if (!s_i2c_mtx) return false;
+  I2CLock l;
+  Wire.beginTransmission(STC8_ADDR);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;   // Repeated Start wie Elecrows i2c_master_write_read_device
+  if (Wire.requestFrom(STC8_ADDR, (uint8_t)1) != 1) return false;
+  val = Wire.read();
+  return true;
+}
+
+// Akku am STC8: Register 0x00.. = Battery_info_t (u32 ADC-mV, u32 Akku-mV, u8 %, u8 Ladezustand, u8 LED), je Byte
+// einzeln lesen (Elecrow: ein Block-Lesen scheitert mit der aktuellen STC8-Firmware). Akku-mV = Bytes 4..7, LSB zuerst.
+static float stc8_battery() {
+  uint32_t mv = 0;
+  for (int i = 0; i < 4; i++) {
+    uint8_t b;
+    if (!stc8_read(4 + i, b)) return -1;
+    mv |= (uint32_t)b << (8 * i);
+  }
+  return mv / 1000.0f;
+}
+
+bool p4_amp(bool on) {
+  if (!p4_board().stc8) return false;
+  if (!stc8_write(STC8_REG_AMP, on ? 0 : 1)) log_w("STC8: Verstärker nicht geschaltet");
+  return true;
+}
+
 // ---------------------------------------------------------------- Hintergrundlicht (LEDC, 10 Bit)
 static void backlight_apply(uint8_t pct) {
+  if (B->stc8) {   // Licht ueber den STC8 (MT9201-Treiber), nicht ueber einen GPIO
+    stc8_write(STC8_REG_BL, pct);
+    return;
+  }
   if (B->bl_pwm < 0) return;
   if (!s_bl_init) {
     ledcAttach(B->bl_pwm, 30000, 10);
@@ -114,7 +161,15 @@ bool board_is_dimmed() { return s_dimmed; }
 #define P4_VBAT_DIV 2.0f    // Teilerverhaeltnis (2 x 100 kOhm)
 #endif
 float board_battery_voltage() {
+  if (p4_board().stc8) {   // 5": der STC8 misst den Akku (Spannungsteiler an seinem ADC), Akku an J3
+    static uint8_t good = 0;
+    float v = stc8_battery();
+    bool ok = v > 2.8f && v < 4.5f;   // ohne Akku oder unplausibel = nicht anzeigen
+    good = ok ? (good < 3 ? good + 1 : 3) : 0;
+    return good >= 3 ? v : -1;
+  }
 #if P4_VBAT_GPIO >= 0
+  if (p4_board().no_vbat) return -1;   // GPIO 49 ist auf diesem Board anders belegt (5": SDIO zum Funkchip)
   static bool init = false;
   static uint8_t good = 0;
   if (!init) {
@@ -320,7 +375,58 @@ static bool IRAM_ATTR on_trans_done(esp_lcd_panel_handle_t, esp_lcd_dpi_panel_ev
   return false;
 }
 
+// ---------------------------------------------------------------- Display paralleles RGB (CrowPanel Advanced 5")
+static bool IRAM_ATTR on_rgb_trans_done(esp_lcd_panel_handle_t, const esp_lcd_rgb_panel_event_data_t *, void *) {
+  lv_disp_flush_ready(&s_disp_drv);
+  return false;
+}
+
+static bool lcd_init_rgb() {
+  const P4RgbDef &r = *B->rgb;
+  esp_lcd_rgb_panel_config_t cfg;
+  memset(&cfg, 0, sizeof(cfg));
+  cfg.clk_src = LCD_CLK_SRC_DEFAULT;
+  cfg.timings.pclk_hz = (uint32_t)(B->dpi_mhz * 1000000.0f);
+  cfg.timings.h_res = B->h_res;
+  cfg.timings.v_res = B->v_res;
+  cfg.timings.hsync_pulse_width = B->hpw;
+  cfg.timings.hsync_back_porch = B->hbp;
+  cfg.timings.hsync_front_porch = B->hfp;
+  cfg.timings.vsync_pulse_width = B->vpw;
+  cfg.timings.vsync_back_porch = B->vbp;
+  cfg.timings.vsync_front_porch = B->vfp;
+  cfg.timings.flags.pclk_active_neg = r.pclk_neg;
+  cfg.timings.flags.pclk_idle_high = r.pclk_idle_high;
+  cfg.data_width = 16;
+  cfg.num_fbs = 1;              // ein Bildspeicher im PSRAM (800x480x2 = 750 KB), LVGL zeichnet Ausschnitte hinein
+  cfg.bounce_buffer_size_px = 0;
+  cfg.dma_burst_size = 64;
+  cfg.hsync_gpio_num = r.hsync;
+  cfg.vsync_gpio_num = r.vsync;
+  cfg.de_gpio_num = r.de;
+  cfg.pclk_gpio_num = r.pclk;
+  cfg.disp_gpio_num = -1;
+  for (int i = 0; i < 16; i++) cfg.data_gpio_nums[i] = r.data[i];
+  cfg.flags.fb_in_psram = 1;
+  esp_err_t e = esp_lcd_new_rgb_panel(&cfg, &s_panel);
+  if (e != ESP_OK) {
+    log_e("RGB-Panel: %s", esp_err_to_name(e));
+    s_panel = nullptr;
+    return false;
+  }
+  esp_lcd_panel_reset(s_panel);
+  esp_lcd_panel_init(s_panel);
+  void *fb = board_framebuffer();
+  if (fb) memset(fb, 0, (size_t)B->h_res * B->v_res * 2);   // schwarz, bevor das Licht angeht
+  esp_lcd_rgb_panel_event_callbacks_t cbs = {};
+  cbs.on_color_trans_done = on_rgb_trans_done;   // Zeichenpuffer kopiert -> LVGL darf ihn wieder benutzen
+  esp_lcd_rgb_panel_register_event_callbacks(s_panel, &cbs, nullptr);
+  log_i("Display %dx%d RGB, %.1f MHz", B->h_res, B->v_res, B->dpi_mhz);
+  return true;
+}
+
 static bool lcd_init() {
+  if (B->lcd == P4_LCD_RGB) return B->rgb && lcd_init_rgb();
   ldo_on(B->ldo_mipi_chan, B->ldo_mipi_mv);
   ldo_on(B->ldo_aux_chan, B->ldo_aux_mv);
 
@@ -390,7 +496,9 @@ static bool lcd_init() {
 
 void *board_framebuffer() {
   void *fb = nullptr;
-  if (s_panel) esp_lcd_dpi_panel_get_frame_buffer(s_panel, 1, &fb);
+  if (!s_panel) return nullptr;
+  if (B->lcd == P4_LCD_RGB) esp_lcd_rgb_panel_get_frame_buffer(s_panel, 1, &fb);
+  else esp_lcd_dpi_panel_get_frame_buffer(s_panel, 1, &fb);
   return fb;
 }
 
@@ -407,6 +515,10 @@ bool board_init() {
   // WLAN/Bluetooth laufen ueber den C6: SDIO-Pins vor dem ersten WiFi-Aufruf festlegen
   WiFi.setPins(B->c6_clk, B->c6_cmd, B->c6_d0, B->c6_d1, B->c6_d2, B->c6_d3, B->c6_rst);
   Wire.begin(B->i2c_sda, B->i2c_scl, 400000);
+  if (B->stc8) {   // Licht und Verstaerker aus, bis das erste Bild steht (Elecrow: erst Licht 0, dann Panel)
+    stc8_write(STC8_REG_BL, 0);
+    stc8_write(STC8_REG_AMP, 1);
+  }
   rtc_probe();
   if (!lcd_init()) return false;
   touch_init();

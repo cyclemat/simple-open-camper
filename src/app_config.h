@@ -27,7 +27,10 @@
 #define UI_KNOB 1
 #define UI_WEB_SETUP 1
 #define UI_LEDRING 8
-#else                    // Waveshare ESP32-S3-Touch-LCD-7B, CrowPanel Advanced 7" (P4)
+#elif defined(P4_LCD_W) && defined(P4_LCD_H)   // P4-Panel mit anderer Groesse, z. B. CrowPanel Advanced 5" (800x480)
+#define LCD_H_RES P4_LCD_W
+#define LCD_V_RES P4_LCD_H
+#else                    // Waveshare ESP32-S3-Touch-LCD-7B, CrowPanel Advanced 7"/9"/10,1" (P4)
 #define LCD_H_RES 1024
 #define LCD_V_RES 600
 #endif

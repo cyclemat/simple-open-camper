@@ -33,6 +33,10 @@ ENVS = [
     ('crowpanel-p4-sock32', 'p4-sock32', 'panel-crowpanel-p4'),
     ('crowpanel-p4-sock32-es', 'p4-sock32', 'panel-crowpanel-p4-es'),
     ('crowpanel-p4-sock32-fr', 'p4-sock32', 'panel-crowpanel-p4-fr'),
+    # CrowPanel Advanced 5" (Beta): eigene Firmware (800x480, RGB); 9"/10,1" nehmen die 7"-Dateien
+    ('crowpanel-p4-5', 'p4-sock32', 'panel-crowpanel-p4-5'),
+    ('crowpanel-p4-5-es', 'p4-sock32', 'panel-crowpanel-p4-5-es'),
+    ('crowpanel-p4-5-fr', 'p4-sock32', 'panel-crowpanel-p4-5-fr'),
     ('crowpanel-146-sock32', 'crowpanel146-sock32', 'panel-crowpanel-146'),
     ('crowpanel-146-sock32-es', 'crowpanel146-sock32', 'panel-crowpanel-146-es'),
     ('crowpanel-146-sock32-fr', 'crowpanel146-sock32', 'panel-crowpanel-146-fr'),

@@ -225,7 +225,9 @@ void ui_detail_open(const std::string &key) {
   lv_obj_t *card = d->card = lv_obj_create(d->overlay);
   ui_plain(card);
   lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_size(card, d->has_color ? 840 : 600, LV_SIZE_CONTENT);
+  const int card_w = LV_MIN(d->has_color ? 840 : 600, LV_HOR_RES - 40);   // 800x480: schmaler
+  lv_obj_set_size(card, card_w, LV_SIZE_CONTENT);
+  lv_obj_set_style_max_height(card, LV_VER_RES - 20, 0);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(card, C_CARD, 0);
   lv_obj_set_style_radius(card, 26, 0);
@@ -255,7 +257,7 @@ void ui_detail_open(const std::string &key) {
   lv_obj_center(d->hdr_icon);
   d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
   lv_label_set_long_mode(d->title, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(d->title, (d->has_color ? 840 : 600) - 56 - 64 - 20 - 130);
+  lv_obj_set_width(d->title, card_w - 56 - 64 - 20 - 130);
   lv_obj_align(d->title, LV_ALIGN_TOP_LEFT, 84, 2);
   std::string sub = v.vendor.empty() ? v.model : v.vendor + " " + v.model;
   if (!v.ep.empty()) sub += tr("  ·  Kanal ") + v.ep;

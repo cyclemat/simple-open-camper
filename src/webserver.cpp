@@ -700,7 +700,7 @@ static esp_err_t h_bg_post(httpd_req_t *req) {
   int w, h;
   if (!bg_jpeg_size((const uint8_t *)buf, got, w, h) || w != LCD_H_RES || h != LCD_V_RES) {
     heap_caps_free(buf);
-    return send_err(req, "400 Bad Request", "Bild muss ein JPEG mit 1024×600 Pixeln sein");
+    return send_err(req, "400 Bad Request", "Bild muss ein JPEG in der Bildschirmgröße sein");
   }
   bg_remove(page);   // auch alte Kopien (Flash bzw. Rohbild) loswerden
   bool ok = fs_write(bg_store_path(page), buf, got);

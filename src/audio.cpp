@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <mutex>
 #include "sdcard.h"
+#include "board_p4.h"
 #include "i18n/i18n.h"
 
 #define MINIMP3_IMPLEMENTATION
@@ -78,14 +79,22 @@ static void save(const AudioCfg &c) {
 }
 
 static void amp(bool on) {
+#if BOARD_P4
+  if (p4_amp(on)) return;   // CrowPanel 5": Verstaerker haengt am STC8, nicht an einem GPIO
+#endif
   gpio_set_level((gpio_num_t)AUDIO_PIN_AMP, on ? AUDIO_AMP_ON_LEVEL : !AUDIO_AMP_ON_LEVEL);
 }
 
 void audio_begin() {
-  gpio_config_t g = {};
-  g.pin_bit_mask = 1ULL << AUDIO_PIN_AMP;
-  g.mode = GPIO_MODE_OUTPUT;
-  gpio_config(&g);
+#if BOARD_P4
+  if (!p4_board().stc8)
+#endif
+  {
+    gpio_config_t g = {};
+    g.pin_bit_mask = 1ULL << AUDIO_PIN_AMP;
+    g.mode = GPIO_MODE_OUTPUT;
+    gpio_config(&g);
+  }
   amp(false);   // Verstaerker aus, solange nichts spielt (kein Rauschen)
   Preferences p;
   AudioCfg c;

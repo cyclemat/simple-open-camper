@@ -26,10 +26,14 @@ TESTS = {}
 # Sprachvarianten aus release/ (eigene Quelle je Sprache): Geraet -> [(Kuerzel, Datei, Bezeichnung)]
 LANGS = {
     'p4': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
+    'p45': [('es', 'panel-crowpanel-p4-5-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-5-fr.bin', 'Français (Französisch)')],
+    'p49': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
+    'p410': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
     'rund': [('es', 'panel-crowpanel-146-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-146-fr.bin', 'Français (Französisch)')],
 }
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
 P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
+P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicheraufteilung
 
 # id, Bereich, Name, Beschreibung, Chip (ESP Web Tools), Datei im Release, Umgebung (lokal), Updater bei 0x2F0000
 DEVICES = [
@@ -38,6 +42,15 @@ DEVICES = [
      'und Regeln vorher auf SD sichern. Funkchip ESP32-C6: Das Panel prüft dessen Firmware selbst und bietet das Update im '
      'Editor unter Einstellungen → Info an (Internet nötig)',
      'ESP32-P4', 'panel-crowpanel-p4.bin', 'crowpanel-p4', False),
+    ('p45', 'panel', 'CrowPanel Advanced 5" (Beta)', 'ESP32-P4, 800 × 480 – eigene Firmware (Display per RGB statt MIPI-DSI, '
+     'Licht über den STC8-Chip), Zigbee-Funkmodul im Steckplatz wie beim 7", Akkumessung. Beta: an echter Hardware noch nicht getestet',
+     'ESP32-P4', 'panel-crowpanel-p4-5.bin', 'crowpanel-p4-5', False),
+    ('p49', 'panel', 'CrowPanel Advanced 9" (Beta)', 'ESP32-P4, 1024 × 600 – nutzt die Firmware des 7" (laut Elecrow gleiche '
+     'Platine V1.2). Beta: auf dem 9" noch nicht getestet',
+     'ESP32-P4', 'panel-crowpanel-p4.bin', None, False),
+    ('p410', 'panel', 'CrowPanel Advanced 10,1" (Beta)', 'ESP32-P4, 1024 × 600 – nutzt die Firmware des 7" (laut Elecrow gleiche '
+     'Platine V1.2). Beta: auf dem 10,1" noch nicht getestet',
+     'ESP32-P4', 'panel-crowpanel-p4.bin', None, False),
     ('ws7', 'panel', 'Waveshare 7" (7B)', 'ESP32-S3, 1024 × 600', 'ESP32-S3', 'panel-waveshare-7b.bin', 'waveshare-7b', False),
     ('ws7v', 'panel', 'Waveshare 7" – Victron-Edition', 'ESP32-S3, nur Victron/Gas/Akkus/Shelly (Beta)', 'ESP32-S3', None,
      'waveshare-7b-victron', False),
@@ -117,7 +130,7 @@ def build_online(rel, boot):
             s['komplett'] = mk
             if os.path.exists(os.path.join(ROOT, 'release', 'ota', f)) and did != 'h2':
                 extra = []
-                if did == 'p4' and all(os.path.exists(os.path.join(ROOT, 'release', 'ota', x)) for x, _ in P4_UPD_EXTRA):
+                if did in P4_IDS and all(os.path.exists(os.path.join(ROOT, 'release', 'ota', x)) for x, _ in P4_UPD_EXTRA):
                     extra = [(up + 'release/ota/' + x, o) for x, o in P4_UPD_EXTRA]
                 mk = 'm/%s-%s-update.json' % (did, key)
                 json.dump(manifest(name, v, chip, extra + boot_part + [(up + 'release/ota/' + f, APP_OFFSET)], False),

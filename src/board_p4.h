@@ -15,8 +15,17 @@
 #define P4_DEFAULT_BOARD "crowpanel7-v12"
 #endif
 
-enum P4LcdDriver : uint8_t { P4_LCD_EK79007 = 1 };
+// EK79007: MIPI-DSI (CrowPanel Advanced 7"/9"/10,1"); RGB: paralleles 16-Bit-RGB565 (CrowPanel Advanced 5")
+enum P4LcdDriver : uint8_t { P4_LCD_EK79007 = 1, P4_LCD_RGB = 2 };
 enum P4TouchDriver : uint8_t { P4_TOUCH_GT911 = 1 };
+
+// Paralleles RGB-Display: Steuer- und Datenleitungen (Daten 0..15 = B3..B7, G2..G7, R3..R7)
+struct P4RgbDef {
+  int8_t pclk, de, hsync, vsync;
+  int8_t data[16];
+  bool pclk_neg;        // Daten bei fallender Flanke uebernehmen
+  bool pclk_idle_high;
+};
 
 struct P4BoardDef {
   const char *id;      // Schluessel in den Einstellungen, z. B. "crowpanel7-v12"
@@ -44,6 +53,10 @@ struct P4BoardDef {
   int8_t c6_clk, c6_cmd, c6_d0, c6_d1, c6_d2, c6_d3, c6_rst;
   // SD-Karte (SDMMC, 1 Bit)
   int8_t sd_cmd, sd_clk, sd_d0;
+  // --- ab hier nur bei Boards, die es brauchen (fehlt der Eintrag: nullptr / false)
+  const P4RgbDef *rgb;    // nur bei P4_LCD_RGB; dann gelten dpi_mhz und die Porches fuer den RGB-Takt
+  bool stc8;              // Hilfs-Controller STC8H1K (I2C 0x2F): Hintergrundlicht (PWM 0) und Verstaerker (Ausgang 2)
+  bool no_vbat;           // GPIO der Akkumessung (P4_VBAT_GPIO) ist auf diesem Board anders belegt
 };
 
 extern const P4BoardDef P4_BOARDS[];
@@ -52,3 +65,4 @@ extern const size_t P4_BOARD_COUNT;
 const P4BoardDef *p4_board_find(const char *id);   // nullptr = unbekannt
 const P4BoardDef &p4_board();                       // aktives Board (Einstellung, sonst P4_DEFAULT_BOARD)
 bool p4_board_select(const char *id);               // speichern; gilt nach dem Neustart
+bool p4_amp(bool on);   // Verstaerker ueber den STC8 schalten; false = Board hat keinen STC8 (dann GPIO wie bisher)
