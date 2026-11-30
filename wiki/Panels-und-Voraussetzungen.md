@@ -5,6 +5,7 @@
 - Ein Panel – Vergleich siehe [Welches Panel?](#welches-panel):
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) oder als
   kleines rundes Panel das **Elecrow CrowPanel 1,46" Rotary** (EC-S3-1.46); *(Beta)* auch CrowPanel Advanced 5", 9" und 10,1"
+  sowie das runde 4"-Panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C)
 - MQTT-Broker mit **Zigbee2MQTT** (z. B. SMHUB Nano)
 - VS Code mit **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD-Karte (FAT32/exFAT) für Hintergründe und Sicherungen
@@ -26,6 +27,7 @@
 | **EC-S3-7-V1.5** | Elecrow CrowPanel Advance 7" HMI (**ESP32-S3**), 800 × 480 – anderer Chip, **nicht unterstützt** (siehe unten) |
 | **WS-S3-7B** | Waveshare ESP32-S3-Touch-LCD-7B |
 | **EC-S3-1.46** | Elecrow CrowPanel 1,46" Rotary (rund, ESP32-S3) |
+| **WS-P4-4C** | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4", 720 × 720, ESP32-P4) – Oberfläche wie das runde Panel *(Beta)* |
 | **CYD-ESP32-2.8** | „Cheap Yellow Display“ ESP32-2432S028R (2,8", ESP32) – Victron-Display, Satellit, Zusatzdisplay |
 
 Beide große Panels haben 7 Zoll und 1024 × 600 Bildpunkte und laufen mit derselben Firmware und demselben Editor.
@@ -121,6 +123,27 @@ P4-Firmware (auch die des 5") läuft darauf **nicht**. Alle 7"-Panels mit **P4**
 Drehknopf, LED-Ring; Umgebung `crowpanel-146`, Ordner `crowpanel146/`): kleines Panel bzw. Zusatzdisplay für eine
 Kachel je Bildschirm. Ohne Einstellungsmenü – eingerichtet wird im Browser (eigenes WLAN mit Captive Portal).
 Bezugsquelle: [bei Amazon](https://link.amazon/B02xEzSrj).
+
+#### Rundes 4"-Panel – Waveshare ESP32-P4-WIFI6-Touch-LCD-4C *(Beta, noch nicht getestet)*
+
+WS-P4-4C: ESP32-P4 mit Funkchip ESP32-C6 (WLAN 6, BLE 5), 32 MB PSRAM, 32 MB Flash, rundes 4"-IPS-Display
+**720 × 720** (MIPI-DSI, Treiber JD9365), Touch GT911, SD-Karte. Bezugsquelle: [bei Amazon](https://link.amazon/B0jhvEjNU).
+
+- **Oberfläche wie beim runden 1,46"-Panel**, nur doppelt so groß: eine große runde Kachel je Bildschirm, **links/rechts
+  wischen** = nächstes Gerät, **hoch/runter wischen** = Werte des Geräts einzeln und groß, antippen = schalten. Kein
+  Einstellungsmenü am Display – eingerichtet wird im Browser (eigenes WLAN mit Captive Portal unter 4.3.2.1). Kein
+  Drehknopf, kein LED-Ring.
+- **Zwei Firmware-Dateien wegen der Chip-Revision:** Waveshares Beispiele sind auf den ESP32-P4 der **Revision v3.x**
+  eingestellt, es gibt aber auch Boards mit älterem Chip – für v3.x `panel-waveshare-p4-4c.bin` (Umgebung `waveshare-p4-4c`,
+  eigener Ordner `p4-rund4/` mit eigenem Framework). Für Boards mit dem **älteren Chip v1.x** gibt es
+  `panel-waveshare-p4-4c-r1.bin` (Umgebung `waveshare-p4-4c-r1` in `p4-sock32/`). Welche Revision drin ist, zeigt
+  `esptool` beim Verbinden („Chip is ESP32-P4 (revision v3.1)“); startet die eine Datei nicht, die andere nehmen.
+- **Noch nicht drin:** Ton (das Board hat einen ES8311-Codec, der eigens angesteuert werden muss) und das
+  Zigbee-Funkmodul (kein Steckplatz; denkbar über die UART-Buchse).
+- Die Funkchip-Pins (SDIO) sind die Standardbelegung von Espressif für den P4 (Waveshares Beispiele setzen keine
+  eigenen). Meldet das Panel „Funkchip antwortet nicht“, bitte als
+  [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues) melden – ebenso alles andere (Bild, Touch,
+  Licht, WLAN, Bluetooth, SD-Karte).
 
 ### 🔌 Anschlüsse und freie GPIOs am CrowPanel P4
 

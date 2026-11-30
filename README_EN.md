@@ -130,6 +130,7 @@ of your motorhome. You build the layout in the browser editor served by the pane
 - A panel – see [Which panel?](#which-panel) for a comparison:
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) or, as a
   small round panel, the **Elecrow CrowPanel 1.46" Rotary** (EC-S3-1.46); *(beta)* also CrowPanel Advanced 5", 9" and 10.1"
+  and the round 4" panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C)
 - MQTT broker with **Zigbee2MQTT** (e.g. SMHUB Nano)
 - VS Code with **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD card (FAT32/exFAT) for backgrounds and backups
@@ -152,6 +153,7 @@ only where it matters for the firmware).
 | **EC-S3-7-V1.5** | Elecrow CrowPanel Advance 7" HMI (**ESP32-S3**), 800 × 480 – different chip, **not supported** (see below) |
 | **WS-S3-7B** | Waveshare ESP32-S3-Touch-LCD-7B |
 | **EC-S3-1.46** | Elecrow CrowPanel 1.46" Rotary (round, ESP32-S3) |
+| **WS-P4-4C** | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (round 4", 720 × 720, ESP32-P4) – same interface as the round panel *(beta)* |
 | **CYD-ESP32-2.8** | "Cheap Yellow Display" ESP32-2432S028R (2.8", ESP32) – Victron display, satellite, extra display |
 
 Both large panels are 7 inch with 1024 × 600 pixels and run the same firmware and the same editor. The difference is
@@ -248,6 +250,26 @@ Under an almost identical name Elecrow also sells a **7" panel with 800 × 480**
 LED ring; environment `crowpanel-146`, folder `crowpanel146/`): small panel or additional display with one tile per
 screen. No settings menu – set up in the browser (own Wi-Fi with captive portal). Where to buy:
 [on Amazon](https://link.amazon/B02xEzSrj).
+
+#### Round 4" panel – Waveshare ESP32-P4-WIFI6-Touch-LCD-4C *(beta, not yet tested)*
+
+WS-P4-4C: ESP32-P4 with ESP32-C6 radio chip (Wi-Fi 6, BLE 5), 32 MB PSRAM, 32 MB flash, round 4" IPS display
+**720 × 720** (MIPI-DSI, JD9365 driver), GT911 touch, SD card. Where to buy: [on Amazon](https://link.amazon/B0jhvEjNU).
+
+- **Same interface as the round 1.46" panel**, just twice the size: one large round tile per screen, **swipe left/right**
+  = next device, **swipe up/down** = the device's values one at a time in large print, tap = switch. No settings menu
+  on the display – set up in the browser (own Wi-Fi with captive portal at 4.3.2.1). No rotary knob, no LED ring.
+- **Two firmware files because of the chip revision:** Waveshare's examples are set up for the ESP32-P4 **revision
+  v3.x**, but there are also boards with the older chip – for v3.x use `panel-waveshare-p4-4c.bin` (environment `waveshare-p4-4c`, own
+  folder `p4-rund4/` with its own framework). For boards with the **older chip v1.x** there is
+  `panel-waveshare-p4-4c-r1.bin` (environment `waveshare-p4-4c-r1` in `p4-sock32/`). `esptool` shows the revision when
+  connecting ("Chip is ESP32-P4 (revision v3.1)"); if one file does not start, use the other.
+- **Not included yet:** sound (the board has an ES8311 codec that needs its own driver) and the Zigbee radio module (no
+  slot; possible via the UART socket).
+- The radio chip pins (SDIO) are Espressif's default assignment for the P4 (Waveshare's examples don't set their own).
+  If the panel reports that the radio chip does not respond, please open a
+  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) – likewise for anything else (picture, touch,
+  backlight, Wi-Fi, Bluetooth, SD card).
 
 ### 🔌 Connectors and free GPIOs on the CrowPanel P4
 
@@ -1093,13 +1115,25 @@ MPU-6050 goes on the same pins as the OLED (SDA GPIO 5, SCL GPIO 6). To protect 
 and fully white every 20 minutes.
 
 **16-channel relay board** (environment `satellite-relay16`, ESP32-WROOM-32E with 2× 74HC595) –
-[relay board on Amazon](https://link.amazon/B08IzxSMo), [USB-TTL adapter on Amazon](https://link.amazon/B02ciSu8U):
+[relay board on Amazon](https://link.amazon/B0iiq4OLG), [USB-TTL adapter on Amazon](https://link.amazon/B02ciSu8U):
 
 - The board has **no USB port** – to flash it you need a **USB-TTL adapter** with 3.3 V levels: adapter TX to board
   RX, RX to TX, GND to GND. To flash, hold **IO0 to GND while powering on** (or press BOOT), then release.
 - It needs its **own 5 V supply** – the adapter is not enough (switching relays would otherwise make the voltage
   drop or the USB connection break). Connect the GND of board and adapter.
 - Later updates go through the satellite's web interface, without the adapter.
+
+**4-channel MOSFET board** *(Beta, untested)* (diymore „DC 5-60V 4 Way MOS Switch Module“, ESP32-WROOM-32E) –
+[on Amazon](https://link.amazon/B0bRpt0Lw):
+
+- Environment `satellite` (regular ESP32). In the satellite's web interface create four outputs:
+  **GPIO 16, 17, 26, 27** = channel 1–4 (active high). Status LED on GPIO 23. Pin map taken from the Tasmota template.
+- Supply 5–60 V (12 V recommended) or 5 V via USB-C. N-channel MOSFETs up to 60 V switch the **negative side**
+  (low side): load to plus, its minus to the output terminal.
+- Being MOSFETs, the channels can be **dimmed and combined into colour lights** *(Beta)* – choose the “type” per entry,
+  e.g. **4 × single-colour dimmer** (4 white strips), **RGB + dimmer** (colour strip plus a white one) or **RGBW** (one
+  strip, white via the white channel); for warm/cold white strips “warm/cold white” (2 channels).
+- Flashing: if the board does not show up via USB-C, use the UART header and a USB-TTL adapter as above.
 
 **What a satellite reads and switches**
 
@@ -1111,6 +1145,7 @@ and fully white every 20 minutes.
 | 📈 Analog | up to 4 inputs (ADC1, see above) | two points to convert mV into the value |
 | 📐 MPU-6050 (GY-521) | tilt, lengthwise and crosswise | zero point via button, smoothing see below |
 | 🔌 Switches | up to 8 outputs (relays) | active low selectable, state after boot: off / on / last |
+| 🌈 Dimmers and colour lights *(Beta)* | selectable per switch: dimmer (1 channel), warm/cold white (2), RGB (3), RGBW (4) | PWM outputs for MOSFET/LED drivers; on the panel a light window with colour wheel or colour temperature, in Home Assistant as a light with brightness (relays stay switches) |
 | 🔘 Inputs | up to 8 contacts or buttons | pull-up and invert selectable |
 
 **Three ways to the panel** – each can be enabled on the satellite:
@@ -1317,6 +1352,7 @@ authors!
 | | [flip-dots/SolixBLE](https://github.com/flip-dots/SolixBLE) | MIT | Anker SOLIX: login, packets, field mapping per model |
 | | [rabits/ha-ef-ble](https://github.com/rabits/ha-ef-ble) | Apache-2.0 | EcoFlow: login, encryption, data structures; **key table taken over** (`src/third_party/ecoflow/ef_keydata.h`) |
 | Round panel (`src/board_crowpanel146.cpp`) | [Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display](https://github.com/Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display) | no licence stated | Pin assignment, display init commands |
+| Waveshare 4" round (`src/board_p4_hw.cpp`, `src/board_p4_boards.cpp`) | [waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC), BSP `waveshare/esp32_p4_wifi6_touch_lcd_xc` | Apache-2.0 | Pin assignment, timings; **display init commands (JD9365) taken over** |
 
 For the project licence see [Licence](#licence). The licences of the references apply to their code, not to the
 own implementation here. For the iNet X, the original

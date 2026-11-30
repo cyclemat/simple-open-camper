@@ -10,6 +10,7 @@ display-testing/sdkconfig.*
 p4/CMakeLists.txt
 p4/sdkconfig.*
 p4-sock32/sdkconfig.*
+p4-rund4/sdkconfig.*
 crowpanel146-sock32/sdkconfig.*
 sdkconfig.waveshare-7b
 sdkconfig.check-all

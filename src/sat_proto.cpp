@@ -209,6 +209,14 @@ void sat_to_json(JsonObject o, const SatPoint &p) {
   }
   if (p.kind == SP_SWITCH) o["nonce"] = p.nonce;
   if (p.kind == SP_SWITCH && p.bri >= 0) o["bri"] = p.bri;
+  if (p.kind == SP_SWITCH && p.lt >= SAT_LT_CCT) {
+    o["lt"] = p.lt;
+    if (p.lt == SAT_LT_CCT) o["ct"] = p.ct;
+    else {
+      o["hue"] = p.hue;
+      o["sat"] = p.hsat;
+    }
+  }
   if (!p.status.empty()) o["status"] = p.status;
   o["age"] = p.age_s;
 }
@@ -257,6 +265,11 @@ void sat_from_json(JsonObjectConst o, SatPoint &p) {
   p.odd = o["odd"] | false;
   p.nonce = o["nonce"] | 0u;
   p.bri = (int8_t)std::max(-1, std::min(100, (int)(o["bri"] | -1)));
+  int lt = o["lt"] | 0;
+  p.lt = lt >= SAT_LT_CCT && lt <= SAT_LT_RGBW ? (uint8_t)lt : 0;
+  p.hue = (int16_t)std::max(-1, std::min(359, (int)(o["hue"] | -1)));
+  p.hsat = (int8_t)std::max(-1, std::min(100, (int)(o["sat"] | -1)));
+  p.ct = (int16_t)std::max(-1, std::min(1000, (int)(o["ct"] | -1)));
   p.status = o["status"] | "";
   p.age_s = o["age"] | -1;
 }
@@ -390,12 +403,23 @@ size_t sat_adv_encode(uint8_t *out, size_t cap, const VictronInfo &v) {
 
 size_t sat_adv_encode(uint8_t *out, size_t cap, const SatPoint &p) {
   uint8_t id[6] = {(uint8_t)p.kind, p.idx, p.cls, 0, 0, 0};
-  uint8_t flags = (p.ok ? 1 : 0) | (p.on ? 2 : 0) | (p.odd ? 8 : 0);
+  // Schalter: statt des (unnoetigen) Messwerts Helligkeit und Farbe, gekennzeichnet mit Bit 4
+  bool light = p.kind == SP_SWITCH;
+  uint8_t flags = (p.ok ? 1 : 0) | (p.on ? 2 : 0) | (p.odd ? 8 : 0) | (light ? 16 : 0);
   SatType t = p.kind == SP_SWITCH ? SAT_T_SWITCH : SAT_T_SENSOR;
   if (!header(out, cap, 11, t, "", flags, id)) return 0;
   uint8_t *q = out + ADV_HDR;
-  float v = p.value;
-  memcpy(q, &v, 4);
+  if (light) {
+    q[0] = p.bri < 0 ? 0xFF : (uint8_t)p.bri;
+    q[1] = p.lt;
+    uint16_t c = 0;
+    if (p.lt == SAT_LT_CCT) c = p.ct < 0 ? 0 : (uint16_t)p.ct;
+    else if (p.lt >= SAT_LT_RGB) c = (uint16_t)(std::max(0, (int)p.hue) % 360) | ((uint16_t)std::max(0, std::min(100, (int)p.hsat)) << 9);
+    w16(q + 2, c);
+  } else {
+    float v = p.value;
+    memcpy(q, &v, 4);
+  }
   q[4] = p.probes;
   q[5] = (p.probes_n & 0x7F) | (p.odd ? 0x80 : 0);
   q[6] = p.nonce & 0xFF;
@@ -504,9 +528,21 @@ bool sat_adv_decode(const uint8_t *in, size_t len, const uint8_t key[16], const 
       sp.unit = sat_class_unit(sp.cls);
       sp.ok = flags & 1;
       sp.on = flags & 2;
-      float val;
-      memcpy(&val, p, 4);
-      sp.value = val;
+      if (sp.kind == SP_SWITCH && (flags & 16)) {   // Helligkeit und Farbe statt Messwert
+        sp.value = sp.on ? 1 : 0;
+        sp.bri = p[0] == 0xFF ? -1 : (int8_t)std::min<int>(100, p[0]);
+        sp.lt = p[1] >= SAT_LT_CCT && p[1] <= SAT_LT_RGBW ? p[1] : 0;
+        uint16_t c = r16(p + 2);
+        if (sp.lt == SAT_LT_CCT) sp.ct = (int16_t)c;
+        else if (sp.lt) {
+          sp.hue = (int16_t)((c & 0x1FF) % 360);
+          sp.hsat = (int8_t)std::min(100, c >> 9);
+        }
+      } else {
+        float val;
+        memcpy(&val, p, 4);
+        sp.value = val;
+      }
       sp.probes = p[4];
       sp.probes_n = p[5] & 0x7F;
       sp.odd = p[5] & 0x80;
@@ -574,5 +610,57 @@ bool sat_cmd_open(const uint8_t *in, size_t len, const uint8_t key[16], const st
   idx = md[8];
   val = md[9];
   nonce = (uint32_t)md[10] | ((uint32_t)md[11] << 8) | ((uint32_t)md[12] << 16) | ((uint32_t)md[13] << 24);
+  return true;
+}
+
+// ---------------------------------------------------------------- Farbbefehl Panel -> Satellit (20 Byte)
+size_t sat_cmd_seal_light(uint8_t *out, size_t cap, const uint8_t key[16], const std::string &target_ble_mac, uint16_t counter,
+                          SatPointKind kind, uint8_t idx, int hue, int sat, int ct, uint32_t nonce) {
+  uint8_t t[6];
+  if (cap < SAT_CMD_LIGHT_LEN || !mac_bytes(target_ble_mac, t)) return 0;
+  bool temp = ct > 0;
+  out[0] = 0xFF;
+  out[1] = 0xFF;
+  out[2] = 0x43;   // 'C'
+  out[3] = CMD_VER;
+  w16(out + 4, counter);
+  out[6] = 2;
+  out[7] = (uint8_t)kind;
+  out[8] = idx;
+  out[9] = temp ? 1 : 0;
+  out[10] = nonce & 0xFF;
+  out[11] = (nonce >> 8) & 0xFF;
+  out[12] = (nonce >> 16) & 0xFF;
+  out[13] = (nonce >> 24) & 0xFF;
+  w16(out + 14, (uint16_t)(temp ? std::min(1000, ct) : (std::max(0, hue) % 360)));
+  out[16] = temp ? 0 : (uint8_t)std::max(0, std::min(100, sat));
+  out[17] = 0;
+  w16(out + 18, crc16(out + 6, 12));
+  cmd_ctr(out + 6, SAT_CMD_LIGHT_LEN - 6, key, t, counter);
+  return SAT_CMD_LIGHT_LEN;
+}
+
+bool sat_cmd_open_light(const uint8_t *in, size_t len, const uint8_t key[16], const std::string &own_ble_mac, SatPointKind &kind,
+                        uint8_t &idx, int &hue, int &sat, int &ct, uint32_t &nonce) {
+  uint8_t t[6];
+  if (len != SAT_CMD_LIGHT_LEN || in[0] != 0xFF || in[1] != 0xFF || in[2] != 0x43 || in[3] != CMD_VER) return false;
+  if (!mac_bytes(own_ble_mac, t)) return false;
+  uint8_t md[SAT_CMD_LIGHT_LEN];
+  memcpy(md, in, len);
+  cmd_ctr(md + 6, SAT_CMD_LIGHT_LEN - 6, key, t, r16(md + 4));
+  if (crc16(md + 6, 12) != r16(md + 18)) return false;   // anderes Ziel oder falsches Passwort
+  if (md[6] != 2) return false;
+  kind = (SatPointKind)md[7];
+  idx = md[8];
+  nonce = (uint32_t)md[10] | ((uint32_t)md[11] << 8) | ((uint32_t)md[12] << 16) | ((uint32_t)md[13] << 24);
+  uint16_t a = r16(md + 14);
+  if (md[9] == 1) {
+    ct = a;
+    hue = sat = -1;
+  } else {
+    hue = a % 360;
+    sat = std::min<int>(100, md[16]);
+    ct = -1;
+  }
   return true;
 }

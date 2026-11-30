@@ -2306,7 +2306,13 @@ static esp_err_t h_sat_post(httpd_req_t *req) {
     if (!err.empty()) return send_err(req, "409 Conflict", err.c_str());
   }
   // Schalter am Satelliten: {"switch":"satio:<sat>/switch1","on":true}; Dimmer: {"switch":..,"bri":40} (0 = aus)
-  if (d["switch"].is<const char *>() && d["bri"].is<int>()) {
+  // Farblicht: {"switch":..,"hs":[30,80]} bzw. {"switch":..,"ct":250}
+  if (d["switch"].is<const char *>() && (d["hs"].is<JsonArrayConst>() || d["ct"].is<int>())) {
+    std::string err;
+    bool ok = d["ct"].is<int>() ? panelsat_light(d["switch"].as<const char *>(), -1, -1, d["ct"].as<int>(), &err)
+                                : panelsat_light(d["switch"].as<const char *>(), d["hs"][0] | 0, d["hs"][1] | 0, -1, &err);
+    if (!ok) return send_err(req, "409 Conflict", err.c_str());
+  } else if (d["switch"].is<const char *>() && d["bri"].is<int>()) {
     std::string err;
     if (!panelsat_dim(d["switch"].as<const char *>(), d["bri"].as<int>(), &err)) return send_err(req, "409 Conflict", err.c_str());
   } else if (d["switch"].is<const char *>()) {

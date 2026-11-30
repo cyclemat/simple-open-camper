@@ -87,7 +87,7 @@ static std::vector<Snap> collect() {
     s.mac = p.id;
     s.name = p.name;
     // Name, Einheit und Klasse: aendert sich etwas davon, meldet der Satellit die Entitaet in HA neu
-    s.model = std::string(sat_kind_name(p.kind)) + "|" + p.unit + "|" + std::to_string(p.cls);
+    s.model = std::string(sat_kind_name(p.kind)) + "|" + p.unit + "|" + std::to_string(p.cls) + "|" + std::to_string(p.lt);
     s.kind = sat_kind_name(p.kind);
     s.pt = p;
     fill(s, p);
@@ -126,13 +126,19 @@ bool sat_mqtt_publish(const std::string &topic, const std::string &payload) {
 static void handle_cmd_obj(JsonObjectConst d) {
   if (d["measure"].is<const char *>()) truma_measure(d["measure"].as<const char *>());
   // {"switch":"switch1","on":true}  (ohne "on": umschalten); Dimmer: {"switch":"switch1","bri":40} (0 = aus)
+  // Farblicht: {"switch":"switch1","hs":[30,80]} bzw. {"switch":"switch1","ct":250}, auch zusammen mit "bri"
   if (d["switch"].is<const char *>()) {
     SatPointKind k;
     uint8_t idx;
     if (sat_point_parse(d["switch"].as<const char *>(), k, idx) && k == SP_SWITCH) {
-      uint8_t val = d["bri"].is<int>() ? SAT_VAL_BRI0 + constrain(d["bri"].as<int>(), 0, 100)
-                                       : d["on"].is<bool>() ? (d["on"].as<bool>() ? 1 : 0) : 2;
-      sat_io_switch(idx, val);
+      bool color = false;
+      if (d["hs"].is<JsonArrayConst>()) color = sat_io_light(idx, d["hs"][0] | -1, d["hs"][1] | -1, -1);
+      else if (d["ct"].is<int>()) color = sat_io_light(idx, -1, -1, d["ct"].as<int>());
+      if (d["bri"].is<int>() || d["on"].is<bool>() || !color) {
+        uint8_t val = d["bri"].is<int>() ? SAT_VAL_BRI0 + constrain(d["bri"].as<int>(), 0, 100)
+                                         : d["on"].is<bool>() ? (d["on"].as<bool>() ? 1 : 0) : 2;
+        sat_io_switch(idx, val);
+      }
     }
   }
   if (d["reboot"] | false) ESP.restart();
@@ -145,14 +151,35 @@ static void handle_cmd(const char *data, int len) {
 }
 
 // <base>/<id>/switch/<punkt>/set  "ON" / "OFF" / "TOGGLE" (auch 1/0, true/false)
+// Dimmer/Farblicht (Home Assistant): .../bri/set "40" (0..100), .../hs/set "30,80", .../ct/set "250" (Mired)
 static void handle_set(const std::string &topic, const char *data, int len) {
   std::string pre = sat_topic("switch/").c_str();
   if (topic.compare(0, pre.size(), pre) != 0 || topic.size() < pre.size() + 5) return;
-  std::string pid = topic.substr(pre.size(), topic.size() - pre.size() - 4);
+  std::string rest = topic.substr(pre.size(), topic.size() - pre.size() - 4);   // ohne "/set"
+  std::string what;
+  size_t sl = rest.find('/');
+  if (sl != std::string::npos) {
+    what = rest.substr(sl + 1);
+    rest.resize(sl);
+  }
   SatPointKind k;
   uint8_t idx;
-  if (!sat_point_parse(pid, k, idx) || k != SP_SWITCH) return;
+  if (!sat_point_parse(rest, k, idx) || k != SP_SWITCH) return;
   std::string v(data, len);
+  if (what == "bri") {
+    sat_io_switch(idx, SAT_VAL_BRI0 + constrain(atoi(v.c_str()), 0, 100));
+    return;
+  }
+  if (what == "hs") {
+    float h = -1, s = -1;
+    if (sscanf(v.c_str(), "%f,%f", &h, &s) == 2) sat_io_light(idx, (int)lroundf(h), (int)lroundf(s), -1);
+    return;
+  }
+  if (what == "ct") {
+    sat_io_light(idx, -1, -1, atoi(v.c_str()));
+    return;
+  }
+  if (!what.empty()) return;
   for (auto &c : v) c = toupper((unsigned char)c);
   uint8_t val = (v == "ON" || v == "1" || v == "TRUE") ? 1 : (v == "OFF" || v == "0" || v == "FALSE") ? 0 : 2;
   sat_io_switch(idx, val);
@@ -167,6 +194,7 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
       s_mqtt_status = "verbunden";
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("cmd").c_str(), 0);
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("switch/+/set").c_str(), 0);
+      esp_mqtt_client_subscribe(s_mqtt, sat_topic("switch/+/+/set").c_str(), 0);   // Helligkeit/Farbe (Home Assistant)
 #if SAT_REMOTE
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("rd/tile").c_str(), 0);    // Kacheln vom Hauptpanel (alt)
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("rd/keys/#").c_str(), 0);  // eigene Kachelliste (gespeichert, in Teilen)
@@ -396,15 +424,39 @@ static void ha_point(const Snap &s) {
   ha_clear(key);
   const SatPoint &p = s.pt;
   std::string id = g_sat.id.c_str();
-  const char *comp = p.kind == SP_SWITCH ? "switch" : p.kind == SP_INPUT ? "binary_sensor" : "sensor";
+  bool light = p.kind == SP_SWITCH && p.bri >= 0;   // Dimmer und Farblicht: in HA als Licht mit Helligkeit
+  const char *comp = light ? "light" : p.kind == SP_SWITCH ? "switch" : p.kind == SP_INPUT ? "binary_sensor" : "sensor";
   std::string topic = std::string(g_sat.ha_prefix.c_str()) + "/" + comp + "/" + id + "/" + p.id + "/config";
+  if (p.kind == SP_SWITCH) {
+    // Art gewechselt (Schalter <-> Dimmer/Licht, auch aus aelteren Versionen): den anderen Eintrag in HA loeschen,
+    // sonst bleibt er als zweite Entitaet stehen (leere Konfiguration = entfernen)
+    publish(std::string(g_sat.ha_prefix.c_str()) + "/" + (light ? "switch" : "light") + "/" + id + "/" + p.id + "/config", "");
+  }
   std::string st = sat_topic(key.c_str()).c_str();
   JsonDocument d;
   d["name"] = p.name;
-  d["uniq_id"] = id + "_" + p.id;
+  d["uniq_id"] = id + "_" + p.id + (light ? "_light" : "");
   d["stat_t"] = st;
   d["avty_t"] = sat_topic("online").c_str();
-  if (p.kind == SP_SWITCH || p.kind == SP_INPUT) {
+  if (light) {
+    d["stat_val_tpl"] = "{{ 'ON' if value_json.on else 'OFF' }}";
+    d["cmd_t"] = st + "/set";
+    d["bri_cmd_t"] = st + "/bri/set";
+    d["bri_scl"] = 100;
+    d["bri_stat_t"] = st;
+    d["bri_val_tpl"] = "{{ value_json.bri }}";
+    if (p.lt == SAT_LT_CCT) {
+      d["clr_temp_cmd_t"] = st + "/ct/set";
+      d["clr_temp_stat_t"] = st;
+      d["clr_temp_val_tpl"] = "{{ value_json.ct }}";
+      d["min_mirs"] = SAT_CT_MIN;
+      d["max_mirs"] = SAT_CT_MAX;
+    } else if (p.lt >= SAT_LT_RGB) {
+      d["hs_cmd_t"] = st + "/hs/set";
+      d["hs_stat_t"] = st;
+      d["hs_val_tpl"] = "{{ value_json.hue }},{{ value_json.sat }}";
+    }
+  } else if (p.kind == SP_SWITCH || p.kind == SP_INPUT) {
     d["val_tpl"] = "{{ 'ON' if value_json.on else 'OFF' }}";
     if (p.kind == SP_SWITCH) d["cmd_t"] = st + "/set";
   } else {
@@ -571,6 +623,19 @@ static bool cmd_handle(const uint8_t *md, size_t len) {
   SatPointKind k;
   uint8_t idx, val;
   uint32_t nonce;
+  if (len == SAT_CMD_LIGHT_LEN) {   // Farbe / Farbtemperatur
+    int hue, sat, ct;
+    if (!sat_cmd_open_light(md, len, s_cmd_key, s_own_mac, k, idx, hue, sat, ct, nonce) || k != SP_SWITCH) {
+      log_w("Farbbefehl abgelehnt: Schluessel/Ziel passt nicht (Ziel %s)", s_own_mac.c_str());
+      return false;
+    }
+    if (!sat_io_light_nonce(idx, hue, sat, ct, nonce)) {
+      log_i("Farbbefehl Licht %u: Nonce veraltet, schon ausgefuehrt oder kein Farblicht", idx);
+      return false;
+    }
+    s_cmd_ok++;
+    return true;
+  }
   if (!sat_cmd_open(md, len, s_cmd_key, s_own_mac, k, idx, val, nonce) || k != SP_SWITCH) {
     log_w("Schaltbefehl abgelehnt: Schluessel/Ziel passt nicht (Satelliten-Passwort am Panel und hier gleich? Ziel %s)",
           s_own_mac.c_str());
@@ -590,7 +655,7 @@ static void udp_receive() {
     if (n <= 0) return;
     uint8_t b[64];
     int r = s_udp.read(b, sizeof(b));
-    if (r == 16 && b[0] == 0xFF && b[1] == 0xFF && b[2] == 0x43) {
+    if ((r == SAT_CMD_LEN || r == SAT_CMD_LIGHT_LEN) && b[0] == 0xFF && b[1] == 0xFF && b[2] == 0x43) {
       log_i("UDP-Schaltbefehl von %s", s_udp.remoteIP().toString().c_str());
       cmd_handle(b, r);
     } else if (s_udp.remoteIP() != WiFi.localIP()) {   // eigene Rundsendungen kommen hier auch an
@@ -922,7 +987,7 @@ void sat_send_loop() {
 
 // Bluetooth-Scan (truma.cpp): Herstellerdaten 0xFFFF – im Satelliten nur Schaltbefehle des Panels ('C')
 bool panelsat_on_adv(const std::string &, const uint8_t *md, size_t len, int) {
-  if (len != 16 || md[2] != 0x43) return false;
+  if ((len != SAT_CMD_LEN && len != SAT_CMD_LIGHT_LEN) || md[2] != 0x43) return false;
   return cmd_handle(md, len);
 }
 

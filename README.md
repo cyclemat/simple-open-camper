@@ -129,6 +129,7 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 - Ein Panel – Vergleich siehe [Welches Panel?](#welches-panel):
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) oder als
   kleines rundes Panel das **Elecrow CrowPanel 1,46" Rotary** (EC-S3-1.46); *(Beta)* auch CrowPanel Advanced 5", 9" und 10,1"
+  sowie das runde 4"-Panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C)
 - MQTT-Broker mit **Zigbee2MQTT** (z. B. SMHUB Nano)
 - VS Code mit **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD-Karte (FAT32/exFAT) für Hintergründe und Sicherungen
@@ -151,6 +152,7 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 | **EC-S3-7-V1.5** | Elecrow CrowPanel Advance 7" HMI (**ESP32-S3**), 800 × 480 – anderer Chip, **nicht unterstützt** (siehe unten) |
 | **WS-S3-7B** | Waveshare ESP32-S3-Touch-LCD-7B |
 | **EC-S3-1.46** | Elecrow CrowPanel 1,46" Rotary (rund, ESP32-S3) |
+| **WS-P4-4C** | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4", 720 × 720, ESP32-P4) – Oberfläche wie das runde Panel *(Beta)* |
 | **CYD-ESP32-2.8** | „Cheap Yellow Display“ ESP32-2432S028R (2,8", ESP32) – Victron-Display, Satellit, Zusatzdisplay |
 
 Beide große Panels haben 7 Zoll und 1024 × 600 Bildpunkte und laufen mit derselben Firmware und demselben Editor.
@@ -246,6 +248,27 @@ P4-Firmware (auch die des 5") läuft darauf **nicht**. Alle 7"-Panels mit **P4**
 Drehknopf, LED-Ring; Umgebung `crowpanel-146`, Ordner `crowpanel146/`): kleines Panel bzw. Zusatzdisplay für eine
 Kachel je Bildschirm. Ohne Einstellungsmenü – eingerichtet wird im Browser (eigenes WLAN mit Captive Portal).
 Bezugsquelle: [bei Amazon](https://link.amazon/B02xEzSrj).
+
+#### Rundes 4"-Panel – Waveshare ESP32-P4-WIFI6-Touch-LCD-4C *(Beta, noch nicht getestet)*
+
+WS-P4-4C: ESP32-P4 mit Funkchip ESP32-C6 (WLAN 6, BLE 5), 32 MB PSRAM, 32 MB Flash, rundes 4"-IPS-Display
+**720 × 720** (MIPI-DSI, Treiber JD9365), Touch GT911, SD-Karte. Bezugsquelle: [bei Amazon](https://link.amazon/B0jhvEjNU).
+
+- **Oberfläche wie beim runden 1,46"-Panel**, nur doppelt so groß: eine große runde Kachel je Bildschirm, **links/rechts
+  wischen** = nächstes Gerät, **hoch/runter wischen** = Werte des Geräts einzeln und groß, antippen = schalten. Kein
+  Einstellungsmenü am Display – eingerichtet wird im Browser (eigenes WLAN mit Captive Portal unter 4.3.2.1). Kein
+  Drehknopf, kein LED-Ring.
+- **Zwei Firmware-Dateien wegen der Chip-Revision:** Waveshares Beispiele sind auf den ESP32-P4 der **Revision v3.x**
+  eingestellt, es gibt aber auch Boards mit älterem Chip – für v3.x `panel-waveshare-p4-4c.bin` (Umgebung `waveshare-p4-4c`,
+  eigener Ordner `p4-rund4/` mit eigenem Framework). Für Boards mit dem **älteren Chip v1.x** gibt es
+  `panel-waveshare-p4-4c-r1.bin` (Umgebung `waveshare-p4-4c-r1` in `p4-sock32/`). Welche Revision drin ist, zeigt
+  `esptool` beim Verbinden („Chip is ESP32-P4 (revision v3.1)“); startet die eine Datei nicht, die andere nehmen.
+- **Noch nicht drin:** Ton (das Board hat einen ES8311-Codec, der eigens angesteuert werden muss) und das
+  Zigbee-Funkmodul (kein Steckplatz; denkbar über die UART-Buchse).
+- Die Funkchip-Pins (SDIO) sind die Standardbelegung von Espressif für den P4 (Waveshares Beispiele setzen keine
+  eigenen). Meldet das Panel „Funkchip antwortet nicht“, bitte als
+  [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues) melden – ebenso alles andere (Bild, Touch,
+  Licht, WLAN, Bluetooth, SD-Karte).
 
 ### 🔌 Anschlüsse und freie GPIOs am CrowPanel P4
 
@@ -1129,7 +1152,7 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 20 Minuten kurz ganz schwarz und ganz weiß.
 
 **16-fach-Relaisplatine** (Umgebung `satellite-relay16`, ESP32-WROOM-32E mit 2× 74HC595) –
-[Relaisplatine bei Amazon](https://link.amazon/B08IzxSMo), [USB-TTL-Wandler bei Amazon](https://link.amazon/B02ciSu8U):
+[Relaisplatine bei Amazon](https://link.amazon/B0iiq4OLG), [USB-TTL-Wandler bei Amazon](https://link.amazon/B02ciSu8U):
 
 - Die Platine hat **keinen USB-Anschluss** – zum Flashen brauchst du einen **USB-TTL-Wandler** mit 3,3-V-Pegel:
   TX des Wandlers an RX der Platine, RX an TX, GND an GND. Zum Flashen **IO0 beim Einschalten auf GND** halten
@@ -1137,6 +1160,18 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 - Sie braucht eine **eigene 5-V-Versorgung** – der Wandler reicht dafür nicht (beim Schalten der Relais bricht
   sonst die Spannung ein bzw. die USB-Verbindung ab). GND von Platine und Wandler verbinden.
 - Spätere Updates gehen über die Weboberfläche des Satelliten, ohne Wandler.
+
+**4-Kanal-MOSFET-Platine** *(Beta, ungetestet)* (diymore „DC 5-60V 4 Way MOS Switch Module“, ESP32-WROOM-32E) –
+[bei Amazon](https://link.amazon/B0bRpt0Lw):
+
+- Umgebung `satellite` (normaler ESP32). In der Weboberfläche des Satelliten vier Ausgänge anlegen:
+  **GPIO 16, 17, 26, 27** = Kanal 1–4 (aktiv High). Status-LED an GPIO 23. Belegung aus der Tasmota-Vorlage.
+- Versorgung 5–60 V (empfohlen 12 V) oder 5 V über USB-C. N-Kanal-MOSFETs bis 60 V schalten den **Minuspol**
+  (Low-Side): Verbraucher an Plus, sein Minus an die Ausgangsklemme.
+- Weil es MOSFETs sind, lassen sich die Kanäle **dimmen und zu Farblichtern zusammenfassen** *(Beta)* – je Eintrag die
+  „Art“ wählen, z. B. **4 × Dimmer einfarbig** (4 weiße Streifen), **RGB + Dimmer** (Farbstreifen und ein weißer) oder
+  **RGBW** (ein Streifen, Weiß über den Weißkanal); für Warm-/Kaltweiß-Streifen „Warm-/Kaltweiß“ (2 Kanäle).
+- Flashen: Meldet sich das Board nicht über USB-C, wie oben über die UART-Leiste mit USB-TTL-Wandler.
 
 **Was ein Satellit liest und schaltet**
 
@@ -1148,6 +1183,7 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe oben) | zwei Punkte zum Umrechnen von mV in den Wert |
 | 📐 MPU-6050 (GY-521) | Neigung längs und quer | Nullpunkt per Knopf, Beruhigung siehe unten |
 | 🔌 Schalter | bis 8 Ausgänge (Relais), 16 mit der Relaisplatine (`satellite-relay16`, 2× 74HC595) | aktiv Low wählbar, Zustand nach dem Start: aus / an / wie zuletzt |
+| 🌈 Dimmer und Farblicht *(Beta)* | je Schalter wählbar: Dimmer (1 Kanal), Warm-/Kaltweiß (2), RGB (3), RGBW (4) | PWM-Ausgänge für MOSFET/LED-Treiber; am Panel Lampenfenster mit Farbrad bzw. Farbtemperatur, in Home Assistant als Licht mit Helligkeit (Relais bleiben Schalter) |
 | 🔘 Eingänge | bis 8 Kontakte oder Taster | Pull-up und Umkehren wählbar |
 
 **Zwei Wege zum Panel** – am Satelliten einzeln einschaltbar (ab Werk ist beides aus):
@@ -1396,6 +1432,7 @@ gekennzeichnet. Vielen Dank an die Autorinnen und Autoren!
 | | [flip-dots/SolixBLE](https://github.com/flip-dots/SolixBLE) | MIT | Anker SOLIX: Anmeldung, Pakete, Feldzuordnung je Modell |
 | | [rabits/ha-ef-ble](https://github.com/rabits/ha-ef-ble) | Apache-2.0 | EcoFlow: Anmeldung, Verschlüsselung, Datenstrukturen; **Schlüsseltabelle übernommen** (`src/third_party/ecoflow/ef_keydata.h`) |
 | Rundes Panel (`src/board_crowpanel146.cpp`) | [Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display](https://github.com/Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display) | keine Lizenzangabe | Pinbelegung, Startbefehle des Displays |
+| Waveshare 4" rund (`src/board_p4_hw.cpp`, `src/board_p4_boards.cpp`) | [waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC), BSP `waveshare/esp32_p4_wifi6_touch_lcd_xc` | Apache-2.0 | Pinbelegung, Bildtakte; **Startbefehle des Displays (JD9365) übernommen** |
 
 Für die Projektlizenz siehe [Lizenz](#lizenz). Die Lizenzen der Vorlagen betreffen deren Code, nicht die
 eigene Umsetzung hier. Beim iNet X ist die Herkunft

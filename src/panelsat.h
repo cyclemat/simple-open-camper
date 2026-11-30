@@ -63,3 +63,9 @@ bool panelsat_point_get(const std::string &key, SatPoint &out);
 bool panelsat_switch(const std::string &key, bool on, std::string *err = nullptr);
 // Dimmer am Satelliten (Schalter mit Helligkeit, SatPoint.bri >= 0): 0 = aus, 1..100 %
 bool panelsat_dim(const std::string &key, int pct, std::string *err = nullptr);
+// Farblicht am Satelliten (SatPoint.lt >= SAT_LT_CCT): Farbe (hue 0..359, sat 0..100) oder Farbtemperatur (ct in
+// Mired, dann hue/sat = -1). Schaltet ein.
+bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::string *err = nullptr);
+// Farblicht als Lampe (ControlView) fuer Lampenfenster und Zusatzdisplays; false = kein Farblicht
+struct ControlView;
+bool panelsat_ctl_get(const std::string &key, ControlView &out);

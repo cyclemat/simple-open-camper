@@ -37,6 +37,12 @@ ENVS = [
     ('crowpanel-p4-5', 'p4-sock32', 'panel-crowpanel-p4-5'),
     ('crowpanel-p4-5-es', 'p4-sock32', 'panel-crowpanel-p4-5-es'),
     ('crowpanel-p4-5-fr', 'p4-sock32', 'panel-crowpanel-p4-5-fr'),
+    # Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (Beta, rund 720x720): Chip-Revision 3 aus p4-rund4/ (eigenes Framework),
+    # aeltere Chips (v1.x) aus p4-sock32/
+    ('waveshare-p4-4c', 'p4-rund4', 'panel-waveshare-p4-4c'),
+    ('waveshare-p4-4c-es', 'p4-rund4', 'panel-waveshare-p4-4c-es'),
+    ('waveshare-p4-4c-fr', 'p4-rund4', 'panel-waveshare-p4-4c-fr'),
+    ('waveshare-p4-4c-r1', 'p4-sock32', 'panel-waveshare-p4-4c-r1'),
     ('crowpanel-146-sock32', 'crowpanel146-sock32', 'panel-crowpanel-146'),
     ('crowpanel-146-sock32-es', 'crowpanel146-sock32', 'panel-crowpanel-146-es'),
     ('crowpanel-146-sock32-fr', 'crowpanel146-sock32', 'panel-crowpanel-146-fr'),
@@ -92,7 +98,7 @@ def read_versions(p):
 def main():
     ver = re.search(r'SOC_VERSION\s+"([^"]+)"', open(os.path.join(ROOT, 'src', 'soc_version.h'), encoding='utf-8').read()).group(1)
     sha = run('git', 'rev-parse', '--short=7', 'HEAD')
-    if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2'):
+    if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'p4-rund4', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2'):
         print('WARNUNG: Quelltext hat nicht committete Aenderungen – Version/Commit passt dann nicht genau.')
     print(f'Version {ver} ({sha})')
     tmp = tempfile.mkdtemp()

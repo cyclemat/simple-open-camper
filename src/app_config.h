@@ -30,12 +30,26 @@
 #elif defined(P4_LCD_W) && defined(P4_LCD_H)   // P4-Panel mit anderer Groesse, z. B. CrowPanel Advanced 5" (800x480)
 #define LCD_H_RES P4_LCD_W
 #define LCD_V_RES P4_LCD_H
+#if defined(P4_UI_ROUND) && P4_UI_ROUND   // Waveshare ESP32-P4-WIFI6-Touch-LCD-4C: rund 720x720, ohne Drehknopf
+#define UI_ROUND 1
+#define UI_WEB_SETUP 1
+#endif
 #else                    // Waveshare ESP32-S3-Touch-LCD-7B, CrowPanel Advanced 7"/9"/10,1" (P4)
 #define LCD_H_RES 1024
 #define LCD_V_RES 600
 #endif
 #ifndef UI_ROUND
 #define UI_ROUND 0
+#endif
+// Runde Oberflaeche: alle Masse sind fuer 360 px gebaut. Groessere runde Displays (Waveshare 4C, 720 px) rechnen sie
+// mit UI_RS hoch und nehmen doppelt grosse Schriften und Symbole (UI_2X, ui/theme.h).
+#define UI_RS(v) ((v) * LCD_H_RES / 360)
+#ifndef UI_2X   // gleiche Regel in ui/theme.h
+#if defined(P4_UI_ROUND) && P4_UI_ROUND
+#define UI_2X 1
+#else
+#define UI_2X 0
+#endif
 #endif
 #ifndef UI_KNOB
 #define UI_KNOB 0

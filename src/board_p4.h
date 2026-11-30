@@ -15,8 +15,9 @@
 #define P4_DEFAULT_BOARD "crowpanel7-v12"
 #endif
 
-// EK79007: MIPI-DSI (CrowPanel Advanced 7"/9"/10,1"); RGB: paralleles 16-Bit-RGB565 (CrowPanel Advanced 5")
-enum P4LcdDriver : uint8_t { P4_LCD_EK79007 = 1, P4_LCD_RGB = 2 };
+// EK79007: MIPI-DSI (CrowPanel Advanced 7"/9"/10,1"); RGB: paralleles 16-Bit-RGB565 (CrowPanel Advanced 5");
+// JD9365: MIPI-DSI (Waveshare ESP32-P4-WIFI6-Touch-LCD-4C, rund 720x720)
+enum P4LcdDriver : uint8_t { P4_LCD_EK79007 = 1, P4_LCD_RGB = 2, P4_LCD_JD9365 = 3 };
 enum P4TouchDriver : uint8_t { P4_TOUCH_GT911 = 1 };
 
 // Paralleles RGB-Display: Steuer- und Datenleitungen (Daten 0..15 = B3..B7, G2..G7, R3..R7)
@@ -57,6 +58,8 @@ struct P4BoardDef {
   const P4RgbDef *rgb;    // nur bei P4_LCD_RGB; dann gelten dpi_mhz und die Porches fuer den RGB-Takt
   bool stc8;              // Hilfs-Controller STC8H1K (I2C 0x2F): Hintergrundlicht (PWM 0) und Verstaerker (Ausgang 2)
   bool no_vbat;           // GPIO der Akkumessung (P4_VBAT_GPIO) ist auf diesem Board anders belegt
+  bool bl_invert;         // Licht-PWM invertiert (Low = hell)
+  uint16_t bl_hz;         // PWM-Frequenz des Lichts (0 = 30 kHz)
 };
 
 extern const P4BoardDef P4_BOARDS[];

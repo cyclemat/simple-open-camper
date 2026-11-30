@@ -74,6 +74,12 @@ elif "P4_LCD_W=800" in _defs:
         if os.path.exists(_c):
             splash = _c
             break
+# Waveshare 4C (P4, rund 720x720): das runde Bild doppelt so gross (splash_720.jpg)
+elif "P4_LCD_W=720" in _defs:
+    for _c in (os.path.join(root, "splash_720.jpg"), os.path.join(root, "assets", "splash_720.jpg")):
+        if os.path.exists(_c):
+            splash = _c
+            break
 sdst = os.path.join(root, "src", "generated", "splash_jpg.h")
 head = "// Automatisch erzeugt von tools/embed_web.py aus splash.jpg bzw. assets/splash.jpg - nicht bearbeiten.\n#pragma once\n#include <stdint.h>\n#include <stddef.h>\n\n"
 if os.path.exists(splash):

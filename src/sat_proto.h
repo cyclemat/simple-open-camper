@@ -96,6 +96,11 @@ struct SatPoint {
   float value = NAN;
   bool on = false;           // Schalter/Eingang
   int8_t bri = -1;           // Schalter mit PWM (Dimmer): Helligkeit 1..100 %, -1 = nicht dimmbar
+  // Farblicht (Schalter mit mehreren PWM-Kanaelen): lt = SAT_LT_CCT/RGB/RGBW, sonst 0
+  uint8_t lt = 0;
+  int16_t hue = -1;          // RGB/RGBW: Farbton 0..359
+  int8_t hsat = -1;          // RGB/RGBW: Saettigung 0..100
+  int16_t ct = -1;           // Warm/Kaltweiss: Farbtemperatur in Mired (SAT_CT_MIN..SAT_CT_MAX)
   uint8_t probes = 0;       // Tank: Sonden mit Wasserkontakt (Bit 0 = Sonde 1)
   uint8_t probes_n = 0;      // Tank: Zahl der Sonden
   bool odd = false;          // Tank: Sonden widersprechen sich (oben nass, unten trocken)
@@ -129,6 +134,29 @@ bool sat_cmd_open(const uint8_t *in, size_t len, const uint8_t key[16], const st
 
 // Schaltwert "val" in Befehlen: 0 aus, 1 an, 2 umschalten, 10..110 = Helligkeit 0..100 % (nur Dimmer; 0 % = aus)
 #define SAT_VAL_BRI0 10
+
+// ---------------------------------------------------------------- Farblicht
+// Ein Schalter kann mehrere PWM-Kanaele treiben: Warm/Kaltweiss (2), RGB (3) oder RGBW (4). An/Aus und Helligkeit
+// gehen wie beim Dimmer, dazu Farbe (Farbton/Saettigung) bzw. Farbtemperatur:
+//   JSON (MQTT "cmd", RS485):  {"switch":"switch1","hs":[30,80]}  bzw.  {"switch":"switch1","ct":250}  (schaltet ein)
+//   MQTT einzeln:              .../switch/<punkt>/hs/set "30,80"  .../ct/set "250"  .../bri/set "40"
+//   Zustand (JSON):            "lt":3,"hue":30,"sat":80  bzw.  "lt":2,"ct":250
+//   UDP/Bluetooth:             Befehl 2 (sat_cmd_seal_light), 20 Byte
+//   Bluetooth-Werbepaket:      Bit 4 gesetzt -> Wertebytes [0] Helligkeit (0xFF = keine) [1] lt
+//                              [2..3] Mired (lt 2) bzw. Farbton 9 Bit | Saettigung 7 Bit << 9 (lt 3/4)
+enum SatLightType : uint8_t { SAT_LT_NONE = 0, SAT_LT_DIM = 1, SAT_LT_CCT = 2, SAT_LT_RGB = 3, SAT_LT_RGBW = 4 };
+#define SAT_CT_MIN 153   // 6500 K (kaltweiss)
+#define SAT_CT_MAX 370   // 2700 K (warmweiss)
+// Farbbefehl Panel -> Satellit: wie sat_cmd_seal, aber 20 Byte:
+// [6] 2 [7] Art [8] Nummer [9] Modus (0 Farbe, 1 Farbtemperatur) [10..13] Nonce [14..15] Farbton bzw. Mired
+// [16] Saettigung [17] 0 [18..19] CRC-16 ueber [6..17]
+size_t sat_cmd_seal_light(uint8_t *out, size_t cap, const uint8_t key[16], const std::string &target_ble_mac, uint16_t counter,
+                          SatPointKind kind, uint8_t idx, int hue, int sat, int ct, uint32_t nonce);
+// liefert hue/sat (ct = -1) oder ct (hue = sat = -1)
+bool sat_cmd_open_light(const uint8_t *in, size_t len, const uint8_t key[16], const std::string &own_ble_mac, SatPointKind &kind,
+                        uint8_t &idx, int &hue, int &sat, int &ct, uint32_t &nonce);
+#define SAT_CMD_LEN 16
+#define SAT_CMD_LIGHT_LEN 20
 
 // ---------------------------------------------------------------- RS485 (Kabel, Modus "Satelliten")
 // Das Panel ist Master. Jede Nachricht ist eine Textzeile "{JSON}*XXXX\n", XXXX = CRC-16/Modbus ueber das JSON

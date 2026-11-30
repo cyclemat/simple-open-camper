@@ -255,7 +255,13 @@ struct SwCfg {
   bool low = false;     // aktiv Low (viele Relaismodule)
   uint8_t boot = 0;     // nach dem Start: 0 aus, 1 an, 2 wie zuletzt
   bool pwm = false;     // Dimmer: Ausgang per PWM (MOSFET/LED-Treiber), Helligkeit 1..100 %
+  // Art: 0 Schalter, 1 Dimmer (pwm), 2 Warm/Kaltweiss, 3 RGB, 4 RGBW (SatLightType). Farblicht: weitere Kanaele
+  // pin = kaltweiss bzw. rot, p2 = warmweiss bzw. gruen, p3 = blau, p4 = weiss
+  uint8_t lt = 0;
+  int8_t p2 = -1, p3 = -1, p4 = -1;
 };
+static int light_pins(const SwCfg &c) { return c.lt == SAT_LT_CCT ? 2 : c.lt == SAT_LT_RGB ? 3 : c.lt == SAT_LT_RGBW ? 4 : 1; }
+static int8_t light_pin(const SwCfg &c, int ch) { return ch == 0 ? c.pin : ch == 1 ? c.p2 : ch == 2 ? c.p3 : c.p4; }
 struct InCfg {
   String name;
   int8_t pin = -1;
@@ -324,6 +330,13 @@ static float s_gyro = 0;
 static uint32_t s_mpu_ms = 0;
 static bool s_sw[SAT_IO_SWITCHES];
 static uint8_t s_bri[SAT_IO_SWITCHES];   // Dimmer: Helligkeit 1..100 % (0 = noch nie gesetzt -> 100)
+// Farblicht: Farbton 0..359, Saettigung 0..100, Farbtemperatur in Mired (gespeichert wie die Helligkeit)
+struct LightState {
+  uint16_t hue = 30;
+  uint8_t sat = 0;
+  uint16_t ct = (SAT_CT_MIN + SAT_CT_MAX) / 2;
+};
+static LightState s_col[SAT_IO_SWITCHES];
 static bool s_in[SAT_IO_INPUTS];
 static uint8_t s_in_cnt[SAT_IO_INPUTS];
 static uint32_t s_nonce = 0, s_sw_ms = 0;
@@ -646,9 +659,56 @@ static void sensors_measure_analog() {
 
 // Ausgang eines Schalters setzen. Dimmer (PWM, nicht am Schieberegister): Helligkeit quadratisch auf die Pulsbreite
 // umgerechnet (das Auge sieht kleine Stufen unten staerker), 8 Bit bei 1 kHz (analogWrite = LEDC).
+// Farblicht: Anteile je Kanal 0..1 (der hellste Kanal = 1), dann mit der Helligkeit skaliert.
+//   Warm/Kaltweiss: Mischung nach Farbtemperatur.  RGB: Farbe aus Farbton/Saettigung.
+//   RGBW: der gemeinsame Weissanteil der Farbe kommt aus dem Weisskanal (Saettigung 0 = nur Weiss).
+static void light_mix(const SwCfg &c, const LightState &s, float ch[4]) {
+  ch[0] = ch[1] = ch[2] = ch[3] = 0;
+  if (c.lt == SAT_LT_CCT) {
+    float t = constrain(((float)s.ct - SAT_CT_MIN) / (SAT_CT_MAX - SAT_CT_MIN), 0.0f, 1.0f);   // 0 kalt, 1 warm
+    float m = fmaxf(t, 1 - t);
+    ch[0] = (1 - t) / m;
+    ch[1] = t / m;
+    return;
+  }
+  float h = (s.hue % 360) / 60.0f, sv = s.sat / 100.0f;
+  float f = h - floorf(h), p = 1 - sv, q = 1 - sv * f, u = 1 - sv * (1 - f);
+  float r, g, b;
+  switch ((int)h) {
+    case 0: r = 1; g = u; b = p; break;
+    case 1: r = q; g = 1; b = p; break;
+    case 2: r = p; g = 1; b = u; break;
+    case 3: r = p; g = q; b = 1; break;
+    case 4: r = u; g = p; b = 1; break;
+    default: r = 1; g = p; b = q; break;
+  }
+  if (c.lt == SAT_LT_RGBW) {
+    float w = fminf(r, fminf(g, b));
+    r -= w; g -= w; b -= w;
+    float m = fmaxf(w, fmaxf(r, fmaxf(g, b)));
+    if (m > 0) { r /= m; g /= m; b /= m; w /= m; }
+    ch[3] = w;
+  }
+  ch[0] = r; ch[1] = g; ch[2] = b;
+}
+
 static void sw_out(int i) {
   const SwCfg &c = s_cfg.sw[i];
   if (c.pin < 0) return;
+  if (c.lt >= SAT_LT_CCT) {
+    int b = s_bri[i] ? s_bri[i] : 100;
+    float lvl = s_sw[i] ? b * b / 10000.0f : 0;   // quadratisch wie beim Dimmer
+    float ch[4];
+    light_mix(c, s_col[i], ch);
+    for (int k = 0; k < light_pins(c); k++) {
+      int8_t pin = light_pin(c, k);
+      if (pin < 0 || is_sr(pin)) continue;
+      float x = ch[k] * lvl;
+      int duty = x > 0 ? max(1, (int)lroundf(x * 255)) : 0;
+      analogWrite(pin, c.low ? 255 - duty : duty);
+    }
+    return;
+  }
   if (c.pwm && !is_sr(c.pin)) {
     int b = s_bri[i] ? s_bri[i] : 100;
     int duty = s_sw[i] ? max(1, b * b * 255 / 10000) : 0;
@@ -663,7 +723,8 @@ static void apply_pins() {
   for (int i = 0; i < SAT_IO_SWITCHES; i++) {
     const SwCfg &c = s_cfg.sw[i];
     if (c.pin < 0) continue;
-    out_mode(c.pin);
+    for (int k = 0; k < light_pins(c); k++)
+      if (light_pin(c, k) >= 0) out_mode(light_pin(c, k));
     sw_out(i);
   }
   for (int i = 0; i < SAT_IO_INPUTS; i++) {
@@ -703,6 +764,12 @@ static void save_switch_states() {
   uint8_t old[SAT_IO_SWITCHES] = {};
   p.getBytes("bri", old, sizeof(old));
   if (memcmp(old, s_bri, sizeof(old))) p.putBytes("bri", s_bri, sizeof(s_bri));
+  bool any_light = false;
+  for (auto &c : s_cfg.sw) any_light |= c.pin >= 0 && c.lt >= SAT_LT_CCT;
+  if (any_light) {
+    LightState oc[SAT_IO_SWITCHES];
+    if (p.getBytes("col", oc, sizeof(oc)) != sizeof(oc) || memcmp(oc, s_col, sizeof(oc))) p.putBytes("col", s_col, sizeof(s_col));
+  }
   p.end();
 }
 
@@ -769,6 +836,10 @@ static void cfg_to_json(JsonObject o) {
     x["low"] = s.low;
     x["boot"] = s.boot;
     if (s.pwm) x["pwm"] = true;
+    x["lt"] = s.lt;
+    x["p2"] = s.p2;
+    x["p3"] = s.p3;
+    x["p4"] = s.p4;
   }
   JsonArray ia = o["inputs"].to<JsonArray>();
   for (auto &s : s_cfg.in) {
@@ -847,6 +918,12 @@ static void cfg_from_json(JsonObjectConst o, IoCfg &c) {
     c.sw[i].low = sa[i]["low"] | false;
     c.sw[i].boot = constrain((int)(sa[i]["boot"] | 0), 0, 2);
     c.sw[i].pwm = sa[i]["pwm"] | false;
+    // Art (aeltere Einstellungen kennen nur "pwm")
+    c.sw[i].lt = (uint8_t)constrain((int)(sa[i]["lt"] | (c.sw[i].pwm ? 1 : 0)), 0, (int)SAT_LT_RGBW);
+    c.sw[i].pwm = c.sw[i].lt >= SAT_LT_DIM;
+    c.sw[i].p2 = c.sw[i].lt >= SAT_LT_CCT ? pin_of(sa[i]["p2"]) : -1;
+    c.sw[i].p3 = c.sw[i].lt >= SAT_LT_RGB ? pin_of(sa[i]["p3"]) : -1;
+    c.sw[i].p4 = c.sw[i].lt >= SAT_LT_RGBW ? pin_of(sa[i]["p4"]) : -1;
   }
   JsonArrayConst ia = o["inputs"];
   for (int i = 0; i < SAT_IO_INPUTS && i < (int)ia.size(); i++) {
@@ -917,7 +994,32 @@ static String validate(const IoCfg &c) {
     if (c.mpu.on && (pin == c.mpu.sda || pin == c.mpu.scl)) return;
     use(pin, what, out, adc);
   });
-  for (int i = 0; i < SAT_IO_SWITCHES; i++) use(c.sw[i].pin, "Schalter " + String(i + 1), true, false);
+  static const char *const CH_NAMES[5][4] = {{}, {}, {"kaltweiß", "warmweiß"}, {"rot", "grün", "blau"}, {"rot", "grün", "blau", "weiß"}};
+  int pwm_n = 0;
+  for (int i = 0; i < SAT_IO_SWITCHES; i++) {
+    const SwCfg &s = c.sw[i];
+    if (s.lt < SAT_LT_CCT) {
+      use(s.pin, "Schalter " + String(i + 1), true, false);
+      if (s.pin >= 0 && s.pwm && !is_sr(s.pin)) pwm_n++;
+      continue;
+    }
+    if (s.pin < 0) continue;
+    for (int k = 0; k < light_pins(s); k++) {
+      int8_t pin = light_pin(s, k);
+      String what = "Licht " + String(i + 1) + " " + CH_NAMES[s.lt][k];
+      if (pin < 0 && err.isEmpty()) err = what + ": bitte einen GPIO wählen";
+      if (pin >= 0 && is_sr(pin) && err.isEmpty()) err = what + ": Farblichter brauchen echte GPIOs (PWM), keine Relais";
+      use(pin, what, true, false);
+      pwm_n++;
+    }
+  }
+#ifdef SOC_LEDC_SUPPORT_HS_MODE
+  const int pwm_max = SOC_LEDC_CHANNEL_NUM * 2;
+#else
+  const int pwm_max = SOC_LEDC_CHANNEL_NUM;
+#endif
+  if (err.isEmpty() && pwm_n > pwm_max)
+    err = "Zu viele Dimmer-/Lichtkanäle: " + String(pwm_n) + ", der " + CHIP_NAME + " hat nur " + String(pwm_max) + " PWM-Kanäle";
   for (int i = 0; i < SAT_IO_INPUTS; i++) use(c.in[i].pin, "Eingang " + String(i + 1), false, false);
   return err;
 }
@@ -942,9 +1044,18 @@ void sat_io_begin() {
   String s = p.getString("cfg", "");
   uint32_t bits = SAT_IO_SWITCHES <= 8 ? p.getUChar("sw", 0) : p.getULong("swl", 0);
   p.getBytes("bri", s_bri, sizeof(s_bri));
+  {
+    LightState col[SAT_IO_SWITCHES];
+    if (p.getBytes("col", col, sizeof(col)) == sizeof(col)) memcpy(s_col, col, sizeof(col));
+  }
   p.end();
   for (auto &b : s_bri)
     if (b < 1 || b > 100) b = 100;
+  for (auto &c : s_col) {
+    c.hue %= 360;
+    if (c.sat > 100) c.sat = 100;
+    if (c.ct < SAT_CT_MIN || c.ct > SAT_CT_MAX) c.ct = (SAT_CT_MIN + SAT_CT_MAX) / 2;
+  }
 #if SAT_SR595_BITS
   sr_begin();
   if (s.isEmpty()) {
@@ -999,8 +1110,12 @@ String sat_io_pin_owner(int pin) {
   for (int i = 0; i < SAT_IO_ANALOG; i++)
     if (s_cfg.an[i].pin == pin) return "Analog " + String(i + 1);
   if (s_cfg.mpu.on && (s_cfg.mpu.sda == pin || s_cfg.mpu.scl == pin)) return "MPU-6050";
-  for (int i = 0; i < SAT_IO_SWITCHES; i++)
-    if (s_cfg.sw[i].pin == pin) return "Schalter " + String(i + 1);
+  for (int i = 0; i < SAT_IO_SWITCHES; i++) {
+    const SwCfg &s = s_cfg.sw[i];
+    if (s.pin < 0) continue;
+    for (int k = 0; k < light_pins(s); k++)
+      if (light_pin(s, k) == pin) return (s.lt >= SAT_LT_CCT ? "Licht " : "Schalter ") + String(i + 1);
+  }
   for (int i = 0; i < SAT_IO_INPUTS; i++)
     if (s_cfg.in[i].pin == pin) return "Eingang " + String(i + 1);
   return "";
@@ -1051,6 +1166,38 @@ bool sat_io_switch_nonce(uint8_t idx, uint8_t val, uint32_t nonce) {
     if (nonce != s_nonce) return false;
   }
   return sat_io_switch(idx, val);
+}
+
+bool sat_io_light(uint8_t idx, int hue, int sat, int ct) {
+  if (idx < 1 || idx > SAT_IO_SWITCHES) return false;
+  int i = idx - 1;
+  Lock l;
+  const SwCfg &c = s_cfg.sw[i];
+  if (c.pin < 0 || c.lt < SAT_LT_CCT) return false;
+  LightState &s = s_col[i];
+  if (c.lt == SAT_LT_CCT) {
+    if (ct <= 0) return false;
+    s.ct = (uint16_t)constrain(ct, SAT_CT_MIN, SAT_CT_MAX);
+  } else {
+    if (hue < 0 && sat < 0) return false;
+    if (hue >= 0) s.hue = (uint16_t)(hue % 360);
+    if (sat >= 0) s.sat = (uint8_t)min(100, sat);
+  }
+  s_sw[i] = true;   // Farbe waehlen schaltet ein
+  sw_out(i);
+  s_nonce = esp_random();
+  s_sw_ms = millis();
+  s_ver++;
+  log_i("Licht %d (%s): Farbe %d/%d, %d Mired", idx, c.name.c_str(), s.hue, s.sat, s.ct);
+  return true;
+}
+
+bool sat_io_light_nonce(uint8_t idx, int hue, int sat, int ct, uint32_t nonce) {
+  {
+    Lock l;
+    if (nonce != s_nonce) return false;
+  }
+  return sat_io_light(idx, hue, sat, ct);
 }
 
 static String default_name(SatPointKind k, int idx) {
@@ -1147,6 +1294,14 @@ std::vector<SatPoint> sat_io_points() {
     p.value = s_sw[i] ? 1 : 0;
     p.nonce = s_nonce;
     if (c.pwm && !is_sr(c.pin)) p.bri = (int8_t)s_bri[i];
+    if (c.lt >= SAT_LT_CCT) {
+      p.lt = c.lt;
+      if (c.lt == SAT_LT_CCT) p.ct = (int16_t)s_col[i].ct;
+      else {
+        p.hue = (int16_t)s_col[i].hue;
+        p.hsat = (int8_t)s_col[i].sat;
+      }
+    }
     p.age_s = 0;
   }
   // Hymer Connect (Bluetooth zur SCU): Werte und Lichter als eigene Punkte ab Nummer HYMER_IDX_BASE
@@ -1291,8 +1446,18 @@ String sat_io_set_config(JsonObjectConst o) {
   {
     Lock l;
     // geaenderte Schalter-Pins: alten Ausgang freigeben
-    for (int i = 0; i < SAT_IO_SWITCHES; i++)
-      if (s_cfg.sw[i].pin >= 0 && s_cfg.sw[i].pin != c.sw[i].pin) out_release(s_cfg.sw[i].pin);
+    for (int i = 0; i < SAT_IO_SWITCHES; i++) {
+      const SwCfg &o = s_cfg.sw[i];
+      if (o.pin < 0) continue;
+      for (int k = 0; k < light_pins(o); k++) {
+        int8_t pin = light_pin(o, k);
+        bool still = false;   // in der neuen Belegung derselbe Ausgang?
+        const SwCfg &n = c.sw[i];
+        if (n.pin >= 0)
+          for (int m = 0; m < light_pins(n); m++) still |= light_pin(n, m) == pin;
+        if (pin >= 0 && !still) out_release(pin);
+      }
+    }
     s_cfg = c;
     apply_pins();
   }
@@ -1341,13 +1506,25 @@ void sat_io_state_json(JsonObject o) {
   for (int i = 0; i < SAT_IO_SWITCHES; i++) sa.add(s_sw[i]);
   JsonArray ba = o["bri"].to<JsonArray>();
   for (int i = 0; i < SAT_IO_SWITCHES; i++) ba.add(s_bri[i]);
+  JsonArray ca = o["col"].to<JsonArray>();   // Farblicht: [Farbton, Saettigung, Mired]
+  for (int i = 0; i < SAT_IO_SWITCHES; i++) {
+    JsonArray x = ca.add<JsonArray>();
+    x.add(s_col[i].hue);
+    x.add(s_col[i].sat);
+    x.add(s_col[i].ct);
+  }
   JsonArray ia = o["inputs"].to<JsonArray>();
   for (int i = 0; i < SAT_IO_INPUTS; i++) ia.add(s_in[i]);
 }
 
 String sat_io_action(JsonObjectConst o) {
   if (o["tanks_now"] | false) s_tank_now = true;
-  if (o["switch"].is<int>()) {
+  if (o["switch"].is<int>() && (o["hs"].is<JsonArrayConst>() || o["ct"].is<int>())) {   // Farblicht testen
+    JsonArrayConst hs = o["hs"];
+    if (!sat_io_light(o["switch"].as<int>(), hs.isNull() ? -1 : (int)(hs[0] | 0), hs.isNull() ? -1 : (int)(hs[1] | 0),
+                      o["ct"] | -1))
+      return "Licht nicht eingerichtet";
+  } else if (o["switch"].is<int>()) {
     uint8_t val = o["bri"].is<int>() ? SAT_VAL_BRI0 + constrain(o["bri"].as<int>(), 0, 100)
                                      : o["on"].is<bool>() ? (o["on"].as<bool>() ? 1 : 0) : 2;
     if (!sat_io_switch(o["switch"].as<int>(), val))

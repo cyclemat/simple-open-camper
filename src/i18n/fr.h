@@ -1874,4 +1874,8 @@
 {"Gas/Heizung", "Gaz/Chauffage"},
 {"vor ", "il y a"},
 {"Wechselrichter an", "Onduleur en marche"},  // src/victron.cpp
+{"ECO – Wechselrichter an", "ECO – onduleur en marche"},  // src/victron.cpp
+{"Dieses Licht kann das nicht.", "Cette lumière ne sait pas faire cela."},  // src/panelsat.cpp, Farblicht
+{"Warm-/Kaltweiß", "Blanc chaud/froid"},  // src/panelsat.cpp, Farblicht
+{"Licht am Satelliten: ", "Lumière sur le satellite : "},  // src/panelsat.cpp, Farblicht
 // clang-format on

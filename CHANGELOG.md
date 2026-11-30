@@ -3,6 +3,33 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.11 – 2026-11-29
+
+**Neu**
+- 🌈 **Farblicht am Satelliten** *(Beta, ungetestet)* – je Schalter wählbare Art: Schalter, Dimmer einfarbig,
+  **Warm-/Kaltweiß** (2 Kanäle), **RGB** (3) oder **RGBW** (4, Weiß über den eigenen Weißkanal). Je Farbe ein GPIO mit PWM,
+  z. B. 4-Kanal-MOSFET-Platine als 4 × Weiß, RGB + Weiß oder RGBW. Weboberfläche des Satelliten: „+ Farblicht“, Farbe und
+  Farbtemperatur testen. Panel: langes Drücken öffnet das Lampenfenster mit Farbrad bzw. Farbtemperatur, das Symbol
+  leuchtet in der Lichtfarbe; Zusatzdisplays ebenso. Home Assistant: als Licht mit Helligkeit und Farbe bzw.
+  Farbtemperatur. **Auch einfarbige Dimmer erscheinen in HA jetzt als Licht mit Helligkeit** statt als Schalter (der
+  alte Schalter-Eintrag wird entfernt, aus `switch.…` wird `light.…`); Relais bleiben Schalter. Alle Wege: MQTT (`{"switch":"switch1","hs":[30,80]}` / `"ct":250`), RS485, UDP und Bluetooth
+  (neuer 20-Byte-Farbbefehl, Zustand mit Helligkeit und Farbe im Werbepaket). Ältere Panels sehen ein Farblicht als Dimmer.
+- ⭕ **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4", 720 × 720)** *(Beta, an echter Hardware noch nicht getestet)* –
+  Oberfläche wie das runde 1,46"-Panel, doppelt so groß (eine große runde Kachel, links/rechts = Gerät, hoch/runter =
+  Werte, Einrichten im Browser). Display JD9365 per MIPI-DSI (Startbefehle aus der Waveshare-BSP, Apache-2.0), Touch
+  GT911, Funkchip C6, SD-Karte. Zwei Firmwares wegen der Chip-Revision: `panel-waveshare-p4-4c.bin` (ESP32-P4 v3.x,
+  de/es/fr, eigener Ordner `p4-rund4/` mit eigenem Framework) und `panel-waveshare-p4-4c-r1.bin` (älterer Chip v1.x).
+  Neue Schriften und Symbole in doppelter Größe (`tools/gen_fonts.py --nur-2x`, Symbole 64/88 px), Startbild 720 × 720.
+  Ton (ES8311) und Zigbee-Modul noch nicht.
+
+**Verbessert**
+- 🔌 **Phoenix Inverter Smart: Ein / Aus / ECO** *(Beta)* – das Panel wartet nach dem Umschalten auf die Meldung des
+  gewünschten Modus (der Wechselrichter meldet anfangs noch den alten); neuer Zustand „ECO – Wechselrichter an“, wenn
+  er im ECO-Modus gerade Last versorgt. Die ersten Antworten je Verbindung landen zur Fehlersuche im Debug-Log.
+- 📖 Doku: 4-Kanal-MOSFET-Platine (diymore, ESP32-WROOM-32E) als Satellit mit Pinbelegung und Bezugsquelle; neuer
+  Link für die 16-fach-Relaisplatine.
+- 💾 Satellit ESP32-C6: Der Flash ist voll, deshalb schreibt er über USB nur noch Fehlermeldungen (keine Warnungen mehr).
+
 ## 0.2.10 – 2026-11-29
 
 **Neu**

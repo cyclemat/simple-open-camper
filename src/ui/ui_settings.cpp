@@ -1006,6 +1006,9 @@ void ui_rename_device(const std::string &key) {
   } else if (wled_is_key(key)) {   // WLED: ebenso
     o.hint = tr("WLED „") + v.name + "“ (" + v.description + tr("). Der Name gilt nur für dieses Panel.");
     o.check_label.clear();
+  } else if (panelsat_is_point_key(key)) {   // Farblicht am Satelliten: ebenso
+    o.hint = tr("Licht am Satelliten: ") + v.vendor + tr(". Der Name gilt nur für dieses Panel.");
+    o.check_label.clear();
   }
 #if WITH_ZB_DIRECT
   else if (zbd_is_key(key)) {   // Zigbee direkt (H2-Modul): Name nur auf dem Panel

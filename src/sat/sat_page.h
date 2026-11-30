@@ -315,7 +315,14 @@ async function load(){try{const r=await fetch('/api/state');if(r.status===401){c
 let IO=null,PINS=[];
 const CLS=[['','Allgemein'],['temperature','Temperatur'],['humidity','Luftfeuchte'],['level','Füllstand'],['voltage','Spannung'],['pressure','Druck'],['current','Strom']];
 const P5=[0,1,2,3,4];
-function ioUsed(){const u=new Set(),C=IO;C.tanks.forEach(t=>{if(t.mode==1){t.pins.forEach(p=>p>=0&&u.add(p));t.gnd>=0&&u.add(t.gnd)}if(t.mode==2&&t.apin>=0)u.add(t.apin)});if(C.ow_pin>=0)u.add(C.ow_pin);C.analog.forEach(a=>a.pin>=0&&u.add(a.pin));if(C.mpu.on){u.add(C.mpu.sda);u.add(C.mpu.scl)}C.switches.forEach(x=>x.pin>=0&&u.add(x.pin));C.inputs.forEach(x=>x.pin>=0&&u.add(x.pin));return u}
+// Schalter-Art: 0 Schalter, 1 Dimmer, 2 Warm/Kaltweiss, 3 RGB, 4 RGBW; LTN = Zahl der Kanaele, LTC = Kanalnamen
+const LT=[[0,'Schalter (Relais, an/aus)'],[1,'Dimmer einfarbig (PWM)'],[2,'Licht Warm-/Kaltweiß (2 Kanäle)'],[3,'Licht RGB (3 Kanäle)'],[4,'Licht RGBW (4 Kanäle)']];
+const LTN=[1,1,2,3,4],LTC=[[],[],['Kaltweiß','Warmweiß'],['Rot','Grün','Blau'],['Rot','Grün','Blau','Weiß']],LTK=['pin','p2','p3','p4'];
+function ltFill(x){for(let k=1;k<LTN[x.lt];k++)if(!(x[LTK[k]]>=0)){x[LTK[k]]=-1;x[LTK[k]]=freePin('out')}}
+function hexHs(h){const r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let hu=0;
+ if(d){hu=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;hu=Math.round(hu*60);if(hu<0)hu+=360}return [hu,mx?Math.round(d/mx*100):0]}
+function hsHex(h,s){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-s/100*Math.max(0,Math.min(k,4-k,1))))};return '#'+[f(5),f(3),f(1)].map(v=>v.toString(16).padStart(2,'0')).join('')}
+function ioUsed(){const u=new Set(),C=IO;C.tanks.forEach(t=>{if(t.mode==1){t.pins.forEach(p=>p>=0&&u.add(p));t.gnd>=0&&u.add(t.gnd)}if(t.mode==2&&t.apin>=0)u.add(t.apin)});if(C.ow_pin>=0)u.add(C.ow_pin);C.analog.forEach(a=>a.pin>=0&&u.add(a.pin));if(C.mpu.on){u.add(C.mpu.sda);u.add(C.mpu.scl)}C.switches.forEach(x=>{if(x.pin<0)return;u.add(x.pin);if(x.lt>=2)[x.p2,x.p3,x.p4].slice(0,LTN[x.lt]-1).forEach(p=>p>=0&&u.add(p))});C.inputs.forEach(x=>x.pin>=0&&u.add(x.pin));return u}
 const fits=(p,need)=>(need!='out'||p.out)&&(need!='adc'||p.adc);
 function freePin(need){const u=ioUsed();const f=PINS.filter(p=>!u.has(p.pin)&&fits(p,need));return (f.find(p=>!p.note)||f[0]||{pin:-1}).pin}
 function pinSel(k,v,need,opt){const u=ioUsed();return `<select data-k="${k}" data-n data-r>${opt?`<option value="-1" ${v<0?'selected':''}>– keiner –</option>`:''}${PINS.filter(p=>fits(p,need)).map(p=>`<option value="${p.pin}" ${p.pin==v?'selected':''}>${p.label||'GPIO '+p.pin}${u.has(p.pin)&&p.pin!=v?' (belegt)':''}${p.note?' – '+esc(p.note):''}</option>`).join('')}</select>`}
@@ -367,13 +374,18 @@ function ioRender(){const C=IO;$('#ioInt').value=C.interval;$('#ioTInt').value=C
   ${ck('mpu.swap',m.swap,'Achsen tauschen (längs ↔ quer)')}${ck('mpu.inv_x',m.inv_x,'längs umkehren')}${ck('mpu.inv_y',m.inv_y,'quer umkehren')}
   <div class="row" style="margin-top:6px"><button style="flex:none" data-ioact='{"tilt_zero":true}'>Nullpunkt setzen (Fahrzeug steht gerade)</button></div></div>`;
  // Schalter
- h+='<h2 class="sec">Schalter / Relais</h2>';
- C.switches.forEach((x,i)=>{if(x.pin<0)return;const b=`switches.${i}`;
-  h+=`<div class="io"><div class="ioh"><b>Schalter ${i+1}</b><span class="live" id="ls${i}"></span><button class="s" data-iosw="${i+1}">Umschalten</button><button class="d s" data-iodel="switch:${i}">Entfernen</button></div>
-  <div class="row">${fld('Name',inp(b+'.name',x.name,'maxlength="32" placeholder="z. B. Wasserpumpe"'))}${fld('Ausgang',pinSel(b+'.pin',x.pin,'out'))}</div>
-  <div class="row">${fld('Ansteuerung',sel(b+'.low',x.low?1:0,[[0,'High = an'],[1,'Low = an (viele Relaismodule)']]))}${fld('Nach dem Start',sel(b+'.boot',x.boot,[[0,'aus'],[1,'an'],[2,'wie zuletzt']]))}</div>
-  ${ck(b+'.pwm',x.pwm,'Dimmer (PWM-Ausgang für MOSFET/LED-Treiber, nicht für Relais)')}${x.pwm?`<div class="row"><label class="f"><span>Helligkeit testen</span><input type="range" min="0" max="100" data-iobri="${i+1}" value="${(S&&S.io&&S.io.bri?S.io.bri[i]:100)}"></label></div>`:''}</div>`});
- if(C.switches.some(x=>x.pin<0))h+='<button data-ioadd="switch">+ Schalter</button>';
+ h+='<h2 class="sec">Schalter, Dimmer und Licht</h2><p class="hint">Dimmer und Lichter brauchen einen PWM-Ausgang mit MOSFET oder LED-Treiber (nicht für Relais). Ein Farblicht belegt je Farbe einen GPIO: Warm-/Kaltweiß 2, RGB 3, RGBW 4. Bei RGBW kommt Weiß aus dem eigenen Weiß-Kanal.</p>';
+ C.switches.forEach((x,i)=>{if(x.pin<0)return;const b=`switches.${i}`,lt=x.lt||0,L=S&&S.io;
+  h+=`<div class="io"><div class="ioh"><b>${lt>=2?'Licht':lt==1?'Dimmer':'Schalter'} ${i+1}</b><span class="live" id="ls${i}"></span><button class="s" data-iosw="${i+1}">Umschalten</button><button class="d s" data-iodel="switch:${i}">Entfernen</button></div>
+  <div class="row">${fld('Name',inp(b+'.name',x.name,'maxlength="32" placeholder="'+(lt>=2?'z. B. Licht Wohnraum':'z. B. Wasserpumpe')+'"'))}${fld('Art',sel(b+'.lt',lt,LT,1))}</div>`;
+  if(lt>=2)h+=`<div class="row">${LTC[lt].map((n,k)=>fld(n,pinSel(b+'.'+LTK[k],x[LTK[k]],'out',k>0))).join('')}</div>`;
+  else h+=`<div class="row">${fld('Ausgang',pinSel(b+'.pin',x.pin,'out'))}</div>`;
+  h+=`<div class="row">${fld('Ansteuerung',sel(b+'.low',x.low?1:0,[[0,'High = an'],[1,'Low = an (viele Relaismodule)']]))}${fld('Nach dem Start',sel(b+'.boot',x.boot,[[0,'aus'],[1,'an'],[2,'wie zuletzt']]))}</div>`;
+  if(lt>=1)h+=`<div class="row"><label class="f"><span>Helligkeit testen</span><input type="range" min="0" max="100" data-iobri="${i+1}" value="${(L&&L.bri?L.bri[i]:100)}"></label>`+
+   (lt==2?`<label class="f"><span>Farbtemperatur testen (warm ↔ kalt)</span><input type="range" min="153" max="370" style="direction:rtl" data-ioct="${i+1}" value="${(L&&L.col?L.col[i][2]:260)}"></label>`:'')+
+   (lt>=3?`<label class="f" style="flex:.4"><span>Farbe testen</span><input type="color" data-iocol="${i+1}" value="${L&&L.col?hsHex(L.col[i][0],L.col[i][1]):'#ffffff'}" style="height:42px;padding:2px"></label>`:'')+'</div>';
+  h+='</div>'});
+ if(C.switches.some(x=>x.pin<0))h+='<button data-ioadd="switch">+ Schalter</button> <button data-ioadd="light">+ Farblicht</button>';
  // Eingaenge
  h+='<h2 class="sec">Eingänge (Kontakt, Taster)</h2>';
  C.inputs.forEach((x,i)=>{if(x.pin<0)return;const b=`inputs.${i}`;
@@ -389,12 +401,15 @@ function ioLive(){if(!IO||!S||!S.io)return;const L=S.io;
  IO.ds.forEach((d,i)=>{const e=$('#ld'+i);if(e)e.textContent=L.ds[i].ok?fmt(L.ds[i].t,1)+' °C':'keine Antwort'});
  IO.analog.forEach((a,i)=>{const e=$('#la'+i);if(e)e.textContent=L.analog[i].mv<0?'noch keine Messung':L.analog[i].mv+' mV → '+fmt(L.analog[i].v,a.dec)+' '+(a.unit||'')});
  const m=$('#lm');if(m)m.innerHTML=L.mpu.ok?(L.mpu.x!=null?`längs ${fmt(L.mpu.x,1)}° · quer ${fmt(L.mpu.y,1)}°`+(L.mpu.moving?' · <span style="color:var(--warn)">bewegt sich – Wert gehalten</span>':''):'misst …'):`<span style="color:var(--err)">${esc(L.mpu.error||'nicht gespeichert')}</span>`;
- IO.switches.forEach((x,i)=>{const e=$('#ls'+i);if(e)e.innerHTML=L.switches[i]?'<b style="color:var(--ok)">an'+(x.pwm&&L.bri?' · '+L.bri[i]+' %':'')+'</b>':'aus'});
+ IO.switches.forEach((x,i)=>{const e=$('#ls'+i);if(!e)return;const c=L.col&&L.col[i];
+  const dot=x.lt>=3&&c?`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;background:${hsHex(c[0],c[1])}"></span>`:'';
+  e.innerHTML=L.switches[i]?dot+'<b style="color:var(--ok)">an'+(x.lt>=1&&L.bri?' · '+L.bri[i]+' %':'')+(x.lt==2&&c?' · '+Math.round(1e6/c[2]/50)*50+' K':'')+'</b>':'aus'});
  IO.inputs.forEach((x,i)=>{const e=$('#li'+i);if(e)e.textContent=L.inputs[i]?'Kontakt geschlossen':'offen'});
  const io=S.io;void io}
 async function ioLoad(){try{const r=await (await fetch('/api/io')).json();IO=r.config;PINS=r.pins;ioRender();if(window.snRender)snRender()}catch(e){$('#ioBody').innerHTML='<p class="hint">Belegung konnte nicht geladen werden.</p>'}}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.k||!IO)return;let v=t.type=='checkbox'?t.checked:('n' in t.dataset)?+t.value:t.value;
- if(t.dataset.k.endsWith('.inv')&&t.tagName=='SELECT'||t.dataset.k.endsWith('.low'))v=!!+t.value;setK(t.dataset.k,v);if('r' in t.dataset||t.type=='checkbox'&&(t.dataset.k=='mpu.on'||t.dataset.k=='mpu.still'))ioRender()});
+ if(t.dataset.k.endsWith('.inv')&&t.tagName=='SELECT'||t.dataset.k.endsWith('.low'))v=!!+t.value;setK(t.dataset.k,v);
+ if(/^switches\.\d+\.lt$/.test(t.dataset.k)){const x=IO.switches[+t.dataset.k.split('.')[1]];x.pwm=v>=1;ltFill(x)}if('r' in t.dataset||t.type=='checkbox'&&(t.dataset.k=='mpu.on'||t.dataset.k=='mpu.still'))ioRender()});
 $('#ioInt').onchange=e=>IO&&(IO.interval=+e.target.value);$('#ioTInt').onchange=e=>IO&&(IO.tank_interval=+e.target.value);
 $('#bIoSave').onclick=()=>post('/api/io',IO).then(()=>{toast('Belegung gespeichert.');ioLoad();if(window.olLoad)olLoad();setTimeout(load,800)}).catch(e=>toast(e.message,true));
 $('#bIoTank').onclick=()=>act('/api/io/action',{tanks_now:true},'Tanks werden gemessen.');
@@ -402,7 +417,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.ioadd){const C=IO;
   if(d.ioadd=='tank'){const t=C.tanks.find(t=>!t.mode);t.mode=1;t.name=''}
   if(d.ioadd=='analog'){const a=C.analog.find(a=>a.pin<0);a.pin=freePin('adc');if(a.pin<0)return toast('Kein Analog-Pin mehr frei',true)}
-  if(d.ioadd=='switch'){const x=C.switches.find(x=>x.pin<0);x.pin=freePin('out');if(x.pin<0)return toast('Kein GPIO mehr frei',true)}
+  if(d.ioadd=='switch'||d.ioadd=='light'){const x=C.switches.find(x=>x.pin<0);x.pin=freePin('out');if(x.pin<0)return toast('Kein GPIO mehr frei',true);
+   x.lt=d.ioadd=='light'?3:0;x.p2=x.p3=x.p4=-1;if(x.lt)ltFill(x)}
   if(d.ioadd=='input'){const x=C.inputs.find(x=>x.pin<0);x.pin=freePin('in');if(x.pin<0)return toast('Kein GPIO mehr frei',true)}
   ioRender();toast('Hinzugefügt – Pin prüfen und „Belegung speichern“.')}
  if(d.iodel){const [k,i]=d.iodel.split(':');const C=IO;
@@ -416,7 +432,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.iosw)act('/api/io/action',{switch:+d.iosw});
 });
 $('#mMqtt').onchange=$('#mUdp').onchange=$('#mRs').onchange=boxes;
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.iobri)act('/api/io/action',{switch:+t.dataset.iobri,bri:+t.value})});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.iobri)act('/api/io/action',{switch:+t.dataset.iobri,bri:+t.value});
+ if(t.dataset&&t.dataset.ioct)act('/api/io/action',{switch:+t.dataset.ioct,ct:+t.value});
+ if(t.dataset&&t.dataset.iocol)act('/api/io/action',{switch:+t.dataset.iocol,hs:hexHs(t.value)})});
 $('#bSave').onclick=()=>{
  const d={name:$('#cName').value.trim(),id:$('#cId').value.trim(),wifi:{ssid:$('#cSsid').value.trim()},
   mqtt:{host:$('#qHost').value.trim(),port:+$('#qPort').value||1883,user:$('#qUser').value.trim(),base:$('#qBase').value.trim(),ha:$('#qHaOn').checked,ha_prefix:$('#qHa').value.trim()},

@@ -131,11 +131,13 @@ void ui_toast(const char *text) {
   lv_obj_t *l = ui_label(s_toast, text, F_BODY, C_TEXT);
 #if UI_ROUND
   // rundes Display: schmal und weiter oben, sonst schneidet der Kreis die Meldung ab
-  lv_obj_set_style_pad_hor(s_toast, 16, 0);
-  lv_obj_set_style_max_width(l, 236, 0);
+  lv_obj_set_style_pad_hor(s_toast, UI_RS(16), 0);
+  lv_obj_set_style_pad_ver(s_toast, UI_RS(14), 0);
+  lv_obj_set_style_radius(s_toast, UI_RS(24), 0);
+  lv_obj_set_style_max_width(l, UI_RS(236), 0);
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-  lv_obj_align(s_toast, LV_ALIGN_BOTTOM_MID, 0, -56);
+  lv_obj_align(s_toast, LV_ALIGN_BOTTOM_MID, 0, UI_RS(-56));
 #else
   lv_obj_set_style_max_width(l, 860, 0);
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);

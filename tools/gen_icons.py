@@ -19,7 +19,7 @@ ICON_DIR = os.path.join(ROOT, 'assets', 'icons')
 SVG_DIR = os.path.join(ICON_DIR, 'svg')
 CHROME = os.environ.get('SOC_CHROME', r'C:\Program Files\Google\Chrome\Application\chrome.exe')
 PHOSPHOR = 'https://raw.githubusercontent.com/phosphor-icons/core/main/assets/bold/%s-bold.svg'
-SIZES = [24, 32, 44]
+SIZES = [24, 32, 44, 64, 88]   # 64/88: rundes 720-px-Display (gen_fonts.ICON_SIZES_2X)
 
 # (ID, Phosphor-Name). Gleiche Liste wie PANEL_ICONS in gen_icons.js (dort React-Namen: PiLampPendantBold = lamp-pendant).
 PANEL_ICONS = [

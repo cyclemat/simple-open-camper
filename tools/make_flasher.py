@@ -30,10 +30,13 @@ LANGS = {
     'p49': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
     'p410': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
     'rund': [('es', 'panel-crowpanel-146-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-146-fr.bin', 'Français (Französisch)')],
+    'ws4c': [('es', 'panel-waveshare-p4-4c-es.bin', 'Español (Spanisch)'), ('fr', 'panel-waveshare-p4-4c-fr.bin', 'Français (Französisch)')],
 }
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
 P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
 P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicheraufteilung
+# Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
+# Chip-Revision < 3 (ws4c hat Revision 3)
 
 # id, Bereich, Name, Beschreibung, Chip (ESP Web Tools), Datei im Release, Umgebung (lokal), Updater bei 0x2F0000
 DEVICES = [
@@ -51,6 +54,14 @@ DEVICES = [
     ('p410', 'panel', 'CrowPanel Advanced 10,1" (Beta)', 'ESP32-P4, 1024 × 600 – nutzt die Firmware des 7" (laut Elecrow gleiche '
      'Platine V1.2). Beta: auf dem 10,1" noch nicht getestet',
      'ESP32-P4', 'panel-crowpanel-p4.bin', None, False),
+    ('ws4c', 'panel', 'Waveshare 4" rund (ESP32-P4, Beta)', 'ESP32-P4-WIFI6-Touch-LCD-4C, rund 720 × 720 – Oberfläche wie '
+     'das runde Panel: eine große Kachel, links/rechts wischen = Gerät, hoch/runter = Werte; eingerichtet wird im Browser. '
+     'Für Chip-Revision v3.x (darauf sind Waveshares Beispiele eingestellt). Startet sie nicht, hat das Board den älteren '
+     'Chip v1.x: dann den Eintrag darunter nehmen. Ton noch aus. Beta: an echter Hardware noch nicht getestet',
+     'ESP32-P4', 'panel-waveshare-p4-4c.bin', 'waveshare-p4-4c', False),
+    ('ws4c1', 'panel', 'Waveshare 4" rund – älterer Chip v1.x (Beta)', 'Wie oben, aber für Boards mit ESP32-P4 der '
+     'Chip-Revision v1.x. Beta: an echter Hardware noch nicht getestet',
+     'ESP32-P4', 'panel-waveshare-p4-4c-r1.bin', 'waveshare-p4-4c-r1', False),
     ('ws7', 'panel', 'Waveshare 7" (7B)', 'ESP32-S3, 1024 × 600', 'ESP32-S3', 'panel-waveshare-7b.bin', 'waveshare-7b', False),
     ('ws7v', 'panel', 'Waveshare 7" – Victron-Edition', 'ESP32-S3, nur Victron/Gas/Akkus/Shelly (Beta)', 'ESP32-S3', None,
      'waveshare-7b-victron', False),

@@ -27,7 +27,7 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 20 Minuten kurz ganz schwarz und ganz weiß.
 
 **16-fach-Relaisplatine** (Umgebung `satellite-relay16`, ESP32-WROOM-32E mit 2× 74HC595) –
-[Relaisplatine bei Amazon](https://link.amazon/B08IzxSMo), [USB-TTL-Wandler bei Amazon](https://link.amazon/B02ciSu8U):
+[Relaisplatine bei Amazon](https://link.amazon/B0iiq4OLG), [USB-TTL-Wandler bei Amazon](https://link.amazon/B02ciSu8U):
 
 - Die Platine hat **keinen USB-Anschluss** – zum Flashen brauchst du einen **USB-TTL-Wandler** mit 3,3-V-Pegel:
   TX des Wandlers an RX der Platine, RX an TX, GND an GND. Zum Flashen **IO0 beim Einschalten auf GND** halten
@@ -35,6 +35,18 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 - Sie braucht eine **eigene 5-V-Versorgung** – der Wandler reicht dafür nicht (beim Schalten der Relais bricht
   sonst die Spannung ein bzw. die USB-Verbindung ab). GND von Platine und Wandler verbinden.
 - Spätere Updates gehen über die Weboberfläche des Satelliten, ohne Wandler.
+
+**4-Kanal-MOSFET-Platine** *(Beta, ungetestet)* (diymore „DC 5-60V 4 Way MOS Switch Module“, ESP32-WROOM-32E) –
+[bei Amazon](https://link.amazon/B0bRpt0Lw):
+
+- Umgebung `satellite` (normaler ESP32). In der Weboberfläche des Satelliten vier Ausgänge anlegen:
+  **GPIO 16, 17, 26, 27** = Kanal 1–4 (aktiv High). Status-LED an GPIO 23. Belegung aus der Tasmota-Vorlage.
+- Versorgung 5–60 V (empfohlen 12 V) oder 5 V über USB-C. N-Kanal-MOSFETs bis 60 V schalten den **Minuspol**
+  (Low-Side): Verbraucher an Plus, sein Minus an die Ausgangsklemme.
+- Weil es MOSFETs sind, lassen sich die Kanäle **dimmen und zu Farblichtern zusammenfassen** *(Beta)* – je Eintrag die
+  „Art“ wählen, z. B. **4 × Dimmer einfarbig** (4 weiße Streifen), **RGB + Dimmer** (Farbstreifen und ein weißer) oder
+  **RGBW** (ein Streifen, Weiß über den Weißkanal); für Warm-/Kaltweiß-Streifen „Warm-/Kaltweiß“ (2 Kanäle).
+- Flashen: Meldet sich das Board nicht über USB-C, wie oben über die UART-Leiste mit USB-TTL-Wandler.
 
 **Was ein Satellit liest und schaltet**
 
@@ -46,6 +58,7 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe oben) | zwei Punkte zum Umrechnen von mV in den Wert |
 | 📐 MPU-6050 (GY-521) | Neigung längs und quer | Nullpunkt per Knopf, Beruhigung siehe unten |
 | 🔌 Schalter | bis 8 Ausgänge (Relais), 16 mit der Relaisplatine (`satellite-relay16`, 2× 74HC595) | aktiv Low wählbar, Zustand nach dem Start: aus / an / wie zuletzt |
+| 🌈 Dimmer und Farblicht *(Beta)* | je Schalter wählbar: Dimmer (1 Kanal), Warm-/Kaltweiß (2), RGB (3), RGBW (4) | PWM-Ausgänge für MOSFET/LED-Treiber; am Panel Lampenfenster mit Farbrad bzw. Farbtemperatur, in Home Assistant als Licht mit Helligkeit (Relais bleiben Schalter) |
 | 🔘 Eingänge | bis 8 Kontakte oder Taster | Pull-up und Umkehren wählbar |
 
 **Zwei Wege zum Panel** – am Satelliten einzeln einschaltbar (ab Werk ist beides aus):

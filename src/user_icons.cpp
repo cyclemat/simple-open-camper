@@ -16,7 +16,18 @@ extern "C" {
 #include <src/extra/libs/png/lodepng.h>
 }
 
+#include "app_config.h"
+#if UI_2X   // rundes 720-px-Display (Waveshare 4C): Symbole doppelt so gross (klein: die vorhandenen 44 px)
+static const int SIZES[3] = {44, 64, 88};
+#define UI_FB_S font_icons_44
+#define UI_FB_M font_icons_64
+#define UI_FB_L font_icons_88
+#else
 static const int SIZES[3] = {24, 32, 44};
+#define UI_FB_S font_icons_24
+#define UI_FB_M font_icons_32
+#define UI_FB_L font_icons_44
+#endif
 static const uint32_t CP_BASE = 0xF000;   // Private Use Area, hinter den eingebauten Symbolen (U+E000..)
 
 struct UIcon {
@@ -57,9 +68,10 @@ static const uint8_t *glyph_bmp(const lv_font_t *f, uint32_t letter) {
 
 // Reihenfolge wie lv_font_t: get_glyph_dsc, get_glyph_bitmap, line_height, base_line, subpx, underline_position,
 // underline_thickness, dsc, fallback
-lv_font_t user_icon_font_24 = {glyph_dsc, glyph_bmp, 24, 0, 0, 0, 0, nullptr, &font_icons_24};
-lv_font_t user_icon_font_32 = {glyph_dsc, glyph_bmp, 32, 0, 0, 0, 0, nullptr, &font_icons_32};
-lv_font_t user_icon_font_44 = {glyph_dsc, glyph_bmp, 44, 0, 0, 0, 0, nullptr, &font_icons_44};
+// (Namen nach der normalen Groesse; bei UI_2X sind es 44/64/88 px)
+lv_font_t user_icon_font_24 = {glyph_dsc, glyph_bmp, SIZES[0], 0, 0, 0, 0, nullptr, &UI_FB_S};
+lv_font_t user_icon_font_32 = {glyph_dsc, glyph_bmp, SIZES[1], 0, 0, 0, 0, nullptr, &UI_FB_M};
+lv_font_t user_icon_font_44 = {glyph_dsc, glyph_bmp, SIZES[2], 0, 0, 0, 0, nullptr, &UI_FB_L};
 
 // ---------------------------------------------------------------- PNG -> Masken
 static void free_bmps(UIcon &ic) {

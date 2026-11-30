@@ -338,6 +338,10 @@ static SioText sio_text(const SatPoint &p, bool small) {
       r.value = p.on ? tr("An") : tr("Aus");
       if (p.on && p.bri >= 0) r.value = std::to_string((int)p.bri) + "â¯%";
       r.accent = p.on ? C_AMBER : C_TEXT2;   // kein Hinweis "Tippen zum Schalten": lag ueber dem Namen
+      if (p.on && p.lt >= SAT_LT_CCT) {      // Farblicht: Symbol in seiner Farbe
+        ControlView v;
+        if (panelsat_ctl_get(p.key, v)) r.accent = light_display_color(v);
+      }
       break;
     default:
       break;
@@ -401,6 +405,12 @@ static void sio_click(const std::string &key, bool long_press) {
     return;
   }
   if (p.kind == SP_SWITCH && p.bri >= 0) {   // Dimmer, lang gedrueckt
+#if !UI_ROUND
+    if (p.lt >= SAT_LT_CCT) {   // Farblicht: Lampenfenster mit Farbrad bzw. Farbtemperatur
+      ui_detail_open(key);
+      return;
+    }
+#endif
 #if UI_ROUND
     // rundes Panel (kein Dimm-Fenster): Helligkeit in Stufen weiterschalten
     int next = p.bri < 25 ? 25 : p.bri < 50 ? 50 : p.bri < 75 ? 75 : p.bri < 100 ? 100 : 25;
@@ -1011,17 +1021,22 @@ static void round_style(TileUi &t) {
   lv_obj_set_style_outline_width(o, 0, 0);
   lv_obj_set_style_outline_width(o, 0, LV_STATE_PRESSED);
   int h = t.h;
-  if (t.icon) lv_obj_align(t.icon, LV_ALIGN_TOP_MID, 0, 54);
+  // Masse fuer 360 px, groessere runde Displays rechnen sie hoch (UI_RS, app_config.h)
+  if (t.icon) lv_obj_align(t.icon, LV_ALIGN_TOP_MID, 0, UI_RS(54));
   // Zeile darunter: bis zu zwei Zeilen (erste Zeile bleibt an derselben Stelle), dann "…"
   int lh = lv_font_get_line_height(F_SMALL);
   if (t.pct) {   // Gas, Victron, Heizung, Satellit: grosser Wert in der Mitte
-    round_center(t.pct, -18, 290);
-    round_center(t.name, 42, 240);
-    round_center(t.sub, 78 + lh / 2, 236);
+    round_center(t.pct, UI_RS(-18), UI_RS(290));
+    round_center(t.name, UI_RS(42), UI_RS(240));
+    round_center(t.sub, UI_RS(78) + lh / 2, UI_RS(236));
   } else {       // Licht, Schalter
-    round_center(t.name, -4, 250);
-    round_center(t.sub, 36 + lh / 2, 236);
-    if (t.track) lv_obj_set_pos(t.track, 14, h * 72 / 100);
+    round_center(t.name, UI_RS(-4), UI_RS(250));
+    round_center(t.sub, UI_RS(36) + lh / 2, UI_RS(236));
+    if (t.track) {
+      lv_obj_set_size(t.track, t.w - UI_RS(28), UI_RS(4));
+      lv_obj_set_pos(t.track, UI_RS(14), h * 72 / 100);
+      if (t.fill) lv_obj_set_height(t.fill, UI_RS(4));
+    }
   }
   if (t.pct) lv_label_set_long_mode(t.pct, LV_LABEL_LONG_DOT);
   if (t.name) lv_label_set_long_mode(t.name, LV_LABEL_LONG_DOT);
@@ -1040,8 +1055,8 @@ static void round_fit_label(lv_obj_t *l, const lv_font_t *big, const lv_font_t *
   if (lv_obj_get_style_text_font(l, 0) != f) lv_obj_set_style_text_font(l, f, 0);
 }
 static void round_fit(TileUi &t) {
-  if (t.pct) round_fit_label(t.pct, F_BIG, F_TITLE, 270);
-  round_fit_label(t.name, F_TITLE, F_BODY, 236);
+  if (t.pct) round_fit_label(t.pct, F_BIG, F_TITLE, UI_RS(270));
+  round_fit_label(t.name, F_TITLE, F_BODY, UI_RS(236));
 }
 
 
@@ -1049,9 +1064,9 @@ static void round_label(lv_obj_t *p, const char *t, const lv_font_t *f, lv_color
   lv_obj_t *l = ui_label(p, "", f, c);
   (lv_label_set_text)(l, t);
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-  lv_obj_set_width(l, w);
+  lv_obj_set_width(l, UI_RS(w));   // y und w fuer 360 px
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(l, LV_ALIGN_TOP_MID, 0, y);
+  lv_obj_align(l, LV_ALIGN_TOP_MID, 0, UI_RS(y));
 }
 
 static void round_info() {
@@ -1099,18 +1114,18 @@ static lv_obj_t *s_rd_lab = nullptr, *s_rd_val = nullptr;
 
 // Punkte am rechten Rand: wo man in den Datenseiten steht (oben = Kachel)
 static void round_dots(int count, int cur) {
-  int sp = count > 12 ? 180 / count : 15;
+  int sp = count > 12 ? UI_RS(180) / count : UI_RS(15);
   int y0 = -(count - 1) * sp / 2;
   for (int i = 0; i < count; i++) {
     lv_obj_t *d = lv_obj_create(s_content);
     ui_plain(d);
     lv_obj_clear_flag(d, LV_OBJ_FLAG_CLICKABLE);
-    int sz = i == cur ? 9 : 6;
+    int sz = i == cur ? UI_RS(9) : UI_RS(6);
     lv_obj_set_size(d, sz, sz);
     lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(d, i == cur ? C_AMBER : C_TEXT3, 0);
-    lv_obj_align(d, LV_ALIGN_RIGHT_MID, -20 + (sz - 6) / 2, y0 + i * sp);
+    lv_obj_align(d, LV_ALIGN_RIGHT_MID, -UI_RS(20) + (sz - UI_RS(6)) / 2, y0 + i * sp);
   }
 }
 
@@ -1130,19 +1145,19 @@ static void round_data(const std::string &name, const RoundRows &rows) {
   lv_obj_t *n = ui_label(pg, "", F_SMALL, C_TEXT2);
   (lv_label_set_text)(n, name.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(n, 220);
+  lv_obj_set_width(n, UI_RS(220));
   lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 62);
+  lv_obj_align(n, LV_ALIGN_TOP_MID, 0, UI_RS(62));
   s_rd_lab = ui_label(pg, "", F_BODY, C_TEXT2);
   lv_label_set_long_mode(s_rd_lab, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(s_rd_lab, 260);
+  lv_obj_set_width(s_rd_lab, UI_RS(260));
   lv_obj_set_style_text_align(s_rd_lab, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(s_rd_lab, LV_ALIGN_CENTER, 0, -46);
+  lv_obj_align(s_rd_lab, LV_ALIGN_CENTER, 0, UI_RS(-46));
   s_rd_val = ui_label(pg, "", F_BIG, C_TEXT);
   lv_label_set_long_mode(s_rd_val, LV_LABEL_LONG_WRAP);
-  lv_obj_set_width(s_rd_val, 290);
+  lv_obj_set_width(s_rd_val, UI_RS(290));
   lv_obj_set_style_text_align(s_rd_val, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(s_rd_val, LV_ALIGN_TOP_MID, 0, LCD_V_RES / 2 - 18);
+  lv_obj_align(s_rd_val, LV_ALIGN_TOP_MID, 0, LCD_V_RES / 2 - UI_RS(18));
   const auto &row = rows[s_rd - 1];
   (lv_label_set_text)(s_rd_lab, row.first.c_str());   // schon uebersetzt
   (lv_label_set_text)(s_rd_val, row.second.c_str());
@@ -1328,42 +1343,42 @@ static void round_ctl_build(const std::string &name) {
   lv_obj_t *n = ui_label(pg, "", F_SMALL, C_TEXT2);
   (lv_label_set_text)(n, name.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(n, 220);
+  lv_obj_set_width(n, UI_RS(220));
   lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 56);
+  lv_obj_align(n, LV_ALIGN_TOP_MID, 0, UI_RS(56));
   s_rc_cap = ui_label(pg, "", F_SMALL, C_TEXT3);
-  lv_obj_set_width(s_rc_cap, 240);
+  lv_obj_set_width(s_rc_cap, UI_RS(240));
   lv_obj_set_style_text_align(s_rc_cap, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(s_rc_cap, LV_ALIGN_CENTER, 0, -62);
+  lv_obj_align(s_rc_cap, LV_ALIGN_CENTER, 0, UI_RS(-62));
   s_rc_val = ui_label(pg, "", F_BIG, C_TEXT);
   lv_obj_set_style_text_align(s_rc_val, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(s_rc_val, LV_ALIGN_CENTER, 0, -20);
+  lv_obj_align(s_rc_val, LV_ALIGN_CENTER, 0, UI_RS(-20));
   s_rc_sub = ui_label(pg, "", F_SMALL, C_TEXT2);
-  lv_obj_set_width(s_rc_sub, 250);
+  lv_obj_set_width(s_rc_sub, UI_RS(250));
   lv_label_set_long_mode(s_rc_sub, LV_LABEL_LONG_DOT);
   lv_obj_set_style_text_align(s_rc_sub, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align(s_rc_sub, LV_ALIGN_CENTER, 0, 22);
+  lv_obj_align(s_rc_sub, LV_ALIGN_CENTER, 0, UI_RS(22));
   s_rc_btn[0] = s_rc_btn[1] = nullptr;
   if (v.kind == VIC_PSTATION) {
     lv_label_set_text(s_rc_cap, "Ladezustand");
-    if (v.can_ac) s_rc_btn[0] = rc_button(pg, "AC", 104, 56, 0, F_BODY);
-    if (v.can_dc) s_rc_btn[1] = rc_button(pg, "DC", 104, 56, 1, F_BODY);
-    if (s_rc_btn[0]) lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, s_rc_btn[1] ? -58 : 0, 82);
-    if (s_rc_btn[1]) lv_obj_align(s_rc_btn[1], LV_ALIGN_CENTER, s_rc_btn[0] ? 58 : 0, 82);
+    if (v.can_ac) s_rc_btn[0] = rc_button(pg, "AC", UI_RS(104), UI_RS(56), 0, F_BODY);
+    if (v.can_dc) s_rc_btn[1] = rc_button(pg, "DC", UI_RS(104), UI_RS(56), 1, F_BODY);
+    if (s_rc_btn[0]) lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, s_rc_btn[1] ? UI_RS(-58) : 0, UI_RS(82));
+    if (s_rc_btn[1]) lv_obj_align(s_rc_btn[1], LV_ALIGN_CENTER, s_rc_btn[0] ? UI_RS(58) : 0, UI_RS(82));
   } else if (rc_vic(v)) {
     if (v.can_limit) {
-      lv_obj_align(rc_button(pg, "−", 60, 60, 10, F_TITLE), LV_ALIGN_CENTER, -118, -20);
-      lv_obj_align(rc_button(pg, "+", 60, 60, 11, F_TITLE), LV_ALIGN_CENTER, 118, -20);
+      lv_obj_align(rc_button(pg, "−", UI_RS(60), UI_RS(60), 10, F_TITLE), LV_ALIGN_CENTER, UI_RS(-118), UI_RS(-20));
+      lv_obj_align(rc_button(pg, "+", UI_RS(60), UI_RS(60), 11, F_TITLE), LV_ALIGN_CENTER, UI_RS(118), UI_RS(-20));
     }
     if (v.can_mode) {
-      s_rc_btn[0] = rc_button(pg, "Einschalten", 190, 54, 0, F_BODY);
-      lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, 0, 82);
+      s_rc_btn[0] = rc_button(pg, "Einschalten", UI_RS(190), UI_RS(54), 0, F_BODY);
+      lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, 0, UI_RS(82));
     }
   } else {
-    lv_obj_align(rc_button(pg, "−", 60, 60, 10, F_TITLE), LV_ALIGN_CENTER, -118, -20);
-    lv_obj_align(rc_button(pg, "+", 60, 60, 11, F_TITLE), LV_ALIGN_CENTER, 118, -20);
-    s_rc_btn[0] = rc_button(pg, "Einschalten", 190, 54, 0, F_BODY);
-    lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, 0, 82);
+    lv_obj_align(rc_button(pg, "−", UI_RS(60), UI_RS(60), 10, F_TITLE), LV_ALIGN_CENTER, UI_RS(-118), UI_RS(-20));
+    lv_obj_align(rc_button(pg, "+", UI_RS(60), UI_RS(60), 11, F_TITLE), LV_ALIGN_CENTER, UI_RS(118), UI_RS(-20));
+    s_rc_btn[0] = rc_button(pg, "Einschalten", UI_RS(190), UI_RS(54), 0, F_BODY);
+    lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, 0, UI_RS(82));
     // Wert antippen: bei zwei Zonen die andere Zone
     lv_obj_add_flag(s_rc_val, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(s_rc_val, rc_btn_cb, LV_EVENT_CLICKED, (void *)(intptr_t)20);
@@ -1469,7 +1484,7 @@ void ui_main_rebuild() {
   char b[24];
   snprintf(b, sizeof(b), "%d / %d", s_ri + 1, total);
   lv_label_set_text(s_rpos, b);
-  lv_obj_align(s_rpos, LV_ALIGN_BOTTOM_MID, 0, -18);
+  lv_obj_align(s_rpos, LV_ALIGN_BOTTOM_MID, 0, UI_RS(-18));
 }
 
 // Anderes Geraet: beginnt immer auf der Kachel
@@ -1744,6 +1759,18 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
       m.lit = p.on;
       m.sub.clear();
       if (p.bri >= 0) m.bri = p.on ? (int)p.bri : 0;   // Dimmer: Dimm-Fenster am Zusatzdisplay
+      ControlView v;
+      if (p.lt >= SAT_LT_CCT && panelsat_ctl_get(key, v)) {   // Farblicht: Farbe bzw. Farbtemperatur
+        m.color = v.color != COLOR_NONE;
+        if (v.hue >= 0) m.hue = (int)lroundf(v.hue);
+        if (v.sat >= 0) m.sat = (int)lroundf(v.sat);
+        if (v.has_ct) {
+          m.ct = v.ct > 0 ? v.ct : (v.ct_min + v.ct_max) / 2;
+          m.ct_min = v.ct_min;
+          m.ct_max = v.ct_max;
+        }
+        if (m.lit) m.lit_color = rgb_of(light_display_color(v));
+      }
     }
     return true;
   }
@@ -1839,8 +1866,12 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
 bool ui_tile_set(const std::string &key, char what, int value) {
   if (panelsat_is_point_key(key)) {   // Dimmer am Satelliten (Schalter mit Helligkeit)
     SatPoint p;
-    if (what != 'b' || !panelsat_point_get(key, p) || p.kind != SP_SWITCH || p.bri < 0) return false;
-    bool ok = panelsat_dim(key, std::max(0, std::min(100, value)));
+    if (!panelsat_point_get(key, p) || p.kind != SP_SWITCH || p.bri < 0) return false;
+    bool ok;
+    if (what == 'h' && p.lt >= SAT_LT_RGB) ok = panelsat_light(key, (value / 1000) % 360, std::min(100, value % 1000), -1);
+    else if (what == 'c' && p.lt == SAT_LT_CCT) ok = panelsat_light(key, -1, -1, std::max(SAT_CT_MIN, std::min(SAT_CT_MAX, value)));
+    else if (what == 'b') ok = panelsat_dim(key, std::max(0, std::min(100, value)));
+    else return false;
     tiles_update_one(key);
     return ok;
   }

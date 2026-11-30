@@ -39,6 +39,20 @@ static const P4RgbDef RGB5 = {/*pclk*/ 3, /*de*/ 2, /*hsync*/ 40, /*vsync*/ 41,
    /*SDA*/ 45, /*SCL*/ 46, /*INT*/ 42, /*RST*/ 36, /*C6 CLK*/ 53, /*CMD*/ 54, /*D0*/ 52, 51, 50, 49,          \
    /*C6 RST*/ 20, /*SD CMD*/ 44, /*CLK*/ 43, /*D0*/ 39, &RGB5, /*stc8*/ true, /*no_vbat*/ true}
 
+// ---------------------------------------------------------------- Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (Beta, ungetestet)
+// ESP32-P4 (Chip-Revision 3, eigenes Projekt p4-rund4/) + ESP32-C6, rundes 4"-IPS 720x720, MIPI-DSI 2 Lanes (JD9365),
+// Touch GT911 (ohne INT/RST). Quelle: Waveshare-BSP waveshare/esp32_p4_wifi6_touch_lcd_xc 3.0.1 (Apache-2.0):
+// 1500 Mbps je Lane, DPI 80 MHz, H 20/20/40 (Puls/hinten/vorn), V 4/12/24, LDO3 2,5 V (MIPI-PHY), LCD-Reset GPIO 27,
+// Licht LEDC GPIO 26 (5 kHz, invertiert), I2C SDA 7 / SCL 8, SD CMD 44 / CLK 43 / D0 39 (Versorgung LDO4).
+// C6 per SDIO an den Standard-Pins von esp_hosted fuer den P4 (CLK 18, CMD 19, D0..D3 14..17, Reset 54) – die
+// Waveshare-Beispiele setzen keine eigenen. GPIO 49 (Akkumessung der CrowPanels) hier unbekannt -> nicht anfassen.
+#define WAVESHARE4C(ID, NAME)                                                                                \
+  {ID, NAME, P4_LCD_JD9365, 720, 720, 2, 1500, 80.0f, 20, 20, 40, 4, 12, 24, /*lcd_rst*/ 27,                  \
+   /*LDO MIPI*/ 3, 2500, /*LDO aux (SD)*/ 4, 3300, /*bl_pwm*/ 26, /*bl_power*/ -1, false, P4_TOUCH_GT911,     \
+   /*SDA*/ 7, /*SCL*/ 8, /*INT*/ -1, /*RST*/ -1, /*C6 CLK*/ 18, /*CMD*/ 19, /*D0*/ 14, 15, 16, 17,            \
+   /*C6 RST*/ 54, /*SD CMD*/ 44, /*CLK*/ 43, /*D0*/ 39, /*rgb*/ nullptr, /*stc8*/ false, /*no_vbat*/ true,     \
+   /*bl_invert*/ true, /*bl_hz*/ 5000}
+
 const P4BoardDef P4_BOARDS[] = {
     CROWPANEL7("crowpanel7-v10", "ELECROW CrowPanel Advanced 7\" (V1.0)", 14, 15, 16, 17),
     CROWPANEL7("crowpanel7-v11", "ELECROW CrowPanel Advanced 7\" (V1.1)", 17, 16, 15, 14),
@@ -47,6 +61,7 @@ const P4BoardDef P4_BOARDS[] = {
     CROWPANEL7("crowpanel9-v12", "ELECROW CrowPanel Advanced 9\" (V1.2)", 17, 16, 15, 14),
     CROWPANEL7("crowpanel10-v12", "ELECROW CrowPanel Advanced 10.1\" (V1.2)", 17, 16, 15, 14),
     CROWPANEL5("crowpanel5-v10", "ELECROW CrowPanel Advanced 5\" (V1.0)"),
+    WAVESHARE4C("waveshare-4c", "Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4\")"),
     // Weitere P4-Boards hier anfuegen (gleiche Chip-Revision -> kein Framework-Neubau noetig)
 };
 const size_t P4_BOARD_COUNT = sizeof(P4_BOARDS) / sizeof(P4_BOARDS[0]);

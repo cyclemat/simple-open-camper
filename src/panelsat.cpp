@@ -433,6 +433,13 @@ bool panelsat_on_adv(const std::string &sender, const uint8_t *md, size_t len, i
       if (x.named && !x.p.unit.empty()) sp.unit = x.p.unit;   // eigene Einheit aus MQTT/UDP behalten
       bool keep = x.pending_ms && millis() - x.pending_ms < 5000 && x.p.on != sp.on;
       bool on = x.p.on;
+      if (sp.kind == SP_SWITCH && sp.bri < 0 && x.p.bri >= 0) {   // aeltere Satelliten: Paket ohne Helligkeit/Farbe
+        sp.bri = x.p.bri;
+        sp.lt = x.p.lt;
+        sp.hue = x.p.hue;
+        sp.hsat = x.p.hsat;
+        sp.ct = x.p.ct;
+      }
       x.p = sp;
       if (keep) x.p.on = on;
       else x.pending_ms = 0;
@@ -684,9 +691,11 @@ static bool udp_send_to(const std::string &ip, const uint8_t *md, size_t len) {
   return ok;
 }
 
+static uint16_t s_cmd_counter = (uint16_t)esp_random();   // Zaehler verschluesselter Befehle (Schalten und Farbe)
+
 // val: 0 aus, 1 an, SAT_VAL_BRI0 + Helligkeit 0..100 (Dimmer)
 static bool sat_set_raw(const std::string &key, uint8_t val, std::string *err) {
-  static uint16_t counter = (uint16_t)esp_random();
+  uint16_t &counter = s_cmd_counter;
   std::string sat, pid, ip, ble;
   uint8_t key16[16];
   uint32_t nonce;
@@ -772,6 +781,84 @@ static bool sat_dim_raw(const std::string &key, int pct, std::string *err) {
   return sat_set_raw(key, (uint8_t)(SAT_VAL_BRI0 + std::max(0, std::min(100, pct))), err);
 }
 
+// Farblicht: Farbe (hue/sat) oder Farbtemperatur (ct in Mired); schaltet ein. Wege wie sat_set_raw.
+static bool sat_light_raw(const std::string &key, int hue, int sat, int ct, std::string *err) {
+  std::string sat_id, pid, ip, ble;
+  uint8_t key16[16];
+  uint32_t nonce;
+  uint8_t idx;
+  int via = 0;
+  {
+    Lock l;
+    const Dev *x = dev_of_key(key);
+    if (!x || x->type != SAT_T_SWITCH) {
+      if (err) *err = tr("Schalter nicht gefunden.");
+      return false;
+    }
+    if (x->p.lt < SAT_LT_CCT || (x->p.lt == SAT_LT_CCT) != (ct > 0)) {
+      if (err) *err = tr("Dieses Licht kann das nicht.");
+      return false;
+    }
+    auto it = s_nodes.find(x->sat);
+    if (it == s_nodes.end()) {
+      if (err) *err = tr("Satellit unbekannt.");
+      return false;
+    }
+    const Node &n = it->second;
+    sat_id = x->sat;
+    pid = x->mac;
+    idx = x->p.idx;
+    nonce = n.has_nonce ? n.sw_nonce : x->p.nonce;
+    ip = n.ip;
+    ble = n.ble;
+    memcpy(key16, s_key, 16);
+    if (n.mqtt_online == 1 && z2m_connected()) via |= 1;
+    if ((x->via & VIA_UDP) && !ip.empty() && !ble.empty()) via |= 2;
+    if ((x->via & VIA_RS485) && rs485_sat_online(sat_id)) via |= 4;
+  }
+  hue = std::max(0, hue) % 360;
+  sat = std::max(0, std::min(100, sat));
+  std::string cmd = "{\"switch\":\"" + pid + "\"," +
+                    (ct > 0 ? "\"ct\":" + std::to_string(ct) : "\"hs\":[" + std::to_string(hue) + "," + std::to_string(sat) + "]") + "}";
+  if (via & 4) {
+    if (rs485_sat_cmd(sat_id, cmd)) via = 4;
+    else via &= ~4;
+  }
+  if (!via) {
+    if (err) *err = tr("Der Satellit ist gerade nicht erreichbar.");
+    return false;
+  }
+  if (via & 1) z2m_publish(std::string(SAT_BASE) + "/" + sat_id + "/cmd", cmd);
+  if (via & 2) {
+    uint8_t md[SAT_CMD_LIGHT_LEN];
+    size_t len = sat_cmd_seal_light(md, sizeof(md), key16, ble, ++s_cmd_counter, SP_SWITCH, idx, ct > 0 ? -1 : hue,
+                                    ct > 0 ? -1 : sat, ct, nonce);
+    bool sent = len > 0 && udp_send_to(ip, md, len);
+    if (sent) {
+      vTaskDelay(pdMS_TO_TICKS(40));
+      udp_send_to(ip, md, len);
+    }
+    if (!sent && !(via & 1)) {
+      if (err) *err = tr("Senden fehlgeschlagen.");
+      return false;
+    }
+  }
+  Lock l;
+  auto it = s_devs.find("point/" + sat_id + "/" + pid);
+  if (it != s_devs.end()) {
+    SatPoint &p = it->second.p;
+    p.on = true;   // sofort anzeigen, der Satellit bestaetigt
+    if (ct > 0) p.ct = (int16_t)ct;
+    else {
+      p.hue = (int16_t)hue;
+      p.hsat = (int8_t)sat;
+    }
+    it->second.pending_ms = millis();
+  }
+  s_ver++;
+  return true;
+}
+
 void panelsat_forget(const std::string &id) {
   rs485_sat_forget(id);
   Lock l;
@@ -843,6 +930,7 @@ static std::vector<SatPoint> sat_point_list_raw() { return {}; }
 static bool sat_point_get_raw(const std::string &, SatPoint &) { return false; }
 static bool sat_switch_raw(const std::string &, bool, std::string *) { return false; }
 static bool sat_dim_raw(const std::string &, int, std::string *) { return false; }
+static bool sat_light_raw(const std::string &, int, int, int, std::string *) { return false; }
 void panelsat_rs485_feed(JsonObjectConst) {}
 
 #endif
@@ -1031,6 +1119,40 @@ bool panelsat_dim(const std::string &key, int pct, std::string *err) {
     return false;
   }
   return sat_dim_raw(key, pct, err);
+}
+
+bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::string *err) {
+  if (rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
+    if (err) *err = tr("Dieses Licht kann das nicht.");
+    return false;
+  }
+  return sat_light_raw(key, hue, sat, ct, err);
+}
+
+bool panelsat_ctl_get(const std::string &key, ControlView &v) {
+  SatPoint p;
+  if (!panelsat_point_get(key, p) || p.kind != SP_SWITCH || p.lt < SAT_LT_CCT) return false;
+  v = ControlView();
+  v.key = key;
+  v.name = p.name;
+  v.vendor = panelsat_via_text(key);
+  v.model = p.lt == SAT_LT_CCT ? tr("Warm-/Kaltweiß") : p.lt == SAT_LT_RGB ? "RGB" : "RGBW";
+  v.kind = CTL_LIGHT;
+  v.has_bri = true;
+  v.bri_max = 100;
+  v.has_ct = p.lt == SAT_LT_CCT;
+  v.ct_min = SAT_CT_MIN;
+  v.ct_max = SAT_CT_MAX;
+  v.color = p.lt >= SAT_LT_RGB ? COLOR_HS : COLOR_NONE;
+  v.known = true;
+  v.on = p.on;
+  v.online = p.status != tr(TXT_SAT_OFFLINE);
+  v.bri = p.bri < 0 ? 100 : p.bri;
+  v.ct = p.ct;
+  v.hue = p.hue;
+  v.sat = p.hsat;
+  v.cmode = v.has_ct ? "color_temp" : "hs";
+  return true;
 }
 
 bool panelsat_switch(const std::string &key, bool on, std::string *err) {

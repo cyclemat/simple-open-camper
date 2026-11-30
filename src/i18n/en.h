@@ -1926,4 +1926,8 @@
 {"DC-Energiezaehler", "DC energy meter"},
 {"Reifen", "Tyre"},
 {"Wechselrichter an", "Inverting"},  // src/victron.cpp
+{"ECO – Wechselrichter an", "ECO – inverting"},  // src/victron.cpp
+{"Dieses Licht kann das nicht.", "This light cannot do that."},  // src/panelsat.cpp, Farblicht
+{"Warm-/Kaltweiß", "Warm/cold white"},  // src/panelsat.cpp, Farblicht
+{"Licht am Satelliten: ", "Light on the satellite: "},  // src/panelsat.cpp, Farblicht
 // clang-format on

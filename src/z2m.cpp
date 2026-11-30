@@ -1001,6 +1001,7 @@ static void fill_view(const Device &d, const Control &c, ControlView &v) {
 }
 
 bool z2m_get(const std::string &key, ControlView &out) {
+  if (panelsat_is_point_key(key)) return panelsat_ctl_get(key, out);   // Farblicht am Satelliten (Lampenfenster)
   if (shelly_is_key(key)) return shelly_get(key, out);
   if (shb_is_key(key)) return shb_get(key, out);
   if (wled_is_key(key)) return wled_get(key, out);
@@ -1063,6 +1064,11 @@ static void send_cmd(const std::string &key, F fill) {
 }
 
 void z2m_toggle(const std::string &key) {
+  if (panelsat_is_point_key(key)) {
+    SatPoint p;
+    if (panelsat_point_get(key, p)) panelsat_switch(key, !p.on);
+    return;
+  }
   if (shelly_is_key(key)) return shelly_toggle(key);
   if (shb_is_key(key)) return shb_toggle(key);
   if (zbd_is_key(key)) return zbd_toggle(key);
@@ -1078,6 +1084,10 @@ void z2m_toggle(const std::string &key) {
 }
 
 void z2m_set_on(const std::string &key, bool on) {
+  if (panelsat_is_point_key(key)) {
+    panelsat_switch(key, on);
+    return;
+  }
   if (shelly_is_key(key)) return shelly_set_on(key, on);
   if (shb_is_key(key)) return shb_set_on(key, on);
   if (zbd_is_key(key)) return zbd_set_on(key, on);
@@ -1090,6 +1100,10 @@ void z2m_set_on(const std::string &key, bool on) {
 
 void z2m_set_brightness_pct(const std::string &key, int pct) {
   pct = constrain(pct, 1, 100);
+  if (panelsat_is_point_key(key)) {
+    panelsat_dim(key, pct);
+    return;
+  }
   if (shelly_is_key(key)) return shelly_set_brightness_pct(key, pct);
   if (shb_is_key(key)) return shb_set_brightness_pct(key, pct);
   if (zbd_is_key(key)) return zbd_set_brightness_pct(key, pct);
@@ -1105,6 +1119,10 @@ void z2m_set_brightness_pct(const std::string &key, int pct) {
 }
 
 void z2m_set_ct(const std::string &key, int mired) {
+  if (panelsat_is_point_key(key)) {
+    panelsat_light(key, -1, -1, constrain(mired, SAT_CT_MIN, SAT_CT_MAX));
+    return;
+  }
   if (shelly_is_key(key)) return shelly_set_ct(key, mired);
   if (shb_is_key(key)) return;
   if (zbd_is_key(key)) return zbd_set_ct(key, mired);
@@ -1131,6 +1149,10 @@ static void hsv_to_hex(float h, float s, char *out) {
 }
 
 void z2m_set_color_hs(const std::string &key, float hue, float sat) {
+  if (panelsat_is_point_key(key)) {
+    panelsat_light(key, (int)lroundf(hue), (int)lroundf(sat), -1);
+    return;
+  }
   if (shelly_is_key(key)) return shelly_set_color_hs(key, hue, sat);
   if (shb_is_key(key)) return;
   if (zbd_is_key(key)) return zbd_set_color_hs(key, hue, sat);

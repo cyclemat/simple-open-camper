@@ -1874,4 +1874,8 @@
 {"Gas/Heizung", "Gas/Calefacción"},
 {"vor ", "hace"},
 {"Wechselrichter an", "Invirtiendo"},  // src/victron.cpp
+{"ECO – Wechselrichter an", "ECO – invirtiendo"},  // src/victron.cpp
+{"Dieses Licht kann das nicht.", "Esta luz no puede hacer eso."},  // src/panelsat.cpp, Farblicht
+{"Warm-/Kaltweiß", "Blanco cálido/frío"},  // src/panelsat.cpp, Farblicht
+{"Licht am Satelliten: ", "Luz en el satélite: "},  // src/panelsat.cpp, Farblicht
 // clang-format on

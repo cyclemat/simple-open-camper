@@ -12,7 +12,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'src', 'fonts')
 ICON_DIR = os.path.join(ROOT, 'assets', 'icons')
-INTER = '/usr/share/fonts/opentype/inter/'
+# Ordner mit den Inter-OTF-Dateien (Linux-Paket; unter Windows z. B. SOC_INTER=…\Inter-4.1\extras\otf)
+INTER = os.environ.get('SOC_INTER', '/usr/share/fonts/opentype/inter/')
 
 TEXT_CPS = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [
     0x2009, 0x2013, 0x2014, 0x2018, 0x2019, 0x201A, 0x201C, 0x201D, 0x201E,
@@ -30,6 +31,15 @@ TEXT_FONTS = [
     ('font_clock_104', 'InterDisplay-Regular.otf', 104, None, CLOCK_CPS),   # Uhr kleiner Displays (320 px breit)
 ]
 ICON_SIZES = [24, 32, 44]
+# Rundes 720-px-Display (UI_2X, Waveshare 4C): gleiche Schriften doppelt so gross. Kleine Symbole nehmen dort die
+# vorhandenen 44 px (Flash sparen), mittlere/grosse 64/88 px. Nur diese Dateien neu: python tools/gen_fonts.py --nur-2x
+TEXT_FONTS_2X = [
+    ('font_r2_32', 'Inter-Regular.otf', 32, None, TEXT_CPS),
+    ('font_r2_40', 'Inter-Medium.otf', 40, None, TEXT_CPS),
+    ('font_r2_52', 'Inter-SemiBold.otf', 52, None, TEXT_CPS),
+    ('font_r2_80', 'InterDisplay-SemiBold.otf', 80, None, TEXT_CPS),
+]
+ICON_SIZES_2X = [64, 88]
 
 
 def quant4(a):
@@ -184,8 +194,8 @@ def utf8(cp):
 
 
 def gen_headers(manifest):
-    decl = '\n'.join(f'LV_FONT_DECLARE({n});' for n, *_ in TEXT_FONTS)
-    decl += '\n' + '\n'.join(f'LV_FONT_DECLARE(font_icons_{s});' for s in ICON_SIZES)
+    decl = '\n'.join(f'LV_FONT_DECLARE({n});' for n, *_ in TEXT_FONTS + TEXT_FONTS_2X)
+    decl += '\n' + '\n'.join(f'LV_FONT_DECLARE(font_icons_{s});' for s in ICON_SIZES + ICON_SIZES_2X)
     with open(os.path.join(OUT, 'fonts.h'), 'w') as f:
         f.write(f'''// Automatisch erzeugt von tools/gen_fonts.py
 #pragma once
@@ -226,8 +236,10 @@ static inline const char *icon_utf8(const char *id) {{
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     manifest = json.load(open(os.path.join(ICON_DIR, 'manifest.json')))
-    for args in TEXT_FONTS:
+    import sys
+    nur_2x = '--nur-2x' in sys.argv
+    for args in (TEXT_FONTS_2X if nur_2x else TEXT_FONTS + TEXT_FONTS_2X):
         gen_text(*args)
-    for s in ICON_SIZES:
+    for s in (ICON_SIZES_2X if nur_2x else ICON_SIZES + ICON_SIZES_2X):
         gen_icons(manifest, s)
     gen_headers(manifest)
