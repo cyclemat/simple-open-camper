@@ -10,21 +10,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p4-release-komplett.json",
      "update": "m/p4-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p4-release-es-komplett.json",
      "update": "m/p4-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
     }
@@ -40,21 +40,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p45-release-komplett.json",
      "update": "m/p45-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p45-release-es-komplett.json",
      "update": "m/p45-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p45-release-fr-komplett.json",
      "update": "m/p45-release-fr-update.json"
     }
@@ -70,21 +70,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p49-release-komplett.json",
      "update": "m/p49-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p49-release-es-komplett.json",
      "update": "m/p49-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p49-release-fr-komplett.json",
      "update": "m/p49-release-fr-update.json"
     }
@@ -100,23 +100,69 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p410-release-komplett.json",
      "update": "m/p410-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p410-release-es-komplett.json",
      "update": "m/p410-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/p410-release-fr-komplett.json",
      "update": "m/p410-release-fr-update.json"
+    }
+   ]
+  },
+  {
+   "id": "ws4c",
+   "sec": "panel",
+   "name": "Waveshare 4\" rund (ESP32-P4, Beta)",
+   "desc": "ESP32-P4-WIFI6-Touch-LCD-4C, rund 720 × 720 – Oberfläche wie das runde Panel: eine große Kachel, links/rechts wischen = Gerät, hoch/runter = Werte; eingerichtet wird im Browser. Für Chip-Revision v3.x (darauf sind Waveshares Beispiele eingestellt). Startet sie nicht, hat das Board den älteren Chip v1.x: dann den Eintrag darunter nehmen. Ton noch aus. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Deutsch",
+     "version": "0.2.11",
+     "komplett": "m/ws4c-release-komplett.json",
+     "update": "m/ws4c-release-update.json"
+    },
+    {
+     "key": "release-es",
+     "label": "Español (Spanisch)",
+     "version": "0.2.11",
+     "komplett": "m/ws4c-release-es-komplett.json",
+     "update": "m/ws4c-release-es-update.json"
+    },
+    {
+     "key": "release-fr",
+     "label": "Français (Französisch)",
+     "version": "0.2.11",
+     "komplett": "m/ws4c-release-fr-komplett.json",
+     "update": "m/ws4c-release-fr-update.json"
+    }
+   ]
+  },
+  {
+   "id": "ws4c1",
+   "sec": "panel",
+   "name": "Waveshare 4\" rund – älterer Chip v1.x (Beta)",
+   "desc": "Wie oben, aber für Boards mit ESP32-P4 der Chip-Revision v1.x. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.11",
+     "komplett": "m/ws4c1-release-komplett.json",
+     "update": "m/ws4c1-release-update.json"
     }
    ]
   },
@@ -130,7 +176,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/ws7-release-komplett.json",
      "update": "m/ws7-release-update.json"
     }
@@ -146,21 +192,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/rund-release-komplett.json",
      "update": "m/rund-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/rund-release-es-komplett.json",
      "update": "m/rund-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/rund-release-fr-komplett.json",
      "update": "m/rund-release-fr-update.json"
     }
@@ -176,7 +222,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/sat32-release-komplett.json",
      "update": "m/sat32-release-update.json"
     }
@@ -192,7 +238,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/satc3-release-komplett.json",
      "update": "m/satc3-release-update.json"
     }
@@ -208,7 +254,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/satc3o-release-komplett.json",
      "update": "m/satc3o-release-update.json"
     }
@@ -224,7 +270,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/satc6-release-komplett.json",
      "update": "m/satc6-release-update.json"
     }
@@ -240,7 +286,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/sats3-release-komplett.json",
      "update": "m/sats3-release-update.json"
     }
@@ -256,7 +302,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/relay-release-komplett.json",
      "update": "m/relay-release-update.json"
     }
@@ -272,7 +318,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/shunt-release-komplett.json",
      "update": "m/shunt-release-update.json"
     }
@@ -288,7 +334,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/satcyd-release-komplett.json",
      "update": "m/satcyd-release-update.json"
     }
@@ -304,7 +350,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/rdcyd-release-komplett.json",
      "update": "m/rdcyd-release-update.json"
     }
@@ -320,7 +366,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/rdrund-release-komplett.json",
      "update": "m/rdrund-release-update.json"
     }
@@ -336,7 +382,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.10",
+     "version": "0.2.11",
      "komplett": "m/h2-release-komplett.json"
     }
    ]

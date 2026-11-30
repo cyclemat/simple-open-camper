@@ -1,0 +1,1 @@
+{"name": "Waveshare 4\" rund (ESP32-P4, Beta)", "version": "0.2.11", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../flasher/online/boot_app0.bin", "offset": 57344}, {"path": "../../../release/ota/panel-waveshare-p4-4c-es.bin", "offset": 65536}]}]}
