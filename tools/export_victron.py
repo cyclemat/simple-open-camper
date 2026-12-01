@@ -35,6 +35,7 @@ FILES = [
     "src/third_party/micro-ecc/uECC.c.inc", "src/third_party/micro-ecc/uECC.h", "src/third_party/micro-ecc/uECC_vli.h",
     "include/lv_conf.h", "include/lv_psram_alloc.h",
     "assets/splash_cyd.jpg", "assets/banner_small.jpg", "assets/victron_preview.png", "assets/van-left.svg", "assets/van-right.svg",
+    "assets/victron/gx-kurzinfo.png", "assets/victron/gx-uebersicht.png", "assets/victron/gx-meldungen.png", "assets/victron/gx-einstellungen.png",   # GX Display Emulation (Waveshare 7"), README
     "tools/embed_splash_cyd.py", "tools/upload_wait.py", "tools/i18n_page.py", "tools/i18n/vicdisp_en.json",
     "LICENSE", "CONTRIBUTING.md",
 ]

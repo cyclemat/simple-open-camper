@@ -28,3 +28,15 @@ void *board_framebuffer();
 // Rueckgabe true = verbraucht: weder aufwecken noch an LVGL weitergeben. nullptr = aus.
 typedef bool (*BoardTouchHook)(uint8_t n, const int16_t *x, const int16_t *y);
 void board_set_touch_hook(BoardTouchHook h);                 // Bildspeicher (RGB565, im PSRAM) – nur fuer Diagnose
+// Galvanisch getrennte Ein-/Ausgaenge an der Schraubklemme (Waveshare 4.3B: je 2, Beta). Andere Boards: keine.
+#if defined(BOARD_WS43B) && BOARD_WS43B
+int board_dio_count();
+int board_di_read(int i);                  // 1 = angesteuert, 0 = nicht, -1 = nicht lesbar
+void board_do_set(int i, bool on);         // Ausgang (Optokoppler, schaltet nach Masse, bis 450 mA)
+bool board_do_get(int i);
+#else
+inline int board_dio_count() { return 0; }
+inline int board_di_read(int) { return -1; }
+inline void board_do_set(int, bool) {}
+inline bool board_do_get(int) { return false; }
+#endif

@@ -95,6 +95,9 @@ void set_status(int bus, const std::string &t) {
 void key(char *out, const char *base, int n) { snprintf(out, 8, "%s%d", base, n); }
 
 void load_cfg() {
+  // Board-Vorbelegung fuer Bus 1 (Waveshare 4.3B: RS485 an GPIO 43/44, sonst -1); das Modul bleibt ab Werk aus
+  s_cfg[0].rx = RS485_DEF_RX;
+  s_cfg[0].tx = RS485_DEF_TX;
   Preferences p;
   if (!p.begin("rs485", true)) return;
   char k[8];
@@ -103,8 +106,8 @@ void load_cfg() {
     key(k, "on", b); c.on = p.getBool(k, false);
     key(k, "md", b); c.mode = p.getUChar(k, b == 0 ? RS485_M_SAT : RS485_M_MODBUS);
     key(k, "un", b); c.uart = p.getChar(k, 1);
-    key(k, "rx", b); c.rx = p.getChar(k, -1);
-    key(k, "tx", b); c.tx = p.getChar(k, -1);
+    key(k, "rx", b); c.rx = p.getChar(k, b == 0 ? RS485_DEF_RX : -1);
+    key(k, "tx", b); c.tx = p.getChar(k, b == 0 ? RS485_DEF_TX : -1);
     key(k, "de", b); c.de = p.getChar(k, -1);
     key(k, "bd", b); c.baud = p.getULong(k, 0);
   }

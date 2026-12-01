@@ -18,6 +18,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "rs485.h"
+#include "can.h"
 #include <lwip/sockets.h>
 #include "dbglog.h"
 #include "victron_ctl.h"
@@ -285,6 +286,35 @@ static void run(const char *cmd) {
 #if WITH_RS485
   } else if (!strcmp(cmd, "rs485")) {
     rs485_print_debug();
+#endif
+#if BOARD_DIO
+  } else if (!strcmp(cmd, "dio")) {   // Ein-/Ausgaenge an der Schraubklemme (Waveshare 4.3B)
+    for (int i = 0; i < board_dio_count(); i++) {
+      int v = board_di_read(i);
+      log_printf("DI%d: %s   DO%d: %s\n", i, v < 0 ? "nicht lesbar" : v ? "angesteuert" : "aus", i,
+                 board_do_get(i) ? "ein" : "aus");
+    }
+  } else if (!strncmp(cmd, "do ", 3)) {   // "do 0 ein" / "do 1 aus"
+    int i = atoi(cmd + 3);
+    bool on = strstr(cmd + 3, "ein") || strstr(cmd + 3, " on");
+    board_do_set(i, on);
+    log_printf("DO%d %s\n", i, on ? "ein" : "aus");
+#endif
+#if WITH_CAN
+  } else if (!strcmp(cmd, "can")) {   // CAN-Bus: Stand und (falls an) die letzten Nachrichten
+    CanStatus s = can_status();
+    CanConfig c = can_config();
+    log_printf("CAN: %s, %lu kbit/s%s, empfangen %lu, gesendet %lu, verloren %lu, Sendefehler %lu, Busfehler %lu\n",
+               s.state.c_str(), (unsigned long)(c.bitrate / 1000), c.listen_only ? " (nur mithoeren)" : "",
+               (unsigned long)s.rx, (unsigned long)s.tx, (unsigned long)s.rx_lost, (unsigned long)s.tx_failed,
+               (unsigned long)s.bus_errors);
+    for (auto &f : can_recent()) log_printf("  %s\n", can_frame_text(f).c_str());
+  } else if (!strcmp(cmd, "can mit") || !strcmp(cmd, "can mon")) {   // Mitschnitt der letzten 16 Nachrichten an
+    can_monitor(true);
+    log_printf("CAN-Mitschnitt an (\"can\" zeigt, \"can stop\" beendet)\n");
+  } else if (!strcmp(cmd, "can stop")) {
+    can_monitor(false);
+    log_printf("CAN-Mitschnitt aus\n");
 #endif
   } else if (!strcmp(cmd, "sockets")) {   // belegte lwIP-Sockets (Vorrat ist klein, z. B. 16 fuer alles)
     int used = 0;

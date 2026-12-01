@@ -5,6 +5,7 @@
   python tools/release_local.py            # aus den Build-Ordnern (.pio/build/<env>) aller Teilprojekte
   python tools/release_local.py --dry      # nur anzeigen, nichts kopieren
   python tools/release_local.py --ohne-vorher   # release/vorher/ loeschen statt die alten Dateien dorthin zu legen
+  python tools/release_local.py --nur waveshare-43b,waveshare-7-800   # nur diese Umgebungen (andere bleiben wie sie sind)
 
 Vorher alle Umgebungen bauen und den Code committen: die Dateien bekommen "Version (Commit)" des aktuellen HEAD.
 Pro Board: release/<name>.bin = Komplettdatei (USB, Adresse 0x0, loescht Einstellungen), release/ota/<name>.bin = App
@@ -24,10 +25,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REL = os.path.join(ROOT, 'release')
 DRY = '--dry' in sys.argv
 NO_PREV = '--ohne-vorher' in sys.argv
+ONLY = set()
+for _i, _a in enumerate(sys.argv):
+    if _a == '--nur' and _i + 1 < len(sys.argv):
+        ONLY = {x.strip() for x in sys.argv[_i + 1].split(',') if x.strip()}
 
 # Umgebung -> (Teilprojekt, Dateiname in release/) – Namen wie in build.yml
 ENVS = [
     ('waveshare-7b', '.', 'panel-waveshare-7b'),
+    # Waveshare 800x480 (Beta): ESP32-S3-Touch-LCD-4.3B und ESP32-S3-Touch-LCD-7 (ohne B)
+    ('waveshare-43b', '.', 'panel-waveshare-43b'),
+    ('waveshare-7-800', '.', 'panel-waveshare-7-800'),
+    # Elecrow CrowPanel Advance 7" mit ESP32-S3 (800x480, Beta)
+    ('crowpanel-s3-7', '.', 'panel-crowpanel-s3-7'),
     # P4 und rundes Panel seit 0.2.8 aus den 32-Socket-Projekten (p4-sock32/, crowpanel146-sock32/); die Umgebungen
     # crowpanel-p4 / crowpanel-146 (16 Sockets) bleiben als Rueckfall baubar, werden aber nicht veroeffentlicht
     ('crowpanel-p4-sock32', 'p4-sock32', 'panel-crowpanel-p4'),
@@ -112,6 +122,8 @@ def main():
     zbd = zbd if os.path.exists(zbd) else None
     missing = []
     for env, proj, name in ENVS:
+        if ONLY and env not in ONLY:
+            continue
         d = os.path.join(ROOT, proj, '.pio', 'build', env)
         app, fac = os.path.join(d, 'firmware.bin'), os.path.join(d, 'firmware.factory.bin')
         if not os.path.exists(app) or not os.path.exists(fac):
@@ -130,7 +142,7 @@ def main():
     # P4 (eigene Aufteilung seit 0.2.7): Bootloader + Partitionstabelle fuer den Umstieg ohne Einstellungsverlust
     # (Online-Flasher "Nur Firmware": 0x2000 Bootloader, 0x8000 Partitionen, 0xe000 boot_app0, 0x10000 App)
     d = os.path.join(ROOT, 'p4-sock32', '.pio', 'build', 'crowpanel-p4-sock32')
-    for src, dst in (('bootloader.bin', P4_BOOT), ('partitions.bin', P4_PART)):
+    for src, dst in (() if ONLY and 'crowpanel-p4-sock32' not in ONLY else (('bootloader.bin', P4_BOOT), ('partitions.bin', P4_PART))):
         if os.path.exists(os.path.join(d, src)):
             shutil.copyfile(os.path.join(d, src), os.path.join(new, 'ota', dst))
     if missing:

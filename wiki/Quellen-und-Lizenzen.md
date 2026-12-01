@@ -47,7 +47,7 @@ gekennzeichnet. Vielen Dank an die Autorinnen und Autoren!
 | Rundes Panel (`src/board_crowpanel146.cpp`) | [Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display](https://github.com/Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display) | keine Lizenzangabe | Pinbelegung, Startbefehle des Displays |
 | Waveshare 4" rund (`src/board_p4_hw.cpp`, `src/board_p4_boards.cpp`) | [waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC](https://github.com/waveshareteam/ESP32-P4-WIFI6-Touch-LCD-XC), BSP `waveshare/esp32_p4_wifi6_touch_lcd_xc` | Apache-2.0 | Pinbelegung, Bildtakte; **Startbefehle des Displays (JD9365) übernommen** |
 
-Für die Projektlizenz siehe [Lizenz](#lizenz). Die Lizenzen der Vorlagen betreffen deren Code, nicht die
+Für die Projektlizenz siehe [Lizenz](Quellen-und-Lizenzen). Die Lizenzen der Vorlagen betreffen deren Code, nicht die
 eigene Umsetzung hier. Beim iNet X ist die Herkunft
 der ursprünglichen Protokoll-Analyse ohne Lizenz. Das ist keine Rechtsberatung.
 

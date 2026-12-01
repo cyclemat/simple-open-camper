@@ -8,6 +8,7 @@
 #include "../app_config.h"
 #include "../layout.h"
 #include "../net.h"
+#include "../splash.h"
 #include "../settings.h"
 #include "../z2m.h"
 #include "../truma.h"
@@ -32,6 +33,7 @@
 #include "../tailscale.h"
 #include "../mqtt_broker.h"   // WITH_BROKER
 #include "../audio.h"         // WITH_AUDIO
+#include "ui_gxov.h"          // WITH_GXOV: Seite "Victron-Übersicht"
 // Victron-Edition: kein Zigbee-Text im Programm (Funktion dort nicht eingebaut)
 #if WITH_ZB_DIRECT
 #define ZBD_OFFLINE_TXT tr("Zigbee-Modul nicht verbunden")
@@ -70,6 +72,9 @@ static uint32_t s_seen_sat = 0;
 static uint32_t s_seen_layout = 0, s_seen_devs = 0, s_seen_state = 0, s_seen_truma = 0, s_seen_vic = 0, s_seen_mop = 0, s_seen_heat = 0;
 static uint32_t s_last_gesture = 0;
 static int s_onboard_mode = -1;
+static lv_obj_t *s_status = nullptr;   // Uhr und Statussymbole in der Kopfleiste
+static lv_obj_t *s_dots = nullptr;     // Seitenpunkte unten (Kopfleiste "nur Einstellungs-Symbol")
+static void bar_apply();
 
 lv_obj_t *ui_main_screen() { return s_scr; }
 
@@ -776,10 +781,16 @@ static int onboard_mode() {
   if (net_mode() != NET_AP && net_mode() != NET_OFF && g_settings.wifi_ssid.isEmpty()) return OB_WIFI;
   if (!SOC_VICTRON_EDITION && g_settings.mqtt_on && !settings_mqtt_configured()) return OB_MQTT;
   size_t total = 0;
-  for (auto &p : s_lay.pages) total += p.tiles.size();
+  bool gx_page = false;   // Seite "Victron-Übersicht" (ui_gxov.cpp) braucht keine Kacheln
+  for (auto &p : s_lay.pages) {
+    total += p.tiles.size();
+    gx_page |= WITH_GXOV && p.kind == "gx";
+  }
   if (!SOC_VICTRON_EDITION && total == 0 && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
-  if (total == 0) return OB_EMPTY_ALL;
-  if (s_page < (int)s_lay.pages.size() && s_lay.pages[s_page].tiles.empty()) return OB_EMPTY_PAGE;
+  if (total == 0 && !gx_page) return OB_EMPTY_ALL;
+  if (s_page < (int)s_lay.pages.size() && s_lay.pages[s_page].tiles.empty() &&
+      !(WITH_GXOV && s_lay.pages[s_page].kind == "gx"))
+    return OB_EMPTY_PAGE;
   return OB_NONE;
 }
 
@@ -1436,15 +1447,34 @@ static void round_data_refresh() {
   }
 }
 
+// Kachelfolge des runden Panels: alle Kacheln aller Seiten; eine Seite "Victron-Übersicht" (ui_gxov.cpp) ist ein
+// Eintrag ("gxov:<Seiten-ID>"), ihre Bereiche liegen auf den Datenseiten (hoch/runter)
+static std::vector<Tile> round_all() {
+  std::vector<Tile> all;
+  for (auto &p : s_lay.pages) {
+#if WITH_GXOV
+    if (p.kind == "gx") {
+      Tile g;
+      g.key = std::string(GXOV_ROUND_KEY) + p.id;
+      all.push_back(g);
+      continue;
+    }
+#endif
+    for (auto &t : p.tiles) all.push_back(t);
+  }
+  return all;
+}
+
 void ui_main_rebuild() {
   s_lay = layout_get();
   lv_obj_clean(s_content);
   s_tiles.clear();
+#if WITH_GXOV
+  ui_gxov_forget();
+#endif
   s_rd_lab = s_rd_val = nullptr;
   s_rc_val = s_rc_sub = s_rc_cap = s_rc_btn[0] = s_rc_btn[1] = nullptr;
-  std::vector<Tile> all;
-  for (auto &p : s_lay.pages)
-    for (auto &t : p.tiles) all.push_back(t);
+  std::vector<Tile> all = round_all();
   int total = (int)all.size() + 1;   // + Info-Seite
   s_ri = (s_ri % total + total) % total;
   s_onboard_mode = OB_NONE;
@@ -1454,6 +1484,19 @@ void ui_main_rebuild() {
   if (s_rinfo) {
     s_rd = 0;
     round_info();
+  } else if (WITH_GXOV && all[s_ri].key.rfind("gxov:", 0) == 0) {
+#if WITH_GXOV
+    // Victron-Uebersicht: Bereiche als Datenseiten (Punkte rechts), Drehknopf/Antippen regelt ui_gxov.cpp
+    std::string pid = all[s_ri].key.substr(strlen(GXOV_ROUND_KEY));
+    std::vector<std::string> hide;
+    for (auto &p : s_lay.pages)
+      if (p.id == pid) hide = p.hide;
+    s_rc_key.clear();
+    s_rd_n = ui_gxov_round_pages(hide) - 1;
+    if (s_rd > s_rd_n || s_rd < 0) s_rd = 0;
+    ui_gxov_round_build(s_content, hide, s_rd);
+    if (s_rd_n) round_dots(s_rd_n + 1, s_rd);
+#endif
   } else {
     Tile t = all[s_ri];
     s_rkey = t.key;
@@ -1537,6 +1580,10 @@ static bool s_ring_warn = false;
 static void ring_check_warn() {
   s_ring_warn = false;
   if (!g_settings.ring_warn) return;
+#if WITH_GXOV
+  for (auto &p : s_lay.pages)   // Victron-Uebersicht eingerichtet: offene Meldung des GX laesst den Ring pulsieren
+    if (p.kind == "gx" && cerbo_notes_unacked() > 0) s_ring_warn = true;
+#endif
   int lim = g_settings.ring_warn_pct;
   for (auto &p : s_lay.pages)
     for (auto &t : p.tiles) {
@@ -1562,7 +1609,7 @@ static void round_ring_loop() {
   uint32_t c[UI_LEDRING] = {0};
   bool dim = board_is_dimmed();
   float bri = g_settings.ring_bri / 100.0f * (dim ? 0.25f : 1.0f);
-  if (s_ring_warn) {
+  if (s_ring_warn) {   // Gas/Akku knapp oder offener Alarm des GX
     float ph = (now % 2500) / 2500.0f;
     float lv = 0.12f + 0.88f * (0.5f - 0.5f * cosf(ph * 6.2831853f));
     uint32_t r = (uint32_t)(255 * bri * lv);
@@ -1570,8 +1617,7 @@ static void round_ring_loop() {
   }
   uint32_t since = now - s_ring_knob_ms;
   if (!dim && g_settings.ring_knob && s_ring_knob_ms && since < 2500) {
-    int total = 1;
-    for (auto &p : s_lay.pages) total += (int)p.tiles.size();
+    int total = 1 + (int)round_all().size();
     int led = s_ri * UI_LEDRING / total % UI_LEDRING;
     float f = since < 2000 ? 1.0f : 1.0f - (since - 2000) / 500.0f;
     uint32_t w = (uint32_t)(255 * bri * f);
@@ -1588,6 +1634,10 @@ static void round_knob() {
   int n = board_knob_take();
   int b = board_knob_button();
   if (!n && !b) return;
+  if (splash_active()) {   // Startbild: Knopf ueberspringt es nur (nichts darunter schalten)
+    splash_skip();
+    return;
+  }
   if (board_is_dimmed()) {   // im Ruhezustand weckt der Knopf nur
     board_wake();
     return;
@@ -1598,6 +1648,9 @@ static void round_knob() {
     if (b) rc_close();
     return;
   }
+#if WITH_GXOV
+  if (ui_gxov_round_knob(n, b)) return;   // Victron-Uebersicht: Einstellungsliste, Meldung quittieren
+#endif
   if (n) {
     set_page(s_ri + n);
 #if UI_LEDRING
@@ -1610,9 +1663,7 @@ static void round_knob() {
   } else if (b == 1 && !s_tiles.empty() && s_tiles[0].obj) {
     lv_event_send(s_tiles[0].obj, LV_EVENT_SHORT_CLICKED, nullptr);
   } else if (b == 2) {
-    std::vector<Tile> all;
-    for (auto &p : s_lay.pages) all.insert(all.end(), p.tiles.begin(), p.tiles.end());
-    set_page((int)all.size());
+    set_page((int)round_all().size());   // lang: Info-Seite
   }
 }
 #endif   // UI_KNOB
@@ -1624,6 +1675,9 @@ void ui_main_rebuild() {
   lv_obj_clean(s_content);
   s_tiles.clear();
   icon_imgs_free();   // Deckungsbilder der Symbol-Kacheln (die lv_img-Objekte sind mit s_content weg)
+#if WITH_GXOV
+  ui_gxov_forget();
+#endif
 
   const Page &pg = s_lay.pages[s_page];
   const lv_img_dsc_t *dsc = pg.bg ? bg_get(pg.id) : nullptr;
@@ -1635,12 +1689,19 @@ void ui_main_rebuild() {
     lv_obj_add_flag(s_bg, LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_style_bg_opa(s_bar, LV_OPA_COVER, 0);
   }
+  bar_apply();
 
   s_onboard_mode = onboard_mode();
   if (s_onboard_mode != OB_NONE && s_onboard_mode != OB_EMPTY_PAGE) {
     build_onboarding(s_onboard_mode);
     return;
   }
+#if WITH_GXOV
+  if (pg.kind == "gx") {   // ganze Seite Victron-Uebersicht statt Kacheln
+    ui_gxov_build(s_content, pg.hide);
+    return;
+  }
+#endif
   if (s_onboard_mode == OB_EMPTY_PAGE) build_onboarding(OB_EMPTY_PAGE);
   for (auto &t : pg.tiles) create_tile(t);
   tiles_update(true);
@@ -1993,6 +2054,7 @@ void ui_init() {
   lv_obj_align(gear, LV_ALIGN_RIGHT_MID, -8, 0);
 
   lv_obj_t *status = lv_obj_create(s_bar);
+  s_status = status;
   ui_plain(status);
   lv_obj_set_size(status, LV_SIZE_CONTENT, UI_TOPBAR_H);
   lv_obj_set_flex_flow(status, LV_FLEX_FLOW_ROW);
@@ -2055,11 +2117,58 @@ void ui_init() {
   lv_obj_add_flag(s_wifi_banner, LV_OBJ_FLAG_HIDDEN);
 #endif
 
+  // Seitenpunkte fuer die schmale Kopfleiste (nur sichtbar, wenn sie eingeschaltet ist und es mehrere Seiten gibt)
+  s_dots = lv_obj_create(s_scr);
+  ui_plain(s_dots);
+  lv_obj_set_size(s_dots, LV_SIZE_CONTENT, 10);
+  lv_obj_set_flex_flow(s_dots, LV_FLEX_FLOW_ROW);
+  lv_obj_set_style_pad_column(s_dots, 8, 0);
+  lv_obj_align(s_dots, LV_ALIGN_BOTTOM_MID, 0, -8);
+  lv_obj_add_flag(s_dots, LV_OBJ_FLAG_HIDDEN);
+
   s_seen_layout = layout_version();
   s_seen_devs = z2m_devices_version();
   s_seen_state = z2m_state_version();
   ui_main_rebuild();
   status_update();
+}
+
+// Kopfleiste nach der Einstellung "bar_min" (wie open-simple-HA Display): voll (Reiter, Symbole, Uhr) oder nur das
+// Einstellungs-Symbol auf durchsichtigem Grund – die Seiten wechselt man dann durch Wischen nach links/rechts, unten
+// zeigen Punkte die Seite. Victron-Uebersicht (Seiten-Art "gx"): keine Punkte, dort sitzt unten die eigene Leiste.
+static void bar_apply() {
+  if (!s_bar || !s_tabs || !s_status || UI_ROUND) return;
+  bool min = g_settings.bar_min;
+  if (min) {
+    lv_obj_add_flag(s_tabs, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(s_status, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_bg_opa(s_bar, LV_OPA_TRANSP, 0);
+    lv_obj_set_style_border_width(s_bar, 0, 0);
+  } else {
+    lv_obj_clear_flag(s_tabs, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_clear_flag(s_status, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_border_width(s_bar, 1, 0);
+    // Deckkraft der Leiste setzt ui_main_rebuild (mit Hintergrundbild halb durchsichtig)
+  }
+  if (!s_dots) return;
+  lv_obj_clean(s_dots);
+  int n = s_lay.pages.size();
+  bool gx = s_page < n && s_lay.pages[s_page].kind == "gx";
+  if (!min || n < 2 || gx) {
+    lv_obj_add_flag(s_dots, LV_OBJ_FLAG_HIDDEN);
+    return;
+  }
+  lv_obj_clear_flag(s_dots, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_move_foreground(s_dots);
+  for (int i = 0; i < n; i++) {
+    lv_obj_t *d = lv_obj_create(s_dots);
+    ui_plain(d);
+    lv_obj_set_size(d, i == s_page ? 22 : 8, 8);
+    lv_obj_set_style_radius(d, 4, 0);
+    lv_obj_set_style_bg_opa(d, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(d, i == s_page ? C_TEXT : C_TEXT3, 0);
+  }
+  lv_obj_align(s_dots, LV_ALIGN_BOTTOM_MID, 0, -8);
 }
 
 void ui_bg_changed(const char *page) {
@@ -2068,7 +2177,12 @@ void ui_bg_changed(const char *page) {
   ui_main_rebuild();
 }
 
-void ui_settings_changed() { ui_settings_refresh(); }
+void ui_settings_changed() {
+  ui_settings_refresh();
+#if !UI_ROUND
+  ui_main_rebuild();   // z. B. Kopfleiste umgeschaltet
+#endif
+}
 
 void ui_icons_changed() {
 #if WITH_USER_ICONS
@@ -2203,6 +2317,9 @@ void ui_loop() {
     if (victron_version() != s_seen_vic) {
       s_seen_vic = victron_version();
       tiles_update(false);
+#if WITH_GXOV
+      ui_gxov_update();
+#endif
       ui_vic_update();
       ui_settings_tick_victron();
     }
@@ -2231,6 +2348,9 @@ void ui_loop() {
     tiles_update(false);
     for (auto &tu : s_tiles) round_fit(tu);
     round_data_refresh();
+#if WITH_GXOV
+    ui_gxov_update();   // Victron-Uebersicht: veraltete Werte, verpasste Aenderungen
+#endif
     static uint32_t t_info = 0;   // Info-Seite: Verbindung alle 3 s neu
     if (s_rinfo && now - t_info > 3000) {
       t_info = now;
@@ -2239,6 +2359,9 @@ void ui_loop() {
 #else
     if (onboard_mode() != s_onboard_mode || router_wait_changed) ui_main_rebuild();
     if (s_onboard_mode == OB_NONE) tiles_update(false);
+#if WITH_GXOV
+    ui_gxov_update();   // veraltete Werte abblenden, verpasste Aenderungen nachholen
+#endif
 #endif
     ui_settings_tick();
   }

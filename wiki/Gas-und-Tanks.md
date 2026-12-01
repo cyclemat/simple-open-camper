@@ -24,10 +24,11 @@
 - Hinweise der Waage stehen im Status: Nullabgleich nötig, Einstellfehler, Batterien leer, beim Plus Warnungen zu
   Temperatur, Neigung oder Bewegung.
 
-### 💧 Simarine STRx-Tanksensoren *(Beta, ungetestet)*
+### 💧 Simarine STRx-Tanksensoren *(STR1 getestet, STR2/STR3 Beta)*
 
 Die Simarine-Tanksensoren **STR1** (analog), **STR2** (NMEA 2000) und **STR3** (RV-C) können ihren Füllstand per
 Bluetooth senden („Broadcast“). Das Panel hört nur mit – keine Kopplung, **kein App-Key nötig**.
+Der **STR1** ist am echten Sensor erfolgreich getestet; STR2 und STR3 sind noch ungetestet.
 
 1. In der App **Simarine Connect** den Tank einrichten (Höhe, Inhalt, Tankart, Kalibrierung).
 2. Je Sensor **Device Management → Broadcast Settings → Broadcast Mode** einschalten – **ab Werk ist er aus**.

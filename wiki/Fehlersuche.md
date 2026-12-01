@@ -40,6 +40,68 @@ python3 tools/build_editor.py  # web/editor.src.html -> web/editor.html
 python3 tools/eagle_pins.py <schaltplan.sch>  # Pinbelegung aus einem Eagle-Schaltplan (z. B. neue CrowPanel-Revision)
 ```
 
+
+#### 🐞 Fehler finden und melden
+
+**1. Debug-Log einschalten** (siehe oben), den Fehler nachstellen und das Log im Browser herunterladen. Es zeigt auch,
+warum das Panel zuletzt neu gestartet ist.
+
+**2. Serielle Konsole:** Panel mit dem USB-Kabel, über das auch geflasht wird, an den PC anschließen und ein Terminal mit
+**115200 Baud** öffnen – z. B. den Serial Monitor von PlatformIO oder der Arduino IDE, PuTTY oder ein anderes
+Terminalprogramm. Befehl eintippen, Enter drücken. Beim Öffnen des Ports kann das Panel neu starten, das ist normal.
+Die Konsole zeigt alle Meldungen der Firmware live mit – auch dann, wenn das Display schwarz bleibt.
+
+**Display oder Weboberfläche gehen nicht?** Dann das Debug-Log über die Konsole schalten: `log an` (bleibt auch nach
+einem Neustart an), `log zeigen` gibt die letzten 8 KB aus, `log aus` schaltet es wieder ab. Mit SD-Karte liegen die
+Dateien danach in `panel/logs` und lassen sich am PC lesen.
+
+| Befehl | Was er zeigt bzw. tut |
+|---|---|
+| `help` | alle Befehle, die diese Firmware kennt |
+| `debug` (auch `info`, `status`) | Firmware-Version, Laufzeit, **Grund des letzten Neustarts** (Absturz, Watchdog, Unterspannung), Speicher, WLAN mit Signalstärke und IP, MQTT, Verbindungen |
+| `boot` | Speicherverbrauch beim Start, Schritt für Schritt |
+| `tasks` | laufende Aufgaben mit ihrer Stapelreserve |
+| `sockets` | belegte Netzwerkverbindungen |
+| `ble` | zählt 20 Sekunden lang die Bluetooth-Geräte in der Nähe |
+| `log`, `log an`, `log aus`, `log zeigen` | Debug-Log: Stand, ein-/ausschalten, die letzten 8 KB ausgeben |
+| `rs485`, `can`, `can mit`, `can stop`, `dio`, `do 0 ein` | RS485, CAN und Ein-/Ausgänge (nur Boards und Firmwares mit diesen Modulen) |
+| `votronic`, `hobby`, `hymer`, `vctl`, `rules` | Stand des jeweiligen Moduls |
+| `touch` | rundes CrowPanel: 20 s lang Touch-Rohwerte |
+| `c6update`, `c6datei` | P4: Funkchip aus dem Internet bzw. von der SD-Karte aktualisieren |
+| `zb …` | P4 mit Zigbee-Modul: Zigbee-Diagnose (`zb`, `zb list`, `zb diag` …) |
+| `webpw` | Passwort der Weboberfläche auf `panelsat` zurücksetzen |
+| `reboot` (`neustart`) | Neustart |
+
+Satelliten, Victron-Display und Zusatzdisplays haben dafür in ihrer Weboberfläche die Karte „Fehlersuche“.
+
+**3. Typische Fehlerbilder**
+
+- **Display flackert oder zeigt Bildfehler** (vor allem Waveshare mit ESP32-S3):
+  - Nur bei **niedriger Helligkeit**? Dann ist es das Hintergrundlicht – Helligkeit etwas höher stellen.
+  - Nur auf Seiten mit **Hintergrundbild** oder vielen Kacheln? Der ESP32-S3 liest das Bild ständig aus dem PSRAM;
+    viel gleichzeitige Arbeit (WLAN, Bluetooth, Bild) kann ihn kurz ausbremsen. Testweise ohne Hintergrundbild.
+  - **Streifen, verschobenes Bild oder Neustarts** zusammen mit Flackern: oft die Stromversorgung – Netzteil mit
+    5 V und mindestens 2 A, kurzes, gutes USB-Kabel. `debug` zeigt nach einem Neustart „Unterspannung“.
+  - Bitte melden mit: Gerät und Platinenrevision, Firmware-Version, **Video** (Handy, gern in Zeitlupe), Helligkeit,
+    betroffene Seite (mit/ohne Hintergrundbild) und der Ausgabe von `debug`. Gegenmaßnahmen (Pixeltakt, PSRAM,
+    Puffer) testen wir in einer eigenen Test-Firmware.
+- **Panel startet neu:** `debug` zeigt den Grund (Absturz, Watchdog, Unterspannung). Debug-Log einschalten und das Log
+  mit dem Neustart mitschicken.
+- **Gerät erscheint nicht oder Werte bleiben aus:** `ble` (ist das Gerät in Reichweite?), `debug` (WLAN-Signal in dBm,
+  MQTT verbunden?).
+- **Weboberfläche nicht erreichbar oder Passwort vergessen:** `debug` zeigt die IP-Adresse, `webpw` setzt das Passwort
+  zurück.
+
+**4. Fehler melden:** als [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues). Bitte dabei:
+
+- Gerät (Kürzel aus der Tabelle oben, z. B. `WS-S3-7B`) und Platinenrevision
+- Firmware-Version (Editor → Einstellungen → Info oder `debug`)
+- was passiert, was du erwartet hast und wie man es nachstellen kann
+- bei Anzeigefehlern ein Foto oder Video
+- das Debug-Log bzw. die Ausgabe von `debug` und `boot`
+
+Vor dem Hochladen WLAN-Namen, IP-Adressen außerhalb des Heimnetzes und Zugangsdaten unkenntlich machen.
+
 ## ⚠ Bekannte Einschränkungen
 
 | Problem | Stellschraube |

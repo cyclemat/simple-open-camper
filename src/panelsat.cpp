@@ -12,6 +12,7 @@
 #include "net.h"
 #include "settings.h"
 #include "rs485.h"
+#include "z2m.h"   // ControlView (panelsat_ctl_get) – auch ohne Satelliten (Victron-Edition)
 
 #if WITH_SATELLITES
 #include <Arduino.h>

@@ -18,7 +18,7 @@ OUT = os.path.join(ROOT, 'wiki')
 # Seite -> (Titel, [Ueberschriften der README, die auf diese Seite kommen])
 PAGES = [
     ('Funktionen', 'Funktionen', ['Funktionen']),
-    ('Panels-und-Voraussetzungen', 'Panels und Voraussetzungen', ['Voraussetzungen', 'Welches Panel? P4 oder Waveshare']),
+    ('Panels-und-Voraussetzungen', 'Panels und Voraussetzungen', ['Voraussetzungen', 'Welches Panel? – das richtige finden']),
     ('Installation', 'Installation und Flashen', ['Installation', 'Fertige Firmware ohne neu zu bauen']),
     ('Konfiguration', 'Konfiguration (Module, Sprachen)', ['Konfiguration', 'Module ein- und ausschalten', 'Sprachen & Wörterbücher',
                                                             'SMHUB Nano']),
@@ -39,6 +39,7 @@ PAGES = [
     ('Satelliten', 'Satelliten', ['Satelliten', 'Einrichten', 'Tanksonden', 'Neigung beruhigen']),
     ('Home-Assistant', 'Home Assistant', ['Home Assistant', 'Kein Daten-Kreislauf']),
     ('Victron-Display', 'Victron Edition (eigene Firmware)', ['Victron Edition']),
+    ('GX-Display-Emulation', 'GX Display Emulation (7"-Panels und rund)', ['GX Display Emulation']),
     ('Fehlersuche', 'Fehlersuche und Wartung', ['Wartung und Diagnose', 'Bekannte Einschränkungen']),
     ('REST-API', 'REST-API', ['REST-API']),
     ('Quellen-und-Lizenzen', 'Quellen und Lizenzen', ['Protokoll & verwandte Projekte', 'Verwendete Bibliotheken', 'Lizenz',
@@ -47,7 +48,7 @@ PAGES = [
 ]
 GROUPS = [('Start', ['Funktionen', 'Panels-und-Voraussetzungen', 'Installation', 'Konfiguration']),
           ('Geräte', ['Gas-und-Tanks', 'Akkus-und-Victron', 'Sensoren', 'Heizung-und-Kuehlbox', 'Fahrzeug', 'Shelly-ESPHome-WLED']),
-          ('Satelliten und Displays', ['Satelliten', 'RS485', 'Victron-Display']),
+          ('Satelliten und Displays', ['Satelliten', 'RS485', 'Victron-Display', 'GX-Display-Emulation']),
           ('Bedienen und Fernzugriff', ['App', 'Live-Ansicht', 'Ton-und-Musik', 'Tailscale', 'Home-Assistant']),
           ('Technik', ['Kabelanschluesse', 'Startbild', 'Symbole', 'Fehlersuche', 'REST-API']),
           ('Projekt', ['Quellen-und-Lizenzen', 'Mitmachen'])]
@@ -105,9 +106,15 @@ def main():
             last_page = None
     # Sprungmarken der README -> Wiki-Seite
     links = {anchor(secs[i][1]): pid for i, pid in page_of.items()}
+    # eigene Sprungmarken (<a id="welches-panel"></a> direkt vor einer Ueberschrift) -> Seite dieser Ueberschrift
+    for m in re.finditer(r'<a id="([^"]+)"></a>\s*\n(?:\s*\n)*#{2,3} (.+)', text):
+        if anchor(m.group(2)) in links:
+            links.setdefault(m.group(1), links[anchor(m.group(2))])
 
     def fix(md):
-        md = re.sub(r'\]\(#([^)]+)\)', lambda m: '](%s)' % links[m.group(1)] if m.group(1) in links else m.group(0), md)
+        # Emoji-Variantenzeichen (U+FE0F, z. B. in "#️-satelliten") zaehlt GitHub nicht zur Sprungmarke
+        md = re.sub(r'\]\(#([^)]+)\)', lambda m: '](%s)' % links[m.group(1).replace('️', '')]
+                    if m.group(1).replace('️', '') in links else m.group(0), md)
         md = re.sub(r'\]\(((?:assets|docs|src|tools|web|release|satellite|shunt|h2|p4|crowpanel146|flasher)/[^)\s]+)\)',
                     lambda m: '](%s/%s/main/%s)' % (REPO, 'raw' if re.search(r'\.(png|jpe?g|gif|svg|bin)$', m.group(1)) else 'blob',
                                                      m.group(1)), md)

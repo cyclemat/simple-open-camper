@@ -50,6 +50,9 @@ struct Settings {
   uint8_t dim_level = 10;      // %, 0 = Display aus
   uint8_t saver = 0;           // SaverMode: Ruhezustand
   bool saver_recolor = true;   // Huepfendes Logo: Farbe beim Abprallen wechseln
+  bool bar_min = false;        // Kopfleiste: nur das Einstellungs-Symbol (ohne Reiter, Uhr, Statussymbole);
+                               // Seiten wechseln dann nur durch Wischen, unten zeigen Punkte die Seite
+                               // (wie open-simple-HA Display)
   String tz;
   // LED-Ring (nur Boards mit UI_LEDRING, z. B. CrowPanel 1.46")
   bool ring_knob = true;       // beim Drehen zeigt ein Lichtpunkt die Stelle in der Geraeteliste

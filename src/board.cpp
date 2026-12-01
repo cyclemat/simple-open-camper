@@ -1,4 +1,5 @@
-// Hardware-Schicht Waveshare ESP32-S3-Touch-LCD-7B (RGB-Panel). ESP32-P4-Panels: board_p4_hw.cpp.
+// Hardware-Schicht der ESP32-S3-Panels mit RGB-Display: Waveshare 7B, 4.3B und 7" (800x480), CrowPanel Advance 7" S3.
+// ESP32-P4-Panels: board_p4_hw.cpp.
 #include "board.h"
 #if !BOARD_P4 && !BOARD_CROWPANEL146   // P4: board_p4_hw.cpp, CrowPanel 1.46: board_crowpanel146.cpp
 #include "app_config.h"
@@ -42,6 +43,48 @@ struct I2CLock {
   ~I2CLock() { xSemaphoreGiveRecursive(s_i2c_mtx); }
 };
 
+#if EXIO_CH422G
+// CH422G (Waveshare 4.3B): jedes Register ist eine eigene I2C-Adresse und nimmt genau ein Datenbyte
+#if BOARD_DIO
+static uint8_t s_oc_out = 0;   // Ausgaenge DO0/DO1 (OC0/OC1)
+#endif
+static bool ch422_write(uint8_t reg_addr, uint8_t val) {
+  I2CLock l;
+  Wire.beginTransmission(reg_addr);
+  Wire.write(val);
+  return Wire.endTransmission() == 0;
+}
+
+static void exio_pin(uint8_t pin, bool level) {
+  if (level) s_exio_out |= (1 << pin);
+  else s_exio_out &= ~(1 << pin);
+  ch422_write(CH422_IO_OUT, s_exio_out);
+}
+#elif BOARD_EC7S3
+// CrowPanel Advance 7" S3: Licht und Touch-Reset ueber den STC8 (V1.2+, Befehls-Bytes) oder den PCA9557 (V1.0)
+static uint8_t s_ec7_io = 0;     // 0 = nicht gefunden, 1 = PCA9557, 2 = STC8
+static bool s_ec7_v12 = false;   // STC8 mit den Befehlen der Platine V1.2 (Touch erst damit gefunden)
+static bool ec7_write(uint8_t addr, const uint8_t *d, size_t n) {
+  I2CLock l;
+  Wire.beginTransmission(addr);
+  Wire.write(d, n);
+  return Wire.endTransmission() == 0;
+}
+static bool stc8_cmd(uint8_t c) { return ec7_write(EC7_STC8_ADDR, &c, 1); }
+
+static void exio_pin(uint8_t pin, bool level) {
+  if (pin > 7) return;   // Display-Reset / SD-CS gibt es hier nicht
+  if (level) s_exio_out |= (1 << pin);
+  else s_exio_out &= ~(1 << pin);
+  if (s_ec7_io == 1) {
+    uint8_t d[2] = {0x01, s_exio_out};   // Register 1 = Ausgaenge
+    ec7_write(EC7_PCA_ADDR, d, 2);
+  } else if (s_ec7_io == 2) {
+    if (pin == EXIO_TP_RST && level) stc8_cmd(s_ec7_v12 ? EC7_V12_TOUCH : EC7_STC8_TOUCH);
+    else if (pin == EXIO_DISP && !level && !s_ec7_v12) stc8_cmd(EC7_STC8_BL_OFF);
+  }
+}
+#else
 static bool exio_write(uint8_t reg, uint8_t val) {
   I2CLock l;
   Wire.beginTransmission(EXIO_ADDR);
@@ -55,6 +98,7 @@ static void exio_pin(uint8_t pin, bool level) {
   else s_exio_out &= ~(1 << pin);
   exio_write(EXIO_REG_OUT, s_exio_out);
 }
+#endif
 
 static bool gt_read(uint16_t reg, uint8_t *buf, size_t len) {
   I2CLock l;
@@ -85,26 +129,70 @@ static bool i2c_probe(uint8_t addr) {
 
 // ---------------------------------------------------------------- IO-Erweiterung
 static void exio_init() {
+#if EXIO_CH422G
+  // IO0..7 als Ausgaenge, OC-Pins Gegentakt; Resets/SD-CS high, Licht aus, DI-Pins high (Ruhezustand)
+  s_exio_ok = ch422_write(CH422_MODE, 0x01);
+  s_exio_out = (1 << EXIO_TP_RST) | (1 << EXIO_LCD_RST) | (1 << EXIO_SD_CS);
+#if BOARD_WS43B
+  s_exio_out |= (1 << EXIO_DI0) | (1 << EXIO_DI1);   // DI-Pins high (Ruhezustand)
+#endif
+  // 7" (800x480): EXIO5 = USB_SEL bleibt low -> GPIO 19/20 sind USB (nicht CAN)
+  ch422_write(CH422_IO_OUT, s_exio_out);
+  ch422_write(CH422_OC, 0);   // DO0/DO1 aus
+  log_i("CH422G %s", s_exio_ok ? "gefunden" : "NICHT gefunden");
+#elif BOARD_EC7S3
+  // Der Hilfs-Controller startet evtl. nach dem ESP32 – bis zu 1 s auf ihn warten
+  for (int i = 0; i < 20 && !s_ec7_io; i++) {
+    if (i2c_probe(EC7_STC8_ADDR)) s_ec7_io = 2;
+    else if (i2c_probe(EC7_PCA_ADDR)) s_ec7_io = 1;
+    else delay(50);
+  }
+  if (s_ec7_io == 1) {
+    s_exio_out = (1 << EXIO_TP_RST);   // Licht aus, Touch nicht im Reset
+    uint8_t out[2] = {0x01, s_exio_out}, cfg[2] = {0x03, 0xE1};   // IO1..IO4 Ausgang (0), Rest Eingang
+    ec7_write(EC7_PCA_ADDR, out, 2);
+    ec7_write(EC7_PCA_ADDR, cfg, 2);
+  }
+  s_exio_ok = s_ec7_io != 0;
+  log_i("Hilfs-Controller: %s", s_ec7_io == 2 ? "STC8 (0x30)" : s_ec7_io == 1 ? "PCA9557 (0x18, Platine V1.0)" : "NICHT gefunden");
+#else
   // Alle Pins als Ausgang (ohne diesen Schritt reagiert der CH32V003 nicht)
   s_exio_ok = exio_write(EXIO_REG_DIR, 0xFF);
   s_exio_out = (1 << EXIO_TP_RST) | (1 << EXIO_LCD_RST) | (1 << EXIO_SD_CS) | (1 << EXIO_LCD_VDD);
   // DISP (Backlight) zunaechst aus, USB_SEL low = native USB aktiv
   exio_write(EXIO_REG_OUT, s_exio_out);
   log_i("CH32V003 %s", s_exio_ok ? "gefunden" : "NICHT gefunden");
+#endif
 }
 
 static void backlight_apply(uint8_t pct) {
   if (!s_exio_ok) return;
+#if BOARD_EC7S3
+  if (s_ec7_io == 2 && !s_ec7_v12) {   // V1.3-V1.5: 0 = hell .. 245 = aus
+    stc8_cmd((uint8_t)(EC7_STC8_BL_OFF - (uint16_t)pct * EC7_STC8_BL_OFF / 100));
+  } else if (s_ec7_io == 2) {          // V1.2: nur "an" bekannt
+    if (pct) stc8_cmd(EC7_V12_BL_ON);
+  } else {                             // V1.0: an/aus
+    exio_pin(EXIO_DISP, pct > 0);
+  }
+#else
   if (pct == 0) {
     exio_pin(EXIO_DISP, false);
     return;
   }
+#if EXIO_CH422G   // 4.3B/7" 800x480: Hintergrundlicht nur an/aus, Helligkeit nicht einstellbar
+  if (!(s_exio_out & (1 << EXIO_DISP))) exio_pin(EXIO_DISP, true);
+  return;
+#endif
+#if !EXIO_CH422G
   // Register ist invertiert: kleiner Wert = hell
   int reg = (int)((100 - pct) * 255 / 100);
   if (reg < BL_PWM_MIN) reg = BL_PWM_MIN;
   if (reg > BL_PWM_MAX) reg = BL_PWM_MAX;
   exio_write(EXIO_REG_PWM, (uint8_t)reg);
   if (!(s_exio_out & (1 << EXIO_DISP))) exio_pin(EXIO_DISP, true);
+#endif
+#endif  // BOARD_EC7S3
 }
 
 void board_set_backlight(uint8_t pct) {
@@ -127,7 +215,43 @@ void board_wake() {
 }
 bool board_is_dimmed() { return s_dimmed; }
 
+#if BOARD_DIO
+// ---------------------------------------------------------------- Ein-/Ausgaenge (Waveshare 4.3B, Beta)
+// Eingaenge: die Richtung der CH422G gilt fuer IO0..7 gemeinsam – zum Lesen kurz alle auf "Eingang", dann sofort
+// zurueck auf Ausgang und die gemerkten Pegel wieder setzen. Nur auf Anfrage aufrufen (kein Dauer-Abfragen).
+int board_dio_count() { return BOARD_DIO; }
+
+int board_di_read(int i) {
+  if (!s_exio_ok || i < 0 || i >= BOARD_DIO) return -1;
+  uint8_t v = 0xFF;
+  bool ok;
+  {
+    I2CLock l;
+    ok = ch422_write(CH422_MODE, 0x00);
+    if (ok) ok = Wire.requestFrom((int)CH422_IO_IN, 1) == 1;
+    if (ok) v = Wire.read();
+    ch422_write(CH422_MODE, 0x01);
+    ch422_write(CH422_IO_OUT, s_exio_out);
+  }
+  if (!ok) return -1;
+  int bit = i == 0 ? EXIO_DI0 : EXIO_DI1;
+  return (v & (1 << bit)) ? 0 : 1;   // 0 im Register = Eingang angesteuert
+}
+
+void board_do_set(int i, bool on) {
+  if (!s_exio_ok || i < 0 || i >= BOARD_DIO) return;
+  if (on) s_oc_out |= (1 << i);
+  else s_oc_out &= ~(1 << i);
+  ch422_write(CH422_OC, s_oc_out);
+}
+
+bool board_do_get(int i) { return i >= 0 && i < BOARD_DIO && (s_oc_out & (1 << i)); }
+#endif
+
 float board_battery_voltage() {
+#if EXIO_CH422G || BOARD_EC7S3
+  return -1;   // 4.3B: keine Akku-Messung ueber die IO-Erweiterung
+#else
   if (!s_exio_ok) return -1;
   I2CLock l;
   Wire.beginTransmission(EXIO_ADDR);
@@ -137,6 +261,7 @@ float board_battery_voltage() {
   uint16_t lo = Wire.read(), hi = Wire.read();
   uint16_t adc = (hi << 8) | lo;
   return adc * 3.0f * 3.3f / 1023.0f;
+#endif
 }
 
 // ---------------------------------------------------------------- Uhrenchip PCF85063
@@ -213,19 +338,36 @@ void board_rtc_write(time_t utc) {
 }
 
 // ---------------------------------------------------------------- Touch GT911
-static void touch_init() {
-  // Reset-Sequenz: INT waehrend des Resets low -> Adresse 0x5D
+// Reset-Sequenz: INT waehrend des Resets low -> Adresse 0x5D
+static void touch_reset() {
   pinMode(PIN_TOUCH_INT, OUTPUT);
   digitalWrite(PIN_TOUCH_INT, LOW);
   exio_pin(EXIO_TP_RST, false);
   delay(20);
   exio_pin(EXIO_TP_RST, true);
+#if BOARD_EC7S3
+  delay(120);   // CrowPanel: Elecrow haelt INT nach dem Befehl 120 ms low
+#else
   delay(10);
+#endif
   pinMode(PIN_TOUCH_INT, INPUT);
   delay(60);
+}
 
+static void touch_init() {
+  touch_reset();
   if (i2c_probe(GT911_ADDR_A)) s_gt_addr = GT911_ADDR_A;
   else if (i2c_probe(GT911_ADDR_B)) s_gt_addr = GT911_ADDR_B;
+#if BOARD_EC7S3
+  if (!s_gt_addr && s_ec7_io == 2) {   // keine Antwort: STC8 mit den Befehlen der Platine V1.2 versuchen
+    s_ec7_v12 = true;
+    touch_reset();
+    if (i2c_probe(GT911_ADDR_A)) s_gt_addr = GT911_ADDR_A;
+    else if (i2c_probe(GT911_ADDR_B)) s_gt_addr = GT911_ADDR_B;
+    if (!s_gt_addr) s_ec7_v12 = false;
+    else log_i("CrowPanel: Platine V1.2 (Touch-Befehl 0x19)");
+  }
+#endif
   if (!s_gt_addr) {
     log_e("GT911 nicht gefunden");
     return;
@@ -341,6 +483,8 @@ static bool lcd_init() {
   cfg.timings.vsync_back_porch = LCD_VSYNC_BACK;
   cfg.timings.vsync_front_porch = LCD_VSYNC_FRONT;
   cfg.timings.flags.pclk_active_neg = LCD_PCLK_ACTIVE_NEG;
+  cfg.timings.flags.hsync_idle_low = LCD_HSYNC_IDLE_LOW;
+  cfg.timings.flags.vsync_idle_low = LCD_VSYNC_IDLE_LOW;
   cfg.data_width = 16;
   cfg.num_fbs = 1;
   cfg.bounce_buffer_size_px = LCD_BOUNCE_BUFFER_PX;

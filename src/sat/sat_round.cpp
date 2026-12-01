@@ -16,6 +16,7 @@
 #include <vector>
 #include "esp_heap_caps.h"
 #include "../board.h"
+#include "../splash.h"
 #include "../fonts/fonts.h"
 #include "../fonts/icons.h"
 #include "rd_client.h"
@@ -534,14 +535,21 @@ void sat_display_begin() {
   build();
   build_list();
   render();
+  // Startbild mit Ladebalken wie am runden Hauptpanel (src/splash.cpp): liegt ueber allem, schliesst sich selbst
+  if (splash_show()) splash_step(10);
 }
 
 void sat_display_loop() {
   uint32_t now = millis();
   lv_timer_handler();
+  splash_tick();
   // Drehknopf: blaettern bzw. dimmen; kurz druecken schaltet, lang druecken dimmt
   int k = board_knob_take();
   int btn = board_knob_button();
+  if ((k || btn) && splash_active()) {   // Startbild: Knopf ueberspringt es nur (nichts darunter schalten)
+    splash_skip();
+    k = btn = 0;
+  }
   if (k || btn) {
     lv_disp_trig_activity(nullptr);
     if (board_is_dimmed()) {   // erst aufwecken

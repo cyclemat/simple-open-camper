@@ -3,6 +3,84 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.22 – 2026-11-30
+
+**Neu**
+- 🔋 **GX Display Emulation – Victron-Übersicht als ganze Seite** *(Beta; Waveshare 7" und Elecrow CrowPanel P4 7",
+  voll und Victron Edition; Lesen am echten GX getestet, Schreiben und Füllstände noch ungetestet)* – im
+  Webeditor je Seite „Ganze Seite: Victron-Übersicht“. Statt der Kacheln zeigt das Panel dann die Übersicht wie am
+  Victron GX (GUI v2, eigene Umsetzung im Panel-Design): AC-Eingang mit Eingangslimit, Wechselrichter/Lader mit Zustand
+  und Modus, AC-Verbraucher, Solar (Ertrag heute, bis 3 Regler), Batterie mit Füllstand von unten, Spannung, Strom,
+  Leistung und Restzeit, DC-Verbraucher (bis 3 DC-DC-Lader). Laufende Punkte auf den Leitungen zeigen den Energiefluss.
+  Werte vom Cerbo GX, ohne GX von den Bluetooth-Geräten. Antippen öffnet das Detailfenster (dort Limit und Schalter).
+  Kacheln der Seite bleiben gespeichert. Schalter `WITH_GXOV` (Vorgabe: alle eckigen Panels mit 1024 × 600, also auch
+  9"/10,1" mit der 7"-Firmware, die runden Panels und alle mit 800 × 480). Wiki-Seite „GX Display Emulation“ mit
+  Screenshots, Texte der Seite in en/es/fr.
+  **Runde Panels** *(Beta, ungetestet)*: eigene Kreis-Ansichten als ein Eintrag der Kachelfolge (Editor: „Victron-Übersicht
+  am runden Display“), hoch/runter wechselt den Bereich – Kurzinfo (Ladestand-Ring am Displayrand, ringsum Solar, Netz,
+  AC, DC), Übersicht als Kompass (Batterie in der Mitte, Energiefluss sternförmig), je Tank/Sensor ein Bildschirm
+  (Kreis füllt sich von unten), Meldungen (Rand in der Farbe der Meldung, Knopf drücken = quittieren; der LED-Ring
+  pulsiert rot bei offener GX-Meldung) und Einstellungen als Drehliste (drehen = blättern, drücken = ändern, lang =
+  zurück; ohne Knopf oben/unten tippen). Rückfrage vor riskanten Änderungen als eigener Kreis-Dialog.
+  Untere Leiste wie am GX: **Kurzinfo** (Ring mit Ladestand, Solar, AC-Eingang mit Anteil am Limit, AC-/DC-Verbraucher,
+  vier Füllstände), **Übersicht**, **Füllstände** (Tanks mit Füllung von unten in der Farbe des Inhalts – Frischwasser,
+  Gas und Kraftstoff unter 15 % rot, Abwasser nicht –, darunter Temperatursensoren; vom GX und vom Panel: Gas von
+  Truma/Mopeka, Bluetooth-Tankmodule und Klimasensoren). Im Webeditor lassen sich einzelne Tanks/Sensoren abwählen.
+  **Meldungen**: Alarme, Warnungen und Infos des GX mit Gerät und Uhrzeit, Reiter „Aktiv“/„Verlauf“, einzeln oder
+  alle quittieren (schreibt an den GX), rote Zahl an der Leiste. **Einstellungen** des GX wie in GUI v2: links die
+  Bereiche (Allgemein, Konnektivität, VRM, Integrationen, System-Setup), rechts die Seite mit Schaltern, Auswahllisten,
+  Zahlen (Dialog mit −/+) und Anzeigen; ein Punkt erscheint nur, wenn der GX ihn liefert. Alles außer den
+  Anzeige-Einstellungen des GX fragt vor dem Senden nach. Das Panel abonniert nur die Werte der offenen Seite.
+  Menü erzeugt von `tools/gen_gx_menu.py` aus Victron GUI v2 (nur Texte, Pfade, Optionen; Lizenzhinweis in
+  `src/gxmenu/LICENSE-victron.txt`), Texte Deutsch/Englisch (auch es/fr) im Panel-Wörterbuch. Noch nicht dabei:
+  Seiten einzelner Geräte, Knöpfe mit Aktionen (z. B. Neustart), Texteingaben.
+- 🖥️ **Waveshare ESP32-S3-Touch-LCD-4.3B** (WS-S3-4.3B) *(Beta, ohne Gerät ungetestet)* –
+  neue Umgebungen `waveshare-43b` und `waveshare-43b-victron`: 800 × 480 (Werte aus Waveshares Beispiel, 16 MHz),
+  IO-Erweiterung CH422G (eigener Treiber, Hintergrundlicht nur an/aus, keine Akku-Messung), Touch GT911, SD-Karte, Uhr,
+  RS485 auf Bus 1 mit GPIO 43/44 vorbelegt, je 2 Ein-/Ausgänge (serielle Befehle `dio`, `do 0 ein`), Startbild 800 × 480.
+  Log-Ausgaben dort über USB, weil GPIO 43/44 RS485 sind.
+- 🖥️ **Waveshare ESP32-S3-Touch-LCD-7 mit 800 × 480** (WS-S3-7, das 7" **ohne B**) *(Beta, ohne Gerät
+  ungetestet)* – neue Umgebung `waveshare-7-800`: Bildschirm, Touch und CH422G wie beim 4.3B,
+  RS485 auf Bus 1 mit GPIO 15/16 vorbelegt, kein CAN (liegt auf den USB-Pins), keine Ein-/Ausgänge, keine LIN-Pins
+  voreingestellt, Log wie beim 7B über die UART-Buchse.
+- 🌐 **Online-Flasher:** Waveshare 4.3B, Waveshare 7" (800 × 480) und CrowPanel Advance 7" S3 als Beta-Einträge.
+- 🖥️ **Elecrow CrowPanel Advance 7" mit ESP32-S3** (EC-S3-7, DIS02170A, 800 × 480) *(Beta, ohne Gerät ungetestet)* –
+  neue Umgebung `crowpanel-s3-7` (bisher „nicht unterstützt“): Firmware des 7B mit Oberfläche für 800 × 480, Display
+  nach Elecrows Beispiel (16 MHz, Sync 4/8/8), Touch und Hilfs-Controller an I²C GPIO 15/16, Licht und Touch-Reset über
+  den STC8 (V1.2–V1.5, Version wird erkannt) bzw. PCA9557 (V1.0), SD-Karte an GPIO 4/5/6 (Funktionsschalter auf „SD“).
+  Keine LIN-Pins voreingestellt, Funkmodul und Ton noch nicht genutzt.
+- 📟 **GX Display Emulation auch auf 800 × 480** *(Beta, ungetestet)* – Waveshare 4.3B, Waveshare 7" (800 × 480) und
+  CrowPanel Advanced 5": alle Maße rechnen sich auf die Bildbreite um, kleinere Schriften; Webeditor-Vorschau passend.
+- 🔌 **CAN-Bus als allgemeine Grundlage** *(Beta)* – `src/can.*`, Schalter `WITH_CAN` (nur Boards mit CAN-Pins, zuerst
+  das 4.3B), ab Werk aus und nur mithören; Bitrate 125–1000 kbit/s, andere Module können Nachrichten abonnieren und
+  senden; serieller Befehl `can` (Stand, Mitschnitt der letzten 16 Nachrichten). Noch ohne feste Anwendung.
+- 📐 **Schmale Kopfleiste** *(Beta, ungetestet)* – Webeditor → Einstellungen → Anzeige: „Nur das Einstellungs-Symbol
+  zeigen“ (wie im open-simple-HA Display). Ohne Seitenreiter, Uhr und Statussymbole, das Hintergrundbild reicht bis
+  oben; Seiten wechseln per Wischen, unten zeigen Punkte die Seite (nicht auf der Victron-Übersicht, die hat ihre
+  eigene Leiste).
+
+**Verbessert**
+- 🚀 **Startbild mit Ladebalken** *(Beta, ungetestet)* – unten über dem Startbild ein Feld mit Statuszeile, Prozent und
+  Balken (auf den großen Panels mit den Schritten WLAN, MQTT, Geräte, Oberfläche). Der Fortschritt ist echt: Ein Schritt
+  ist erst fertig, wenn WLAN bzw. MQTT wirklich verbunden sind – jeweils mit Zeitgrenze, damit das Panel ohne WLAN nicht
+  hängen bleibt. Danach verschwindet das Bild von selbst (vorher fest 6 s); Antippen oder der Drehknopf überspringt
+  (der Knopf schaltet dabei nichts darunter). Wie im HA Display. Auch das **runde Zusatzdisplay** (CrowPanel 1,46")
+  bekommt Startbild und Ladebalken wie das runde Hauptpanel (bisher ohne Startbild) – Schritte dort: WLAN,
+  Hauptpanel, Kacheln, Oberfläche.
+- 📖 Doku/Wiki „Fehlersuche“: neuer Abschnitt **Fehler finden und melden** – serielle Befehle (`debug`, `boot`,
+  `log an` …), Debug-Log ohne Display über die Konsole, typische Fehlerbilder (Flackern, Neustarts) und was in ein
+  GitHub-Issue gehört.
+- 🖼️ **Neue Startbilder** für alle Auflösungen (1024 × 600, 800 × 480, rund 720 und 360, CYD 320 × 240) – eigene
+  Neon-Szene mit dem CM-Logo statt des alten Logos (vorläufig, neue Bilder folgen).
+- ✅ **Simarine STR1** am echten Sensor erfolgreich getestet (STR2/STR3 weiter Beta, ungetestet).
+- ✅ **Wasserwaage** mit Satellit und MPU-6050 erfolgreich getestet (mit Ruuvi Tag weiter Beta, ungetestet).
+- 🖥️ Victron-Edition (Waveshare 7"): Quellcode jetzt auch im Victron-Repo (Ordner `waveshare/`, eigenes Projekt mit
+  eigenem Paketordner) – erzeugt von `tools/export_victron_ws7.py` (ohne Alpha-Funktionen).
+
+**Behoben**
+- Victron-Edition (Waveshare 7") baute mit dem Farblicht nicht mehr (`panelsat.cpp` ohne `z2m.h`); Hinweistext
+  „Licht am Satelliten“ nur noch in Firmwares mit Satelliten.
+
 ## 0.2.11 – 2026-11-29
 
 **Neu**

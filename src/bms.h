@@ -96,7 +96,7 @@
 #endif
 // Simarine STRx (STR1 analog, STR2 NMEA 2000, STR3 RV-C): Tankfuellstand in Werbepaketen ("Broadcast Mode" in der
 // Simarine-App einschalten). Offen lesbar oder AES-CCM mit dem Schluessel aus der App (32 Hex-Zeichen im Feld PIN /
-// Passwort). BETA, ungetestet. Nach der oeffentlichen Spezifikation Simarine/strx-ble-broadcast-protocol.
+// Passwort). STR1 am echten Sensor getestet (2026-11-30), STR2/STR3 ungetestet. Nach der oeffentlichen Spezifikation Simarine/strx-ble-broadcast-protocol.
 #ifndef BMS_SIMARINE_ON
 #define BMS_SIMARINE_ON 1
 #endif

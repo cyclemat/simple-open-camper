@@ -1,0 +1,279 @@
+// CAN-Bus (TWAI) – allgemeine Grundlage, siehe can.h
+#include "can.h"
+#include "app_config.h"
+#include <stdio.h>
+#include <string.h>
+
+#if WITH_CAN && defined(PIN_CAN_TX) && defined(PIN_CAN_RX)
+#include <Arduino.h>
+#include <Preferences.h>
+#include "driver/twai.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+
+namespace {
+
+struct Sub {
+  int handle;
+  uint32_t want, mask;
+  CanHandler h;
+};
+
+SemaphoreHandle_t s_mtx = nullptr;
+CanConfig s_cfg;
+bool s_running = false;
+volatile bool s_stop = false;
+TaskHandle_t s_task = nullptr;
+uint32_t s_rx = 0, s_tx = 0, s_rx_lost = 0, s_tx_failed = 0, s_bus_err = 0;
+std::string s_state = "aus";
+std::vector<Sub> s_subs;
+int s_next_handle = 1;
+std::vector<CanFrame> *s_recent = nullptr;   // nur wenn der Mitschnitt an ist
+size_t s_recent_pos = 0;
+const size_t RECENT_N = 16;
+
+struct Lock {
+  Lock() { xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY); }
+  ~Lock() { xSemaphoreGiveRecursive(s_mtx); }
+};
+
+bool timing_for(uint32_t br, twai_timing_config_t &t) {
+  switch (br) {
+    case 125000: t = TWAI_TIMING_CONFIG_125KBITS(); return true;
+    case 250000: t = TWAI_TIMING_CONFIG_250KBITS(); return true;
+    case 500000: t = TWAI_TIMING_CONFIG_500KBITS(); return true;
+    case 1000000: t = TWAI_TIMING_CONFIG_1MBITS(); return true;
+    default: return false;
+  }
+}
+
+void set_state(const char *s) {
+  Lock l;
+  s_state = s;
+}
+
+void deliver(const CanFrame &f) {
+  std::vector<Sub> subs;
+  {
+    Lock l;
+    s_rx++;
+    if (s_recent) {
+      if (s_recent->size() < RECENT_N) s_recent->push_back(f);
+      else (*s_recent)[s_recent_pos] = f;
+      s_recent_pos = (s_recent_pos + 1) % RECENT_N;
+    }
+    subs = s_subs;   // Kopie: Handler laufen ohne Sperre
+  }
+  for (auto &s : subs)
+    if ((f.id & s.mask) == (s.want & s.mask) && s.h) s.h(f);
+}
+
+// Empfang und Bus-Ueberwachung; laeuft nur, solange CAN eingeschaltet ist
+void can_task(void *) {
+  uint32_t t_stat = 0;
+  while (!s_stop) {
+    twai_message_t m;
+    if (twai_receive(&m, pdMS_TO_TICKS(200)) == ESP_OK) {
+      CanFrame f;
+      f.id = m.identifier;
+      f.ext = m.extd;
+      f.rtr = m.rtr;
+      f.len = m.data_length_code > 8 ? 8 : m.data_length_code;
+      memcpy(f.data, m.data, f.len);
+      f.ms = millis();
+      deliver(f);
+    }
+    if (millis() - t_stat > 1000) {
+      t_stat = millis();
+      twai_status_info_t st;
+      if (twai_get_status_info(&st) == ESP_OK) {
+        {
+          Lock l;
+          s_rx_lost = st.rx_missed_count + st.rx_overrun_count;
+          s_tx_failed = st.tx_failed_count;
+          s_bus_err = st.bus_error_count;
+        }
+        if (st.state == TWAI_STATE_BUS_OFF) {   // zu viele Fehler: Bus abgeschaltet -> wieder anlaufen lassen
+          set_state("Bus aus (zu viele Fehler) – starte neu");
+          twai_initiate_recovery();
+        } else if (st.state == TWAI_STATE_STOPPED) {
+          twai_start();
+        } else if (st.state == TWAI_STATE_RUNNING) {
+          set_state(s_cfg.listen_only ? "läuft (nur mithören)" : "läuft");
+        }
+      }
+    }
+  }
+  s_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+void stop_bus() {
+  if (!s_running) return;
+  s_stop = true;
+  for (int i = 0; i < 50 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(20));
+  twai_stop();
+  twai_driver_uninstall();
+  s_running = false;
+  set_state("aus");
+}
+
+void start_bus() {
+  if (s_running || !s_cfg.on) return;
+  twai_timing_config_t t;
+  if (!timing_for(s_cfg.bitrate, t)) {
+    set_state("Bitrate nicht unterstützt");
+    return;
+  }
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN_TX, (gpio_num_t)PIN_CAN_RX,
+                                                        s_cfg.listen_only ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
+  g.rx_queue_len = 16;
+  g.tx_queue_len = s_cfg.listen_only ? 0 : 8;
+  twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+  if (twai_driver_install(&g, &t, &f) != ESP_OK) {
+    set_state("Treiber startet nicht");
+    return;
+  }
+  if (twai_start() != ESP_OK) {
+    twai_driver_uninstall();
+    set_state("Start fehlgeschlagen");
+    return;
+  }
+  s_stop = false;
+  s_running = true;
+  set_state(s_cfg.listen_only ? "läuft (nur mithören)" : "läuft");
+  if (xTaskCreate(can_task, "can", 3072, nullptr, 4, &s_task) != pdPASS) {
+    stop_bus();
+    set_state("kein Speicher für den CAN-Task");
+  }
+}
+
+}   // namespace
+
+bool can_available() { return true; }
+
+void can_begin() {
+  if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+  Preferences p;
+  if (p.begin("can", true)) {
+    s_cfg.on = p.getBool("on", false);
+    s_cfg.bitrate = p.getUInt("br", 250000);
+    s_cfg.listen_only = p.getBool("lo", true);
+    p.end();
+  }
+  start_bus();
+}
+
+CanConfig can_config() { return s_cfg; }
+
+void can_set_config(const CanConfig &c) {
+  if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+  stop_bus();
+  s_cfg = c;
+  Preferences p;
+  if (p.begin("can", false)) {
+    p.putBool("on", c.on);
+    p.putUInt("br", c.bitrate);
+    p.putBool("lo", c.listen_only);
+    p.end();
+  }
+  start_bus();
+}
+
+CanStatus can_status() {
+  CanStatus st;
+  st.available = true;
+  if (!s_mtx) return st;
+  Lock l;
+  st.running = s_running;
+  st.state = s_state;
+  st.rx = s_rx;
+  st.tx = s_tx;
+  st.rx_lost = s_rx_lost;
+  st.tx_failed = s_tx_failed;
+  st.bus_errors = s_bus_err;
+  return st;
+}
+
+bool can_send(const CanFrame &f) {
+  if (!s_running || s_cfg.listen_only || f.len > 8) return false;
+  twai_message_t m = {};
+  m.identifier = f.id;
+  m.extd = f.ext;
+  m.rtr = f.rtr;
+  m.data_length_code = f.len;
+  memcpy(m.data, f.data, f.len);
+  if (twai_transmit(&m, pdMS_TO_TICKS(20)) != ESP_OK) return false;
+  Lock l;
+  s_tx++;
+  return true;
+}
+
+int can_subscribe(uint32_t want, uint32_t mask, CanHandler h) {
+  if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+  Lock l;
+  int hd = s_next_handle++;
+  s_subs.push_back({hd, want, mask, h});
+  return hd;
+}
+
+void can_unsubscribe(int handle) {
+  if (!s_mtx) return;
+  Lock l;
+  for (auto it = s_subs.begin(); it != s_subs.end(); ++it)
+    if (it->handle == handle) {
+      s_subs.erase(it);
+      return;
+    }
+}
+
+void can_monitor(bool on) {
+  if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+  Lock l;
+  if (on && !s_recent) {
+    s_recent = new std::vector<CanFrame>();
+    s_recent->reserve(RECENT_N);
+    s_recent_pos = 0;
+  } else if (!on && s_recent) {
+    delete s_recent;
+    s_recent = nullptr;
+  }
+}
+
+std::vector<CanFrame> can_recent() {
+  std::vector<CanFrame> r;
+  if (!s_mtx) return r;
+  Lock l;
+  if (!s_recent) return r;
+  size_t n = s_recent->size();
+  for (size_t i = 0; i < n; i++) r.push_back((*s_recent)[(s_recent_pos + i) % n]);   // aelteste zuerst
+  return r;
+}
+
+#else   // ---------------------------------------------------------------- ausgebaut bzw. Board ohne CAN
+
+bool can_available() { return false; }
+void can_begin() {}
+CanConfig can_config() { return CanConfig(); }
+void can_set_config(const CanConfig &) {}
+CanStatus can_status() {
+  CanStatus st;
+  st.state = "nicht verfügbar";
+  return st;
+}
+bool can_send(const CanFrame &) { return false; }
+int can_subscribe(uint32_t, uint32_t, CanHandler) { return 0; }
+void can_unsubscribe(int) {}
+void can_monitor(bool) {}
+std::vector<CanFrame> can_recent() { return {}; }
+
+#endif
+
+std::string can_frame_text(const CanFrame &f) {
+  char b[64];
+  int n = snprintf(b, sizeof(b), f.ext ? "%08lX [%u]" : "%03lX [%u]", (unsigned long)f.id, (unsigned)f.len);
+  for (int i = 0; i < f.len && n < (int)sizeof(b) - 4; i++) n += snprintf(b + n, sizeof(b) - n, " %02X", f.data[i]);
+  if (f.rtr) snprintf(b + n, sizeof(b) - n, " RTR");
+  return b;
+}

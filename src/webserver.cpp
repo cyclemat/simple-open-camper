@@ -54,6 +54,7 @@
 #include <set>
 #include "ui/ui_remote.h"
 #include "ui/ui.h"
+#include "ui/ui_gxov.h"   // WITH_GXOV
 #include "mqtt_broker.h"
 #include <Preferences.h>
 #include <atomic>
@@ -226,6 +227,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["sats"] = (bool)WITH_SATELLITES;
   d["feat"]["ts"] = (bool)WITH_TAILSCALE;
   d["feat"]["shb"] = (bool)WITH_SHELLY_BLE;
+  d["feat"]["gxov"] = (bool)WITH_GXOV;   // Seiten-Art "Victron-Übersicht" (ui/ui_gxov.cpp)
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -639,6 +641,26 @@ static esp_err_t h_devices(httpd_req_t *req) {
 // ---------------------------------------------------------------- Layout
 static esp_err_t h_layout_get(httpd_req_t *req) { return send_json(req, layout_json()); }
 
+#if WITH_GXOV
+// Victron-Uebersicht, Unterseite "Füllstände": alle Tanks und Temperatursensoren (GX und am Panel) – der Webeditor
+// zeigt sie zum An-/Abwaehlen (Page::hide)
+static esp_err_t h_gxov_levels(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  JsonArray a = d["items"].to<JsonArray>();
+  for (auto &l : gxov_levels()) {
+    JsonObject o = a.add<JsonObject>();
+    o["key"] = l.key;
+    o["name"] = l.name;
+    o["src"] = l.src;
+    o["tank"] = l.tank;
+    o["value"] = gxov_level_value(l);
+  }
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+#endif
+
 static esp_err_t h_layout_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 256 * 1024, len);
@@ -845,6 +867,7 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   d["display"]["dim_level"] = st.dim_level;
   d["display"]["saver"] = st.saver;
   d["display"]["saver_recolor"] = st.saver_recolor;
+  d["display"]["bar_min"] = st.bar_min;
   d["display"]["saver_logo"] = LittleFS.exists("/saver_logo.bin");
 #if UI_LEDRING
   d["display"]["ring_knob"] = st.ring_knob;
@@ -923,6 +946,7 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
     if (di["dim_level"].is<int>()) st->dim_level = constrain((int)di["dim_level"], 0, 100);
     if (di["saver"].is<int>()) st->saver = constrain((int)di["saver"], 0, 4);
     if (di["saver_recolor"].is<bool>()) st->saver_recolor = di["saver_recolor"].as<bool>();
+    if (di["bar_min"].is<bool>()) st->bar_min = di["bar_min"].as<bool>();
 #if UI_LEDRING
     if (di["ring_knob"].is<bool>()) st->ring_knob = di["ring_knob"].as<bool>();
     if (di["ring_warn"].is<bool>()) st->ring_warn = di["ring_warn"].as<bool>();
@@ -2772,6 +2796,9 @@ void web_start() {
   reg("/api/devices", HTTP_GET, h_devices);
   reg("/api/layout", HTTP_GET, h_layout_get);
   reg("/api/layout", HTTP_POST, h_layout_post);
+#if WITH_GXOV
+  reg("/api/gxov", HTTP_GET, h_gxov_levels);
+#endif
   reg("/api/bg", HTTP_GET, h_bg_get);
   reg("/api/bg", HTTP_POST, h_bg_post);
 #if WITH_USER_ICONS

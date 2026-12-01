@@ -30,7 +30,7 @@ The panel runs day to day with Zigbee2MQTT (tested with **131 devices / 73 tiles
 open protocol descriptions but have **not been tested on real hardware yet**:
 Mopeka with a real sensor, Truma CP Plus, Truma iNet X, Alde, WLED and Cerbo GX, most battery types and power
 stations as well as the new **SuperSense**, **Simarine STRx**, **Ruuvi**, **SwitchBot** sensors, **CS-BATTERIES**
-batteries, the new **[spirit level](#-spirit-level-caravan-and-motorhome-beta-untested)** *(beta)* for caravans and
+batteries, the new **[spirit level](#-spirit-level-caravan-and-motorhome-tested-with-mpu-6050)** for caravans and
 motorhomes and **[sound & music](#-sound--music-p4-only-beta)** *(beta)* on the P4.
 
 If you own one of them and want to help: feedback, logs and ideas are very welcome!
@@ -96,8 +96,8 @@ of your motorhome. You build the layout in the browser editor served by the pane
   cells – read-only; pairing PIN or password from the manufacturer's app supported
 - ⚡ **Power stations** over Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow: charge level, power, switch AC/DC output
 - 💧 **SuperSense tank module** *(beta)* – up to four tank sensors over Bluetooth
-- 💧 **Simarine STRx** *(beta)* – tank sensors STR1/STR2/STR3 via Bluetooth broadcast, open or encrypted
-- 📐 **Spirit level** *(beta)* – caravan (side and jockey wheel in cm) or motorhome (ramp height per wheel), sensor:
+- 💧 **Simarine STRx** *(STR1 tested, STR2/STR3 beta)* – tank sensors STR1/STR2/STR3 via Bluetooth broadcast, open or encrypted
+- 📐 **Spirit level** *(tested with MPU-6050, Ruuvi beta)* – caravan (side and jockey wheel in cm) or motorhome (ramp height per wheel), sensor:
   satellite with MPU-6050 or Ruuvi Tag; zero point and orientation in the editor only, with a wizard
 - 🔊 **Sound & music** *(beta, P4 only)* – warning and alert tones and announcements via rules through the speaker
   connector; MP3 music from the SD card comes on top as a **gimmick**
@@ -131,7 +131,10 @@ of your motorhome. You build the layout in the browser editor served by the pane
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) or, as a
   small round panel, the **Elecrow CrowPanel 1.46" Rotary** (EC-S3-1.46); *(beta)* also CrowPanel Advanced 5", 9" and 10.1"
   and the round 4" panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C)
-- MQTT broker with **Zigbee2MQTT** (e.g. SMHUB Nano)
+- Only if you need Zigbee, one of these:
+  - **Zigbee2MQTT** with an MQTT broker (e.g. SMHUB Nano) – on the P4 and the round panel the panel's **built-in
+    broker** is enough
+  - *(beta, P4 and round panel)* **Zigbee direct** via the ESP32-H2 radio module, no Zigbee2MQTT and no broker needed
 - VS Code with **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD card (FAT32/exFAT) for backgrounds and backups
 - For CP Plus or Alde: a **LIN transceiver** (TJA1020/TJA1021/MCP2025) and an RJ12 cable
@@ -140,7 +143,26 @@ of your motorhome. You build the layout in the browser editor served by the pane
 
 <a id="which-panel"></a>
 
-## 🖥️ Which panel? P4 or Waveshare
+## 🖥️ Which panel? – finding the right one
+
+> ⭐ **Our recommendation: a panel with an ESP32-P4** – ideally the **CrowPanel Advanced 7"** (EC-P4-7-V1.2). Only the
+> P4 has enough headroom to run all modules at once, plus its own radio chip for Wi-Fi and Bluetooth, a slot for the
+> Zigbee radio module, sound and many free connectors. The other panels work too – with the limits listed below.
+
+| Panel | Screen | Chip | Status | Pros | Cons |
+|---|---|---|---|---|---|
+| ⭐ **CrowPanel Advanced 7"** (EC-P4-7-V1.2) | 7", 1024 × 600 | P4 | tested | lots of headroom, all modules at once, own radio chip, Zigbee module in the slot, sound, Tailscale, rules, many free GPIOs | more expensive; battery only measurable with your own voltage divider |
+| **CrowPanel Advanced 9" / 10.1"** (EC-P4-9/10.1-V1.2) | 9" / 10.1", 1024 × 600 | P4 | *beta* | like the 7", bigger screen – same firmware | not yet tested on real hardware |
+| **CrowPanel Advanced 5"** (EC-P4-5-V1.0) | 5", 800 × 480 | P4 | *beta* | P4 headroom in a small case, built-in battery measurement, Zigbee slot | fewer tiles per page (3 × 3), not yet tested |
+| **Round 4"** (WS-P4-4C) | round, 720 × 720 | P4 | *beta* | one big round tile, P4 headroom | no Zigbee slot, no sound yet, no settings menu on the display, not yet tested |
+| **Waveshare 7B** (WS-S3-7B) | 7", 1024 × 600 | S3 | tested | cheap, battery connector with measurement, SD card, RTC | **internal RAM is tight** – not all modules at once; image glitches possible with lots of motion; only one free UART |
+| **Waveshare 4.3B** (WS-S3-4.3B) | 4.3", 800 × 480 | S3 | *beta* | runs directly on 7–36 V, RS485, CAN, 2 inputs and 2 outputs | tight RAM, backlight on/off only, no free pins for LIN, not yet tested |
+| **Waveshare 7" 800 × 480** (WS-S3-7, without B) | 7", 800 × 480 | S3 | *beta* | cheap, RS485 | tight RAM, backlight on/off only, no CAN, no battery display, not yet tested |
+| **CrowPanel Advance 7" 800 × 480** (EC-S3-7) | 7", 800 × 480 | S3 | *beta* | IPS screen, radio module slot | tight RAM; SD card, sound and slot share pins; no LIN pins; not yet tested. **Don't mix it up** with the P4 models |
+| **Round 1.46"** (EC-S3-1.46) | round, 360 × 360 | S3 | tested | small, rotary knob and LED ring – as extra display or mini panel | one tile per screen, no SD card, setup in the browser only |
+
+The **CYD** (ESP32-2432S028R, 2.8") is not a panel but a Victron display, satellite or extra display. Which pins each
+panel has free is listed under [Pin assignment of all panels](#-pin-assignment-of-all-panels).
 
 **Device codes** – used for short in the text and in files: manufacturer – chip – inches – board revision (the revision
 only where it matters for the firmware).
@@ -150,13 +172,17 @@ only where it matters for the firmware).
 | **EC-P4-7-V1.2** | Elecrow CrowPanel Advanced 7" HMI (ESP32-P4), board V1.2 – later revisions accordingly V1.3 etc. |
 | **EC-P4-5-V1.0** | Elecrow CrowPanel Advanced 5" HMI (ESP32-P4), 800 × 480 – own firmware *(beta)* |
 | **EC-P4-9-V1.2** / **EC-P4-10.1-V1.2** | Elecrow CrowPanel Advanced 9" / 10.1" HMI (ESP32-P4), 1024 × 600 – 7" firmware *(beta)* |
-| **EC-S3-7-V1.5** | Elecrow CrowPanel Advance 7" HMI (**ESP32-S3**), 800 × 480 – different chip, **not supported** (see below) |
+| **EC-S3-7-V1.5** | Elecrow CrowPanel Advance 7" HMI (**ESP32-S3**), 800 × 480 – different chip than the P4, own firmware *(beta)* (see below) |
 | **WS-S3-7B** | Waveshare ESP32-S3-Touch-LCD-7B |
+| **WS-S3-4.3B** | Waveshare ESP32-S3-Touch-LCD-4.3B (4.3", 800 × 480, ESP32-S3) – own firmware *(beta)* |
+| **WS-S3-7** | Waveshare ESP32-S3-Touch-LCD-7 (7" **without B**, 800 × 480, ESP32-S3) – own firmware *(beta)* |
 | **EC-S3-1.46** | Elecrow CrowPanel 1.46" Rotary (round, ESP32-S3) |
 | **WS-P4-4C** | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (round 4", 720 × 720, ESP32-P4) – same interface as the round panel *(beta)* |
 | **CYD-ESP32-2.8** | "Cheap Yellow Display" ESP32-2432S028R (2.8", ESP32) – Victron display, satellite, extra display |
 
-Both large panels are 7 inch with 1024 × 600 pixels and run the same firmware and the same editor. The difference is
+#### In detail: CrowPanel Advanced 7" (P4) vs. Waveshare 7B
+
+Both are 7 inch with 1024 × 600 pixels and run the same interface and the same editor. The difference is
 the chip – and therefore how much can run at the same time.
 
 | | **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2) | **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) |
@@ -212,11 +238,12 @@ share memory and antenna.
 - If you have one: please try it and report as a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues)
   (picture, touch, backlight, Wi-Fi, Bluetooth, SD card, sound).
 
-#### Don't mix them up: CrowPanel Advance 7" with 800 × 480 (ESP32-S3) – **not supported**
+#### Don't mix them up: CrowPanel Advance 7" with 800 × 480 (ESP32-S3) – own firmware *(beta, untested)*
 
 Under an almost identical name Elecrow also sells a **7" panel with 800 × 480** (model DIS02170A, "CrowPanel Advance
 7.0 HMI ESP32 AI Display"). It looks like a big 5", but it has **no ESP32-P4 – it has an ESP32-S3**. The P4 firmware
-(including the 5" one) does **not** run on it. All 7" panels with a **P4** have 1024 × 600.
+(including the 5" one) does **not** run on it – so it gets its **own firmware** (`crowpanel-s3-7`, in the online
+flasher "CrowPanel Advance 7" with ESP32-S3"). All 7" panels with a **P4** have 1024 × 600.
 
 | | **CrowPanel Advanced 5"** (EC-P4-5-V1.0) | **CrowPanel Advance 7" 800 × 480** (EC-S3-7-V1.5) |
 |---|---|---|
@@ -233,15 +260,21 @@ Under an almost identical name Elecrow also sells a **7" panel with 800 × 480**
 | Battery | connector J3, measured via STC8 | PH2.0 with charger; voltage measurement not described by Elecrow |
 | UART sockets | GPIO 48/47 | UART0 GPIO 44/43, UART1 GPIO 19/20 |
 | Boards | V1.0 | V1.0 – V1.5 (on sale V1.4/V1.5; V1.4 = different button, V1.5 = silkscreen or touch connector only) |
-| Firmware here | own variant *(beta)* | **none** |
+| Firmware here | own variant *(beta)* | own variant `crowpanel-s3-7` *(beta, untested)* |
 | Where to buy | [on Amazon](https://link.amazon/B0dm5UhlV) | [on Amazon](https://link.amazon/B06Ek5hg3) |
 
 - **In common** they only have the 800 × 480 resolution, the GT911 touch chip and the helper-controller idea for
   backlight and amplifier. Chip, memory, radio and all pins differ.
-- An own firmware would be possible (the S3 part exists for the Waveshare), but this panel is **even tighter than the
-  Waveshare**: the same scarce RAM, and Zigbee module, sound and SD card **cannot be used at the same time**. Without a
-  device to test nothing is planned – if you have one and want to use it, please open a
-  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues).
+- **The firmware** is the Waveshare 7B one (same chip, same memory) with the 800 × 480 interface – all modules,
+  Bluetooth devices, batteries, Victron, Cerbo GX and the [GX Display Emulation](#-gx-display-emulation-beta).
+  Display, touch and backlight follow Elecrow's examples (board V1.0 with PCA9557, V1.2 and V1.3–V1.5 with STC8 – the
+  firmware detects this by itself).
+- **Limitations:** SD card only with the function switch S0/S1 set to "SD"; the Zigbee radio module in the socket and
+  sound are not used (yet); no LIN pins preset (GPIO 15/16 are the I²C bus here – LIN works through a
+  [satellite](#️-satellites)); no battery reading. Brightness: V1.3–V1.5 stepless, V1.0 on/off only, on V1.2 only "on"
+  is known.
+- **Nothing tested** on real hardware yet – please report as a
+  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) (display, touch, backlight, WiFi, Bluetooth, SD card).
 - Data from Elecrow's [wiki](https://www.elecrow.com/wiki/ESP32_Display-7.0_inch%28Advance_Series%29wiki.html) and
   [GitHub](https://github.com/Elecrow-RD/CrowPanel-Advance-7-HMI-ESP32-S3-AI-Powered-IPS-Touch-Screen-800x480); the
   speaker and SD card pins partly contradict each other there – check the schematic before soldering.
@@ -270,6 +303,74 @@ WS-P4-4C: ESP32-P4 with ESP32-C6 radio chip (Wi-Fi 6, BLE 5), 32 MB PSRAM, 32 MB
   If the panel reports that the radio chip does not respond, please open a
   [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) – likewise for anything else (picture, touch,
   backlight, Wi-Fi, Bluetooth, SD card).
+
+#### Small Waveshare 4.3" – ESP32-S3-Touch-LCD-4.3B *(beta, untested)*
+
+The small Waveshare is interesting for campers because it runs **directly on 7–36 V** and already has **RS485, CAN and
+two isolated inputs and two isolated outputs** on its screw terminal. It has its **own firmware** (`waveshare-43b`, in
+the online flasher "Waveshare 4,3" (4.3B, Beta)") – but nothing has been tested on a real device yet.
+
+👉 **Where to buy:** [on Amazon](https://link.amazon/B07nuFtvu)
+
+| | Waveshare ESP32-S3-Touch-LCD-4.3B (WS-S3-4.3B) |
+|---|---|
+| Chip | ESP32-S3 (module ESP32-S3-WROOM-1-N16R8), dual core, 240 MHz – like the 7B |
+| Memory | 16 MB flash, 8 MB PSRAM |
+| Display | 4.3" IPS, **800 × 480**, parallel RGB, GT911 touch (5 points) |
+| Power | **7–36 V DC** or USB-C 5 V; connector for a 3.7 V battery |
+| RS485 | on the screw terminal, automatic send/receive switching, 120 Ω termination via switch |
+| CAN | on the screw terminal (TJA1051 transceiver), 120 Ω termination via switch |
+| Inputs/outputs | **2 inputs** (5–36 V, optocoupler, dry contact or NPN/PNP) and **2 outputs** (open drain, up to 450 mA, 5–36 V) |
+| Other | SD card, PCF85063 real-time clock with battery holder, I²C terminal |
+
+**What's in:**
+
+- The usual panel interface, fitted to 800 × 480 (like the CrowPanel 5"), with all modules of the 7B and the
+  [GX Display Emulation](#-gx-display-emulation-beta).
+- **RS485** for satellites and Modbus devices, preset to GPIO 43/44 (module off by default). Log output therefore goes
+  over USB.
+- **CAN** as a general base, off by default and listen-only at first; what it will be used for (Victron VE.Can,
+  batteries with a CAN BMS …) comes later.
+- The **two inputs and two outputs** are in the driver (serial commands `dio`, `do 0 ein`).
+
+**Still planned:** inputs and outputs as their own connections on the panel – outputs switchable (tile, rules), inputs
+as a state, e.g. door, ignition or a shore power contact. Backlight on/off only, no LIN pins preset (GPIO 15/16 are CAN –
+LIN works through a [satellite](#️-satellites)).
+
+Good to know: the 4.3B is wired differently from the 7B inside. GPIO 15/16 carry CAN here, not the UART header, and the
+expander pins for the inputs and the SD card are assigned differently. The 7B firmware therefore does **not** run on the
+4.3B – please do not flash it.
+
+#### Waveshare 7" with 800 × 480 – ESP32-S3-Touch-LCD-7 *(beta, untested)*
+
+Not to be confused with the **7B** (1024 × 600): Waveshare also sells the 7" **without the "B", with 800 × 480**.
+Inside it is built almost like the 4.3B (same display wiring, touch and CH422G IO expander). It therefore gets its
+**own firmware** (`waveshare-7-800`, in the online flasher "Waveshare 7" mit 800 × 480 (ohne B, Beta)") with the 800 × 480 interface – the 7B firmware does **not** run on it.
+
+👉 **Where to buy:** [on Amazon](https://link.amazon/B09RoDgOg)
+
+| | Waveshare ESP32-S3-Touch-LCD-7 (WS-S3-7) |
+|---|---|
+| Chip | ESP32-S3 (module ESP32-S3-WROOM-1-N16R8), 2 cores, 240 MHz – like the 7B |
+| Memory | 16 MB flash, 8 MB PSRAM |
+| Display | 7" IPS, **800 × 480**, parallel RGB, GT911 touch (5 points) |
+| Power | USB-C 5 V; connector for a 3.7 V battery |
+| RS485 | GPIO 15/16, send/receive switches automatically |
+| CAN | GPIO 19/20 – **the same pins as USB**, so the firmware does **not use** it |
+| Other | SD card, I²C connector, USB-UART port |
+
+**What's in:** the usual panel interface at 800 × 480 (like the 4.3B and CrowPanel 5"), all modules of the 7B –
+Bluetooth devices, batteries, Victron, Cerbo GX, Truma, satellites … – and the
+[GX Display Emulation](#-gx-display-emulation-beta). **RS485** is preset to GPIO 15/16 (module off by default).
+
+**What's missing or different:**
+
+- **No CAN:** it sits on the USB pins; switching it on would cut off USB (flashing, log).
+- **No LIN pins preset** (Truma, Alde): GPIO 15/16 – the UART header on the 7B – are RS485 here. LIN works through a
+  [satellite](#️-satellites).
+- **Backlight on/off only** (the IO expander has no PWM), **no battery reading**.
+- **Nothing tested** on real hardware yet – please report as a
+  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) (display, touch, backlight, WiFi, Bluetooth, SD card).
 
 ### 🔌 Connectors and free GPIOs on the CrowPanel P4
 
@@ -329,6 +430,30 @@ on the panel yet.
 20 microphone · 21–24, 26 I²S · 29 backlight power · 30 amplifier · 31 backlight (PWM) · 32 C6 reset · 33/34 UART3
 socket · 35 BOOT button · 36 download strapping · 37/38 UART0 · 39/43/44 SD card · 40/42 touch · 41 LCD reset ·
 45/46 I²C1 · 47/48 UART1 socket.
+
+### 📌 Pin assignment of all panels
+
+Which pins the firmware itself needs on each panel, and what is left for your own devices (LIN for CP Plus/Alde, Hobby
+CI-BUS, Votronic, RS485) and the Zigbee radio module (H2). Source: the firmware's pin tables (`src/board_p4_boards.cpp`,
+`src/app_config.h`, `src/board_crowpanel146.cpp`), taken from the makers' schematics and examples. All GPIOs are
+**3.3 V** unless stated otherwise – never connect 5 V or 12 V directly; LIN always needs a transceiver
+(TJA1020/TJA1021/MCP2025). Anything marked "per maker" should be measured on your own board before soldering.
+
+| Panel | Free for your own devices | Zigbee radio module (H2) | Used by the firmware |
+|---|---|---|---|
+| **CrowPanel Advanced 7"** (EC-P4-7-V1.2, P4) | UART1 socket: **GPIO 48 (RX) / 47 (TX)**; header J7: **GPIO 2–5, 25, 50–54** (49 = battery measurement); free UARTs 1, 2, 4 – details [above](#-connectors-and-free-gpios-on-the-crowpanel-p4) | slot J9/J11, UART3 **GPIO 27 (TX) / 28 (RX)** | display MIPI-DSI, LCD reset 41, backlight 31 · touch I²C 45/46, INT 42, reset 40 · radio chip C6 SDIO 14–19, reset 32 · SD 39/43/44 · sound I²S 21–23, amplifier 30 · UART0 37/38 |
+| **CrowPanel Advanced 9" / 10.1"** (EC-P4-9/10.1-V1.2, P4) | same as the 7" (same board per Elecrow – not checked ourselves) | same as the 7" | same as the 7" |
+| **CrowPanel Advanced 5"** (EC-P4-5-V1.0, P4) | UART socket: **GPIO 48 (RX) / 47 (TX)** (DIP switch to UART); other header pins not checked yet | slot, **GPIO 31 (TX) / 32 (RX)** | display RGB 2–19, 40, 41 · touch I²C 45/46 (also the STC8 helper for backlight/amplifier), INT 42, reset 36 · radio chip C6 SDIO **49–54**, reset 20 (so no battery measurement on 49 – the STC8 measures) · SD 39/43/44 · sound I²S 21–23 · UART0 37/38 |
+| **Round 4"** (WS-P4-4C, P4) | connectors not checked against the schematic yet | no slot – not planned yet | display MIPI-DSI, LCD reset 27, backlight 26 · touch I²C 7/8 · radio chip C6 SDIO 14–19, reset 54 · SD 39/43/44 · UART0 37/38 · sound (ES8311) not used yet |
+| **Waveshare 7B** (WS-S3-7B, S3) | UART header **GPIO 15/16** (switch to "UART" – on "RS485" the RS485 converter sits there); enough for **one** device. GPIO 6 is free, not checked whether it is broken out | – | display RGB 0–3, 5, 7, 10, 14, 17, 18, 21, 38–42, 45–48 · I²C 8/9 (touch, IO expander 0x24), touch INT 4 · SD 11/12/13 (CS via IO expander) · USB 19/20 (CAN shares them, not used) · UART0 43/44 · 26–37 flash/PSRAM |
+| **Waveshare 4.3B** (WS-S3-4.3B, S3) | screw terminal: **RS485** (GPIO 43/44, preset), **CAN** (GPIO 15/16), **2 inputs, 2 outputs** (via the IO expander). No free GPIOs for LIN → [satellite](#️-satellites) | – | display RGB as 7B · I²C 8/9 (touch, IO expander CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (log via USB only) |
+| **Waveshare 7" 800 × 480** (WS-S3-7, S3) | **RS485** GPIO 15/16 (preset). No free GPIOs for LIN → [satellite](#️-satellites) | – | display RGB as 7B · I²C 8/9 (touch, CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (CAN shares them, so off) · UART0 43/44 (USB-UART socket) |
+| **CrowPanel Advance 7" 800 × 480** (EC-S3-7, S3) | per Elecrow UART1 socket GPIO 19/20 (= the S3's USB pins) – not used by the firmware yet; LIN → [satellite](#️-satellites) | slot present, not used yet (function switch S0/S1) | display RGB 3, 7, 9–14, 17, 18, 21, 38–42, 45–48 · I²C 15/16 (touch 0x5D, STC8 0x30), touch INT 1 · SD 4/5/6 (only with switch on "SD") · UART0 43/44 |
+| **Round 1.46"** (EC-S3-1.46, S3) | UART socket at the back: **1 = RX (GPIO 44), 2 = TX (GPIO 43)**, 3 = 5 V, 4 = GND – **5 V levels**; either the Zigbee module **or** another device | on the UART socket (regulator and level shifter needed, see [wired connections](#-wired-connections-lin-bus-and-ci-bus)) | display SPI 3, 9, 10, 11, reset 14, backlight 46 · power rails 1/2 · touch I²C 6/7, INT 5, reset 13 · rotary knob 41/42/45 · LED ring 48 (data), 17 (power) · power LED 40 · USB 19/20 · no SD card |
+
+- **Strapping pins** (do not pull to ground at power-up): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
+- **LIN pins (CP Plus, Alde)** are so far only set in `platformio.ini` (build it yourself); the ready-made firmwares
+  leave them unset. Hobby CI-BUS, Votronic and RS485 can be set on the panel instead.
 
 ---
 
@@ -396,6 +521,68 @@ python3 tools/gen_fonts.py     # LVGL fonts from Inter + icons
 python3 tools/build_editor.py  # web/editor.src.html -> web/editor.html
 python3 tools/eagle_pins.py <schematic.sch>  # pin assignment from an Eagle schematic (e.g. a new CrowPanel revision)
 ```
+
+
+#### 🐞 Finding and reporting problems
+
+**1. Switch on the debug log** (see above), reproduce the problem and download the log in the browser. It also shows
+why the panel restarted last time.
+
+**2. Serial console:** connect the panel to the PC with the USB cable you use for flashing and open a terminal at
+**115200 baud** – e.g. the serial monitor of PlatformIO or the Arduino IDE, PuTTY or any other terminal program. Type a
+command and press Enter. Opening the port may restart the panel; that is normal. The console shows all firmware
+messages live – even if the display stays black.
+
+**Display or web interface not working?** Then switch the debug log via the console: `log an` (stays on after a
+restart), `log zeigen` prints the last 8 KB, `log aus` switches it off again. With an SD card the files end up in
+`panel/logs` and can be read on a PC.
+
+| Command | What it shows or does |
+|---|---|
+| `help` | all commands this firmware knows |
+| `debug` (also `info`, `status`) | firmware version, uptime, **reason of the last restart** (crash, watchdog, undervoltage), memory, WiFi with signal strength and IP, MQTT, connections |
+| `boot` | memory use during start-up, step by step |
+| `tasks` | running tasks with their stack reserve |
+| `sockets` | network connections in use |
+| `ble` | counts the Bluetooth devices nearby for 20 seconds |
+| `log`, `log an`, `log aus`, `log zeigen` | debug log: state, on/off, print the last 8 KB |
+| `rs485`, `can`, `can mit`, `can stop`, `dio`, `do 0 ein` | RS485, CAN and inputs/outputs (only boards and firmwares with these modules) |
+| `votronic`, `hobby`, `hymer`, `vctl`, `rules` | state of the respective module |
+| `touch` | round CrowPanel: raw touch values for 20 s |
+| `c6update`, `c6datei` | P4: update the radio chip from the internet or from the SD card |
+| `zb …` | P4 with Zigbee module: Zigbee diagnostics (`zb`, `zb list`, `zb diag` …) |
+| `webpw` | reset the web interface password to `panelsat` |
+| `reboot` (`neustart`) | restart |
+
+Satellites, the Victron display and additional displays have the card "Fehlersuche" (troubleshooting) in their web
+interface for this.
+
+**3. Typical problems**
+
+- **Display flickers or shows glitches** (mainly Waveshare with ESP32-S3):
+  - Only at **low brightness**? Then it is the backlight – set the brightness a little higher.
+  - Only on pages with a **background image** or many tiles? The ESP32-S3 reads the picture from PSRAM all the time;
+    a lot of simultaneous work (WiFi, Bluetooth, picture) can slow it down briefly. Try without a background image.
+  - **Stripes, shifted picture or restarts** together with flicker: often the power supply – use 5 V with at least
+    2 A and a short, good USB cable. After a restart `debug` shows "Unterspannung" (undervoltage).
+  - Please report with: device and board revision, firmware version, a **video** (phone, slow motion welcome),
+    brightness, the affected page (with/without background image) and the output of `debug`. We test countermeasures
+    (pixel clock, PSRAM, buffers) in a separate test firmware.
+- **Panel restarts:** `debug` shows the reason (crash, watchdog, undervoltage). Switch on the debug log and send the log
+  that covers the restart.
+- **A device does not appear or values stay empty:** `ble` (is the device in range?), `debug` (WiFi signal in dBm, MQTT
+  connected?).
+- **Web interface not reachable or password forgotten:** `debug` shows the IP address, `webpw` resets the password.
+
+**4. Reporting:** as a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues). Please include:
+
+- device (code from the table above, e.g. `WS-S3-7B`) and board revision
+- firmware version (editor → settings → info, or `debug`)
+- what happens, what you expected and how to reproduce it
+- a photo or video for display problems
+- the debug log or the output of `debug` and `boot`
+
+Before uploading, blank out WiFi names, IP addresses outside your home network and credentials.
 
 ---
 
@@ -530,10 +717,11 @@ Pull requests with new or improved translations are very welcome!
 - PIN/password and removing are only in the settings, not in the tile window.
 - Read-only – nothing is switched or changed on the battery. Power stations: AC/DC output can be switched.
 
-### 💧 Simarine STRx tank sensors *(beta, untested)*
+### 💧 Simarine STRx tank sensors *(STR1 tested, STR2/STR3 beta)*
 
 Simarine tank sensors **STR1** (analog), **STR2** (NMEA 2000) and **STR3** (RV-C) can broadcast their level over
 Bluetooth. The panel only listens – no pairing, **no app key needed**.
+The **STR1** has been tested successfully with a real sensor; STR2 and STR3 are still untested.
 
 1. Set up the tank in the **Simarine Connect** app (height, capacity, fluid type, calibration).
 2. For each sensor enable **Device Management → Broadcast Settings → Broadcast Mode** – **it is off by default**.
@@ -590,7 +778,7 @@ in the Simarine app, enter the new one. Do not use it as the only measurement fo
 - Set up like a battery: **Batteries (BMS) → Search** – the sensor shows up as "Ruuvi" or "SwitchBot Meter".
 - Tile: temperature large, humidity below (Ruuvi Air: CO₂). Details show pressure, particulate matter and battery.
 
-### 📐 Spirit level (caravan and motorhome) *(beta, untested)*
+### 📐 Spirit level (caravan and motorhome) *(tested with MPU-6050)*
 
 Shows how unlevel the vehicle stands and **what to do**:
 
@@ -602,8 +790,8 @@ Shows how unlevel the vehicle stands and **what to do**:
   amber = almost level (up to 1.5°), red = unlevel or ramps too small. Tap the tile for a top view with centimetres at
   the wheels and a bubble level.
 
-**Sensor:** a **satellite with an MPU-6050** or a **Ruuvi Tag** (add it under sensors; uses its accelerometer, data
-format 5).
+**Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
+sensors; uses its accelerometer, data format 5).
 
 **Where** the sensor sits does not matter – the vehicle is rigid, the tilt is the same everywhere. The centimetres come
 from the angle and the vehicle dimensions only. What matters is **which way round** it is mounted.
@@ -1012,8 +1200,11 @@ Tailscale only runs while the app is used (off after 2 min in the background).
 
 ### 🖼️ Splash screen
 
-At start-up the panel shows a splash image for 3 seconds and frees the memory afterwards. The default is the banner
-(`assets/splash.jpg`); your own **`splash.jpg`** in the project folder takes precedence at build time. Save it as baseline JPEG (not progressive), ideally 1024×600 – larger images are scaled down
+At start-up the panel shows a splash image with a **loading bar** on top *(beta)*: status line, percentage and – on
+the big panels – the steps WiFi, MQTT, devices and interface. The progress is real (a step only completes once WiFi or
+MQTT are actually connected, each with a time limit); afterwards the image disappears by itself and the memory is
+freed. Tapping skips it. The default is `assets/splash.jpg` (round: `splash_round.jpg` or `splash_720.jpg`,
+800 × 480: `splash_800.jpg`); your own **`splash.jpg`** in the project folder takes precedence at build time. Save it as baseline JPEG (not progressive), ideally 1024×600 – larger images are scaled down
 by 1/2, 1/4 or 1/8.
 
 ### 🎨 Tile icons
@@ -1199,7 +1390,7 @@ satellite smooths in several stages – all adjustable in the web UI:
 Set the **zero point** with a button while the vehicle is level. Axes can be swapped and inverted if the board is
 mounted the other way round.
 
-On the panel this becomes the **[spirit level](#-spirit-level-caravan-and-motorhome-beta-untested)** *(beta)*: a tile
+On the panel this becomes the **[spirit level](#-spirit-level-caravan-and-motorhome-tested-with-mpu-6050)**: a tile
 with centimetres per side/wheel, set up in the editor with its own zero point and an orientation wizard.
 
 ---
@@ -1249,6 +1440,80 @@ To make sure no value runs in circles (panel → HA → panel → HA …), fixed
 - The panel never reads topics below `homeassistant/` as input.
 - The HA selection in the editor hides devices that come from the panel itself or its satellites – the panel already
   has them directly.
+
+## 📟 GX Display Emulation *(beta)*
+
+On the **1024 × 600** panels – **Waveshare 7"** and **Elecrow CrowPanel P4 7"** (also 9" and 10.1" with the same
+firmware), full firmware and Victron Edition – a **whole page can look and work like the display of a Victron GX**,
+inspired by Victron's **GUI v2**. A bar at the bottom offers five views:
+
+| View | What you see |
+|---|---|
+| **Brief** | state of charge as a large ring with voltage, current, power and time left; solar and shore power on the left (bar = share of the input current limit), AC and DC loads on the right; four tank levels below |
+| **Overview** | AC input, inverter/charger, AC loads, solar, battery and DC loads – moving dots on the lines show where the energy flows. Tap a box for its detail window (input limit, on/off) |
+| **Levels** | tanks filled from the bottom in the colour of their content, plus temperature sensors – from the GX and from the panel's own sensors (gas, Bluetooth tank modules, climate sensors). Each can be hidden in the editor |
+| **Notifications** | GX alarms, warnings and info with device and time; acknowledge one or all; a red number on the bar shows open ones |
+| **Settings** | the GX settings like in GUI v2: General, Connectivity, VRM, Integrations, System setup – with switches, option lists and number fields |
+
+<p align="center">
+  <img src="assets/victron/gx-kurzinfo.png" alt="GX Display Emulation: brief view with state-of-charge ring, solar, grid, AC and DC loads" width="49%">
+  <img src="assets/victron/gx-uebersicht.png" alt="GX Display Emulation: overview with energy flow between grid, inverter/charger, loads, solar and battery" width="49%">
+</p>
+<p align="center">
+  <img src="assets/victron/gx-meldungen.png" alt="GX Display Emulation: GX notifications, tabs active and history" width="49%">
+  <img src="assets/victron/gx-einstellungen.png" alt="GX Display Emulation: GX settings, display and appearance page" width="49%">
+</p>
+
+### Why “emulation”?
+
+The panel does **not show a picture of the GX**. The GX does not send screen contents over the network: GUI v2 runs on
+the GX itself (GX Touch or HDMI) and, for the Remote Console, as a program in the browser. So the panel **rebuilds the
+view itself**:
+
+- Values come **directly from the Cerbo GX via MQTT** – on the local network, no cloud, over the same connection as
+  the Victron tiles (see [Victron Cerbo GX](#-victron-cerbo-gx)).
+- Everything is drawn **in the panel's design**. Layout and operation follow GUI v2, but it is not a copy of the
+  Victron screen.
+- The **settings menu** is generated from Victron's open-source GUI v2 (`tools/gen_gx_menu.py`): pages, texts (German,
+  English, Spanish, French) and GX paths come from there. Licence “Victron Energy OS license v1”, see
+  `src/gxmenu/LICENSE-victron.txt` – *this code is based on Victron Energy code*. Not an official Victron Energy
+  product.
+- Changes are sent **to the GX right away**. Everything except the GX display settings asks for confirmation first.
+- A setting only appears if your GX provides it – whatever your system does not have stays hidden.
+- The panel only requests the values of the settings page that is currently open (saves memory and network).
+
+Without a Cerbo GX, Brief, Overview and Levels still work – with the values of the Bluetooth devices (Instant Readout,
+batteries, gas). Notifications and Settings need the GX.
+
+**Not yet included:** pages of individual devices (e.g. MultiPlus settings), buttons such as “Reboot GX”, and text
+input. The CrowPanel 5" (800 × 480) does not have this page.
+
+### Round panels *(beta, untested)*
+
+On the round panels (1.46" with rotary knob, round 4") the Victron overview is **one entry in the tile sequence** with
+its own circular views. Swipe up and down to change the view; the dots on the right show where you are:
+
+- **Brief** – the state-of-charge ring runs along the edge of the display, state of charge and power in the middle,
+  solar, grid, AC and DC around it.
+- **Overview** as a compass – the battery in the middle, grid, solar, AC and DC around it, moving dots show the
+  energy flow.
+- **Levels** – one screen per tank or sensor, the whole circle fills from the bottom.
+- **Notifications** – one open notification per screen, the rim glows in its colour; press the knob (or tap
+  “Acknowledge”) to acknowledge. The LED ring of the 1.46" pulses red while a GX notification is open.
+- **Settings as a rotary list** – turn = scroll, press = change or open a sub-page, long press = back. Without a
+  knob: tap the top or bottom to scroll, tap the middle to change.
+
+Switch it on in the browser editor with **“Victron overview on the round display”**.
+
+### Setup
+
+1. Connect the Cerbo GX to the panel (enable MQTT on the GX, enter its address on the panel under
+   **Settings → Victron**).
+2. In the browser editor, select a page or add a new one with **+**.
+3. On the right under **Page content**, switch on **“Whole page: Victron overview”** and save. The tiles of this page
+   are kept and come back when you switch it off again.
+4. Optional: hide single tanks and sensors under **Levels**, and choose “Show only the settings icon” under
+   **Settings → Display** – then the page tabs and the clock disappear and you switch pages by swiping.
 
 ## 📟 Victron Edition (lean stand-alone firmware)
 
@@ -1397,6 +1662,8 @@ What changed from version to version (German): **[CHANGELOG.md](CHANGELOG.md)**
 This project is built in my spare time. If it helps you, I'd be happy about a coffee:
 
 **[☕ PayPal – support CycleMat](https://paypal.me/cyclemat)**
+
+**Hardware helps just as much:** I can only add and test new panels, sensors and Victron devices when I have them here. If you'd like to support the project that way: **[🎁 My wish list on Amazon](https://www.amazon.de/hz/wishlist/ls/V9DTDQH5OGB7)**
 
 No pressure, no ads, no paywalls – just open source and passion ❤
 

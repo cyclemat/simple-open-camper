@@ -69,7 +69,7 @@ if "BOARD_CROWPANEL146" in _defs:
             break
 # CrowPanel Advanced 5" (P4, 800x480): eigenes Bild splash_800.jpg – das grosse waere breiter als der Bildschirm und
 # wuerde von splash.cpp abgelehnt
-elif "P4_LCD_W=800" in _defs:
+elif "P4_LCD_W=800" in _defs or any(b in _defs for b in ("BOARD_WS43B", "BOARD_WS7_800", "BOARD_EC7S3")):   # S3 mit 800x480
     for _c in (os.path.join(root, "splash_800.jpg"), os.path.join(root, "assets", "splash_800.jpg")):
         if os.path.exists(_c):
             splash = _c

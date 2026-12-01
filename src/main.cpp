@@ -33,6 +33,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "rs485.h"
+#include "can.h"
 #include "level.h"
 #include "audio.h"
 #include "shelly_ble.h"
@@ -194,9 +195,10 @@ void setup() {
     log_e("Display-Initialisierung fehlgeschlagen");
   }
   debug_mark("display");
-  // Startbild (splash.jpg im Projektordner): gleich zeigen, waehrend der Rest startet; verschwindet nach 6 s
+  // Startbild (splash.jpg im Projektordner): gleich zeigen, waehrend der Rest startet; unten ein Ladebalken mit echtem
+  // Fortschritt (WLAN, MQTT, Geraete, Oberflaeche) – es schliesst sich selbst (splash_tick in loop)
   if (splash_show()) {
-    lv_timer_handler();
+    splash_step(2);
     board_set_backlight(g_settings.brightness);
   }
   debug_mark("startbild");
@@ -207,18 +209,21 @@ void setup() {
   dbglog_set_status(dbg_status);
   bg_migrate();        // Hintergruende auf die SD-Karte verschieben bzw. alte Rohbilder entfernen
   debug_mark("sd");
+  splash_step(5);
 #if WITH_USER_ICONS
   user_icons_begin();  // eigene Kachel-Symbole aus Flash und SD-Karte (vor der Oberflaeche)
   debug_mark("symbole");
 #endif
   net_begin();         // WLAN/Netzwerk-Stack zuerst – MQTT setzt darauf auf
   debug_mark("wlan");
+  splash_step(10);
   panelsat_begin();    // Satelliten (MQTT/UDP/Bluetooth) – vor z2m und Bluetooth-Scan, die hineinliefern
   debug_mark(SOC_VICTRON_EDITION ? "module" : "satelliten");
   mqd_begin();
   ha_link_begin();      // Home Assistant (WebSocket /api/ha), ab Werk aus         // MQTT-Discovery (ESPHome …): Einstellungen vor dem ersten Verbinden
   z2m_begin();         // vor der Oberflaeche, damit das Geraetemodell existiert
   debug_mark("mqtt");
+  splash_step(13);
   cerbo_begin();       // Victron Cerbo GX per MQTT – nur mit WITH_CERBO, sonst leer
   debug_mark("cerbo");
   victron_begin();     // Victron-Geraete (Instant Readout) – vor truma_begin, das den BLE-Scan betreibt
@@ -233,6 +238,7 @@ void setup() {
   hobby_begin();
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic
+  can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
   level_begin();       // Wasserwaage (Satellit mit MPU-6050 oder Ruuvi Tag) – ab Werk aus
   audio_begin();       // Ton/Musik (nur P4, Verstaerker bleibt aus, bis etwas spielt) – ab Werk aus
   shb_begin();         // Shelly per Bluetooth (Gen2+, ab Werk aus)       // Hobby (HobbyConnect-Box / CI-BUS) – ab Werk aus, nur Einstellungen laden
@@ -241,6 +247,7 @@ void setup() {
   ts_begin();          // Tailscale (nur P4, ab Werk aus): eigener Task, startet mit WLAN
   zbd_begin();         // Zigbee-Funkmodul (ESP32-H2) per UART – nur mit WITH_ZB_DIRECT, sonst leer
   debug_mark("bluetooth");
+  splash_step(16);
   ui_init();
   debug_mark("oberflaeche");
   lv_timer_handler();  // erstes Bild zeichnen, dann Licht an
@@ -256,6 +263,7 @@ void loop() {
   if (marked == 0 && millis() > 10000) { debug_mark("nach 10 s"); marked = 1; }
   if (marked == 1 && millis() > 60000) { debug_mark("nach 60 s"); marked = 2; }
   uint32_t wait = lv_timer_handler();
+  splash_tick();      // Startbild: Fortschritt nach echtem Stand, schliesst sich selbst
   handle_events();
   net_loop();
   web_loop();         // Webinterface "bei Bedarf": nach 15 min ohne Zugriff beenden

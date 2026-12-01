@@ -71,6 +71,11 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
     if (pg.id.empty()) pg.id = "p" + std::to_string(out.pages.size() + 1);
     pg.name = std::string(p["name"] | "Seite").substr(0, 32);
     pg.bg = p["bg"] | false;
+    if (std::string(p["kind"] | "") == "gx") pg.kind = "gx";
+    for (JsonVariant h : p["hide"].as<JsonArray>()) {
+      const char *k = h | "";
+      if (*k && pg.hide.size() < 48) pg.hide.push_back(std::string(k).substr(0, 64));
+    }
     for (JsonObject t : p["tiles"].as<JsonArray>()) {
       if (pg.tiles.size() >= MAX_TILES_PER_PAGE) break;
       Tile tl;
@@ -109,6 +114,11 @@ static std::string serialize(const Layout &l) {
     po["id"] = p.id;
     po["name"] = p.name;
     po["bg"] = p.bg;
+    if (!p.kind.empty()) po["kind"] = p.kind;
+    if (!p.hide.empty()) {
+      JsonArray ha = po["hide"].to<JsonArray>();
+      for (auto &h : p.hide) ha.add(h);
+    }
     JsonArray ta = po["tiles"].to<JsonArray>();
     for (auto &t : p.tiles) {
       JsonObject to = ta.add<JsonObject>();
@@ -261,6 +271,10 @@ void layout_auto_arrange(const std::vector<ControlView> &all, bool only_missing)
         l.pages.push_back(pg);
       }
       Page &pg = l.pages[pi];
+      if (pg.kind == "gx") {   // Victron-Uebersicht: keine Kacheln (waeren dort unsichtbar)
+        pi++;
+        continue;
+      }
       for (int r = 0; r < ROWS && !done; r++)
         for (int c = 0; c < COLS && !done; c++) {
           int x = MX + c * (W + GX), y = MY + r * (H + GY);

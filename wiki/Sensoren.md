@@ -17,7 +17,7 @@
 - Einrichten unter **Sensoren → Sensoren suchen** (Editor: Reiter Sensoren) – der Sensor erscheint als „Ruuvi“ bzw. „SwitchBot Meter“.
 - Kachel: Temperatur groß, Luftfeuchte darunter (Ruuvi Air: CO₂). Im Detail Luftdruck, Feinstaub und Batterie.
 
-### 📐 Wasserwaage (Wohnwagen und Reisemobil) *(Beta, ungetestet)*
+### 📐 Wasserwaage (Wohnwagen und Reisemobil) *(mit MPU-6050 getestet)*
 
 Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
 
@@ -29,8 +29,9 @@ Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
   (ab Werk bis 0,3°), Bernstein = fast gerade (bis 1,5°), Rot = schief bzw. Keile zu klein. Kachel antippen =
   Draufsicht mit Zentimetern an den Rädern und Libelle.
 
-**Sensor:** ein **Satellit mit MPU-6050** (siehe [Satelliten](#️-satelliten)) oder ein **Ruuvi Tag** (unter
-Sensoren hinzufügen; die Wasserwaage nutzt dessen Beschleunigungssensor, Datenformat 5).
+**Sensor:** ein **Satellit mit MPU-6050** (siehe [Satelliten](Satelliten); erfolgreich getestet) oder ein
+**Ruuvi Tag** *(Beta, ungetestet)* (unter Sensoren hinzufügen; die Wasserwaage nutzt dessen Beschleunigungssensor,
+Datenformat 5).
 
 **Wo** der Sensor sitzt, ist egal – das Fahrzeug ist starr, die Neigung ist überall gleich. Die Zentimeter rechnet das
 Panel nur aus dem Winkel und den Fahrzeugmaßen. Wichtig ist nur, **wie herum** er eingebaut ist.

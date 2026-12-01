@@ -27,6 +27,9 @@
 #define UI_KNOB 1
 #define UI_WEB_SETUP 1
 #define UI_LEDRING 8
+#elif BOARD_WS43B || BOARD_WS7_800 || BOARD_EC7S3   // Waveshare 4.3B / 7" (800x480), CrowPanel Advance 7" S3 (Beta)
+#define LCD_H_RES 800
+#define LCD_V_RES 480
 #elif defined(P4_LCD_W) && defined(P4_LCD_H)   // P4-Panel mit anderer Groesse, z. B. CrowPanel Advanced 5" (800x480)
 #define LCD_H_RES P4_LCD_W
 #define LCD_V_RES P4_LCD_H
@@ -40,6 +43,12 @@
 #endif
 #ifndef UI_ROUND
 #define UI_ROUND 0
+#endif
+// Waveshare-Panels mit 800 x 480 (4.3B und 7" ohne B): gleiche Bildschirm-Anschluesse, Timings und IO-Erweiterung CH422G
+#if BOARD_WS43B || BOARD_WS7_800
+#define BOARD_WS800 1
+#else
+#define BOARD_WS800 0
 #endif
 // Runde Oberflaeche: alle Masse sind fuer 360 px gebaut. Groessere runde Displays (Waveshare 4C, 720 px) rechnen sie
 // mit UI_RS hoch und nehmen doppelt grosse Schriften und Symbole (UI_2X, ui/theme.h).
@@ -64,6 +73,26 @@
 // Die Werte mit #ifndef lassen sich per -D ueberschreiben (Display-Tests: display-testing/platformio.ini)
 // Bildwiederholrate = Pixeltakt / (1386 x 661 Bildpunkte inkl. Sync-Raender). 2026-11-17: 30 MHz (33 Hz) -> 25 Hz,
 // weil der Bildschirm sonst zu viel aus dem PSRAM liest (Bildfehler bei vollen Seiten).
+#if BOARD_WS800 || BOARD_EC7S3
+// Waveshare 4.3B / 7" (800x480): Werte aus Waveshares Beispiel fuer 800x480 (08_lvgl_Porting): 16 MHz, Sync 4/8/8.
+// CrowPanel Advance 7" S3: Elecrows Beispiel (V1.3-V1.5) ebenso 16 MHz und 4/8/8 (V1.0/V1.2: 21 MHz), dazu HSYNC/VSYNC
+// in Ruhe low (LovyanGFX hsync_polarity 0 = esp_lcd hsync_idle_low 1).
+// Bildwiederholrate = 16 MHz / (816 x 496) = ca. 40 Hz. Bei Bildfehlern Pixeltakt senken (-DLCD_PCLK_HZ=...).
+#ifndef LCD_PCLK_HZ
+#define LCD_PCLK_HZ (16 * 1000 * 1000)
+#endif
+#define LCD_HSYNC_PULSE 4
+#define LCD_HSYNC_BACK  8
+#define LCD_HSYNC_FRONT 8
+#define LCD_VSYNC_PULSE 4
+#define LCD_VSYNC_BACK  8
+#define LCD_VSYNC_FRONT 8
+#define LCD_PCLK_ACTIVE_NEG 1
+#if BOARD_EC7S3
+#define LCD_HSYNC_IDLE_LOW 1
+#define LCD_VSYNC_IDLE_LOW 1
+#endif
+#else
 #ifndef LCD_PCLK_HZ
 #define LCD_PCLK_HZ (25 * (LCD_H_RES + LCD_HSYNC_PULSE + LCD_HSYNC_BACK + LCD_HSYNC_FRONT) * \
                      (LCD_V_RES + LCD_VSYNC_PULSE + LCD_VSYNC_BACK + LCD_VSYNC_FRONT))   // 25 Hz = 22,9 MHz
@@ -75,6 +104,11 @@
 #define LCD_VSYNC_BACK  13
 #define LCD_VSYNC_FRONT 3
 #define LCD_PCLK_ACTIVE_NEG 1
+#endif
+#ifndef LCD_HSYNC_IDLE_LOW
+#define LCD_HSYNC_IDLE_LOW 0
+#define LCD_VSYNC_IDLE_LOW 0
+#endif
 // Bounce-Buffer (Pixel). 0 = aus. 10 Zeilen ist der Espressif-Standard.
 #ifndef LCD_BOUNCE_LINES
 // 2026-11-17 mit 15 getestet (+20 KB intern): Bildfehler blieben -> wieder 10. 600 muss durch die Zahl teilbar sein.
@@ -110,6 +144,18 @@
 #endif
 #endif
 
+#if BOARD_EC7S3
+// CrowPanel Advance 7" S3 (Elecrow-Beispiel, alle Platinen V1.0-V1.5 gleich)
+#define PIN_LCD_HSYNC 40
+#define PIN_LCD_VSYNC 41
+#define PIN_LCD_DE    42
+#define PIN_LCD_PCLK  39
+#define LCD_DATA_PINS {21, 47, 48, 45, 38,  9, 10, 11, 12, 13, 14,  7, 17, 18, 3, 46}
+#define PIN_I2C_SDA 15
+#define PIN_I2C_SCL 16
+#define I2C_FREQ_HZ 400000
+#define PIN_TOUCH_INT 1      // beim Touch-Reset low = Adresse 0x5D
+#else
 #define PIN_LCD_HSYNC 46
 #define PIN_LCD_VSYNC 3
 #define PIN_LCD_DE    5
@@ -124,12 +170,61 @@
 
 // ---------- Touch GT911 ----------
 #define PIN_TOUCH_INT 4
+#endif
 #define GT911_ADDR_A 0x5D
 #define GT911_ADDR_B 0x14
 #define TOUCH_SWAP_XY  0
 #define TOUCH_INVERT_X 0
 #define TOUCH_INVERT_Y 0
 
+#if BOARD_WS800
+// ---------- IO-Erweiterung CH422G (Waveshare 4.3B und 7" mit 800x480) ----------
+// Jedes Register hat eine eigene I2C-Adresse. Die Richtung gilt fuer IO0..IO7 gemeinsam (MODE Bit 0 = Ausgaenge);
+// zum Lesen der Eingaenge DI0/DI1 kurz auf "Eingang" schalten und danach die Ausgaenge wiederherstellen.
+#define EXIO_CH422G    1
+#define CH422_MODE     0x24  // Bit 0 IO_OE: IO0..7 sind Ausgaenge; Bit 2 OD_EN (0 = OC-Pins Gegentakt)
+#define CH422_OC       0x23  // OC0..OC3: Bit 1 = Ausgang ein (DO0 = OC0, DO1 = OC1, Optokoppler, bis 450 mA)
+#define CH422_IO_OUT   0x38
+#define CH422_IO_IN    0x26  // Eingaenge lesen: Bit 0 = angesteuert (Optokoppler zieht nach Masse)
+#define EXIO_DI0       0
+#define EXIO_TP_RST    1
+#define EXIO_DISP      2     // Hintergrundbeleuchtung nur an/aus (kein PWM)
+#define EXIO_LCD_RST   3
+#define EXIO_SD_CS     4
+#if BOARD_WS43B
+#define EXIO_DI1       5
+#define BOARD_DIO      2     // je 2 galvanisch getrennte Ein- und Ausgaenge an der Schraubklemme
+// CAN (TWAI, Transceiver TJA1051) und RS485 (automatische Richtung) an der Schraubklemme
+#define PIN_CAN_TX     15
+#define PIN_CAN_RX     16
+#define RS485_DEF_RX   43    // Vorbelegung RS485-Bus 1 (Modul bleibt ab Werk aus)
+#define RS485_DEF_TX   44
+#else
+// Waveshare 7" (800x480, ESP32-S3-Touch-LCD-7): keine Ein-/Ausgaenge, RS485 an GPIO 15/16. CAN liegt auf GPIO 19/20 –
+// denselben Pins wie USB (Umschaltung ueber EXIO5) – und bleibt deshalb aus: USB wird zum Flashen und Loggen gebraucht.
+#define EXIO_USB_SEL   5     // low = USB (Vorgabe), high = CAN
+#define RS485_DEF_RX   16    // Vorbelegung RS485-Bus 1 (Modul bleibt ab Werk aus)
+#define RS485_DEF_TX   15
+#endif
+#elif BOARD_EC7S3
+// ---------- CrowPanel Advance 7" S3: Licht und Touch-Reset ueber einen Hilfs-Controller ----------
+// Platine V1.2-V1.5: STC8H1K28 an I2C 0x30, ein Byte je Befehl. V1.3-V1.5: 0 = hellstes Licht .. 245 = aus,
+// 250 = Touch einschalten (Reset loesen). V1.2: 0x10 = Licht an, 0x19 = Touch einschalten (Helligkeit unbekannt).
+// Platine V1.0: IO-Erweiterung PCA9557 an 0x18 (IO1 = Licht, IO2 = Touch-Reset).
+#define EC7_STC8_ADDR   0x30
+#define EC7_STC8_BL_OFF 245
+#define EC7_STC8_TOUCH  250
+#define EC7_V12_BL_ON   0x10
+#define EC7_V12_TOUCH   0x19
+#define EC7_PCA_ADDR    0x18
+#define EC7_PCA_BL      1
+#define EC7_PCA_TP_RST  2
+// gleiche Namen wie bei den Waveshare-Panels (board.cpp); Display-Reset und SD-CS gibt es hier nicht (0xFF = ohne)
+#define EXIO_DISP       EC7_PCA_BL
+#define EXIO_TP_RST     EC7_PCA_TP_RST
+#define EXIO_LCD_RST    0xFF
+#define EXIO_SD_CS      0xFF
+#else
 // ---------- IO-Erweiterung CH32V003 ----------
 #define EXIO_ADDR      0x24
 #define EXIO_REG_DIR   0x02  // 1 = Ausgang
@@ -143,10 +238,26 @@
 #define EXIO_SD_CS     4
 #define EXIO_USB_SEL   5     // low = USB, high = CAN
 #define EXIO_LCD_VDD   6
+#endif
+#ifndef BOARD_DIO
+#define BOARD_DIO 0
+#endif
+#ifndef RS485_DEF_RX
+#define RS485_DEF_RX -1
+#define RS485_DEF_TX -1
+#endif
 // ---------- microSD (SPI; CS ueber EXIO_SD_CS) ----------
+#if BOARD_EC7S3
+// CrowPanel Advance 7" S3: CS fest verdrahtet; die Pins sind nur mit der SD-Karte verbunden, wenn der
+// Funktionsschalter S0/S1 auf "SD" steht (sonst Funkmodul bzw. Ton)
+#define PIN_SD_MOSI 6
+#define PIN_SD_SCK  5
+#define PIN_SD_MISO 4
+#else
 #define PIN_SD_MOSI 11
 #define PIN_SD_SCK  12
 #define PIN_SD_MISO 13
+#endif
 #define SD_SPI_HOST SPI2_HOST
 #define SD_FREQ_KHZ 20000
 

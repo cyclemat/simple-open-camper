@@ -73,6 +73,7 @@ void settings_load() {
   g_settings.dim_level = prefs.getUChar("dim_lvl", 10);
   g_settings.saver = prefs.getUChar("saver", SAVER_BLACK);
   g_settings.saver_recolor = prefs.getBool("saver_rc", true);
+  g_settings.bar_min = prefs.getBool("bar_min", false);
   g_settings.tz = prefs.getString("tz", DEFAULT_TZ);
   g_settings.ble_protos = prefs.getUChar("ble", BLE_P_DEFAULT);
   // Satelliten senden nur noch per UDP/MQTT (Bluetooth als Datenweg entfallen, 2026-11-15): alten Schalter loeschen
@@ -150,6 +151,7 @@ void settings_save() {
   prefs.putUChar("dim_lvl", g_settings.dim_level);
   prefs.putUChar("saver", g_settings.saver);
   prefs.putBool("saver_rc", g_settings.saver_recolor);
+  prefs.putBool("bar_min", g_settings.bar_min);
   prefs.putString("tz", g_settings.tz);
   prefs.putUChar("ble", g_settings.ble_protos);
 #if UI_LEDRING

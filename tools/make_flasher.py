@@ -63,6 +63,17 @@ DEVICES = [
      'Chip-Revision v1.x. Beta: an echter Hardware noch nicht getestet',
      'ESP32-P4', 'panel-waveshare-p4-4c-r1.bin', 'waveshare-p4-4c-r1', False),
     ('ws7', 'panel', 'Waveshare 7" (7B)', 'ESP32-S3, 1024 × 600', 'ESP32-S3', 'panel-waveshare-7b.bin', 'waveshare-7b', False),
+    ('ws43b', 'panel', 'Waveshare 4,3" (4.3B, Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 '
+     '(GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Beta: an echter Hardware noch nicht getestet',
+     'ESP32-S3', 'panel-waveshare-43b.bin', 'waveshare-43b', False),
+    ('ws7800', 'panel', 'Waveshare 7" mit 800 × 480 (ohne B, Beta)', 'ESP32-S3-Touch-LCD-7 – das 7" OHNE „B“ (800 × 480). '
+     'RS485 an GPIO 15/16, kein CAN (liegt auf den USB-Pins). Für das 7B (1024 × 600) den Eintrag oben nehmen. '
+     'Beta: an echter Hardware noch nicht getestet',
+     'ESP32-S3', 'panel-waveshare-7-800.bin', 'waveshare-7-800', False),
+    ('ec7s3', 'panel', 'CrowPanel Advance 7" mit ESP32-S3 (Beta)', 'Elecrow DIS02170A, 800 × 480 – das 7" mit ESP32-S3 '
+     '(nicht der P4!). Platine V1.0–V1.5, Licht und Touch über den Hilfs-Controller; SD-Karte nur mit Funktionsschalter auf '
+     '„SD“. Beta: an echter Hardware noch nicht getestet',
+     'ESP32-S3', 'panel-crowpanel-s3-7.bin', 'crowpanel-s3-7', False),
     ('ws7v', 'panel', 'Waveshare 7" – Victron-Edition', 'ESP32-S3, nur Victron/Gas/Akkus/Shelly (Beta)', 'ESP32-S3', None,
      'waveshare-7b-victron', False),
     ('rund', 'panel', 'CrowPanel 1,46" rund', 'ESP32-S3, 360 × 360 mit Drehknopf (inkl. Home Assistant Beta)', 'ESP32-S3', 'panel-crowpanel-146.bin',
