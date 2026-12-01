@@ -10,21 +10,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p4-release-komplett.json",
      "update": "m/p4-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p4-release-es-komplett.json",
      "update": "m/p4-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
     }
@@ -40,21 +40,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p45-release-komplett.json",
      "update": "m/p45-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p45-release-es-komplett.json",
      "update": "m/p45-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p45-release-fr-komplett.json",
      "update": "m/p45-release-fr-update.json"
     }
@@ -70,21 +70,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p49-release-komplett.json",
      "update": "m/p49-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p49-release-es-komplett.json",
      "update": "m/p49-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p49-release-fr-komplett.json",
      "update": "m/p49-release-fr-update.json"
     }
@@ -100,21 +100,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p410-release-komplett.json",
      "update": "m/p410-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p410-release-es-komplett.json",
      "update": "m/p410-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/p410-release-fr-komplett.json",
      "update": "m/p410-release-fr-update.json"
     }
@@ -130,21 +130,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/ws4c-release-komplett.json",
      "update": "m/ws4c-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/ws4c-release-es-komplett.json",
      "update": "m/ws4c-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/ws4c-release-fr-komplett.json",
      "update": "m/ws4c-release-fr-update.json"
     }
@@ -160,7 +160,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/ws4c1-release-komplett.json",
      "update": "m/ws4c1-release-update.json"
     }
@@ -176,9 +176,57 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/ws7-release-komplett.json",
      "update": "m/ws7-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "ws43b",
+   "sec": "panel",
+   "name": "Waveshare 4,3\" (4.3B, Beta)",
+   "desc": "ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 (GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-S3",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.22",
+     "komplett": "m/ws43b-release-komplett.json",
+     "update": "m/ws43b-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "ws7800",
+   "sec": "panel",
+   "name": "Waveshare 7\" mit 800 × 480 (ohne B, Beta)",
+   "desc": "ESP32-S3-Touch-LCD-7 – das 7\" OHNE „B“ (800 × 480). RS485 an GPIO 15/16, kein CAN (liegt auf den USB-Pins). Für das 7B (1024 × 600) den Eintrag oben nehmen. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-S3",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.22",
+     "komplett": "m/ws7800-release-komplett.json",
+     "update": "m/ws7800-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "ec7s3",
+   "sec": "panel",
+   "name": "CrowPanel Advance 7\" mit ESP32-S3 (Beta)",
+   "desc": "Elecrow DIS02170A, 800 × 480 – das 7\" mit ESP32-S3 (nicht der P4!). Platine V1.0–V1.5, Licht und Touch über den Hilfs-Controller; SD-Karte nur mit Funktionsschalter auf „SD“. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-S3",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.22",
+     "komplett": "m/ec7s3-release-komplett.json",
+     "update": "m/ec7s3-release-update.json"
     }
    ]
   },
@@ -192,21 +240,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/rund-release-komplett.json",
      "update": "m/rund-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/rund-release-es-komplett.json",
      "update": "m/rund-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/rund-release-fr-komplett.json",
      "update": "m/rund-release-fr-update.json"
     }
@@ -222,7 +270,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/sat32-release-komplett.json",
      "update": "m/sat32-release-update.json"
     }
@@ -238,7 +286,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/satc3-release-komplett.json",
      "update": "m/satc3-release-update.json"
     }
@@ -254,7 +302,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/satc3o-release-komplett.json",
      "update": "m/satc3o-release-update.json"
     }
@@ -270,7 +318,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/satc6-release-komplett.json",
      "update": "m/satc6-release-update.json"
     }
@@ -286,7 +334,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/sats3-release-komplett.json",
      "update": "m/sats3-release-update.json"
     }
@@ -302,7 +350,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/relay-release-komplett.json",
      "update": "m/relay-release-update.json"
     }
@@ -318,7 +366,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/shunt-release-komplett.json",
      "update": "m/shunt-release-update.json"
     }
@@ -334,7 +382,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/satcyd-release-komplett.json",
      "update": "m/satcyd-release-update.json"
     }
@@ -350,7 +398,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/rdcyd-release-komplett.json",
      "update": "m/rdcyd-release-update.json"
     }
@@ -366,7 +414,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/rdrund-release-komplett.json",
      "update": "m/rdrund-release-update.json"
     }
@@ -382,7 +430,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.11",
+     "version": "0.2.22",
      "komplett": "m/h2-release-komplett.json"
     }
    ]
