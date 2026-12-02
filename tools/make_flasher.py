@@ -21,7 +21,11 @@ GEN = os.path.join(ROOT, 'flasher', 'gen')
 ONLINE = os.path.join(ROOT, 'flasher', 'online')   # fuer GitHub Pages (im Repo), nur Release- und Testdateien
 # Testfassungen in release/test/: Geraet -> (komplett, update, Bezeichnung)
 # Testfassungen aus release/test/ (je Geraet beliebig viele): Schluessel, Komplettdatei, Update-Datei, Bezeichnung
-TESTS = {}
+TESTS = {
+    # Testfassung bis zum Versionssprung 0.2.24: CP Plus am LIN-Bus, Anmeldung hing (Issue #5)
+    'p4': [('test-cpplus', 'panel-crowpanel-p4-cpplus-test.bin', 'panel-crowpanel-p4-cpplus-test-update.bin',
+            'Test 0.2.24 – CP-Plus-Fix (Issue #5)')],
+}
 
 # Sprachvarianten aus release/ (eigene Quelle je Sprache): Geraet -> [(Kuerzel, Datei, Bezeichnung)]
 LANGS = {

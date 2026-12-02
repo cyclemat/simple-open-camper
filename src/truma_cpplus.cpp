@@ -326,6 +326,20 @@ static void handle_diag(const uint8_t *f) {
 }
 
 // ---------------------------------------------------------------- LIN-Task
+static uint32_t s_init_req_ms = 0;   // letzte Anmeldeanfrage (nur LIN-Task)
+static const uint32_t INIT_RETRY_MS = 5000;
+
+// Antwort auf 0x18: "ich habe etwas" (0xFF) bzw. nichts (0xFE). Vor der Anmeldung nur einmal und dann erst nach 5 s
+// wieder melden – auf jede Abfrage neu angefragt, beginnt das CP Plus die Anmeldung staendig von vorn, zeigt "APP" und
+// schickt die Geraeteliste nie (Issue #5; Zeitverhalten wie bei den offenen Nachbauten).
+static bool want_ba() {
+  if (s_inited) return s_cmd_pending || s_clock_pending;
+  uint32_t now = millis();
+  if (s_init_req_ms && now - s_init_req_ms < INIT_RETRY_MS) return false;
+  s_init_req_ms = now;
+  return true;
+}
+
 static void periodic() {
   uint32_t now = millis();
   bool alive = s_alive_ms && now - s_alive_ms < 10000;
@@ -336,6 +350,7 @@ static void periodic() {
       s_inited = false;      // nach einer Unterbrechung meldet sich das CP Plus neu an
       s_dev_mask = 0;
       portEXIT_CRITICAL(&s_mux);
+      s_init_req_ms = 0;
     }
     s_ver++;
   }
@@ -394,8 +409,7 @@ static void lin_task(void *) {
           s_alive_ms = millis();
           uint8_t d[8];
           memset(d, 0xFF, 8);
-          bool upd = !s_inited || s_cmd_pending || s_clock_pending;
-          d[0] = upd ? 0xFF : 0xFE;
+          d[0] = want_ba() ? 0xFF : 0xFE;
           lin_answer(d, pid, true);
           st = S_BREAK;
         } else if (id == 0x3D && s_q_n) {

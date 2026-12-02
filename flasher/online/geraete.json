@@ -27,6 +27,13 @@
      "version": "0.2.23",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
+    },
+    {
+     "key": "test-cpplus",
+     "label": "Test 0.2.24 – CP-Plus-Fix (Issue #5)",
+     "version": "Test",
+     "komplett": "m/p4-test-cpplus-komplett.json",
+     "update": "m/p4-test-cpplus-update.json"
     }
    ]
   },
