@@ -10,14 +10,11 @@
 | | `cerbo = 1` | Victron Cerbo GX über MQTT |
 | | `lang = de` | Sprache der Panel-Oberfläche: `de`, `en`, `es`, `fr` |
 | | `hymer = 1` | Hymer Connect über Bluetooth (an/aus dann in den Einstellungen; Satellit: `[sat] hymer`) |
-| `[truma]` | `cpplus = 0` | Truma CP Plus über LIN (Transceiver nötig) |
-| | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | LIN-Anschluss fürs CP Plus (Standard UART2) |
+| `[truma]` | `cpplus = 1` | Truma CP Plus über LIN einbauen (ab Werk aus, einschalten in der Weboberfläche) |
+| | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | Vorbelegung des LIN-Anschlusses in der Weboberfläche (Standard UART2) |
 | | `inetx = 1` | Truma iNet X über Bluetooth (an/aus dann in den Einstellungen) |
-| `[alde]` | `enabled = 0` | Alde über LIN (das Panel ist LIN-Master) |
-| | `model` | `3020`, `3030` oder `3031` (= 3030 Plus) |
-| | `baud`, `checksum` | 19200 / automatisch; beim 3020 ggf. 9600 |
-| | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | LIN-Anschluss (CP Plus und Alde brauchen getrennte UARTs) |
-| | `red_uart`, `red_rx` | nur 3030: interner Bus zum Mitlesen (−1 = aus) |
+| `[alde]` | `enabled = 1` | Alde über LIN einbauen (ab Werk aus; das Panel ist LIN-Master) |
+| | `model`, `baud`, `checksum`, `red_uart`, `red_rx` | nur Vorbelegung – Modell, Baudrate, Prüfsumme und roter Bus werden in der Weboberfläche gewählt |
 
 Truma LevelControl, Mopeka und Victron sind immer eingebaut und werden am Panel unter
 **Einstellungen → Gas/Heizung** bzw. **Victron** ein- und ausgeschaltet. Was aus ist, wird nicht gesucht und

@@ -67,6 +67,7 @@ Dateien danach in `panel/logs` und lassen sich am PC lesen.
 | `rs485`, `can`, `can mit`, `can stop`, `dio`, `do 0 ein` | RS485, CAN und Ein-/Ausgänge (nur Boards und Firmwares mit diesen Modulen) |
 | `votronic`, `hobby`, `hymer`, `vctl`, `rules` | Stand des jeweiligen Moduls |
 | `touch` | rundes CrowPanel: 20 s lang Touch-Rohwerte |
+| `lcd`, `lcd takt 14`, `lcd puffer 20`, `lcd sync pclk 0`, `lcd speichern`, `lcd zurück` | ESP32-S3-Panels (Waveshare, CrowPanel S3): Display-Timing ansehen und ohne neue Firmware ändern – der Pixeltakt wirkt sofort, Puffer und Flanken nach `lcd speichern` und Neustart; `lcd zurück` stellt die Vorgaben wieder her |
 | `c6update`, `c6datei` | P4: Funkchip aus dem Internet bzw. von der SD-Karte aktualisieren |
 | `zb …` | P4 mit Zigbee-Modul: Zigbee-Diagnose (`zb`, `zb list`, `zb diag` …) |
 | `webpw` | Passwort der Weboberfläche auf `panelsat` zurücksetzen |
@@ -83,8 +84,11 @@ Satelliten, Victron-Display und Zusatzdisplays haben dafür in ihrer Weboberflä
   - **Streifen, verschobenes Bild oder Neustarts** zusammen mit Flackern: oft die Stromversorgung – Netzteil mit
     5 V und mindestens 2 A, kurzes, gutes USB-Kabel. `debug` zeigt nach einem Neustart „Unterspannung“.
   - Bitte melden mit: Gerät und Platinenrevision, Firmware-Version, **Video** (Handy, gern in Zeitlupe), Helligkeit,
-    betroffene Seite (mit/ohne Hintergrundbild) und der Ausgabe von `debug`. Gegenmaßnahmen (Pixeltakt, PSRAM,
-    Puffer) testen wir in einer eigenen Test-Firmware.
+    betroffene Seite (mit/ohne Hintergrundbild) und der Ausgabe von `debug`.
+  - **Selbst probieren** (ESP32-S3-Panels): `lcd` zeigt das Timing. `lcd takt 14` senkt den Pixeltakt sofort (Vorgabe
+    16 MHz bzw. 7B 22,9 MHz) – wird es besser, mit `lcd speichern` behalten. Danach `lcd puffer 20` (mehr Puffer) und
+    die Flanken (`lcd sync pclk 0`) ausprobieren, jeweils `lcd speichern` und `reboot`. Stimmt das Bild nicht mehr:
+    `lcd zurück`. Bitte den Wert, der hilft, mit der Ausgabe von `lcd` melden.
 - **Panel startet neu:** `debug` zeigt den Grund (Absturz, Watchdog, Unterspannung). Debug-Log einschalten und das Log
   mit dem Neustart mitschicken.
 - **Gerät erscheint nicht oder Werte bleiben aus:** `ble` (ist das Gerät in Reichweite?), `debug` (WLAN-Signal in dBm,

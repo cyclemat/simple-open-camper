@@ -158,7 +158,7 @@ of your motorhome. You build the layout in the browser editor served by the pane
 | **Waveshare 7B** (WS-S3-7B) | 7", 1024 × 600 | S3 | tested | cheap, battery connector with measurement, SD card, RTC | **internal RAM is tight** – not all modules at once; image glitches possible with lots of motion; only one free UART |
 | **Waveshare 4.3B** (WS-S3-4.3B) | 4.3", 800 × 480 | S3 | *beta* | runs directly on 7–36 V, RS485, CAN, 2 inputs and 2 outputs | tight RAM, backlight on/off only, no free pins for LIN, not yet tested |
 | **Waveshare 7" 800 × 480** (WS-S3-7, without B) | 7", 800 × 480 | S3 | *beta* | cheap, RS485 | tight RAM, backlight on/off only, no CAN, no battery display, not yet tested |
-| **CrowPanel Advance 7" 800 × 480** (EC-S3-7) | 7", 800 × 480 | S3 | *beta* | IPS screen, radio module slot | tight RAM; SD card, sound and slot share pins; no LIN pins; not yet tested. **Don't mix it up** with the P4 models |
+| **CrowPanel Advance 7" 800 × 480** (EC-S3-7) | 7", 800 × 480 | S3 | *beta* | IPS screen, radio module slot | tight RAM; SD card, sound and slot share pins; choose LIN pins yourself; not yet tested. **Don't mix it up** with the P4 models |
 | **Round 1.46"** (EC-S3-1.46) | round, 360 × 360 | S3 | tested | small, rotary knob and LED ring – as extra display or mini panel | one tile per screen, no SD card, setup in the browser only |
 
 The **CYD** (ESP32-2432S028R, 2.8") is not a panel but a Victron display, satellite or extra display. Which pins each
@@ -270,8 +270,8 @@ flasher "CrowPanel Advance 7" with ESP32-S3"). All 7" panels with a **P4** have 
   Display, touch and backlight follow Elecrow's examples (board V1.0 with PCA9557, V1.2 and V1.3–V1.5 with STC8 – the
   firmware detects this by itself).
 - **Limitations:** SD card only with the function switch S0/S1 set to "SD"; the Zigbee radio module in the socket and
-  sound are not used (yet); no LIN pins preset (GPIO 15/16 are the I²C bus here – LIN works through a
-  [satellite](#️-satellites)); no battery reading. Brightness: V1.3–V1.5 stepless, V1.0 on/off only, on V1.2 only "on"
+  sound are not used (yet); no LIN pins preset (GPIO 15/16 are the I²C bus here – enter free pins in the web interface
+  under Gas/Heating); no battery reading. Brightness: V1.3–V1.5 stepless, V1.0 on/off only, on V1.2 only "on"
   is known.
 - **Nothing tested** on real hardware yet – please report as a
   [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) (display, touch, backlight, WiFi, Bluetooth, SD card).
@@ -331,11 +331,12 @@ the online flasher "Waveshare 4,3" (4.3B, Beta)") – but nothing has been teste
   over USB.
 - **CAN** as a general base, off by default and listen-only at first; what it will be used for (Victron VE.Can,
   batteries with a CAN BMS …) comes later.
-- The **two inputs and two outputs** are in the driver (serial commands `dio`, `do 0 ein`).
+- The **two inputs and two outputs** as tiles *(beta, untested)*: in the device list under **"Klemme"** (terminal) –
+  inputs DI0/DI1 as a state (e.g. door, ignition or a shore power contact), outputs DO0/DO1 as switches. Serial: `dio`,
+  `do 0 ein`.
 
-**Still planned:** inputs and outputs as their own connections on the panel – outputs switchable (tile, rules), inputs
-as a state, e.g. door, ignition or a shore power contact. Backlight on/off only, no LIN pins preset (GPIO 15/16 are CAN –
-LIN works through a [satellite](#️-satellites)).
+**Still open:** backlight on/off only, no LIN pins preset (GPIO 15/16 are CAN –
+enter free pins in the web interface under Gas/Heating).
 
 Good to know: the 4.3B is wired differently from the 7B inside. GPIO 15/16 carry CAN here, not the UART header, and the
 expander pins for the inputs and the SD card are assigned differently. The 7B firmware therefore does **not** run on the
@@ -366,8 +367,8 @@ Bluetooth devices, batteries, Victron, Cerbo GX, Truma, satellites … – and t
 **What's missing or different:**
 
 - **No CAN:** it sits on the USB pins; switching it on would cut off USB (flashing, log).
-- **No LIN pins preset** (Truma, Alde): GPIO 15/16 – the UART header on the 7B – are RS485 here. LIN works through a
-  [satellite](#️-satellites).
+- **No LIN pins preset** (Truma, Alde): GPIO 15/16 – the UART header on the 7B – are RS485 here. Enter free pins in
+  the web interface under Gas/Heating.
 - **Backlight on/off only** (the IO expander has no PWM), **no battery reading**.
 - **Nothing tested** on real hardware yet – please report as a
   [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) (display, touch, backlight, WiFi, Bluetooth, SD card).
@@ -406,7 +407,7 @@ Pin numbers as in the schematic (odd row / even row); the silkscreen on the boar
   UARTs: **1, 2 and 4** (0 = USB console, 3 = Zigbee radio module). Load: a few mA per pin – relays and LEDs always
   through a driver.
 
-**Usable in the firmware** (as of 0.2.9): LIN for CP Plus/Alde (pins in `p4/platformio.ini`, `[truma]`/`[alde]`),
+**Usable in the firmware:** LIN for CP Plus/Alde (web interface → Gas/Heating, preset to the UART1 socket 48/47),
 Hobby CI-BUS and Votronic Display Link (Settings → Vehicle or Votronic: choose UART and pins), battery measurement
 (GPIO 49). Your own sensors (DS18B20, tank probes …) still go on **satellites** – there is no setting for them directly
 on the panel yet.
@@ -446,14 +447,14 @@ CI-BUS, Votronic, RS485) and the Zigbee radio module (H2). Source: the firmware'
 | **CrowPanel Advanced 5"** (EC-P4-5-V1.0, P4) | UART socket: **GPIO 48 (RX) / 47 (TX)** (DIP switch to UART); other header pins not checked yet | slot, **GPIO 31 (TX) / 32 (RX)** | display RGB 2–19, 40, 41 · touch I²C 45/46 (also the STC8 helper for backlight/amplifier), INT 42, reset 36 · radio chip C6 SDIO **49–54**, reset 20 (so no battery measurement on 49 – the STC8 measures) · SD 39/43/44 · sound I²S 21–23 · UART0 37/38 |
 | **Round 4"** (WS-P4-4C, P4) | connectors not checked against the schematic yet | no slot – not planned yet | display MIPI-DSI, LCD reset 27, backlight 26 · touch I²C 7/8 · radio chip C6 SDIO 14–19, reset 54 · SD 39/43/44 · UART0 37/38 · sound (ES8311) not used yet |
 | **Waveshare 7B** (WS-S3-7B, S3) | UART header **GPIO 15/16** (switch to "UART" – on "RS485" the RS485 converter sits there); enough for **one** device. GPIO 6 is free, not checked whether it is broken out | – | display RGB 0–3, 5, 7, 10, 14, 17, 18, 21, 38–42, 45–48 · I²C 8/9 (touch, IO expander 0x24), touch INT 4 · SD 11/12/13 (CS via IO expander) · USB 19/20 (CAN shares them, not used) · UART0 43/44 · 26–37 flash/PSRAM |
-| **Waveshare 4.3B** (WS-S3-4.3B, S3) | screw terminal: **RS485** (GPIO 43/44, preset), **CAN** (GPIO 15/16), **2 inputs, 2 outputs** (via the IO expander). No free GPIOs for LIN → [satellite](#️-satellites) | – | display RGB as 7B · I²C 8/9 (touch, IO expander CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (log via USB only) |
-| **Waveshare 7" 800 × 480** (WS-S3-7, S3) | **RS485** GPIO 15/16 (preset). No free GPIOs for LIN → [satellite](#️-satellites) | – | display RGB as 7B · I²C 8/9 (touch, CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (CAN shares them, so off) · UART0 43/44 (USB-UART socket) |
-| **CrowPanel Advance 7" 800 × 480** (EC-S3-7, S3) | per Elecrow UART1 socket GPIO 19/20 (= the S3's USB pins) – not used by the firmware yet; LIN → [satellite](#️-satellites) | slot present, not used yet (function switch S0/S1) | display RGB 3, 7, 9–14, 17, 18, 21, 38–42, 45–48 · I²C 15/16 (touch 0x5D, STC8 0x30), touch INT 1 · SD 4/5/6 (only with switch on "SD") · UART0 43/44 |
+| **Waveshare 4.3B** (WS-S3-4.3B, S3) | screw terminal: **RS485** (GPIO 43/44, preset), **CAN** (GPIO 15/16), **2 inputs, 2 outputs** (via the IO expander). No free GPIOs for LIN | – | display RGB as 7B · I²C 8/9 (touch, IO expander CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (log via USB only) |
+| **Waveshare 7" 800 × 480** (WS-S3-7, S3) | **RS485** GPIO 15/16 (preset). No free GPIOs for LIN | – | display RGB as 7B · I²C 8/9 (touch, CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (CAN shares them, so off) · UART0 43/44 (USB-UART socket) |
+| **CrowPanel Advance 7" 800 × 480** (EC-S3-7, S3) | per Elecrow UART1 socket GPIO 19/20 (= the S3's USB pins) – not used by the firmware yet; no free GPIOs for LIN | slot present, not used yet (function switch S0/S1) | display RGB 3, 7, 9–14, 17, 18, 21, 38–42, 45–48 · I²C 15/16 (touch 0x5D, STC8 0x30), touch INT 1 · SD 4/5/6 (only with switch on "SD") · UART0 43/44 |
 | **Round 1.46"** (EC-S3-1.46, S3) | UART socket at the back: **1 = RX (GPIO 44), 2 = TX (GPIO 43)**, 3 = 5 V, 4 = GND – **5 V levels**; either the Zigbee module **or** another device | on the UART socket (regulator and level shifter needed, see [wired connections](#-wired-connections-lin-bus-and-ci-bus)) | display SPI 3, 9, 10, 11, reset 14, backlight 46 · power rails 1/2 · touch I²C 6/7, INT 5, reset 13 · rotary knob 41/42/45 · LED ring 48 (data), 17 (power) · power LED 40 · USB 19/20 · no SD card |
 
 - **Strapping pins** (do not pull to ground at power-up): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
-- **LIN pins (CP Plus, Alde)** are so far only set in `platformio.ini` (build it yourself); the ready-made firmwares
-  leave them unset. Hobby CI-BUS, Votronic and RS485 can be set on the panel instead.
+- **LIN (CP Plus, Alde)**, Hobby CI-BUS, Votronic and RS485: UART and pins are chosen in the web interface; the panel
+  checks whether another module already uses them.
 
 ---
 
@@ -549,6 +550,7 @@ restart), `log zeigen` prints the last 8 KB, `log aus` switches it off again. Wi
 | `rs485`, `can`, `can mit`, `can stop`, `dio`, `do 0 ein` | RS485, CAN and inputs/outputs (only boards and firmwares with these modules) |
 | `votronic`, `hobby`, `hymer`, `vctl`, `rules` | state of the respective module |
 | `touch` | round CrowPanel: raw touch values for 20 s |
+| `lcd`, `lcd takt 14`, `lcd puffer 20`, `lcd sync pclk 0`, `lcd speichern`, `lcd zurück` | ESP32-S3 panels (Waveshare, CrowPanel S3): show the display timing and change it without new firmware – the pixel clock applies at once, buffer and edges after `lcd speichern` and a restart; `lcd zurück` restores the defaults |
 | `c6update`, `c6datei` | P4: update the radio chip from the internet or from the SD card |
 | `zb …` | P4 with Zigbee module: Zigbee diagnostics (`zb`, `zb list`, `zb diag` …) |
 | `webpw` | reset the web interface password to `panelsat` |
@@ -566,8 +568,11 @@ interface for this.
   - **Stripes, shifted picture or restarts** together with flicker: often the power supply – use 5 V with at least
     2 A and a short, good USB cable. After a restart `debug` shows "Unterspannung" (undervoltage).
   - Please report with: device and board revision, firmware version, a **video** (phone, slow motion welcome),
-    brightness, the affected page (with/without background image) and the output of `debug`. We test countermeasures
-    (pixel clock, PSRAM, buffers) in a separate test firmware.
+    brightness, the affected page (with/without background image) and the output of `debug`.
+  - **Try it yourself** (ESP32-S3 panels): `lcd` shows the timing. `lcd takt 14` lowers the pixel clock immediately
+    (default 16 MHz, 7B 22.9 MHz) – if it gets better, keep it with `lcd speichern` (save). Then try `lcd puffer 20`
+    (more buffer) and the edges (`lcd sync pclk 0`), each followed by `lcd speichern` and `reboot`. If the picture is
+    wrong afterwards: `lcd zurück` (reset). Please report the value that helps together with the output of `lcd`.
 - **Panel restarts:** `debug` shows the reason (crash, watchdog, undervoltage). Switch on the debug log and send the log
   that covers the restart.
 - **A device does not appear or values stay empty:** `ble` (is the device in range?), `debug` (WiFi signal in dBm, MQTT
@@ -596,13 +601,12 @@ Before uploading, blank out WiFi names, IP addresses outside your home network a
 | | `cerbo = 1` | Victron Cerbo GX over MQTT |
 | | `lang = de` | Language of the panel UI: `de`, `en`, `es`, `fr` |
 | | `hymer = 1` | Hymer Connect over Bluetooth (switch on/off in the settings; satellite: `[sat] hymer`) |
-| `[truma]` | `cpplus = 0` | Truma CP Plus over LIN (transceiver required) |
-| | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | LIN connection for the CP Plus (default UART2) |
+| `[truma]` | `cpplus = 1` | build in Truma CP Plus over LIN (off by default, switched on in the web interface) |
+| | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | preset of the LIN connection in the web interface (default UART2) |
 | | `inetx = 1` | Truma iNet X over Bluetooth (switch on/off in the settings) |
-| `[alde]` | `enabled = 0` | Alde over LIN (the panel is LIN master) |
+| `[alde]` | `enabled = 1` | build in Alde over LIN (off by default; the panel is LIN master); model, baud rate, checksum and red bus are chosen in the web interface, the values below are only presets |
 | | `model` | `3020`, `3030` or `3031` (= 3030 Plus) |
 | | `baud`, `checksum` | 19200 / auto; possibly 9600 on the 3020 |
-| | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | LIN connection (CP Plus and Alde need separate UARTs) |
 | | `red_uart`, `red_rx` | 3030 only: internal bus, read-only (−1 = off) |
 
 Truma LevelControl, Mopeka and Victron are always built in and switched on or off on the panel under
@@ -864,15 +868,98 @@ no phone needed.
 
 ### 🔥 Truma heating
 
-- **CP Plus:** LIN transceiver on the UART header (switch set to "UART"), LIN to RJ12 pin 3, ground to pin 5
-  (on the Combi or via a splitter). Then run **PR SET → Init** once on the CP Plus.
-  Wiring in detail: [Wired connections](#-wired-connections-lin-bus-and-ci-bus).
+- **CP Plus** wired on the LIN bus *(beta)*: step-by-step guide in [Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus).
 - **iNet X:** Enable the protocol in the settings, tap **"iNet X koppeln"** and then open **"Add device"** on the
   control panel (3 minutes). The iNet X remembers at most four devices.
 
+### 🔥 Truma CP Plus on the LIN bus
+
+*(beta, not yet tested on a real CP Plus – feedback very welcome, e.g. in
+[issue #5](https://github.com/cyclemat/simple-open-camper/issues/5))*
+
+The panel is wired to the LIN bus of the Truma heater and registers with the **CP Plus as an "iNet Box"**. It then shows
+room and water temperature, operating state and faults, and switches heating, hot water and energy source
+(gas/mix/electric) – without the Truma app and without a cloud. The CP Plus stays master and fully usable.
+
+> **Based on and thanks to:** others decoded the Truma LIN protocol – without these projects this would not exist.
+> Original: **[danielfett/inetbox.py](https://github.com/danielfett/inetbox.py)** (Raspberry Pi/Python) and
+> **[Fabian-Schmidt/esphome-truma_inetbox](https://github.com/Fabian-Schmidt/esphome-truma_inetbox)** (ESP32/ESPHome),
+> both building on **[muccc/WomoLIN](https://github.com/muccc/WomoLIN)**. Simple Open Camper only uses the protocol
+> knowledge; the code is an own implementation (the originals are GPL-3.0). If you only want Home Assistant, the
+> ESPHome project is the way to go.
+
+**What you need**
+- Panel firmware **0.2.23** or later – CP Plus is included in **all** panel firmwares (off by default), no own build
+  needed. Update via the web interface or the [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/);
+  settings are kept.
+- A **LIN transceiver**, e.g. a ready-made TJA1020/TJA1021 module (MCP2025 works similarly). **Never** connect the LIN
+  bus directly to the ESP32 – it carries 12 V.
+- An RJ12 cable (6P6C) or an RJ12 splitter for the Truma bus.
+
+**1. Connect the transceiver**
+
+| Transceiver | Connect to |
+|---|---|
+| VBAT / VS | **+12 V** vehicle supply (fused) |
+| GND | vehicle ground **and** panel GND |
+| LIN | LIN wire to the Combi (step 2) |
+| RXD | panel **RX pin** (open drain: 4.7 kΩ pull-up to 3.3 V, usually already on ready-made modules) |
+| TXD | panel **TX pin** |
+| SLP / NSLP (MCP2025: CS) | **3.3 V** – otherwise the transceiver sleeps. Or a GPIO entered as **Enable pin** |
+| jumper "Master" / 1 kΩ | **leave open** – with the CP Plus, the CP Plus is the master |
+
+Which pins on the panel:
+
+| Panel | Connector | RX | TX | Preset |
+|---|---|---|---|---|
+| CrowPanel P4 7" / 9" / 10.1" | **UART1 socket**: pin 1 RX, pin 2 TX, pin 3 3.3 V (fine for SLP), pin 4 GND | GPIO 48 | GPIO 47 | yes (UART2) |
+| CrowPanel P4 5" | UART socket (DIP switch to "UART") | GPIO 48 | GPIO 47 | yes (UART2) |
+| Waveshare 7B | UART header (switch to "UART") | GPIO 15 | GPIO 16 | yes (UART2) |
+| Round panel 1.46" | I²C socket J36 (SDA/SCL) – measure the level first | GPIO 38 | GPIO 39 | yes (UART1) |
+| other panels | free GPIOs | free choice | free choice | no |
+
+**2. LIN wire to the heater**
+- RJ12 socket on the **Combi**: **pin 3 = LIN**, **pin 5 = ground**. Or loop in with an RJ12 splitter between Combi and
+  CP Plus – the CP Plus stays connected.
+
+**3. Switch on in the web interface**
+- Open the panel's web interface → **Settings (gear) → Gas/Heating** → at the bottom **"Heating on the LIN bus"**.
+- Choose **Heating: Truma CP Plus**.
+- Check or enter **UART** (UART1, UART2 …), **RX pin**, **TX pin** and, if used, **Enable pin (SLP/EN)** (-1 = unused).
+  Every change applies **at once** – no restart, no new firmware.
+
+**4. Register at the CP Plus**
+- Run **PR SET → Init** once on the CP Plus (menu via the rotary knob). The CP Plus searches for new devices and
+  registers the panel as iNet Box. This takes up to a minute.
+
+**5. Check – what the status means** (same page, line below "CP Plus"; the panel shows these texts in German)
+
+| Status | Meaning | What to do |
+|---|---|---|
+| green "Interface running" (below the selection) | UART and pins are set up | – |
+| red: "… already used by RS485 / Hobby / Votronic / Zigbee module" | UART or pins already in use | choose another UART/pins |
+| red: "These pins do not exist or are used twice" | invalid pins | check the pins |
+| "Keine Verbindung zum CP Plus (LIN)" | nothing arrives on the RX pin | **swap RX and TX** (in the web interface), check 12 V and ground at the transceiver, SLP at 3.3 V, RJ12 pins 3/5 |
+| "Warte auf Anmeldung … PR SET > Init" | the bus works, the CP Plus does not know the panel yet | **PR SET → Init** on the CP Plus |
+| "Warte auf Status …" | registered, first status coming | wait a moment |
+| "OK" | connected | done |
+| "Störung, Code …" | the heater reports a fault | look up the code in the Truma manual |
+
+**6. Use it**
+- In the editor the heater appears as device **"Truma CP Plus"** – drag it onto the panel. Tapping opens room
+  temperature (5–30 °C), mode (Eco/High/Boost), hot water (off/eco 40 °C/hot 60 °C/boost) and energy source (gas, mix,
+  electric 900/1800 W).
+- The panel sets the **clock** on the CP Plus 30 seconds after registration and once a day afterwards (button
+  "Uhr ans CP Plus" in the settings).
+- To switch off: **Heating: Off** – the panel releases the pins at once.
+
+**Good to know**
+- Only **one** heater runs on the LIN bus at a time (CP Plus **or** Alde). For Alde see [Alde](#️-alde).
+
 ### ♨️ Alde
 
-- Connect the LIN wire to the **yellow RJ12 socket** (pin 4, ground pin 2) and enter model and pins under `[alde]`.
+- Connect the LIN wire to the **yellow RJ12 socket** (pin 4, ground pin 2). In the web interface under **Gas/Heating →
+  Heating on the LIN bus** choose "Alde Compact" and enter model, UART and pins *(beta)*.
   The panel is the LIN master here (1 kΩ resistor needed) – see [Wired connections](#-wired-connections-lin-bus-and-ci-bus).
 - The panel polls the boiler every 500 ms and only sends on changes – settings on the Alde panel stay valid.
 - Compact 3020 HE: as far as known it can only be read, not controlled – not supported.
@@ -925,15 +1012,18 @@ no phone needed.
 
 ### 🔌 RS485 and Modbus (devices by cable) *(beta, untested)*
 
-Satellites and relay boards can be wired to the panel – without Wi-Fi, over an RS485 bus. Built into the **P4** and the
-**round panel**, off by default. **Not yet tested on real hardware.**
+Satellites and relay boards can be wired to the panel – without Wi-Fi, over an RS485 bus. Built into the **P4**, the
+**round panel** and the Waveshare panels, off by default. **Not yet tested on real hardware.**
 
 - **On the panel:** a TTL-RS485 transceiver with **automatic direction control** on a serial port, easiest on the UART
-  socket on the back (P4: UART1, GPIO 48 RX / 47 TX, 3.3 V; round panel: GPIO 44 RX / 43 TX – otherwise used for the
-  Zigbee module). Transceivers with a DE/RE pin additionally need a free GPIO as direction pin.
-- **Setup:** editor → **Settings → RS485** – enable the bus, choose mode, port, RX/TX (and optionally the direction
-  pin). Two buses are possible, one mode per bus. A port can only do one job (not Hobby, Votronic or the Zigbee module
-  at the same time).
+  socket on the back (P4: UART1, GPIO 48 RX / 47 TX, 3.3 V). Round panel: **port 1** is by default the I²C socket
+  **J36** (RX 38 on SDA, TX 39 on SCL), **port 2** the UART socket **J34** (RX 44, TX 43 – otherwise used for the Zigbee
+  module); both sockets have 5 V levels. Waveshare 4.3B and 7" (800 × 480): the transceiver is already on the board.
+  Transceivers with a DE/RE pin additionally need a free GPIO as direction pin.
+- **Setup:** editor → **Settings → RS485** – enable the port, choose mode, UART, RX/TX (and optionally the direction
+  pin). **Why two ports?** Satellites and Modbus boards speak different languages (own protocol at 115200 baud or Modbus
+  RTU at 9600 baud) and cannot share one cable – one mode per port, its own transceiver and cable. Usually one is
+  enough. A UART can only do one job (not Hobby, Votronic or the Zigbee module at the same time – the panel says so).
 - **Wiring:** twisted pair (A/B) plus ground, as a chain from device to device, 120 ohms at both ends.
 
 | Mode | Devices | Discovery | Baud rate |
@@ -1076,8 +1166,8 @@ Bluetooth to the SCU (see above).
 
 | Device | Bus and connector | Converter | Baud | Master | Setting |
 |---|---|---|---|---|---|
-| Truma CP Plus | LIN, RJ12: **pin 3 = LIN, pin 5 = ground** (on the Combi or via a splitter) | LIN transceiver | 9600 | CP Plus | `platformio.ini` → `[truma]` |
-| Alde 3020/3030 | LIN, **yellow** RJ12 socket: **pin 4 = LIN, pin 2 = ground** | LIN transceiver + master resistor | 19200 | **panel** | `platformio.ini` → `[alde]` |
+| Truma CP Plus | LIN, RJ12: **pin 3 = LIN, pin 5 = ground** (on the Combi or via a splitter) | LIN transceiver | 9600 | CP Plus | web interface: **Gas/Heating** |
+| Alde 3020/3030 | LIN, **yellow** RJ12 socket: **pin 4 = LIN, pin 2 = ground** | LIN transceiver + master resistor | 19200 | **panel** | web interface: **Gas/Heating** |
 | Hobby (CI-BUS) | RS232 at the LSG, Hobby wiring kit "Bluetooth-Modul" | RS232-to-TTL converter (MAX3232) | 115200 | LSG | on the panel: **Einstellungen → Fahrzeug** (Vehicle) |
 | Hymer Connect | – (Bluetooth) | – | – | – | Einstellungen → Fahrzeug |
 | Votronic (Display Link) | RJ11 6-pin: **pin 1 = TXD, pin 6 = ground** (pin 3 open) | voltage divider if above 3.3 V | 1000 | Votronic device | on the panel: **Einstellungen → Votronic** |
@@ -1091,13 +1181,13 @@ Bluetooth to the SCU (see above).
 | LIN | LIN wire (pin see table above) |
 | RXD | panel RX pin – open-drain output: 4.7 kΩ pull-up to 3.3 V (usually already on ready-made modules) |
 | TXD | panel TX pin |
-| SLP / NSLP (MCP2025: CS) | to 3.3 V – or to a GPIO entered as `lin_en` (the panel drives it high) |
+| SLP / NSLP (MCP2025: CS) | to 3.3 V – or to a GPIO entered in the web interface as **Enable pin (SLP/EN)** (the panel drives it high) |
 
 - **Alde:** the panel is the LIN master. It needs a **1 kΩ resistor with a diode** (e.g. 1N4148, anode to +12 V)
   from +12 V to the LIN wire – many modules have a "Master" jumper for this.
 - **CP Plus:** the CP Plus is the master, the panel only answers – **no** 1 kΩ resistor, "Master" jumper open.
 - Alde 3030 (optional): the internal red bus (glycol/hot-water temperature) can only be listened to with a second
-  transceiver (`red_uart`, `red_rx`).
+  transceiver (web interface: **Red bus: UART / RX pin**).
 
 **RS232-to-TTL converter for the Hobby CI-BUS** (e.g. MAX3232 module):
 

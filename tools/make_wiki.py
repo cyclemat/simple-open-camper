@@ -26,6 +26,7 @@ PAGES = [
     ('Akkus-und-Victron', 'Akkus, Power Stations, Victron und Votronic', ['Akkus und Power Stations', 'Victron', 'Victron Cerbo GX', 'Votronic']),
     ('Sensoren', 'Sensoren (BTHome, Ruuvi, SwitchBot) und Wasserwaage', ['BTHome', 'Ruuvi und SwitchBot', 'Wasserwaage']),
     ('Heizung-und-Kuehlbox', 'Heizung und Kühlbox', ['Truma-Heizung', 'Alde', 'Dieselheizung', 'Kühlbox']),
+    ('Truma-CP-Plus-LIN', 'Truma CP Plus am LIN-Bus (Anleitung)', ['Truma CP Plus am LIN-Bus']),
     ('Fahrzeug', 'Fahrzeug: Hymer und Hobby', ['Hymer Connect', 'Hobby']),
     ('RS485', 'RS485 und Modbus (Geräte per Kabel)', ['RS485 und Modbus']),
     ('Kabelanschluesse', 'Kabelanschlüsse (LIN, CI-BUS, Zigbee-Modul)', ['Kabelanschlüsse']),
@@ -47,7 +48,7 @@ PAGES = [
     ('Mitmachen', 'Mitmachen und Unterstützen', ['Feedback & Beiträge', 'Support & Spenden', 'Beta – Tester und Ideen willkommen']),
 ]
 GROUPS = [('Start', ['Funktionen', 'Panels-und-Voraussetzungen', 'Installation', 'Konfiguration']),
-          ('Geräte', ['Gas-und-Tanks', 'Akkus-und-Victron', 'Sensoren', 'Heizung-und-Kuehlbox', 'Fahrzeug', 'Shelly-ESPHome-WLED']),
+          ('Geräte', ['Gas-und-Tanks', 'Akkus-und-Victron', 'Sensoren', 'Heizung-und-Kuehlbox', 'Truma-CP-Plus-LIN', 'Fahrzeug', 'Shelly-ESPHome-WLED']),
           ('Satelliten und Displays', ['Satelliten', 'RS485', 'Victron-Display', 'GX-Display-Emulation']),
           ('Bedienen und Fernzugriff', ['App', 'Live-Ansicht', 'Ton-und-Musik', 'Tailscale', 'Home-Assistant']),
           ('Technik', ['Kabelanschluesse', 'Startbild', 'Symbole', 'Fehlersuche', 'REST-API']),

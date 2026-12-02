@@ -33,7 +33,7 @@
 | **Waveshare 7B** (WS-S3-7B) | 7", 1024 × 600 | S3 | getestet | günstig, Akkuanschluss mit Messung, SD-Karte, Uhrenchip | **interner RAM knapp** – nicht alle Module gleichzeitig; Bildstörungen bei viel Bewegung möglich; nur eine freie UART |
 | **Waveshare 4.3B** (WS-S3-4.3B) | 4,3", 800 × 480 | S3 | *Beta* | läuft direkt an 7–36 V, RS485, CAN, 2 Ein- und 2 Ausgänge | RAM knapp, Licht nur an/aus, keine freien Pins für LIN, noch nicht getestet |
 | **Waveshare 7" 800 × 480** (WS-S3-7, ohne B) | 7", 800 × 480 | S3 | *Beta* | günstig, RS485 | RAM knapp, Licht nur an/aus, kein CAN, keine Akku-Anzeige, noch nicht getestet |
-| **CrowPanel Advance 7" 800 × 480** (EC-S3-7) | 7", 800 × 480 | S3 | *Beta* | IPS-Bild, Funkmodul-Steckplatz | RAM knapp; SD-Karte, Ton und Steckplatz teilen sich Pins; keine LIN-Pins; noch nicht getestet. **Nicht verwechseln** mit den P4-Modellen |
+| **CrowPanel Advance 7" 800 × 480** (EC-S3-7) | 7", 800 × 480 | S3 | *Beta* | IPS-Bild, Funkmodul-Steckplatz | RAM knapp; SD-Karte, Ton und Steckplatz teilen sich Pins; LIN-Pins selbst wählen; noch nicht getestet. **Nicht verwechseln** mit den P4-Modellen |
 | **Rundes 1,46"** (EC-S3-1.46) | rund, 360 × 360 | S3 | getestet | klein, Drehknopf und LED-Ring – als Zusatzdisplay oder Mini-Panel | eine Kachel je Bildschirm, keine SD-Karte, Einrichten nur im Browser |
 
 Das **CYD** (ESP32-2432S028R, 2,8") ist kein Panel, sondern Victron-Display, Satellit oder Zusatzdisplay. Welche Pins
@@ -144,8 +144,8 @@ P4-Firmware (auch die des 5") läuft darauf **nicht** – es bekommt deshalb ein
   Display, Touch und Licht sind nach Elecrows Beispielen eingebunden (Platine V1.0 mit PCA9557, V1.2 und V1.3–V1.5 mit
   STC8 – die Firmware erkennt das selbst).
 - **Einschränkungen:** SD-Karte nur, wenn der Funktionsschalter S0/S1 auf „SD“ steht; das Zigbee-Funkmodul im Steckplatz
-  und Ton werden (noch) nicht genutzt; keine LIN-Pins voreingestellt (GPIO 15/16 sind hier der I²C-Bus – LIN geht über
-  einen [Satelliten](Satelliten)); keine Akku-Anzeige. Helligkeit: V1.3–V1.5 stufenlos, V1.0 nur an/aus, bei V1.2 nur
+  und Ton werden (noch) nicht genutzt; keine LIN-Pins voreingestellt (GPIO 15/16 sind hier der I²C-Bus – freie Pins in
+  der Weboberfläche unter Gas/Heizung selbst eintragen); keine Akku-Anzeige. Helligkeit: V1.3–V1.5 stufenlos, V1.0 nur an/aus, bei V1.2 nur
   „an“ bekannt.
 - An einem echten Gerät ist noch **nichts getestet** – Rückmeldungen bitte als
   [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues) (Bild, Touch, Licht, WLAN, Bluetooth, SD-Karte).
@@ -205,11 +205,12 @@ zwei galvanisch getrennte Ein- und Ausgänge** an der Schraubklemme hat. Es hat 
 - **RS485** für Satelliten und Modbus-Geräte, auf GPIO 43/44 vorbelegt (Modul ab Werk aus). Log-Ausgaben deshalb über USB.
 - **CAN** als allgemeine Grundlage, ab Werk aus und zunächst nur zum Mithören; wofür er genutzt wird (Victron VE.Can,
   Akkus mit CAN-BMS …), kommt später.
-- Die **zwei Eingänge und zwei Ausgänge** sind im Treiber da (serielle Befehle `dio`, `do 0 ein`).
+- Die **zwei Eingänge und zwei Ausgänge** als Kacheln *(Beta, ungetestet)*: in der Geräteliste unter **„Klemme“** –
+  Eingänge DI0/DI1 als Zustand (z. B. Tür, Zündung oder Landstrom-Kontakt), Ausgänge DO0/DO1 als Schalter. Seriell:
+  `dio`, `do 0 ein`.
 
-**Noch geplant:** Ein- und Ausgänge als eigene Anschlüsse im Panel – Ausgänge schaltbar (Kachel, Regeln), Eingänge als
-Zustand, z. B. Tür, Zündung oder Landstrom-Kontakt. Helligkeit nur an/aus, keine LIN-Pins voreingestellt (GPIO 15/16 sind
-CAN – LIN geht über einen [Satelliten](Satelliten)).
+**Noch offen:** Helligkeit nur an/aus, keine LIN-Pins voreingestellt (GPIO 15/16 sind
+CAN – freie Pins in der Weboberfläche unter Gas/Heizung selbst eintragen).
 
 Gut zu wissen: Das 4.3B ist intern anders belegt als das 7B. Auf GPIO 15/16 liegt hier CAN, nicht die UART-Leiste,
 und die Erweiterungs-Pins für Eingänge und SD-Karte sind anders verteilt. Die Firmware des 7B läuft deshalb **nicht**
@@ -240,8 +241,8 @@ Bluetooth-Geräte, Batterien, Victron, Cerbo GX, Truma, Satelliten … – und d
 **Was fehlt bzw. anders ist:**
 
 - **Kein CAN:** er liegt auf den USB-Pins; eingeschaltet wäre USB (Flashen, Log) weg.
-- **Keine LIN-Pins voreingestellt** (Truma, Alde): GPIO 15/16 – beim 7B die UART-Leiste – sind hier RS485. LIN geht
-  über einen [Satelliten](Satelliten).
+- **Keine LIN-Pins voreingestellt** (Truma, Alde): GPIO 15/16 – beim 7B die UART-Leiste – sind hier RS485. Freie Pins
+  in der Weboberfläche unter Gas/Heizung selbst eintragen.
 - **Helligkeit nur an/aus** (die IO-Erweiterung kann kein PWM), **keine Akku-Anzeige**.
 - An einem echten Gerät ist noch **nichts getestet** – Rückmeldungen bitte als
   [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues) (Bild, Touch, Licht, WLAN, Bluetooth, SD-Karte).
@@ -280,7 +281,7 @@ Pin-Nummern wie im Schaltplan (ungerade Reihe / gerade Reihe); maßgeblich ist d
   Freie Hardware-UARTs: **1, 2 und 4** (0 = USB-Konsole, 3 = Zigbee-Funkmodul). Belastung: wenige mA je Pin, Relais
   und LEDs immer über Treiber.
 
-**In der Firmware nutzbar** (Stand 0.2.9): LIN für CP Plus/Alde (Pins in `p4/platformio.ini`, `[truma]`/`[alde]`),
+**In der Firmware nutzbar:** LIN für CP Plus/Alde (Weboberfläche → Gas/Heizung, ab Werk UART1-Buchse 48/47),
 Hobby CI-BUS und Votronic Display-Link (Einstellungen → Fahrzeug bzw. Votronic: UART und Pins wählen), Akkumessung
 (GPIO 49). Eigene Sensoren (DS18B20, Tanksonden …) hängen weiterhin an **Satelliten** – direkt am Panel gibt es dafür
 noch keine Einstellung.
@@ -321,14 +322,14 @@ am eigenen Board nachmessen.
 | **CrowPanel Advanced 5"** (EC-P4-5-V1.0, P4) | Buchse UART: **GPIO 48 (RX) / 47 (TX)** (DIP-Schalter auf UART); weitere Pins der Steckleisten noch nicht geprüft | Steckplatz, **GPIO 31 (TX) / 32 (RX)** | Display RGB 2–19, 40, 41 · Touch I²C 45/46 (auch Hilfs-Controller STC8 für Licht/Verstärker), INT 42, Reset 36 · Funkchip C6 SDIO **49–54**, Reset 20 (deshalb keine Akkumessung an 49 – der STC8 misst) · SD 39/43/44 · Ton I²S 21–23 · UART0 37/38 |
 | **Rundes 4"** (WS-P4-4C, P4) | Buchsen noch nicht aus dem Schaltplan geprüft | kein Steckplatz – noch nicht vorgesehen | Display MIPI-DSI, LCD-Reset 27, Licht 26 · Touch I²C 7/8 · Funkchip C6 SDIO 14–19, Reset 54 · SD 39/43/44 · UART0 37/38 · Ton (ES8311) noch nicht genutzt |
 | **Waveshare 7B** (WS-S3-7B, S3) | UART-Stiftleiste **GPIO 15/16** (Schalter auf „UART“ – auf „RS485“ liegt dort der RS485-Wandler); reicht für **ein** Gerät. GPIO 6 ist frei, ob herausgeführt, ist nicht geprüft | – | Display RGB 0–3, 5, 7, 10, 14, 17, 18, 21, 38–42, 45–48 · I²C 8/9 (Touch, IO-Erweiterung 0x24), Touch-INT 4 · SD 11/12/13 (CS über IO-Erweiterung) · USB 19/20 (CAN liegt auch dort, nicht genutzt) · UART0 43/44 · 26–37 Flash/PSRAM |
-| **Waveshare 4.3B** (WS-S3-4.3B, S3) | Schraubklemme: **RS485** (GPIO 43/44, vorbelegt), **CAN** (GPIO 15/16), **2 Eingänge, 2 Ausgänge** (über die IO-Erweiterung). Keine freien GPIOs für LIN → [Satellit](Satelliten) | – | Display RGB wie 7B · I²C 8/9 (Touch, IO-Erweiterung CH422G), Touch-INT 4 · SD 11/12/13 · USB 19/20 (Log nur über USB) |
-| **Waveshare 7" 800 × 480** (WS-S3-7, S3) | **RS485** GPIO 15/16 (vorbelegt). Keine freien GPIOs für LIN → [Satellit](Satelliten) | – | Display RGB wie 7B · I²C 8/9 (Touch, CH422G), Touch-INT 4 · SD 11/12/13 · USB 19/20 (CAN liegt dort, deshalb aus) · UART0 43/44 (USB-UART-Buchse) |
-| **CrowPanel Advance 7" 800 × 480** (EC-S3-7, S3) | laut Elecrow UART1-Buchse GPIO 19/20 (= USB-Pins des S3) – in der Firmware noch nicht genutzt; LIN → [Satellit](Satelliten) | Steckplatz vorhanden, noch nicht genutzt (Funktionsschalter S0/S1) | Display RGB 3, 7, 9–14, 17, 18, 21, 38–42, 45–48 · I²C 15/16 (Touch 0x5D, STC8 0x30), Touch-INT 1 · SD 4/5/6 (nur bei Schalter „SD“) · UART0 43/44 |
+| **Waveshare 4.3B** (WS-S3-4.3B, S3) | Schraubklemme: **RS485** (GPIO 43/44, vorbelegt), **CAN** (GPIO 15/16), **2 Eingänge, 2 Ausgänge** (über die IO-Erweiterung). Keine freien GPIOs für LIN | – | Display RGB wie 7B · I²C 8/9 (Touch, IO-Erweiterung CH422G), Touch-INT 4 · SD 11/12/13 · USB 19/20 (Log nur über USB) |
+| **Waveshare 7" 800 × 480** (WS-S3-7, S3) | **RS485** GPIO 15/16 (vorbelegt). Keine freien GPIOs für LIN | – | Display RGB wie 7B · I²C 8/9 (Touch, CH422G), Touch-INT 4 · SD 11/12/13 · USB 19/20 (CAN liegt dort, deshalb aus) · UART0 43/44 (USB-UART-Buchse) |
+| **CrowPanel Advance 7" 800 × 480** (EC-S3-7, S3) | laut Elecrow UART1-Buchse GPIO 19/20 (= USB-Pins des S3) – in der Firmware noch nicht genutzt; für LIN keine freien GPIOs | Steckplatz vorhanden, noch nicht genutzt (Funktionsschalter S0/S1) | Display RGB 3, 7, 9–14, 17, 18, 21, 38–42, 45–48 · I²C 15/16 (Touch 0x5D, STC8 0x30), Touch-INT 1 · SD 4/5/6 (nur bei Schalter „SD“) · UART0 43/44 |
 | **Rundes 1,46"** (EC-S3-1.46, S3) | UART-Buchse hinten: **1 = RX (GPIO 44), 2 = TX (GPIO 43)**, 3 = 5 V, 4 = GND – **5-V-Pegel**; entweder Zigbee-Modul **oder** ein anderes Gerät | an der UART-Buchse (Regler und Pegelwandler nötig, siehe [Kabelanschlüsse](Kabelanschluesse)) | Display SPI 3, 9, 10, 11, Reset 14, Licht 46 · Versorgung 1/2 · Touch I²C 6/7, INT 5, Reset 13 · Drehknopf 41/42/45 · LED-Ring 48 (Daten), 17 (Versorgung) · Betriebs-LED 40 · USB 19/20 · keine SD-Karte |
 
 - **Startpins** (beim Einschalten nicht nach Masse ziehen): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
-- **LIN-Pins (CP Plus, Alde)** stehen bisher nur in der `platformio.ini` (selbst bauen); in den fertigen Firmwares sind
-  sie nicht gesetzt. Hobby CI-BUS, Votronic und RS485 lassen sich dagegen am Panel einstellen.
+- **LIN (CP Plus, Alde)**, Hobby CI-BUS, Votronic und RS485: Schnittstelle und Pins wählt man in der Weboberfläche;
+  das Panel prüft, ob sie schon ein anderes Modul nutzt.
 
 ---
 *Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

@@ -13,6 +13,7 @@
 - [Akkus, Power Stations, Victron und Votronic](Akkus-und-Victron)
 - [Sensoren (BTHome, Ruuvi, SwitchBot) und Wasserwaage](Sensoren)
 - [Heizung und Kühlbox](Heizung-und-Kuehlbox)
+- [Truma CP Plus am LIN-Bus (Anleitung)](Truma-CP-Plus-LIN)
 - [Fahrzeug: Hymer und Hobby](Fahrzeug)
 - [Shelly, ESPHome, Tasmota und WLED](Shelly-ESPHome-WLED)
 

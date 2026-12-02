@@ -16,8 +16,8 @@ läuft nur per Bluetooth zur SCU (siehe oben).
 
 | Gerät | Bus und Stecker | Wandler | Baud | Master | Einstellen |
 |---|---|---|---|---|---|
-| Truma CP Plus | LIN, RJ12: **Pin 3 = LIN, Pin 5 = Masse** (am Combi oder per Verteiler) | LIN-Transceiver | 9600 | CP Plus | `platformio.ini` → `[truma]` |
-| Alde 3020/3030 | LIN, **gelbe** RJ12-Buchse: **Pin 4 = LIN, Pin 2 = Masse** | LIN-Transceiver + Master-Widerstand | 19200 | **Panel** | `platformio.ini` → `[alde]` |
+| Truma CP Plus | LIN, RJ12: **Pin 3 = LIN, Pin 5 = Masse** (am Combi oder per Verteiler) | LIN-Transceiver | 9600 | CP Plus | Weboberfläche: **Gas/Heizung** |
+| Alde 3020/3030 | LIN, **gelbe** RJ12-Buchse: **Pin 4 = LIN, Pin 2 = Masse** | LIN-Transceiver + Master-Widerstand | 19200 | **Panel** | Weboberfläche: **Gas/Heizung** |
 | Hobby (CI-BUS) | RS232 am LSG, Kabelsatz „Bluetooth-Modul“ von Hobby | RS232-TTL-Wandler (MAX3232) | 115200 | LSG | am Panel: **Einstellungen → Fahrzeug** |
 | Hymer Connect | – (Bluetooth) | – | – | – | Einstellungen → Fahrzeug |
 | Votronic (Display-Link) | RJ11 6-polig: **Pin 1 = TXD, Pin 6 = Masse** (Pin 3 frei) | Spannungsteiler, falls über 3,3 V | 1000 | Votronic-Gerät | am Panel: **Einstellungen → Votronic** |
@@ -31,13 +31,13 @@ läuft nur per Bluetooth zur SCU (siehe oben).
 | LIN | LIN-Leitung (Pin siehe Tabelle oben) |
 | RXD | RX-Pin des Panels – offener Ausgang: Pull-up 4,7 kΩ nach 3,3 V (auf fertigen Modulen meist schon drauf) |
 | TXD | TX-Pin des Panels |
-| SLP / NSLP (MCP2025: CS) | an 3,3 V – oder an einen GPIO und diesen als `lin_en` eintragen (das Panel setzt ihn auf High) |
+| SLP / NSLP (MCP2025: CS) | an 3,3 V – oder an einen GPIO und diesen in der Weboberfläche als **Freigabe-Pin (SLP/EN)** eintragen (das Panel setzt ihn auf High) |
 
 - **Alde:** Das Panel ist LIN-Master. Dafür gehört ein **1-kΩ-Widerstand mit Diode** (z. B. 1N4148, Anode an +12 V)
   von +12 V an die LIN-Leitung – viele Module haben dafür eine Brücke „Master“.
 - **CP Plus:** Das CP Plus ist Master, das Panel antwortet nur – **kein** 1-kΩ-Widerstand, Brücke „Master“ offen.
 - Alde 3030 (optional): Der interne rote Bus (Glykol-/Warmwassertemperatur) lässt sich mit einem zweiten Transceiver
-  nur mithören (`red_uart`, `red_rx`).
+  nur mithören (Weboberfläche: **Roter Bus: Schnittstelle / RX-Pin**).
 
 **RS232-TTL-Wandler für den Hobby-CI-BUS** (z. B. MAX3232-Modul):
 
