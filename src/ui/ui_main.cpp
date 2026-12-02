@@ -442,6 +442,7 @@ static void sio_click(const std::string &key, bool long_press) {
 static void tile_event(lv_event_t *e);
 #if UI_ROUND
 void round_ctl_open(const std::string &key);
+static void grid_open(const std::string &key);   // UI_GRID: Bedien- bzw. Datenseiten eines Geraets
 #endif
 
 // Gasflaschen, Victron und Heizung teilen sich den Aufbau: Icon, grosser Wert oben rechts, Name, Zeile, Pegel
@@ -533,6 +534,10 @@ static void tile_event(lv_event_t *e) {
 #if UI_ROUND
     // Detailfenster sind fuer 1024x600 gebaut. Rund: Heizung, Kuehlbox und Power Station bekommen eine eigene
     // Bedienseite, alles andere zeigt seine Werte ueber die Datenseiten (hoch/runter wischen).
+    if (UI_GRID > 1) {   // Raster: Antippen bzw. lang druecken oeffnet Bedien- oder Datenseiten
+      if (code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED) grid_open(key);
+      return;
+    }
     if (s_tiles[idx].vic && code == LV_EVENT_SHORT_CLICKED) round_ctl_open(key);
     return;
 #endif
@@ -559,6 +564,8 @@ static void tile_event(lv_event_t *e) {
     if (millis() - s_last_gesture < 500) return;
 #if !UI_ROUND
     ui_detail_open(key);
+#elif UI_GRID > 1
+    grid_open(key);   // Raster: Werte des Geraets als Datenseiten
 #endif
   }
 }
@@ -1118,6 +1125,7 @@ static void round_info() {
 // ---- Datenseiten: nach oben/unten wischen zeigt die Werte des aktuellen Geraets einzeln und gross
 // (dieselben Zeilen wie im Detailfenster der grossen Panels). Seite 0 = die Kachel selbst.
 static int s_rd = 0;                   // aktuelle Datenseite (0 = Kachel)
+static std::string s_gkey;             // UI_GRID: Geraet, dessen Datenseiten gerade offen sind ("" = Raster)
 static int s_rd_n = 0;                 // Anzahl Datenseiten des Geraets beim Aufbau
 static bool s_rinfo = false;           // Info-Seite wird gezeigt
 static std::string s_rkey;             // Geraet auf dem Bildschirm
@@ -1429,6 +1437,20 @@ void round_ctl_open(const std::string &key) {
   ui_main_rebuild();
 }
 
+// UI_GRID: Heizung, Kuehlbox, Power Station, MultiPlus/Orion -> Bedienseite; sonst die Werte als Datenseiten
+// (hoch/runter blaettert, Antippen oder links/rechts wischen fuehrt zurueck zum Raster)
+static void grid_open(const std::string &key) {
+  VictronInfo v;
+  if (ui_vic_get(key, v) && round_ctl_kind(v)) {
+    round_ctl_open(key);
+    return;
+  }
+  if (ui_tile_rows(key).empty()) return;
+  s_gkey = key;
+  s_rd = 1;
+  ui_main_rebuild();
+}
+
 // Jede Sekunde: Werte der offenen Datenseite neu; andere Zeilenzahl (z. B. Geraeteart erst jetzt bekannt) = neu aufbauen
 static void round_data_refresh() {
   if (s_rinfo || s_rkey.empty()) return;
@@ -1476,6 +1498,68 @@ void ui_main_rebuild() {
   s_rd_lab = s_rd_val = nullptr;
   s_rc_val = s_rc_sub = s_rc_cap = s_rc_btn[0] = s_rc_btn[1] = nullptr;
   std::vector<Tile> all = round_all();
+#if UI_GRID > 1
+  // Raster (kleine rechteckige Displays): UI_GRID Kacheln je Bildschirm, danach die Info-Seite. Die Victron-
+  // Uebersicht ist fuer runde/grosse Displays gebaut und bleibt hier weg.
+  all.erase(std::remove_if(all.begin(), all.end(), [](const Tile &t) { return t.key.rfind("gxov:", 0) == 0; }), all.end());
+  {
+    int nscr = std::max(1, ((int)all.size() + UI_GRID - 1) / UI_GRID);
+    int total = all.empty() ? 1 : nscr + 1;
+    s_ri = (s_ri % total + total) % total;
+    s_onboard_mode = OB_NONE;
+    s_rinfo = all.empty() || s_ri == nscr;
+    s_rd_n = 0;
+    s_rkey.clear();
+    if (s_rinfo) {
+      s_gkey.clear();
+      s_rc_key.clear();
+      s_rd = 0;
+      round_info();
+    } else if (!s_rc_key.empty()) {   // Bedienseite (Heizung, Kuehlbox, Power Station, MultiPlus/Orion)
+      std::string name;
+      ui_tile_rows(s_rc_key, &name);
+      if (name.empty()) name = s_lay.names.count(s_rc_key) ? s_lay.names[s_rc_key] : std::string();
+      s_rkey = s_rc_key;
+      round_ctl_build(name);
+    } else if (!s_gkey.empty()) {     // Datenseiten eines Geraets
+      std::string name;
+      RoundRows rows = ui_tile_rows(s_gkey, &name);
+      s_rd_n = (int)rows.size();
+      if (s_rd < 1 || s_rd > s_rd_n) {
+        s_gkey.clear();
+        s_rd = 0;
+        s_rd_n = 0;
+      } else {
+        if (name.empty()) name = s_lay.names.count(s_gkey) ? s_lay.names[s_gkey] : std::string();
+        s_rkey = s_gkey;
+        round_data(name, rows);
+        if (s_rd_n > 1) round_dots(s_rd_n, s_rd - 1);
+      }
+    }
+    if (!s_rinfo && s_rc_key.empty() && s_gkey.empty()) {
+      const int M = 6, G = 6, PB = 14, COLS = 2, ROWS = (UI_GRID + 1) / 2;   // Rand, Abstand, Platz fuer "2 / 5"
+      int w = (LCD_H_RES - 2 * M - (COLS - 1) * G) / COLS;
+      int h = (LCD_V_RES - 2 * M - PB - (ROWS - 1) * G) / ROWS;
+      for (int k = 0; k < UI_GRID; k++) {
+        int i = s_ri * UI_GRID + k;
+        if (i >= (int)all.size()) break;
+        Tile t = all[i];
+        t.x = M + (k % COLS) * (w + G);
+        t.y = M + (k / COLS) * (h + G);
+        t.w = w;
+        t.h = h;
+        create_tile(t);
+      }
+      tiles_update(true);
+    }
+    s_rpos = ui_label(s_content, "", F_SMALL, C_TEXT3);
+    char b[24];
+    snprintf(b, sizeof(b), "%d / %d", s_ri + 1, total);
+    lv_label_set_text(s_rpos, b);
+    lv_obj_align(s_rpos, LV_ALIGN_BOTTOM_MID, 0, -1);
+    return;
+  }
+#endif
   int total = (int)all.size() + 1;   // + Info-Seite
   s_ri = (s_ri % total + total) % total;
   s_onboard_mode = OB_NONE;
@@ -1535,6 +1619,11 @@ void ui_main_rebuild() {
 static void set_page(int p) {
   s_ri = p;
   s_rd = 0;
+#if UI_GRID > 1
+  s_gkey.clear();     // anderer Bildschirm: Daten-/Bedienseite schliessen
+  s_rc_key.clear();
+  s_rc_want = -1000;
+#endif
   ui_main_rebuild();
 }
 
@@ -2347,7 +2436,8 @@ void ui_loop() {
 #if UI_ROUND
     (void)router_wait_changed;
     tiles_update(false);
-    for (auto &tu : s_tiles) round_fit(tu);
+    if (UI_GRID <= 1)
+      for (auto &tu : s_tiles) round_fit(tu);
     round_data_refresh();
 #if WITH_GXOV
     ui_gxov_update();   // Victron-Uebersicht: veraltete Werte, verpasste Aenderungen

@@ -20,7 +20,18 @@
 //   UI_LEDRING    Anzahl LEDs im Ring (WS2812, board_ring_show): Drehen anzeigen, Warnung, mit dem Display dimmen
 //   UI_WEB_SETUP  kein Einstellungsmenue am Display, eingerichtet wird nur im Browser: ohne Camp-WLAN gleich das
 //                 Panel-WLAN (4.3.2.1, Captive Portal, Kanal 6), nach 3 min ohne Camp-WLAN wieder zuschalten
-#if BOARD_CROWPANEL146   // ELECROW CrowPanel 1.46" Rotary (DHR55146D): rund 360x360, Drehknopf
+//   UI_GRID       nur mit UI_ROUND: statt einer runden Kachel n Kacheln je Bildschirm im Raster (2 x 2 wie das
+//                 Zusatzdisplay), fuer kleine rechteckige Displays
+#ifndef BOARD_FN28
+#define BOARD_FN28 0
+#endif
+#if BOARD_FN28   // Freenove FNK0104B (ESP32-S3, 2,8" 320x240 ILI9341 per SPI, Touch FT6336U) – volles Panel, BETA
+#define LCD_H_RES 320
+#define LCD_V_RES 240
+#define UI_ROUND 1       // Ablauf der runden Oberflaeche (Info-Seite, Datenseiten, Bedienseiten, Einrichten im Browser) …
+#define UI_GRID 4        // … aber 2 x 2 rechteckige Kacheln je Bildschirm
+#define UI_WEB_SETUP 1
+#elif BOARD_CROWPANEL146   // ELECROW CrowPanel 1.46" Rotary (DHR55146D): rund 360x360, Drehknopf
 #define LCD_H_RES 360
 #define LCD_V_RES 360
 #define UI_ROUND 1
@@ -52,7 +63,10 @@
 #endif
 // Runde Oberflaeche: alle Masse sind fuer 360 px gebaut. Groessere runde Displays (Waveshare 4C, 720 px) rechnen sie
 // mit UI_RS hoch und nehmen doppelt grosse Schriften und Symbole (UI_2X, ui/theme.h).
-#define UI_RS(v) ((v) * LCD_H_RES / 360)
+#define UI_RS(v) ((v) * (LCD_V_RES < LCD_H_RES ? LCD_V_RES : LCD_H_RES) / 360)   // rechteckig: nach der kurzen Seite
+#ifndef UI_GRID
+#define UI_GRID 1
+#endif
 #ifndef UI_2X   // gleiche Regel in ui/theme.h
 #if defined(P4_UI_ROUND) && P4_UI_ROUND
 #define UI_2X 1
@@ -128,14 +142,14 @@
 // jede TLS-Verbindung (Tailscale, HTTPS, Hymer-Konto) braucht dort einige 10 KB – mit Tailscale blieben am P4 nur
 // ~15 KB intern frei, Bluetooth und Funkchip fielen aus (2026-11-24). P4 (32 MB) und rundes Panel (8 MB, wenig internes
 // RAM, ebenfalls Tailscale) -> ab dem Start ins PSRAM.
-#if BOARD_P4 || BOARD_CROWPANEL146
+#if BOARD_P4 || BOARD_CROWPANEL146 || BOARD_FN28
 #define APP_MBEDTLS_PSRAM 1
 #else
 #define APP_MBEDTLS_PSRAM 0
 #endif
 // LVGL-Zeichenpuffer in Zeilen (liegt bevorzugt im internen RAM)
 #ifndef LVGL_BUF_LINES
-#if BOARD_P4 || BOARD_CROWPANEL146
+#if BOARD_P4 || BOARD_CROWPANEL146 || BOARD_FN28
 #define LVGL_BUF_LINES 20   // genug internes RAM
 #else
 // Waveshare (ESP32-S3): 10 Zeilen = 20 KB intern. Mit WLAN, Zigbee, Cerbo und Bluetooth waren bei 20 Zeilen nur noch

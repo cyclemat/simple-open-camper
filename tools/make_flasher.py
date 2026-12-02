@@ -78,6 +78,9 @@ DEVICES = [
      'waveshare-7b-victron', False),
     ('rund', 'panel', 'CrowPanel 1,46" rund', 'ESP32-S3, 360 × 360 mit Drehknopf (inkl. Home Assistant Beta)', 'ESP32-S3', 'panel-crowpanel-146.bin',
      'crowpanel-146', False),
+    ('fn28', 'panel', 'Freenove 2,8" Touch (Beta)', 'Freenove FNK0104B (ESP32-S3), 320 × 240 – volles Panel mit allen '
+     'Funktionen des runden Panels, 4 Kacheln je Bildschirm; eingerichtet wird im Browser. Beta: an echter Hardware noch '
+     'nicht getestet', 'ESP32-S3', 'panel-freenove-28.bin', 'freenove28-panel', False),
     ('sat32', 'sat', 'Satellit ESP32', 'ESP32 (z. B. DevKit, WROOM)', 'ESP32', 'satellit-esp32.bin', 'esp32', False),
     ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini)', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
     ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),

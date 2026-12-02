@@ -56,6 +56,8 @@ ENVS = [
     ('crowpanel-146-sock32', 'crowpanel146-sock32', 'panel-crowpanel-146'),
     ('crowpanel-146-sock32-es', 'crowpanel146-sock32', 'panel-crowpanel-146-es'),
     ('crowpanel-146-sock32-fr', 'crowpanel146-sock32', 'panel-crowpanel-146-fr'),
+    # Freenove 2,8" Touch (FNK0104B, Beta) als volles Panel – gleiches Framework wie das runde Panel
+    ('freenove28-panel', 'crowpanel146-sock32', 'panel-freenove-28'),
     ('crowpanel-146-remote', 'crowpanel146', 'zusatzdisplay-146'),
     # Victron-Display (esp32-cyd-victron/-en) bewusst nicht: liegt nur im Beta-Repo
     ('esp32', 'satellite', 'satellit-esp32'),

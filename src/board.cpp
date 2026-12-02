@@ -1,7 +1,7 @@
 // Hardware-Schicht der ESP32-S3-Panels mit RGB-Display: Waveshare 7B, 4.3B und 7" (800x480), CrowPanel Advance 7" S3.
 // ESP32-P4-Panels: board_p4_hw.cpp.
 #include "board.h"
-#if !BOARD_P4 && !BOARD_CROWPANEL146   // P4: board_p4_hw.cpp, CrowPanel 1.46: board_crowpanel146.cpp
+#if !BOARD_P4 && !BOARD_CROWPANEL146 && !BOARD_FN28   // P4: board_p4_hw.cpp, CrowPanel 1.46: board_crowpanel146.cpp, Freenove: board_fn28.cpp
 #include "app_config.h"
 
 #include <Arduino.h>

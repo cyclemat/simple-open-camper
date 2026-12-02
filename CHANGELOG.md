@@ -22,6 +22,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Platz (zwei App-Bereiche à 6,25 MB, Updates über die Weboberfläche ohne Updater), kapazitiver Touch (keine
   Kalibrierung), microSD für den Debug-Log, RGB-LED als Ampel des Zusatzdisplays. Frei: Stecker „Expanded IO“
   (GPIO 2, 3, 14, 21). Pinbelegung aus den Freenove-Unterlagen, eigene Umsetzung (Victron Edition Issue #15).
+- 🖥️ **Freenove 2,8" Touch als volles Panel** (`freenove28-panel`) *(Beta, ungetestet)* – alle Funktionen des runden
+  Panels auf 320 × 240: **4 Kacheln je Bildschirm** (2 × 2), links/rechts wischen blättert, antippen öffnet die
+  Bedienseite bzw. die Werte des Geräts; eingerichtet wird im Browser. SD-Karte (SDMMC), Akkumessung, Zigbee-Funkmodul
+  am Stecker „Expanded IO“ (GPIO 21 TX / 14 RX). Im Online-Flasher „Freenove 2,8" Touch (Beta)“.
 
 **Verbessert**
 - Victron Edition: Shelly per Bluetooth (Kacheln, Weboberfläche) steht jetzt auch im Hauptprojekt – war bisher nur im

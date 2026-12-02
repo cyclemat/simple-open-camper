@@ -130,7 +130,8 @@ of your motorhome. You build the layout in the browser editor served by the pane
 - A panel – see [Which panel?](#which-panel) for a comparison:
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) or, as a
   small round panel, the **Elecrow CrowPanel 1.46" Rotary** (EC-S3-1.46); *(beta)* also CrowPanel Advanced 5", 9" and 10.1"
-  and the round 4" panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C)
+  and the round 4" panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C) and the small **Freenove 2.8" Touch**
+  (FN-S3-2.8)
 - Only if you need Zigbee, one of these:
   - **Zigbee2MQTT** with an MQTT broker (e.g. SMHUB Nano) – on the P4 and the round panel the panel's **built-in
     broker** is enough
@@ -160,6 +161,7 @@ of your motorhome. You build the layout in the browser editor served by the pane
 | **Waveshare 7" 800 × 480** (WS-S3-7, without B) | 7", 800 × 480 | S3 | *beta* | cheap, RS485 | tight RAM, backlight on/off only, no CAN, no battery display, not yet tested |
 | **CrowPanel Advance 7" 800 × 480** (EC-S3-7) | 7", 800 × 480 | S3 | *beta* | IPS screen, radio module slot | tight RAM; SD card, sound and slot share pins; choose LIN pins yourself; not yet tested. **Don't mix it up** with the P4 models |
 | **Round 1.46"** (EC-S3-1.46) | round, 360 × 360 | S3 | tested | small, rotary knob and LED ring – as extra display or mini panel | one tile per screen, no SD card, setup in the browser only |
+| **Freenove 2.8" Touch** (FN-S3-2.8) | 2.8", 320 × 240 | S3 | *beta* | very cheap and small, 4 tiles per screen, capacitive touch, SD card, battery connector with measurement, all features of the round panel | small picture, setup in the browser only, sound not used, not tested yet |
 
 The **CYD** (ESP32-2432S028R, 2.8") is not a panel but a Victron display, satellite or extra display. Which pins each
 panel has free is listed under [Pin assignment of all panels](#-pin-assignment-of-all-panels).
@@ -178,6 +180,7 @@ only where it matters for the firmware).
 | **WS-S3-7** | Waveshare ESP32-S3-Touch-LCD-7 (7" **without B**, 800 × 480, ESP32-S3) – own firmware *(beta)* |
 | **EC-S3-1.46** | Elecrow CrowPanel 1.46" Rotary (round, ESP32-S3) |
 | **WS-P4-4C** | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (round 4", 720 × 720, ESP32-P4) – same interface as the round panel *(beta)* |
+| **FN-S3-2.8** | Freenove FNK0104B "ESP32-S3 2.8inch Display" with touch (320 × 240, ESP32-S3) – full panel *(beta)* |
 | **CYD-ESP32-2.8** | "Cheap Yellow Display" ESP32-2432S028R (2.8", ESP32) – Victron display, satellite, extra display |
 
 #### In detail: CrowPanel Advanced 7" (P4) vs. Waveshare 7B
@@ -303,6 +306,24 @@ WS-P4-4C: ESP32-P4 with ESP32-C6 radio chip (Wi-Fi 6, BLE 5), 32 MB PSRAM, 32 MB
   If the panel reports that the radio chip does not respond, please open a
   [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) – likewise for anything else (picture, touch,
   backlight, Wi-Fi, Bluetooth, SD card).
+
+#### Small panel – Freenove 2.8" Touch (FNK0104B) *(beta, untested)*
+
+FN-S3-2.8: ESP32-S3R8 (8 MB PSRAM, 16 MB flash), 2.8" display **320 × 240** (ILI9341 via SPI), capacitive touch
+(FT6336U, no calibration), microSD, battery connector with charger and voltage measurement, RGB LED, USB-C.
+Environment `freenove28-panel` (folder `crowpanel146-sock32/`), in the online flasher "Freenove 2,8" Touch (Beta)".
+Where to buy: [on Amazon](https://link.amazon/B06VUf9V0).
+
+- **Full panel** with all features of the round panel (Bluetooth devices, Victron, Cerbo, heater on the LIN bus,
+  Zigbee module, rules, broker, Tailscale, Home Assistant). The interface shows **4 tiles per screen** (2 × 2):
+  **swipe left/right** = next four tiles, **tap** = control page (heater, cool box, power station, MultiPlus) or the
+  device values one by one in large type (swipe up/down). The info page comes last.
+- No settings menu on the display – setup is done in the browser (own Wi-Fi with captive portal at 4.3.2.1).
+- Free for your own devices: the **"Expanded IO"** connector (GPIO 2, 3, 14, 21, 3.3 V levels). The **Zigbee radio
+  module** goes to **GPIO 21 (TX) / 14 (RX)**; GPIO 2 and 3 stay free, e.g. for the LIN bus.
+- **Not used yet:** speaker (ES8311 codec); the RGB LED stays off.
+- The same device also works as an **extra display** and a **satellite with display** (environments `freenove28-remote` and
+  `freenove28` in the `satellite/` folder, same interface as the CYD).
 
 #### Small Waveshare 4.3" – ESP32-S3-Touch-LCD-4.3B *(beta, untested)*
 
@@ -451,6 +472,7 @@ CI-BUS, Votronic, RS485) and the Zigbee radio module (H2). Source: the firmware'
 | **Waveshare 7" 800 × 480** (WS-S3-7, S3) | **RS485** GPIO 15/16 (preset). No free GPIOs for LIN | – | display RGB as 7B · I²C 8/9 (touch, CH422G), touch INT 4 · SD 11/12/13 · USB 19/20 (CAN shares them, so off) · UART0 43/44 (USB-UART socket) |
 | **CrowPanel Advance 7" 800 × 480** (EC-S3-7, S3) | per Elecrow UART1 socket GPIO 19/20 (= the S3's USB pins) – not used by the firmware yet; no free GPIOs for LIN | slot present, not used yet (function switch S0/S1) | display RGB 3, 7, 9–14, 17, 18, 21, 38–42, 45–48 · I²C 15/16 (touch 0x5D, STC8 0x30), touch INT 1 · SD 4/5/6 (only with switch on "SD") · UART0 43/44 |
 | **Round 1.46"** (EC-S3-1.46, S3) | UART socket at the back: **1 = RX (GPIO 44), 2 = TX (GPIO 43)**, 3 = 5 V, 4 = GND – **5 V levels**; either the Zigbee module **or** another device | on the UART socket (regulator and level shifter needed, see [wired connections](#-wired-connections-lin-bus-and-ci-bus)) | display SPI 3, 9, 10, 11, reset 14, backlight 46 · power rails 1/2 · touch I²C 6/7, INT 5, reset 13 · rotary knob 41/42/45 · LED ring 48 (data), 17 (power) · power LED 40 · USB 19/20 · no SD card |
+| **Freenove 2.8" Touch** (FN-S3-2.8, S3) | "Expanded IO" connector: **GPIO 2, 3, 14, 21** (3.3 V; 14/21 are taken by the Zigbee module, GPIO 3 is a strapping pin) | "Expanded IO" connector: **GPIO 21 (TX) / 14 (RX)** | display SPI 10–13, DC 46, backlight 45 · touch I²C 15/16, INT 17, reset 18 (bus shared with the ES8311 codec) · SD (SDMMC) 38–41, 47, 48 · battery measurement 9 · RGB LED 42 · USB 19/20 |
 
 - **Strapping pins** (do not pull to ground at power-up): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
 - **LIN (CP Plus, Alde)**, Hobby CI-BUS, Votronic and RS485: UART and pins are chosen in the web interface; the panel

@@ -16,6 +16,9 @@
 #include "driver/sdmmc_host.h"
 #include "board_p4.h"
 #endif
+#if BOARD_FN28
+#include "driver/sdmmc_host.h"
+#endif
 
 static sdmmc_card_t *s_card = nullptr;
 static bool s_ok = false;
@@ -40,6 +43,33 @@ bool sd_begin() {
   slot.clk = (gpio_num_t)b.sd_clk;
   slot.cmd = (gpio_num_t)b.sd_cmd;
   slot.d0 = (gpio_num_t)b.sd_d0;
+  slot.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
+  esp_vfs_fat_mount_config_t mc = {};
+  mc.format_if_mount_failed = false;   // fremde Karten nie ungefragt formatieren
+  mc.max_files = 6;
+  mc.allocation_unit_size = 16 * 1024;
+  esp_err_t e = esp_vfs_fat_sdmmc_mount(SD_MOUNT, &host, &slot, &mc, &s_card);
+  if (e != ESP_OK) {
+    s_status = e == ESP_FAIL ? "Karte nicht lesbar (FAT32 oder exFAT nötig)" : "keine Karte eingesteckt";
+    log_w("SD: %s (%s)", s_status, esp_err_to_name(e));
+    return false;
+  }
+  return sd_mounted();
+}
+#elif BOARD_FN28
+// Freenove FNK0104B: microSD am SDMMC, 4 Bit (CLK 38, CMD 40, D0 39, D1 41, D2 48, D3 47 – Freenove-Unterlagen)
+bool sd_begin() {
+  sdmmc_host_t host = SDMMC_HOST_DEFAULT();
+  host.slot = SDMMC_HOST_SLOT_1;
+  host.max_freq_khz = SDMMC_FREQ_HIGHSPEED;
+  sdmmc_slot_config_t slot = SDMMC_SLOT_CONFIG_DEFAULT();
+  slot.width = 4;
+  slot.clk = GPIO_NUM_38;
+  slot.cmd = GPIO_NUM_40;
+  slot.d0 = GPIO_NUM_39;
+  slot.d1 = GPIO_NUM_41;
+  slot.d2 = GPIO_NUM_48;
+  slot.d3 = GPIO_NUM_47;
   slot.flags |= SDMMC_SLOT_FLAG_INTERNAL_PULLUP;
   esp_vfs_fat_mount_config_t mc = {};
   mc.format_if_mount_failed = false;   // fremde Karten nie ungefragt formatieren

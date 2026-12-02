@@ -14,6 +14,10 @@
   allen Zellen als Kästchen – die höchste orange, die niedrigste blau umrandet, dazu die Differenz (Δ).
 - PIN/Passwort und Entfernen gibt es nur in den Einstellungen, nicht im Fenster der Kachel.
 - Nur lesen – am Akku wird nichts geschaltet oder eingestellt. Power Stations: AC-/DC-Ausgang schaltbar.
+- **BrightEMS** *(Beta, ungetestet)*: alle Power Stations, die mit der App **BrightEMS** laufen – Fossibot F2400/F3600
+  (Pro), AFERIY P210/P310, Sydpower N052/N066, ABOK. Erkannt am Namen („FOSSIBOT…“, „SYDPOWER…“, „AFERIY…“,
+  „POWER-…“) bzw. am Bluetooth-Dienst A002; wird sie nicht erkannt, im Editor (Reiter Akkus → Suchen) unter „Andere
+  Bluetooth-Geräte in der Nähe“ von Hand **BrightEMS** wählen. Ladestand, Leistung rein/raus, Restzeit, AC- und DC-Ausgang schalten.
 
 ### ☀️ Victron
 
