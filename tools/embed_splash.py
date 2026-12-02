@@ -5,6 +5,11 @@ import os
 
 try:
     Import("env")  # noqa: F821  (nur innerhalb von PlatformIO vorhanden)
+    # VS Code/IntelliSense fuehrt die Pre-Scripts des gerade offenen Projekts auch ohne Build aus. Dann nichts
+    # schreiben: src/generated/ teilen sich alle Projekte – sonst landet z. B. das runde Startbild mitten in einem
+    # laufenden P4-Build (2026-12-02).
+    if env.IsIntegrationDump():  # noqa: F821
+        Return()  # noqa: F821
     root = os.path.dirname(env.subst("$PROJECT_SRC_DIR"))  # noqa: F821
 except NameError:
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
