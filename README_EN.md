@@ -888,6 +888,9 @@ room and water temperature, operating state and faults, and switches heating, ho
 > knowledge; the code is an own implementation (the originals are GPL-3.0). If you only want Home Assistant, the
 > ESPHome project is the way to go.
 
+> ⚠️ **Important:** the LIN heater is switched on and set up **only in the web interface** (browser on phone or PC →
+> panel address), **not on the display**. The settings on the display only show the heater status.
+
 **What you need**
 - Panel firmware **0.2.23** or later – CP Plus is included in **all** panel firmwares (off by default), no own build
   needed. Update via the web interface or the [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/);
@@ -922,8 +925,8 @@ Which pins on the panel:
 - RJ12 socket on the **Combi**: **pin 3 = LIN**, **pin 5 = ground**. Or loop in with an RJ12 splitter between Combi and
   CP Plus – the CP Plus stays connected.
 
-**3. Switch on in the web interface**
-- Open the panel's web interface → **Settings (gear) → Gas/Heating** → at the bottom **"Heating on the LIN bus"**.
+**3. Switch on in the web interface** (not on the display – the setting does not exist there)
+- Open the panel's web interface in a browser (the IP address is shown on the display under Settings → Info) → **Settings (gear) → Gas/Heating** → at the bottom **"Heating on the LIN bus"**.
 - Choose **Heating: Truma CP Plus**.
 - Check or enter **UART** (UART1, UART2 …), **RX pin**, **TX pin** and, if used, **Enable pin (SLP/EN)** (-1 = unused).
   Every change applies **at once** – no restart, no new firmware.

@@ -16,6 +16,9 @@ es Raum- und Wassertemperatur, Betriebszustand und Störungen und schaltet Heizu
 > Protokollwissen daraus, der Code ist eine eigene Umsetzung (die Originale stehen unter GPL-3.0). Wer nur Home Assistant
 > will, ist mit dem ESPHome-Projekt bestens bedient.
 
+> ⚠️ **Wichtig:** Die LIN-Heizung wird **nur in der Weboberfläche** eingeschaltet und eingestellt (Browser am Handy
+> oder PC → Adresse des Panels), **nicht am Display**. Die Einstellungen am Display zeigen nur den Status der Heizung.
+
 **Was man braucht**
 - Panel-Firmware ab **0.2.23** – CP Plus ist in **allen** Panel-Firmwares enthalten (ab Werk aus), kein eigener Build
   nötig. Update über die Weboberfläche oder den [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/),
@@ -50,8 +53,8 @@ Welche Pins am Panel:
 - RJ12-Buchse am **Combi**: **Pin 3 = LIN**, **Pin 5 = Masse**. Oder mit einem RJ12-Verteiler zwischen Combi und CP Plus
   einschleifen – das CP Plus bleibt angeschlossen.
 
-**3. In der Weboberfläche einschalten**
-- Weboberfläche des Panels öffnen → **Einstellungen (Zahnrad) → Gas/Heizung** → ganz unten **„Heizung am LIN-Bus“**.
+**3. In der Weboberfläche einschalten** (nicht am Display – dort gibt es diese Einstellung nicht)
+- Weboberfläche des Panels im Browser öffnen (die IP-Adresse steht am Display unter Einstellungen → Info) → **Einstellungen (Zahnrad) → Gas/Heizung** → ganz unten **„Heizung am LIN-Bus“**.
 - **Heizung: Truma CP Plus** wählen.
 - **Schnittstelle** (UART1, UART2 …), **RX-Pin**, **TX-Pin** und ggf. **Freigabe-Pin (SLP/EN)** prüfen bzw. eintragen
   (-1 = nicht benutzt). Jede Änderung wirkt **sofort**, ohne Neustart und ohne neue Firmware.
