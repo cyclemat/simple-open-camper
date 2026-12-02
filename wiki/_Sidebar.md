@@ -14,6 +14,8 @@
 - [Sensoren (BTHome, Ruuvi, SwitchBot) und Wasserwaage](Sensoren)
 - [Heizung und Kühlbox](Heizung-und-Kuehlbox)
 - [Truma CP Plus am LIN-Bus (Anleitung)](Truma-CP-Plus-LIN)
+- [Truma Combi direkt ohne CP Plus (Anleitung, Beta)](Truma-Combi-direkt)
+- [Truma iNet Box per Bluetooth (Anleitung, Beta)](Truma-iNet-Box)
 - [Fahrzeug: Hymer und Hobby](Fahrzeug)
 - [Shelly, ESPHome, Tasmota und WLED](Shelly-ESPHome-WLED)
 

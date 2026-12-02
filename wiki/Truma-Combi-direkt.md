@@ -1,0 +1,81 @@
+# Truma Combi direkt ohne CP Plus (Anleitung, Beta)
+
+### 🔥 Truma Combi direkt – ohne CP Plus *(Beta, ungetestet)*
+
+*(Beta, an einer echten Combi noch ungetestet – Rückmeldungen sehr willkommen, gern als
+[GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues))*
+
+Hier **ersetzt das Panel das CP Plus**: Es ist selbst der „Master“ auf dem LIN-Bus und steuert die Combi direkt –
+Raumheizung, Warmwasser, Gebläse (Eco/Hoch) und Energieart, dazu Raum- und Wassertemperatur, Spannung, Brennerstatus und
+Störungen. Gedacht für Fahrzeuge **ohne CP Plus** oder wenn das Panel das einzige Bedienteil sein soll. Zwei Varianten:
+**Combi Gas** und **Combi D (Diesel)**. Wer das CP Plus behalten will, nimmt stattdessen
+[Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN) (dort meldet sich das Panel als iNet Box an).
+
+> **Grundlage und Dank:** Den Master-Betrieb hat **[olivluca/TruMinus](https://github.com/olivluca/TruMinus)**
+> ausgearbeitet (an einer Combi D erprobt; die Gas-Variante ist auch dort ungetestet). Simple Open Camper nutzt nur das
+> Protokollwissen daraus, der Code ist eine eigene Umsetzung (das Original steht unter GPL-3.0).
+
+> ⚠️ **Wichtig:** Auf einem LIN-Bus darf es nur **einen** Master geben. **Das CP Plus muss abgesteckt sein.** Hört das
+> Panel vor dem Senden ein anderes Bedienteil auf dem Bus, bleibt es stumm und meldet das. Eingestellt wird – wie beim
+> CP Plus – **nur in der Weboberfläche**, nicht am Display.
+
+**Was man braucht**
+- Panel-Firmware ab **0.2.24** (in allen Panel-Firmwares mit LIN, ab Werk aus).
+- Einen **LIN-Transceiver** (TJA1020/TJA1021-Modul, MCP2025 sinngemäß) – den LIN-Bus **nie direkt** an den ESP32.
+- Ein RJ12-Kabel (6P6C) zur Combi.
+
+![Anschlussplan Truma Combi direkt](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_combi_direkt.svg)
+
+**1. Transceiver als Master anschließen**
+
+| Transceiver | Anschluss |
+|---|---|
+| VBAT / VS | **+12 V** Bordnetz (mit Sicherung) |
+| GND | Fahrzeugmasse **und** GND des Panels |
+| LIN | LIN-Leitung zur Combi (Schritt 2) |
+| RXD | **RX-Pin** des Panels (Pull-up 4,7 kΩ nach 3,3 V, auf fertigen Modulen meist schon drauf) |
+| TXD | **TX-Pin** des Panels |
+| SLP / NSLP (MCP2025: CS) | **3,3 V** oder einen GPIO als **Freigabe-Pin** |
+| Brücke „Master“ / 1 kΩ | **schließen bzw. einsetzen** – hier ist das Panel der Master. Bei manchen Modulen zusätzlich **LIN und INH brücken** |
+
+Die Pins sind dieselben wie beim CP Plus (Tabelle unter [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)),
+z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
+
+**2. LIN-Leitung zur Combi**
+- RJ12-Buchse an der **Combi**: **Pin 3 = LIN**, **Pin 5 = Masse**. Das **CP Plus abstecken** (bzw. gar nicht erst anschließen).
+
+**3. In der Weboberfläche einschalten**
+- Weboberfläche → **Einstellungen (Zahnrad) → Gas/Heizung** → **„Heizung am LIN-Bus“**.
+- **Heizung: Truma Combi direkt (ohne CP Plus, Beta)** wählen, darunter **Combi Gas** oder **Combi D (Diesel)**.
+- **Schnittstelle**, **RX-Pin**, **TX-Pin** und ggf. **Freigabe-Pin** prüfen. Wirkt sofort, ohne Neustart.
+- Nach dem Einschalten (und nach jedem Neustart des Panels) ist die Heizung **aus** – eingeschaltet wird nur auf Befehl.
+
+**4. Kontrolle – was die Anzeige bedeutet** (Zeile unter „Combi direkt“)
+
+| Anzeige | Bedeutung | Was tun |
+|---|---|---|
+| „Warte auf die Combi …“ | das Panel sendet, die Combi hat noch nicht geantwortet | kurz warten |
+| „Keine Antwort von der Combi (LIN)“ | es kommt nichts zurück | **RX und TX tauschen**, 12 V und Masse am Transceiver, Master-Brücke, RJ12 Pin 3/5 prüfen |
+| „Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken“ | ein anderer Master ist am Bus | CP Plus abstecken – das Panel sendet erst, wenn der Bus frei ist |
+| „Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?“ | die eigenen Rahmen kommen verfälscht zurück | CP Plus ab? Leitung prüfen |
+| „OK“ | verbunden | fertig |
+| „Störung – in der Weboberfläche zurücksetzen“ / „Störung, Code …“ | die Combi meldet eine Störung | Ursache beheben, dann **„Störung zurücksetzen“** |
+
+**5. Bedienen**
+- Gleiche Heizungskachel wie beim CP Plus (Gerät „Truma CP Plus“ im Editor) – Antippen öffnet:
+  - **Heizung** an/aus, Raumtemperatur 5–30 °C, **Eco/Hoch**
+  - **Boiler**: Aus, Eco 40 °C, Heiß 60 °C, **Boost** (bis 40 min bzw. bis das Wasser warm ist; die Raumheizung ruht,
+    bis das Wasser 50 °C hat, danach weiter mit „Heiß“)
+  - **Energie**: Gas, Mix 900/1800 W, Elektro 900/1800 W (Elektro nur bei der Combi E)
+- **„Störung zurücksetzen“** (Weboberfläche bzw. Heizungsseite, lang drücken): Combi aus, 10 s Ruhe auf dem Bus – das setzt
+  die Störung zurück, danach läuft sie wie eingestellt weiter.
+- Tipp: Im Editor eine Seite auf **„Ganze Seite: Heizung“** stellen – dort stehen zusätzlich Brennerstatus, Frostschutz,
+  230 V und der Zustand der Combi.
+
+**Gut zu wissen**
+- Nach dem Ausschalten sendet das Panel noch 20 s weiter (sonst würde die Combi beim Abschalten den Boiler anwerfen).
+- Fehlt das Panel (Strom weg, Neustart), bekommt die Combi keine Befehle mehr – wie bei einem abgesteckten CP Plus.
+- Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus, Combi direkt **oder** Alde).
+
+---
+*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

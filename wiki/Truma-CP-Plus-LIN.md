@@ -27,6 +27,8 @@ es Raum- und Wassertemperatur, Betriebszustand und Störungen und schaltet Heizu
   an den ESP32 – dort liegen 12 V.
 - Ein RJ12-Kabel (6P6C) oder einen RJ12-Verteiler für den Truma-Bus.
 
+![Anschlussplan CP Plus am LIN-Bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_cpplus.svg)
+
 **1. Transceiver anschließen**
 
 | Transceiver | Anschluss |

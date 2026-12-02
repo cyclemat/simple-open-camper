@@ -31,14 +31,7 @@
 - **CP Plus** per Kabel am LIN-Bus *(Beta)*: Anleitung Schritt für Schritt unter [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN).
 - **iNet X:** In den Einstellungen das Protokoll einschalten, **„iNet X koppeln“** tippen und dann am Bedienteil
   **„Gerät hinzufügen“** öffnen (3 Minuten Zeit). Das iNet X merkt sich höchstens vier Geräte.
-- **Klassische iNet Box** (mit CP Plus) per Bluetooth *(Beta, an einer echten Box noch ungetestet)*: In den
-  Einstellungen unter **Gas und Heizung** „Truma iNet Box“ einschalten, **„iNet Box koppeln“** tippen und dann die
-  **Bluetooth-Taste an der iNet Box** drücken (3 Minuten Zeit). Hier ist es umgekehrt als beim iNet X: Das Panel
-  gibt sich wie die Truma-App aus, und die Box verbindet sich zum Panel. Die Box hält **nur eine Verbindung** –
-  Bluetooth an Handys, die mit der Box gekoppelt sind, vorher ausschalten. Steuerbar sind Solltemperatur (5–30 °C,
-  ganze Grad), Gebläse Eco/High und Warmwasser (Aus, 40 °C, 60 °C, Boost); angezeigt werden Raum- und
-  Wassertemperatur, die Spannung an der Box sowie Warnungen und Störungen. Die Energieart (Gas/Strom) und ob der
-  Brenner gerade läuft, liefert die Box nicht.
+- **Klassische iNet Box** (mit CP Plus) per Bluetooth *(Beta)*: Anleitung unter [Truma iNet Box per Bluetooth](Truma-iNet-Box).
 
 ### ♨️ Alde
 

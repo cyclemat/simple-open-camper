@@ -902,13 +902,62 @@ no phone needed.
 - **CP Plus** wired on the LIN bus *(beta)*: step-by-step guide in [Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus).
 - **iNet X:** Enable the protocol in the settings, tap **"iNet X koppeln"** and then open **"Add device"** on the
   control panel (3 minutes). The iNet X remembers at most four devices.
-- **Classic iNet Box** (with CP Plus) over Bluetooth *(beta, not yet tested on a real box)*: In the settings under
-  **Gas und Heizung** switch on "Truma iNet Box", tap **"iNet Box koppeln"** and then press the **Bluetooth button on
-  the iNet Box** (3 minutes). It works the other way round than with the iNet X: the panel presents itself like the
-  Truma app and the box connects to the panel. The box keeps **only one connection** – switch off Bluetooth on phones
-  paired with the box first. You can set the target temperature (5–30 °C, whole degrees), fan Eco/High and hot water
-  (off, 40 °C, 60 °C, boost); shown are room and water temperature, the voltage at the box as well as warnings and
-  faults. The box does not report the energy source (gas/electric) or whether the burner is running.
+- **Classic iNet Box** (with CP Plus) over Bluetooth *(beta)*: guide in [Truma iNet Box over Bluetooth](#-truma-inet-box-over-bluetooth-beta).
+
+### 🔥 Truma iNet Box over Bluetooth *(beta)*
+
+*(Beta – pairing and connection checked on a real iNet Box, controlling the heater through the box not yet. Feedback
+welcome as a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues))*
+
+If you already have a **classic Truma iNet Box** (the little box on the LIN bus next to the CP Plus), the panel talks to it
+over **Bluetooth** – no cable to the heater. It shows room and water temperature, the voltage at the box as well as warnings
+and faults, and switches heating (target 5–30 °C in whole degrees, fan eco/high) and hot water (off, 40 °C, 60 °C, boost).
+The box does not report the energy type (gas/electric) or whether the burner is running.
+
+> **Basis and thanks:** protocol knowledge from
+> **[Lorilonlon/truma-home-assistant-bridge](https://github.com/Lorilonlon/truma-home-assistant-bridge)** (MIT), own
+> implementation.
+
+**How it works:** it is the other way round than with the iNet X – the panel presents itself like the **Truma app** and
+the **box connects to the panel**. The box keeps **only one connection**: if a phone with the Truma app is connected, the
+panel cannot get in (and vice versa).
+
+**1. Switch on**
+- On the panel under **Settings → Gas/Heating** or in the editor under **Settings → Gas/Heating**: switch on
+  **"Truma iNet Box (heater, beta)"** (off by default).
+
+**2. Pair**
+- **Switch off Bluetooth on phones** paired with the box.
+- Tap **"Pair iNet Box"**, then press the **Bluetooth button on the iNet Box** within **3 minutes**.
+- The box connects, the panel checks that it really is a Truma box and remembers the pairing. **"Unpair"** forgets it
+  again (only this box – other Bluetooth devices stay paired).
+
+**3. Connect only when needed** *(optional, off by default)*
+- While the panel is connected, the box is busy for the Truma app. With the switch **"Connect only when needed"**
+  (editor → Gas/Heating → iNet Box) the panel only connects
+  - every **5, 10, 15, 30 or 60 minutes** briefly to fetch the values,
+  - while the **heater page on the panel is open** (at most 10 minutes in a row, then 1 more minute),
+  - and to **switch** (then 1 more minute).
+- In between the box is free for the app. The tile keeps showing the last values until the poll after next.
+
+**4. What the status means**
+
+| Status | Meaning | What to do |
+|---|---|---|
+| "Not paired" | no box paired yet | step 2 |
+| "Pairing – press the Bluetooth button on the iNet Box" | the panel waits for the box | press the button on the box |
+| "Waiting for iNet Box …" | paired, the box is not connected right now | phone Bluetooth off? box in range? |
+| "Box connected – no heater detected" | the box is there, but no heater is on its LIN bus (yet) | check heater/CP Plus at the box – the panel searches again every minute |
+| "Pairing rejected / failed – press the Bluetooth button on the iNet Box" | the box did not accept the pairing | pair again |
+| "Not a Truma iNet Box (no Truma services)" | another device connected | – the panel rejects it |
+| "On demand – disconnected until the next poll" | mode "only when needed", not connected right now | – |
+| "On demand – box not reached" | the box did not come within 60 s (e.g. phone connected) | retried later |
+| "Connected" | all fine | – |
+
+**Good to know**
+- The box needs a **heater with CP Plus** on its LIN bus – without a heater it offers no heater values.
+- Instead of the box over Bluetooth you can also use **[Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus)**
+  (panel wired as "iNet Box") or without CP Plus **[Truma Combi direct](#-truma-combi-direct--without-cp-plus-beta-untested)**.
 
 ### 🔥 Truma CP Plus on the LIN bus
 
@@ -936,6 +985,8 @@ room and water temperature, operating state and faults, and switches heating, ho
 - A **LIN transceiver**, e.g. a ready-made TJA1020/TJA1021 module (MCP2025 works similarly). **Never** connect the LIN
   bus directly to the ESP32 – it carries 12 V.
 - An RJ12 cable (6P6C) or an RJ12 splitter for the Truma bus.
+
+![Wiring CP Plus on the LIN bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_cpplus.svg)
 
 **1. Connect the transceiver**
 
@@ -999,23 +1050,80 @@ Which pins on the panel:
 
 ### 🔥 Truma Combi direct – without CP Plus *(beta, untested)*
 
-The panel can **replace the CP Plus** and control the Combi on the LIN bus itself (it is then the bus "master").
-For vehicles without a CP Plus or when the panel should be the only control panel. Two variants: **Combi gas** and
-**Combi D (diesel)**.
+*(Beta, not yet tested on a real Combi – feedback very welcome, e.g. as a
+[GitHub issue](https://github.com/cyclemat/simple-open-camper/issues))*
 
-- **Switch on:** web interface → Gas/Heating → Heater on the LIN bus → **"Truma Combi direct (without CP Plus, beta)"**,
-  then choose **gas or diesel**; UART and pins as for the CP Plus.
-- **Wiring:** LIN transceiver as for the CP Plus (LIN to pin 3, ground to pin 5 of the RJ12 socket on the Combi), but
-  as **master**: set the master jumper or 1 kΩ resistor on the transceiver module (on some modules bridge LIN and INH).
-- **The CP Plus must be unplugged.** If the panel hears another control panel on the bus before sending, it stays
-  silent and reports it – two masters on one bus do not work.
-- **Operation:** the same heater tile as with the CP Plus – heating on/off, room temperature, eco/high, boiler
-  (eco 40 °C, hot 60 °C, boost: up to 40 min, room heating pauses until the water reaches 50 °C), energy (gas, mix,
-  electric – Combi E only). In the web interface: **"Reset fault"** (Combi off, 10 s of silence on the bus).
-- After the panel restarts the heater is **off** – it is only switched on by command.
-- Protocol knowledge from [olivluca/TruMinus](https://github.com/olivluca/TruMinus) (GPL-3.0, proven there on the
-  Combi D), own implementation. The gas variant is untested there too – please report as a
-  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues).
+Here the **panel replaces the CP Plus**: it is the "master" on the LIN bus itself and controls the Combi directly –
+room heating, hot water, fan (eco/high) and energy type, plus room and water temperature, voltage, burner state and
+faults. Meant for vehicles **without a CP Plus** or when the panel should be the only control panel. Two variants:
+**Combi gas** and **Combi D (diesel)**. If you want to keep the CP Plus, use
+[Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus) instead (there the panel registers as an iNet Box).
+
+> **Basis and thanks:** master operation was worked out by **[olivluca/TruMinus](https://github.com/olivluca/TruMinus)**
+> (proven on a Combi D; the gas variant is untested there too). Simple Open Camper only uses the protocol knowledge, the
+> code is an own implementation (the original is GPL-3.0).
+
+> ⚠️ **Important:** a LIN bus may only have **one** master. **The CP Plus must be unplugged.** If the panel hears another
+> control panel on the bus before sending, it stays silent and reports it. Settings are – as with the CP Plus – made
+> **only in the web interface**, not on the display.
+
+**What you need**
+- Panel firmware **0.2.24** or newer (in all panel firmwares with LIN, off by default).
+- A **LIN transceiver** (TJA1020/TJA1021 module, MCP2025 similar) – **never** connect the LIN bus directly to the ESP32.
+- An RJ12 cable (6P6C) to the Combi.
+
+![Wiring Truma Combi direct](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_combi_direkt.svg)
+
+**1. Connect the transceiver as master**
+
+| Transceiver | Connection |
+|---|---|
+| VBAT / VS | **+12 V** vehicle supply (fused) |
+| GND | vehicle ground **and** panel GND |
+| LIN | LIN line to the Combi (step 2) |
+| RXD | panel **RX pin** (pull-up 4.7 kΩ to 3.3 V, usually already on ready-made modules) |
+| TXD | panel **TX pin** |
+| SLP / NSLP (MCP2025: CS) | **3.3 V** or a GPIO as **enable pin** |
+| "Master" jumper / 1 kΩ | **close or fit** – here the panel is the master. On some modules also **bridge LIN and INH** |
+
+The pins are the same as for the CP Plus (table under [Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus)),
+e.g. CrowPanel P4: UART1 socket, RX GPIO 48, TX GPIO 47.
+
+**2. LIN line to the Combi**
+- RJ12 socket on the **Combi**: **pin 3 = LIN**, **pin 5 = ground**. **Unplug the CP Plus** (or don't connect it at all).
+
+**3. Switch on in the web interface**
+- Web interface → **Settings (gear) → Gas/Heating** → **"Heater on the LIN bus"**.
+- Choose **Heater: Truma Combi direct (without CP Plus, beta)**, below it **Combi gas** or **Combi D (diesel)**.
+- Check **UART**, **RX pin**, **TX pin** and the **enable pin** if used. Takes effect immediately, no restart.
+- After switching on (and after every panel restart) the heater is **off** – it is only switched on by command.
+
+**4. Check – what the status means** (line below "Combi direct")
+
+| Status | Meaning | What to do |
+|---|---|---|
+| "Waiting for the Combi …" | the panel is sending, the Combi has not answered yet | wait a moment |
+| "No response from the Combi (LIN)" | nothing comes back | **swap RX and TX**, check 12 V and ground at the transceiver, master jumper, RJ12 pins 3/5 |
+| "A control panel is already sending on the LIN bus (CP Plus?) – please unplug it" | another master is on the bus | unplug the CP Plus – the panel only sends once the bus is free |
+| "Fault on the LIN bus – is a CP Plus still connected?" | its own frames come back corrupted | CP Plus unplugged? Check the line |
+| "OK" | connected | done |
+| "Fault – reset it in the web interface" / "Fault, code …" | the Combi reports a fault | fix the cause, then **"Reset fault"** |
+
+**5. Operation**
+- Same heater tile as with the CP Plus (device "Truma CP Plus" in the editor) – tapping opens:
+  - **Heating** on/off, room temperature 5–30 °C, **eco/high**
+  - **Boiler**: off, eco 40 °C, hot 60 °C, **boost** (up to 40 min or until the water is hot; room heating pauses until
+    the water reaches 50 °C, then it continues with "hot")
+  - **Energy**: gas, mix 900/1800 W, electric 900/1800 W (electric only on the Combi E)
+- **"Reset fault"** (web interface or heater page, long press): Combi off, 10 s of silence on the bus – this resets the
+  fault, afterwards it continues as set.
+- Tip: set a page in the editor to **"Whole page: heater"** – it additionally shows burner state, frost protection,
+  230 V and the Combi's state.
+
+**Good to know**
+- After switching off the panel keeps sending for 20 s (otherwise the Combi would start the boiler when shutting down).
+- If the panel is missing (power off, restart), the Combi gets no more commands – like with an unplugged CP Plus.
+- Only **one** heater runs on the LIN bus at a time (CP Plus, Combi direct **or** Alde).
 
 ### ♨️ Alde
 
