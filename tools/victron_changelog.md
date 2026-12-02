@@ -2,6 +2,70 @@
 
 Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet – Rückmeldungen willkommen.
 
+## 0.2.24 – 2026-12-02
+
+CYD 2,8" mit Firmware 0.2.24 (gleicher Stand wie Simple Open Camper). Das Waveshare 7" bleibt auf 0.2.11.
+
+**Neu**
+- 🔌 **Phoenix-Wechselrichter über den GX schalten** *(Beta, ungetestet)* – hängt der Phoenix per VE.Direct an einem
+  Cerbo GX bzw. Venus OS (z. B. Raspberry Pi), lässt er sich jetzt auch über den GX (MQTT) **Ein / Aus / ECO**
+  schalten: Wechselrichter-Kachel des GX 2 s drücken. GX, VRM und Display zeigen denselben Stand, auch wenn im VRM
+  umgeschaltet wird; Bluetooth ist dafür nicht nötig. Am GX muss MQTT im LAN eingeschaltet sein (Rückmeldung eines
+  Testers, Issue #12).
+- ⚡ **BrightEMS-Power-Stations** *(Beta, ungetestet)* – alles, was mit der App BrightEMS läuft: Fossibot
+  F2400/F3600 (Pro), AFERIY P210/P310, Sydpower N052/N066, ABOK. Ladestand, Leistung rein/raus, Restzeit, AC- und
+  DC-Ausgang schalten. Protokollwissen aus [ESP-FBot](https://github.com/Ylianst/ESP-FBot) (Apache-2.0), eigene Umsetzung.
+- 🛞 **Reifendruck per Bluetooth** *(Beta, ungetestet)* – Sensoren von SuperSense und baugleiche (Werbepakete, keine
+  Verbindung): Druck, Temperatur, Batterie je Rad als Kachel. Weboberfläche → Karte „Reifendruck“: suchen (dabei das Rad
+  drehen), hinzufügen, Rad zuordnen. Ab Werk aus.
+- 💡 **Shelly Plus RGBW PM** *(Beta, ungetestet)* – im Modus „Light“ vier Dimmer-Kacheln, im Modus „RGB“/„RGBW“ eine
+  Licht-Kachel in der Farbe des Lichts (Ein/Aus; Helligkeit wie eingestellt). Issue #15.
+
+**Behoben**
+- Shelly per Bluetooth: Nimmt ein Shelly die Anfrage nicht an („Senden fehlgeschlagen“), versucht es das Display jetzt
+  auch ohne Bestätigung; der Status nennt die Fehlernummer (für Rückmeldungen).
+
+## 0.2.9 – 2026-11-29
+
+**Neu**
+- 🖥️ **Waveshare 7": Quellcode im Repository** – Ordner `waveshare/`, eigenes PlatformIO-Projekt mit eigenem
+  Paketordner (CYD und Waveshare bauen sich gegenseitig das Framework nicht neu). Bauen: `pio run -d waveshare`.
+- 🖥️ **Waveshare 7" Firmware 0.2.11** (Stand Simple Open Camper 0.2.11) mit der Phoenix-Korrektur unten.
+- 📟 **README: GX Display Emulation (Waveshare 7")** *(Beta)* – Beschreibung mit vier Screenshots: eine ganze Seite wie
+  das Display eines Victron GX (Kurzinfo, Übersicht, Füllstände, Meldungen, Einstellungen), Werte per MQTT vom Cerbo GX.
+  Die passende Waveshare-Firmware folgt mit dem nächsten Update.
+
+**Behoben**
+- Phoenix Inverter Smart *(Beta)*: Ein / Aus / ECO schaltete nicht (Rückmeldung eines Testers). Befehle und Startfolge
+  jetzt wie beim Phoenix üblich (Befehlsbyte 0x03 statt 0x00, längere Startfolge). Als „bestätigt“ gilt nur noch der
+  gewünschte Modus – vorher reichte der alte Stand, den der Wechselrichter laufend mitschickt. Klappt das Umschalten
+  nicht, zeigt die Kachel den echten Modus und „Gerät hat den Schalter nicht bestätigt“.
+- Phoenix im ECO-Modus mit Last zeigte „Wechselrichter an“ wie im normalen Betrieb – jetzt „ECO – Wechselrichter an“.
+- Fehlersuche: Bei eingeschaltetem Debug-Log schreibt das Panel die ersten Antworten des Phoenix je Verbindung mit
+  (Weboberfläche → Fehlersuche).
+
+## 0.2.8 – 2026-11-29
+
+**Neu**
+- 🔌 **Phoenix Inverter Smart per Bluetooth** *(Beta, ungetestet)* – Victron-Datensatz 0x03 („Instant Readout“):
+  Kachel „Wechselrichter“ mit AC-Leistung (VA) und Zustand (Aus, Sparbetrieb/ECO, Wechselrichter an, Fehler), dazu
+  Batteriespannung, AC-Spannung und -Strom. Hinzufügen wie die anderen Victron-Geräte mit dem Schlüssel aus VictronConnect.
+  **Ein / Aus / ECO** schalten: Kachel 2 s drücken → drei Knöpfe. Wie beim Orion per kurzer Bluetooth-Verbindung mit der
+  PIN aus VictronConnect (ab Werk 000000, Knopf „PIN“ in der Weboberfläche).
+- 🔌 **Shelly per Bluetooth schalten** *(Beta, ungetestet)* – Shelly Plus/Pro/Gen3/Gen4 (z. B. Plus 1, Plus 2PM,
+  Plus Uni) ohne WLAN direkt per Bluetooth (Shelly-API „BLE RPC“, Passwort möglich). Weboberfläche → „Shelly per
+  Bluetooth“: einschalten, suchen, hinzufügen; ab Werk aus. Je Relais eine Kachel (Bernstein = an), kurz gedrückt halten
+  schaltet um; Leistung/Energie, wenn der Shelly misst. **Shelly Plus Uni:** zusätzlich eine Kachel mit Spannung,
+  Temperatur-/Feuchtefühlern (DS18B20/DHT22), Eingängen und Impulszähler. Stand alle 30 s, Befehle sofort; bis 8 Shellys.
+  Build-Schalter `-DWITH_SHELLY_BLE=0`.
+- 🖥️ **Waveshare 7" (Firmware 0.2.10, gleicher Stand wie Simple Open Camper 0.2.10)** – Phoenix Inverter Smart mit
+  Ein / Aus / ECO (Kachel antippen) und **Shelly per Bluetooth** *(Beta, ungetestet)*: am Display unter Einstellungen →
+  „Shelly (BT)“ einschalten, suchen, hinzufügen (ab Werk aus); Messwerte des Plus Uni in der Unterzeile der Kachel.
+
+**Behoben**
+- Englisch: Die Wechselrichter-Kachel hieß „Inverting“ statt „Inverter“ (Gerätename und Zustand waren dasselbe Wort).
+  Der Zustand heißt jetzt „Wechselrichter an“ / „Inverting“.
+
 ## 0.2.7 – 2026-11-23
 
 **Neu**

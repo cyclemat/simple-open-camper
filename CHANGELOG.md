@@ -3,6 +3,39 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.24 – in Arbeit
+
+**Neu**
+- ⚡ **BrightEMS-Power-Stations** *(Beta, ungetestet)* – alles, was mit der App BrightEMS läuft: Fossibot F2400/F3600
+  (Pro), AFERIY P210/P310 (wohl auch P300), Sydpower N052/N066, ABOK. Ladestand, Leistung rein/raus, Restzeit, AC- und
+  DC-Ausgang schalten. Protokollwissen aus [ESP-FBot](https://github.com/Ylianst/ESP-FBot) (Apache-2.0), eigene
+  Umsetzung (Issue #4).
+- 🔌 **Phoenix-Wechselrichter am GX schalten** *(Beta, ungetestet)* – hängt ein Phoenix per VE.Direct an einem Cerbo GX
+  bzw. Venus OS, lässt er sich jetzt auch über den GX (MQTT) **Ein / Aus / ECO** schalten, wie bisher per Bluetooth.
+  GX, VRM und Panel zeigen denselben Stand; Bluetooth ist dafür nicht nötig. Anzeige „ECO – Wechselrichter an“ auch
+  über den GX (Victron Edition Issue #12).
+- 💡 **Shelly Plus RGBW PM per Bluetooth** *(Beta, ungetestet)* – neben `light:N` (Modus „Light“, 4 Dimmer) jetzt auch
+  die Bausteine `rgb:N` / `rgbw:N` (Farbmodus): Ein/Aus und Helligkeit, Kachel in der Farbe des Lichts
+  (Victron Edition Issue #15).
+- 🖥️ **Freenove 2,8" Touch (FNK0104B, ESP32-S3)** *(Beta, ungetestet)* – als **Zusatzdisplay** (`freenove28-remote`)
+  und als **Satellit mit Display** (`freenove28`), gleiche Oberfläche wie das CYD. Mit 8 MB PSRAM und 16 MB Flash viel
+  Platz (zwei App-Bereiche à 6,25 MB, Updates über die Weboberfläche ohne Updater), kapazitiver Touch (keine
+  Kalibrierung), microSD für den Debug-Log, RGB-LED als Ampel des Zusatzdisplays. Frei: Stecker „Expanded IO“
+  (GPIO 2, 3, 14, 21). Pinbelegung aus den Freenove-Unterlagen, eigene Umsetzung (Victron Edition Issue #15).
+
+**Verbessert**
+- Victron Edition: Shelly per Bluetooth (Kacheln, Weboberfläche) steht jetzt auch im Hauptprojekt – war bisher nur im
+  Beta-Repo; Reifendruck (Beta, ab Werk aus) ist in der Victron Edition eingebaut. Export: `user_icons.h` und
+  `shelly_ble.cpp` ergänzt, Alpha-Filter abschaltbar (`VB_TPMS=0`).
+
+**Behoben**
+- Shelly per Bluetooth: lehnt ein Shelly das Schreiben mit Bestätigung ab („Senden fehlgeschlagen“), wird es ohne
+  Bestätigung wiederholt; der Status nennt die Fehlernummer.
+- 📐 **Wasserwaage:** Grad- und Minuszeichen erschienen als „Â°“ bzw. „â“ mit Kästchen, die Unterzeile lag über dem
+  Namen. Zeichen korrigiert (auch das schmale Leerzeichen vor „%“ bei der Dimmer-Helligkeit), die Unterzeile der Victron-,
+  Heizungs- und Sensor-Kacheln bleibt jetzt einzeilig; auf der Wasserwaagen-Kachel steht unten nur, was zu tun ist,
+  längs/quer in der Detailansicht (Issue #1).
+
 ## 0.2.23 – 2026-12-02
 
 **Neu**

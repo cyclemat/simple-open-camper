@@ -95,6 +95,17 @@ static const PinInfo PINS[] = {
     {20, true, false, true, "UART0 RX (Log läuft über USB, daher frei)"},
     {21, true, false, true, "UART0 TX (Log läuft über USB, daher frei)"},
 };
+#elif SAT_BOARD_FN28
+// Freenove FNK0104B (ESP32-S3, 2,8" Touch): Display (10–13, 45, 46), Touch/Audio-I2C (15–18), Audio (1, 4–8),
+// microSD (38–41, 47, 48), RGB-LED (42), Akku-Messung (9) und USB (19, 20) sind fest belegt. Frei: Stecker
+// "Expanded IO" (GPIO 2, 3, 14, 21).
+static const char *CHIP_NAME = "ESP32-S3 (Freenove 2,8\")";
+static const PinInfo PINS[] = {
+    {2, true, true, true, "Stecker Expanded IO"},
+    {3, true, true, true, "Stecker Expanded IO – Startpin (JTAG-Auswahl)"},
+    {14, true, false, true, "Stecker Expanded IO"},
+    {21, true, false, true, "Stecker Expanded IO"},
+};
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
 // ESP32-S3 (DevKitC-1). GPIO 19/20 USB, 26–32 Flash, 33–37 bei Octal-PSRAM (N8R8, N16R8) belegt.
 static const char *CHIP_NAME = "ESP32-S3";

@@ -93,7 +93,7 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 - 🔋 **Akkus mit Bluetooth-BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(Beta)*,
   JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: Ladezustand, Spannung, Strom, Temperatur, Zellen –
   nur lesen; Kopplungs-PIN bzw. Passwort aus der Hersteller-App möglich
-- ⚡ **Power Stations** per Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow: Ladestand, Leistung, AC-/DC-Ausgang schalten
+- ⚡ **Power Stations** per Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS (Fossibot, AFERIY, Sydpower): Ladestand, Leistung, AC-/DC-Ausgang schalten
 - 💧 **SuperSense-Tankmodul** *(Beta)* – bis zu vier Tanksensoren per Bluetooth
 - 💧 **Simarine STRx** *(STR1 getestet, STR2/STR3 Beta)* – Tanksensoren STR1/STR2/STR3 per Bluetooth-Broadcast, offen oder verschlüsselt
 - 📐 **Wasserwaage** *(mit MPU-6050 getestet, Ruuvi Beta)* – Wohnwagen (Seite und Stützrad in cm) oder Reisemobil (Keilhöhe je Rad), Sensor: Satellit
@@ -741,6 +741,10 @@ Pull Requests mit neuen oder verbesserten Übersetzungen sind sehr willkommen!
   allen Zellen als Kästchen – die höchste orange, die niedrigste blau umrandet, dazu die Differenz (Δ).
 - PIN/Passwort und Entfernen gibt es nur in den Einstellungen, nicht im Fenster der Kachel.
 - Nur lesen – am Akku wird nichts geschaltet oder eingestellt. Power Stations: AC-/DC-Ausgang schaltbar.
+- **BrightEMS** *(Beta, ungetestet)*: alle Power Stations, die mit der App **BrightEMS** laufen – Fossibot F2400/F3600
+  (Pro), AFERIY P210/P310, Sydpower N052/N066, ABOK. Erkannt am Namen („FOSSIBOT…“, „SYDPOWER…“, „AFERIY…“,
+  „POWER-…“) bzw. am Bluetooth-Dienst A002; wird sie nicht erkannt, im Editor (Reiter Akkus → Suchen) unter „Andere
+  Bluetooth-Geräte in der Nähe“ von Hand **BrightEMS** wählen. Ladestand, Leistung rein/raus, Restzeit, AC- und DC-Ausgang schalten.
 
 ### 💧 Simarine STRx-Tanksensoren *(STR1 getestet, STR2/STR3 Beta)*
 
@@ -1793,6 +1797,7 @@ gekennzeichnet. Vielen Dank an die Autorinnen und Autoren!
 | | [IAmTheMitchell/renogy-ble](https://github.com/IAmTheMitchell/renogy-ble) | Apache-2.0 | Geräteerkennung, Smart Shunt 300, Akku Pro |
 | Power Stations (`src/bms_ps.inc`) | [Patrick762/bluetti-bt-lib](https://github.com/Patrick762/bluetti-bt-lib), [warhammerkid/bluetti_mqtt](https://github.com/warhammerkid/bluetti_mqtt) | MIT | Bluetti: Modbus-Register, Verschlüsselung neuerer Modelle |
 | | [madninjaskillz/allpowers-ble](https://github.com/madninjaskillz/allpowers-ble) | MIT | Allpowers |
+| | [Ylianst/ESP-FBot](https://github.com/Ylianst/ESP-FBot) | Apache-2.0 | BrightEMS (Fossibot, AFERIY, Sydpower): Dienst, Anfrage, Register – eigene Umsetzung |
 | | [flip-dots/SolixBLE](https://github.com/flip-dots/SolixBLE) | MIT | Anker SOLIX: Anmeldung, Pakete, Feldzuordnung je Modell |
 | | [rabits/ha-ef-ble](https://github.com/rabits/ha-ef-ble) | Apache-2.0 | EcoFlow: Anmeldung, Verschlüsselung, Datenstrukturen; **Schlüsseltabelle übernommen** (`src/third_party/ecoflow/ef_keydata.h`) |
 | Rundes Panel (`src/board_crowpanel146.cpp`) | [Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display](https://github.com/Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display) | keine Lizenzangabe | Pinbelegung, Startbefehle des Displays |

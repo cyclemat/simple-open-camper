@@ -20,12 +20,12 @@ FILES = [
     "src/truma.cpp", "src/truma.h", "src/mopeka.cpp", "src/mopeka.h", "src/truma_inetx.cpp", "src/truma_inetx.h",
     "src/hymer.cpp", "src/hymer.h", "src/hobby.h", "src/hymer_tls.cpp", "src/hymer_tls.h", "src/settings.h", "src/sat_proto.h", "src/app.h", "src/web_server.h", "src/hymer_cloud.h", "src/truma_heat.h", "src/victron.cpp", "src/victron.h", "src/net.h",
     # Orion per Bluetooth bedienen; votronic.h nur als leere Kopfdatei (truma.cpp bindet sie ein, im Display aus)
-    "src/victron_ctl.cpp", "src/victron_ctl.h", "src/votronic.h", "src/shelly_ble.h", "src/z2m.h",
+    "src/victron_ctl.cpp", "src/victron_ctl.h", "src/votronic.h", "src/shelly_ble.h", "src/shelly_ble.cpp", "src/z2m.h",
     "src/i18n/i18n.cpp", "src/i18n/i18n.h", "src/i18n/en.h", "src/dbglog.cpp", "src/dbglog.h",
     "src/fonts/fonts.h", "src/fonts/icons.h", "src/fonts/font_ui_16.c", "src/fonts/font_ui_20.c",
     "src/fonts/font_ui_26.c", "src/fonts/font_ui_40.c",
     "src/fonts/font_icons_24.c",
-    "src/ui/theme.h", "src/lv_psram_alloc.c",
+    "src/ui/theme.h", "src/user_icons.h", "src/lv_psram_alloc.c",   # user_icons.h: theme.h bindet sie ein (im Display aus)
     # Power Stations (bms_ps.inc) mit EcoFlow-Verschluesselung (micro-ecc), Version, Updater, Satelliten-Kopfdateien
     "src/bms_ps.inc", "src/soc_version.h", "src/updater_link.cpp", "src/updater_link.h", "src/panelsat_pair.h",
     "src/sat/sat_config.h", "src/sat/sat_io.h",
@@ -108,9 +108,11 @@ build_flags =
     -DSAT_BOARD_CYD=1
     -DSAT_VICTRON_ONLY=1
     -DWITH_VICTRON_CTL=1
+    -DWITH_SHELLY_BLE=1          ; Shelly Gen2+ per Bluetooth schalten (Beta), ab Werk aus (Weboberflaeche)
     -DDBGLOG_CYD_SD=1
     -DSAT_BIG_FONT=1
     -DWITH_BMS=1
+    -DWITH_TPMS=1                ; Reifendruck per Bluetooth (Beta), ab Werk aus (Weboberflaeche)
     -DBMS_SUPERB_ON=${bms.superb}
     -DBMS_PQ_ON=${bms.power_quarry}
     -DBMS_DALY_ON=${bms.daly}
@@ -210,13 +212,17 @@ STRIP = {
 }
 
 
-# Alpha-Funktionen (Wunsch des Nutzers: im Hauptprojekt vorhanden, aber im oeffentlichen Repo nicht erkennbar).
-# Reifendruck (src/tpms.*): Bloecke "#if WITH_TPMS … #endif", Einbindung, Bedingungen, Weboberflaeche, Woerterbuecher.
+# Reifendruck (src/tpms.*) in der Victron Edition: seit 2026-12-02 als Beta dabei (Wunsch des Nutzers: "wenn Platz ist,
+# drin lassen"), -DWITH_TPMS=1. Auf False setzen = wieder als Alpha herausfiltern (Bloecke "#if WITH_TPMS … #endif",
+# Einbindung, Bedingungen, Weboberflaeche, Woerterbuecher).
+TPMS_IN_EDITION = os.environ.get("VB_TPMS", "1") == "1"   # VB_TPMS=0: ohne Reifendruck exportieren
 import re as _re
 ALPHA_WORDS = _re.compile(r"tpms|TPMS|Reifen|Rad drehen|vorne links|vorne rechts|hinten links|hinten rechts")
 
 
 def strip_alpha(rel, text):
+    if TPMS_IN_EDITION:
+        return text
     if rel.endswith((".cpp", ".h", ".c", ".inc")):
         text = _re.sub(r"(?ms)^[ \t]*#if WITH_TPMS\b.*?^[ \t]*#endif[^\n]*\n", "", text)
         text = _re.sub(r"(?m)^[ \t]*#include \"(\.\./)?tpms\.h\"[^\n]*\n", "", text)
@@ -265,7 +271,9 @@ def write(rel, text):
 
 
 # frueher exportiert, jetzt nicht mehr (Alpha) – im Ziel-Repo entfernen
-REMOVED = ["src/tpms.h", "src/tpms.cpp"]
+REMOVED = [] if TPMS_IN_EDITION else ["src/tpms.h", "src/tpms.cpp"]
+if TPMS_IN_EDITION:
+    FILES += ["src/tpms.h", "src/tpms.cpp"]
 
 
 def main():
@@ -280,7 +288,9 @@ def main():
         shutil.copyfile(src, dst)
         strip(rel, dst)
     filter_dict("src/i18n/en.h")
-    write("platformio.ini", PLATFORMIO_INI)
+    ini = PLATFORMIO_INI if TPMS_IN_EDITION else "".join(
+        l for l in PLATFORMIO_INI.splitlines(True) if "-DWITH_TPMS=1" not in l)
+    write("platformio.ini", ini)
     write(".gitignore", GITIGNORE)
     write(".github/workflows/build.yml", WORKFLOW)
     shutil.copyfile(os.path.join(ROOT, "tools", "victron_readme.md"), os.path.join(DST, "README.md"))

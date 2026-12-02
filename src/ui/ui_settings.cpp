@@ -2915,7 +2915,8 @@ static void ef_uid_cb(lv_event_t *) {
 static void build_bms(BmsCat cat) {
   bool ps = cat == BMS_CAT_PS;
   if (ps)
-    heading("Power Stations", "Bluetti, Allpowers, Anker SOLIX und EcoFlow per Bluetooth – ungetestet. Die App des Herstellers "
+    heading("Power Stations", "Bluetti, Allpowers, Anker SOLIX, EcoFlow und BrightEMS (Fossibot, AFERIY) per Bluetooth – "
+                              "ungetestet. Die App des Herstellers "
                               "vorher schließen; Anker: beim ersten Verbinden ggf. die Taste an der Power Station drücken. "
                               "Antippen zeigt alle Werte; dort lassen sich AC- und DC-Ausgang ein- und ausschalten.");
   else if (cat == BMS_CAT_SENSOR)

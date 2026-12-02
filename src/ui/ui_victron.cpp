@@ -104,8 +104,8 @@ static std::string deg_text(float v, bool sign) {
   for (char *p = b; *p; p++)
     if (*p == '.') *p = ',';
   std::string s = b;
-  if (sign && fabsf(v) >= 0.05f) s = (v > 0 ? "+" : "â") + s;
-  return s + "Â°";
+  if (sign && fabsf(v) >= 0.05f) s = (v > 0 ? "+" : "\xE2\x88\x92") + s;   // U+2212 Minus
+  return s + "\xC2\xB0";   // Gradzeichen
 }
 static lv_color_t lv_state_color(uint8_t st) { return st == 0 ? C_GREEN : st == 1 ? C_AMBER : C_RED; }
 static std::string cm_bare(float v) {
@@ -258,8 +258,7 @@ VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
     case VIC_LEVEL:   // Wasserwaage: groesste Neigung gross, darunter was zu tun ist
       t.value = deg_text(std::max(fabsf(v.lv_pitch), fabsf(v.lv_roll)), false);
       t.accent = lv_state_color(v.lv_state);
-      t.sub = v.note;
-      if (big && v.lv_state) t.sub += tr("  ·  längs ") + deg_text(v.lv_pitch, true) + tr(", quer ") + deg_text(v.lv_roll, true);
+      t.sub = v.note;   // laengs/quer stehen in der Detailansicht (Zeile passt sonst nicht auf die Kachel)
       break;
     case VIC_TANK: {   // erster Tank gross, weitere darunter
       int first = -1;

@@ -48,6 +48,7 @@ static const char *SUBS[] = {
     "vebus/+/Ac/Out/#",                 // MultiPlus/Quattro: Wechselrichter-Ausgang
     "inverter/+/Ac/Out/#",              // Phoenix-Wechselrichter (VE.Direct)
     "inverter/+/State",
+    "inverter/+/Mode",                  // 2 ein, 4 aus, 5 ECO (schaltbar ueber den GX)
     "inverter/+/Dc/0/Voltage",
     "inverter/+/CustomName",
     "inverter/+/ProductName",
@@ -163,6 +164,7 @@ struct Data {
   // Wechselrichter: eigenstaendig (Dienst inverter/multi) oder Ausgang eines MultiPlus/Quattro (vebus)
   bool inv = false;
   int inv_state = -1;
+  int inv_inst = -1, inv_mode = -1;   // Phoenix am VE.Direct (Dienst "inverter"): Instanz und Modus 2/4/5
   float inv_p = NAN, inv_v = NAN, inv_i = NAN, inv_dc_v = NAN;
   std::string inv_custom, inv_product;
   float vb_out_p = NAN, vb_out_v = NAN, vb_out_i = NAN;
@@ -485,6 +487,11 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
     else if (path == "Ac/Out/L1/V") d.inv_v = v;
     else if (path == "Ac/Out/L1/I") d.inv_i = v;
     else if (path == "State") d.inv_state = to_int(v);
+    else if (path == "Mode" && svc == "inverter") {   // Phoenix (VE.Direct): 2 ein, 4 aus, 5 ECO
+      int m = to_int(v);
+      d.inv_mode = (m == 2 || m == 4 || m == 5) ? m : -1;
+      d.inv_inst = inst;
+    }
     else if (path == "Dc/0/Voltage") d.inv_dc_v = v;
     else if (path == "CustomName") d.inv_custom = str;
     else if (path == "ProductName") d.inv_product = str;
@@ -774,6 +781,10 @@ static bool tile(int t, VictronInfo &v) {
     v.can_limit = !isnan(d.chg_limit);
     v.can_mode = d.chg_mode >= 0;
     v.mode_set = 1;
+  } else if (t == T_INVERTER && d.inv && d.inv_inst >= 0 && d.inv_mode >= 0) {   // Phoenix am GX (VE.Direct)
+    v.mode = d.inv_mode;
+    v.can_mode = true;
+    v.mode_set = 2;   // Ein (2) / Aus (4) / ECO (5) – gleiche Werte wie per Bluetooth
   }
   switch (t) {
     case T_SOLAR: {
@@ -838,6 +849,7 @@ static bool tile(int t, VictronInfo &v) {
       if (d.inv) {
         v.name = !d.inv_custom.empty() ? d.inv_custom : tr("Wechselrichter");
         v.state = d.inv_state;
+        if (d.inv_mode == 5 && d.inv_state == 9) v.state = VIC_STATE_ECO_ON;   // ECO mit Last (wie per Bluetooth)
         v.ac_w = d.inv_p;
         v.ac_v = d.inv_v;
         v.ac_i = d.inv_i;
@@ -1035,6 +1047,10 @@ bool cerbo_set_mode(const std::string &key, int mode) {
       if (mode != 1 && mode != 4) return false;
       path = "charger/" + std::to_string(d.chg_inst) + "/Mode";
       d.chg_mode = mode;
+    } else if (t == T_INVERTER && d.inv && d.inv_inst >= 0 && d.inv_mode >= 0) {   // Phoenix am GX (VE.Direct)
+      if (mode != 2 && mode != 4 && mode != 5) return false;
+      path = "inverter/" + std::to_string(d.inv_inst) + "/Mode";
+      d.inv_mode = mode;   // gleich anzeigen, der GX bestaetigt mit dem neuen Wert
     } else {
       return false;
     }

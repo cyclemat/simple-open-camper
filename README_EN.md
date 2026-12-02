@@ -94,7 +94,7 @@ of your motorhome. You build the layout in the browser editor served by the pane
 - 🔋 **Batteries with Bluetooth BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(beta)*,
   JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: state of charge, voltage, current, temperature,
   cells – read-only; pairing PIN or password from the manufacturer's app supported
-- ⚡ **Power stations** over Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow: charge level, power, switch AC/DC output
+- ⚡ **Power stations** over Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS (Fossibot, AFERIY, Sydpower): charge level, power, switch AC/DC output
 - 💧 **SuperSense tank module** *(beta)* – up to four tank sensors over Bluetooth
 - 💧 **Simarine STRx** *(STR1 tested, STR2/STR3 beta)* – tank sensors STR1/STR2/STR3 via Bluetooth broadcast, open or encrypted
 - 📐 **Spirit level** *(tested with MPU-6050, Ruuvi beta)* – caravan (side and jockey wheel in cm) or motorhome (ramp height per wheel), sensor:
@@ -720,6 +720,10 @@ Pull requests with new or improved translations are very welcome!
   cells as boxes – highest outlined orange, lowest blue, plus the difference (Δ).
 - PIN/password and removing are only in the settings, not in the tile window.
 - Read-only – nothing is switched or changed on the battery. Power stations: AC/DC output can be switched.
+- **BrightEMS** *(beta, untested)*: all power stations that work with the **BrightEMS** app – Fossibot F2400/F3600
+  (Pro), AFERIY P210/P310, Sydpower N052/N066, ABOK. Detected by name ("FOSSIBOT…", "SYDPOWER…", "AFERIY…",
+  "POWER-…") or the Bluetooth service A002; if not detected, pick **BrightEMS** by hand in the editor (Batteries tab →
+  Search) under "Other Bluetooth devices nearby". Charge level, power in/out, remaining time, switch AC and DC output.
 
 ### 💧 Simarine STRx tank sensors *(STR1 tested, STR2/STR3 beta)*
 
@@ -1707,6 +1711,7 @@ authors!
 | | [IAmTheMitchell/renogy-ble](https://github.com/IAmTheMitchell/renogy-ble) | Apache-2.0 | Device detection, Smart Shunt 300, Pro battery |
 | Power stations (`src/bms_ps.inc`) | [Patrick762/bluetti-bt-lib](https://github.com/Patrick762/bluetti-bt-lib), [warhammerkid/bluetti_mqtt](https://github.com/warhammerkid/bluetti_mqtt) | MIT | Bluetti: Modbus registers, encryption of newer models |
 | | [madninjaskillz/allpowers-ble](https://github.com/madninjaskillz/allpowers-ble) | MIT | Allpowers |
+| | [Ylianst/ESP-FBot](https://github.com/Ylianst/ESP-FBot) | Apache-2.0 | BrightEMS (Fossibot, AFERIY, Sydpower): service, request, registers – own implementation |
 | | [flip-dots/SolixBLE](https://github.com/flip-dots/SolixBLE) | MIT | Anker SOLIX: login, packets, field mapping per model |
 | | [rabits/ha-ef-ble](https://github.com/rabits/ha-ef-ble) | Apache-2.0 | EcoFlow: login, encryption, data structures; **key table taken over** (`src/third_party/ecoflow/ef_keydata.h`) |
 | Round panel (`src/board_crowpanel146.cpp`) | [Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display](https://github.com/Elecrow-RD/CrowPanel-1.46inch-HMI-ESP32-Rotary-Display) | no licence stated | Pin assignment, display init commands |

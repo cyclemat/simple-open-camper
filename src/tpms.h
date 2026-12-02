@@ -8,9 +8,9 @@
 //          [14] Batterie-Code (Formel der App -> mV); Name "TPMS<Rad>_…" bzw. "SSPS-<FL|FR|RL|RR|PS>-…"
 // Ob der Druck absolut oder relativ ist, verraet die App nicht – angezeigt wird der Wert wie gesendet.
 //
-// ALPHA (Wunsch des Nutzers 2026-11-19): liegt im Repo, wird aber nirgends kompiliert. Ohne WITH_TPMS gelten die
-// leeren Fassungen unten, tpms.cpp ist dann leer und muss nicht gebaut werden. Einschalten: -DWITH_TPMS=1 und
-// tpms.cpp in den build_src_filter. Zur Laufzeit zusaetzlich BLE_P_TPMS (ble_proto_on).
+// Seit 2026-12-02 als Beta in der Victron Edition (CYD, -DWITH_TPMS=1); im Hauptprojekt weiter aus. Ohne WITH_TPMS
+// gelten die leeren Fassungen unten, tpms.cpp ist dann leer und muss nicht gebaut werden. Einschalten: -DWITH_TPMS=1
+// und tpms.cpp in den build_src_filter. Zur Laufzeit zusaetzlich BLE_P_TPMS (ble_proto_on), ab Werk aus.
 #pragma once
 #include <math.h>
 #include <stdint.h>

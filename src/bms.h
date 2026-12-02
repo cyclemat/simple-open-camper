@@ -77,6 +77,9 @@
 #ifndef BMS_ECOFLOW_ON
 #define BMS_ECOFLOW_ON 1       // EcoFlow Delta 2/River 2/River 3/Delta 3 (braucht die EcoFlow-Benutzer-ID, ~80 KB Flash)
 #endif
+#ifndef BMS_BRIGHTEMS_ON
+#define BMS_BRIGHTEMS_ON 1     // App "BrightEMS": Fossibot, AFERIY, Sydpower, ABOK (nach ESP-FBot, Apache-2.0)
+#endif
 
 // SuperSense (comworks) Tankmodul "SSBT…" (bis 4 Tanksensoren, auch Sensoren mit eingebautem Bluetooth) – BETA,
 // UNGETESTET: Protokoll aus der Android-App rekonstruiert (docs/protokolle/supersense_ble.md). Ab Werk aus, nur die
@@ -144,7 +147,8 @@ enum BmsModel : uint8_t {
   BMS_SIMARINE = 29, // Simarine STRx Tanksensor (nur Werbepakete)
   BMS_BTHOME = 30,   // BTHome v2 (nur Werbepakete)
   BMS_HEATER = 31,   // China-Dieselheizung
-  BMS_FRIDGE = 32    // Kompressor-Kuehlbox
+  BMS_FRIDGE = 32,   // Kompressor-Kuehlbox
+  BMS_BRIGHTEMS = 33 // Power Station mit App "BrightEMS" (Fossibot, AFERIY, Sydpower, ABOK)
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

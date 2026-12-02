@@ -28,6 +28,7 @@
 #include "../victron_ctl.h"
 #include "../victron.h"
 #include "../bms.h"
+#include "../shelly_ble.h"
 #if WITH_CERBO
 #include "../cerbo.h"
 #endif
@@ -40,9 +41,30 @@
 #include "../generated/splash_cyd_jpg.h"
 #endif
 
+#ifndef SAT_BOARD_FN28
+#define SAT_BOARD_FN28 0
+#endif
+#if SAT_BOARD_FN28
+// ---------------------------------------------------------------- Hardware: Freenove FNK0104B (ESP32-S3, 2,8" Touch)
+// ESP32-S3R8 (8 MB PSRAM), 16 MB Flash. Display ILI9341 240x320 an SPI2 (SCK 12, MOSI 11, MISO 13, CS 10, DC 46,
+// Reset am EN), Licht GPIO 45 (High = an). Touch FT6336U (I2C 0x38: SDA 16, SCL 15, INT 17, RST 18), RGB-LED WS2812
+// an GPIO 42, microSD per SDMMC 4 Bit (dbglog.cpp), kein Lichtsensor. Pinbelegung aus den Freenove-Unterlagen
+// (Schaltplan, Beispiele) – eigene Umsetzung. BETA, ungetestet.
+#ifndef SAT_TOUCH_ROT
+#define SAT_TOUCH_ROT 0   // Drehung des Touch gegenueber dem Bild (0..7), falls Beruehrungen gespiegelt ankommen
+#endif
+#ifndef SAT_LCD_INVERT
+#define SAT_LCD_INVERT 1  // laut Freenove-Einstellung TFT_INVERSION_ON
+#endif
+#ifndef SAT_LDR_PIN
+#define SAT_LDR_PIN -1    // kein Lichtsensor
+#endif
+#define SAT_RGB_WS2812 42
+#else
 // ---------------------------------------------------------------- Hardware: ESP32-2432S028R
 // Display ILI9341 an HSPI (SCK 14, MOSI 13, MISO 12, CS 15, DC 2), Licht GPIO 21.
 // Touch XPT2046 an eigenem SPI (CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36). RGB-LED 4/16/17 (Low = an).
+#endif
 #ifndef SAT_TOUCH_XMIN
 #define SAT_TOUCH_XMIN 300    // Rohwerte des Touch-Controllers an den Raendern – bei Bedarf nachstellen
 #define SAT_TOUCH_XMAX 3900
@@ -56,6 +78,77 @@
 #endif
 
 namespace {
+#if SAT_BOARD_FN28
+class CydDisplay : public lgfx::LGFX_Device {   // Name bleibt, damit der Rest der Datei gleich bleibt
+  lgfx::Panel_ILI9341 panel_;
+  lgfx::Bus_SPI bus_;
+  lgfx::Light_PWM light_;
+  lgfx::Touch_FT5x06 touch_;
+
+ public:
+  CydDisplay() {
+    {
+      auto c = bus_.config();
+      c.spi_host = SPI2_HOST;
+      c.spi_mode = 0;
+      c.freq_write = 40000000;
+      c.freq_read = 16000000;
+      c.spi_3wire = false;
+      c.use_lock = true;
+      c.dma_channel = SPI_DMA_CH_AUTO;
+      c.pin_sclk = 12;
+      c.pin_mosi = 11;
+      c.pin_miso = 13;
+      c.pin_dc = 46;
+      bus_.config(c);
+      panel_.setBus(&bus_);
+    }
+    {
+      auto c = panel_.config();
+      c.pin_cs = 10;
+      c.pin_rst = -1;
+      c.pin_busy = -1;
+      c.panel_width = 240;
+      c.panel_height = 320;
+      c.offset_rotation = 0;
+      c.readable = true;
+      c.invert = SAT_LCD_INVERT;
+      c.rgb_order = false;
+      c.dlen_16bit = false;
+      c.bus_shared = false;
+      panel_.config(c);
+    }
+    {
+      auto c = light_.config();
+      c.pin_bl = 45;
+      c.invert = false;
+      c.freq = 12000;
+      c.pwm_channel = 7;
+      light_.config(c);
+      panel_.setLight(&light_);
+    }
+    {
+      auto c = touch_.config();
+      c.x_min = 0;
+      c.x_max = 239;
+      c.y_min = 0;
+      c.y_max = 319;
+      c.pin_int = 17;
+      c.pin_rst = 18;
+      c.bus_shared = false;
+      c.offset_rotation = SAT_TOUCH_ROT;
+      c.i2c_port = 1;   // eigener I2C-Bus (Port 0 bleibt fuer Wire frei)
+      c.i2c_addr = 0x38;
+      c.pin_sda = 16;
+      c.pin_scl = 15;
+      c.freq = 400000;
+      touch_.config(c);
+      panel_.setTouch(&touch_);
+    }
+    setPanel(&panel_);
+  }
+};
+#else
 class CydDisplay : public lgfx::LGFX_Device {
   lgfx::Panel_ILI9341 panel_;
   lgfx::Bus_SPI bus_;
@@ -125,6 +218,7 @@ class CydDisplay : public lgfx::LGFX_Device {
     setPanel(&panel_);
   }
 };
+#endif
 
 static CydDisplay s_lcd;
 static const int W = 320, H = 240;
@@ -220,6 +314,7 @@ struct Item {
   std::string ctl;   // Cerbo-Schluessel, wenn ueber den GX einstellbar (Bedienfenster beim Antippen)
   bool ract = false;      // Zusatzdisplay: Antippen schaltet ueber das Hauptpanel
   uint32_t lit_rgb = 0;   // Zusatzdisplay: Lichtfarbe einer eingeschalteten Kachel (0 = Bernstein)
+  std::string shb;        // Shelly per Bluetooth: Schluessel "shb:<mac>#switch:0" (Antippen schaltet um)
 };
 
 #if SAT_VICTRON_ONLY
@@ -559,6 +654,51 @@ static void collect_raw(ItemList &s_items) {
 #endif
     s_items.push_back(vic_item(v, "v:" + v.mac));
   }
+#if WITH_SHELLY_BLE
+  // Shelly per Bluetooth: je Relais/Licht eine Kachel (erst nach der ersten Verbindung), dazu die Messwerte (Plus Uni)
+  {
+    std::vector<ControlView> cv;
+    shb_all(cv);
+    for (auto &c : cv) {
+      Item it;
+      it.key = "s:" + c.key;
+      it.name = c.name;
+      it.icon = c.kind == CTL_LIGHT ? ICON_BULB : ICON_POWER;
+      it.shb = c.key;
+      it.on = c.online && c.known && c.on;
+      it.value = !c.known ? std::string("–") : std::string(c.on ? tr("An") : tr("Aus"));
+      if (!c.info.empty()) it.value += "  ·  " + c.info;
+      it.accent = c.online ? C_AMBER : C_TEXT3;
+      s_items.push_back(it);
+    }
+  }
+  for (auto &x : shb_list()) {
+    if (x.sens.empty()) continue;
+    Item it;
+    it.key = "s:" + x.mac + "#sens";
+    it.name = x.name.empty() ? std::string("Shelly") : x.name;
+    bool temp = false;
+    std::string v;
+    for (auto &s : x.sens) {
+      std::string t;
+      int n = atoi(s.comp.c_str() + s.comp.find(':') + 1);
+      switch (s.kind) {
+        case 'V': t = num(s.val, 2, "V"); break;
+        case 'T': t = num(s.val, 1, "°C"); temp = true; break;
+        case 'H': t = num(s.val, 0, "%"); break;
+        case 'P': t = num(s.val, 0, "%"); break;
+        case 'C': t = std::to_string((long)lroundf(s.val)); break;
+        case 'I': t = std::string(tr("Eingang")) + " " + std::to_string(n + 1) + " " + (s.val > 0.5f ? tr("an") : tr("aus")); break;
+      }
+      if (t.empty()) continue;
+      v += (v.empty() ? "" : "  ·  ") + t;
+    }
+    it.value = v.empty() ? std::string("–") : v;
+    it.icon = temp ? ICON_THERMO : ICON_LIGHTNING;
+    it.accent = x.online ? C_BLUE : C_TEXT3;
+    s_items.push_back(it);
+  }
+#endif
 }
 
 static int page_cnt(int p);
@@ -1202,6 +1342,15 @@ static void tile_cb(lv_event_t *e) {
     return;
   }
 #endif
+#if WITH_SHELLY_BLE
+  if (k < s_items.size() && !s_items[k].shb.empty()) {   // Shelly: kurz gedrueckt halten = umschalten
+    if (switch_hold_ok()) {
+      shb_toggle(s_items[k].shb);   // neuer Stand gilt sofort, die naechste Abfrage bestaetigt
+      s_next_ms = 0;                 // gleich neu zeichnen
+    }
+    return;
+  }
+#endif
   // Akku- und MultiPlus-Kacheln: nur lange druecken (tile_long_cb)
   if (k < s_items.size() && s_items[k].sw >= 0 && switch_hold_ok()) {
 #if !SAT_VICTRON_ONLY
@@ -1439,7 +1588,7 @@ static void render() {
     set_text(t.name, it.name);
     set_value(t, it.value);
     // eingeschalteter Schalter: Kachel in Bernstein wie die Lichter am Panel (Zusatzdisplay: Lichtfarbe vom Panel)
-    bool lit = (it.sw >= 0 || it.ract) && it.on;
+    bool lit = (it.sw >= 0 || it.ract || !it.shb.empty()) && it.on;
     lv_color_t lc = it.lit_rgb ? lv_color_hex(it.lit_rgb) : C_AMBER;
     lv_color_t ink = lv_color_brightness(lc) > 150 ? C_INK : lv_color_white();
     lv_obj_set_style_bg_color(t.box, lit ? lc : C_TILE, 0);
@@ -1581,6 +1730,9 @@ static bool s_reset_req = false;
 bool sat_display_reset_requested() { return s_reset_req; }
 
 static void touch_cal_load() {
+#if SAT_BOARD_FN28
+  return;   // kapazitiver Touch liefert Bildpunkte, keine Kalibrierung noetig
+#endif
   uint16_t cal[8];
   Preferences p;
   p.begin("satdisp", true);
@@ -1590,6 +1742,9 @@ static void touch_cal_load() {
 }
 
 static void touch_cal_run() {
+#if SAT_BOARD_FN28
+  return;
+#endif
   uint16_t cal[8];
   s_lcd.setBrightness(cur_bright());
   s_lcd.fillScreen(TFT_BLACK);
@@ -1656,6 +1811,7 @@ bool sat_display_apply(JsonObjectConst c) {
 static uint32_t s_splash_until = 0;   // != 0: Startbild steht noch, LVGL zeichnet noch nicht
 
 static void ldr_loop(uint32_t now) {
+  if (SAT_LDR_PIN < 0) return;   // Board ohne Lichtsensor
   if (now - s_ldr_ms < 500) return;
   s_ldr_ms = now;
   int raw = analogRead(SAT_LDR_PIN);
@@ -1681,18 +1837,24 @@ void sat_display_light(JsonObject o) {
 bool sat_display_night() { return s_auto && s_night_on; }
 
 void sat_display_begin() {
+#ifdef SAT_RGB_WS2812
+  rgbLedWrite(SAT_RGB_WS2812, 0, 0, 0);   // RGB-LED aus
+#else
   for (int p : {4, 16, 17}) {   // RGB-LED aus (Low = an)
     pinMode(p, OUTPUT);
     digitalWrite(p, HIGH);
   }
+#endif
   s_lcd.init();
   s_lcd.setRotation(SAT_DISPLAY_ROTATION);
   touch_cal_load();
   load_cfg();
-  analogRead(SAT_LDR_PIN);   // richtet den Pin als Analogeingang ein – erst danach laesst sich der Bereich setzen
-  analogSetPinAttenuation(SAT_LDR_PIN, ADC_0db);   // empfindlichster Bereich (der LDR liefert nur kleine Spannungen)
-  s_ldr = analogRead(SAT_LDR_PIN);
-  s_night_on = s_ldr > s_ldr_thr;
+  if (SAT_LDR_PIN >= 0) {
+    analogRead(SAT_LDR_PIN);   // richtet den Pin als Analogeingang ein – erst danach laesst sich der Bereich setzen
+    analogSetPinAttenuation(SAT_LDR_PIN, ADC_0db);   // empfindlichster Bereich (der LDR liefert nur kleine Spannungen)
+    s_ldr = analogRead(SAT_LDR_PIN);
+    s_night_on = s_ldr > s_ldr_thr;
+  }
   s_lcd.setBrightness(cur_bright());
 #if SAT_SPLASH
   if (SPLASH_CYD_JPG_LEN) {   // direkt aufs Display, der Decoder braucht nur kurz ~4 KB
@@ -1765,6 +1927,15 @@ static void led_write(uint32_t rgb) {
     s_led_rgb = 0xFFFFFFFF;
   }
   if (rgb == s_led_rgb) return;
+#ifdef SAT_RGB_WS2812
+  s_led_rgb = rgb;
+  s_led_init = true;
+  {
+    auto ch = [](uint32_t v) -> uint8_t { return (uint8_t)(sat_display_night() ? (v + 7) / 8 : v / 4); };   // WS2812 sehr hell: ein Viertel
+    rgbLedWrite(SAT_RGB_WS2812, ch((rgb >> 16) & 0xFF), ch((rgb >> 8) & 0xFF), ch(rgb & 0xFF));
+  }
+  return;
+#endif
   if (!s_led_init) {
     ledcAttach(4, 5000, 8);
     ledcAttach(16, 5000, 8);

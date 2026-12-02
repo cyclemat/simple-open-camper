@@ -341,7 +341,7 @@ static SioText sio_text(const SatPoint &p, bool small) {
     case SP_SWITCH:
       r.icon = p.bri >= 0 ? ICON_BULB : ICON_PLUG;   // Dimmer (Schalter mit Helligkeit) als Licht
       r.value = p.on ? tr("An") : tr("Aus");
-      if (p.on && p.bri >= 0) r.value = std::to_string((int)p.bri) + "â¯%";
+      if (p.on && p.bri >= 0) r.value = std::to_string((int)p.bri) + "\xE2\x80\xAF%";
       r.accent = p.on ? C_AMBER : C_TEXT2;   // kein Hinweis "Tippen zum Schalten": lag ueber dem Namen
       if (p.on && p.lt >= SAT_LT_CCT) {      // Farblicht: Symbol in seiner Farbe
         ControlView v;
@@ -504,6 +504,7 @@ static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, 
     // Victron-/Heizungszeilen koennen lang werden ("Wiederholte Absorption · 13,4 V")
     lv_label_set_long_mode(tu.sub, LV_LABEL_LONG_DOT);
     lv_obj_set_width(tu.sub, tu.small ? t.w - 64 - 70 : t.w - 2 * (tu.big ? 18 : 14));
+    lv_obj_set_height(tu.sub, lv_font_get_line_height(F_SMALL));   // eine Zeile, sonst bricht sie um und ueberdeckt den Namen
   }
   size_t idx = s_tiles.size();
   lv_obj_add_event_cb(o, tile_event, LV_EVENT_SHORT_CLICKED, (void *)(intptr_t)idx);

@@ -751,7 +751,7 @@ static void worker(void *) {
                         ble_proto_on(BLE_P_SAT) || satpair_searching();   // Panel: "Neuen Satelliten hinzufuegen"
     // Whitelist nur, wenn kein Modul ein Geraet mit unbekannter Adresse sucht
     bool open_needed = ble_proto_on(BLE_P_SAT) || satpair_searching() ||
-                       (ble_proto_on(BLE_P_TPMS) && tpms_has_devices());   // Reifendruck: Funkadresse wechselt
+                       (ble_proto_on(BLE_P_TPMS) && tpms_has_devices());   // Funkadresse der Sensoren wechselt
     if (inetx_enabled() && ble_proto_on(BLE_P_INETX)) {
       bool p0 = want_passive;
       inetx_scan_wanted(want_passive, want_active);
