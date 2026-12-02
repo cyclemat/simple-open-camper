@@ -25,7 +25,8 @@ PAGES = [
     ('Gas-und-Tanks', 'Gas und Tanks', ['Truma LevelControl', 'Mopeka', 'Senso4s', 'Simarine STRx-Tanksensoren']),
     ('Akkus-und-Victron', 'Akkus, Power Stations, Victron und Votronic', ['Akkus und Power Stations', 'Victron', 'Victron Cerbo GX', 'Votronic']),
     ('Sensoren', 'Sensoren (BTHome, Ruuvi, SwitchBot) und Wasserwaage', ['BTHome', 'Ruuvi und SwitchBot', 'Wasserwaage']),
-    ('Heizung-und-Kuehlbox', 'Heizung und Kühlbox', ['Truma-Heizung', 'Alde', 'Dieselheizung', 'Kühlbox']),
+    ('Heizung', 'Heizung (Truma, Alde, Dieselheizung)', ['Truma-Heizung', 'Alde', 'Dieselheizung']),
+    ('Kuehlbox', 'Kühlbox und Kühlschrank', ['Kühlbox']),
     ('Truma-CP-Plus-LIN', 'Truma CP Plus am LIN-Bus (Anleitung)', ['Truma CP Plus am LIN-Bus']),
     ('Truma-Combi-direkt', 'Truma Combi direkt ohne CP Plus (Anleitung, Beta)', ['Truma Combi direkt – ohne CP Plus']),
     ('Truma-iNet-Box', 'Truma iNet Box per Bluetooth (Anleitung, Beta)', ['Truma iNet Box per Bluetooth']),
@@ -50,7 +51,7 @@ PAGES = [
     ('Mitmachen', 'Mitmachen und Unterstützen', ['Feedback & Beiträge', 'Support & Spenden', 'Beta – Tester und Ideen willkommen']),
 ]
 GROUPS = [('Start', ['Funktionen', 'Panels-und-Voraussetzungen', 'Installation', 'Konfiguration']),
-          ('Geräte', ['Gas-und-Tanks', 'Akkus-und-Victron', 'Sensoren', 'Heizung-und-Kuehlbox', 'Truma-CP-Plus-LIN', 'Truma-Combi-direkt', 'Truma-iNet-Box', 'Fahrzeug', 'Shelly-ESPHome-WLED']),
+          ('Geräte', ['Gas-und-Tanks', 'Akkus-und-Victron', 'Sensoren', 'Heizung', 'Truma-CP-Plus-LIN', 'Truma-Combi-direkt', 'Truma-iNet-Box', 'Kuehlbox', 'Fahrzeug', 'Shelly-ESPHome-WLED']),
           ('Satelliten und Displays', ['Satelliten', 'RS485', 'Victron-Display', 'GX-Display-Emulation']),
           ('Bedienen und Fernzugriff', ['App', 'Live-Ansicht', 'Ton-und-Musik', 'Tailscale', 'Home-Assistant']),
           ('Technik', ['Kabelanschluesse', 'Startbild', 'Symbole', 'Fehlersuche', 'REST-API']),

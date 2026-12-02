@@ -87,7 +87,7 @@ Welche Pins am Panel:
 - Ausschalten: **Heizung: Aus** – das Panel gibt die Pins sofort wieder frei.
 
 **Gut zu wissen**
-- Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus **oder** Alde). Für Alde siehe [Alde](Heizung-und-Kuehlbox).
+- Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus **oder** Alde). Für Alde siehe [Alde](Heizung).
 - Alle Quellen und Lizenzen: [Protokoll & verwandte Projekte](Quellen-und-Lizenzen).
 - Fehlersuche: im Panel-Log stehen „CP Plus: LIN auf UARTx (RX …, TX …)“ und ggf. Prüfsummenfehler.
 

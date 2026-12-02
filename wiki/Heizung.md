@@ -1,4 +1,4 @@
-# Heizung und Kühlbox
+# Heizung (Truma, Alde, Dieselheizung)
 
 ### 🔥 Dieselheizung *(Beta, ungetestet)*
 
@@ -15,16 +15,6 @@
   ist nur noch Ausschalten möglich. Abstand zwischen Befehlen mind. 0,7 s.
 - Passkey der App ist ab Werk 1234; wer ihn geändert hat, trägt ihn im Feld **PIN / Passwort** ein.
 - Noch nicht: Hcalory MVP1/MVP2 und Sunster (andere Protokolle).
-
-### 🧊 Kühlbox *(Beta, ungetestet)*
-
-- Kompressor-Kühlboxen mit den Apps **Alpicool / Car Fridge Freezer** und **IceCube / Plug-in Festivals**, auch
-  Bodega, Brass Monkey u. a. (Namen WT-…, A1-…, AK1/2/3-…), ein- und zweizonig.
-- Einrichten unter dem eigenen Menüpunkt **Kühlbox → Kühlbox suchen** (am Panel und im Editor), erscheint als „Kühlbox“. Beim ersten Verbinden ggf. die
-  **Settings-Taste an der Box** drücken. App vorher schließen – solange sie verbunden ist, ist die Box für andere stumm.
-- Kachel: Innentemperatur groß, Soll darunter (zweite Zone daneben).
-- **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Soll ±** je Zone. Einstellungen werden immer aus dem zuletzt
-  gelesenen Stand geschrieben, nichts geraten; Reset wird nie gesendet.
 
 ### 🔥 Truma-Heizung
 

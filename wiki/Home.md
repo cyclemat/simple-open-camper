@@ -38,10 +38,11 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 - [Gas und Tanks](Gas-und-Tanks)
 - [Akkus, Power Stations, Victron und Votronic](Akkus-und-Victron)
 - [Sensoren (BTHome, Ruuvi, SwitchBot) und Wasserwaage](Sensoren)
-- [Heizung und Kühlbox](Heizung-und-Kuehlbox)
+- [Heizung (Truma, Alde, Dieselheizung)](Heizung)
 - [Truma CP Plus am LIN-Bus (Anleitung)](Truma-CP-Plus-LIN)
 - [Truma Combi direkt ohne CP Plus (Anleitung, Beta)](Truma-Combi-direkt)
 - [Truma iNet Box per Bluetooth (Anleitung, Beta)](Truma-iNet-Box)
+- [Kühlbox und Kühlschrank](Kuehlbox)
 - [Fahrzeug: Hymer und Hobby](Fahrzeug)
 - [Shelly, ESPHome, Tasmota und WLED](Shelly-ESPHome-WLED)
 
