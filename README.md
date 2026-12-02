@@ -1787,8 +1787,9 @@ Damit kein Wert im Kreis läuft (Panel → HA → Panel → HA …), gelten fest
 ## 📟 GX Display Emulation *(Beta)*
 
 Auf den Panels mit **1024 × 600** – **Waveshare 7"** und **Elecrow CrowPanel P4 7"** (auch 9" und 10,1" mit derselben
-Firmware), voll und in der Victron Edition – kann eine **ganze Seite wie das Display eines Victron GX** aussehen und
-funktionieren, angelehnt an Victrons Oberfläche **GUI v2**. Unten sitzt eine Leiste mit fünf Bereichen:
+Firmware), voll und in der Victron Edition – und *(Beta, ungetestet)* auf den Panels mit **800 × 480** (CrowPanel P4 5",
+Waveshare 4,3" und 7" ohne B, CrowPanel S3 7"; gleiche Aufteilung, etwas kleiner) – kann eine **ganze Seite wie das
+Display eines Victron GX** aussehen und funktionieren, angelehnt an Victrons Oberfläche **GUI v2**. Unten sitzt eine Leiste mit fünf Bereichen:
 
 | Bereich | Was du siehst |
 |---|---|
@@ -1829,7 +1830,7 @@ Ohne Cerbo GX funktionieren Kurzinfo, Übersicht und Füllstände trotzdem – m
 (Instant Readout, Akkus, Gas). Meldungen und Einstellungen brauchen den GX.
 
 **Noch nicht dabei:** Seiten einzelner Geräte (z. B. die MultiPlus-Einstellungen), Knöpfe wie „GX neu starten“ und
-Texteingaben. Das CrowPanel 5" (800 × 480) hat die Seite nicht.
+Texteingaben.
 
 ### Runde Panels *(Beta, ungetestet)*
 

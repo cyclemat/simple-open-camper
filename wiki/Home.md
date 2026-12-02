@@ -50,7 +50,7 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 - [Satelliten](Satelliten)
 - [RS485 und Modbus (Geräte per Kabel)](RS485)
 - [Victron Edition (eigene Firmware)](Victron-Display)
-- [GX Display Emulation (7"-Panels und rund)](GX-Display-Emulation)
+- [GX Display Emulation (große, 800 × 480 und runde Panels)](GX-Display-Emulation)
 
 ### Bedienen und Fernzugriff
 - [App „S.O.C. Live“ (Android)](App)

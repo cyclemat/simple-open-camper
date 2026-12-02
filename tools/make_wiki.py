@@ -43,7 +43,7 @@ PAGES = [
     ('Satelliten', 'Satelliten', ['Satelliten', 'Einrichten', 'Tanksonden', 'Neigung beruhigen']),
     ('Home-Assistant', 'Home Assistant', ['Home Assistant', 'Kein Daten-Kreislauf']),
     ('Victron-Display', 'Victron Edition (eigene Firmware)', ['Victron Edition']),
-    ('GX-Display-Emulation', 'GX Display Emulation (7"-Panels und rund)', ['GX Display Emulation']),
+    ('GX-Display-Emulation', 'GX Display Emulation (große, 800 × 480 und runde Panels)', ['GX Display Emulation']),
     ('Fehlersuche', 'Fehlersuche und Wartung', ['Wartung und Diagnose', 'Bekannte Einschränkungen']),
     ('REST-API', 'REST-API', ['REST-API']),
     ('Quellen-und-Lizenzen', 'Quellen und Lizenzen', ['Protokoll & verwandte Projekte', 'Verwendete Bibliotheken', 'Lizenz',

@@ -1703,8 +1703,9 @@ To make sure no value runs in circles (panel → HA → panel → HA …), fixed
 ## 📟 GX Display Emulation *(beta)*
 
 On the **1024 × 600** panels – **Waveshare 7"** and **Elecrow CrowPanel P4 7"** (also 9" and 10.1" with the same
-firmware), full firmware and Victron Edition – a **whole page can look and work like the display of a Victron GX**,
-inspired by Victron's **GUI v2**. A bar at the bottom offers five views:
+firmware), full firmware and Victron Edition – and *(beta, untested)* on the **800 × 480** panels (CrowPanel P4 5",
+Waveshare 4.3" and 7" without B, CrowPanel S3 7"; same layout, a bit smaller) – a **whole page can look and work like
+the display of a Victron GX**, inspired by Victron's **GUI v2**. A bar at the bottom offers five views:
 
 | View | What you see |
 |---|---|
@@ -1745,7 +1746,7 @@ Without a Cerbo GX, Brief, Overview and Levels still work – with the values of
 batteries, gas). Notifications and Settings need the GX.
 
 **Not yet included:** pages of individual devices (e.g. MultiPlus settings), buttons such as “Reboot GX”, and text
-input. The CrowPanel 5" (800 × 480) does not have this page.
+input.
 
 ### Round panels *(beta, untested)*
 
