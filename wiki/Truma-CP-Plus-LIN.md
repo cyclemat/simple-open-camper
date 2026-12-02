@@ -39,7 +39,7 @@ es Raum- und Wassertemperatur, Betriebszustand und Störungen und schaltet Heizu
 | RXD | **RX-Pin** des Panels (offener Ausgang: Pull-up 4,7 kΩ nach 3,3 V, auf fertigen Modulen meist schon drauf) |
 | TXD | **TX-Pin** des Panels |
 | SLP / NSLP (MCP2025: CS) | **3,3 V** – sonst schläft der Transceiver. Oder an einen GPIO und diesen als **Freigabe-Pin** eintragen |
-| Brücke „Master“ / 1 kΩ | **offen lassen** – beim CP Plus ist das CP Plus der Master |
+| Brücke „Master“ / 1 kΩ | **offen lassen** – beim CP Plus ist das CP Plus der Master (grünes TJA1021-Modul: **INH frei lassen**) |
 
 Welche Pins am Panel:
 

@@ -1028,7 +1028,7 @@ es Raum- und Wassertemperatur, Betriebszustand und Störungen und schaltet Heizu
 | RXD | **RX-Pin** des Panels (offener Ausgang: Pull-up 4,7 kΩ nach 3,3 V, auf fertigen Modulen meist schon drauf) |
 | TXD | **TX-Pin** des Panels |
 | SLP / NSLP (MCP2025: CS) | **3,3 V** – sonst schläft der Transceiver. Oder an einen GPIO und diesen als **Freigabe-Pin** eintragen |
-| Brücke „Master“ / 1 kΩ | **offen lassen** – beim CP Plus ist das CP Plus der Master |
+| Brücke „Master“ / 1 kΩ | **offen lassen** – beim CP Plus ist das CP Plus der Master (grünes TJA1021-Modul: **INH frei lassen**) |
 
 Welche Pins am Panel:
 
@@ -1116,7 +1116,13 @@ Störungen. Gedacht für Fahrzeuge **ohne CP Plus** oder wenn das Panel das einz
 | RXD | **RX-Pin** des Panels (Pull-up 4,7 kΩ nach 3,3 V, auf fertigen Modulen meist schon drauf) |
 | TXD | **TX-Pin** des Panels |
 | SLP / NSLP (MCP2025: CS) | **3,3 V** oder einen GPIO als **Freigabe-Pin** |
-| Brücke „Master“ / 1 kΩ | **schließen bzw. einsetzen** – hier ist das Panel der Master. Bei manchen Modulen zusätzlich **LIN und INH brücken** |
+| Brücke „Master“ / 1 kΩ | **schließen bzw. einsetzen** – hier ist das Panel der Master (siehe unten: grünes TJA1021-Modul) |
+
+**Grünes TJA1021-Modul** (Klemmen links **GND · LIN · INH · 12V**, rechts **GND · RX · SLP · TX**): Es hat keinen
+Master-Jumper – für den Master-Betrieb einfach die Klemmen **INH und LIN mit einem Draht verbinden**. Auf der Platine sitzen
+dafür schon ein 1-kΩ-Widerstand („01B“) und eine Diode. Prüfen ohne Strom: Widerstand zwischen INH und LIN messen (beide
+Richtungen) – einige hundert Ω bis ca. 1 kΩ in einer Richtung = Abschluss vorhanden. Ist beides „offen“, **1 kΩ + Diode
+(z. B. 1N4148, Ring Richtung LIN) von 12V nach LIN** nachrüsten. Für den CP-Plus-Betrieb **INH frei lassen**.
 
 Die Pins sind dieselben wie beim CP Plus (Tabelle unter [Truma CP Plus am LIN-Bus](#-truma-cp-plus-am-lin-bus)),
 z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.

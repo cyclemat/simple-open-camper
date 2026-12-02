@@ -998,7 +998,7 @@ room and water temperature, operating state and faults, and switches heating, ho
 | RXD | panel **RX pin** (open drain: 4.7 kΩ pull-up to 3.3 V, usually already on ready-made modules) |
 | TXD | panel **TX pin** |
 | SLP / NSLP (MCP2025: CS) | **3.3 V** – otherwise the transceiver sleeps. Or a GPIO entered as **Enable pin** |
-| jumper "Master" / 1 kΩ | **leave open** – with the CP Plus, the CP Plus is the master |
+| jumper "Master" / 1 kΩ | **leave open** – with the CP Plus, the CP Plus is the master (green TJA1021 module: **leave INH unconnected**) |
 
 Which pins on the panel:
 
@@ -1084,7 +1084,13 @@ faults. Meant for vehicles **without a CP Plus** or when the panel should be the
 | RXD | panel **RX pin** (pull-up 4.7 kΩ to 3.3 V, usually already on ready-made modules) |
 | TXD | panel **TX pin** |
 | SLP / NSLP (MCP2025: CS) | **3.3 V** or a GPIO as **enable pin** |
-| "Master" jumper / 1 kΩ | **close or fit** – here the panel is the master. On some modules also **bridge LIN and INH** |
+| "Master" jumper / 1 kΩ | **close or fit** – here the panel is the master (see below: green TJA1021 module) |
+
+**Green TJA1021 module** (terminals left **GND · LIN · INH · 12V**, right **GND · RX · SLP · TX**): it has no master
+jumper – for master operation simply **connect the INH and LIN terminals with a wire**. The board already carries a 1 kΩ
+resistor ("01B") and a diode for this. Check without power: measure the resistance between INH and LIN (both directions) –
+a few hundred Ω up to about 1 kΩ in one direction = termination present. If both read "open", add **1 kΩ + a diode
+(e.g. 1N4148, ring towards LIN) from 12V to LIN**. For CP Plus operation **leave INH unconnected**.
 
 The pins are the same as for the CP Plus (table under [Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus)),
 e.g. CrowPanel P4: UART1 socket, RX GPIO 48, TX GPIO 47.
