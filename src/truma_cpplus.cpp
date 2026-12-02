@@ -12,7 +12,8 @@
 #include "i18n/i18n.h"
 
 #if !WITH_TRUMA_CPPLUS
-void cpplus_begin() {}
+bool cpplus_start(int, int, int, int) { return false; }
+void cpplus_stop() {}
 uint32_t cpplus_version() { return 0; }
 bool cpplus_get(TrumaHeatInfo &) { return false; }
 void cpplus_set_heat(bool, float, uint8_t) {}
@@ -30,7 +31,10 @@ void cpplus_sync_clock() {}
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-static const uart_port_t LIN_UART = (uart_port_t)TRUMA_LIN_UART;
+static uart_port_t LIN_UART = UART_NUM_1;   // in der Weboberflaeche gewaehlt (cpplus_start)
+static int8_t s_pin_rx = -1, s_pin_tx = -1, s_pin_en = -1;
+static TaskHandle_t s_task = nullptr;
+static volatile bool s_stop = false;
 static const uint8_t NAD_BROADCAST = 0x7F;
 static const uint8_t PREAMBLE[12] = {0x00, 0x1F, 0x00, 0x1E, 0x00, 0x00, 0x22, 0xFF, 0xFF, 0xFF, 0x54, 0x01};
 static const uint8_t T_INIT_REQ = 0x0A, T_DEVICE = 0x0B, T_ACK = 0x0D, T_CLOCK_W = 0x14, T_CLOCK = 0x15,
@@ -352,7 +356,7 @@ static void lin_task(void *) {
   uint8_t id = 0, pid = 0, buf[9];
   int n = 0;
   int64_t last = 0, last_periodic = 0;
-  for (;;) {
+  while (!s_stop) {
     uint8_t b;
     int r = uart_read_bytes(LIN_UART, &b, 1, pdMS_TO_TICKS(20));
     int64_t now = esp_timer_get_time();
@@ -416,17 +420,18 @@ static void lin_task(void *) {
         break;
     }
   }
+  s_task = nullptr;
+  vTaskDelete(nullptr);
 }
 
 // ---------------------------------------------------------------- oeffentliche API
-void cpplus_begin() {
-  if (TRUMA_LIN_RX < 0 || TRUMA_LIN_TX < 0) {
-    log_w("CP Plus: LIN-Pins nicht gesetzt (TRUMA_LIN_RX/TRUMA_LIN_TX)");
-    return;
-  }
-  if (TRUMA_LIN_EN >= 0) {
-    gpio_set_direction((gpio_num_t)TRUMA_LIN_EN, GPIO_MODE_OUTPUT);
-    gpio_set_level((gpio_num_t)TRUMA_LIN_EN, 1);
+bool cpplus_start(int uart, int rx, int tx, int en) {
+  cpplus_stop();
+  LIN_UART = (uart_port_t)uart;
+  if (en >= 0) {
+    gpio_reset_pin((gpio_num_t)en);
+    gpio_set_direction((gpio_num_t)en, GPIO_MODE_OUTPUT);
+    gpio_set_level((gpio_num_t)en, 1);
   }
   uart_config_t cfg = {};
   cfg.baud_rate = 9600;
@@ -435,17 +440,53 @@ void cpplus_begin() {
   cfg.stop_bits = UART_STOP_BITS_1;
   cfg.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
   cfg.source_clk = UART_SCLK_DEFAULT;
-  if (uart_driver_install(LIN_UART, 512, 0, 0, nullptr, 0) != ESP_OK || uart_param_config(LIN_UART, &cfg) != ESP_OK ||
-      uart_set_pin(LIN_UART, TRUMA_LIN_TX, TRUMA_LIN_RX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK) {
-    log_e("CP Plus: UART %d liess sich nicht einrichten", (int)LIN_UART);
-    return;
+  if (uart_driver_install(LIN_UART, 512, 0, 0, nullptr, 0) != ESP_OK) {
+    log_e("CP Plus: UART %d liess sich nicht einrichten", uart);
+    return false;
   }
+  if (uart_param_config(LIN_UART, &cfg) != ESP_OK ||
+      uart_set_pin(LIN_UART, tx, rx, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK) {
+    log_e("CP Plus: UART %d liess sich nicht einrichten", uart);
+    uart_driver_delete(LIN_UART);
+    return false;
+  }
+  s_pin_rx = rx;
+  s_pin_tx = tx;
+  s_pin_en = en;
   // Jedes Byte sofort weiterreichen – die Antwort muss kurz nach dem PID auf dem Bus liegen
   uart_set_rx_full_threshold(LIN_UART, 1);
   uart_set_rx_timeout(LIN_UART, 1);
+  s_stop = false;
   s_running = true;
-  xTaskCreatePinnedToCore(lin_task, "lin", 4096, nullptr, 18, nullptr, 0);
-  log_i("CP Plus: LIN auf UART%d (RX %d, TX %d)", (int)LIN_UART, TRUMA_LIN_RX, TRUMA_LIN_TX);
+  xTaskCreatePinnedToCore(lin_task, "lin", 4096, nullptr, 18, &s_task, 0);
+  s_ver++;
+  log_i("CP Plus: LIN auf UART%d (RX %d, TX %d)", uart, rx, tx);
+  return true;
+}
+
+void cpplus_stop() {
+  if (!s_running) return;
+  s_stop = true;
+  for (int i = 0; i < 100 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(10));
+  uart_driver_delete(LIN_UART);
+  for (int p : {(int)s_pin_rx, (int)s_pin_tx, (int)s_pin_en})
+    if (p >= 0) gpio_reset_pin((gpio_num_t)p);
+  s_pin_rx = s_pin_tx = s_pin_en = -1;
+  portENTER_CRITICAL(&s_mux);
+  s_running = false;
+  s_alive_ms = 0;
+  s_was_alive = false;
+  s_inited = false;
+  s_dev_mask = 0;
+  s_has_st = false;
+  s_cmd_pending = false;
+  s_cmd_sent_ms = 0;
+  s_note[0] = 0;
+  portEXIT_CRITICAL(&s_mux);
+  s_q_head = s_q_n = 0;
+  s_rx_need = 0;
+  s_ver++;
+  log_i("CP Plus: LIN gestoppt");
 }
 
 uint32_t cpplus_version() { return s_ver; }
@@ -486,7 +527,10 @@ bool cpplus_get(TrumaHeatInfo &o) {
   }
   o.busy = pending;
   char b[64];
-  if (!s_running) o.status = "LIN-Pins nicht eingestellt";
+  if (!s_running) {
+    o.status = lin_status();
+    if (o.status.empty()) o.status = "LIN-Pins nicht eingestellt";
+  }
   else if (!o.connected) o.status = "Keine Verbindung zum CP Plus (LIN)";
   else if (!inited) o.status = "Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen";
   else if (!has) o.status = "Warte auf Status …";

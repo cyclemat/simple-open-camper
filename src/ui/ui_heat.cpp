@@ -287,7 +287,7 @@ void ui_heat_update() {
 void ui_heat_open(const std::string &key) {
   TrumaHeatInfo h;
   if (!ui_heat_get(key, h)) {
-    ui_toast("Diese Heizung ist in der Firmware nicht eingeschaltet.");
+    ui_toast("Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).");
     return;
   }
   if (s_h) lv_obj_del(s_h->ov);

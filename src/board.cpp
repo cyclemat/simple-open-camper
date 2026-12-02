@@ -12,6 +12,7 @@
 #include "esp_idf_version.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "nvs.h"
 
 static const char *TAG = "board";
 
@@ -468,12 +469,141 @@ static void indev_read_cb(lv_indev_drv_t *drv, lv_indev_data_t *data) {
   data->state = pressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
 
+// ---------------------------------------------------------------- Display-Timing (serieller Befehl "lcd")
+// Bei Flackern lassen sich Pixeltakt, Puffer und Sync-Flanken ohne neue Firmware ausprobieren. Gespeicherte Werte
+// (NVS "lcd") ersetzen beim Start die Vorgaben aus app_config.h; "lcd zurueck" loescht sie wieder.
+struct LcdCfg {
+  uint8_t ver;
+  uint8_t bounce;                      // Puffer-Zeilen (Bounce-Buffer im internen RAM), 0 = aus
+  uint8_t pclk_neg, hs_low, vs_low;    // Flanken/Ruhepegel
+  uint32_t pclk;                       // Hz
+};
+static const LcdCfg LCD_DEF = {1, LCD_BOUNCE_LINES, LCD_PCLK_ACTIVE_NEG, LCD_HSYNC_IDLE_LOW, LCD_VSYNC_IDLE_LOW,
+                               (uint32_t)(LCD_PCLK_HZ)};
+static LcdCfg s_lcd = LCD_DEF;        // laeuft gerade
+static LcdCfg s_lcd_next = LCD_DEF;   // fuer "lcd speichern" (Puffer und Flanken wirken erst nach dem Neustart)
+static bool s_lcd_saved = false;
+static const uint32_t LCD_PCLK_MIN = 8000000, LCD_PCLK_MAX = 30000000;
+
+static bool lcd_bounce_ok(int n) { return n == 0 || (n >= 4 && n <= 20 && LCD_V_RES % n == 0); }
+
+static void lcd_load() {
+  nvs_handle_t h;
+  if (nvs_open("lcd", NVS_READONLY, &h) != ESP_OK) return;   // nichts gespeichert
+  LcdCfg c;
+  size_t n = sizeof(c);
+  if (nvs_get_blob(h, "cfg", &c, &n) == ESP_OK && n == sizeof(c) && c.ver == 1 && c.pclk >= LCD_PCLK_MIN &&
+      c.pclk <= LCD_PCLK_MAX && lcd_bounce_ok(c.bounce)) {
+    c.pclk_neg = c.pclk_neg ? 1 : 0;
+    c.hs_low = c.hs_low ? 1 : 0;
+    c.vs_low = c.vs_low ? 1 : 0;
+    s_lcd = s_lcd_next = c;
+    s_lcd_saved = true;
+  }
+  nvs_close(h);
+}
+
+static float lcd_fps(uint32_t hz) {
+  return (float)hz / ((float)(LCD_H_RES + LCD_HSYNC_PULSE + LCD_HSYNC_BACK + LCD_HSYNC_FRONT) *
+                      (LCD_V_RES + LCD_VSYNC_PULSE + LCD_VSYNC_BACK + LCD_VSYNC_FRONT));
+}
+
+static void lcd_show() {
+  log_printf("Display: Pixeltakt %.2f MHz (%.1f Bilder/s, Vorgabe %.2f MHz), Puffer %u Zeilen, Flanken pclk %u hsync %u "
+             "vsync %u\n", s_lcd.pclk / 1e6, lcd_fps(s_lcd.pclk), LCD_DEF.pclk / 1e6, s_lcd.bounce, s_lcd.pclk_neg,
+             s_lcd.hs_low, s_lcd.vs_low);
+  if (s_lcd_next.bounce != s_lcd.bounce || s_lcd_next.pclk_neg != s_lcd.pclk_neg || s_lcd_next.hs_low != s_lcd.hs_low ||
+      s_lcd_next.vs_low != s_lcd.vs_low)
+    log_printf("  vorgemerkt (nach \"lcd speichern\" und Neustart): Puffer %u Zeilen, Flanken pclk %u hsync %u vsync %u\n",
+               s_lcd_next.bounce, s_lcd_next.pclk_neg, s_lcd_next.hs_low, s_lcd_next.vs_low);
+  log_printf("  gespeichert: %s\n", s_lcd_saved ? "ja (eigene Werte)" : "nein (Vorgaben der Firmware)");
+}
+
+void board_lcd_cmd(const char *a) {
+  while (*a == ' ') a++;
+  if (!*a) {
+    lcd_show();
+    log_printf("  lcd takt 14      Pixeltakt in MHz (%.0f-%.0f), wirkt sofort bis zum Neustart\n", LCD_PCLK_MIN / 1e6,
+               LCD_PCLK_MAX / 1e6);
+    log_printf("  lcd puffer 20    Puffer-Zeilen (0 = aus, sonst 4-20 und Teiler von %d), nach Neustart\n", LCD_V_RES);
+    log_printf("  lcd sync pclk 0  Flanke/Ruhepegel umschalten (pclk, hsync, vsync; 0/1), nach Neustart\n");
+    log_printf("  lcd speichern    Werte behalten  |  lcd zurueck  Vorgaben der Firmware, Neustart\n");
+    return;
+  }
+  if (!strncmp(a, "takt", 4)) {
+    float mhz = atof(a + 4);
+    uint32_t hz = (uint32_t)(mhz * 1000000.0f + 0.5f);
+    if (hz < LCD_PCLK_MIN || hz > LCD_PCLK_MAX) {
+      log_printf("Pixeltakt %.0f-%.0f MHz, z. B. \"lcd takt 14\" oder \"lcd takt 12.5\"\n", LCD_PCLK_MIN / 1e6, LCD_PCLK_MAX / 1e6);
+      return;
+    }
+    esp_err_t e = s_panel ? esp_lcd_rgb_panel_set_pclk(s_panel, hz) : ESP_ERR_INVALID_STATE;
+    if (e != ESP_OK) {
+      log_printf("Pixeltakt nicht geaendert: %s\n", esp_err_to_name(e));
+      return;
+    }
+    s_lcd.pclk = s_lcd_next.pclk = hz;
+    log_printf("Pixeltakt jetzt %.2f MHz (%.1f Bilder/s) - gilt bis zum Neustart, \"lcd speichern\" behaelt ihn\n",
+               hz / 1e6, lcd_fps(hz));
+  } else if (!strncmp(a, "puffer", 6)) {
+    int n = atoi(a + 6);
+    if (!lcd_bounce_ok(n)) {
+      log_printf("Puffer: 0 (aus) oder 4-20 Zeilen, %d muss durch die Zahl teilbar sein (z. B. 8, 10, 12, 15, 20)\n", LCD_V_RES);
+      return;
+    }
+    s_lcd_next.bounce = (uint8_t)n;
+    log_printf("Puffer %d Zeilen vorgemerkt (je Zeile %d KB internes RAM, zweimal) - \"lcd speichern\", dann Neustart\n", n,
+               LCD_H_RES * 2 / 1024);
+  } else if (!strncmp(a, "sync", 4)) {
+    const char *p = a + 4;
+    while (*p == ' ') p++;
+    uint8_t *f = !strncmp(p, "pclk", 4) ? &s_lcd_next.pclk_neg : !strncmp(p, "hsync", 5) ? &s_lcd_next.hs_low
+               : !strncmp(p, "vsync", 5) ? &s_lcd_next.vs_low : nullptr;
+    const char *v = strchr(p, ' ');
+    if (!f || !v || (atoi(v) != 0 && atoi(v) != 1)) {
+      log_printf("z. B. \"lcd sync pclk 0\", \"lcd sync hsync 1\", \"lcd sync vsync 1\"\n");
+      return;
+    }
+    *f = (uint8_t)atoi(v);
+    log_printf("vorgemerkt - \"lcd speichern\", dann Neustart (reboot)\n");
+  } else if (!strcmp(a, "speichern") || !strcmp(a, "save")) {
+    nvs_handle_t h;
+    esp_err_t e = nvs_open("lcd", NVS_READWRITE, &h);
+    if (e == ESP_OK) {
+      e = nvs_set_blob(h, "cfg", &s_lcd_next, sizeof(s_lcd_next));
+      if (e == ESP_OK) e = nvs_commit(h);
+      nvs_close(h);
+    }
+    if (e != ESP_OK) {
+      log_printf("Speichern fehlgeschlagen: %s\n", esp_err_to_name(e));
+      return;
+    }
+    s_lcd_saved = true;
+    log_printf("Gespeichert. Pixeltakt %.2f MHz, Puffer %u, Flanken %u/%u/%u - Puffer und Flanken wirken nach dem Neustart "
+               "(reboot). Falls das Bild danach nicht stimmt: \"lcd zurueck\"\n", s_lcd_next.pclk / 1e6, s_lcd_next.bounce,
+               s_lcd_next.pclk_neg, s_lcd_next.hs_low, s_lcd_next.vs_low);
+  } else if (!strcmp(a, "zurueck") || !strcmp(a, "zur\xc3\xbc" "ck") || !strcmp(a, "reset")) {
+    nvs_handle_t h;
+    if (nvs_open("lcd", NVS_READWRITE, &h) == ESP_OK) {
+      nvs_erase_all(h);
+      nvs_commit(h);
+      nvs_close(h);
+    }
+    log_printf("Display-Timing: Vorgaben der Firmware - Neustart ...\n");
+    delay(300);
+    ESP.restart();
+  } else {
+    log_printf("Unbekannt - \"lcd\" zeigt die Moeglichkeiten\n");
+  }
+}
+
 // ---------------------------------------------------------------- RGB-Panel
 static bool lcd_init() {
+  lcd_load();
   esp_lcd_rgb_panel_config_t cfg;
   memset(&cfg, 0, sizeof(cfg));
   cfg.clk_src = LCD_CLK_SRC_DEFAULT;
-  cfg.timings.pclk_hz = LCD_PCLK_HZ;
+  cfg.timings.pclk_hz = s_lcd.pclk;
   cfg.timings.h_res = LCD_H_RES;
   cfg.timings.v_res = LCD_V_RES;
   cfg.timings.hsync_pulse_width = LCD_HSYNC_PULSE;
@@ -482,12 +612,12 @@ static bool lcd_init() {
   cfg.timings.vsync_pulse_width = LCD_VSYNC_PULSE;
   cfg.timings.vsync_back_porch = LCD_VSYNC_BACK;
   cfg.timings.vsync_front_porch = LCD_VSYNC_FRONT;
-  cfg.timings.flags.pclk_active_neg = LCD_PCLK_ACTIVE_NEG;
-  cfg.timings.flags.hsync_idle_low = LCD_HSYNC_IDLE_LOW;
-  cfg.timings.flags.vsync_idle_low = LCD_VSYNC_IDLE_LOW;
+  cfg.timings.flags.pclk_active_neg = s_lcd.pclk_neg;
+  cfg.timings.flags.hsync_idle_low = s_lcd.hs_low;
+  cfg.timings.flags.vsync_idle_low = s_lcd.vs_low;
   cfg.data_width = 16;
   cfg.num_fbs = 1;
-  cfg.bounce_buffer_size_px = LCD_BOUNCE_BUFFER_PX;
+  cfg.bounce_buffer_size_px = (size_t)LCD_H_RES * s_lcd.bounce;
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0)
   cfg.dma_burst_size = 64;
 #else

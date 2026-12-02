@@ -23,6 +23,8 @@
 #include "mopeka.h"
 #include "power.h"
 #include "truma_cpplus.h"
+#include "lin_heat.h"
+#include "soc/soc_caps.h"
 #include "truma_inetx.h"
 #include "hymer.h"
 #include "hymer_cloud.h"
@@ -1282,6 +1284,25 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   x["paired"] = inetx_paired();
   x["pairing"] = inetx_pairing();
   if (inetx_enabled() && inetx_get(h)) heat_state(x["state"].to<JsonObject>(), h);
+#if WITH_LIN
+  // Heizung am LIN-Bus: Geraet, Schnittstelle, Pins (Abschnitt im Reiter Gas/Heizung)
+  LinCfg lc = lin_cfg();
+  JsonObject l = d["lin"].to<JsonObject>();
+  l["cp"] = (bool)WITH_TRUMA_CPPLUS;
+  l["alde"] = (bool)WITH_ALDE;
+  l["uart_n"] = (int)SOC_UART_HP_NUM;
+  l["dev"] = lc.dev;
+  l["uart"] = lc.uart;
+  l["rx"] = lc.rx;
+  l["tx"] = lc.tx;
+  l["en"] = lc.en;
+  l["model"] = lc.model;
+  l["baud"] = lc.baud;
+  l["cks"] = lc.cks;
+  l["red_uart"] = lc.red_uart;
+  l["red_rx"] = lc.red_rx;
+  l["status"] = lin_status();
+#endif
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -1297,10 +1318,30 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
   DeserializationError e = deserializeJson(d, body, len);
   heap_caps_free(body);
   if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+#if WITH_LIN
+  // Einstellungen der Heizung am LIN-Bus: {"lin":{"dev":1,"uart":2,"rx":48,"tx":47,"en":-1,"model":3030,...}}
+  if (d["lin"].is<JsonObject>()) {
+    JsonObject j = d["lin"];
+    LinCfg c = lin_cfg();
+    auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
+    if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, 2);
+    if (j["uart"].is<int>()) c.uart = (int8_t)constrain((int)j["uart"], 1, (int)SOC_UART_HP_NUM - 1);
+    if (j["rx"].is<int>()) c.rx = pin(j["rx"]);
+    if (j["tx"].is<int>()) c.tx = pin(j["tx"]);
+    if (j["en"].is<int>()) c.en = pin(j["en"]);
+    if (j["model"].is<int>()) c.model = (uint16_t)(int)j["model"];
+    if (j["baud"].is<int>()) c.baud = (uint32_t)(int)j["baud"];
+    if (j["cks"].is<int>()) c.cks = (uint8_t)constrain((int)j["cks"], 0, 2);
+    if (j["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)j["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
+    if (j["red_rx"].is<int>()) c.red_rx = pin(j["red_rx"]);
+    lin_set_cfg(c);
+    return send_ok(req);
+  }
+#endif
   std::string src = d["src"] | "";
   bool cp = src == "cpplus", al = src == "alde";
   if (cp ? !cpplus_enabled() : al ? !alde_enabled() : (src != "inetx" || !inetx_enabled() || !ble_proto_on(BLE_P_INETX)))
-    return send_err(req, "400 Bad Request", "Dieses Bedienteil ist in der Firmware nicht eingeschaltet");
+    return send_err(req, "400 Bad Request", "Dieses Bedienteil ist nicht eingeschaltet");
   if (!d["heat"].isNull()) {
     bool on = d["heat"]["on"] | false;
     float t = d["heat"]["target"] | 20.0f;
@@ -1960,6 +2001,7 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   d["uart_n"] = rs485_uart_count();
   d["sat_ok"] = (bool)WITH_SATELLITES;
+  d["ports"] = RS485_PORTS;   // Board mit eigenem Hinweis zu den Buchsen (rundes CrowPanel: "c146")
   JsonArray ba = d["buses"].to<JsonArray>();
   for (int b = 0; b < RS485_BUSES; b++) {
     Rs485Cfg c = rs485_cfg(b);

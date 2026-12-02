@@ -3,9 +3,11 @@
 // (ID 0x1A) nur, wenn am Panel etwas geaendert wurde – Einstellungen am Alde-Bedienteil bleiben also gueltig.
 // Protokoll nach daviddootson/alde_3030_plus und holdestmade/esphome-alde-3020 (beide MIT), eigene Umsetzung.
 // Hardware: LIN-Transceiver (TJA1020/TJA1021/MCP2025), LIN = RJ12 Pin 4, Masse = Pin 2.
-// Alles einstellbar im Abschnitt [alde] in platformio.ini.
+// Einbauen: [alde] enabled in platformio.ini. Einschalten, Modell, Schnittstelle und Pins: Weboberflaeche (lin_heat.h);
+// die uebrigen Werte aus [alde] sind nur noch die Vorbelegung.
 #pragma once
 #include "truma_heat.h"
+#include "lin_heat.h"
 
 #ifndef ALDE_MODEL
 #define ALDE_MODEL 3030          // 3020 = Compact 3020, 3030 = Compact 3030, 3031 = Compact 3030 Plus
@@ -36,8 +38,10 @@
 #define ALDE_RED_RX -1           // -1 = nicht angeschlossen
 #endif
 
-static inline bool alde_enabled() { return WITH_ALDE; }
-void alde_begin();
+// in der Weboberflaeche als Heizung am LIN-Bus gewaehlt
+static inline bool alde_enabled() { return WITH_ALDE && lin_dev() == LIN_ALDE; }
+bool alde_start(const LinCfg &c);   // von lin_heat.cpp
+void alde_stop();
 uint32_t alde_version();
 bool alde_get(TrumaHeatInfo &out);
 

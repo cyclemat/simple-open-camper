@@ -66,6 +66,7 @@ std::string rs485_status(int bus);
 int rs485_uart_count();
 uint32_t rs485_version();
 bool rs485_active();
+bool rs485_bus_running(int bus);                  // Anschluss laeuft (Pruefung der LIN-Heizung)
 void rs485_search(uint32_t ms);                   // Einstellungsseite offen: oefter nach Neuem suchen
 void rs485_print_debug();                         // serieller Befehl "rs485"
 // Modus Satelliten
@@ -88,6 +89,7 @@ inline std::string rs485_status(int) { return ""; }
 inline int rs485_uart_count() { return 0; }
 inline uint32_t rs485_version() { return 0; }
 inline bool rs485_active() { return false; }
+inline bool rs485_bus_running(int) { return false; }
 inline void rs485_search(uint32_t) {}
 inline void rs485_print_debug() {}
 inline std::vector<Rs485Sat> rs485_sats() { return {}; }

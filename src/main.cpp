@@ -28,6 +28,7 @@
 #include "ha_link.h"
 #include "mopeka.h"
 #include "truma_cpplus.h"
+#include "lin_heat.h"
 #include "truma_inetx.h"
 #include "hymer.h"
 #include "hobby.h"
@@ -233,11 +234,10 @@ void setup() {
   debug_mark("inetx");
   hymer_begin();       // Hymer Connect (Bluetooth zur SCU) – nur mit WITH_HYMER, sonst leer
   debug_mark("hymer");
-  cpplus_begin();      // Truma CP Plus (LIN-Bus) – nur mit WITH_TRUMA_CPPLUS, sonst leer
-  alde_begin();        // Alde Compact 3020/3030 (LIN-Bus) – nur mit WITH_ALDE, sonst leer
   hobby_begin();
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic
+  lin_begin();         // Heizung am LIN-Bus (Truma CP Plus oder Alde) – ab Werk aus, nach RS485 (prueft die Pins)
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
   level_begin();       // Wasserwaage (Satellit mit MPU-6050 oder Ruuvi Tag) – ab Werk aus
   audio_begin();       // Ton/Musik (nur P4, Verstaerker bleibt aus, bis etwas spielt) – ab Werk aus

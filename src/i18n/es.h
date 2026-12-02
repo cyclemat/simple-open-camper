@@ -734,9 +734,10 @@
 {"Warte auf eine neue Relaisplatine (Adresse 1) …", "Esperando una placa de relés nueva (dirección 1) …"},  // src/rs485.cpp:654
 {"%d von %d Geräten verbunden", "%d de %d dispositivos conectados"},  // src/rs485.cpp:657
 {"Schnittstelle, RX- und TX-Pin einstellen", "Configure el puerto y los pines RX y TX"},  // src/rs485.cpp:713
-{"Dieser Modus läuft schon auf dem anderen Bus", "Este modo ya funciona en el otro bus"},  // src/rs485.cpp:718
-{"Diese Schnittstelle nutzt schon der andere Bus", "Este puerto ya lo usa el otro bus"},  // src/rs485.cpp:722
+{"Dieser Modus läuft schon am anderen Anschluss", "Este modo ya funciona en el otro puerto"},  // src/rs485.cpp
+{"Diese Schnittstelle nutzt schon der andere Anschluss", "Esta interfaz ya la usa el otro puerto"},  // src/rs485.cpp
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/rs485.cpp:727
+{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/rs485.cpp
 {"Satelliten sind in dieser Firmware nicht enthalten", "Los satélites no están incluidos en este firmware"},  // src/rs485.cpp:738
 {"RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s", ""},  // src/rs485.cpp:805
 {"Modbus", ""},  // src/rs485.cpp:806
@@ -2090,4 +2091,13 @@
 {"TD40/TD200", "TD40/TD200"},
 {"Gas/Heizung", "Gas/Calefacción"},
 {"vor ", "hace"},
+{"nicht lesbar", "no legible"},  // src/panelsat.cpp
+{"Klemme (Ein-/Ausgänge)", "Bornes (entradas/salidas)"},  // src/panelsat.cpp
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "Esta interfaz o estos pines ya los usa la calefacción (LIN)"},  // src/rs485.cpp
+{"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Esta interfaz o estos pines ya los usa RS485"},  // src/lin_heat.cpp
+{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/lin_heat.cpp
+{"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Bus rojo: elige una interfaz propia y un pin RX libre"},  // src/lin_heat.cpp
+{"Die Schnittstelle ließ sich nicht einrichten", "No se pudo configurar la interfaz"},  // src/lin_heat.cpp
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp
+{"Alde: LIN-Leitung an die gelbe RJ12-Buchse (Pin 4, Masse Pin 2). Modell, Pins und Baudrate in der Weboberfläche unter Gas/Heizung. ", "Alde: cable LIN a la toma RJ12 amarilla (pin 4, masa pin 2). Modelo, pines y velocidad en la interfaz web en Gas/Calefacción. "},  // src/ui/ui_settings.cpp
 // clang-format on

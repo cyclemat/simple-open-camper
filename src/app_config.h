@@ -242,9 +242,45 @@
 #ifndef BOARD_DIO
 #define BOARD_DIO 0
 #endif
+#if BOARD_CROWPANEL146
+// Rundes CrowPanel: RS485-Anschluss 1 = I2C-Buchse J36 (Pin 1 SCL = GPIO 39 -> TX, Pin 2 SDA = GPIO 38 -> RX; eigener
+// Bus, der Touch haengt an GPIO 6/7), Anschluss 2 = UART-Buchse J34 (GPIO 44 RX / 43 TX) – dort steckt sonst das
+// Zigbee-Modul (UART2). Beide Buchsen: Pegelwandler mit Pull-up auf 5 V, Versorgung 5 V (Elecrow-Schaltplan).
+#define RS485_DEF_RX    38
+#define RS485_DEF_TX    39
+#define RS485_DEF2_RX   44
+#define RS485_DEF2_TX   43
+#define RS485_PORTS     "c146"   // Editor: Hinweis zu den Buchsen
+#endif
 #ifndef RS485_DEF_RX
 #define RS485_DEF_RX -1
 #define RS485_DEF_TX -1
+#endif
+#ifndef RS485_DEF2_RX   // Vorbelegung Anschluss 2
+#define RS485_DEF2_RX -1
+#define RS485_DEF2_TX -1
+#endif
+#ifndef RS485_PORTS
+#define RS485_PORTS ""
+#endif
+// Heizung am LIN-Bus (Truma CP Plus / Alde, lin_heat.cpp): Vorbelegung von Schnittstelle und Pins in der Weboberflaeche.
+// Das Modul bleibt ab Werk aus; ohne Eintrag hier gelten lin_uart/lin_rx/lin_tx aus [truma] in platformio.ini.
+#if BOARD_P4 && P4_UI_ROUND
+#define LIN_DEF_UART 2     // Waveshare P4 4C rund: keine freie Buchse bekannt, Pins selbst eintragen
+#define LIN_DEF_RX   -1
+#define LIN_DEF_TX   -1
+#elif BOARD_P4
+#define LIN_DEF_UART 2
+#define LIN_DEF_RX   48    // CrowPanel: UART-Buchse hinten (UART1-Buchse: GPIO 48 RX / 47 TX)
+#define LIN_DEF_TX   47
+#elif BOARD_CROWPANEL146
+#define LIN_DEF_UART 1
+#define LIN_DEF_RX   38    // I2C-Buchse J36 (SDA), wie RS485-Anschluss 1
+#define LIN_DEF_TX   39    // (SCL)
+#elif BOARD_WS800 || BOARD_EC7S3
+#define LIN_DEF_UART 2     // keine freie Buchse bekannt: Pins selbst eintragen
+#define LIN_DEF_RX   -1
+#define LIN_DEF_TX   -1
 #endif
 // ---------- microSD (SPI; CS ueber EXIO_SD_CS) ----------
 #if BOARD_EC7S3

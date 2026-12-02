@@ -14,6 +14,8 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "panelsat.h"
+#include "zb_direct.h"
+#include "lin_heat.h"
 #include "i18n/i18n.h"
 
 namespace {
@@ -95,9 +97,14 @@ void set_status(int bus, const std::string &t) {
 void key(char *out, const char *base, int n) { snprintf(out, 8, "%s%d", base, n); }
 
 void load_cfg() {
-  // Board-Vorbelegung fuer Bus 1 (Waveshare 4.3B: RS485 an GPIO 43/44, sonst -1); das Modul bleibt ab Werk aus
+  // Board-Vorbelegung (Waveshare 4.3B: Anschluss 1 an GPIO 43/44; rundes CrowPanel: J36 und J34, sonst -1).
+  // Anschluss 2 nimmt ab Werk UART2 und Modbus, damit sich die beiden nicht im Weg stehen. Das Modul bleibt ab Werk aus.
   s_cfg[0].rx = RS485_DEF_RX;
   s_cfg[0].tx = RS485_DEF_TX;
+  s_cfg[1].rx = RS485_DEF2_RX;
+  s_cfg[1].tx = RS485_DEF2_TX;
+  s_cfg[1].uart = 2;
+  s_cfg[1].mode = RS485_M_MODBUS;
   Preferences p;
   if (!p.begin("rs485", true)) return;
   char k[8];
@@ -105,9 +112,9 @@ void load_cfg() {
     Rs485Cfg &c = s_cfg[b];
     key(k, "on", b); c.on = p.getBool(k, false);
     key(k, "md", b); c.mode = p.getUChar(k, b == 0 ? RS485_M_SAT : RS485_M_MODBUS);
-    key(k, "un", b); c.uart = p.getChar(k, 1);
-    key(k, "rx", b); c.rx = p.getChar(k, b == 0 ? RS485_DEF_RX : -1);
-    key(k, "tx", b); c.tx = p.getChar(k, b == 0 ? RS485_DEF_TX : -1);
+    key(k, "un", b); c.uart = p.getChar(k, b == 0 ? 1 : 2);
+    key(k, "rx", b); c.rx = p.getChar(k, b == 0 ? RS485_DEF_RX : RS485_DEF2_RX);
+    key(k, "tx", b); c.tx = p.getChar(k, b == 0 ? RS485_DEF_TX : RS485_DEF2_TX);
     key(k, "de", b); c.de = p.getChar(k, -1);
     key(k, "bd", b); c.baud = p.getULong(k, 0);
   }
@@ -715,11 +722,11 @@ void bus_apply(int bus) {
   }
   if (other.on && s_task[1 - bus]) {
     if (other.mode == c.mode) {
-      set_status(bus, tr("Dieser Modus läuft schon auf dem anderen Bus"));
+      set_status(bus, tr("Dieser Modus läuft schon am anderen Anschluss"));
       return;
     }
     if (other.uart == c.uart) {
-      set_status(bus, tr("Diese Schnittstelle nutzt schon der andere Bus"));
+      set_status(bus, tr("Diese Schnittstelle nutzt schon der andere Anschluss"));
       return;
     }
   }
@@ -727,6 +734,17 @@ void bus_apply(int bus) {
     set_status(bus, tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)"));
     return;
   }
+  if (lin_uses(c.uart, c.rx, c.tx) || (c.de >= 0 && lin_uses(-1, c.de, c.de))) {
+    set_status(bus, tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)"));
+    return;
+  }
+#if WITH_ZB_DIRECT
+  // Zigbee-Modul (rundes Panel: UART2 an der Buchse J34) – nie gleichzeitig dieselbe Schnittstelle oder dieselben Pins
+  if (zbd_enabled() && (c.uart == (int)ZBD_UART || c.rx == ZBD_RX || c.rx == ZBD_TX || c.tx == ZBD_RX || c.tx == ZBD_TX)) {
+    set_status(bus, tr("Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul"));
+    return;
+  }
+#endif
   s_stop[bus] = false;
   s_rx_ok[bus] = s_rx_bad[bus] = s_timeouts[bus] = 0;
   if (c.mode == RS485_M_MODBUS) {
@@ -784,6 +802,8 @@ uint32_t rs485_version() {
   Lock l;
   return s_ver;
 }
+
+bool rs485_bus_running(int bus) { return s_mtx && bus >= 0 && bus < RS485_BUSES && s_task[bus]; }
 
 bool rs485_active() {
   if (!s_mtx) return false;

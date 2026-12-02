@@ -12,6 +12,7 @@
 #include "net.h"
 #include "settings.h"
 #include "rs485.h"
+#include "board.h"   // Ein-/Ausgaenge an der Schraubklemme (Waveshare 4.3B)
 #include "z2m.h"   // ControlView (panelsat_ctl_get) – auch ohne Satelliten (Victron-Edition)
 
 #if WITH_SATELLITES
@@ -1019,6 +1020,85 @@ static SatPoint rs_local(SatPoint p) {
   return p;
 }
 
+// ---------------------------------------------------------------- Waveshare 4.3B: Ein-/Ausgaenge an der Schraubklemme
+// DI0/DI1 als Eingaenge ("satio:Klemme/input1"), DO0/DO1 als Schalter ("satio:Klemme/switch1") – wie ein Satellit.
+// Die Eingaenge liest der CH422G ueber I2C: hoechstens alle 200 ms, damit Liste und Kacheln den Bus nicht dauernd belegen.
+#define DIO_SAT_ID "Klemme"
+static const std::string &dio_prefix() {
+  static const std::string p = std::string(SATIO_KEY_PREFIX) + DIO_SAT_ID + "/";
+  return p;
+}
+static bool dio_key(const std::string &k) { return BOARD_DIO && k.rfind(dio_prefix(), 0) == 0; }
+#if BOARD_DIO
+static volatile uint16_t s_dio_state = 0xFFFF;   // Bit 0/1 Eingang an, 4/5 nicht lesbar, 8/9 Ausgang ein
+static volatile uint32_t s_dio_ver = 0, s_dio_t = 0;
+static uint16_t dio_state() {
+  uint32_t now = millis();
+  if (s_dio_state == 0xFFFF || now - s_dio_t >= 200) {
+    s_dio_t = now;
+    uint16_t s = 0;
+    for (int i = 0; i < board_dio_count(); i++) {
+      int v = board_di_read(i);
+      if (v > 0) s |= 1 << i;
+      if (v < 0) s |= 1 << (4 + i);
+      if (board_do_get(i)) s |= 1 << (8 + i);
+    }
+    if (s != s_dio_state) {
+      s_dio_state = s;
+      s_dio_ver = s_dio_ver + 1;
+    }
+  }
+  return s_dio_state;
+}
+#endif
+static std::vector<SatPoint> dio_points() {
+  std::vector<SatPoint> r;
+#if BOARD_DIO
+  uint16_t s = dio_state();
+  for (int i = 0; i < board_dio_count(); i++) {
+    SatPoint p;
+    p.kind = SP_INPUT;
+    p.idx = (uint8_t)(i + 1);
+    p.id = sat_point_id(SP_INPUT, p.idx);
+    p.name = std::string(tr("Eingang")) + " DI" + std::to_string(i);
+    p.cls = SC_ONOFF;
+    bool bad = s & (1 << (4 + i));
+    p.ok = !bad;
+    p.on = !bad && (s & (1 << i));
+    p.value = p.on ? 1 : 0;
+    p.age_s = 0;
+    if (bad) p.status = tr("nicht lesbar");
+    p.sat = DIO_SAT_ID;
+    p.key = dio_prefix() + p.id;
+    r.push_back(p);
+  }
+  for (int i = 0; i < board_dio_count(); i++) {
+    SatPoint p;
+    p.kind = SP_SWITCH;
+    p.idx = (uint8_t)(i + 1);
+    p.id = sat_point_id(SP_SWITCH, p.idx);
+    p.name = std::string(tr("Ausgang")) + " DO" + std::to_string(i);
+    p.cls = SC_BINARY;
+    p.ok = true;
+    p.on = s & (1 << (8 + i));
+    p.value = p.on ? 1 : 0;
+    p.age_s = 0;
+    p.sat = DIO_SAT_ID;
+    p.key = dio_prefix() + p.id;
+    r.push_back(p);
+  }
+#endif
+  return r;
+}
+static uint32_t dio_version() {
+#if BOARD_DIO
+  dio_state();
+  return s_dio_ver;
+#else
+  return 0;
+#endif
+}
+
 bool panelsat_victron_get(const std::string &key, VictronInfo &out) {
   if (key == HOBBY_BAT_KEY) return hobby_battery(out);
 #if WITH_VOTRONIC
@@ -1046,7 +1126,7 @@ std::vector<VictronInfo> panelsat_victron_list() {
 uint32_t panelsat_version() {
   return sat_version_raw() + (hy_on() ? hymer_version() * 131 : 0) + (gx_on() ? cerbo_version() * 977 : 0) +
          hobby_version() * 7919 + votronic_version() * 15485863u + level_version() * 7727 + audio_version() * 6007 + mqd_version() * 104729 + ha_link_version() * 1299709 +
-         rs485_version() * 611953;
+         rs485_version() * 611953 + dio_version() * 39916801u;
 }
 
 std::vector<SatPoint> panelsat_point_list() {
@@ -1059,10 +1139,19 @@ std::vector<SatPoint> panelsat_point_list() {
   for (auto &p : mqd_points()) r.push_back(mq_local(p));
   for (auto &p : ha_link_points()) r.push_back(ha_local(p));
   for (auto &p : rs485_points()) r.push_back(rs_local(p));
+  for (auto &p : dio_points()) r.push_back(p);
   return r;
 }
 
 bool panelsat_point_get(const std::string &key, SatPoint &out) {
+  if (dio_key(key)) {
+    for (auto &p : dio_points())
+      if (p.key == key) {
+        out = p;
+        return true;
+      }
+    return false;
+  }
   if (rs_key(key)) {
     for (auto &p : rs485_points())
       if (rs_prefix() + p.id == key) {
@@ -1115,7 +1204,7 @@ bool panelsat_point_get(const std::string &key, SatPoint &out) {
 }
 
 bool panelsat_dim(const std::string &key, int pct, std::string *err) {
-  if (rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
+  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
     if (err) *err = tr("Dieser Schalter ist nicht dimmbar.");
     return false;
   }
@@ -1123,7 +1212,7 @@ bool panelsat_dim(const std::string &key, int pct, std::string *err) {
 }
 
 bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::string *err) {
-  if (rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
+  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
     if (err) *err = tr("Dieses Licht kann das nicht.");
     return false;
   }
@@ -1159,6 +1248,17 @@ bool panelsat_ctl_get(const std::string &key, ControlView &v) {
 bool panelsat_switch(const std::string &key, bool on, std::string *err) {
   SatPointKind k;
   uint8_t idx;
+#if BOARD_DIO
+  if (dio_key(key)) {
+    if (sat_point_parse(key.substr(dio_prefix().size()), k, idx) && k == SP_SWITCH && idx >= 1 && idx <= board_dio_count()) {
+      board_do_set(idx - 1, on);
+      s_dio_t = millis() - 1000;   // gleich neu lesen
+      return true;
+    }
+    if (err) *err = tr("Schalter nicht gefunden.");
+    return false;
+  }
+#endif
   if (rs_key(key)) {
     if (sat_point_parse(key.substr(rs_prefix().size()), k, idx) && k == SP_SWITCH) return rs485_switch(idx, on, err);
     if (err) *err = tr("Schalter nicht gefunden.");
@@ -1197,6 +1297,7 @@ bool panelsat_switch(const std::string &key, bool on, std::string *err) {
 }
 
 std::string panelsat_via_text(const std::string &key) {
+  if (dio_key(key)) return tr("Klemme (Ein-/Ausgänge)");
   if (rs_key(key)) {
     SatPointKind k;
     uint8_t idx;

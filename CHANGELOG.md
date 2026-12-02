@@ -3,6 +3,31 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.23 – 2026-12-02
+
+**Neu**
+- 🔥 **Heizung am LIN-Bus in der Weboberfläche einschalten** *(Beta, ungetestet)* – Truma CP Plus und Alde Compact sind
+  jetzt in allen Panel-Firmwares eingebaut (ab Werk aus). Unter **Gas/Heizung → Heizung am LIN-Bus** wählt man die
+  Heizung, Schnittstelle, RX-, TX- und Freigabe-Pin (bei Alde auch Modell, Baudrate, Prüfsumme und roten Bus) – wirkt
+  sofort, ohne Neustart und ohne eigenen Build. Das Panel prüft, ob Schnittstelle oder Pins schon RS485, Hobby, Votronic
+  oder das Zigbee-Modul nutzen. Vorbelegung: P4 UART1-Buchse (RX 48 / TX 47), 7B UART-Leiste (15/16), rundes Panel J36. Anleitung: README „Truma CP Plus“ bzw. Wiki.
+- 🖥️ **Serieller Befehl `lcd`** *(Beta, ungetestet)* – ESP32-S3-Panels (Waveshare 7B, 4.3B, 7" 800 × 480, CrowPanel
+  S3): Display-Timing ansehen und bei Flackern ohne neue Firmware ändern. `lcd takt 14` setzt den Pixeltakt sofort
+  (8–30 MHz), `lcd puffer N` und `lcd sync pclk|hsync|vsync 0|1` wirken nach `lcd speichern` und Neustart, `lcd zurück`
+  stellt die Vorgaben wieder her. Gespeichert im NVS, nur gültige Werte werden übernommen.
+- 🔘 **Waveshare 4.3B: Ein- und Ausgänge als Kacheln** *(Beta, ungetestet)* – in der Geräteliste unter „Klemme“:
+  Eingänge DI0/DI1 als Zustand, Ausgänge DO0/DO1 als Schalter (wie die Anschlüsse eines Satelliten).
+
+**Verbessert**
+- 🔌 **RS485: „Anschluss 1/2“ statt „Bus 1/2“** – mit Erklärung im Editor, warum es zwei gibt (Satelliten und Modbus
+  sprechen verschiedene Sprachen). Anschluss 2 ab Werk auf UART2 und Modbus, damit sich die beiden nicht im Weg stehen.
+- 🔌 **Rundes Panel: zweiter RS485-Anschluss an der I²C-Buchse J36** *(Beta, ungetestet)* – Anschluss 1 ab Werk J36
+  (RX 38, TX 39), Anschluss 2 die UART-Buchse J34 (RX 44, TX 43). Nutzt das Zigbee-Modul dieselbe Schnittstelle oder
+  dieselben Pins, startet der RS485-Anschluss nicht und das Panel zeigt den Grund.
+
+**Behoben**
+- 🔥 **CP Plus auf dem CrowPanel P4 ließ sich nicht einschalten** – in den P4-Firmwares war CP Plus/Alde nicht mit eingebaut (Issue #5). Jetzt in allen Panel-Firmwares enthalten und in der Weboberfläche einschaltbar.
+
 ## 0.2.22 – 2026-11-30
 
 **Neu**

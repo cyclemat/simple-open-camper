@@ -734,9 +734,10 @@
 {"Warte auf eine neue Relaisplatine (Adresse 1) …", "Waiting for a new relay board (address 1) …"},  // src/rs485.cpp:654
 {"%d von %d Geräten verbunden", "%d of %d devices connected"},  // src/rs485.cpp:657
 {"Schnittstelle, RX- und TX-Pin einstellen", "Set the port, RX and TX pin"},  // src/rs485.cpp:713
-{"Dieser Modus läuft schon auf dem anderen Bus", "This mode is already running on the other bus"},  // src/rs485.cpp:718
-{"Diese Schnittstelle nutzt schon der andere Bus", "This port is already used by the other bus"},  // src/rs485.cpp:722
+{"Dieser Modus läuft schon am anderen Anschluss", "This mode is already running on the other port"},  // src/rs485.cpp
+{"Diese Schnittstelle nutzt schon der andere Anschluss", "This UART is already used by the other port"},  // src/rs485.cpp
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "This port is already in use (Hobby or Votronic)"},  // src/rs485.cpp:727
+{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "This UART or these pins are already used by the Zigbee module"},  // src/rs485.cpp
 {"Satelliten sind in dieser Firmware nicht enthalten", "Satellites are not included in this firmware"},  // src/rs485.cpp:738
 {"RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s", ""},  // src/rs485.cpp:805
 {"Modbus", ""},  // src/rs485.cpp:806
@@ -2143,4 +2144,13 @@
 {"Router/GX", "Router/GX"},
 {"DC-Energiezaehler", "DC energy meter"},
 {"Reifen", "Tyre"},
+{"nicht lesbar", "not readable"},  // src/panelsat.cpp
+{"Klemme (Ein-/Ausgänge)", "Terminal (inputs/outputs)"},  // src/panelsat.cpp
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "This UART or these pins are already used by the heating (LIN)"},  // src/rs485.cpp
+{"Diese Schnittstelle oder diese Pins nutzt schon RS485", "This UART or these pins are already used by RS485"},  // src/lin_heat.cpp
+{"Diese Pins gibt es nicht oder sie sind doppelt", "These pins do not exist or are used twice"},  // src/lin_heat.cpp
+{"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Red bus: choose its own UART and a free RX pin"},  // src/lin_heat.cpp
+{"Die Schnittstelle ließ sich nicht einrichten", "The UART could not be set up"},  // src/lin_heat.cpp
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "This heating is not switched on (web interface: Gas/Heating)."},  // src/ui/ui_heat.cpp
+{"Alde: LIN-Leitung an die gelbe RJ12-Buchse (Pin 4, Masse Pin 2). Modell, Pins und Baudrate in der Weboberfläche unter Gas/Heizung. ", "Alde: LIN wire to the yellow RJ12 socket (pin 4, ground pin 2). Model, pins and baud rate in the web interface under Gas/Heating. "},  // src/ui/ui_settings.cpp
 // clang-format on

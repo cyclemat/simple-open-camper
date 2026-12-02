@@ -2,11 +2,13 @@
 // Hardware: LIN-Transceiver (z. B. TJA1020/TJA1021-Modul) an einer UART, LIN-Leitung an Pin 3, Masse an Pin 5
 // einer RJ12-Buchse am Combi bzw. per Verteiler in der Leitung Combi – CP Plus. Danach am CP Plus einmal
 // "PR SET" -> Init ausfuehren, damit es die neue "iNet Box" anmeldet.
-// Schalter und Pins: Abschnitt [truma] in platformio.ini (cpplus, lin_uart, lin_rx, lin_tx, lin_en)
+// Einbauen: [truma] cpplus in platformio.ini. Einschalten, Schnittstelle und Pins: Weboberflaeche (lin_heat.h);
+// lin_uart/lin_rx/lin_tx/lin_en aus [truma] sind nur noch die Vorbelegung.
 #pragma once
 #include "truma_heat.h"
+#include "lin_heat.h"
 
-// Werte kommen aus dem Abschnitt [truma] in platformio.ini
+// Vorbelegung aus dem Abschnitt [truma] in platformio.ini
 #ifndef TRUMA_LIN_UART
 #define TRUMA_LIN_UART 2
 #endif
@@ -20,8 +22,10 @@
 #define TRUMA_LIN_EN -1           // Treiberfreigabe (CS/SLP) des Transceivers, -1 = fest verdrahtet
 #endif
 
-static inline bool cpplus_enabled() { return WITH_TRUMA_CPPLUS; }
-void cpplus_begin();
+// in der Weboberflaeche als Heizung am LIN-Bus gewaehlt
+static inline bool cpplus_enabled() { return WITH_TRUMA_CPPLUS && lin_dev() == LIN_CPPLUS; }
+bool cpplus_start(int uart, int rx, int tx, int en);   // von lin_heat.cpp
+void cpplus_stop();
 uint32_t cpplus_version();
 bool cpplus_get(TrumaHeatInfo &out);
 

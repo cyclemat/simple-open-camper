@@ -12,7 +12,8 @@
 #include "alde.h"
 
 #if !WITH_ALDE
-void alde_begin() {}
+bool alde_start(const LinCfg &) { return false; }
+void alde_stop() {}
 uint32_t alde_version() { return 0; }
 bool alde_get(TrumaHeatInfo &) { return false; }
 void alde_set_heat(bool, float) {}
@@ -20,13 +21,6 @@ void alde_set_water(TrumaWater) {}
 void alde_set_gas(bool) {}
 void alde_set_electric(uint8_t) {}
 #else
-
-#if WITH_TRUMA_CPPLUS
-#include "truma_cpplus.h"
-#if TRUMA_LIN_UART == ALDE_LIN_UART
-#error "CP Plus und Alde brauchen je einen eigenen LIN-Anschluss (lin_uart in [truma] und [alde] unterschiedlich setzen)"
-#endif
-#endif
 
 #include <Arduino.h>
 #include <atomic>
@@ -36,7 +30,13 @@ void alde_set_electric(uint8_t) {}
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-static const uart_port_t U = (uart_port_t)ALDE_LIN_UART;
+// Einstellungen aus der Weboberflaeche (alde_start)
+static uart_port_t U = UART_NUM_1, s_red_u = UART_NUM_2;
+static uint16_t s_model = ALDE_MODEL;
+static uint32_t s_baud = ALDE_BAUD;
+static LinCfg s_pins;
+static TaskHandle_t s_task = nullptr, s_red_task = nullptr;
+static volatile bool s_stop = false;
 static const uint8_t ID_CTRL = 0x1A, ID_INFO = 0x1B, ID_DIAG = 0x3C, ID_RED = 0x15;
 static const uint32_t CYCLE_MS = 500;
 
@@ -78,11 +78,11 @@ static float temp_of(uint8_t raw) { return raw >= 0xFB ? NAN : raw * 0.5f - 42.0
 // Break: 0x00 mit einem Viertel der Baudrate = 9 Bit low, also deutlich ueber die geforderten 13 Bitzeiten
 static void send_header(uint8_t pid) {
   uart_flush_input(U);
-  uart_set_baudrate(U, ALDE_BAUD / 4);
+  uart_set_baudrate(U, s_baud / 4);
   uint8_t z = 0;
   uart_write_bytes(U, (const char *)&z, 1);
   uart_wait_tx_done(U, pdMS_TO_TICKS(20));
-  uart_set_baudrate(U, ALDE_BAUD);
+  uart_set_baudrate(U, s_baud);
   esp_rom_delay_us(100);   // Break-Trenner
   uint8_t h[2] = {0x55, pid};
   uart_write_bytes(U, (const char *)h, 2);
@@ -122,17 +122,17 @@ static void send_frame(uint8_t id, const uint8_t d[8], bool force_classic) {
 
 // Anmeldung wie das Alde Smart Control (Lesen der Kennung: Lieferant 0x41DE, Funktion je Modell)
 static void send_registration() {
-  uint8_t fn = ALDE_MODEL == 3020 ? 0x01 : ALDE_MODEL == 3030 ? 0x02 : 0x03;
+  uint8_t fn = s_model == 3020 ? 0x01 : s_model == 3030 ? 0x02 : 0x03;
   uint8_t d[8] = {0x10, 0x06, 0xB2, 0x00, 0xDE, 0x41, fn, 0x00};
   send_frame(ID_DIAG, d, true);   // Diagnoserahmen: immer klassische Pruefsumme
 }
 
 // ---------------------------------------------------------------- roter Bus (3030, nur mitlesen)
 static void red_task(void *) {
-  const uart_port_t R = (uart_port_t)ALDE_RED_UART;
+  const uart_port_t R = s_red_u;
   uint8_t st = 0, buf[9], n = 0;
   uint32_t last = 0;
-  for (;;) {
+  while (!s_stop) {
     uint8_t b;
     if (uart_read_bytes(R, &b, 1, pdMS_TO_TICKS(50)) <= 0) { st = 0; continue; }
     uint32_t now = millis();
@@ -159,16 +159,19 @@ static void red_task(void *) {
         break;
     }
   }
+  s_red_task = nullptr;
+  vTaskDelete(nullptr);
 }
 
 // ---------------------------------------------------------------- Ablauf
 static void task(void *) {
   vTaskDelay(pdMS_TO_TICKS(1000));
-  send_registration();
+  if (!s_stop) send_registration();
   uint32_t next = millis();
-  for (;;) {
+  while (!s_stop) {
     int32_t wait = (int32_t)(next - millis());
     if (wait > 0) vTaskDelay(pdMS_TO_TICKS(wait));
+    if (s_stop) break;
     next = millis() + CYCLE_MS;
     // Befehl: aus dem letzten Infoblock die nicht veraenderten Werte uebernehmen
     bool send = false;
@@ -210,6 +213,8 @@ static void task(void *) {
       send_registration();
     }
   }
+  s_task = nullptr;
+  vTaskDelete(nullptr);
 }
 
 static bool start_uart(uart_port_t port, int rx, int tx, int baud) {
@@ -221,34 +226,67 @@ static bool start_uart(uart_port_t port, int rx, int tx, int baud) {
   cfg.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
   cfg.source_clk = UART_SCLK_DEFAULT;
   if (uart_driver_install(port, 512, 0, 0, nullptr, 0) != ESP_OK) return false;
-  if (uart_param_config(port, &cfg) != ESP_OK) return false;
-  if (uart_set_pin(port, tx, rx, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK) return false;
+  if (uart_param_config(port, &cfg) != ESP_OK || uart_set_pin(port, tx, rx, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK) {
+    uart_driver_delete(port);
+    return false;
+  }
   uart_set_rx_full_threshold(port, 1);
   uart_set_rx_timeout(port, 1);
   return true;
 }
 
 // ---------------------------------------------------------------- oeffentliche API
-void alde_begin() {
-  if (ALDE_LIN_RX < 0 || ALDE_LIN_TX < 0) {
-    log_w("Alde: LIN-Pins nicht gesetzt ([alde] lin_rx/lin_tx in platformio.ini)");
-    return;
+bool alde_start(const LinCfg &c) {
+  alde_stop();
+  U = (uart_port_t)c.uart;
+  s_model = c.model;
+  s_baud = c.baud;
+  s_cks = c.cks;
+  if (c.en >= 0) {
+    gpio_reset_pin((gpio_num_t)c.en);
+    gpio_set_direction((gpio_num_t)c.en, GPIO_MODE_OUTPUT);
+    gpio_set_level((gpio_num_t)c.en, 1);
   }
-  if (ALDE_LIN_EN >= 0) {
-    gpio_set_direction((gpio_num_t)ALDE_LIN_EN, GPIO_MODE_OUTPUT);
-    gpio_set_level((gpio_num_t)ALDE_LIN_EN, 1);
+  if (!start_uart(U, c.rx, c.tx, s_baud)) {
+    log_e("Alde: UART%d liess sich nicht einrichten", c.uart);
+    return false;
   }
-  if (!start_uart(U, ALDE_LIN_RX, ALDE_LIN_TX, ALDE_BAUD)) {
-    log_e("Alde: UART%d liess sich nicht einrichten", (int)U);
-    return;
-  }
+  s_pins = c;
+  s_pins.red_rx = -1;
+  s_stop = false;
   s_running = true;
-  xTaskCreatePinnedToCore(task, "alde", 4096, nullptr, 10, nullptr, 0);
-  if (ALDE_RED_RX >= 0 && ALDE_MODEL != 3020) {
-    if (start_uart((uart_port_t)ALDE_RED_UART, ALDE_RED_RX, UART_PIN_NO_CHANGE, 9600))
-      xTaskCreatePinnedToCore(red_task, "alde_red", 3072, nullptr, 9, nullptr, 0);
+  xTaskCreatePinnedToCore(task, "alde", 4096, nullptr, 10, &s_task, 0);
+  if (c.red_rx >= 0 && s_model != 3020) {
+    s_red_u = (uart_port_t)c.red_uart;
+    if (start_uart(s_red_u, c.red_rx, UART_PIN_NO_CHANGE, 9600)) {
+      s_pins.red_rx = c.red_rx;
+      xTaskCreatePinnedToCore(red_task, "alde_red", 3072, nullptr, 9, &s_red_task, 0);
+    }
   }
-  log_i("Alde %d: LIN auf UART%d (RX %d, TX %d), %d Baud", ALDE_MODEL, (int)U, ALDE_LIN_RX, ALDE_LIN_TX, ALDE_BAUD);
+  s_ver++;
+  log_i("Alde %d: LIN auf UART%d (RX %d, TX %d), %d Baud", s_model, c.uart, c.rx, c.tx, (int)s_baud);
+  return true;
+}
+
+void alde_stop() {
+  if (!s_running) return;
+  s_stop = true;
+  for (int i = 0; i < 150 && (s_task || s_red_task); i++) vTaskDelay(pdMS_TO_TICKS(10));
+  uart_driver_delete(U);
+  if (s_pins.red_rx >= 0) uart_driver_delete(s_red_u);
+  for (int p : {(int)s_pins.rx, (int)s_pins.tx, (int)s_pins.en, (int)s_pins.red_rx})
+    if (p >= 0) gpio_reset_pin((gpio_num_t)p);
+  s_pins = LinCfg();
+  portENTER_CRITICAL(&s_mux);
+  s_running = false;
+  s_has = false;
+  s_cmd = false;
+  s_cmd_left = 0;
+  portEXIT_CRITICAL(&s_mux);
+  s_fail = 0;
+  s_fluid = s_hot = NAN;
+  s_ver++;
+  log_i("Alde: LIN gestoppt");
 }
 
 uint32_t alde_version() { return s_ver; }
@@ -256,7 +294,7 @@ uint32_t alde_version() { return s_ver; }
 bool alde_get(TrumaHeatInfo &o) {
   o = TrumaHeatInfo();
   o.key = TRUMA_HEAT_KEY_ALDE;
-  o.source = ALDE_MODEL == 3020 ? "Alde Compact 3020" : ALDE_MODEL == 3030 ? "Alde Compact 3030" : "Alde Compact 3030 Plus";
+  o.source = s_model == 3020 ? "Alde Compact 3020" : s_model == 3030 ? "Alde Compact 3030" : "Alde Compact 3030 Plus";
   o.mode_count = 0;
   o.water_boost = true;
   o.water_hot = false;
@@ -291,7 +329,10 @@ bool alde_get(TrumaHeatInfo &o) {
     o.fluid = s_fluid;
   }
   o.busy = busy;
-  if (!s_running) o.status = "LIN-Pins nicht eingestellt";
+  if (!s_running) {
+    o.status = lin_status();
+    if (o.status.empty()) o.status = "LIN-Pins nicht eingestellt";
+  }
   else if (!o.connected) o.status = "Keine Antwort vom Alde-Kessel (LIN)";
   else if (o.error) o.status = "Störung am Alde-Kessel";
   else if (busy) o.status = "Befehl wird übertragen …";

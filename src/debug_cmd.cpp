@@ -348,6 +348,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "hymer")) {
     hymer_print_debug();
 #endif
+#if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146
+  } else if (!strcmp(cmd, "lcd") || !strncmp(cmd, "lcd ", 4)) {   // Display-Timing (Flackern), board.cpp
+    board_lcd_cmd(cmd + 3);
+#endif
 #if BOARD_CROWPANEL146
   } else if (!strcmp(cmd, "touch")) {
     log_printf("Touch: 20 s lang Rohwerte und Gesten ausgeben - jetzt wischen/tippen\n");
@@ -386,6 +390,9 @@ static void run(const char *cmd) {
     log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", DISPLAY_TESTING ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin)" : "");
+#if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146
+    log_printf("Display: lcd (Stand), lcd takt 14, lcd puffer 20, lcd sync pclk 0, lcd speichern, lcd zurueck\n");
+#endif
 #if WITH_ZB_DIRECT
     log_printf("Zigbee-Modul: zb (Stand), zb list, zb permit [Sekunden], zb refresh, zb trace, zb diag, zb raw {\"c\":\"info\"}\n");
 #endif
