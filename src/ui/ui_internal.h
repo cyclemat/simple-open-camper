@@ -11,7 +11,7 @@
 #include "../truma_heat.h"
 struct Layout;
 
-enum SettingsSection { SEC_WIFI = 0, SEC_MQTT, SEC_DISPLAY, SEC_DEVICES, SEC_GAS, SEC_VICTRON, SEC_VOTRONIC, SEC_BMS, SEC_PSTATION, SEC_SENSOR, SEC_HYMER, SEC_SHELLY_BT, SEC_ZIGBEE, SEC_RULES, SEC_BACKUP, SEC_INFO, SEC_COUNT };
+enum SettingsSection { SEC_WIFI = 0, SEC_MQTT, SEC_DISPLAY, SEC_DEVICES, SEC_GAS, SEC_VICTRON, SEC_VOTRONIC, SEC_BMS, SEC_PSTATION, SEC_SENSOR, SEC_FRIDGE, SEC_HYMER, SEC_SHELLY_BT, SEC_ZIGBEE, SEC_RULES, SEC_BACKUP, SEC_INFO, SEC_COUNT };
 
 // ui_main.cpp
 void ui_main_rebuild();
@@ -83,6 +83,9 @@ void ui_heat_open(const std::string &key);
 void ui_heat_update();
 void ui_heat_close();
 bool ui_heat_is_open();
+void ui_heat_cmd_heat(const std::string &key, bool on, float t, uint8_t mode);   // Befehle an das passende Bedienteil
+void ui_heat_cmd_water(const std::string &key, TrumaWater w);
+void ui_heat_cmd_energy(const std::string &key, TrumaEnergy e, uint16_t p);
 
 // ui_victron.cpp (Victron Instant Readout)
 struct VicTileText {

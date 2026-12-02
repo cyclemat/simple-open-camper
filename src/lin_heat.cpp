@@ -12,6 +12,7 @@
 #include "hobby.h"
 #include "rs485.h"
 #include "truma_cpplus.h"
+#include "truma_combi.h"
 #include "votronic.h"
 #include "zb_direct.h"
 #include "i18n/i18n.h"
@@ -37,7 +38,7 @@ bool s_loaded = false;
 std::string s_status;
 
 bool dev_built(uint8_t d) {
-  return (d == LIN_CPPLUS && WITH_TRUMA_CPPLUS) || (d == LIN_ALDE && WITH_ALDE);
+  return (d == LIN_CPPLUS && WITH_TRUMA_CPPLUS) || (d == LIN_ALDE && WITH_ALDE) || (d == LIN_COMBI && WITH_TRUMA_COMBI);
 }
 
 void load() {
@@ -65,6 +66,7 @@ void load() {
     c.cks = p.getUChar("ak", c.cks);
     c.red_uart = p.getChar("ru", c.red_uart);
     c.red_rx = p.getChar("rr", c.red_rx);
+    c.combi = p.getUChar("cv", c.combi);
     p.end();
   }
   if (!dev_built(c.dev)) c.dev = LIN_OFF;
@@ -84,6 +86,7 @@ void save(const LinCfg &c) {
   p.putUChar("ak", c.cks);
   p.putChar("ru", c.red_uart);
   p.putChar("rr", c.red_rx);
+  p.putUChar("cv", c.combi);
   p.end();
 }
 
@@ -136,6 +139,7 @@ void set_status(const std::string &s) {
 void apply() {
   cpplus_stop();
   alde_stop();
+  combi_stop();
   LinCfg c = lin_cfg();
   if (c.dev == LIN_OFF) {
     set_status("");
@@ -143,7 +147,9 @@ void apply() {
   }
   std::string e = check(c);
   if (e.empty()) {
-    bool ok = c.dev == LIN_CPPLUS ? cpplus_start(c.uart, c.rx, c.tx, c.en) : alde_start(c);
+    bool ok = c.dev == LIN_CPPLUS ? cpplus_start(c.uart, c.rx, c.tx, c.en)
+              : c.dev == LIN_COMBI ? combi_start(c.uart, c.rx, c.tx, c.en, c.combi)
+                                   : alde_start(c);
     if (!ok) e = tr("Die Schnittstelle ließ sich nicht einrichten");
   }
   if (!e.empty()) log_w("LIN-Heizung: %s", e.c_str());
@@ -171,12 +177,13 @@ void lin_set_cfg(const LinCfg &in) {
   if (c.model != 3020 && c.model != 3030 && c.model != 3031) c.model = 3030;
   if (c.baud != 9600 && c.baud != 19200) c.baud = 19200;
   if (c.cks > 2) c.cks = 0;
+  if (c.combi > 1) c.combi = 0;
   {
     std::lock_guard<std::recursive_mutex> l(s_mtx);
     load();
     const LinCfg &o = s_cfg;
     if (o.dev == c.dev && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.en == c.en && o.model == c.model &&
-        o.baud == c.baud && o.cks == c.cks && o.red_uart == c.red_uart && o.red_rx == c.red_rx)
+        o.baud == c.baud && o.cks == c.cks && o.red_uart == c.red_uart && o.red_rx == c.red_rx && o.combi == c.combi)
       return;
     s_cfg = c;
   }

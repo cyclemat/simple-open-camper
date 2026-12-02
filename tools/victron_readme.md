@@ -51,6 +51,17 @@ Die Victron Edition gibt es für **zwei Geräte** – gleiche Funktionen, versch
 Beide laufen. Funktionen mit *(Beta)* sind eingebaut, aber **noch nicht an echter Hardware getestet** –
 Rückmeldungen und Fotos sind sehr willkommen (siehe [Fehler und Wünsche](#-fehler-und-wünsche)).
 
+> ⚠️ **CYD: Der Speicher ist voll.** Das CYD (ESP32 ohne PSRAM) ist mit den jetzigen Funktionen am Limit – der
+> Programmspeicher ist zu 83 % belegt, im Betrieb bleiben nur rund 20 KB Arbeitsspeicher frei. **Neue Funktionen kommen
+> deshalb nicht mehr aufs CYD** (ein Versuch mit einer GX-Übersicht als eigene Seite ließ es neu starten). Es bekommt
+> weiter Fehlerbehebungen. Wer mehr will: das **Waveshare 7"** oder im großen Projekt
+> [Simple Open Camper](https://github.com/cyclemat/simple-open-camper) das **Freenove 2,8" Touch** (ESP32-S3 mit 8 MB PSRAM,
+> gleiche Größe wie das CYD, *Beta*).
+>
+> *EN:* **The CYD is out of memory.** With its current features the CYD (ESP32 without PSRAM) is at its limit, so it
+> will **not get new features** any more – only bug fixes. For more, use the **Waveshare 7"** or the **Freenove 2.8" Touch**
+> (ESP32-S3 with 8 MB PSRAM, same size) in the main project.
+
 ## ✨ Was es kann
 
 | | |

@@ -88,7 +88,8 @@ Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 - ⚡ **Votronic** *(Beta)* – Batteriecomputer/Smart Shunt, Solarregler, Ladegeräte und Ladebooster per Bluetooth (S-BC) oder Kabel (Display-Link)
 - 🔌 **RS485 und Modbus** *(Beta)* – Geräte per Kabel statt Funk: eigene Satelliten (Relais, Dimmer, Sensoren) werden von selbst gefunden, dazu Modbus-Relaisplatinen von Waveshare (P4 und rundes Panel)
 - 🔋 **Victron Cerbo GX** (Venus OS) per MQTT – Solar, Netz/Landstrom, Ladegerät, Batterie (SOC) und DC-System
-- 🔥 **Truma-Heizung** (Combi/VarioHeat) – über **CP Plus** (LIN-Bus) oder **iNet X** (Bluetooth)
+- 🔥 **Truma-Heizung** (Combi/VarioHeat) – über **CP Plus** (LIN-Bus), **iNet X** (Bluetooth) oder die klassische
+  **iNet Box** (Bluetooth, *Beta*)
 - ♨️ **Alde-Warmwasserheizung** (Compact 3020, 3030, 3030 Plus) über den LIN-Bus
 - 🔋 **Akkus mit Bluetooth-BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(Beta)*,
   JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: Ladezustand, Spannung, Strom, Temperatur, Zellen –
@@ -645,6 +646,7 @@ Vor dem Hochladen WLAN-Namen, IP-Adressen außerhalb des Heimnetzes und Zugangsd
 | `[truma]` | `cpplus = 1` | Truma CP Plus über LIN einbauen (ab Werk aus, einschalten in der Weboberfläche) |
 | | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | Vorbelegung des LIN-Anschlusses in der Weboberfläche (Standard UART2) |
 | | `inetx = 1` | Truma iNet X über Bluetooth (an/aus dann in den Einstellungen) |
+| | `inetbox = 1` | klassische Truma iNet Box über Bluetooth *(Beta)* (ab Werk aus, an/aus in den Einstellungen) |
 | `[alde]` | `enabled = 1` | Alde über LIN einbauen (ab Werk aus; das Panel ist LIN-Master) |
 | | `model`, `baud`, `checksum`, `red_uart`, `red_rx` | nur Vorbelegung – Modell, Baudrate, Prüfsumme und roter Bus werden in der Weboberfläche gewählt |
 
@@ -793,7 +795,10 @@ der Simarine-App neu erzeugt, den neuen eintragen. Nicht als einzige Messung fü
 
 - China-Dieselheizungen mit Bluetooth: **Vevor/Hcalory** mit der App „AirHeaterBLE“ (auch verschlüsselte Variante) und
   **HeaterCC/AirHeater**. Namen wie BYD-…, Heater…, „Air Heater“, HC-…, BAC-…, CRONUS…, Hcalory…, boygu… werden erkannt.
-- Einrichten unter **Gas/Heizung → Heizung/Kühlbox suchen** (Editor: Reiter Gas/Heizung), erscheint als „Dieselheizung“. App vorher schließen.
+- **Booyood** (z. B. **Nordkapp**, App „Booyood“): alle drei Protokollversionen – auch die neue **V2.1** („FE AA“,
+  verschlüsselt mit der MAC der Heizung, Anmeldung mit der PIN) wird automatisch erkannt. Protokoll:
+  [docs/protokolle/booyood_ble.md](docs/protokolle/booyood_ble.md).
+- Einrichten unter **Gas/Heizung → Heizung suchen** (Editor: Reiter Gas/Heizung), erscheint als „Dieselheizung“. App vorher schließen.
 - Kachel: an/aus, Stufe bzw. Solltemperatur, Innenraumtemperatur; Fehler (E1…E10) rot.
 - **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Stufe ±**, **Solltemperatur ±**. Auf dem Victron-Display in
   der Weboberfläche (Akku-Karte).
@@ -806,7 +811,7 @@ der Simarine-App neu erzeugt, den neuen eintragen. Nicht als einzige Messung fü
 
 - Kompressor-Kühlboxen mit den Apps **Alpicool / Car Fridge Freezer** und **IceCube / Plug-in Festivals**, auch
   Bodega, Brass Monkey u. a. (Namen WT-…, A1-…, AK1/2/3-…), ein- und zweizonig.
-- Einrichten unter **Gas/Heizung → Heizung/Kühlbox suchen** (Editor: Reiter Gas/Heizung), erscheint als „Kühlbox“. Beim ersten Verbinden ggf. die
+- Einrichten unter dem eigenen Menüpunkt **Kühlbox → Kühlbox suchen** (am Panel und im Editor), erscheint als „Kühlbox“. Beim ersten Verbinden ggf. die
   **Settings-Taste an der Box** drücken. App vorher schließen – solange sie verbunden ist, ist die Box für andere stumm.
 - Kachel: Innentemperatur groß, Soll darunter (zweite Zone daneben).
 - **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Soll ±** je Zone. Einstellungen werden immer aus dem zuletzt
@@ -927,6 +932,14 @@ Der P4 hat einen Lautsprecher-Anschluss (I2S-Verstärker). Das Panel spielt dar�
 - **CP Plus** per Kabel am LIN-Bus *(Beta)*: Anleitung Schritt für Schritt unter [Truma CP Plus am LIN-Bus](#-truma-cp-plus-am-lin-bus).
 - **iNet X:** In den Einstellungen das Protokoll einschalten, **„iNet X koppeln“** tippen und dann am Bedienteil
   **„Gerät hinzufügen“** öffnen (3 Minuten Zeit). Das iNet X merkt sich höchstens vier Geräte.
+- **Klassische iNet Box** (mit CP Plus) per Bluetooth *(Beta, an einer echten Box noch ungetestet)*: In den
+  Einstellungen unter **Gas und Heizung** „Truma iNet Box“ einschalten, **„iNet Box koppeln“** tippen und dann die
+  **Bluetooth-Taste an der iNet Box** drücken (3 Minuten Zeit). Hier ist es umgekehrt als beim iNet X: Das Panel
+  gibt sich wie die Truma-App aus, und die Box verbindet sich zum Panel. Die Box hält **nur eine Verbindung** –
+  Bluetooth an Handys, die mit der Box gekoppelt sind, vorher ausschalten. Steuerbar sind Solltemperatur (5–30 °C,
+  ganze Grad), Gebläse Eco/High und Warmwasser (Aus, 40 °C, 60 °C, Boost); angezeigt werden Raum- und
+  Wassertemperatur, die Spannung an der Box sowie Warnungen und Störungen. Die Energieart (Gas/Strom) und ob der
+  Brenner gerade läuft, liefert die Box nicht.
 
 ### 🔥 Truma CP Plus am LIN-Bus
 
@@ -1016,6 +1029,26 @@ Welche Pins am Panel:
 - Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus **oder** Alde). Für Alde siehe [Alde](#️-alde).
 - Alle Quellen und Lizenzen: [Protokoll & verwandte Projekte](#-protokoll--verwandte-projekte).
 - Fehlersuche: im Panel-Log stehen „CP Plus: LIN auf UARTx (RX …, TX …)“ und ggf. Prüfsummenfehler.
+
+### 🔥 Truma Combi direkt – ohne CP Plus *(Beta, ungetestet)*
+
+Das Panel kann das **CP Plus ersetzen** und die Combi am LIN-Bus selbst steuern (es ist dann der „Master“ auf dem Bus).
+Für Fahrzeuge ohne CP Plus oder wenn das Panel das einzige Bedienteil sein soll. Zwei Varianten: **Combi Gas** und
+**Combi D (Diesel)**.
+
+- **Einschalten:** Weboberfläche → Gas/Heizung → Heizung am LIN-Bus → **„Truma Combi direkt (ohne CP Plus, Beta)“**,
+  darunter **Gas oder Diesel** wählen, Schnittstelle und Pins wie beim CP Plus.
+- **Anschluss:** LIN-Transceiver wie beim CP Plus (LIN an Pin 3, Masse an Pin 5 der RJ12-Buchse am Combi), aber als
+  **Master**: Master-Jumper bzw. 1-kΩ-Widerstand am Transceiver-Modul setzen (bei manchen Modulen LIN und INH brücken).
+- **Das CP Plus muss abgesteckt sein.** Hört das Panel vor dem Senden ein anderes Bedienteil auf dem Bus, bleibt es
+  stumm und meldet das – zwei Master auf einem Bus gehen nicht.
+- **Bedienung:** dieselbe Heizungskachel wie beim CP Plus – Heizung an/aus, Raumtemperatur, Eco/Hoch, Boiler
+  (Eco 40 °C, Heiß 60 °C, Boost: bis 40 min, die Raumheizung ruht, bis das Wasser 50 °C hat), Energie (Gas, Mix,
+  Elektro – nur Combi E). In der Weboberfläche: **„Störung zurücksetzen“** (Combi aus, 10 s Ruhe auf dem Bus).
+- Nach einem Neustart des Panels ist die Heizung **aus** – eingeschaltet wird nur auf Befehl.
+- Protokollwissen aus [olivluca/TruMinus](https://github.com/olivluca/TruMinus) (GPL-3.0, dort an der Combi D
+  erprobt), eigene Umsetzung. Die Gas-Variante ist auch dort ungetestet – Rückmeldungen bitte als
+  [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues).
 
 ### ♨️ Alde
 
@@ -1792,6 +1825,8 @@ gekennzeichnet. Vielen Dank an die Autorinnen und Autoren!
 | Truma CP Plus (`src/truma_cpplus.cpp`) | [danielfett/inetbox.py](https://github.com/danielfett/inetbox.py) | GPL-3.0 | LIN-Rahmen, Diagnosedienste, Statuspuffer, Kodierung |
 | | [Fabian-Schmidt/esphome-truma_inetbox](https://github.com/Fabian-Schmidt/esphome-truma_inetbox) | GPL-3.0 | Anmeldung, Puffer-Layouts, Timing auf dem ESP32 |
 | | [muccc/WomoLIN](https://github.com/muccc/WomoLIN) | siehe Projekt | frühe Entschlüsselung des Truma-LIN-Protokolls (über die beiden obigen) |
+| Truma Combi direkt (`src/truma_combi.cpp`) | [olivluca/TruMinus](https://github.com/olivluca/TruMinus) | GPL-3.0 | LIN-Master-Ablauf, Rahmen 0x02–0x07/0x16/0x1D, Ein/Aus und Fehler per Diagnose, Fehler-Reset, Boiler-Boost |
+| Truma iNet Box (`src/truma_inetbox.cpp`) | [Lorilonlon/truma-home-assistant-bridge](https://github.com/Lorilonlon/truma-home-assistant-bridge) | MIT | GATT-Dienste und -Merkmale, Werte-Kodierung, Rollentausch (Panel wirbt, Box verbindet sich), Kopplung |
 | Truma iNet X (`src/truma_inetx.cpp`) | [rpodgorny/hass-truma-inetx](https://github.com/rpodgorny/hass-truma-inetx) | GPL-3.0; die enthaltenen Protokolldateien stammen aus [daaaaan/truma-inetx-ble](https://github.com/daaaaan/truma-inetx-ble) **ohne Lizenzangabe** | GATT-Merkmale, Übertragungsablauf, Rahmen, Themen/Parameter |
 | Alde (`src/alde.cpp`) | [daviddootson/alde_3030_plus](https://github.com/daviddootson/alde_3030_plus) | MIT | Bus-Aufbau, Steuer- und Infoblock, roter Bus (Glykol/Warmwasser) |
 | | [holdestmade/esphome-alde-3020](https://github.com/holdestmade/esphome-alde-3020) | MIT | 3020-Besonderheiten, Prüfsummen-Erkennung, Zeitverhalten |

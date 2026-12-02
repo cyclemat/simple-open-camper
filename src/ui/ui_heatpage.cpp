@@ -1,0 +1,375 @@
+// Heizung als ganze Seite – siehe ui_heatpage.h
+#include "ui_heatpage.h"
+#if WITH_HEATPAGE
+#include <Arduino.h>
+#include <math.h>
+#include "ui_internal.h"
+#include "theme.h"
+#include "../i18n/i18n.h"
+#include "../layout.h"
+#include "../truma_cpplus.h"
+#include "../truma_combi.h"
+#include "../truma_inetbox.h"
+
+#define GS(v) ((v) * LCD_H_RES / 1024)   // Masse sind fuer 1024 x 600 gebaut
+
+namespace {
+struct HeatPageUi {
+  lv_obj_t *root = nullptr, *title = nullptr, *src = nullptr, *status = nullptr, *chips = nullptr;
+  lv_obj_t *room_v = nullptr, *room_sub = nullptr, *room_ctl = nullptr, *flame = nullptr;
+  lv_obj_t *water_v = nullptr, *water_sub = nullptr, *water_ctl = nullptr;
+  lv_obj_t *en_v = nullptr, *en_sub = nullptr, *en_ctl = nullptr;
+  std::string key;
+  float target = NAN;            // am Panel eingestellt, noch nicht gesendet
+  lv_timer_t *timer = nullptr;
+  uint32_t sig = 0, chip_sig = 0;
+};
+HeatPageUi s_p;
+}  // namespace
+
+static bool current(TrumaHeatInfo &h) {
+  if (!s_p.root || !ui_heat_get(s_p.key, h)) return false;
+  if (!h.has) {
+    ui_toast("Noch kein Status vom Bedienteil – bitte kurz warten.");
+    return false;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------- Bedienung
+static void send_target(lv_timer_t *t) {
+  s_p.timer = nullptr;
+  lv_timer_del(t);
+  TrumaHeatInfo h;
+  if (!s_p.root || !ui_heat_get(s_p.key, h)) return;
+  ui_heat_cmd_heat(s_p.key, true, s_p.target, h.heat_mode);
+  s_p.target = NAN;
+}
+
+static void onoff_cb(lv_event_t *) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  ui_heat_cmd_heat(s_p.key, !h.heat_on, isnan(h.room_target) ? 20 : h.room_target, h.heat_mode);
+}
+
+static void step_cb(lv_event_t *e) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  int dir = (int)(intptr_t)lv_event_get_user_data(e);
+  float base = !isnan(s_p.target) ? s_p.target : isnan(h.room_target) ? 20 : h.room_target;
+  float t = base + dir * 0.5f;
+  s_p.target = t < 5 ? 5 : t > 30 ? 30 : t;
+  // erst senden, wenn eine Weile nicht mehr getippt wurde
+  if (s_p.timer) lv_timer_reset(s_p.timer);
+  else s_p.timer = lv_timer_create(send_target, 1500, nullptr);
+  s_p.sig = 0;
+  ui_heatpage_update();
+}
+
+static void mode_cb(lv_event_t *e) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  ui_heat_cmd_heat(s_p.key, true, isnan(h.room_target) ? 20 : h.room_target, (uint8_t)(intptr_t)lv_event_get_user_data(e));
+}
+
+static void water_cb(lv_event_t *e) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  ui_heat_cmd_water(s_p.key, (TrumaWater)(intptr_t)lv_event_get_user_data(e));
+}
+
+// Energie: 0 Gas, 1 Mix 900, 2 Mix 1800, 3 Elektro 900, 4 Elektro 1800
+static void energy_cb(lv_event_t *e) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  static const TrumaEnergy E[5] = {TE_GAS, TE_MIX, TE_MIX, TE_ELECTRIC, TE_ELECTRIC};
+  static const uint16_t P[5] = {0, 900, 1800, 900, 1800};
+  int i = (int)(intptr_t)lv_event_get_user_data(e);
+  ui_heat_cmd_energy(s_p.key, E[i], P[i]);
+}
+
+// Combi direkt: Stoerung zuruecksetzen – gefaehrlich genug fuer langes Druecken
+static void reset_cb(lv_event_t *e) {
+  if (lv_event_get_code(e) == LV_EVENT_SHORT_CLICKED) {
+    ui_toast("Zum Zurücksetzen lange drücken.");
+    return;
+  }
+  if (cpplus_is_combi()) {
+    combi_reset_error();
+    ui_toast("Störung wird zurückgesetzt – die Combi ist dafür kurz aus.");
+  }
+}
+
+// ---------------------------------------------------------------- Aufbau
+// Wischen links/rechts muss bis zur Seite durchkommen (Seitenwechsel in ui_main.cpp): alle Flaechen und Knoepfe
+// reichen Gesten an ihr Elternobjekt weiter – wie in ui_gxov.cpp
+static void bubble_all(lv_obj_t *o) {
+  lv_obj_add_flag(o, LV_OBJ_FLAG_GESTURE_BUBBLE);
+  uint32_t n = lv_obj_get_child_cnt(o);
+  for (uint32_t i = 0; i < n; i++) bubble_all(lv_obj_get_child(o, i));
+}
+
+static lv_obj_t *small_btn(lv_obj_t *parent, const char *icon, const char *text, bool on, lv_event_cb_t cb, void *ud) {
+  lv_obj_t *b = ui_button(parent, icon, text, on, cb, ud);
+  lv_obj_set_height(b, GS(50));
+  lv_obj_set_style_pad_hor(b, GS(16), 0);
+  return b;
+}
+
+static lv_obj_t *card(lv_obj_t *row, const char *icon, const char *title, lv_color_t col, lv_obj_t **val,
+                      lv_obj_t **sub, lv_obj_t **ctl, lv_obj_t **ic_out = nullptr) {
+  lv_obj_t *c = lv_obj_create(row);
+  ui_plain(c);
+  lv_obj_set_flex_grow(c, 1);
+  lv_obj_set_height(c, lv_pct(100));
+  lv_obj_set_style_bg_color(c, C_TILE, 0);
+  lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+  lv_obj_set_style_border_color(c, C_TILE_LINE, 0);
+  lv_obj_set_style_border_width(c, 1, 0);
+  lv_obj_set_style_radius(c, 18, 0);
+  lv_obj_set_style_pad_all(c, GS(18), 0);
+  lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(c, GS(6), 0);
+  lv_obj_t *head = lv_obj_create(c);
+  ui_plain(head);
+  lv_obj_set_size(head, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(head, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(head, GS(10), 0);
+  lv_obj_t *ic = ui_icon(head, icon, F_ICON_S, col);
+  if (ic_out) *ic_out = ic;
+  ui_label(head, title, F_BODY, C_TEXT2);
+  *val = ui_label(c, "–", F_BIG, C_TEXT);
+  *sub = ui_label(c, "", F_SMALL, C_TEXT2);
+  lv_label_set_long_mode(*sub, LV_LABEL_LONG_DOT);
+  lv_obj_set_width(*sub, lv_pct(100));
+  lv_obj_t *sp = lv_obj_create(c);   // Abstand: Bedienelemente unten im Feld
+  ui_plain(sp);
+  lv_obj_set_width(sp, 1);
+  lv_obj_set_flex_grow(sp, 1);
+  *ctl = lv_obj_create(c);
+  ui_plain(*ctl);
+  lv_obj_set_size(*ctl, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(*ctl, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_flex_align(*ctl, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(*ctl, GS(8), 0);
+  lv_obj_set_style_pad_row(*ctl, GS(8), 0);
+  return c;
+}
+
+void ui_heatpage_forget() {
+  if (s_p.timer) lv_timer_del(s_p.timer);
+  if (s_p.key == TRUMA_HEAT_KEY_INETBOX && inetbox_enabled()) inetbox_demand(false);   // Bei Bedarf: Box freigeben
+  s_p = HeatPageUi();
+}
+
+void ui_heatpage_build(lv_obj_t *parent) {
+  ui_heatpage_forget();
+  std::vector<TrumaHeatInfo> list = ui_heat_list();
+  lv_obj_t *root = lv_obj_create(parent);
+  ui_plain(root);
+  lv_obj_set_size(root, LCD_H_RES, UI_CONTENT_H);
+  lv_obj_set_style_pad_all(root, GS(16), 0);
+  lv_obj_set_style_pad_bottom(root, GS(28), 0);   // Platz fuer die Seitenpunkte
+  lv_obj_set_flex_flow(root, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(root, GS(12), 0);
+  s_p.root = root;
+  if (list.empty()) {
+    lv_obj_set_flex_align(root, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_icon(root, ICON_HEATER, F_ICON_L, C_TEXT3);
+    lv_obj_t *l = ui_label(root, "Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.",
+                           F_BODY, C_TEXT2);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    bubble_all(root);
+    return;
+  }
+  s_p.key = list[0].key;   // CP Plus bzw. Combi direkt zuerst, dann iNet X, iNet Box, Alde (ui_heat_list)
+  if (s_p.key == TRUMA_HEAT_KEY_INETBOX) inetbox_demand(true);
+  // Kopf: Name, Quelle, Zustand
+  lv_obj_t *head = lv_obj_create(root);
+  ui_plain(head);
+  lv_obj_set_size(head, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(head, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(head, GS(12), 0);
+  ui_icon(head, ICON_HEATER, F_ICON_M, C_AMBER);
+  s_p.title = ui_label(head, "Heizung", F_TITLE, C_TEXT);
+  s_p.src = ui_label(head, "", F_SMALL, C_TEXT3);
+  lv_obj_set_flex_grow(s_p.src, 1);
+  s_p.status = ui_label(head, "", F_BODY, C_TEXT2);
+  // drei Felder
+  lv_obj_t *row = lv_obj_create(root);
+  ui_plain(row);
+  lv_obj_set_width(row, lv_pct(100));
+  lv_obj_set_flex_grow(row, 1);
+  lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+  lv_obj_set_style_pad_column(row, GS(14), 0);
+  card(row, ICON_FLAME, "Raum", C_AMBER, &s_p.room_v, &s_p.room_sub, &s_p.room_ctl, &s_p.flame);
+  card(row, ICON_DROP, "Boiler", C_BLUE, &s_p.water_v, &s_p.water_sub, &s_p.water_ctl);
+  card(row, ICON_LIGHTNING, "Energie", C_GREEN, &s_p.en_v, &s_p.en_sub, &s_p.en_ctl);
+  // Zustand und Meldungen
+  s_p.chips = lv_obj_create(root);
+  ui_plain(s_p.chips);
+  lv_obj_set_size(s_p.chips, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(s_p.chips, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_flex_align(s_p.chips, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(s_p.chips, GS(8), 0);
+  lv_obj_set_style_pad_row(s_p.chips, GS(6), 0);
+  ui_heatpage_update();
+  bubble_all(root);
+}
+
+// Kleines Merkmal unten (Pille): Symbol + Text in einer Farbe
+static void chip(const char *icon, const char *text, lv_color_t col) {
+  lv_obj_t *c = lv_obj_create(s_p.chips);
+  ui_plain(c);
+  lv_obj_set_size(c, LV_SIZE_CONTENT, GS(40));
+  lv_obj_set_style_bg_color(c, C_FIELD, 0);
+  lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(c, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_pad_hor(c, GS(14), 0);
+  lv_obj_set_flex_flow(c, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(c, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(c, GS(8), 0);
+  if (icon) ui_icon(c, icon, F_ICON_S, col);
+  ui_label(c, text, F_SMALL, col);
+}
+
+static const char *state_text(uint8_t s) {
+  switch (s) {
+    case 1: return "Combi bereit";
+    case 2: return "Combi an";
+    case 3: return "Combi fährt herunter";
+    case 4: return "Combi fährt hoch";
+    default: return "Combi: kein Zustand";
+  }
+}
+
+static void build_controls(const TrumaHeatInfo &h) {
+  // Raum: an/aus, Solltemperatur, Modus
+  lv_obj_t *c = s_p.room_ctl;
+  lv_obj_clean(c);
+  small_btn(c, ICON_POWER, h.heat_on ? "An" : "Aus", h.heat_on, onoff_cb, nullptr);
+  ui_icon_button(c, ICON_LEFT, step_cb, (void *)(intptr_t)-1, GS(50));
+  float t = !isnan(s_p.target) ? s_p.target : h.room_target;
+  lv_obj_t *tl = ui_label(c, ui_temp_text(t).c_str(), F_TITLE, isnan(s_p.target) ? C_TEXT : C_AMBER);
+  lv_obj_set_width(tl, GS(110));
+  lv_obj_set_style_text_align(tl, LV_TEXT_ALIGN_CENTER, 0);
+  ui_icon_button(c, ICON_RIGHT, step_cb, (void *)(intptr_t)1, GS(50));
+  for (int i = 0; h.mode_count > 1 && i < h.mode_count; i++)
+    small_btn(c, nullptr, h.mode_names[i], h.heat_on && h.heat_mode == i, mode_cb, (void *)(intptr_t)i);
+  // Boiler
+  c = s_p.water_ctl;
+  lv_obj_clean(c);
+  for (int w = TW_OFF; w <= TW_BOOST; w++) {
+    if ((w == TW_BOOST && !h.water_boost) || (w == TW_HOT && !h.water_hot)) continue;
+    const char *n = w == TW_OFF ? "Aus" : w == TW_ECO ? (h.water_hot ? "Eco 40°" : "An") : w == TW_HOT ? "Heiß 60°" : "Boost";
+    small_btn(c, nullptr, n, h.water == w, water_cb, (void *)(intptr_t)w);
+  }
+  // Energie
+  c = s_p.en_ctl;
+  lv_obj_clean(c);
+  if (h.energy_style == HES_TRUMA && h.energy_writable) {
+    int sel = h.energy == TE_GAS || h.el_power == 0 ? 0 : (h.energy == TE_MIX ? 1 : 3) + (h.el_power >= 1800 ? 1 : 0);
+    static const char *N[5] = {"Gas", "Mix 900", "Mix 1800", "Elektro 900", "Elektro 1800"};
+    for (int i = 0; i < 5; i++) small_btn(c, nullptr, N[i], sel == i, energy_cb, (void *)(intptr_t)i);
+  } else if (h.energy_style == HES_INETX) {
+    int lvl = h.el_power >= 1800 ? 2 : h.el_power ? 1 : 0;
+    static const char *N[3] = {"Elektro aus", "900 W", "1800 W"};
+    for (int i = 0; i < 3; i++) small_btn(c, nullptr, N[i], lvl == i, energy_cb, (void *)(intptr_t)i);
+  } else {
+    ui_label(c, h.energy_style == HES_ALDE ? "Gas und Elektro: im Heizungsfenster" : "Energieart nicht wählbar",
+             F_SMALL, C_TEXT3);
+  }
+}
+
+static const char *energy_text(const TrumaHeatInfo &h) {
+  if (h.energy_style == HES_NONE) return "Energie unbekannt";
+  if (h.energy == TE_GAS || h.el_power == 0) return "Gas";
+  if (h.energy == TE_MIX) return h.el_power >= 1800 ? "Mix 1800 W" : "Mix 900 W";
+  return h.el_power >= 1800 ? "Elektro 1800 W" : "Elektro 900 W";
+}
+
+void ui_heatpage_update() {
+  if (!s_p.root || s_p.key.empty()) return;
+  TrumaHeatInfo h;
+  if (!ui_heat_get(s_p.key, h)) {
+    lv_label_set_text(s_p.status, "Nicht eingeschaltet");
+    return;
+  }
+  Layout lay = layout_get();
+  (lv_label_set_text)(s_p.title, ui_heat_label(lay, h).c_str());
+  (lv_label_set_text)(s_p.src, h.source.c_str());
+  std::string st = h.status == "OK" ? (h.running ? "Heizt gerade" : "Bereit") : h.status;
+  if (h.busy && h.status == "OK") st = "Befehl wird übertragen …";
+  lv_label_set_text(s_p.status, st.c_str());
+  lv_obj_set_style_text_color(s_p.status, h.error ? C_RED : h.status == "OK" ? C_GREEN : C_TEXT2, 0);
+  // nicht erreichbar: halbe Deckkraft (wie die Kacheln)
+  lv_obj_set_style_opa(s_p.root, h.connected ? LV_OPA_COVER : LV_OPA_50, 0);
+  // Werte
+  CombiExtra cx;
+  bool combi = h.key == TRUMA_HEAT_KEY_CPPLUS && cpplus_is_combi() && combi_extra(cx) && cx.valid;
+  lv_label_set_text(s_p.room_v, ui_temp_text(h.room_actual).c_str());
+  std::string rs = h.heat_on ? tr("Ziel ") + ui_temp_text(h.room_target) : std::string(tr("Heizung aus"));
+  if (h.heat_on && h.mode_count > 1 && h.heat_mode < h.mode_count) rs += std::string("  ·  ") + tr(h.mode_names[h.heat_mode]);
+  (lv_label_set_text)(s_p.room_sub, rs.c_str());
+  bool burning = combi ? cx.room_demand : h.running;
+  lv_obj_set_style_text_color(s_p.flame, burning ? C_AMBER : C_TEXT3, 0);
+  lv_label_set_text(s_p.water_v, ui_temp_text(h.water_actual).c_str());
+  std::string ws = std::string(tr("Boiler ")) + (!h.water_hot && h.water == TW_ECO ? tr("an") : ui_water_text(h.water));
+  if (combi && cx.boost_min > 0) {
+    char b[48];
+    snprintf(b, sizeof(b), tr("  ·  Boost noch %d min"), cx.boost_min);
+    ws += b;
+  }
+  (lv_label_set_text)(s_p.water_sub, ws.c_str());
+  if (!isnan(h.battery_v)) lv_label_set_text(s_p.en_v, ui_num(h.battery_v, 1, "V").c_str());
+  else lv_label_set_text(s_p.en_v, energy_text(h));
+  std::string es = isnan(h.battery_v) ? std::string() : std::string(tr(energy_text(h)));
+  if (combi) es += std::string(es.empty() ? "" : "  ·  ") + tr(cx.supply230 ? "230 V vorhanden" : "kein 230 V");
+  (lv_label_set_text)(s_p.en_sub, es.c_str());
+  // Bedienelemente nur neu bauen, wenn sich etwas Sichtbares geaendert hat
+  uint32_t sig = 17;
+  auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
+  mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style);
+  mix(isnan(h.room_target) ? -1 : (int)(h.room_target * 10)); mix(isnan(s_p.target) ? -1 : (int)(s_p.target * 10));
+  if (sig != s_p.sig) {
+    s_p.sig = sig;
+    build_controls(h);
+    bubble_all(s_p.room_ctl);
+    bubble_all(s_p.water_ctl);
+    bubble_all(s_p.en_ctl);
+  }
+  // Merkmale unten
+  uint32_t cs = 7;
+  auto cmix = [&cs](int x) { cs = cs * 31 + (uint32_t)x; };
+  cmix(combi); cmix(h.running); cmix(h.error); cmix(h.connected); cmix(h.age_s >= 0 ? h.age_s / 60 : -1);
+  if (combi) {
+    cmix(cx.room_demand); cmix(cx.water_demand); cmix(cx.antifreeze); cmix(cx.supply230); cmix(cx.cur_state);
+    cmix(cx.error); cmix(cx.err_code); cmix(cx.resetting);
+  }
+  if (cs == s_p.chip_sig) return;
+  s_p.chip_sig = cs;
+  lv_obj_clean(s_p.chips);
+  if (combi) {
+    chip(ICON_FLAME, cx.room_demand ? "Raumheizung läuft" : "Raumheizung ruht", cx.room_demand ? C_AMBER : C_TEXT3);
+    chip(ICON_DROP, cx.water_demand ? "Boiler heizt" : "Boiler ruht", cx.water_demand ? C_BLUE : C_TEXT3);
+    chip(ICON_SNOWFLAKE, cx.antifreeze ? "Frostschutz OK" : "Frostschutz prüfen", cx.antifreeze ? C_TEXT2 : C_RED);
+    chip(ICON_PLUG, cx.supply230 ? "230 V vorhanden" : "kein 230 V", C_TEXT2);
+    chip(ICON_INFO, state_text(cx.cur_state), C_TEXT2);
+  } else {
+    chip(ICON_FLAME, h.running ? "Heizt gerade" : "Brenner aus", h.running ? C_AMBER : C_TEXT3);
+    if (h.age_s >= 0) chip(ICON_CLOCK, ui_age_text(h.age_s).c_str(), C_TEXT3);
+  }
+  if (h.error) {
+    chip(ICON_WARNING, h.status.c_str(), C_RED);
+    if (combi && !cx.resetting) {
+      lv_obj_t *b = small_btn(s_p.chips, ICON_REFRESH, "Störung zurücksetzen", false, nullptr, nullptr);
+      lv_obj_add_event_cb(b, reset_cb, LV_EVENT_SHORT_CLICKED, nullptr);   // kurz: Hinweis
+      lv_obj_add_event_cb(b, reset_cb, LV_EVENT_LONG_PRESSED, nullptr);    // lang: zuruecksetzen
+    }
+  }
+  bubble_all(s_p.chips);
+}
+
+#endif

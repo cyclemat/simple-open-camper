@@ -755,12 +755,23 @@ static size_t page_start(int p) {
   for (int i = 0; i < p; i++) st += page_cnt(i);
   return st;
 }
-static int pages() {
+static int tile_pages() {
   if (s_items.empty()) return 1;
   int p = 0;
   for (size_t st = 0; st < s_items.size(); p++) st += page_cnt(p);
   return p;
 }
+// GX-Uebersicht als letzte Seite: beim CYD AUS – zu wenig RAM (Neustarts, 2026-12-02); Code bleibt fuer Boards mit
+// PSRAM (z. B. Freenove). Einschalten: -DSAT_GXOV=1
+#ifndef SAT_GXOV
+#define SAT_GXOV 0
+#endif
+#if SAT_GXOV
+extern bool s_gx_on;   // GX-Uebersicht als letzte Seite (siehe unten)
+static int pages() { return tile_pages() + (s_gx_on ? 1 : 0); }
+#else
+static int pages() { return tile_pages(); }
+#endif
 
 #if POP_ON
 // ---------------------------------------------------------------- Bedienfenster MultiPlus/Ladegeraet (ueber den GX)
@@ -1536,9 +1547,268 @@ static void refresh_visible() {
 }
 #endif
 
+// ---------------------------------------------------------------- GX-Uebersicht (Victron Edition, eigene Seite)
+// Kompakte Fassung der Victron-Uebersicht der grossen Panels (ui/ui_gxov.cpp) fuer 320 x 240: sechs Felder wie am GX
+// (AC-Eingang, Multi, AC-Verbraucher / Solar, Batterie, DC-Verbraucher) mit Energiefluss-Linien. Werte vom Cerbo GX,
+// ohne GX von den Bluetooth-Geraeten. Einstellung "gx" (ab Werk aus); die Seite kommt hinter die Kachelseiten. Die
+// Objekte gibt es nur, solange die Seite angezeigt wird (wenig RAM beim CYD).
+#if SAT_GXOV
+bool s_gx_on = false;
+enum { G_GRID, G_MULTI, G_AC, G_SOLAR, G_BATT, G_DC, G_N };
+struct GxBox {
+  lv_obj_t *box = nullptr, *icon = nullptr, *title = nullptr, *value = nullptr, *sub = nullptr;
+  std::string key;
+};
+GxBox s_gb[G_N];
+lv_obj_t *s_gx = nullptr;
+lv_obj_t *s_gl[5] = {};   // Netz-Multi, Multi-AC, Solar-Batterie, Batterie-DC, Multi-Batterie (senkrecht)
+const int GB_W = 94, GB_H = 92, GB_X[3] = {6, 113, 220}, GB_Y[2] = {6, 118};
+
+bool gx_fresh(const VictronInfo &v) { return v.has && v.age_s <= 120; }   // age_s -1 = unbekannt
+
+// Nur die Werte, die die Seite braucht – statt ganzer VictronInfo (je ~460 Byte; das CYD hat kein PSRAM)
+struct GxVal {
+  bool ok = false;
+  std::string key;
+  int kind = 0, state = -1, ac_source = -1, ac_connected = -1;
+  float ac_w = 0, pv_w = 0, yield = 0, soc = 0, bat_v = 0, bat_i = 0, power_w = 0;
+};
+
+void gx_take(GxVal *b, int i, const VictronInfo &v) {
+  if (b[i].ok || !gx_fresh(v)) return;
+  GxVal &x = b[i];
+  x.ok = true;
+  x.key = v.key;
+  x.kind = v.kind;
+  x.state = v.state;
+  x.ac_source = v.ac_source;
+  x.ac_connected = v.ac_connected;
+  x.ac_w = v.ac_w;
+  x.pv_w = v.pv_w;
+  x.yield = v.yield_kwh;
+  x.soc = v.soc;
+  x.bat_v = v.bat_v;
+  x.bat_i = v.bat_i;
+  x.power_w = v.power_w;
+}
+
+// Listen nacheinander abarbeiten und gleich wieder freigeben (nie alle Kopien gleichzeitig im RAM)
+void gx_collect(GxVal *b) {
+  if (cerbo_configured()) {   // 1. Systemwerte des GX
+    std::vector<VictronInfo> c = cerbo_list();
+    for (auto &v : c) {
+      if (v.key == "cerbo:grid") gx_take(b, G_GRID, v);
+      else if (v.key == "cerbo:charger") gx_take(b, G_MULTI, v);
+      else if (v.key == "cerbo:inverter") gx_take(b, G_AC, v);
+      else if (v.key == "cerbo:solar") gx_take(b, G_SOLAR, v);
+      else if (v.key == "cerbo:battery") gx_take(b, G_BATT, v);
+      else if (v.key == "cerbo:dc") gx_take(b, G_DC, v);
+    }
+  }
+  float pv = 0, yield = 0;   // 2. Bluetooth-Geraete fuellen, was fehlt; Solar als Summe
+  int nsol = 0;
+  {
+    std::vector<VictronInfo> l = victron_list();
+    for (auto &v : l) {
+      if (!gx_fresh(v)) continue;
+      if ((v.kind == VIC_SHUNT && !victron_is_sense(v)) || v.kind == VIC_LITHIUM) gx_take(b, G_BATT, v);
+      if (v.kind == VIC_INVERTER) {
+        gx_take(b, G_MULTI, v);
+        gx_take(b, G_AC, v);
+      }
+      if (v.kind == VIC_CHARGER) gx_take(b, G_MULTI, v);
+      if (v.kind == VIC_SOLAR) {
+        pv += v.pv_w;
+        yield += v.yield_kwh;
+        nsol++;
+      }
+    }
+  }
+  if (!b[G_SOLAR].ok && nsol) {
+    b[G_SOLAR].ok = true;
+    b[G_SOLAR].pv_w = pv;
+    b[G_SOLAR].yield = yield;
+  }
+#if WITH_BMS
+  if (!b[G_BATT].ok) {   // 3. Akku mit eigenem BMS als Batterie
+    std::vector<BmsInfo> bl = bms_list();
+    for (auto &x : bl) {
+      VictronInfo v;
+      if (victron_from_bms(x, v)) gx_take(b, G_BATT, v);
+      if (b[G_BATT].ok) break;
+    }
+  }
+#endif
+}
+
+std::string gx_watt(float w) {
+  if (isnan(w)) return "–";
+  return fabsf(w) >= 1000 ? num(w / 1000.0f, 1, "kW") : num(w, 0, "W");
+}
+
+void gx_box_cb(lv_event_t *e) {
+  if (millis() - s_gesture_ms < 400) return;   // Wischen ist kein Antippen
+#if POP_ON
+  int i = (int)(intptr_t)lv_event_get_user_data(e);
+  if (i == G_MULTI && !s_gb[i].key.empty()) pop_open(s_gb[i].key);   // Modus und Eingangsstrom (wie die Kachel)
+#else
+  (void)e;
+#endif
+}
+
+lv_obj_t *gx_line(int x, int y, int w, int h) {
+  lv_obj_t *l = lv_obj_create(s_gx);
+  lv_obj_remove_style_all(l);
+  lv_obj_set_pos(l, x, y);
+  lv_obj_set_size(l, w, h);
+  lv_obj_set_style_radius(l, 2, 0);
+  lv_obj_set_style_bg_opa(l, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(l, C_LINE, 0);
+  lv_obj_clear_flag(l, LV_OBJ_FLAG_CLICKABLE);
+  return l;
+}
+
+void gx_build() {
+  if (s_gx) return;
+  static const char *T[G_N] = {"Netz", "Multi", "AC", "Solar", "Batterie", "DC"};
+  static const char *IC[G_N] = {ICON_PLUG, ICON_POWER, ICON_BULB, ICON_SUN, ICON_BATTERY, ICON_LIGHTNING};
+  s_gx = lv_obj_create(lv_scr_act());
+  lv_obj_remove_style_all(s_gx);
+  lv_obj_set_pos(s_gx, 0, 0);
+  lv_obj_set_size(s_gx, 320, 218);
+  lv_obj_clear_flag(s_gx, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_clear_flag(s_gx, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(s_gx, LV_OBJ_FLAG_GESTURE_BUBBLE);
+  int lx1 = GB_X[0] + GB_W, lx2 = GB_X[1] + GB_W, gap = GB_X[1] - lx1;
+  s_gl[0] = gx_line(lx1, GB_Y[0] + GB_H / 2 - 2, gap, 4);
+  s_gl[1] = gx_line(lx2, GB_Y[0] + GB_H / 2 - 2, gap, 4);
+  s_gl[2] = gx_line(lx1, GB_Y[1] + GB_H / 2 - 2, gap, 4);
+  s_gl[3] = gx_line(lx2, GB_Y[1] + GB_H / 2 - 2, gap, 4);
+  s_gl[4] = gx_line(160 - 2, GB_Y[0] + GB_H, 4, GB_Y[1] - GB_Y[0] - GB_H);
+  for (int i = 0; i < G_N; i++) {
+    GxBox &b = s_gb[i];
+    b.box = lv_obj_create(s_gx);
+    lv_obj_remove_style_all(b.box);
+    lv_obj_set_pos(b.box, GB_X[i % 3], GB_Y[i / 3]);
+    lv_obj_set_size(b.box, GB_W, GB_H);
+    lv_obj_set_style_radius(b.box, 12, 0);
+    lv_obj_set_style_bg_opa(b.box, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(b.box, C_TILE, 0);
+    lv_obj_set_style_border_width(b.box, 1, 0);
+    lv_obj_set_style_border_color(b.box, C_TILE_LINE, 0);
+    lv_obj_set_style_bg_color(b.box, C_FIELD, LV_STATE_PRESSED);
+    lv_obj_clear_flag(b.box, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(b.box, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(b.box, LV_OBJ_FLAG_GESTURE_BUBBLE);
+    lv_obj_add_event_cb(b.box, gx_box_cb, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+    lv_obj_add_event_cb(b.box, tile_press_cb, LV_EVENT_PRESSED, nullptr);
+    b.icon = lv_label_create(b.box);
+    lv_obj_set_style_text_font(b.icon, &font_icons_24, 0);
+    lv_label_set_text(b.icon, IC[i]);
+    lv_obj_set_pos(b.icon, 6, 5);
+    b.title = lv_label_create(b.box);
+    lv_obj_set_style_text_font(b.title, &font_ui_16, 0);
+    lv_obj_set_style_text_color(b.title, C_TEXT2, 0);
+    lv_label_set_long_mode(b.title, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(b.title, GB_W - 38);
+    lv_label_set_text(b.title, tr(T[i]));
+    lv_obj_set_pos(b.title, 34, 8);
+    b.value = lv_label_create(b.box);
+    lv_obj_set_style_text_font(b.value, &font_ui_20, 0);
+    lv_obj_set_style_text_color(b.value, C_TEXT, 0);
+    lv_label_set_long_mode(b.value, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(b.value, GB_W - 12);
+    lv_obj_set_pos(b.value, 6, 36);
+    b.sub = lv_label_create(b.box);
+    lv_obj_set_style_text_font(b.sub, &font_ui_16, 0);
+    lv_obj_set_style_text_color(b.sub, C_TEXT2, 0);
+    lv_label_set_long_mode(b.sub, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(b.sub, GB_W - 12);
+    lv_obj_set_pos(b.sub, 6, 64);
+  }
+}
+
+void gx_hide() {
+  if (!s_gx) return;
+  lv_obj_del(s_gx);
+  s_gx = nullptr;
+  for (auto &b : s_gb) b = GxBox();
+  for (auto &l : s_gl) l = nullptr;
+}
+
+// Linie einfaerben: Energie fliesst (col) oder nicht (dunkel)
+void gx_flow(lv_obj_t *l, bool on, lv_color_t col) {
+  if (l) lv_obj_set_style_bg_color(l, on ? col : C_LINE, 0);
+}
+
+void gx_set(int i, bool ok, const std::string &val, const std::string &sub, lv_color_t col) {
+  GxBox &b = s_gb[i];
+  set_text(b.value, ok ? val : std::string("–"));
+  set_text(b.sub, ok ? sub : std::string(tr("keine Daten")));
+  lv_obj_set_style_text_color(b.icon, ok ? col : C_TEXT3, 0);
+  lv_obj_set_style_opa(b.box, ok ? LV_OPA_COVER : LV_OPA_50, 0);   // nicht erreichbar: halbe Deckkraft
+}
+
+void gx_update() {
+  gx_build();
+  GxVal v[G_N];
+  try {
+    gx_collect(v);
+  } catch (const std::bad_alloc &) {   // zu wenig RAM: Seite leer lassen statt neu zu starten
+    for (auto &x : v) x = GxVal();
+  }
+  bool ok[G_N];
+  for (int i = 0; i < G_N; i++) {
+    ok[i] = v[i].ok;
+    s_gb[i].key = v[i].key;
+  }
+  // AC-Eingang
+  bool grid_on = ok[G_GRID] && (v[G_GRID].ac_connected == 1 || (v[G_GRID].ac_connected < 0 && fabsf(v[G_GRID].ac_w) > 10));
+  const char *src = v[G_GRID].ac_source == 1 ? "Netz" : v[G_GRID].ac_source == 2 ? "Generator" : v[G_GRID].ac_source == 3 ? "Landstrom" : "AC-Eingang";
+  gx_set(G_GRID, ok[G_GRID], grid_on ? gx_watt(v[G_GRID].ac_w) : std::string(tr("getrennt")), tr(src), C_BLUE);
+  // Multi: Zustand, Leistung
+  const char *st = ok[G_MULTI] ? victron_state_text(v[G_MULTI].state) : "";
+  gx_set(G_MULTI, ok[G_MULTI], st && *st ? std::string(tr(st)) : std::string("–"),
+         !isnan(v[G_MULTI].ac_w) && v[G_MULTI].ac_w ? gx_watt(v[G_MULTI].ac_w) : std::string(), C_BLUE);
+  // AC-Verbraucher
+  gx_set(G_AC, ok[G_AC], gx_watt(v[G_AC].ac_w), std::string(tr("Verbrauch")), C_BLUE);
+  // Solar
+  gx_set(G_SOLAR, ok[G_SOLAR], gx_watt(v[G_SOLAR].pv_w), std::string(tr("heute ")) + num(v[G_SOLAR].yield, 2, "kWh"), C_AMBER);
+  // Batterie: Ladestand, Leistung (+ laden, - entladen)
+  float bp = v[G_BATT].power_w ? v[G_BATT].power_w : v[G_BATT].bat_v * v[G_BATT].bat_i;
+  std::string bsub = gx_watt(bp);
+  if (!isnan(bp) && bp > 0.5f) bsub = "+" + bsub;
+  bool has_soc = ok[G_BATT] && v[G_BATT].kind != VIC_LITHIUM && v[G_BATT].soc > 0;
+  gx_set(G_BATT, ok[G_BATT], has_soc ? num(v[G_BATT].soc, 0, "%") : num(v[G_BATT].bat_v, 2, "V"), bsub,
+         has_soc && v[G_BATT].soc < 15 ? C_RED : C_GREEN);
+  // DC-Verbraucher
+  gx_set(G_DC, ok[G_DC], gx_watt(v[G_DC].power_w), std::string(tr("Verbrauch")), C_GREEN);
+  // Energiefluss
+  gx_flow(s_gl[0], grid_on && ok[G_MULTI], C_BLUE);
+  gx_flow(s_gl[1], ok[G_AC] && fabsf(v[G_AC].ac_w) > 5, C_BLUE);
+  gx_flow(s_gl[2], ok[G_SOLAR] && v[G_SOLAR].pv_w > 5, C_AMBER);
+  gx_flow(s_gl[3], ok[G_DC] && fabsf(v[G_DC].power_w) > 5, C_GREEN);
+  gx_flow(s_gl[4], ok[G_BATT] && !isnan(bp) && fabsf(bp) > 5, bp > 0 ? C_GREEN : C_AMBER);
+}
+#endif
+
 static void render() {
   if (!s_built) return;
   if (s_page >= pages()) s_page = pages() - 1;
+#if SAT_GXOV
+  if (s_gx_on && s_page == tile_pages()) {   // letzte Seite: GX-Uebersicht statt Kacheln
+    for (int i = 0; i < MAX_TILES; i++) lv_obj_add_flag(s_tiles[i].box, LV_OBJ_FLAG_HIDDEN);
+    gx_update();
+    std::string dots;
+    for (int p = 0; p < pages(); p++) dots += p == s_page ? " • " : " · ";
+    set_text(s_dots, dots);
+#if POP_ON
+    pop_sync();
+#endif
+    return;
+  }
+  gx_hide();
+#endif
   if (s_lay != page_cnt(s_page)) relayout();   // jede Seite kann 1, 2 oder 4 Kacheln haben
 #if SAT_VICTRON_ONLY
   set_text(s_title, vd_title());
@@ -1630,6 +1900,9 @@ static void load_cfg() {
   s_auto = d["a"] | true;
   s_night = constrain((int)(d["nb"] | 40), 5, 255);
   s_ldr_thr = constrain((int)(d["lt"] | 300), 1, 4095);
+#if SAT_GXOV
+  s_gx_on = d["gx"] | false;
+#endif
   s_cfg.clear();
   for (JsonObject t : d["t"].as<JsonArray>())
     s_cfg.push_back({t["k"] | "", t["n"] | "", (bool)(t["o"] | 1), (uint8_t)(t["g"] | 255)});
@@ -1652,6 +1925,9 @@ static void save_cfg() {
   d["a"] = s_auto;
   d["nb"] = s_night;
   d["lt"] = s_ldr_thr;
+#if SAT_GXOV
+  d["gx"] = s_gx_on;
+#endif
   JsonArray a = d["t"].to<JsonArray>();
   for (auto &c : s_cfg) {
     JsonObject t = a.add<JsonObject>();
@@ -1696,6 +1972,9 @@ void sat_display_json(JsonObject o) {
   o["auto"] = s_auto;
   o["night"] = s_night;
   o["ldr_thr"] = s_ldr_thr;
+#if SAT_GXOV
+  o["gx"] = s_gx_on;   // Seite "GX-Übersicht" (Victron Edition)
+#endif
   // alle bekannten Kacheln: erst in der eingestellten Reihenfolge, dann neue
   ItemList raw;
   collect_raw(raw);
@@ -1789,6 +2068,9 @@ bool sat_display_apply(JsonObjectConst c) {
   if (c["auto"].is<bool>()) s_auto = c["auto"];
   if (c["night"].is<int>()) s_night = constrain(c["night"].as<int>(), 5, 255);
   if (c["ldr_thr"].is<int>()) s_ldr_thr = constrain(c["ldr_thr"].as<int>(), 1, 4095);
+#if SAT_GXOV
+  if (c["gx"].is<bool>()) s_gx_on = c["gx"];
+#endif
   if (c["tiles"].is<JsonArrayConst>()) {
     s_cfg.clear();
     for (JsonObjectConst t : c["tiles"].as<JsonArrayConst>()) {

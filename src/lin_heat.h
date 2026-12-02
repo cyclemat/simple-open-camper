@@ -7,7 +7,8 @@
 #include <string>
 #include "truma_heat.h"
 
-enum LinDev : uint8_t { LIN_OFF = 0, LIN_CPPLUS = 1, LIN_ALDE = 2 };
+// LIN_COMBI: Truma Combi direkt ohne CP Plus – das Panel ist Master (truma_combi.cpp, Beta)
+enum LinDev : uint8_t { LIN_OFF = 0, LIN_CPPLUS = 1, LIN_ALDE = 2, LIN_COMBI = 3 };
 
 struct LinCfg {
   uint8_t dev = LIN_OFF;
@@ -18,9 +19,10 @@ struct LinCfg {
   uint32_t baud = 19200;           // Alde: 19200 oder 9600
   uint8_t cks = 0;                 // Alde: 0 automatisch, 1 klassisch, 2 erweitert
   int8_t red_uart = 1, red_rx = -1;   // Alde 3030: roter Bus (nur lesen), -1 = nicht angeschlossen
+  uint8_t combi = 0;               // Combi direkt: 0 Gas, 1 Diesel (Combi D)
 };
 
-#if WITH_TRUMA_CPPLUS || WITH_ALDE
+#if WITH_TRUMA_CPPLUS || WITH_ALDE || WITH_TRUMA_COMBI
 #define WITH_LIN 1
 void lin_begin();                            // nach rs485_begin aufrufen
 LinCfg lin_cfg();

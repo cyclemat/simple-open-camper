@@ -162,7 +162,7 @@ enum BmsDev : uint8_t {
 BmsDev bms_dev_of(BmsModel m);
 // Rubrik in den Einstellungen/Weboberflaechen: Akkus (inkl. Shunt, Renogy-Laderegler …), Power Stations, Sensoren
 // (Klima, Tank, BTHome), Dieselheizung/Kuehlbox (unter Gas/Heizung)
-enum BmsCat : uint8_t { BMS_CAT_BAT = 0, BMS_CAT_PS = 1, BMS_CAT_SENSOR = 2, BMS_CAT_HEAT = 3 };
+enum BmsCat : uint8_t { BMS_CAT_BAT = 0, BMS_CAT_PS = 1, BMS_CAT_SENSOR = 2, BMS_CAT_HEAT = 3, BMS_CAT_FRIDGE = 4 };   // Heizung / Kuehlbox: eigene Menuepunkte
 BmsCat bms_cat_of(BmsModel m);
 // Abgleich/Erweiterung nach patman15/aiobmsble (Apache-2.0): Daly-Varianten und -Erkennung, JK-Aufbau nach
 // Firmware-Version, LiTime/Redodo-Hersteller-ID 0x585A, Renogy (BT-TH-…), Eco-Worthy (ECO-WORTHY…/DCHOUSE…).

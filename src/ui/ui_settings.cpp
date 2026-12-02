@@ -21,6 +21,7 @@ static std::string lower_mac(std::string s);
 #include "../panelsat.h"
 #include "../truma_cpplus.h"
 #include "../truma_inetx.h"
+#include "../truma_inetbox.h"
 #include "../hymer.h"
 #include "../hobby.h"
 #include "../votronic.h"
@@ -1280,7 +1281,9 @@ static void build_mopeka(const Layout &lay) {
 static std::vector<std::pair<std::string, lv_obj_t *>> s_heat_vals;
 static uint32_t s_heat_sig = 0;
 
-static uint32_t heat_structure_sig() { return inetx_paired() * 2 + inetx_pairing() + 7; }
+static uint32_t heat_structure_sig() {
+  return inetx_paired() * 2 + inetx_pairing() + inetbox_paired() * 8 + inetbox_pairing() * 16 + 7;
+}
 
 #if WITH_HYMER
 // ---- Hymer Connect (SCU per Bluetooth)
@@ -1307,6 +1310,14 @@ static void inetx_forget_cb(lv_event_t *) {
   ui_confirm("Kopplung lösen?", "Das Panel trennt sich vom iNet X. Zum erneuten Verbinden musst du neu koppeln.", "Lösen", true,
              [] { inetx_forget(); });
 }
+static void inetbox_pair_cb(lv_event_t *) {
+  inetbox_pair_start();
+  ui_toast("Jetzt die Bluetooth-Taste an der iNet Box drücken – du hast 3 Minuten.");
+}
+static void inetbox_forget_cb(lv_event_t *) {
+  ui_confirm("Kopplung lösen?", "Das Panel trennt sich von der iNet Box. Zum erneuten Verbinden musst du neu koppeln.", "Lösen", true,
+             [] { inetbox_forget(); });
+}
 static void cpplus_clock_cb(lv_event_t *) {
   cpplus_sync_clock();
   ui_toast(time(nullptr) > 1700000000 ? "Die Uhrzeit geht beim nächsten Abruf ans CP Plus." : "Das Panel kennt die Uhrzeit noch nicht.");
@@ -1315,27 +1326,38 @@ static void cpplus_clock_cb(lv_event_t *) {
 static void build_heat() {
   s_heat_vals.clear();
   s_heat_sig = heat_structure_sig();
-  if (!cpplus_enabled() && !alde_enabled() && !(inetx_enabled() && ble_proto_on(BLE_P_INETX))) return;
+  if (!cpplus_enabled() && !alde_enabled() && !(inetx_enabled() && ble_proto_on(BLE_P_INETX)) &&
+      !(inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)))
+    return;
   subheading("Heizung");
   lv_obj_t *g = group();
   for (auto &h : ui_heat_list()) {
-    bool cp = h.key == TRUMA_HEAT_KEY_CPPLUS, al = h.key == TRUMA_HEAT_KEY_ALDE;
-    const char *key = cp ? TRUMA_HEAT_KEY_CPPLUS : al ? TRUMA_HEAT_KEY_ALDE : TRUMA_HEAT_KEY_INETX;
-    std::string title = cp ? "Truma CP Plus (LIN-Bus)" : al ? h.source + tr(" (LIN-Bus)") : "Truma iNet X (Bluetooth)";
+    bool cp = h.key == TRUMA_HEAT_KEY_CPPLUS, al = h.key == TRUMA_HEAT_KEY_ALDE, ib = h.key == TRUMA_HEAT_KEY_INETBOX;
+    const char *key = cp ? TRUMA_HEAT_KEY_CPPLUS : al ? TRUMA_HEAT_KEY_ALDE : ib ? TRUMA_HEAT_KEY_INETBOX : TRUMA_HEAT_KEY_INETX;
+    std::string title = cp ? "Truma CP Plus (LIN-Bus)" : al ? h.source + tr(" (LIN-Bus)")
+                        : ib ? "Truma iNet Box (Bluetooth)" : "Truma iNet X (Bluetooth)";
     lv_obj_t *v = ui_row(g, title.c_str(), h.status.c_str(), heat_row_cb, (void *)key);
     s_heat_vals.push_back({h.key, v});
   }
   lv_obj_t *row = button_row();
-  if (cpplus_enabled()) ui_button(row, ICON_CLOCK, "Uhr ans CP Plus", false, cpplus_clock_cb, nullptr);
+  if (cpplus_enabled() && !cpplus_is_combi()) ui_button(row, ICON_CLOCK, "Uhr ans CP Plus", false, cpplus_clock_cb, nullptr);
   if (inetx_enabled() && ble_proto_on(BLE_P_INETX)) {
     if (inetx_pairing()) ui_button(row, ICON_BLUETOOTH, "Kopplung läuft …", false, nullptr, nullptr);
     else ui_button(row, ICON_BLUETOOTH, inetx_paired() ? "iNet X neu koppeln" : "iNet X koppeln", !inetx_paired(), inetx_pair_cb, nullptr);
     if (inetx_paired()) ui_button(row, ICON_CLOSE, "Kopplung lösen", false, inetx_forget_cb, nullptr);
   }
+  if (inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) {
+    if (inetbox_pairing()) ui_button(row, ICON_BLUETOOTH, "Kopplung läuft …", false, nullptr, nullptr);
+    else ui_button(row, ICON_BLUETOOTH, inetbox_paired() ? "iNet Box neu koppeln" : "iNet Box koppeln", !inetbox_paired(),
+                   inetbox_pair_cb, nullptr);
+    if (inetbox_paired()) ui_button(row, ICON_CLOSE, "Kopplung lösen", false, inetbox_forget_cb, nullptr);
+  }
   std::string hint;
-  if (cpplus_enabled()) hint += tr("CP Plus: Nach dem Anschließen am CP Plus einmal „PR SET“ > Init ausführen, damit es das Panel als iNet Box anmeldet. ");
+  if (cpplus_enabled() && !cpplus_is_combi()) hint += tr("CP Plus: Nach dem Anschließen am CP Plus einmal „PR SET“ > Init ausführen, damit es das Panel als iNet Box anmeldet. ");
   if (alde_enabled()) hint += tr("Alde: LIN-Leitung an die gelbe RJ12-Buchse (Pin 4, Masse Pin 2). Modell, Pins und Baudrate in der Weboberfläche unter Gas/Heizung. ");
   if (inetx_enabled() && ble_proto_on(BLE_P_INETX)) hint += "iNet X: Erst hier „Koppeln“ tippen, dann am Bedienteil „Gerät hinzufügen“ öffnen. Das iNet X merkt sich höchstens vier Geräte.";
+  if (inetbox_enabled() && ble_proto_on(BLE_P_INETBOX))
+    hint += tr(" iNet Box: Erst hier „Koppeln“ tippen, dann die Bluetooth-Taste an der Box drücken. Die Box hält nur eine Verbindung – Bluetooth am Handy mit der Truma-App ausschalten.");
   lv_obj_t *h = ui_label(s_content, hint.c_str(), F_SMALL, C_TEXT2);
   lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(h, lv_pct(100));
@@ -1384,14 +1406,15 @@ void ui_settings_tick_heat() {
 // ---- Auswahl der Bluetooth-Protokolle
 static void proto_rebuild(void *) { show_section(s_sec); }
 static void proto_cb(lv_event_t *e) {
-  uint8_t p = (uint8_t)(intptr_t)lv_event_get_user_data(e);
+  uint16_t p = (uint16_t)(intptr_t)lv_event_get_user_data(e);
   bool on = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
   ble_proto_set(p, on);
   if (p == BLE_P_INETX && !on) inetx_disconnect();
   if (p == BLE_P_HYMER && !on) hymer_disconnect();
+  if (p == BLE_P_INETBOX && !on) inetbox_disconnect();
   lv_async_call(proto_rebuild, nullptr);   // die Seite enthaelt den Schalter selbst
 }
-static void proto_switch(const char *title, const char *hint, uint8_t p) {
+static void proto_switch(const char *title, const char *hint, uint16_t p) {
   lv_obj_t *r = lv_obj_create(s_content);
   ui_plain(r);
   lv_obj_set_size(r, lv_pct(100), 64);
@@ -2683,6 +2706,7 @@ static void build_gas() {
   proto_switch("Truma LevelControl", "Gasflaschen, bis zu vier", BLE_P_TRUMA);
   proto_switch("Mopeka", "Gas- und Tanksensoren, bis zu vier", BLE_P_MOPEKA);
   if (inetx_enabled()) proto_switch("Truma iNet X", "Heizung, Boiler und Klima über das Bedienteil", BLE_P_INETX);
+  if (inetbox_enabled()) proto_switch("Truma iNet Box", "Heizung und Boiler über die klassische iNet Box (Beta)", BLE_P_INETBOX);
   Layout lay = layout_get();
   if (ble_proto_on(BLE_P_TRUMA)) build_truma_lc(lay);
   if (ble_proto_on(BLE_P_MOPEKA)) build_mopeka(lay);
@@ -2866,9 +2890,10 @@ static void bms_found_cb(lv_event_t *e) {
   InputOptions o;
   BmsCat cat = bms_cat_of(f.model);
   o.title = cat == BMS_CAT_PS ? "Name der Power Station" : cat == BMS_CAT_SENSOR ? "Name des Sensors"
-          : cat == BMS_CAT_HEAT ? "Name des Geräts" : "Name des Akkus";
+          : cat == BMS_CAT_HEAT || cat == BMS_CAT_FRIDGE ? "Name des Geräts" : "Name des Akkus";
   o.hint = cat == BMS_CAT_SENSOR ? "Zum Beispiel „Kühlschrank“ oder „Frischwasser“."
          : cat == BMS_CAT_HEAT ? "Zum Beispiel „Standheizung“. Die App des Herstellers vorher schließen – das Gerät spricht nur mit einem Gerät."
+         : cat == BMS_CAT_FRIDGE ? "Zum Beispiel „Kühlbox“. Die App des Herstellers vorher schließen – das Gerät spricht nur mit einem Gerät."
                                : "Zum Beispiel „Bordbatterie“. Die App des Herstellers vorher schließen – der Akku spricht nur mit einem Gerät.";
   o.initial = f.name.empty() ? std::string(bms_model_text(f.model)) : f.name;
   o.max_len = 32;
@@ -2911,7 +2936,7 @@ static void ef_uid_cb(lv_event_t *) {
 }
 
 // Rubriken (gleiches Modul bms.cpp): Akkus inkl. Shunts und Renogy-Laderegler, Power Stations, Sensoren (eigene Seiten),
-// Dieselheizung/Kuehlbox (Teil der Seite Gas/Heizung)
+// Dieselheizung (Teil der Seite Gas/Heizung), Kuehlbox (eigener Menuepunkt)
 static void build_bms(BmsCat cat) {
   bool ps = cat == BMS_CAT_PS;
   if (ps)
@@ -2924,14 +2949,16 @@ static void build_bms(BmsCat cat) {
                         "Xiaomi mit pvvx-Firmware …), Simarine STRx und SuperSense-Tankmodul. Sie senden nur, das Panel hört zu. "
                         "Verschlüsselte BTHome- und Simarine-Sensoren brauchen den Schlüssel (32 Zeichen) als PIN.");
   else if (cat == BMS_CAT_HEAT)
-    subheading("Dieselheizung und Kühlbox");
+    subheading("Dieselheizung");
+  else if (cat == BMS_CAT_FRIDGE)
+    heading("Kühlbox", "Kompressor-Kühlboxen und -Kühlschränke mit Bluetooth – ungetestet: Alpicool, IceCube/Plug-in "
+                       "Festivals, Bodega, Brass Monkey. Bedienen im Fenster der Kachel. Die App des Herstellers vorher schließen.");
   else
     heading("Akkus (BMS)", "Akkus mit eigenem Bluetooth-BMS. Die App des Herstellers vorher schließen – der Akku spricht "
                            "nur mit einem Gerät. Das Panel liest nur Werte und schaltet am Akku nichts.");
   if (cat == BMS_CAT_HEAT) {
-    lv_obj_t *h = ui_label(s_content, "China-Dieselheizungen (Vevor, Hcalory, HeaterCC/AirHeater) und Kompressor-Kühlboxen "
-                                      "(Alpicool, IceCube/Plug-in Festivals, Bodega, Brass Monkey) – ungetestet. Bedienen im "
-                                      "Fenster der Kachel.", F_SMALL, C_TEXT2);
+    lv_obj_t *h = ui_label(s_content, "China-Dieselheizungen (Vevor, Hcalory, HeaterCC/AirHeater, Booyood/Nordkapp) – "
+                                      "ungetestet. Bedienen im Fenster der Kachel.", F_SMALL, C_TEXT2);
     lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(h, lv_pct(100));
   }
@@ -2957,7 +2984,8 @@ static void build_bms(BmsCat cat) {
   }
   if (s_bms_keys.empty())
     ui_label(g, ps ? "Noch keine Power Station eingerichtet." : cat == BMS_CAT_SENSOR ? "Noch kein Sensor eingerichtet."
-                : cat == BMS_CAT_HEAT ? "Noch keine Heizung oder Kühlbox eingerichtet." : "Noch kein Akku eingerichtet.",
+                : cat == BMS_CAT_HEAT ? "Noch keine Heizung eingerichtet." : cat == BMS_CAT_FRIDGE ? "Noch keine Kühlbox eingerichtet."
+                                      : "Noch kein Akku eingerichtet.",
              F_BODY, C_TEXT2);
   if (ps && BMS_ECOFLOW_ON) {   // EcoFlow braucht die Benutzer-ID des Kontos
     lv_obj_t *eg = group();
@@ -2968,7 +2996,7 @@ static void build_bms(BmsCat cat) {
   bool running = bms_discovery_running();
   ui_button(row, ICON_SEARCH,
             running ? "Suche läuft …" : ps ? "Power Stations suchen" : cat == BMS_CAT_SENSOR ? "Sensoren suchen"
-                    : cat == BMS_CAT_HEAT ? "Heizung/Kühlbox suchen" : "Akkus suchen",
+                    : cat == BMS_CAT_HEAT ? "Heizung suchen" : cat == BMS_CAT_FRIDGE ? "Kühlbox suchen" : "Akkus suchen",
             true, bms_scan_cb, nullptr);
   s_bms_found.clear();
   for (auto &f : bms_found())
@@ -2979,7 +3007,7 @@ static void build_bms(BmsCat cat) {
     if (s_bms_found.empty())
       ui_label(fg, ps ? "Noch nichts gefunden. Power Station eingeschaltet, Bluetooth an, in der Nähe?"
                    : cat == BMS_CAT_SENSOR ? "Noch nichts gefunden. Sensor in der Nähe? Manche senden nur alle paar Sekunden."
-                   : cat == BMS_CAT_HEAT ? "Noch nichts gefunden. Gerät eingeschaltet und in der Nähe? App des Herstellers geschlossen?"
+                   : cat == BMS_CAT_HEAT || cat == BMS_CAT_FRIDGE ? "Noch nichts gefunden. Gerät eingeschaltet und in der Nähe? App des Herstellers geschlossen?"
                                          : "Noch nichts gefunden. Akku eingeschaltet und in der Nähe?",
                F_BODY, C_TEXT2);
     for (size_t i = 0; i < s_bms_found.size(); i++) {
@@ -3116,8 +3144,8 @@ static void build_victron() {
 void ui_settings_tick_victron() {
   if (!s_scr || ui_input_is_open()) return;
 #if WITH_BMS
-  // eigene Abschnitte "Akkus (BMS)", "Power Stations", "Sensoren"; Heizung/Kuehlbox stehen unter Gas/Heizung
-  if (s_sec == SEC_BMS || s_sec == SEC_PSTATION || s_sec == SEC_SENSOR || s_sec == SEC_GAS) {
+  // eigene Abschnitte "Akkus (BMS)", "Power Stations", "Sensoren", "Kühlbox"; die Dieselheizung steht unter Gas/Heizung
+  if (s_sec == SEC_BMS || s_sec == SEC_PSTATION || s_sec == SEC_SENSOR || s_sec == SEC_FRIDGE || s_sec == SEC_GAS) {
     if (!ble_proto_on(BLE_P_BMS)) return;
     if (bms_struct_sig() != s_bms_sig) {
       show_section(s_sec);
@@ -3713,11 +3741,11 @@ static void ui_settings_tick_rules() {
 #endif
 
 // ---------------------------------------------------------------- Rahmen
-static const char *NAV_ICONS[SEC_COUNT] = {ICON_WIFI, ICON_LINK, ICON_MONITOR, ICON_LIST, ICON_GAS, ICON_SUN, ICON_LIGHTNING, ICON_BATTERY, ICON_POWER, ICON_THERMO, ICON_HOUSE, ICON_PLUG, ICON_BULB, ICON_WAND, ICON_LOCK, ICON_INFO};
+static const char *NAV_ICONS[SEC_COUNT] = {ICON_WIFI, ICON_LINK, ICON_MONITOR, ICON_LIST, ICON_GAS, ICON_SUN, ICON_LIGHTNING, ICON_BATTERY, ICON_POWER, ICON_THERMO, ICON_SNOWFLAKE, ICON_HOUSE, ICON_PLUG, ICON_BULB, ICON_WAND, ICON_LOCK, ICON_INFO};
 #if SOC_VICTRON_EDITION
-static const char *NAV_TITLES[SEC_COUNT] = {"Netzwerk", "Shelly", "Anzeige", "Geräte", "Gas", "Victron", "", "Akkus (BMS)", "Power Stations", "Sensoren", "Fahrzeug", "Shelly (BT)", "", "", "Sicherung", "Info"};
+static const char *NAV_TITLES[SEC_COUNT] = {"Netzwerk", "Shelly", "Anzeige", "Geräte", "Gas", "Victron", "", "Akkus (BMS)", "Power Stations", "Sensoren", "Kühlbox", "Fahrzeug", "Shelly (BT)", "", "", "Sicherung", "Info"};
 #else
-static const char *NAV_TITLES[SEC_COUNT] = {"Netzwerk", "MQTT", "Anzeige", "Geräte", "Gas/Heizung", "Victron", "Votronic", "Akkus (BMS)", "Power Stations", "Sensoren", "Fahrzeug", "Shelly (BT)", "Zigbee", "Regeln", "Sicherung", "Info"};
+static const char *NAV_TITLES[SEC_COUNT] = {"Netzwerk", "MQTT", "Anzeige", "Geräte", "Gas/Heizung", "Victron", "Votronic", "Akkus (BMS)", "Power Stations", "Sensoren", "Kühlbox", "Fahrzeug", "Shelly (BT)", "Zigbee", "Regeln", "Sicherung", "Info"};
 #endif
 
 static void show_section(int sec) {
@@ -3750,6 +3778,7 @@ static void show_section(int sec) {
     case SEC_BMS: build_bms(BMS_CAT_BAT); break;
     case SEC_PSTATION: build_bms(BMS_CAT_PS); break;
     case SEC_SENSOR: build_bms(BMS_CAT_SENSOR); break;
+    case SEC_FRIDGE: build_bms(BMS_CAT_FRIDGE); break;
 #endif
     case SEC_HYMER:   // "Fahrzeug": Hymer Connect und Hobby
       if (hymer_enabled()) build_hymer();
@@ -3819,7 +3848,7 @@ void ui_settings_open(int section) {
   // Feste Zeilenhoehe; passen nicht alle auf den Bildschirm, scrollt die Leiste
   auto nav_visible = [](int i) {
     if (i == SEC_HYMER && !hymer_enabled() && !WITH_HOBBY) return false;
-    if ((i == SEC_BMS || i == SEC_PSTATION || i == SEC_SENSOR) && !WITH_BMS) return false;
+    if ((i == SEC_BMS || i == SEC_PSTATION || i == SEC_SENSOR || i == SEC_FRIDGE) && !WITH_BMS) return false;
     if (i == SEC_SHELLY_BT && !WITH_SHELLY_BLE) return false;
     if (i == SEC_VOTRONIC && !WITH_VOTRONIC) return false;
     if (i == SEC_ZIGBEE && !WITH_ZB_DIRECT) return false;

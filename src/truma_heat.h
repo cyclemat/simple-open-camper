@@ -2,6 +2,7 @@
 // Zwei Integrationen liefern es, jede mit eigenem Schalter beim Kompilieren:
 //   truma_cpplus.cpp  (WITH_TRUMA_CPPLUS) – CP Plus ueber den LIN-Bus, das Panel spielt die iNet Box
 //   truma_inetx.cpp   (WITH_TRUMA_INETX)  – iNet-X-Bedienteil per Bluetooth LE
+//   truma_inetbox.cpp (WITH_TRUMA_INETBOX) – klassische iNet Box per Bluetooth LE (die Box verbindet sich zum Panel)
 // Beide haengen nicht an der Oberflaeche und sind fuer den Satelliten wiederverwendbar.
 #pragma once
 #include <stdint.h>
@@ -11,8 +12,15 @@
 #ifndef WITH_TRUMA_CPPLUS
 #define WITH_TRUMA_CPPLUS 0
 #endif
+// CP-Plus-Ersatz: das Panel steuert die Combi direkt als LIN-Master (truma_combi.cpp), kommt mit dem CP-Plus-Modul
+#ifndef WITH_TRUMA_COMBI
+#define WITH_TRUMA_COMBI WITH_TRUMA_CPPLUS
+#endif
 #ifndef WITH_TRUMA_INETX
 #define WITH_TRUMA_INETX 0
+#endif
+#ifndef WITH_TRUMA_INETBOX
+#define WITH_TRUMA_INETBOX 0
 #endif
 
 #ifndef WITH_ALDE
@@ -22,6 +30,7 @@
 #define TRUMA_HEAT_PREFIX "trumaheat:"
 #define TRUMA_HEAT_KEY_CPPLUS "trumaheat:cpplus"
 #define TRUMA_HEAT_KEY_INETX "trumaheat:inetx"
+#define TRUMA_HEAT_KEY_INETBOX "trumaheat:inetbox"   // klassische iNet Box per Bluetooth
 #define TRUMA_HEAT_KEY_ALDE "trumaheat:alde"     // Alde Compact 3020/3030 (gleiche Kachel, eigenes Modul alde.cpp)
 
 // Wie das Bedienteil die Energiequelle waehlt (fuer die Bedienelemente)
@@ -29,6 +38,7 @@ enum HeatEnergyStyle : uint8_t {
   HES_TRUMA = 0,   // Gas / Mix 900/1800 W / Elektro 900/1800 W
   HES_INETX = 1,   // nur Elektrostufe 0/900/1800 W
   HES_ALDE = 2,    // Gas an/aus und Elektro aus/1/2/3 kW unabhaengig
+  HES_NONE = 3,    // Energieart nicht bekannt/waehlbar (iNet Box) – keine Bedienelemente
 };
 
 enum TrumaWater : uint8_t { TW_OFF = 0, TW_ECO = 1, TW_HOT = 2, TW_BOOST = 3 };

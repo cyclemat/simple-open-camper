@@ -3,9 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.24 – in Arbeit
+## 0.2.24 – 2026-12-02
 
 **Neu**
+- 🔥 **Klassische Truma iNet Box per Bluetooth** *(Beta, ungetestet)* – für Anlagen mit CP Plus und iNet Box, ganz
+  ohne Kabel: Das Panel gibt sich wie die Truma-App aus, die Box verbindet sich zum Panel (koppeln mit der
+  Bluetooth-Taste an der Box). Solltemperatur, Gebläse Eco/High, Warmwasser (Aus/40 °C/60 °C/Boost), Raum- und
+  Wassertemperatur, Spannung, Warnungen/Störungen. Schalter `inetbox` unter `[truma]`, zur Laufzeit ab Werk aus
+  (Einstellungen → Gas und Heizung). Protokollwissen aus
+  [truma-home-assistant-bridge](https://github.com/Lorilonlon/truma-home-assistant-bridge) (MIT), eigene Umsetzung.
 - ⚡ **BrightEMS-Power-Stations** *(Beta, ungetestet)* – alles, was mit der App BrightEMS läuft: Fossibot F2400/F3600
   (Pro), AFERIY P210/P310 (wohl auch P300), Sydpower N052/N066, ABOK. Ladestand, Leistung rein/raus, Restzeit, AC- und
   DC-Ausgang schalten. Protokollwissen aus [ESP-FBot](https://github.com/Ylianst/ESP-FBot) (Apache-2.0), eigene
@@ -26,13 +32,38 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Panels auf 320 × 240: **4 Kacheln je Bildschirm** (2 × 2), links/rechts wischen blättert, antippen öffnet die
   Bedienseite bzw. die Werte des Geräts; eingerichtet wird im Browser. SD-Karte (SDMMC), Akkumessung, Zigbee-Funkmodul
   am Stecker „Expanded IO“ (GPIO 21 TX / 14 RX). Im Online-Flasher „Freenove 2,8" Touch (Beta)“.
+- 🔥 **Truma Combi direkt – ohne CP Plus** *(Beta, ungetestet)* – das Panel ersetzt das CP Plus und steuert die Combi
+  am LIN-Bus selbst (Master). Wählbar **Combi Gas** oder **Combi D (Diesel)** (Weboberfläche → Gas/Heizung → Heizung am
+  LIN-Bus). Heizung, Eco/Hoch, Boiler mit Boost, Energie, Störung zurücksetzen; gleiche Kachel wie beim CP Plus. Sendet
+  nicht, solange ein anderes Bedienteil am Bus ist. Protokollwissen aus olivluca/TruMinus (GPL-3.0), eigene Umsetzung.
 
+- 🔥 **Dieselheizung: Booyood V2.1** *(Beta, ungetestet)* – Heizungen mit der App „Booyood“ (z. B. **Nordkapp**), die das
+  neue Protokoll „FE AA“ sprechen (doppelt verschlüsselt, Anmeldung mit PIN), werden erkannt und lassen sich schalten:
+  Ein/Aus, Stufe, Solltemperatur, Status mit Phase, Spannung, Gehäuse- und Raumtemperatur, CO. Bisher meldete das
+  Panel „keine gültige Antwort“ (Issue #4).
 **Verbessert**
+- 🧊 **Kühlbox als eigener Menüpunkt** – Kühlschränke und Kühlboxen stehen am Panel und im Editor jetzt unter
+  „Kühlbox“, nicht mehr gemeinsam mit der Dieselheizung unter Gas/Heizung.
+- 🖼️ **Neue Startbilder** für 1024 × 600, 800 × 480 und 320 × 240 (CYD, Freenove).
 - Victron Edition: Shelly per Bluetooth (Kacheln, Weboberfläche) steht jetzt auch im Hauptprojekt – war bisher nur im
   Beta-Repo; Reifendruck (Beta, ab Werk aus) ist in der Victron Edition eingebaut. Export: `user_icons.h` und
   `shelly_ble.cpp` ergänzt, Alpha-Filter abschaltbar (`VB_TPMS=0`).
+- 🔥 **Truma iNet Box ohne Heizung** *(Beta)*: Hängt (noch) keine Heizung am LIN-Bus der Box, bietet sie keinen
+  Heizungsdienst an – das Panel trennte dann und koppelte im Sekundentakt neu. Jetzt bleibt die Box gekoppelt und
+  verbunden, die Kachel zeigt „Box verbunden – keine Heizung erkannt“, und das Panel sucht jede Minute neu; Geräte
+  ganz ohne Truma-Dienste werden weiter abgewiesen. Im Fehlerfall nennt das Log Adresse und Dienste der Gegenstelle.
+- 🔥 **Truma iNet Box: Modus „Nur bei Bedarf verbinden“** *(Beta, ab Werk aus)* – die Box hält nur eine Verbindung;
+  solange das Panel verbunden ist, kommt die Truma-App nicht dran. Eingeschaltet (Weboberfläche → Gas/Heizung → iNet Box)
+  verbindet sich das Panel nur alle 5–60 Minuten kurz zum Abfragen, solange die Heizungsseite offen ist und zum
+  Schalten; dazwischen ist die Box frei für die App.
 
 **Behoben**
+- **Große Panels: Seitenwechsel per Wischen auf ganzen Seiten** – auf der Victron-Übersicht (und der neuen
+  Heizungsseite) ließ sich nicht mehr wegwischen, die Geste kam nicht an. Jetzt wertet das Panel sie wie beim runden
+  Panel am Bildschirm aus (getestet am CrowPanel Advanced 7").
+- 🔥 **Truma CP Plus am LIN-Bus: Anmeldung blieb hängen** *(Beta)* – das CP Plus zeigte dauerhaft „APP“, das Panel
+  „Warte auf Anmeldung“. Vermutete Ursache: Das Panel fragte die Anmeldung bei jeder Abfrage des CP Plus neu an.
+  Jetzt einmal anfragen und erst nach 5 s wieder, wie die offenen Nachbauten (Issue #5, noch nicht bestätigt).
 - Shelly per Bluetooth: lehnt ein Shelly das Schreiben mit Bestätigung ab („Senden fehlgeschlagen“), wird es ohne
   Bestätigung wiederholt; der Status nennt die Fehlernummer.
 - 📐 **Wasserwaage:** Grad- und Minuszeichen erschienen als „Â°“ bzw. „â“ mit Kästchen, die Unterzeile lag über dem

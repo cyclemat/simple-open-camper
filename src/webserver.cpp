@@ -23,9 +23,11 @@
 #include "mopeka.h"
 #include "power.h"
 #include "truma_cpplus.h"
+#include "truma_combi.h"
 #include "lin_heat.h"
 #include "soc/soc_caps.h"
 #include "truma_inetx.h"
+#include "truma_inetbox.h"
 #include "hymer.h"
 #include "hymer_cloud.h"
 #include "hobby.h"
@@ -57,6 +59,7 @@
 #include "ui/ui_remote.h"
 #include "ui/ui.h"
 #include "ui/ui_gxov.h"   // WITH_GXOV
+#include "ui/ui_heatpage.h"   // WITH_HEATPAGE
 #include "mqtt_broker.h"
 #include <Preferences.h>
 #include <atomic>
@@ -230,6 +233,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["ts"] = (bool)WITH_TAILSCALE;
   d["feat"]["shb"] = (bool)WITH_SHELLY_BLE;
   d["feat"]["gxov"] = (bool)WITH_GXOV;   // Seiten-Art "Victron-Übersicht" (ui/ui_gxov.cpp)
+  d["feat"]["heatpage"] = (bool)WITH_HEATPAGE;   // Seiten-Art "Heizung" (ui/ui_heatpage.cpp)
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -288,7 +292,7 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
   st["energy"] = ENERGY_NAMES[h.energy & 3];
   st["el_power"] = h.el_power;
   st["energy_writable"] = h.energy_writable;
-  st["energy_style"] = h.energy_style == HES_ALDE ? "alde" : h.energy_style == HES_INETX ? "inetx" : "truma";
+  st["energy_style"] = h.energy_style == HES_ALDE ? "alde" : h.energy_style == HES_INETX ? "inetx" : h.energy_style == HES_NONE ? "none" : "truma";
   st["water_hot"] = h.water_hot;
   if (!isnan(h.outdoor)) st["outdoor"] = h.outdoor;
   if (!isnan(h.fluid)) st["fluid"] = h.fluid;
@@ -302,6 +306,7 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
 static bool heat_get(const std::string &key, TrumaHeatInfo &h) {
   if (key == TRUMA_HEAT_KEY_CPPLUS && cpplus_enabled()) return cpplus_get(h);
   if (key == TRUMA_HEAT_KEY_INETX && inetx_enabled() && ble_proto_on(BLE_P_INETX)) return inetx_get(h);
+  if (key == TRUMA_HEAT_KEY_INETBOX && inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) return inetbox_get(h);
   if (key == TRUMA_HEAT_KEY_ALDE && alde_enabled()) return alde_get(h);
   return false;
 }
@@ -476,18 +481,18 @@ static esp_err_t h_devices(httpd_req_t *req) {
     mop_state(st, m);
   }
   // Truma-Heizung – nur die in der Firmware eingeschalteten Bedienteile
-  for (const char *key : {TRUMA_HEAT_KEY_CPPLUS, TRUMA_HEAT_KEY_INETX, TRUMA_HEAT_KEY_ALDE}) {
+  for (const char *key : {TRUMA_HEAT_KEY_CPPLUS, TRUMA_HEAT_KEY_INETX, TRUMA_HEAT_KEY_INETBOX, TRUMA_HEAT_KEY_ALDE}) {
     TrumaHeatInfo h;
     if (!heat_get(key, h)) continue;
     JsonObject o = arr.add<JsonObject>();
     o["key"] = h.key;
-    o["ieee"] = h.key == TRUMA_HEAT_KEY_INETX ? "BLE" : "LIN";
+    o["ieee"] = h.key == TRUMA_HEAT_KEY_INETX || h.key == TRUMA_HEAT_KEY_INETBOX ? "BLE" : "LIN";
     o["name"] = TXT_HEAT;
     auto it = lay.names.find(h.key);
     o["label"] = it != lay.names.end() && !it->second.empty() ? it->second : TXT_HEAT;
     bool alde = h.key == TRUMA_HEAT_KEY_ALDE;
     // als std::string: ArduinoJson merkt sich bei const char* nur den Zeiger, h lebt nicht bis zum Serialisieren
-    o["model"] = alde ? h.source.substr(5) : std::string(h.key == TRUMA_HEAT_KEY_CPPLUS ? "CP Plus" : "iNet X");
+    o["model"] = alde ? h.source.substr(5) : std::string(h.key == TRUMA_HEAT_KEY_CPPLUS ? (cpplus_is_combi() ? "Combi" : "CP Plus") : h.key == TRUMA_HEAT_KEY_INETBOX ? "iNet Box" : "iNet X");
     o["vendor"] = alde ? "Alde" : "Truma";
     o["kind"] = "heat";
     o["online"] = h.connected;
@@ -830,6 +835,7 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   ble["victron"] = (st.ble_protos & BLE_P_VICTRON) != 0;
   if (inetx_enabled()) ble["inetx"] = (st.ble_protos & BLE_P_INETX) != 0;
   if (hymer_enabled()) ble["hymer"] = (st.ble_protos & BLE_P_HYMER) != 0;
+  if (inetbox_enabled()) ble["inetbox"] = (st.ble_protos & BLE_P_INETBOX) != 0;
   d["mqtt"]["on"] = st.mqtt_on;
   d["mqtt"]["host"] = st.mqtt_host;
   d["mqtt"]["port"] = st.mqtt_port;
@@ -895,7 +901,7 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
   if (d["hostname"].is<const char *>()) st->hostname = (const char *)d["hostname"];
   if (d["tz"].is<const char *>()) st->tz = (const char *)d["tz"];
   if (!d["ble"].isNull()) {
-    auto set_proto = [&](const char *k, uint8_t p) {
+    auto set_proto = [&](const char *k, uint16_t p) {
       if (d["ble"][k].is<bool>()) st->ble_protos = d["ble"][k].as<bool>() ? (st->ble_protos | p) : (st->ble_protos & ~p);
     };
     set_proto("truma", BLE_P_TRUMA);
@@ -903,6 +909,7 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
     set_proto("victron", BLE_P_VICTRON);
     set_proto("inetx", BLE_P_INETX);
     set_proto("hymer", BLE_P_HYMER);
+    if (inetbox_enabled()) set_proto("inetbox", BLE_P_INETBOX);
   }
   JsonObject m = d["mqtt"];
   if (!m.isNull()) {
@@ -1274,8 +1281,24 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   JsonObject c = d["cpplus"].to<JsonObject>();
   c["enabled"] = cpplus_enabled();
+  c["combi"] = cpplus_is_combi();   // CP-Plus-Ersatz: das Panel steuert die Combi direkt
   TrumaHeatInfo h;
   if (cpplus_enabled() && cpplus_get(h)) heat_state(c["state"].to<JsonObject>(), h);
+  CombiExtra cx;
+  if (cpplus_is_combi() && combi_extra(cx) && cx.valid) {
+    JsonObject e = c["extra"].to<JsonObject>();
+    e["antifreeze"] = cx.antifreeze;
+    e["supply230"] = cx.supply230;
+    e["window"] = cx.window;
+    e["room_demand"] = cx.room_demand;
+    e["water_demand"] = cx.water_demand;
+    e["error"] = cx.error;
+    e["state"] = cx.cur_state;
+    e["err_class"] = cx.err_class;
+    e["err_code"] = cx.err_code;
+    e["resetting"] = cx.resetting;
+    e["boost_min"] = cx.boost_min;
+  }
   JsonObject a = d["alde"].to<JsonObject>();
   a["enabled"] = alde_enabled();
   if (alde_enabled() && alde_get(h)) heat_state(a["state"].to<JsonObject>(), h);
@@ -1284,12 +1307,21 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   x["paired"] = inetx_paired();
   x["pairing"] = inetx_pairing();
   if (inetx_enabled() && inetx_get(h)) heat_state(x["state"].to<JsonObject>(), h);
+  JsonObject ib = d["inetbox"].to<JsonObject>();
+  ib["enabled"] = inetbox_enabled() && ble_proto_on(BLE_P_INETBOX);
+  ib["paired"] = inetbox_paired();
+  ib["pairing"] = inetbox_pairing();
+  ib["ondemand"] = inetbox_ondemand();
+  ib["od_min"] = inetbox_ondemand_min();
+  if (inetbox_enabled() && inetbox_get(h)) heat_state(ib["state"].to<JsonObject>(), h);
 #if WITH_LIN
   // Heizung am LIN-Bus: Geraet, Schnittstelle, Pins (Abschnitt im Reiter Gas/Heizung)
   LinCfg lc = lin_cfg();
   JsonObject l = d["lin"].to<JsonObject>();
   l["cp"] = (bool)WITH_TRUMA_CPPLUS;
   l["alde"] = (bool)WITH_ALDE;
+  l["combi"] = (bool)WITH_TRUMA_COMBI;
+  l["cv"] = lc.combi;
   l["uart_n"] = (int)SOC_UART_HP_NUM;
   l["dev"] = lc.dev;
   l["uart"] = lc.uart;
@@ -1308,8 +1340,9 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   return send_json(req, s);
 }
 
-// Aktionen: {"src":"cpplus"|"inetx", "heat":{"on","target","mode"}, "water":"off|eco|hot|boost",
-//            "energy":{"e":"gas|mix|electric","power":900}, "clock":true, "pair":true, "forget":true}
+// Aktionen: {"src":"cpplus"|"inetx"|"inetbox"|"alde", "heat":{"on","target","mode"}, "water":"off|eco|hot|boost",
+//            "energy":{"e":"gas|mix|electric","power":900}, "clock":true, "pair":true, "forget":true,
+//            "ondemand":true, "od_min":5 (nur iNet Box)}
 static esp_err_t h_heat_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 1024, len);
@@ -1324,7 +1357,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     JsonObject j = d["lin"];
     LinCfg c = lin_cfg();
     auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
-    if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, 2);
+    if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, 3);
     if (j["uart"].is<int>()) c.uart = (int8_t)constrain((int)j["uart"], 1, (int)SOC_UART_HP_NUM - 1);
     if (j["rx"].is<int>()) c.rx = pin(j["rx"]);
     if (j["tx"].is<int>()) c.tx = pin(j["tx"]);
@@ -1334,13 +1367,15 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (j["cks"].is<int>()) c.cks = (uint8_t)constrain((int)j["cks"], 0, 2);
     if (j["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)j["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
     if (j["red_rx"].is<int>()) c.red_rx = pin(j["red_rx"]);
+    if (j["cv"].is<int>()) c.combi = (uint8_t)constrain((int)j["cv"], 0, 1);
     lin_set_cfg(c);
     return send_ok(req);
   }
 #endif
   std::string src = d["src"] | "";
-  bool cp = src == "cpplus", al = src == "alde";
-  if (cp ? !cpplus_enabled() : al ? !alde_enabled() : (src != "inetx" || !inetx_enabled() || !ble_proto_on(BLE_P_INETX)))
+  bool cp = src == "cpplus", al = src == "alde", ib = src == "inetbox";
+  if (cp ? !cpplus_enabled() : al ? !alde_enabled() : ib ? !(inetbox_enabled() && ble_proto_on(BLE_P_INETBOX))
+         : (src != "inetx" || !inetx_enabled() || !ble_proto_on(BLE_P_INETX)))
     return send_err(req, "400 Bad Request", "Dieses Bedienteil ist nicht eingeschaltet");
   if (!d["heat"].isNull()) {
     bool on = d["heat"]["on"] | false;
@@ -1348,6 +1383,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     uint8_t m = d["heat"]["mode"] | 0;
     if (cp) cpplus_set_heat(on, t, m);
     else if (al) alde_set_heat(on, t);
+    else if (ib) inetbox_set_heat(on, t, m);
     else inetx_set_heat(on, t, m);
   }
   if (d["water"].is<const char *>()) {
@@ -1355,6 +1391,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     TrumaWater tw = w == "eco" ? TW_ECO : w == "hot" ? TW_HOT : w == "boost" ? TW_BOOST : TW_OFF;
     if (cp) cpplus_set_water(tw);
     else if (al) alde_set_water(tw);
+    else if (ib) inetbox_set_water(tw);
     else inetx_set_water(tw);
   }
   if (!d["energy"].isNull()) {
@@ -1365,11 +1402,21 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     else if (al) {
       alde_set_gas(te == TE_GAS || te == TE_MIX);
       alde_set_electric(te == TE_GAS || te == TE_NONE ? 0 : p / 1000);
-    } else inetx_set_energy(te, p);
+    } else if (!ib) inetx_set_energy(te, p);   // iNet Box: Energieart nicht bekannt
   }
   if (cp && (d["clock"] | false)) cpplus_sync_clock();
-  if (!cp && (d["pair"] | false)) inetx_pair_start();
-  if (!cp && (d["forget"] | false)) inetx_forget();
+  if (cp && cpplus_is_combi() && (d["reset"] | false)) combi_reset_error();   // Stoerung der Combi zuruecksetzen
+  // iNet Box: Modus "Bei Bedarf" {"src":"inetbox","ondemand":true,"od_min":5}
+  if (ib && (d["ondemand"].is<bool>() || d["od_min"].is<int>()))
+    inetbox_set_ondemand(d["ondemand"] | inetbox_ondemand(), (uint8_t)constrain((int)(d["od_min"] | (int)inetbox_ondemand_min()), 1, 120));
+  if (d["pair"] | false) {
+    if (ib) inetbox_pair_start();
+    else if (!cp && !al) inetx_pair_start();
+  }
+  if (d["forget"] | false) {
+    if (ib) inetbox_forget();
+    else if (!cp && !al) inetx_forget();
+  }
   return send_ok(req);
 }
 

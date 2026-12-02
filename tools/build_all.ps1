@@ -36,6 +36,7 @@ $jobs = @(
     @('crowpanel146-sock32', 'crowpanel-146-sock32'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32-es'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32-fr'),
+    @('crowpanel146-sock32', 'freenove28-panel'),
     @('crowpanel146', 'crowpanel-146-remote')
 )
 if ($Satelliten) {

@@ -71,7 +71,8 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
     if (pg.id.empty()) pg.id = "p" + std::to_string(out.pages.size() + 1);
     pg.name = std::string(p["name"] | "Seite").substr(0, 32);
     pg.bg = p["bg"] | false;
-    if (std::string(p["kind"] | "") == "gx") pg.kind = "gx";
+    std::string kind = p["kind"] | "";
+    if (kind == "gx" || kind == "heat") pg.kind = kind;   // ganze Seite: Victron-Uebersicht bzw. Heizung
     for (JsonVariant h : p["hide"].as<JsonArray>()) {
       const char *k = h | "";
       if (*k && pg.hide.size() < 48) pg.hide.push_back(std::string(k).substr(0, 64));
@@ -271,7 +272,7 @@ void layout_auto_arrange(const std::vector<ControlView> &all, bool only_missing)
         l.pages.push_back(pg);
       }
       Page &pg = l.pages[pi];
-      if (pg.kind == "gx") {   // Victron-Uebersicht: keine Kacheln (waeren dort unsichtbar)
+      if (!pg.kind.empty()) {   // ganze Seite (Victron-Uebersicht, Heizung): keine Kacheln (waeren dort unsichtbar)
         pi++;
         continue;
       }

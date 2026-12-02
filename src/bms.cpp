@@ -63,8 +63,8 @@ BmsCat bms_cat_of(BmsModel m) {
     case BMS_DEV_PSTATION: return BMS_CAT_PS;
     case BMS_DEV_TANK:
     case BMS_DEV_CLIMATE: return BMS_CAT_SENSOR;
-    case BMS_DEV_HEATER:
-    case BMS_DEV_FRIDGE: return BMS_CAT_HEAT;
+    case BMS_DEV_HEATER: return BMS_CAT_HEAT;
+    case BMS_DEV_FRIDGE: return BMS_CAT_FRIDGE;
     default: return BMS_CAT_BAT;
   }
 }
@@ -230,8 +230,10 @@ struct Bat {
   std::string bt_note;
   int bt_pid = -1;
   uint32_t bt_cnt = 0;
-  // Dieselheizung: Variante (0 unbekannt, 1 Vevor AA55/AA66, 2 ABBA), Werte, gewuenschte Aenderungen (-1 = keine)
-  uint8_t hv = 0;
+  // Dieselheizung: Variante (0 unbekannt, 1 Vevor AA55/AA66, 2 ABBA, 3 Booyood V2.1 "FE AA"), Werte, gewuenschte
+  // Aenderungen (-1 = keine). V2.1: Protokollversion und Geraetetyp aus der AA-77-Antwort
+  uint8_t hv = 0, hv_ver = 0;
+  uint16_t hv_dt = 0;
   int ht_on = -1, ht_step = -1, ht_mode = -1, ht_level = -1, ht_set = -1, ht_err = 0, ht_co = -1;
   float ht_case = NAN;
   int8_t want_pwr = -1;
@@ -1200,11 +1202,11 @@ static bool ss_connect(Bat &b, NimBLEClient *c) {
 
 #if BMS_HEATER_ON
 // Dieselheizung: Vevor/Hcalory FFE0 (FFE1 Notify+Schreiben, manche Notify FFE2), sonst HeaterCC/AirHeater FFF0
-// (Notify FFF1, Schreiben FFF2). Variante steht danach in b.hv (1 Vevor, 2 ABBA).
+// (Notify FFF1, Schreiben FFF2). Variante steht danach in b.hv (1 Vevor, 2 ABBA; 3 = V2.1, erkannt in heater_poll).
 static bool heater_connect(Bat &b, NimBLEClient *c) {
   if (generic_connect(b, c, 0xFFE0, 0xFFE1, 0xFFE1, "Dieselheizung FFE0") ||
       generic_connect(b, c, 0xFFE0, 0xFFE2, 0xFFE1, "Dieselheizung FFE0/FFE2")) {
-    b.hv = 1;
+    if (b.hv != 3) b.hv = 1;   // schon als V2.1 erkannt: dabei bleiben
     return true;
   }
   if (generic_connect(b, c, 0xFFF0, 0xFFF1, 0xFFF2, "Dieselheizung FFF0")) {
@@ -2438,8 +2440,121 @@ static bool heat_parse(const std::string &rx, HeatVals &h) {
   if (h.set < 8 || h.set > 36) h.set = -1;
   return true;
 }
+// ---- Booyood V2.1 "FE AA" (Nordkapp u. a., App Booyood): Protokollwissen aus der App, eigene Umsetzung.
+// Erkennung: Auf die erste Abfrage (AA 55 …) antwortet die Heizung mit "AA 77 VER [GERAETETYP LE16 bei VER 10]".
+// Rahmen: FE AA VER 00 LEN(LE16, ganzer Rahmen) CMD1 CMD2 [GERAETETYP LE16] DATEN SUM (Summe aller Bytes davor).
+// Beide Richtungen doppelt XOR-verschluesselt: "passwordA2409PW" und die MAC der Heizung (gross, ohne Doppelpunkte).
+// Antworten tragen CMD1 | 0x80. Befehle: 06 00 Anmelden (PIN%100, PIN/100; Antwort Byte 8 = 1 ok), 00 00 Status,
+// 01 01 Ein bzw. Aendern (Modus, Parameter, Restlaufzeit LE16 FFFF = unbegrenzt), 01 00 Aus (mit 4 Byte: nur Startwerte).
+static void v21_crypt(std::string &d, const std::string &mac) {
+  static const char K1[] = "passwordA2409PW";   // 15 Zeichen
+  char k2[13];
+  size_t n2 = 0;
+  for (char ch : mac)
+    if (ch != ':' && n2 < 12) k2[n2++] = (char)toupper((unsigned char)ch);
+  for (size_t i = 0; i < d.size(); i++) {
+    d[i] ^= K1[i % 15];
+    if (n2) d[i] ^= k2[i % n2];
+  }
+}
+static std::string v21_frame(uint8_t ver, uint16_t dt, uint8_t c1, uint8_t c2, const uint8_t *data, size_t n) {
+  size_t len = 8 + (dt ? 2 : 0) + n + 1;
+  std::string f;
+  f += (char)0xFE;
+  f += (char)0xAA;
+  f += (char)ver;
+  f += (char)0;
+  f += (char)(len & 0xFF);
+  f += (char)(len >> 8);
+  f += (char)c1;
+  f += (char)c2;
+  if (dt) {
+    f += (char)(dt & 0xFF);
+    f += (char)(dt >> 8);
+  }
+  if (n) f.append((const char *)data, n);
+  unsigned s = 0;
+  for (char ch : f) s += (uint8_t)ch;
+  f += (char)(s & 0xFF);
+  return f;
+}
+// Senden, auf die Antwort mit CMD1 | 0x80 warten (bis 2,5 s); out = entschluesselter Rahmen
+static bool v21_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, uint8_t ver, uint16_t dt, uint8_t c1,
+                    uint8_t c2, const uint8_t *data, size_t n, std::string &out) {
+  std::string f = v21_frame(ver, dt, c1, c2, data, n);
+  v21_crypt(f, mac);
+  bool resp;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    b->rx.clear();
+    resp = b->wr_resp;
+  }
+  if (!pq_write(wr, (const uint8_t *)f.data(), f.size(), resp)) return false;
+  uint32_t t0 = millis();
+  std::string rx;
+  while (millis() - t0 < 2500) {
+    delay(30);
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return false;
+      rx = b->rx;
+    }
+    if (rx.size() < 9) continue;
+    std::string d = rx;
+    v21_crypt(d, mac);   // jeder Rahmen beginnt beim Schluessel von vorn
+    size_t len = (uint8_t)d[4] | (uint8_t)d[5] << 8;
+    if ((uint8_t)d[0] != 0xFE || (uint8_t)d[1] != 0xAA || len < 9 || len > 300) break;   // kein V2.1-Rahmen
+    if (d.size() < len) continue;                                                       // Rest kommt noch
+    unsigned s = 0;
+    for (size_t i = 0; i + 1 < len; i++) s += (uint8_t)d[i];
+    if ((s & 0xFF) != (uint8_t)d[len - 1]) break;
+    if ((uint8_t)d[6] != (uint8_t)(c1 | 0x80)) {   // anderer Rahmen (z. B. ungefragter Status): weglegen, weiter warten
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (b && b->rx.size() >= len) b->rx.erase(0, len);
+      continue;
+    }
+    d.resize(len);
+    out = d;
+    return true;
+  }
+  pq_note((const uint8_t *)f.data(), f.size(), true, rx);
+  return false;
+}
+// Status (Antwort 80 00): Byte-Nummern ab Rahmenbeginn; mit Geraetetyp ruecken die Daten ab Byte 8 um 2 weiter
+static bool v21_status(const std::string &d, uint16_t dt, HeatVals &h) {
+  size_t o = dt ? 2 : 0;
+  if (d.size() < 30 + o) return false;
+  auto u = [&](size_t i) -> int { return (uint8_t)d[i >= 8 ? i + o : i]; };
+  auto le = [&](size_t i) -> int { return u(i) | u(i + 1) << 8; };
+  int st = u(10), mode = u(11), par = u(12), step = u(14), fd = u(15), fc = u(16);
+  bool fahrenheit = (u(17) & 0x0F) == 1;
+  h.on = st == 2 || st == 5 || st == 6;   // wie die App: Ein, Standby, Fehler gelten als eingeschaltet
+  h.step = st == 2 ? step : st == 3 ? 4 : 0;
+  if (mode == 2 || mode == 5 || mode == 6) {   // Temperatur, Einmal, Konstanttemperatur
+    h.mode = 2;
+    h.set = fahrenheit ? (int)lroundf((par - 32) * 5 / 9.0f) : par;
+  } else {                                      // Stufe, Lueftung, Plus
+    h.mode = 1;
+    h.level = par;
+  }
+  h.err = fc >= 128 ? ((fd & 0x3F) ? (fd & 0x3F) : 1) : 0;
+  float cab = (int16_t)le(18);
+  h.cab = fahrenheit ? (cab - 32) * 5 / 9.0f : cab;
+  h.volt = le(23) / 10.0f;
+  h.kase = (int16_t)le(25) / 10.0f;
+  int co = le(27);
+  if (co && co != 0xFFFF) h.co = co / 10;
+  if (h.level < 1 || h.level > 10) h.level = -1;
+  if (h.set < 8 || h.set > 36) h.set = -1;
+  return true;
+}
 // Schreiben, dann bis 2,5 s auf einen vollstaendigen Rahmen warten
-static bool heat_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const uint8_t *req, HeatVals &h) {
+static bool heat_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const uint8_t *req, HeatVals &h,
+                     std::string *aa77 = nullptr) {
   bool resp;
   {
     Lock l;
@@ -2463,6 +2578,9 @@ static bool heat_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, con
     if (rx.size() != seen) {
       seen = rx.size();
       last = millis();
+    } else if (aa77 && seen >= 3 && (uint8_t)rx[0] == 0xAA && (uint8_t)rx[1] == 0x77 && millis() - last > 150) {
+      *aa77 = rx;   // Booyood V2.1: Heizung spricht das neue Protokoll "FE AA"
+      return false;
     } else if (seen >= 17 && millis() - last > 150) {   // Rahmen komplett (kurz nichts mehr gekommen)
       if (heat_parse(rx, h)) return true;
       pq_note(req, 8, true, rx);
@@ -2474,16 +2592,83 @@ static bool heat_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, con
   pq_note(req, 8, true, b ? b->rx : std::string());
   return false;
 }
+// Werte der Heizung uebernehmen und erledigte Wuensche loeschen (alle Protokolle)
+static bool heat_store(const std::string &mac, const HeatVals &h, int w_pwr, int w_lvl, int w_tmp) {
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return false;
+  if (b->want_pwr == w_pwr) b->want_pwr = -1;
+  if (b->want_lvl == w_lvl) b->want_lvl = -1;
+  if (b->want_tmp == w_tmp) b->want_tmp = -1;
+  if (!b->has || h.err != b->ht_err) logf("%s: %s, Fehler %d, %.1f V, innen %.0f °C", b->name.c_str(), h.on ? "an" : "aus", h.err, h.volt, h.cab);
+  b->ht_on = h.on;
+  b->ht_step = h.step;
+  if (h.mode >= 0) b->ht_mode = h.mode;
+  if (h.level > 0) b->ht_level = h.level;
+  if (h.set > 0) b->ht_set = h.set;
+  b->ht_err = h.err;
+  b->ht_co = h.co;
+  b->ht_case = h.kase;
+  b->temp = h.cab;
+  b->volt = h.volt;
+  return true;
+}
+// Booyood V2.1: anmelden, Status, gewuenschte Aenderungen senden
+// pin: PIN aus dem Feld (-1 = keine). Anmelden erst damit, abgelehnt dann mit 1234 (ab Werk) – das Feld PIN dient auch
+// der Bluetooth-Kopplung, die bei manchen Heizungen eine andere Zahl braucht (Nordkapp: 0000)
+static bool heater_poll_v21(const std::string &mac, NimBLERemoteCharacteristic *wr, int pin, uint8_t ver, uint16_t dt,
+                            int w_pwr, int w_lvl, int w_tmp) {
+  std::string d;
+  size_t o = dt ? 2 : 0;
+  auto login = [&](int pk) {
+    const uint8_t pw[2] = {(uint8_t)(pk % 100), (uint8_t)(pk / 100)};
+    return v21_ask(mac, wr, ver, dt, 0x06, 0x00, pw, 2, d) && !(d.size() > 8 + o + 1 && (uint8_t)d[8 + o] != 1);
+  };
+  if (!(pin >= 0 && login(pin)) && !(pin != 1234 && login(1234))) {
+    logf("Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)");
+    return false;
+  }
+  HeatVals h;
+  if (!v21_ask(mac, wr, ver, dt, 0x00, 0x00, nullptr, 0, d) || !v21_status(d, dt, h)) return false;
+  bool chg_t = w_tmp >= 8 && w_tmp <= 36, chg_l = !chg_t && w_lvl >= 1 && w_lvl <= 10;
+  int mode = chg_t ? 2 : chg_l ? 1 : (h.mode == 2 ? 2 : 1);
+  int par = chg_t ? w_tmp : chg_l ? w_lvl : (mode == 2 ? h.set : h.level);
+  if (par < 1) par = mode == 2 ? 22 : 5;
+  bool want_on = w_pwr >= 0 ? w_pwr == 1 : h.on == 1;
+  const uint8_t run[4] = {(uint8_t)mode, (uint8_t)par, 0xFF, 0xFF};   // Restlaufzeit FFFF = unbegrenzt
+  bool sent = true;
+  if (want_on && h.err == 0 && (!h.on || chg_t || chg_l)) {   // einschalten bzw. Modus/Stufe/Temperatur aendern
+    v21_ask(mac, wr, ver, dt, 0x01, 0x01, run, 4, d);
+    logf("Dieselheizung (V2.1): %s, Modus %d, %d", h.on ? "aendern" : "einschalten", mode, par);
+  } else if (!want_on && h.on && w_pwr == 0) {
+    v21_ask(mac, wr, ver, dt, 0x01, 0x00, nullptr, 0, d);
+    logf("Dieselheizung (V2.1): ausschalten");
+  } else if (!want_on && (chg_t || chg_l)) {   // aus: nur Startwerte fuer das naechste Einschalten merken
+    v21_ask(mac, wr, ver, dt, 0x01, 0x00, run, 4, d);
+  } else {
+    sent = false;
+  }
+  if (sent) {
+    delay(700);
+    if (v21_ask(mac, wr, ver, dt, 0x00, 0x00, nullptr, 0, d)) v21_status(d, dt, h);
+  }
+  return heat_store(mac, h, w_pwr, w_lvl, w_tmp);
+}
 static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
-  uint8_t hv;
-  int pk = 1234, w_pwr, w_lvl, w_tmp;
+  uint8_t hv, hver;
+  uint16_t hdt;
+  int pk = 1234, pin_v = -1, w_pwr, w_lvl, w_tmp;
   {
     Lock l;
     Bat *b = find_mac(mac);
     if (!b) return false;
     hv = b->hv;
+    hver = b->hv_ver;
+    hdt = b->hv_dt;
     int p = atoi(b->pin.c_str());   // Passkey der App (ab Werk 1234) im Feld PIN / Passwort
     if (p > 0 && p <= 9999) pk = p;
+    // V2.1: PIN aus dem Feld auch als 0000 (manche Nordkapp koppeln per Bluetooth mit 0000, die App will 1234)
+    if (!b->pin.empty() && b->pin.size() <= 4 && b->pin.find_first_not_of("0123456789") == std::string::npos) pin_v = p;
     w_pwr = b->want_pwr;
     w_lvl = b->want_lvl;
     w_tmp = b->want_tmp;
@@ -2497,13 +2682,30 @@ static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) 
     p[7] = (p[0] + p[1] + p[2] + p[3] + p[4]) & 0xFF;
   };
   uint8_t q[8];
+  std::string aa77;
   auto status = [&](HeatVals &h) {
     if (hv == 2) abba(0xCC, 0, q);
     else vev(1, 0, q);
-    return heat_ask(mac, wr, q, h);
+    return heat_ask(mac, wr, q, h, hv == 2 ? nullptr : &aa77);
   };
   HeatVals h;
-  if (!status(h)) return false;
+  if (hv != 3 && !status(h)) {
+    if (aa77.empty()) return false;
+    // Antwort "AA 77": Booyood V2.1 – Version, bei Version 10 dahinter der Geraetetyp (LE16); ab jetzt "FE AA"
+    hver = (uint8_t)aa77[2];
+    hdt = hver == 10 && aa77.size() >= 5 ? (uint16_t)((uint8_t)aa77[3] | (uint8_t)aa77[4] << 8) : 0;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return false;
+      b->hv = 3;
+      b->hv_ver = hver;
+      b->hv_dt = hdt;
+    }
+    logf("Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", hver, hdt);
+    hv = 3;
+  }
+  if (hv == 3) return heater_poll_v21(mac, wr, pin_v, hver, hdt, w_pwr, w_lvl, w_tmp);
   bool sent = false;
   auto send = [&](const uint8_t *p) {   // Befehl, dann Pause (Heizung nicht ueberfluten)
     bool resp;
@@ -2549,24 +2751,7 @@ static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) 
     }
   }
   if (sent) status(h);
-  Lock l;
-  Bat *b = find_mac(mac);
-  if (!b) return false;
-  if (b->want_pwr == w_pwr) b->want_pwr = -1;
-  if (b->want_lvl == w_lvl) b->want_lvl = -1;
-  if (b->want_tmp == w_tmp) b->want_tmp = -1;
-  if (!b->has || h.err != b->ht_err) logf("%s: %s, Fehler %d, %.1f V, innen %.0f °C", b->name.c_str(), h.on ? "an" : "aus", h.err, h.volt, h.cab);
-  b->ht_on = h.on;
-  b->ht_step = h.step;
-  if (h.mode >= 0) b->ht_mode = h.mode;
-  if (h.level > 0) b->ht_level = h.level;
-  if (h.set > 0) b->ht_set = h.set;
-  b->ht_err = h.err;
-  b->ht_co = h.co;
-  b->ht_case = h.kase;
-  b->temp = h.cab;
-  b->volt = h.volt;
-  return true;
+  return heat_store(mac, h, w_pwr, w_lvl, w_tmp);
 }
 #endif
 

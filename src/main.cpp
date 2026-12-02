@@ -30,6 +30,7 @@
 #include "truma_cpplus.h"
 #include "lin_heat.h"
 #include "truma_inetx.h"
+#include "truma_inetbox.h"
 #include "hymer.h"
 #include "hobby.h"
 #include "votronic.h"
@@ -59,9 +60,11 @@ static void apply_settings_event(Settings *st) {
   mqtt_changed |= old.broker_on != st->broker_on || old.broker_user != st->broker_user || old.broker_pass != st->broker_pass;
   bool inetx_off = (old.ble_protos & BLE_P_INETX) && !(st->ble_protos & BLE_P_INETX);
   bool hymer_off = (old.ble_protos & BLE_P_HYMER) && !(st->ble_protos & BLE_P_HYMER);
+  bool inetbox_off = (old.ble_protos & BLE_P_INETBOX) && !(st->ble_protos & BLE_P_INETBOX);
   settings_apply(*st);
   if (inetx_off) inetx_disconnect();
   if (hymer_off) hymer_disconnect();
+  if (inetbox_off) inetbox_disconnect();
   if (restart) {
     // Betriebsart/Panel-WLAN wirken erst nach Neustart; Antwort an den Browser ist bereits raus
     delay(800);
@@ -231,6 +234,7 @@ void setup() {
   debug_mark("victron");
   mopeka_begin();      // Mopeka-Tanksensoren – ebenfalls vor truma_begin
   inetx_begin();       // Truma iNet X (Bluetooth) – nur mit WITH_TRUMA_INETX, sonst leer
+  inetbox_begin();     // Truma iNet Box (Bluetooth) – nur mit WITH_TRUMA_INETBOX, sonst leer
   debug_mark("inetx");
   hymer_begin();       // Hymer Connect (Bluetooth zur SCU) – nur mit WITH_HYMER, sonst leer
   debug_mark("hymer");

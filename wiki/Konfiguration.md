@@ -13,6 +13,7 @@
 | `[truma]` | `cpplus = 1` | Truma CP Plus über LIN einbauen (ab Werk aus, einschalten in der Weboberfläche) |
 | | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | Vorbelegung des LIN-Anschlusses in der Weboberfläche (Standard UART2) |
 | | `inetx = 1` | Truma iNet X über Bluetooth (an/aus dann in den Einstellungen) |
+| | `inetbox = 1` | klassische Truma iNet Box über Bluetooth *(Beta)* (ab Werk aus, an/aus in den Einstellungen) |
 | `[alde]` | `enabled = 1` | Alde über LIN einbauen (ab Werk aus; das Panel ist LIN-Master) |
 | | `model`, `baud`, `checksum`, `red_uart`, `red_rx` | nur Vorbelegung – Modell, Baudrate, Prüfsumme und roter Bus werden in der Weboberfläche gewählt |
 

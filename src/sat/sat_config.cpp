@@ -96,14 +96,14 @@ void sat_config_save() {
 String sat_topic(const char *sub) { return g_sat.base + "/" + g_sat.id + "/" + sub; }
 
 // ---------------------------------------------------------------- fuer truma.cpp (Bluetooth-Scan)
-bool ble_proto_on(uint8_t p) {
+bool ble_proto_on(uint16_t p) {
   if (p == BLE_P_SAT) return s_listen;   // im Satelliten: Befehle des Panels (scannen, solange Schalter da sind)
   return (s_ble & p) != 0;
 }
 
 void sat_ble_listen(bool on) { s_listen = on; }
 
-void ble_proto_set(uint8_t p, bool on) {
+void ble_proto_set(uint16_t p, bool on) {
   g_sat.ble = on ? (g_sat.ble | p) : (g_sat.ble & ~p);
   sat_config_save();
 }

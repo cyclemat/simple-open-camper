@@ -7,16 +7,19 @@
 #include "../layout.h"
 #include "../truma_cpplus.h"
 #include "../truma_inetx.h"
+#include "../truma_inetbox.h"
 #include "../alde.h"
 #include "../settings.h"
 #include <Arduino.h>
 
 // iNet X zaehlt nur, wenn es eingebaut und in den Einstellungen eingeschaltet ist
 static bool inetx_on() { return inetx_enabled() && ble_proto_on(BLE_P_INETX); }
+static bool inetbox_on() { return inetbox_enabled() && ble_proto_on(BLE_P_INETBOX); }
 
 bool ui_heat_get(const std::string &key, TrumaHeatInfo &out) {
   if (key == TRUMA_HEAT_KEY_CPPLUS && cpplus_enabled()) return cpplus_get(out);
   if (key == TRUMA_HEAT_KEY_INETX && inetx_on()) return inetx_get(out);
+  if (key == TRUMA_HEAT_KEY_INETBOX && inetbox_on()) return inetbox_get(out);
   if (key == TRUMA_HEAT_KEY_ALDE && alde_enabled()) return alde_get(out);
   return false;
 }
@@ -26,11 +29,14 @@ std::vector<TrumaHeatInfo> ui_heat_list() {
   TrumaHeatInfo h;
   if (cpplus_enabled() && cpplus_get(h)) out.push_back(h);
   if (inetx_on() && inetx_get(h)) out.push_back(h);
+  if (inetbox_on() && inetbox_get(h)) out.push_back(h);
   if (alde_enabled() && alde_get(h)) out.push_back(h);
   return out;
 }
 
-uint32_t ui_heat_version() { return (cpplus_version() * 31 + inetx_version()) * 31 + alde_version(); }
+uint32_t ui_heat_version() {
+  return ((cpplus_version() * 31 + inetx_version()) * 31 + alde_version()) * 31 + inetbox_version();
+}
 
 std::string ui_temp_text(float c) {
   if (isnan(c)) return "–";
@@ -69,11 +75,13 @@ std::string ui_heat_sub(const TrumaHeatInfo &h, bool small) {
 static void heat_set(const std::string &key, bool on, float t, uint8_t mode) {
   if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_heat(on, t, mode);
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_heat(on, t);
+  else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_heat(on, t, mode);
   else inetx_set_heat(on, t, mode);
 }
 static void water_set(const std::string &key, TrumaWater w) {
   if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_water(w);
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_water(w);
+  else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_water(w);
   else inetx_set_water(w);
 }
 static void energy_set(const std::string &key, TrumaEnergy e, uint16_t p) {
@@ -81,8 +89,13 @@ static void energy_set(const std::string &key, TrumaEnergy e, uint16_t p) {
   else if (key == TRUMA_HEAT_KEY_ALDE) {
     alde_set_gas(e == TE_GAS || e == TE_MIX);
     alde_set_electric(e == TE_GAS || e == TE_NONE ? 0 : p / 1000);
-  } else inetx_set_energy(e, p);
+  } else if (key == TRUMA_HEAT_KEY_INETX) inetx_set_energy(e, p);
 }
+
+// Fuer die Vollbildseite (ui_heatpage.cpp)
+void ui_heat_cmd_heat(const std::string &key, bool on, float t, uint8_t mode) { heat_set(key, on, t, mode); }
+void ui_heat_cmd_water(const std::string &key, TrumaWater w) { water_set(key, w); }
+void ui_heat_cmd_energy(const std::string &key, TrumaEnergy e, uint16_t p) { energy_set(key, e, p); }
 
 // ---------------------------------------------------------------- Detailansicht
 struct HeatDlg {
@@ -102,6 +115,7 @@ void ui_heat_close() {
 static void h_delete_cb(lv_event_t *e) {
   HeatDlg *d = (HeatDlg *)lv_event_get_user_data(e);
   if (d->send_timer) lv_timer_del(d->send_timer);
+  if (d->key == TRUMA_HEAT_KEY_INETBOX && inetbox_on()) inetbox_demand(false);   // Bei Bedarf: gleich wieder frei
   if (d == s_h) s_h = nullptr;
   delete d;
 }
@@ -235,6 +249,7 @@ static void build_controls(const TrumaHeatInfo &h) {
     for (int i = 0; i < 4; i++) ui_button(r, nullptr, N[i], h.el_power / 1000 == i, h_alde_el_cb, (void *)(intptr_t)i);
     return;
   }
+  if (h.energy_style == HES_NONE) return;   // iNet Box: Energieart nicht bekannt
   r = ctl_row(c, "Energie");
   int sel = h.energy == TE_GAS || h.el_power == 0 ? 0 : (h.energy == TE_MIX ? 1 : 3) + (h.el_power >= 1800 ? 1 : 0);
   if (h.energy_writable) {
@@ -291,6 +306,7 @@ void ui_heat_open(const std::string &key) {
     return;
   }
   if (s_h) lv_obj_del(s_h->ov);
+  if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_demand(true);   // Bei Bedarf: verbinden, solange die Seite offen ist
   HeatDlg *d = s_h = new HeatDlg();
   d->key = key;
   d->ov = lv_obj_create(lv_layer_top());
@@ -365,4 +381,7 @@ bool ui_heat_is_open() { return false; }
 void ui_heat_close() {}
 void ui_heat_update() {}
 void ui_heat_open(const std::string &) {}
+void ui_heat_cmd_heat(const std::string &, bool, float, uint8_t) {}
+void ui_heat_cmd_water(const std::string &, TrumaWater) {}
+void ui_heat_cmd_energy(const std::string &, TrumaEnergy, uint16_t) {}
 #endif

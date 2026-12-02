@@ -89,7 +89,8 @@ of your motorhome. You build the layout in the browser editor served by the pane
 - ⚡ **Votronic** *(beta)* – battery computer/Smart Shunt, solar chargers, chargers and DC-DC chargers via Bluetooth (S-BC) or cable (Display Link)
 - 🔌 **RS485 and Modbus** *(beta)* – devices by cable instead of radio: your own satellites (relays, dimmers, sensors) are found automatically, plus Modbus relay boards from Waveshare (P4 and round panel)
 - 🔋 **Victron Cerbo GX** (Venus OS) over MQTT – solar, grid/shore power, charger, battery (SOC) and DC system
-- 🔥 **Truma heating** (Combi/VarioHeat) – via **CP Plus** (LIN bus) or **iNet X** (Bluetooth)
+- 🔥 **Truma heating** (Combi/VarioHeat) – via **CP Plus** (LIN bus), **iNet X** (Bluetooth) or the classic
+  **iNet Box** (Bluetooth, *beta*)
 - ♨️ **Alde hydronic heating** (Compact 3020, 3030, 3030 Plus) via LIN bus
 - 🔋 **Batteries with Bluetooth BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(beta)*,
   JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: state of charge, voltage, current, temperature,
@@ -626,6 +627,7 @@ Before uploading, blank out WiFi names, IP addresses outside your home network a
 | `[truma]` | `cpplus = 1` | build in Truma CP Plus over LIN (off by default, switched on in the web interface) |
 | | `lin_uart`, `lin_rx`, `lin_tx`, `lin_en` | preset of the LIN connection in the web interface (default UART2) |
 | | `inetx = 1` | Truma iNet X over Bluetooth (switch on/off in the settings) |
+| | `inetbox = 1` | classic Truma iNet Box over Bluetooth *(beta)* (off by default, switch on/off in the settings) |
 | `[alde]` | `enabled = 1` | build in Alde over LIN (off by default; the panel is LIN master); model, baud rate, checksum and red bus are chosen in the web interface, the values below are only presets |
 | | `model` | `3020`, `3030` or `3031` (= 3030 Plus) |
 | | `baud`, `checksum` | 19200 / auto; possibly 9600 on the 3020 |
@@ -772,7 +774,10 @@ in the Simarine app, enter the new one. Do not use it as the only measurement fo
 
 - Chinese diesel heaters with Bluetooth: **Vevor/Hcalory** with the "AirHeaterBLE" app (also the encrypted variant) and
   **HeaterCC/AirHeater**. Names like BYD-…, Heater…, "Air Heater", HC-…, BAC-…, CRONUS…, Hcalory…, boygu… are detected.
-- Set up like a battery: **Batteries (BMS) → Search**, shows up as "Dieselheizung". Close the app first.
+- **Booyood** (e.g. **Nordkapp**, "Booyood" app): all three protocol versions – the new **V2.1** ("FE AA", encrypted
+  with the heater's MAC, login with the PIN) is detected automatically too. Protocol:
+  [docs/protokolle/booyood_ble.md](docs/protokolle/booyood_ble.md).
+- Set up under **Gas/Heating → Search heater** (editor: Gas/Heating tab), shows up as "Dieselheizung". Close the app first.
 - Tile: on/off, level or target temperature, cabin temperature; faults (E1…E10) in red.
 - **Control:** long-press the tile → **on/off**, **level ±**, **target temperature ±**. On the Victron display in the
   web interface (battery card).
@@ -785,7 +790,7 @@ in the Simarine app, enter the new one. Do not use it as the only measurement fo
 
 - Compressor fridges with the **Alpicool / Car Fridge Freezer** and **IceCube / Plug-in Festivals** apps, also Bodega,
   Brass Monkey and others (names WT-…, A1-…, AK1/2/3-…), single and dual zone.
-- Set up like a battery: **Batteries (BMS) → Search**, shows up as "Kühlbox". On the first connection you may have to
+- Set up under its own menu item **Cool box → Search cool box** (on the panel and in the editor), shows up as "Kühlbox". On the first connection you may have to
   press the **settings button on the fridge**. Close the app first – while it is connected the fridge talks to nobody else.
 - Tile: inside temperature large, target below (second zone next to it).
 - **Control:** long-press the tile → **on/off**, **target ±** per zone. Settings are always written from the last read
@@ -897,6 +902,13 @@ no phone needed.
 - **CP Plus** wired on the LIN bus *(beta)*: step-by-step guide in [Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus).
 - **iNet X:** Enable the protocol in the settings, tap **"iNet X koppeln"** and then open **"Add device"** on the
   control panel (3 minutes). The iNet X remembers at most four devices.
+- **Classic iNet Box** (with CP Plus) over Bluetooth *(beta, not yet tested on a real box)*: In the settings under
+  **Gas und Heizung** switch on "Truma iNet Box", tap **"iNet Box koppeln"** and then press the **Bluetooth button on
+  the iNet Box** (3 minutes). It works the other way round than with the iNet X: the panel presents itself like the
+  Truma app and the box connects to the panel. The box keeps **only one connection** – switch off Bluetooth on phones
+  paired with the box first. You can set the target temperature (5–30 °C, whole degrees), fan Eco/High and hot water
+  (off, 40 °C, 60 °C, boost); shown are room and water temperature, the voltage at the box as well as warnings and
+  faults. The box does not report the energy source (gas/electric) or whether the burner is running.
 
 ### 🔥 Truma CP Plus on the LIN bus
 
@@ -984,6 +996,26 @@ Which pins on the panel:
 
 **Good to know**
 - Only **one** heater runs on the LIN bus at a time (CP Plus **or** Alde). For Alde see [Alde](#️-alde).
+
+### 🔥 Truma Combi direct – without CP Plus *(beta, untested)*
+
+The panel can **replace the CP Plus** and control the Combi on the LIN bus itself (it is then the bus "master").
+For vehicles without a CP Plus or when the panel should be the only control panel. Two variants: **Combi gas** and
+**Combi D (diesel)**.
+
+- **Switch on:** web interface → Gas/Heating → Heater on the LIN bus → **"Truma Combi direct (without CP Plus, beta)"**,
+  then choose **gas or diesel**; UART and pins as for the CP Plus.
+- **Wiring:** LIN transceiver as for the CP Plus (LIN to pin 3, ground to pin 5 of the RJ12 socket on the Combi), but
+  as **master**: set the master jumper or 1 kΩ resistor on the transceiver module (on some modules bridge LIN and INH).
+- **The CP Plus must be unplugged.** If the panel hears another control panel on the bus before sending, it stays
+  silent and reports it – two masters on one bus do not work.
+- **Operation:** the same heater tile as with the CP Plus – heating on/off, room temperature, eco/high, boiler
+  (eco 40 °C, hot 60 °C, boost: up to 40 min, room heating pauses until the water reaches 50 °C), energy (gas, mix,
+  electric – Combi E only). In the web interface: **"Reset fault"** (Combi off, 10 s of silence on the bus).
+- After the panel restarts the heater is **off** – it is only switched on by command.
+- Protocol knowledge from [olivluca/TruMinus](https://github.com/olivluca/TruMinus) (GPL-3.0, proven there on the
+  Combi D), own implementation. The gas variant is untested there too – please report as a
+  [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues).
 
 ### ♨️ Alde
 
@@ -1705,6 +1737,8 @@ authors!
 | Truma CP Plus (`src/truma_cpplus.cpp`) | [danielfett/inetbox.py](https://github.com/danielfett/inetbox.py) | GPL-3.0 | LIN frames, diagnostic services, status buffers, encoding |
 | | [Fabian-Schmidt/esphome-truma_inetbox](https://github.com/Fabian-Schmidt/esphome-truma_inetbox) | GPL-3.0 | Registration, buffer layouts, ESP32 timing |
 | | [muccc/WomoLIN](https://github.com/muccc/WomoLIN) | see project | Early decoding of the Truma LIN protocol (via the two above) |
+| Truma Combi direct (`src/truma_combi.cpp`) | [olivluca/TruMinus](https://github.com/olivluca/TruMinus) | GPL-3.0 | LIN master schedule, frames 0x02–0x07/0x16/0x1D, on/off and errors via diagnostics, fault reset, boiler boost |
+| Truma iNet Box (`src/truma_inetbox.cpp`) | [Lorilonlon/truma-home-assistant-bridge](https://github.com/Lorilonlon/truma-home-assistant-bridge) | MIT | GATT services and characteristics, value encoding, role swap (panel advertises, box connects), pairing |
 | Truma iNet X (`src/truma_inetx.cpp`) | [rpodgorny/hass-truma-inetx](https://github.com/rpodgorny/hass-truma-inetx) | GPL-3.0; its bundled protocol files come from [daaaaan/truma-inetx-ble](https://github.com/daaaaan/truma-inetx-ble) **without a licence** | GATT characteristics, transfer sequence, frames, topics/parameters |
 | Alde (`src/alde.cpp`) | [daviddootson/alde_3030_plus](https://github.com/daviddootson/alde_3030_plus) | MIT | Bus layout, control and info frames, red bus (glycol/hot water) |
 | | [holdestmade/esphome-alde-3020](https://github.com/holdestmade/esphome-alde-3020) | MIT | 3020 specifics, checksum detection, timing |

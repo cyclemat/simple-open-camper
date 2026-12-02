@@ -9,6 +9,7 @@
 // Statuspuffer: 00 1F | 00 1E 00 00 22 FF FF FF 54 01 | LEN TYP ZAEHLER PRUEFSUMME | DATEN
 // Temperaturen: (°C + 273) * 10, 16 Bit little endian, 0 = aus.
 #include "truma_cpplus.h"
+#include "truma_combi.h"
 #include "i18n/i18n.h"
 
 #if !WITH_TRUMA_CPPLUS
@@ -503,9 +504,10 @@ void cpplus_stop() {
   log_i("CP Plus: LIN gestoppt");
 }
 
-uint32_t cpplus_version() { return s_ver; }
+uint32_t cpplus_version() { return s_ver + combi_version(); }
 
 bool cpplus_get(TrumaHeatInfo &o) {
+  if (cpplus_is_combi()) return combi_get(o);   // CP-Plus-Ersatz: Panel steuert die Combi direkt
   o = TrumaHeatInfo();
   o.key = TRUMA_HEAT_KEY_CPPLUS;
   o.source = "Truma CP Plus";
@@ -574,6 +576,7 @@ static void commit(const HeaterCmd &c) {
 }
 
 void cpplus_set_heat(bool on, float target_c, uint8_t mode) {
+  if (cpplus_is_combi()) return combi_set_heat(on, target_c, mode);
   portENTER_CRITICAL(&s_mux);
   HeaterCmd c;
   if (prepare(c)) {
@@ -593,6 +596,7 @@ void cpplus_set_heat(bool on, float target_c, uint8_t mode) {
 }
 
 void cpplus_set_water(TrumaWater w) {
+  if (cpplus_is_combi()) return combi_set_water(w);
   portENTER_CRITICAL(&s_mux);
   HeaterCmd c;
   if (prepare(c)) {
@@ -605,6 +609,7 @@ void cpplus_set_water(TrumaWater w) {
 }
 
 void cpplus_set_energy(TrumaEnergy e, uint16_t p) {
+  if (cpplus_is_combi()) return combi_set_energy(e, p);
   portENTER_CRITICAL(&s_mux);
   HeaterCmd c;
   if (prepare(c)) {
@@ -622,6 +627,7 @@ void cpplus_set_energy(TrumaEnergy e, uint16_t p) {
 }
 
 void cpplus_sync_clock() {
+  if (cpplus_is_combi()) return;   // die Combi hat keine Uhr
   if (time(nullptr) > 1700000000) s_clock_pending = true;
   s_ver++;
 }

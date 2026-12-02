@@ -5,6 +5,7 @@
 #include "mopeka.h"
 #include "tpms.h"
 #include "truma_inetx.h"
+#include "truma_inetbox.h"
 #include "hymer.h"
 #include "hobby.h"
 #include "votronic.h"
@@ -508,6 +509,7 @@ static void ble_init() {
   NimBLEDevice::init(BLE_DEVICE_NAME);
   if (inetx_enabled()) inetx_ble_setup();
   if (hymer_enabled()) hymer_ble_setup();
+  if (inetbox_enabled()) inetbox_ble_setup();   // GATT-Server: muss vor Scan und Verbindungen stehen
 #if WITH_BMS
   // Super B fordert selbst eine Kopplung an: Just Works mit Bonding zulassen (wie Hymer/iNet X)
   NimBLEDevice::setSecurityAuth(true, false, true);
@@ -677,6 +679,7 @@ static bool ble_needed_soon() {
          (ble_proto_on(BLE_P_MOPEKA) && mopeka_has_devices()) || (ble_proto_on(BLE_P_BMS) && bms_has_devices()) ||
          (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) ||
          (inetx_enabled() && ble_proto_on(BLE_P_INETX)) || (hymer_enabled() && ble_proto_on(BLE_P_HYMER)) ||
+         (inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) ||
          ble_proto_on(BLE_P_SAT) || hobby_ble_needed() || votronic_ble_needed() || vctl_ble_needed() || shb_ble_needed();
 }
 
@@ -772,6 +775,9 @@ static void worker(void *) {
         hymer_connect_now();
       }
     }
+    // Klassische iNet Box: das Panel wirbt, die Box verbindet sich; Einrichten, Abfragen und Befehle laufen hier
+    if (inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) ble_init();
+    if (inetbox_enabled() && s_ble_ready) inetbox_ble_loop();   // ausgeschaltet: beendet Werbung und Verbindung
     // HobbyConnect-Box: Dauerverbindung, hier im Scan-Task aufbauen; Befehle/Anmeldung in hobby_ble_loop
     if (hobby_ble_needed()) {
       hobby_scan_wanted(want_passive, want_active);

@@ -34,6 +34,7 @@
 #include "../mqtt_broker.h"   // WITH_BROKER
 #include "../audio.h"         // WITH_AUDIO
 #include "ui_gxov.h"          // WITH_GXOV: Seite "Victron-Übersicht"
+#include "ui_heatpage.h"      // WITH_HEATPAGE: Seite "Heizung"
 // Victron-Edition: kein Zigbee-Text im Programm (Funktion dort nicht eingebaut)
 #if WITH_ZB_DIRECT
 #define ZBD_OFFLINE_TXT tr("Zigbee-Modul nicht verbunden")
@@ -792,12 +793,12 @@ static int onboard_mode() {
   bool gx_page = false;   // Seite "Victron-Übersicht" (ui_gxov.cpp) braucht keine Kacheln
   for (auto &p : s_lay.pages) {
     total += p.tiles.size();
-    gx_page |= WITH_GXOV && p.kind == "gx";
+    gx_page |= (WITH_GXOV && p.kind == "gx") || (WITH_HEATPAGE && p.kind == "heat");
   }
   if (!SOC_VICTRON_EDITION && total == 0 && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
   if (total == 0 && !gx_page) return OB_EMPTY_ALL;
   if (s_page < (int)s_lay.pages.size() && s_lay.pages[s_page].tiles.empty() &&
-      !(WITH_GXOV && s_lay.pages[s_page].kind == "gx"))
+      !(WITH_GXOV && s_lay.pages[s_page].kind == "gx") && !(WITH_HEATPAGE && s_lay.pages[s_page].kind == "heat"))
     return OB_EMPTY_PAGE;
   return OB_NONE;
 }
@@ -1768,6 +1769,9 @@ void ui_main_rebuild() {
 #if WITH_GXOV
   ui_gxov_forget();
 #endif
+#if WITH_HEATPAGE
+  ui_heatpage_forget();
+#endif
 
   const Page &pg = s_lay.pages[s_page];
   const lv_img_dsc_t *dsc = pg.bg ? bg_get(pg.id) : nullptr;
@@ -1789,6 +1793,12 @@ void ui_main_rebuild() {
 #if WITH_GXOV
   if (pg.kind == "gx") {   // ganze Seite Victron-Uebersicht statt Kacheln
     ui_gxov_build(s_content, pg.hide);
+    return;
+  }
+#endif
+#if WITH_HEATPAGE
+  if (pg.kind == "heat") {   // ganze Seite Heizung statt Kacheln
+    ui_heatpage_build(s_content);
     return;
   }
 #endif
@@ -2179,6 +2189,10 @@ void ui_init() {
   lv_obj_add_event_cb(s_scr, gesture_cb, LV_EVENT_GESTURE, nullptr);
 #else
   lv_obj_add_event_cb(s_content, gesture_cb, LV_EVENT_GESTURE, nullptr);
+  // LVGL reicht Gesten bei fast allen Objekten bis zum Bildschirm durch – auf den ganzen Seiten (Victron-Uebersicht,
+  // Heizung) kam das Wischen deshalb nie an s_content an (2026-12-02). Eine Geste geht immer nur an EIN Objekt (das
+  // erste ohne GESTURE_BUBBLE), doppelt ausgeloest wird also nichts. Einstellungen: eigener Bildschirm, Fenster: lv_layer_top.
+  lv_obj_add_event_cb(s_scr, gesture_cb, LV_EVENT_GESTURE, nullptr);
 #endif
 
   s_wifi_banner = lv_obj_create(s_scr);
@@ -2396,6 +2410,9 @@ void ui_loop() {
       s_seen_heat = ui_heat_version();
       tiles_update(false);
       ui_heat_update();
+#if WITH_HEATPAGE
+      ui_heatpage_update();
+#endif
       ui_settings_tick_heat();
     }
     if (mopeka_version() != s_seen_mop) {
@@ -2452,6 +2469,9 @@ void ui_loop() {
     if (s_onboard_mode == OB_NONE) tiles_update(false);
 #if WITH_GXOV
     ui_gxov_update();   // veraltete Werte abblenden, verpasste Aenderungen nachholen
+#endif
+#if WITH_HEATPAGE
+    ui_heatpage_update();   // Alter der Werte, Erreichbarkeit
 #endif
 #endif
     ui_settings_tick();

@@ -23,7 +23,7 @@ Settings settings_copy() {
   return c;
 }
 
-static volatile uint8_t s_ble = BLE_P_DEFAULT;   // Spiegel fuer andere Tasks
+static volatile uint16_t s_ble = BLE_P_DEFAULT;   // Spiegel fuer andere Tasks
 
 void settings_apply(const Settings &s) {
   lock();
@@ -33,9 +33,9 @@ void settings_apply(const Settings &s) {
   settings_save();
 }
 
-bool ble_proto_on(uint8_t p) { return (s_ble & p) != 0; }
+bool ble_proto_on(uint16_t p) { return (s_ble & p) != 0; }
 
-void ble_proto_set(uint8_t p, bool on) {
+void ble_proto_set(uint16_t p, bool on) {
   lock();
   g_settings.ble_protos = on ? (g_settings.ble_protos | p) : (g_settings.ble_protos & ~p);
   s_ble = g_settings.ble_protos;
@@ -75,7 +75,7 @@ void settings_load() {
   g_settings.saver_recolor = prefs.getBool("saver_rc", true);
   g_settings.bar_min = prefs.getBool("bar_min", false);
   g_settings.tz = prefs.getString("tz", DEFAULT_TZ);
-  g_settings.ble_protos = prefs.getUChar("ble", BLE_P_DEFAULT);
+  g_settings.ble_protos = prefs.getUChar("ble", BLE_P_DEFAULT) | (prefs.getUChar("ble2", 0) << 8);
   // Satelliten senden nur noch per UDP/MQTT (Bluetooth als Datenweg entfallen, 2026-11-15): alten Schalter loeschen
   g_settings.ble_protos &= ~BLE_P_SAT;
 #if UI_LEDRING
@@ -153,7 +153,8 @@ void settings_save() {
   prefs.putBool("saver_rc", g_settings.saver_recolor);
   prefs.putBool("bar_min", g_settings.bar_min);
   prefs.putString("tz", g_settings.tz);
-  prefs.putUChar("ble", g_settings.ble_protos);
+  prefs.putUChar("ble", g_settings.ble_protos & 0xFF);
+  prefs.putUChar("ble2", g_settings.ble_protos >> 8);
 #if UI_LEDRING
   prefs.putBool("rg_knob", g_settings.ring_knob);
   prefs.putBool("rg_warn", g_settings.ring_warn);
