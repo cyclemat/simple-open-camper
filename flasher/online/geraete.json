@@ -261,6 +261,22 @@
    ]
   },
   {
+   "id": "fn28",
+   "sec": "panel",
+   "name": "Freenove 2,8\" Touch (Beta)",
+   "desc": "Freenove FNK0104B (ESP32-S3), 320 × 240 – volles Panel mit allen Funktionen des runden Panels, 4 Kacheln je Bildschirm; eingerichtet wird im Browser. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-S3",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.24",
+     "komplett": "m/fn28-release-komplett.json",
+     "update": "m/fn28-release-update.json"
+    }
+   ]
+  },
+  {
    "id": "sat32",
    "sec": "sat",
    "name": "Satellit ESP32",

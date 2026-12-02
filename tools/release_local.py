@@ -180,7 +180,8 @@ def main():
         return
     with open(os.path.join(REL, 'versionen.txt'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.writelines(f'{k} {cur[k]}\n' for k in sorted(cur))
-    if not NO_PREV:
+    if not NO_PREV and prev:   # nichts ersetzt -> kein vorher/ (Ordner fehlt dann evtl.)
+        os.makedirs(os.path.join(REL, 'vorher'), exist_ok=True)
         with open(os.path.join(REL, 'vorher', 'versionen.txt'), 'w', encoding='utf-8', newline='\n') as fh:
             fh.writelines(f'{k} {prev[k]}\n' for k in sorted(prev))
 

@@ -1,6 +1,6 @@
 # Fertige Firmware – Version 0.2.23
 
-Gebaut aus Commit 180ad79 (2026-12-02 04:05 UTC).
+Gebaut aus Commit 180ad79 (2026-12-02 04:05 UTC); Freenove 2,8" (Beta) dazu aus 1b637b7.
 
 **Per USB (komplett, Adresse 0x0):** die Datei des Boards in diesem Ordner, z. B.
 `esptool.py write_flash 0x0 panel-waveshare-7b.bin` – fuer neue Geraete. **Achtung: loescht die Einstellungen**
@@ -23,6 +23,7 @@ Gebaut aus Commit 180ad79 (2026-12-02 04:05 UTC).
 | panel-crowpanel-p4-fr | 0.2.23 (180ad79) | [panel-crowpanel-p4-fr.bin](panel-crowpanel-p4-fr.bin) (4573 KB) | [ota/panel-crowpanel-p4-fr.bin](ota/panel-crowpanel-p4-fr.bin) (4509 KB) | – |
 | panel-crowpanel-p4 | 0.2.23 (180ad79) | [panel-crowpanel-p4.bin](panel-crowpanel-p4.bin) (4486 KB) | [ota/panel-crowpanel-p4.bin](ota/panel-crowpanel-p4.bin) (4422 KB) | – |
 | panel-crowpanel-s3-7 | 0.2.23 (180ad79) | [panel-crowpanel-s3-7.bin](panel-crowpanel-s3-7.bin) (3694 KB) | [ota/panel-crowpanel-s3-7.bin](ota/panel-crowpanel-s3-7.bin) (3630 KB) | – |
+| panel-freenove-28 | 0.2.24 (1b637b7) | [panel-freenove-28.bin](panel-freenove-28.bin) (4102 KB) | [ota/panel-freenove-28.bin](ota/panel-freenove-28.bin) (4038 KB) | – |
 | panel-waveshare-43b | 0.2.23 (180ad79) | [panel-waveshare-43b.bin](panel-waveshare-43b.bin) (3710 KB) | [ota/panel-waveshare-43b.bin](ota/panel-waveshare-43b.bin) (3646 KB) | – |
 | panel-waveshare-7-800 | 0.2.23 (180ad79) | [panel-waveshare-7-800.bin](panel-waveshare-7-800.bin) (3694 KB) | [ota/panel-waveshare-7-800.bin](ota/panel-waveshare-7-800.bin) (3630 KB) | – |
 | panel-waveshare-7b | 0.2.23 (180ad79) | [panel-waveshare-7b.bin](panel-waveshare-7b.bin) (3719 KB) | [ota/panel-waveshare-7b.bin](ota/panel-waveshare-7b.bin) (3655 KB) | – |
