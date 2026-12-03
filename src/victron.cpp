@@ -502,12 +502,16 @@ bool victron_from_bms(const BmsInfo &b, VictronInfo &v) {
       v.soc = b.soc >= 0 ? (float)b.soc : NAN;
       v.power_w = NAN;
       return true;
-    case BMS_DEV_TANK:   // SuperSense-Tankmodul
+    case BMS_DEV_TANK:   // SuperSense-Tankmodul, Thetford iNDUS
       v.kind = VIC_TANK;
       for (int k = 0; k < 4; k++) {
         v.tank_pct[k] = b.tank_pct[k];
         v.tank_temp[k] = b.tank_temp[k];
       }
+      v.tank_names = b.tank_names;
+      v.note = b.note;            // iNDUS: Meldung
+      v.alarm = b.ok ? 0 : 1;     // iNDUS: Warnung/Fehler
+      v.bat_v = b.volt;
       return true;
     default:
       break;

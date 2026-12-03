@@ -177,7 +177,7 @@ void lin_set_cfg(const LinCfg &in) {
   if (c.model != 3020 && c.model != 3030 && c.model != 3031) c.model = 3030;
   if (c.baud != 9600 && c.baud != 19200) c.baud = 19200;
   if (c.cks > 2) c.cks = 0;
-  if (c.combi > 1) c.combi = 0;
+  if (c.combi > 3) c.combi = 0;   // Bit 0 Diesel, Bit 1 Elektro (E)
   {
     std::lock_guard<std::recursive_mutex> l(s_mtx);
     load();

@@ -465,6 +465,7 @@ bool cpplus_start(int uart, int rx, int tx, int en) {
     uart_driver_delete(LIN_UART);
     return false;
   }
+  if (rx >= 0) gpio_pullup_en((gpio_num_t)rx);   // offener Eingang: keine Stoerbytes (wie Combi direkt)
   s_pin_rx = rx;
   s_pin_tx = tx;
   s_pin_en = en;

@@ -85,7 +85,7 @@ std::vector<GxLevel> gxov_levels() {
         if (v.tank_pct[c] < 0) continue;
         GxLevel l;
         l.key = v.key + "#" + std::to_string(c + 1);
-        l.name = n > 1 ? v.name + " " + std::to_string(c + 1) : v.name;
+        l.name = v.tank_names == 1 ? std::string(tr(vic_tank_name(1, c))) : n > 1 ? v.name + " " + std::to_string(c + 1) : v.name;
         l.src = tr("Bluetooth");
         l.pct = v.tank_pct[c];
         r.push_back(l);

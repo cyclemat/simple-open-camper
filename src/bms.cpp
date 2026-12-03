@@ -54,6 +54,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_BTHOME: return "BTHome";
     case BMS_HEATER: return "Dieselheizung";
     case BMS_FRIDGE: return "Kühlbox";
+    case BMS_INDUS: return "Thetford iNDUS";
     default: return "Akku";
   }
 }
@@ -86,6 +87,7 @@ BmsDev bms_dev_of(BmsModel m) {
     case BMS_ECOFLOW:
     case BMS_ECOFLOW_PB: return BMS_DEV_PSTATION;
     case BMS_SS_TANK:
+    case BMS_INDUS:
     case BMS_SIMARINE: return BMS_DEV_TANK;
     case BMS_RUUVI:
     case BMS_SWITCHBOT:
@@ -158,6 +160,11 @@ const char *SS_CMD = "8d81b2f7-e56f-44bf-94ee-94083f5ea6d7";
 const char *SS_DATA = "8215dd0f-cc20-4d2a-8b64-73907ec4bd16";
 const char *SS_TEMP = "0bd4c5d4-62e3-4946-82ea-d7643834d368";
 const uint8_t SS_INIT[7] = {0x0E, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+// Thetford iNDUS (bms_indus.inc): Dienst, Schreiben (App -> iNDUS), Notify (iNDUS -> App); Abfrage jede Minute
+const char *IN_SERVICE = "a6b80001-ac25-4f3c-aaf5-9121ab9c5d18";
+const char *IN_WRITE = "a6b80002-ac25-4f3c-aaf5-9121ab9c5d18";
+const char *IN_NOTIFY = "a6b80003-ac25-4f3c-aaf5-9121ab9c5d18";
+const uint32_t INDUS_POLL_MS = 60000;
 const int SS_FULL_RAW = 2475;
 
 const uint32_t DISCOVERY_MS = 60000;
@@ -285,6 +292,7 @@ struct Bat {
   float ef_soc = NAN, ef_temp = NAN, ef_volt = NAN;
   int ss_raw[BMS_TANKS] = {-1, -1, -1, -1};    // SuperSense: Rohwerte Fuellstand (-1 = kein Sensor)
   int ss_traw[BMS_TANKS] = {-1, -1, -1, -1};   // SuperSense: Rohwerte Temperatur
+  IndusVals in;                                // Thetford iNDUS
 };
 
 class ClientCB : public NimBLEClientCallbacks {
@@ -1121,6 +1129,7 @@ static bool rshunt_connect(Bat &b, NimBLEClient *c) {
 }
 
 #include "bms_ps.inc"   // Power Stations (Bluetti, Allpowers, Anker, EcoFlow)
+#include "bms_indus.inc"   // Thetford iNDUS
 
 // Eco-Worthy: jeder Notify ist ein ganzer Rahmen, beginnend mit A1/A2 (Version 1) oder MAC + A1/A2 (Version 2),
 // am Ende CRC-16/Modbus (Little Endian). Version 2 wird um 2 Byte vorne aufgefuellt, dann gelten dieselben Positionen.
@@ -1848,11 +1857,13 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
   uint8_t ef_enc = 7;
   bool ss = dev->isAdvertisingService(NimBLEUUID(SS_SERVICE)) || lower(name).rfind("ssbt", 0) == 0;
   if (ss) model = BMS_SS_TANK;   // SuperSense Tankmodul (Name "SSBT…" bzw. Dienst)
+  bool indus = dev->isAdvertisingService(NimBLEUUID(IN_SERVICE));   // Thetford iNDUS (nur am Dienst erkennbar)
+  if (indus) model = BMS_INDUS;
   if (ruuvi) model = BMS_RUUVI;
   if (sbot) model = BMS_SWITCHBOT;
   if (strx) model = BMS_SIMARINE;
   if (bth) model = BMS_BTHOME;
-  if (!svc && !hint && !ss && !ruuvi && !sbot && !strx && !bth) {
+  if (!svc && !hint && !ss && !indus && !ruuvi && !sbot && !strx && !bth) {
     model = pq_detect(name, dev->haveManufacturerData() ? dev->getManufacturerData() : std::string(), &prod);
     std::string un = name;
     for (auto &ch : un) ch = toupper((unsigned char)ch);
@@ -1987,6 +1998,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_SIMARINE: on = BMS_SIMARINE_ON; break;
       case BMS_HEATER: on = BMS_HEATER_ON; break;
       case BMS_FRIDGE: on = BMS_FRIDGE_ON; break;
+      case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       default: break;
     }
@@ -2250,6 +2262,9 @@ void bms_connect_now() {
 #endif
 #if BMS_FRIDGE_ON
     case BMS_FRIDGE: good = fridge_connect(copy, c); break;
+#endif
+#if BMS_INDUS_ON
+    case BMS_INDUS: good = indus_connect(copy, c); break;
 #endif
     default: logf("%s: Akku-Typ %s ist in dieser Firmware nicht eingebaut", copy.name.c_str(), bms_model_text(copy.model));
   }
@@ -2613,6 +2628,14 @@ static bool heat_store(const std::string &mac, const HeatVals &h, int w_pwr, int
   b->volt = h.volt;
   return true;
 }
+// Diagnose (Beta): entschluesselten V2.1-Rahmen ins Protokoll (Fehlersuche), hoechstens 40 Byte
+static void v21_dump(const char *what, const std::string &d) {
+  char t[3 * 40 + 1];
+  size_t k = 0;
+  t[0] = 0;
+  for (size_t i = 0; i < d.size() && i < 40; i++) k += snprintf(t + k, sizeof(t) - k, "%02X ", (uint8_t)d[i]);
+  logf("Dieselheizung (V2.1) %s: %s", what, t);
+}
 // Booyood V2.1: anmelden, Status, gewuenschte Aenderungen senden
 // pin: PIN aus dem Feld (-1 = keine). Anmelden erst damit, abgelehnt dann mit 1234 (ab Werk) – das Feld PIN dient auch
 // der Bluetooth-Kopplung, die bei manchen Heizungen eine andere Zahl braucht (Nordkapp: 0000)
@@ -2630,6 +2653,15 @@ static bool heater_poll_v21(const std::string &mac, NimBLERemoteCharacteristic *
   }
   HeatVals h;
   if (!v21_ask(mac, wr, ver, dt, 0x00, 0x00, nullptr, 0, d) || !v21_status(d, dt, h)) return false;
+  {
+    bool neu;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      neu = b && (!b->has || b->ht_on != h.on || b->ht_err != h.err);
+    }
+    if (neu) v21_dump("Status", d);   // nur bei Aenderung An/Aus/Fehler – sonst laeuft das Protokoll voll
+  }
   bool chg_t = w_tmp >= 8 && w_tmp <= 36, chg_l = !chg_t && w_lvl >= 1 && w_lvl <= 10;
   int mode = chg_t ? 2 : chg_l ? 1 : (h.mode == 2 ? 2 : 1);
   int par = chg_t ? w_tmp : chg_l ? w_lvl : (mode == 2 ? h.set : h.level);
@@ -2638,11 +2670,15 @@ static bool heater_poll_v21(const std::string &mac, NimBLERemoteCharacteristic *
   const uint8_t run[4] = {(uint8_t)mode, (uint8_t)par, 0xFF, 0xFF};   // Restlaufzeit FFFF = unbegrenzt
   bool sent = true;
   if (want_on && h.err == 0 && (!h.on || chg_t || chg_l)) {   // einschalten bzw. Modus/Stufe/Temperatur aendern
-    v21_ask(mac, wr, ver, dt, 0x01, 0x01, run, 4, d);
+    bool a = v21_ask(mac, wr, ver, dt, 0x01, 0x01, run, 4, d);
     logf("Dieselheizung (V2.1): %s, Modus %d, %d", h.on ? "aendern" : "einschalten", mode, par);
+    if (a) v21_dump("Antwort", d);
+    else logf("Dieselheizung (V2.1): keine Antwort auf den Befehl");
   } else if (!want_on && h.on && w_pwr == 0) {
-    v21_ask(mac, wr, ver, dt, 0x01, 0x00, nullptr, 0, d);
+    bool a = v21_ask(mac, wr, ver, dt, 0x01, 0x00, nullptr, 0, d);
     logf("Dieselheizung (V2.1): ausschalten");
+    if (a) v21_dump("Antwort", d);
+    else logf("Dieselheizung (V2.1): keine Antwort auf den Befehl");
   } else if (!want_on && (chg_t || chg_l)) {   // aus: nur Startwerte fuer das naechste Einschalten merken
     v21_ask(mac, wr, ver, dt, 0x01, 0x00, run, 4, d);
   } else {
@@ -2958,7 +2994,7 @@ void bms_poll_now() {
         Bat *b = find_mac(mac);
         if (!b || !b->polled()) return;
         c = detach(*b);
-        b->next_try = millis() + PQ_POLL_MS;
+        b->next_try = millis() + (b->model == BMS_INDUS ? INDUS_POLL_MS : PQ_POLL_MS);
       }
       kill(c);
     }
@@ -3818,6 +3854,10 @@ void bms_poll_now() {
   } else if (model == BMS_FRIDGE) {
     ok = fridge_poll(mac, wr);
 #endif
+#if BMS_INDUS_ON
+  } else if (model == BMS_INDUS) {
+    ok = indus_poll(mac, wr, full);
+#endif
 #if BMS_PQ_ON
   } else if (model == BMS_PQ_ASCII) {
     // ~11014642E00201FD35\r : Messwerte, Akku 01
@@ -3902,10 +3942,12 @@ void bms_poll_now() {
     return;
   }
   b->silent = 0;
-  if (model == BMS_HEATER || model == BMS_FRIDGE) {   // Werte hat heater_poll/fridge_poll schon eingetragen
+  if (model == BMS_HEATER || model == BMS_FRIDGE || model == BMS_INDUS) {   // Werte hat *_poll schon eingetragen
     b->has = true;
     b->last_ms = millis();
-    b->flags = (model == BMS_HEATER ? b->ht_err == 0 : true) ? 0x01 : 0;
+    int lv = 0;
+    if (model == BMS_INDUS) bms_indus_msg(b->in.err, &lv);
+    b->flags = (model == BMS_HEATER ? b->ht_err == 0 : lv == 0) ? 0x01 : 0;
     b->status = "Verbunden";
     s_ver++;
     return;
@@ -4081,6 +4123,12 @@ static BmsInfo info_of(const Bat &b) {
     i.sm_mode = b.sm_meta ? b.sm_mode : 0;
   }
   i.note = b.bt_note;
+  if (b.model == BMS_INDUS) {   // Schwarz-, Grau-, Frischwasser als Tank-Kanaele, Meldung als Hinweis
+    i.in = b.in;
+    i.tank_names = 1;
+    for (int k = 0; k < 3; k++) i.tank_pct[k] = b.in.lvl[k];
+    i.note = bms_indus_msg(b.in.err);
+  }
   if (b.model == BMS_HEATER) {   // gewuenschte Werte sofort zeigen
     i.ht_on = b.want_pwr >= 0 ? b.want_pwr : b.ht_on;
     i.ht_step = b.ht_step;
@@ -4407,10 +4455,13 @@ std::string bms_value_text(const BmsInfo &b) {
       }
       return s;
     }
-    case BMS_DEV_TANK: {   // "T1 63 %  ·  T2 12 %"
+    case BMS_DEV_TANK: {   // "T1 63 %  ·  T2 12 %" bzw. iNDUS "Schwarz 40 %  ·  Grau 12 %"
       std::string s;
       for (int k = 0; k < BMS_TANKS; k++)
-        if (b.tank_pct[k] >= 0) s += (s.empty() ? "" : dot) + std::string("T") + std::to_string(k + 1) + " " + std::to_string(b.tank_pct[k]) + " %";
+        if (b.tank_pct[k] >= 0)
+          s += (s.empty() ? "" : dot) + std::string(b.tank_names == 1 ? tr(vic_tank_name(1, k, true)) : vic_tank_name(0, k, true)) +
+               " " + std::to_string(b.tank_pct[k]) + " %";
+      if (!b.note.empty()) s += std::string(dot) + tr(b.note.c_str());
       return s.empty() ? std::string(tr("kein Tanksensor angeschlossen")) : s;
     }
     default: {
@@ -4493,6 +4544,26 @@ std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b) {
     if (isfinite(b.pm25)) add("Feinstaub PM2,5", fnum(b.pm25, 1, "µg/m³"));
     if (isfinite(b.volt)) add("Batterie", fnum(b.volt, 2, "V"));
     else if (b.soc >= 0) add("Batterie", std::to_string(b.soc) + " %");
+    return r;
+  }
+  if (b.model == BMS_INDUS) {   // Thetford iNDUS: Tanks, Meldung, Kartuschen, Versorgung, Tage bis zum Entleeren
+    const IndusVals &x = b.in;
+    for (int k = 0; k < 3; k++) {
+      if (x.lvl[k] < 0) continue;
+      std::string v = std::to_string(x.lvl[k]) + " %";
+      if (k < 2 && x.vol[k] > 0 && x.full[k] > 0) {   // wie die App: (Voll-Schwelle - Stand) * Volumen / Liter je Tag
+        float days = (x.full[k] - x.lvl[k]) / 100.0f * x.vol[k] / (k == 0 ? 5.4f : 14.5f);
+        if (days >= 0) v += "  ·  " + fnum(days, days < 10 ? 1 : 0, tr("Tage"));
+      }
+      add(vic_tank_name(1, k), v);
+    }
+    add("Meldung", b.note.empty() ? std::string(tr("keine")) : std::string(tr(b.note.c_str())));
+    static const char *CART[3] = {"Kartusche Spülwasser", "Kartusche Grauwasser", "Kartusche Schwarzwasser"};
+    if (x.crtu == 1)
+      for (int k = 0; k < 3; k++)
+        add(CART[k], x.cart[k] == -1 ? std::string(tr("nicht eingesetzt")) : x.cart[k] == -2 ? std::string("?") : std::to_string(x.cart[k]) + " %");
+    if (isfinite(b.volt)) add("Versorgung", fnum(b.volt, 1, "V"));
+    if (isfinite(b.temp)) add("Temperatur", fnum(b.temp, 1, "°C"));
     return r;
   }
   if (b.dev == BMS_DEV_TANK) {   // je Kanal Fuellstand (Rohwert) und Temperatur

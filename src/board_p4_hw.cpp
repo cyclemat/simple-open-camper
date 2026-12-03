@@ -18,6 +18,7 @@
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_rgb.h"
 #include "esp_ldo_regulator.h"
+#include "hal/axi_icm_ll.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
@@ -525,6 +526,12 @@ static bool lcd_init() {
     log_e("DPI-Panel: %s", esp_err_to_name(e));
     return false;
   }
+  // Speicherbus: Der DSI-Bildnachschub (DW-GDMA, liest den Bildspeicher aus dem PSRAM) bekommt den hoechsten
+  // Lese-Vorrang. Ab Werk sind alle gleich (0) – teilen sich CPU/Cache, DMA2D und WLAN-/BT-Puffer (PSRAM) den Bus,
+  // kommt der Nachschub zu spaet: "lcd.dsi: can't fetch data from external memory fast enough, underrun happens",
+  // Bild blau, danach Neustart per LP-Watchdog (CrowPanel 7", 2026-12-03). Espressif empfiehlt dafuer die AXI-ICM-QoS.
+  axi_icm_ll_set_dw_gdma_qos_arbiter_prio(0, 0, 15);
+  axi_icm_ll_set_dw_gdma_qos_arbiter_prio(1, 0, 15);
   if (B->lcd == P4_LCD_EK79007) {   // wie esp_lcd_ek79007 von Espressif: Lanes, Gamma, Sleep Out
     dcs(io, 0xB2, B->dsi_lanes == 4 ? 0x00 : 0x10);
     static const uint8_t GAMMA[7] = {0x8B, 0x78, 0x84, 0x88, 0xA8, 0xE3, 0x88};

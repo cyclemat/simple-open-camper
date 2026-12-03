@@ -1,5 +1,6 @@
 // Befehle ueber die serielle Schnittstelle – siehe debug_cmd.h
 #include "rules.h"
+#include "notify.h"
 #include "debug_cmd.h"
 #include <Arduino.h>
 #include <ctype.h>
@@ -379,6 +380,10 @@ static void run(const char *cmd) {
 #endif
   } else if (!strcmp(cmd, "rules") || !strcmp(cmd, "regeln")) {
     rules_debug();
+#if WITH_NOTIFY
+  } else if (!strcmp(cmd, "notify") || !strcmp(cmd, "ntfy")) {
+    notify_debug();
+#endif
   } else if (!strcmp(cmd, "webpw")) {
     web_password_reset();
     log_printf("Zugangspasswort der Weboberflaeche ist wieder \"panelsat\" - beim naechsten Oeffnen ein neues festlegen.\n");
@@ -387,9 +392,10 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s\n",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", DISPLAY_TESTING ? ", screenshot (tools/screenshot.py)" : "",
-               HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin)" : "");
+               HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin)" : "",
+               WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28
     log_printf("Display: lcd (Stand), lcd takt 14, lcd puffer 20, lcd sync pclk 0, lcd speichern, lcd zurueck\n");
 #endif

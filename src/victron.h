@@ -3,6 +3,14 @@
 // Das Panel lauscht nur mit – keine Verbindung, stoert weder VictronConnect noch einen GX.
 // Den Schluessel pro Geraet zeigt VictronConnect: Einstellungen -> Produktinfo -> Instant Readout -> Details.
 #pragma once
+// Name eines Tank-Kanals (deutsch, fuer tr()): names 0 = SuperSense "Tank 1…4", 1 = Thetford iNDUS (Schwarz-, Grau-,
+// Frischwasser); kurz = fuer Kachel-Unterzeilen
+inline const char *vic_tank_name(unsigned names, int k, bool kurz = false) {
+  static const char *IN[3] = {"Schwarzwasser", "Grauwasser", "Frischwasser"}, *INK[3] = {"Schwarz", "Grau", "Frisch"};
+  static const char *T[4] = {"Tank 1", "Tank 2", "Tank 3", "Tank 4"}, *TK[4] = {"T1", "T2", "T3", "T4"};
+  if (names == 1 && k >= 0 && k < 3) return kurz ? INK[k] : IN[k];
+  return kurz ? TK[k & 3] : T[k & 3];
+}
 #include <math.h>
 #include <stdint.h>
 #include <stddef.h>
@@ -81,6 +89,7 @@ struct VictronInfo {
   // Tankmodul (VIC_TANK): Fuellstand % und Temperatur je Kanal, -1/NAN = kein Sensor
   int tank_pct[4] = {-1, -1, -1, -1};
   float tank_temp[4] = {NAN, NAN, NAN, NAN};
+  uint8_t tank_names = 0;   // 0 = "Tank 1…4", 1 = Thetford iNDUS (vic_tank_name)
   // Klima-Sensor (VIC_CLIMATE): aux = Temperatur, bat_v = Batterie des Sensors; NAN/-1 = nicht gemeldet
   float hum = NAN, press = NAN, pm25 = NAN;
   std::string note;   // Klima-Sensor: Zustaende (BTHome: "Tür offen", "Bewegung" …)

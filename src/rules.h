@@ -18,6 +18,8 @@
 //             {"k":"rule","name":"…","do":"toggle|on|off"}           andere Regel ein-/ausschalten
 //             {"k":"wait","s":120}                                   warten (neuer Ausloeser startet die Regel neu)
 //             {"k":"msg","text":"…"}                                 Hinweis auf dem Panel
+//             {"k":"push","title":"…","text":"…","prio":1..5}        Nachricht aufs Handy (ntfy, nur WITH_NOTIFY)
+//             In "text"/"title" wird {Kachelname} durch den aktuellen Wert der Kachel ersetzt.
 //             {"k":"sound","tone":0|1|2} | {"k":"sound","file":"…"}  Hinweiston (Gong/Piep/Alarm) bzw. Ansage aus /sounds
 //             {"k":"music","do":"play|pause|toggle|stop|next|prev"} | {"k":"music","vol":40} ]}   Musik (nur P4)
 // Ausdruck: {"op":"and|or","a":[…]} | {"op":"not","a":[x]} | {"op":"cmp","l":W,"c":"=|!=|<|>|<=|>=","r":W}

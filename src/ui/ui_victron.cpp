@@ -266,7 +266,7 @@ VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
       for (int k = 0; k < 4; k++) {
         if (v.tank_pct[k] < 0) continue;
         if (first < 0) first = k;
-        else rest += (rest.empty() ? "" : "  ·  ") + std::string("T") + std::to_string(k + 1) + " " + std::to_string(v.tank_pct[k]) + "\xE2\x80\xAF%";
+        else rest += (rest.empty() ? "" : "  ·  ") + std::string(tr(vic_tank_name(v.tank_names, k, true))) + " " + std::to_string(v.tank_pct[k]) + "\xE2\x80\xAF%";
       }
       if (first < 0) {
         t.value = "–";
@@ -277,6 +277,10 @@ VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
       t.fill = v.tank_pct[first];
       t.accent = C_BLUE;
       t.sub = rest.empty() ? (isnan(v.tank_temp[first]) ? std::string() : ui_num(v.tank_temp[first], 1, "°C")) : rest;
+      if (v.tank_names == 1 && !v.note.empty()) {   // iNDUS: Meldung statt der weiteren Tanks, Warnung rot
+        t.sub = tr(v.note.c_str());
+        if (v.alarm) t.accent = C_RED;
+      }
       break;
     }
     case VIC_PROTECT:
@@ -324,7 +328,7 @@ std::string ui_vic_summary(const VictronInfo &v) {
     case VIC_TANK: {
       std::string s;
       for (int k = 0; k < 4; k++)
-        if (v.tank_pct[k] >= 0) s += (s.empty() ? "" : ", ") + std::string("T") + std::to_string(k + 1) + " " + std::to_string(v.tank_pct[k]) + " %";
+        if (v.tank_pct[k] >= 0) s += (s.empty() ? "" : ", ") + std::string(tr(vic_tank_name(v.tank_names, k, true))) + " " + std::to_string(v.tank_pct[k]) + " %";
       return s.empty() ? std::string(tr("kein Tanksensor angeschlossen")) : s;
     }
     case VIC_PROTECT:
@@ -909,7 +913,8 @@ static int row_titles(const VictronInfo &v, const char **t) {
     }
     case VIC_TANK: {
       static const char *a[] = {"Tank 1", "Tank 2", "Tank 3", "Tank 4", "Empfang"};
-      memcpy(t, a, sizeof(a));
+      static const char *in[] = {"Schwarzwasser", "Grauwasser", "Frischwasser", "Meldung", "Empfang"};   // iNDUS
+      memcpy(t, v.tank_names == 1 ? in : a, sizeof(a));
       return 5;
     }
     case VIC_PROTECT: {
@@ -1070,6 +1075,7 @@ static void row_values(const VictronInfo &v, std::string *val, int n) {
         val[k] = v.tank_pct[k] < 0 ? std::string("–")
                                    : std::to_string(v.tank_pct[k]) + " %" +
                                          (isnan(v.tank_temp[k]) ? std::string() : "  ·  " + ui_num(v.tank_temp[k], 1, "°C"));
+      if (v.tank_names == 1) val[3] = v.note.empty() ? std::string(tr("keine")) : std::string(tr(v.note.c_str()));
       val[4] = reception(v);
       break;
     case VIC_PROTECT:

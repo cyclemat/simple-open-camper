@@ -250,10 +250,11 @@ static void build_controls(const TrumaHeatInfo &h) {
     return;
   }
   if (h.energy_style == HES_NONE) return;   // iNet Box: Energieart nicht bekannt
+  if (h.energy_style == HES_TRUMA && !h.has_el) return;   // Combi ohne E: nur Gas bzw. Diesel, nichts zu waehlen
   r = ctl_row(c, "Energie");
   int sel = h.energy == TE_GAS || h.el_power == 0 ? 0 : (h.energy == TE_MIX ? 1 : 3) + (h.el_power >= 1800 ? 1 : 0);
   if (h.energy_writable) {
-    static const char *N[5] = {"Gas", "Mix 900 W", "Mix 1800 W", "Elektro 900 W", "Elektro 1800 W"};
+    const char *N[5] = {h.diesel ? "Diesel" : "Gas", "Mix 900 W", "Mix 1800 W", "Elektro 900 W", "Elektro 1800 W"};
     for (int i = 0; i < 5; i++) ui_button(r, nullptr, N[i], sel == i, h_energy_cb, (void *)(intptr_t)i);
   } else {
     // iNet X: Gas oder Elektro folgt der Heizung, waehlbar ist nur die Elektrostufe
@@ -291,7 +292,7 @@ void ui_heat_update() {
   // Bedienelemente nur neu bauen, wenn sich etwas Sichtbares geaendert hat
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
-  mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style);
+  mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style); mix(h.has_el);
   mix(isnan(h.room_target) ? -1 : (int)(h.room_target * 10)); mix(isnan(s_h->target) ? -1 : (int)(s_h->target * 10));
   if (sig != s_h->sig) {
     s_h->sig = sig;

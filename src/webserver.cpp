@@ -13,6 +13,7 @@
 #include "bms.h"
 #include "zb_direct.h"
 #include "rules.h"
+#include "notify.h"
 #if WITH_RULES
 #include "generated/blockly_gz.h"
 #endif
@@ -231,6 +232,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["bms"] = (bool)WITH_BMS;
   d["feat"]["sats"] = (bool)WITH_SATELLITES;
   d["feat"]["ts"] = (bool)WITH_TAILSCALE;
+  d["feat"]["notify"] = (bool)WITH_NOTIFY;
   d["feat"]["shb"] = (bool)WITH_SHELLY_BLE;
   d["feat"]["gxov"] = (bool)WITH_GXOV;   // Seiten-Art "Victron-Übersicht" (ui/ui_gxov.cpp)
   d["feat"]["heatpage"] = (bool)WITH_HEATPAGE;   // Seiten-Art "Heizung" (ui/ui_heatpage.cpp)
@@ -293,6 +295,8 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
   st["el_power"] = h.el_power;
   st["energy_writable"] = h.energy_writable;
   st["energy_style"] = h.energy_style == HES_ALDE ? "alde" : h.energy_style == HES_INETX ? "inetx" : h.energy_style == HES_NONE ? "none" : "truma";
+  st["has_el"] = h.has_el;   // Combi direkt ohne E: keine Energieauswahl
+  st["diesel"] = h.diesel;
   st["water_hot"] = h.water_hot;
   if (!isnan(h.outdoor)) st["outdoor"] = h.outdoor;
   if (!isnan(h.fluid)) st["fluid"] = h.fluid;
@@ -1367,7 +1371,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (j["cks"].is<int>()) c.cks = (uint8_t)constrain((int)j["cks"], 0, 2);
     if (j["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)j["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
     if (j["red_rx"].is<int>()) c.red_rx = pin(j["red_rx"]);
-    if (j["cv"].is<int>()) c.combi = (uint8_t)constrain((int)j["cv"], 0, 1);
+    if (j["cv"].is<int>()) c.combi = (uint8_t)constrain((int)j["cv"], 0, 3);   // Bit 0 Diesel, Bit 1 Elektro
     lin_set_cfg(c);
     return send_ok(req);
   }
@@ -2312,6 +2316,33 @@ static esp_err_t h_rules_post(httpd_req_t *req) {
   if (!err.empty()) return send_err(req, "400 Bad Request", err);
   return send_ok(req);
 }
+#if WITH_NOTIFY
+// Benachrichtigungen (ntfy): GET Stand | POST {"on","server","topic","token","repeat","quiet","q_from","q_to"}
+// und/oder {"test":true} (Testnachricht) – Antwort: neuer Stand
+static esp_err_t h_notify_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  notify_json(d.to<JsonObject>());
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_notify_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 2048, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  std::string err;
+  {
+    JsonDocument d(&s_ps);
+    DeserializationError e = deserializeJson(d, body, len);
+    memset(body, 0, len);   // enthaelt ggf. den Zugangsschluessel
+    if (e) err = "Ungültiges JSON";
+    else err = notify_save(d.as<JsonObjectConst>());
+  }
+  heap_caps_free(body);
+  if (!err.empty()) return send_err(req, "400 Bad Request", err);
+  return h_notify_get(req);
+}
+#endif
 // Blockly (Apache-2.0) aus dem Flash, gzip – der Browser haelt es im Zwischenspeicher
 static esp_err_t send_gz_js(httpd_req_t *req, const uint8_t *p, size_t n) {
   httpd_resp_set_type(req, "application/javascript; charset=utf-8");
@@ -2972,6 +3003,10 @@ void web_start() {
 #if WITH_RULES
   reg("/api/rules", HTTP_GET, h_rules_get);
   reg("/api/rules", HTTP_POST, h_rules_post);
+#if WITH_NOTIFY
+  reg("/api/notify", HTTP_GET, h_notify_get);
+  reg("/api/notify", HTTP_POST, h_notify_post);
+#endif
   reg("/blockly.js", HTTP_GET, h_blockly);
   reg("/blockly_msg.js", HTTP_GET, h_blockly_msg);
 #endif

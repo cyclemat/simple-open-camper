@@ -3,6 +3,46 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.25 – in Arbeit
+
+**Neu**
+- 📱 **Nachrichten aufs Handy über ntfy** (am CrowPanel P4 getestet) – kostenlose App „ntfy“ (Android/iPhone, ohne Konto) installieren,
+  Kanal abonnieren, denselben Kanal in der Weboberfläche eintragen (Einstellungen → Netzwerk). Was gemeldet wird,
+  legen die **Regeln** fest: neue Aktion „Nachricht aufs Handy“ (normal / wichtig / dringend / leise), Vorlage
+  „Akku unter 20 %“. Eigener ntfy-Server und Zugangsschlüssel möglich, Wiederholsperre, Nachtruhe (still zustellen,
+  dringende weiter mit Ton), Testnachricht. Das Panel braucht dafür Internet; die verschlüsselte Verbindung besteht
+  nur während des Sendens. Build-Schalter `WITH_NOTIFY` (P4, rundes Panel, Freenove), zur Laufzeit ab Werk aus.
+- 🚽 **Thetford iNDUS per Bluetooth** *(Beta, ungetestet)* – Sanitärsystem mit Grau-/Schwarzwassertank: Füllstände
+  (auch Frischwasser mit Wandler-Modul), Meldung im Klartext (Tank voll, Kartusche leer, Frost …), Kartuschen,
+  Versorgungsspannung, Tage bis zum Entleeren. Nur lesen; das Panel verbindet sich jede Minute kurz, die
+  Thetford-App kann dazwischen verbinden. Einrichten: beide Spültasten 5 s halten (blaue LED blinkt), dann unter
+  Sensoren suchen. Protokoll aus der Thetford-App rekonstruiert (docs/protokolle/thetford_indus_ble.md).
+
+**Verbessert**
+- Regeln: In „Meldung auf dem Panel“ und „Nachricht aufs Handy“ wird `{Name einer Kachel}` durch ihren aktuellen
+  Wert ersetzt, z. B. „Akku {Bordbatterie}“.
+- Dieselheizung Booyood/Nordkapp (V2.1) *(Beta)*: Für die Fehlersuche schreibt das Panel die Statusantwort ins
+  Protokoll, wenn sich An/Aus oder der Fehler ändert, und die Antwort der Heizung auf Ein/Aus/Ändern.
+- Bau-Runde prüft die echte Größe jeder Firmware gegen ihren Speicherbereich.
+- Truma Combi direkt *(Beta)*: Auswahl **Combi / Combi E / Combi D / Combi D E**. Ohne „E“ (kein Elektro-Heizstab)
+  gibt es keine Energieauswahl mehr und das Panel sendet nie „Elektro“; bei der Combi D steht „Diesel“ statt „Gas“.
+  Bisherige Einstellungen gelten als „ohne E“.
+
+**Behoben**
+- Online-Flasher: **„Nur Firmware (Update)“ hat alle Einstellungen gelöscht** (der Flasher-Baustein löscht ohne
+  Nachfrage immer den ganzen Speicher; die Einstellung war bei uns verdreht). Jetzt fragt er „Erase device?“ –
+  ohne Häkchen bleiben die Einstellungen. „Komplett“ löscht wie gedacht immer. (Seit 2026-12-03 online.)
+- CrowPanel P4 *(Beta-Korrektur, in Erprobung)*: Bild wurde zwischendurch **blau, danach Neustart**. Der Bildschirm
+  bekam sein Bild nicht schnell genug aus dem PSRAM („underrun“), wenn gleichzeitig viel auf den Speicherbus zugriff.
+  Der Bildnachschub hat jetzt auf dem Speicherbus Vorrang (AXI-QoS).
+- Freenove 2,8" *(Beta)*: 0.2.24 startete nicht – die Firmware war größer als ihr 4-MB-Speicherbereich. Das Freenove
+  hat jetzt die Aufteilung des P4 (2 × 6 MB); „Nur Firmware“ im Online-Flasher schreibt die neue Aufteilung mit,
+  Einstellungen bleiben, Kachel-Anordnung und Regeln vorher sichern.
+- Truma Combi direkt *(Beta)*: meldete „Am LIN-Bus sendet schon ein Bedienteil“, obwohl keins angeschlossen war.
+  Als fremder Master zählen jetzt nur echte LIN-Köpfe (Sync 0x55 + gültige Kennung), keine einzelnen Störbytes
+  oder Weckimpulse der Combi mehr. Was beim Lauschen ankommt, steht im seriellen Log. Ursache war ein offener
+  RX-Eingang (nichts angeschlossen): Er hat jetzt einen Pull-up (auch beim CP Plus) und bleibt ruhig.
+
 ## 0.2.24 – 2026-12-02
 
 **Neu**

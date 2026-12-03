@@ -117,6 +117,15 @@
 #ifndef BMS_FRIDGE_ON
 #define BMS_FRIDGE_ON 1
 #endif
+// Thetford iNDUS (Toilette mit Grau-/Schwarzwassertank, Dosierung, optional Frischwasser): verbinden, lesen, trennen –
+// nur lesend. BETA, UNGETESTET. docs/protokolle/thetford_indus_ble.md. Nicht im Mini-Display (Platz).
+#ifndef BMS_INDUS_ON
+#if PANEL_SATELLITE
+#define BMS_INDUS_ON 0
+#else
+#define BMS_INDUS_ON 1
+#endif
+#endif
 #define BMS_TANKS 4   // Kanaele je SuperSense-Tankmodul
 
 // Hoechstzahl eingerichteter Geraete (Akkus, Power Stations, Sensoren, Heizung, Kuehlbox zusammen). Sensoren
@@ -148,7 +157,8 @@ enum BmsModel : uint8_t {
   BMS_BTHOME = 30,   // BTHome v2 (nur Werbepakete)
   BMS_HEATER = 31,   // China-Dieselheizung
   BMS_FRIDGE = 32,   // Kompressor-Kuehlbox
-  BMS_BRIGHTEMS = 33 // Power Station mit App "BrightEMS" (Fossibot, AFERIY, Sydpower, ABOK)
+  BMS_BRIGHTEMS = 33, // Power Station mit App "BrightEMS" (Fossibot, AFERIY, Sydpower, ABOK)
+  BMS_INDUS = 34      // Thetford iNDUS Sanitaersystem (bms_indus.inc)
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)
@@ -166,6 +176,18 @@ enum BmsCat : uint8_t { BMS_CAT_BAT = 0, BMS_CAT_PS = 1, BMS_CAT_SENSOR = 2, BMS
 BmsCat bms_cat_of(BmsModel m);
 // Abgleich/Erweiterung nach patman15/aiobmsble (Apache-2.0): Daly-Varianten und -Erkennung, JK-Aufbau nach
 // Firmware-Version, LiTime/Redodo-Hersteller-ID 0x585A, Renogy (BT-TH-…), Eco-Worthy (ECO-WORTHY…/DCHOUSE…).
+
+// Thetford iNDUS: Fuellstaende 0 Schwarz-, 1 Grau-, 2 Frischwasser in % (-1 = keiner), Meldung (7-stelliger Code),
+// Ausstattung, Tankvolumen/Schwellen (Schwarz, Grau) und Kartuschen A/B/C (Spuel-, Grau-, Schwarzwasser)
+struct IndusVals {
+  int lvl[3] = {-1, -1, -1};
+  int32_t err = 0;
+  float volt = NAN, temp = NAN;
+  int8_t fw = -1, crtu = -1;                                     // Frischwasser-/Dosiermodul vorhanden (-1 unbekannt)
+  int vol[2] = {-1, -1}, full[2] = {-1, -1}, warn[2] = {-1, -1};   // Volumen (l), Voll-/Warnschwelle (%)
+  int cart[3] = {-1, -1, -1};                                    // Kartusche: Fuellstand, -1 keine, -2 unbekannt
+};
+std::string bms_indus_msg(int32_t code, int *level = nullptr);   // Meldung als Text ("" = keine), level 1 = Warnung
 
 struct BmsInfo {
   std::string key, mac, name;
@@ -206,6 +228,8 @@ struct BmsInfo {
   int tank_pct[BMS_TANKS] = {-1, -1, -1, -1};
   int tank_raw[BMS_TANKS] = {-1, -1, -1, -1};
   float tank_temp[BMS_TANKS] = {NAN, NAN, NAN, NAN};
+  uint8_t tank_names = 0;   // 0 = "Tank 1…4", 1 = iNDUS (Schwarz-, Grau-, Frischwasser), victron.h vic_tank_name
+  IndusVals in;             // Thetford iNDUS
   // Klima-Sensor (BMS_DEV_CLIMATE): temp = Temperatur, volt = Batterie; NAN/-1 = nicht gemeldet
   float hum = NAN, press = NAN, pm25 = NAN;   // % rF, hPa, µg/m³
   int co2 = -1;                               // ppm (Ruuvi Air)

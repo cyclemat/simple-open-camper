@@ -269,9 +269,11 @@ static void build_controls(const TrumaHeatInfo &h) {
   // Energie
   c = s_p.en_ctl;
   lv_obj_clean(c);
-  if (h.energy_style == HES_TRUMA && h.energy_writable) {
+  if (h.energy_style == HES_TRUMA && !h.has_el) {   // Combi ohne E: nichts zu waehlen
+    ui_label(c, h.diesel ? "Diesel" : "Gas", F_SMALL, C_TEXT3);
+  } else if (h.energy_style == HES_TRUMA && h.energy_writable) {
     int sel = h.energy == TE_GAS || h.el_power == 0 ? 0 : (h.energy == TE_MIX ? 1 : 3) + (h.el_power >= 1800 ? 1 : 0);
-    static const char *N[5] = {"Gas", "Mix 900", "Mix 1800", "Elektro 900", "Elektro 1800"};
+    const char *N[5] = {h.diesel ? "Diesel" : "Gas", "Mix 900", "Mix 1800", "Elektro 900", "Elektro 1800"};
     for (int i = 0; i < 5; i++) small_btn(c, nullptr, N[i], sel == i, energy_cb, (void *)(intptr_t)i);
   } else if (h.energy_style == HES_INETX) {
     int lvl = h.el_power >= 1800 ? 2 : h.el_power ? 1 : 0;
@@ -285,7 +287,7 @@ static void build_controls(const TrumaHeatInfo &h) {
 
 static const char *energy_text(const TrumaHeatInfo &h) {
   if (h.energy_style == HES_NONE) return "Energie unbekannt";
-  if (h.energy == TE_GAS || h.el_power == 0) return "Gas";
+  if (h.energy == TE_GAS || h.el_power == 0) return h.diesel ? "Diesel" : "Gas";
   if (h.energy == TE_MIX) return h.el_power >= 1800 ? "Mix 1800 W" : "Mix 900 W";
   return h.el_power >= 1800 ? "Elektro 1800 W" : "Elektro 900 W";
 }
@@ -331,7 +333,7 @@ void ui_heatpage_update() {
   // Bedienelemente nur neu bauen, wenn sich etwas Sichtbares geaendert hat
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
-  mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style);
+  mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style); mix(h.has_el);
   mix(isnan(h.room_target) ? -1 : (int)(h.room_target * 10)); mix(isnan(s_p.target) ? -1 : (int)(s_p.target * 10));
   if (sig != s_p.sig) {
     s_p.sig = sig;

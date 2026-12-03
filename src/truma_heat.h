@@ -67,6 +67,8 @@ struct TrumaHeatInfo {
   uint16_t el_power = 0;         // W: Truma 0/900/1800, Alde 0/1000/2000/3000
   bool energy_writable = true;   // iNet X: Gas/Elektro folgt der Heizung, nur die Elektrostufe ist waehlbar
   HeatEnergyStyle energy_style = HES_TRUMA;
+  bool has_el = true;            // HES_TRUMA: Elektro-Heizstab vorhanden (Combi direkt ohne E: nur Gas/Diesel)
+  bool diesel = false;           // Brennstoff Diesel statt Gas (Combi D) – nur fuer die Beschriftung
   // Sonstiges
   float outdoor = NAN;           // Aussentemperatur (Alde)
   float fluid = NAN;             // Glykol-/Vorlauftemperatur (Alde 3030, roter Bus)

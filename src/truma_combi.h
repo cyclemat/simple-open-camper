@@ -13,7 +13,8 @@
 #pragma once
 #include "truma_heat.h"
 
-enum CombiVariant : uint8_t { COMBI_GAS = 0, COMBI_DIESEL = 1 };
+// Einstellung "cv": Bit 0 Diesel, Bit 1 Elektro-Heizstab (E). 0 Combi, 1 Combi D, 2 Combi E, 3 Combi D E
+enum CombiVariant : uint8_t { COMBI_GAS = 0, COMBI_DIESEL = 1, COMBI_E = 2 };
 
 bool combi_start(int uart, int rx, int tx, int en, uint8_t variant);   // von lin_heat.cpp
 void combi_stop();

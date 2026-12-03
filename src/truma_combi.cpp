@@ -40,6 +40,7 @@ static TaskHandle_t s_task = nullptr;
 static volatile bool s_stop = false;
 static bool s_running = false;
 static uint8_t s_var = COMBI_GAS;
+static bool s_el = false;   // Combi E: Elektro-Heizstab vorhanden (sonst nur Gas bzw. Diesel)
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 static std::atomic<uint32_t> s_ver{1};
 
@@ -179,12 +180,26 @@ static void set_note(const char *n) {
   }
 }
 
-// Hoert gerade jemand anderes auf dem Bus? (CP Plus sendet alle paar Millisekunden)
+// Sendet gerade ein anderer Master (CP Plus sendet mehrere Koepfe je Sekunde)? Nur echte LIN-Koepfe zaehlen:
+// Sync 0x55 + Kennung mit gueltiger Paritaet, mindestens zweimal. Einzelne Bytes (Stoerungen, offener RX-Eingang,
+// Weckimpulse der Combi ohne Master) halten das Panel nicht mehr vom Senden ab. Gesehenes steht im seriellen Log.
 static bool bus_busy(uint32_t ms) {
   uart_flush_input(s_uart);
-  uint8_t b[16];
+  uint8_t b[64];
   int n = uart_read_bytes(s_uart, b, sizeof(b), pdMS_TO_TICKS(ms));
-  return n > 0;
+  if (n <= 0) return false;
+  int heads = 0;
+  for (int i = 0; i + 1 < n; i++)
+    if (b[i] == 0x55 && pid_of(b[i + 1]) == b[i + 1]) heads++;
+  static uint32_t s_log_ms = 0;
+  if (!s_log_ms || millis() - s_log_ms > 30000) {
+    s_log_ms = millis();
+    char hex[3 * 16 + 1] = "";
+    for (int i = 0; i < n && i < 16; i++) snprintf(hex + 3 * i, 4, "%02X ", b[i]);
+    log_w("Combi: beim Lauschen %d Byte empfangen, %d LIN-Koepfe – %s: %s", n, heads,
+          heads >= 2 ? "fremder Master" : "nur Stoerungen, sende trotzdem", hex);
+  }
+  return heads >= 2;
 }
 
 static void cycle() {
@@ -424,7 +439,8 @@ static void lin_task(void *) {
 bool combi_start(int uart, int rx, int tx, int en, uint8_t variant) {
   combi_stop();
   s_uart = (uart_port_t)uart;
-  s_var = variant == COMBI_DIESEL ? COMBI_DIESEL : COMBI_GAS;
+  s_var = (variant & COMBI_DIESEL) ? COMBI_DIESEL : COMBI_GAS;
+  s_el = (variant & COMBI_E) != 0;
   if (en >= 0) {
     gpio_reset_pin((gpio_num_t)en);
     gpio_set_direction((gpio_num_t)en, GPIO_MODE_OUTPUT);
@@ -447,6 +463,9 @@ bool combi_start(int uart, int rx, int tx, int en, uint8_t variant) {
     uart_driver_delete(s_uart);
     return false;
   }
+  // Offener RX-Eingang (nichts angeschlossen) fing Stoerungen ein -> "sendet schon ein Bedienteil". Pull-up: ruhig
+  // "high" wie ein unbelegter LIN-Bus
+  if (rx >= 0) gpio_pullup_en((gpio_num_t)rx);
   uart_set_rx_full_threshold(s_uart, 1);
   uart_set_rx_timeout(s_uart, 1);
   s_pin_rx = rx;
@@ -466,7 +485,8 @@ bool combi_start(int uart, int rx, int tx, int en, uint8_t variant) {
   s_running = true;
   xTaskCreatePinnedToCore(lin_task, "combi", 4096, nullptr, 18, &s_task, 0);
   s_ver++;
-  log_i("Combi (%s): LIN-Master auf UART%d (RX %d, TX %d)", s_var == COMBI_DIESEL ? "Diesel" : "Gas", uart, rx, tx);
+  log_i("Combi (%s%s): LIN-Master auf UART%d (RX %d, TX %d)", s_var == COMBI_DIESEL ? "Diesel" : "Gas",
+        s_el ? " + Elektro" : "", uart, rx, tx);
   return true;
 }
 
@@ -487,13 +507,16 @@ uint32_t combi_version() { return s_ver; }
 bool combi_get(TrumaHeatInfo &o) {
   o = TrumaHeatInfo();
   o.key = TRUMA_HEAT_KEY_CPPLUS;   // gleiche Kachel wie das CP Plus
-  o.source = s_var == COMBI_DIESEL ? "Truma Combi D (direkt)" : "Truma Combi (direkt)";
+  o.source = s_var == COMBI_DIESEL ? (s_el ? "Truma Combi D E (direkt)" : "Truma Combi D (direkt)")
+                                   : (s_el ? "Truma Combi E (direkt)" : "Truma Combi (direkt)");
   o.mode_names[0] = "Eco";
   o.mode_names[1] = "Hoch";
   o.mode_count = 2;
   o.water_boost = true;
   o.energy_writable = true;
   o.energy_style = HES_TRUMA;
+  o.has_el = s_el;
+  o.diesel = s_var == COMBI_DIESEL;
   uint32_t now = millis();
   portENTER_CRITICAL(&s_mux);
   Want w = s_want;
@@ -570,7 +593,7 @@ void combi_set_water(TrumaWater w) {
 
 void combi_set_energy(TrumaEnergy e, uint16_t p) {
   portENTER_CRITICAL(&s_mux);
-  s_want.energy = e == TE_MIX || e == TE_ELECTRIC ? e : TE_GAS;
+  s_want.energy = s_el && (e == TE_MIX || e == TE_ELECTRIC) ? e : TE_GAS;   // ohne Heizstab immer Gas/Diesel
   s_want.power = s_want.energy == TE_GAS ? 0 : (p >= 1800 ? 1800 : 900);
   portEXIT_CRITICAL(&s_mux);
   s_ver++;

@@ -19,6 +19,7 @@
 #include "freertos/semphr.h"
 #include "ui/ui_internal.h"
 #include "audio.h"
+#include "notify.h"
 
 namespace {
 
@@ -68,6 +69,40 @@ std::deque<ZbEv> s_zb_q;
 // Eigene kleine Sperre nur fuer die Warteschlange: der Zigbee-Empfang darf nie auf die Regel-Engine warten (die
 // beim Schalten ueber MQTT haengen kann) – sonst kommen Zigbee-Meldungen verspaetet an
 SemaphoreHandle_t s_qmx = nullptr;
+
+// "{Kachelname}" (oder Kachel-Schluessel) im Text durch den aktuellen Wert der Kachel ersetzen – fuer Meldungen.
+// Unbekannte Namen bleiben stehen. Laeuft im UI-Task (rules_loop), dort ist ui_tile_model erlaubt.
+static std::string fill_vals(const std::string &t) {
+  if (t.find('{') == std::string::npos) return t;
+  std::vector<std::pair<std::string, TileModel>> tiles;
+  for (auto &k : ui_tile_keys()) {
+    TileModel m;
+    if (ui_tile_model(k, m)) tiles.push_back({k, m});
+  }
+  std::string o;
+  size_t i = 0;
+  while (i < t.size()) {
+    size_t a = t.find('{', i), b = a == std::string::npos ? a : t.find('}', a);
+    if (b == std::string::npos) {
+      o += t.substr(i);
+      break;
+    }
+    o += t.substr(i, a - i);
+    std::string n = t.substr(a + 1, b - a - 1);
+    const TileModel *hit = nullptr;
+    for (auto &x : tiles)
+      if (!strcasecmp(x.second.name.c_str(), n.c_str()) || x.first == n) {
+        hit = &x.second;
+        break;
+      }
+    if (!hit) o += t.substr(a, b - a + 1);
+    else if (!hit->value.empty()) o += hit->value;
+    else if (hit->fill >= 0) o += std::to_string(hit->fill) + " %";
+    else o += hit->lit ? "an" : "aus";
+    i = b + 1;
+  }
+  return o;
+}
 
 // Letzte Ereignisse fuer den seriellen Befehl "rules" (Fehlersuche)
 std::deque<std::string> s_trace;
@@ -335,7 +370,15 @@ void run_steps(int i) {
       set_enabled_locked(idx, on);
       app_toast(on ? "Regel „%s“ an" : "Regel „%s“ aus", name.c_str());
     } else if (k == "msg") {
-      app_toast("%s", (const char *)(a["text"] | ""));
+      app_toast("%s", fill_vals(a["text"] | "").c_str());
+    } else if (k == "push") {   // Nachricht aufs Handy (ntfy); Wiederholsperre nach der Vorlage, nicht nach den Werten
+#if WITH_NOTIFY
+      std::string tpl = a["text"] | "", err;
+      if (!notify_send(fill_vals(a["title"] | ""), fill_vals(tpl), a["prio"] | 3, &err, false, tpl))
+        trace("  Handy-Nachricht nicht gesendet: " + err);
+#else
+      s.err = "Diese Firmware kann keine Handy-Nachrichten senden";
+#endif
 #if WITH_AUDIO
     } else if (k == "sound") {   // Hinweiston bzw. Ansage (unterbricht Musik kurz)
       std::string f = a["file"] | "";

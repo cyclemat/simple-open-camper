@@ -6,6 +6,7 @@
 
 #include "app.h"
 #include "rules.h"
+#include "notify.h"
 #include "app_config.h"
 #include "esp_heap_caps.h"
 #include "esp_task_wdt.h"
@@ -259,6 +260,9 @@ void setup() {
   web_begin();
   debug_mark("webserver");
   rules_begin();       // Regel-Engine (nur mit WITH_RULES): Regeln aus /rules.json
+#if WITH_NOTIFY
+  notify_begin();      // Benachrichtigungen aufs Handy (ntfy), nur Einstellungen laden
+#endif
 }
 
 void loop() {
