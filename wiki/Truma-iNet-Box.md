@@ -2,7 +2,7 @@
 
 ### 🔥 Truma iNet Box per Bluetooth *(Beta)*
 
-*(Beta – Kopplung und Verbindung an einer echten iNet Box geprüft, das Bedienen der Heizung über die Box noch nicht.
+*(Beta – Kopplung, Werte und Bedienen der Heizung an echten iNet Boxen geprüft.
 Rückmeldungen gern als [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues))*
 
 Hast du schon eine **klassische Truma iNet Box** (das Kästchen am LIN-Bus neben dem CP Plus), spricht das Panel per

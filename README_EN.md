@@ -906,7 +906,7 @@ no phone needed.
 
 ### 🔥 Truma iNet Box over Bluetooth *(beta)*
 
-*(Beta – pairing and connection checked on a real iNet Box, controlling the heater through the box not yet. Feedback
+*(Beta – pairing, values and controlling the heater checked on real iNet Boxes. Feedback
 welcome as a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues))*
 
 If you already have a **classic Truma iNet Box** (the little box on the LIN bus next to the CP Plus), the panel talks to it
@@ -966,8 +966,12 @@ panel cannot get in (and vice versa).
 
 ### 🔥 Truma CP Plus on the LIN bus
 
-*(beta, not yet tested on a real CP Plus – feedback very welcome, e.g. in
+*(beta – tested on a real CP Plus: registration and control work, commands take a moment. Feedback welcome in
 [issue #5](https://github.com/cyclemat/simple-open-camper/issues/5))*
+
+> **Only one "iNet Box" on the LIN bus:** if a real iNet Box is also connected to the same bus, both answer the same
+> requests and interfere (the panel then shows "Waiting for registration …" now and then). Better connect a real box
+> to the panel over [Bluetooth](#-truma-inet-box-over-bluetooth-beta).
 
 The panel is wired to the LIN bus of the Truma heater and registers with the **CP Plus as an "iNet Box"**. It then shows
 room and water temperature, operating state and faults, and switches heating, hot water and energy source

@@ -2,8 +2,12 @@
 
 ### 🔥 Truma CP Plus am LIN-Bus
 
-*(Beta, an einem echten CP Plus noch ungetestet – Rückmeldungen sehr willkommen, z. B. in
-[Issue #5](https://github.com/cyclemat/simple-open-camper/issues/5))*
+*(Beta – an einem echten CP Plus getestet: Anmeldung und Bedienung funktionieren, Befehle brauchen einen Moment.
+Rückmeldungen gern in [Issue #5](https://github.com/cyclemat/simple-open-camper/issues/5))*
+
+> **Nur eine „iNet Box“ am LIN-Bus:** Hängt zusätzlich eine echte iNet Box am selben Bus, antworten beide auf dieselben
+> Anfragen und stören sich (das Panel zeigt dann zwischendurch „Warte auf Anmeldung …“). Eine echte Box lieber per
+> [Bluetooth](Truma-iNet-Box) ans Panel holen.
 
 Das Panel hängt per Kabel am LIN-Bus der Truma-Heizung und meldet sich am **CP Plus als „iNet Box“** an. Danach zeigt
 es Raum- und Wassertemperatur, Betriebszustand und Störungen und schaltet Heizung, Warmwasser und Energieart

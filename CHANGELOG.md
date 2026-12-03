@@ -32,6 +32,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - Truma iNet Box: **Lüften wird nicht unterstützt** – die Box bekommt „Vent“ vom CP Plus nicht gemeldet und nimmt es
   nicht an (an einer echten Box mit allen Stufen geprüft); steht jetzt in Anleitung und Wiki. Neuer serieller
   Diagnosebefehl `inetbox` (alle Werte der Box roh).
+- Truma **CP Plus am LIN-Bus** und **iNet Box per Bluetooth**: an echter Hardware bestätigt (Anmeldung/Kopplung und
+  Bedienung, Issue #5) – Anleitung angepasst, dazu der Hinweis: am LIN-Bus nur eine „iNet Box“ (Panel **oder** echte Box).
 
 **Behoben**
 - Online-Flasher: **„Nur Firmware (Update)“ hat alle Einstellungen gelöscht** (der Flasher-Baustein löscht ohne
