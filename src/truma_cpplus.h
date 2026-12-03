@@ -36,5 +36,6 @@ bool cpplus_get(TrumaHeatInfo &out);
 // Befehle – sie gelten, sobald das CP Plus den naechsten Statuspuffer abholt (meist innerhalb weniger Sekunden)
 void cpplus_set_heat(bool on, float target_c, uint8_t mode);   // mode: 0 Eco, 1 Hoch, 2 Boost
 void cpplus_set_water(TrumaWater w);
+void cpplus_set_vent(uint8_t level);                           // nur Combi direkt: Lueften Stufe 1..10, 0 = aus
 void cpplus_set_energy(TrumaEnergy e, uint16_t el_power);
 void cpplus_sync_clock();                                      // Uhrzeit des Panels an das CP Plus geben

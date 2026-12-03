@@ -885,7 +885,7 @@
 {"Oberfläche", "Interface"},  // src/splash.cpp:135
 {"MQTT verbinden …", "Connexion MQTT …"},  // src/splash.cpp:137
 {"Geräte laden …", "Chargement des appareils …"},  // src/splash.cpp:137
-{"Bereit", "Prêt"},  // src/splash.cpp:242
+{"Bereit", "Prêt"},  // src/splash.cpp:254
 {"wartet auf WLAN", "attente du Wi-Fi"},  // src/tailscale.cpp:63
 {"verbindet …", "connexion …"},  // src/tailscale.cpp:64
 {"meldet sich an …", "connexion au compte …"},  // src/tailscale.cpp:65
@@ -940,45 +940,55 @@
 {" (Web/App in Benutzung)", ""},  // src/truma.cpp:905
 {"Es sind höchstens vier Gasflaschen möglich", "Quatre bouteilles de gaz au maximum"},  // src/truma.cpp:997
 {"Gasflasche ", "Bouteille de gaz"},  // src/truma.cpp:1001
-{"Keine Antwort von der Combi (LIN)", "Pas de réponse de la Combi (LIN)"},  // src/truma_combi.cpp:274
-{"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Un panneau de commande émet déjà sur le bus LIN (CP Plus ?) – veuillez le débrancher"},  // src/truma_combi.cpp:417
-{"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Défaut sur le bus LIN – un CP Plus est-il encore branché ?"},  // src/truma_combi.cpp:428
-{"Truma Combi D E (direkt)", "Truma Combi D E (direct)"},  // src/truma_combi.cpp:510
-{"Truma Combi D (direkt)", "Truma Combi D (direct)"},  // src/truma_combi.cpp:510
-{"Truma Combi E (direkt)", "Truma Combi E (direct)"},  // src/truma_combi.cpp:511
-{"Truma Combi (direkt)", "Truma Combi (direct)"},  // src/truma_combi.cpp:511
-{"Hoch", "Élevé"},  // src/truma_combi.cpp:513
-{"Warte auf die Combi …", "En attente de la Combi …"},  // src/truma_combi.cpp:543
-{"Störung wird zurückgesetzt …", "Réinitialisation du défaut …"},  // src/truma_combi.cpp:544
-{"Störung, Code %d", "Défaut, code %d"},  // src/truma_combi.cpp:546
-{"Störung – in der Weboberfläche zurücksetzen", "Défaut – à réinitialiser dans l’interface web"},  // src/truma_combi.cpp:548
-{"CP Plus hat den Befehl abgelehnt (Code %u)", "Le CP Plus a refusé la commande (code %u)"},  // src/truma_cpplus.cpp:234
-{"Keine Rückmeldung vom CP Plus", "Pas de réponse du CP Plus"},  // src/truma_cpplus.cpp:365
-{"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:514
-{"Boost", "Boost"},  // src/truma_cpplus.cpp:517
-{"Keine Verbindung zum CP Plus (LIN)", "Pas de connexion au CP Plus (LIN)"},  // src/truma_cpplus.cpp:551
-{"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "En attente d'enregistrement – lancer « PR SET » > Init sur le CP Plus"},  // src/truma_cpplus.cpp:552
-{"Warte auf Status …", "En attente de l'état …"},  // src/truma_cpplus.cpp:553
-{"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:181
-{"Box antwortet nicht – trenne", "Le boîtier ne répond pas – déconnexion"},  // src/truma_inetbox.cpp:242
-{"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Appairage refusé – appuyez sur la touche Bluetooth de l'iNet Box"},  // src/truma_inetbox.cpp:328
-{"Verschlüsselung abgelehnt – neu koppeln?", "Chiffrement refusé – appairer à nouveau ?"},  // src/truma_inetbox.cpp:329
-{"Kopplung fehlgeschlagen – Bluetooth-Taste an der iNet Box drücken", "Échec de l'appairage – appuyez sur la touche Bluetooth de l'iNet Box"},  // src/truma_inetbox.cpp:334
-{"Fremdes Gerät abgewiesen", "Appareil inconnu refusé"},  // src/truma_inetbox.cpp:343
-{"Lese Dienste …", "Lecture des services …"},  // src/truma_inetbox.cpp:345
-{"Keine Truma iNet Box (keine Truma-Dienste)", "Pas une Truma iNet Box (aucun service Truma)"},  // src/truma_inetbox.cpp:356
-{"Box verbunden – keine Heizung erkannt", "Box connectée – aucun chauffage détecté"},  // src/truma_inetbox.cpp:380
-{"Warte auf iNet Box …", "En attente de l'iNet Box …"},  // src/truma_inetbox.cpp:413
-{"Bei Bedarf – Box nicht erreicht", "À la demande – box non atteinte"},  // src/truma_inetbox.cpp:431
-{"Bei Bedarf – getrennt bis zur nächsten Abfrage", "À la demande – déconnecté jusqu’à la prochaine interrogation"},  // src/truma_inetbox.cpp:438
-{"Box verbunden – kopple …", "Boîtier connecté – appairage …"},  // src/truma_inetbox.cpp:454
-{"Box verbunden – verschlüssele …", "Boîtier connecté – chiffrement …"},  // src/truma_inetbox.cpp:454
-{"Befehl wurde nicht bestätigt", "La commande n'a pas été confirmée"},  // src/truma_inetbox.cpp:466
-{"Truma iNet Box", "Truma iNet Box"},  // src/truma_inetbox.cpp:510
-{"High", "Fort"},  // src/truma_inetbox.cpp:512
-{"Warnung %s", "Avertissement %s"},  // src/truma_inetbox.cpp:534
-{"Störung %s", "Panne %s"},  // src/truma_inetbox.cpp:534
-{"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Appairage – appuyez sur la touche Bluetooth de l'iNet Box"},  // src/truma_inetbox.cpp:537
+{"Keine Antwort von der Combi (LIN)", "Pas de réponse de la Combi (LIN)"},  // src/truma_combi.cpp:277
+{"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Un panneau de commande émet déjà sur le bus LIN (CP Plus ?) – veuillez le débrancher"},  // src/truma_combi.cpp:424
+{"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Défaut sur le bus LIN – un CP Plus est-il encore branché ?"},  // src/truma_combi.cpp:435
+{"Truma Combi D E (direkt)", "Truma Combi D E (direct)"},  // src/truma_combi.cpp:517
+{"Truma Combi D (direkt)", "Truma Combi D (direct)"},  // src/truma_combi.cpp:517
+{"Truma Combi E (direkt)", "Truma Combi E (direct)"},  // src/truma_combi.cpp:518
+{"Truma Combi (direkt)", "Truma Combi (direct)"},  // src/truma_combi.cpp:518
+{"Hoch", "Élevé"},  // src/truma_combi.cpp:520
+{"Lüften", "Ventiler"},  // src/truma_combi.cpp:521
+{"Warte auf die Combi …", "En attente de la Combi …"},  // src/truma_combi.cpp:553
+{"Störung wird zurückgesetzt …", "Réinitialisation du défaut …"},  // src/truma_combi.cpp:554
+{"Störung, Code %d", "Défaut, code %d"},  // src/truma_combi.cpp:556
+{"Störung – in der Weboberfläche zurücksetzen", "Défaut – à réinitialiser dans l’interface web"},  // src/truma_combi.cpp:558
+{"CP Plus hat den Befehl abgelehnt (Code %u)", "Le CP Plus a refusé la commande (code %u)"},  // src/truma_cpplus.cpp:235
+{"Keine Rückmeldung vom CP Plus", "Pas de réponse du CP Plus"},  // src/truma_cpplus.cpp:366
+{"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:515
+{"Boost", "Boost"},  // src/truma_cpplus.cpp:518
+{"Keine Verbindung zum CP Plus (LIN)", "Pas de connexion au CP Plus (LIN)"},  // src/truma_cpplus.cpp:552
+{"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "En attente d'enregistrement – lancer « PR SET » > Init sur le CP Plus"},  // src/truma_cpplus.cpp:553
+{"Warte auf Status …", "En attente de l'état …"},  // src/truma_cpplus.cpp:554
+{"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:183
+{"Box antwortet nicht – trenne", "Le boîtier ne répond pas – déconnexion"},  // src/truma_inetbox.cpp:244
+{"iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u", ""},  // src/truma_inetbox.cpp:328
+{"Dienst %s", ""},  // src/truma_inetbox.cpp:332
+{"  %s %s%s%s: %s", ""},  // src/truma_inetbox.cpp:340
+{"(nicht lesbar)", ""},  // src/truma_inetbox.cpp:342
+{"iNet Box: Liste fertig", ""},  // src/truma_inetbox.cpp:348
+{"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Appairage refusé – appuyez sur la touche Bluetooth de l'iNet Box"},  // src/truma_inetbox.cpp:361
+{"Verschlüsselung abgelehnt – neu koppeln?", "Chiffrement refusé – appairer à nouveau ?"},  // src/truma_inetbox.cpp:362
+{"Kopplung fehlgeschlagen – Bluetooth-Taste an der iNet Box drücken", "Échec de l'appairage – appuyez sur la touche Bluetooth de l'iNet Box"},  // src/truma_inetbox.cpp:367
+{"Fremdes Gerät abgewiesen", "Appareil inconnu refusé"},  // src/truma_inetbox.cpp:376
+{"Lese Dienste …", "Lecture des services …"},  // src/truma_inetbox.cpp:378
+{"Keine Truma iNet Box (keine Truma-Dienste)", "Pas une Truma iNet Box (aucun service Truma)"},  // src/truma_inetbox.cpp:389
+{"Box verbunden – keine Heizung erkannt", "Box connectée – aucun chauffage détecté"},  // src/truma_inetbox.cpp:413
+{"Warte auf iNet Box …", "En attente de l'iNet Box …"},  // src/truma_inetbox.cpp:446
+{"Bei Bedarf – Box nicht erreicht", "À la demande – box non atteinte"},  // src/truma_inetbox.cpp:464
+{"Bei Bedarf – getrennt bis zur nächsten Abfrage", "À la demande – déconnecté jusqu’à la prochaine interrogation"},  // src/truma_inetbox.cpp:471
+{"Box verbunden – kopple …", "Boîtier connecté – appairage …"},  // src/truma_inetbox.cpp:487
+{"Box verbunden – verschlüssele …", "Boîtier connecté – chiffrement …"},  // src/truma_inetbox.cpp:487
+{"Befehl wurde nicht bestätigt", "La commande n'a pas été confirmée"},  // src/truma_inetbox.cpp:499
+{"iNet Box: %s", ""},  // src/truma_inetbox.cpp:528
+{"lese alle Werte der Box ...", ""},  // src/truma_inetbox.cpp:528
+{"nicht verbunden - Liste kommt, sobald die Box verbunden ist", ""},  // src/truma_inetbox.cpp:528
+{"iNet Box: schreibe Geblaese %u", ""},  // src/truma_inetbox.cpp:534
+{"Truma iNet Box", "Truma iNet Box"},  // src/truma_inetbox.cpp:560
+{"High", "Fort"},  // src/truma_inetbox.cpp:562
+{"Warnung %s", "Avertissement %s"},  // src/truma_inetbox.cpp:584
+{"Störung %s", "Panne %s"},  // src/truma_inetbox.cpp:584
+{"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Appairage – appuyez sur la touche Bluetooth de l'iNet Box"},  // src/truma_inetbox.cpp:587
 {"Lese Werte …", "Lecture des valeurs …"},  // src/truma_inetx.cpp:545
 {"Anmeldung am Bedienteil fehlgeschlagen", "Échec de l'enregistrement sur le panneau de commande"},  // src/truma_inetx.cpp:590
 {"Getrennt", "Déconnecté"},  // src/truma_inetx.cpp:672
@@ -1426,59 +1436,60 @@
 {"Drehen = blättern · Drücken = ändern", ""},  // src/ui/ui_gxov.cpp:2291
 {"Oben/unten tippen = blättern", ""},  // src/ui/ui_gxov.cpp:2291
 {"Heiß", "Chaud"},  // src/ui/ui_heat.cpp:53
-{"Ziel ", "Consigne"},  // src/ui/ui_heat.cpp:68
 {"Heizung aus", "Chauffage arrêté"},  // src/ui/ui_heat.cpp:68
-{"  ·  Boiler ", "  ·  Chauffe-eau"},  // src/ui/ui_heat.cpp:69
-{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Pas encore d'état du panneau de commande – patientez un instant."},  // src/ui/ui_heat.cpp:130
-{"Boiler", "Chauffe-eau"},  // src/ui/ui_heat.cpp:234
-{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:238
-{"Heiß 60°", "Chaud 60°"},  // src/ui/ui_heat.cpp:238
-{"Gas", "Gaz"},  // src/ui/ui_heat.cpp:244
-{"Elektro", "Électrique"},  // src/ui/ui_heat.cpp:247
-{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:248
-{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:248
-{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:248
-{"Energie", "Énergie"},  // src/ui/ui_heat.cpp:254
-{"Mix 900 W", "Mixte 900 W"},  // src/ui/ui_heat.cpp:257
-{"Mix 1800 W", "Mixte 1800 W"},  // src/ui/ui_heat.cpp:257
-{"Elektro 900 W", "Électrique 900 W"},  // src/ui/ui_heat.cpp:257
-{"Elektro 1800 W", "Électrique 1800 W"},  // src/ui/ui_heat.cpp:257
-{"Elektro aus", "Électrique arrêté"},  // src/ui/ui_heat.cpp:262
-{"Innen ", "Intérieur"},  // src/ui/ui_heat.cpp:277
-{"   ·   Außen ", "   ·   Extérieur"},  // src/ui/ui_heat.cpp:278
-{"   ·   Wasser ", "   ·   Eau"},  // src/ui/ui_heat.cpp:279
-{"   ·   Glykol ", "   ·   Glycol"},  // src/ui/ui_heat.cpp:280
-{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:283
-{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Ce chauffage n'est pas activé (interface web : Gaz/Chauffage)."},  // src/ui/ui_heat.cpp:306
-{"Zum Zurücksetzen lange drücken.", "Appuyez longuement pour réinitialiser."},  // src/ui/ui_heatpage.cpp:94
-{"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Réinitialisation du défaut – la Combi est brièvement éteinte."},  // src/ui/ui_heatpage.cpp:99
-{"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "Aucun chauffage activé – configurez-le dans l’interface web sous Gaz/Chauffage."},  // src/ui/ui_heatpage.cpp:180
-{"Combi bereit", "Combi prête"},  // src/ui/ui_heatpage.cpp:240
-{"Combi an", "Combi allumée"},  // src/ui/ui_heatpage.cpp:241
-{"Combi fährt herunter", "Combi en arrêt"},  // src/ui/ui_heatpage.cpp:242
-{"Combi fährt hoch", "Combi en démarrage"},  // src/ui/ui_heatpage.cpp:243
-{"Combi: kein Zustand", "Combi : pas d’état"},  // src/ui/ui_heatpage.cpp:244
-{"Mix 900", "Mixte 900"},  // src/ui/ui_heatpage.cpp:276
-{"Mix 1800", "Mixte 1800"},  // src/ui/ui_heatpage.cpp:276
-{"Elektro 900", "Électrique 900"},  // src/ui/ui_heatpage.cpp:276
-{"Elektro 1800", "Électrique 1800"},  // src/ui/ui_heatpage.cpp:276
-{"Gas und Elektro: im Heizungsfenster", "Gaz et électrique : dans la fenêtre du chauffage"},  // src/ui/ui_heatpage.cpp:283
-{"Energieart nicht wählbar", "Type d’énergie non sélectionnable"},  // src/ui/ui_heatpage.cpp:283
-{"Energie unbekannt", "Énergie inconnue"},  // src/ui/ui_heatpage.cpp:289
-{"Nicht eingeschaltet", "Non activé"},  // src/ui/ui_heatpage.cpp:299
-{"Boiler ", "Chauffe-eau "},  // src/ui/ui_heatpage.cpp:321
-{"  ·  Boost noch %d min", "  ·  boost encore %d min"},  // src/ui/ui_heatpage.cpp:324
-{"230 V vorhanden", "230 V présent"},  // src/ui/ui_heatpage.cpp:331
-{"kein 230 V", "pas de 230 V"},  // src/ui/ui_heatpage.cpp:331
-{"Raumheizung läuft", "Chauffage de la pièce en marche"},  // src/ui/ui_heatpage.cpp:357
-{"Raumheizung ruht", "Chauffage de la pièce au repos"},  // src/ui/ui_heatpage.cpp:357
-{"Boiler heizt", "Chauffe-eau en chauffe"},  // src/ui/ui_heatpage.cpp:358
-{"Boiler ruht", "Chauffe-eau au repos"},  // src/ui/ui_heatpage.cpp:358
-{"Frostschutz OK", "Protection antigel OK"},  // src/ui/ui_heatpage.cpp:359
-{"Frostschutz prüfen", "Vérifier la protection antigel"},  // src/ui/ui_heatpage.cpp:359
-{"Heizt gerade", "Chauffe en cours"},  // src/ui/ui_heatpage.cpp:363
-{"Brenner aus", "Brûleur éteint"},  // src/ui/ui_heatpage.cpp:363
-{"Störung zurücksetzen", "Réinitialiser le défaut"},  // src/ui/ui_heatpage.cpp:369
+{"Ziel ", "Consigne"},  // src/ui/ui_heat.cpp:69
+{"  ·  Boiler ", "  ·  Chauffe-eau"},  // src/ui/ui_heat.cpp:70
+{"Lüften Stufe %d", "Ventilation niveau %d"},  // src/ui/ui_heat.cpp:105
+{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Pas encore d'état du panneau de commande – patientez un instant."},  // src/ui/ui_heat.cpp:140
+{"Boiler", "Chauffe-eau"},  // src/ui/ui_heat.cpp:256
+{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:260
+{"Heiß 60°", "Chaud 60°"},  // src/ui/ui_heat.cpp:260
+{"Gas", "Gaz"},  // src/ui/ui_heat.cpp:266
+{"Elektro", "Électrique"},  // src/ui/ui_heat.cpp:269
+{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:270
+{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:270
+{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:270
+{"Energie", "Énergie"},  // src/ui/ui_heat.cpp:276
+{"Mix 900 W", "Mixte 900 W"},  // src/ui/ui_heat.cpp:279
+{"Mix 1800 W", "Mixte 1800 W"},  // src/ui/ui_heat.cpp:279
+{"Elektro 900 W", "Électrique 900 W"},  // src/ui/ui_heat.cpp:279
+{"Elektro 1800 W", "Électrique 1800 W"},  // src/ui/ui_heat.cpp:279
+{"Elektro aus", "Électrique arrêté"},  // src/ui/ui_heat.cpp:284
+{"Innen ", "Intérieur"},  // src/ui/ui_heat.cpp:299
+{"   ·   Außen ", "   ·   Extérieur"},  // src/ui/ui_heat.cpp:300
+{"   ·   Wasser ", "   ·   Eau"},  // src/ui/ui_heat.cpp:301
+{"   ·   Glykol ", "   ·   Glycol"},  // src/ui/ui_heat.cpp:302
+{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:305
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Ce chauffage n'est pas activé (interface web : Gaz/Chauffage)."},  // src/ui/ui_heat.cpp:329
+{"Zum Zurücksetzen lange drücken.", "Appuyez longuement pour réinitialiser."},  // src/ui/ui_heatpage.cpp:105
+{"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Réinitialisation du défaut – la Combi est brièvement éteinte."},  // src/ui/ui_heatpage.cpp:110
+{"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "Aucun chauffage activé – configurez-le dans l’interface web sous Gaz/Chauffage."},  // src/ui/ui_heatpage.cpp:191
+{"Combi bereit", "Combi prête"},  // src/ui/ui_heatpage.cpp:251
+{"Combi an", "Combi allumée"},  // src/ui/ui_heatpage.cpp:252
+{"Combi fährt herunter", "Combi en arrêt"},  // src/ui/ui_heatpage.cpp:253
+{"Combi fährt hoch", "Combi en démarrage"},  // src/ui/ui_heatpage.cpp:254
+{"Combi: kein Zustand", "Combi : pas d’état"},  // src/ui/ui_heatpage.cpp:255
+{"Mix 900", "Mixte 900"},  // src/ui/ui_heatpage.cpp:288
+{"Mix 1800", "Mixte 1800"},  // src/ui/ui_heatpage.cpp:288
+{"Elektro 900", "Électrique 900"},  // src/ui/ui_heatpage.cpp:288
+{"Elektro 1800", "Électrique 1800"},  // src/ui/ui_heatpage.cpp:288
+{"Gas und Elektro: im Heizungsfenster", "Gaz et électrique : dans la fenêtre du chauffage"},  // src/ui/ui_heatpage.cpp:295
+{"Energieart nicht wählbar", "Type d’énergie non sélectionnable"},  // src/ui/ui_heatpage.cpp:295
+{"Energie unbekannt", "Énergie inconnue"},  // src/ui/ui_heatpage.cpp:301
+{"Nicht eingeschaltet", "Non activé"},  // src/ui/ui_heatpage.cpp:311
+{"Boiler ", "Chauffe-eau "},  // src/ui/ui_heatpage.cpp:334
+{"  ·  Boost noch %d min", "  ·  boost encore %d min"},  // src/ui/ui_heatpage.cpp:337
+{"230 V vorhanden", "230 V présent"},  // src/ui/ui_heatpage.cpp:344
+{"kein 230 V", "pas de 230 V"},  // src/ui/ui_heatpage.cpp:344
+{"Raumheizung läuft", "Chauffage de la pièce en marche"},  // src/ui/ui_heatpage.cpp:371
+{"Raumheizung ruht", "Chauffage de la pièce au repos"},  // src/ui/ui_heatpage.cpp:371
+{"Boiler heizt", "Chauffe-eau en chauffe"},  // src/ui/ui_heatpage.cpp:372
+{"Boiler ruht", "Chauffe-eau au repos"},  // src/ui/ui_heatpage.cpp:372
+{"Frostschutz OK", "Protection antigel OK"},  // src/ui/ui_heatpage.cpp:373
+{"Frostschutz prüfen", "Vérifier la protection antigel"},  // src/ui/ui_heatpage.cpp:373
+{"Heizt gerade", "Chauffe en cours"},  // src/ui/ui_heatpage.cpp:377
+{"Brenner aus", "Brûleur éteint"},  // src/ui/ui_heatpage.cpp:377
+{"Störung zurücksetzen", "Réinitialiser le défaut"},  // src/ui/ui_heatpage.cpp:383
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
 {"Zigbee-Modul nicht verbunden", "Module Zigbee non connecté"},  // src/ui/ui_main.cpp:40
 {"Unbekanntes Gerät", "Appareil inconnu"},  // src/ui/ui_main.cpp:109
@@ -1517,35 +1528,35 @@
 {"%d von 3", "%d sur 3"},  // src/ui/ui_main.cpp:990
 {"Verbindung", "Connexion"},  // src/ui/ui_main.cpp:1005
 {"Modell", "Modèle"},  // src/ui/ui_main.cpp:1014
-{"WLAN: ", "Wi-Fi : "},  // src/ui/ui_main.cpp:1100
-{"Passwort: ", "Mot de passe : "},  // src/ui/ui_main.cpp:1100
-{"Einrichten im Browser:", "Configurer dans le navigateur :"},  // src/ui/ui_main.cpp:1107
-{"Tailscale: ", "Tailscale : "},  // src/ui/ui_main.cpp:1114
-{"MQTT verbunden", "MQTT connecté"},  // src/ui/ui_main.cpp:1118
-{"MQTT nicht verbunden", "MQTT non connecté"},  // src/ui/ui_main.cpp:1118
-{"MQTT aus", "MQTT désactivé"},  // src/ui/ui_main.cpp:1118
-{"  ·  raus ", "  ·  sortie "},  // src/ui/ui_main.cpp:1239
-{"Ladestrom (max.)", "Courant de charge (max.)"},  // src/ui/ui_main.cpp:1251
-{"Netzstrom-Begrenzung", "Limite du courant secteur"},  // src/ui/ui_main.cpp:1251
-{"Schalter", "Interrupteur"},  // src/ui/ui_main.cpp:1251
-{"Einschalten", "Allumer"},  // src/ui/ui_main.cpp:1257
-{"Ausschalten", "Éteindre"},  // src/ui/ui_main.cpp:1257
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1265
-{"Fehler – nur Ausschalten", "Erreur – arrêt seulement"},  // src/ui/ui_main.cpp:1269
-{"Soll rechts (antippen: links)", "Consigne droite (toucher : gauche)"},  // src/ui/ui_main.cpp:1270
-{"Soll links (antippen: rechts)", "Consigne gauche (toucher : droite)"},  // src/ui/ui_main.cpp:1270
-{"innen ", "intérieur "},  // src/ui/ui_main.cpp:1273
-{"jetzt ", "maintenant "},  // src/ui/ui_main.cpp:1274
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "Le chauffage signale une erreur – seul l'arrêt est possible."},  // src/ui/ui_main.cpp:1294
-{"Das ging nicht.", "Cela n'a pas marché."},  // src/ui/ui_main.cpp:1329
-{"Geste %s, Datenseiten %d, Seite %d", "Geste %s, pages de données %d, page %d"},  // src/ui/ui_main.cpp:1636
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Pas de Wi-Fi : %s  –  toucher pour choisir un réseau"},  // src/ui/ui_main.cpp:1843
-{"Kein Schalter.", "Pas un interrupteur."},  // src/ui/ui_main.cpp:2072
-{"Nur Anzeige.", "Affichage seulement."},  // src/ui/ui_main.cpp:2080
-{"Gerät nicht gefunden.", "Appareil introuvable."},  // src/ui/ui_main.cpp:2085
-{"Neues Zigbee-Gerät – Kachel angelegt.", "Nouvel appareil Zigbee – tuile créée."},  // src/ui/ui_main.cpp:2364
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nouveaux appareils Zigbee – tuiles créées."},  // src/ui/ui_main.cpp:2364
-{"Dieses Gerät ist gerade nicht verfügbar.", "Cet appareil n'est pas disponible actuellement."},  // src/ui/ui_main.cpp:2497
+{"WLAN: ", "Wi-Fi : "},  // src/ui/ui_main.cpp:1118
+{"Passwort: ", "Mot de passe : "},  // src/ui/ui_main.cpp:1118
+{"Einrichten im Browser:", "Configurer dans le navigateur :"},  // src/ui/ui_main.cpp:1125
+{"Tailscale: ", "Tailscale : "},  // src/ui/ui_main.cpp:1132
+{"MQTT verbunden", "MQTT connecté"},  // src/ui/ui_main.cpp:1136
+{"MQTT nicht verbunden", "MQTT non connecté"},  // src/ui/ui_main.cpp:1136
+{"MQTT aus", "MQTT désactivé"},  // src/ui/ui_main.cpp:1136
+{"  ·  raus ", "  ·  sortie "},  // src/ui/ui_main.cpp:1257
+{"Ladestrom (max.)", "Courant de charge (max.)"},  // src/ui/ui_main.cpp:1269
+{"Netzstrom-Begrenzung", "Limite du courant secteur"},  // src/ui/ui_main.cpp:1269
+{"Schalter", "Interrupteur"},  // src/ui/ui_main.cpp:1269
+{"Einschalten", "Allumer"},  // src/ui/ui_main.cpp:1275
+{"Ausschalten", "Éteindre"},  // src/ui/ui_main.cpp:1275
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1283
+{"Fehler – nur Ausschalten", "Erreur – arrêt seulement"},  // src/ui/ui_main.cpp:1287
+{"Soll rechts (antippen: links)", "Consigne droite (toucher : gauche)"},  // src/ui/ui_main.cpp:1288
+{"Soll links (antippen: rechts)", "Consigne gauche (toucher : droite)"},  // src/ui/ui_main.cpp:1288
+{"innen ", "intérieur "},  // src/ui/ui_main.cpp:1291
+{"jetzt ", "maintenant "},  // src/ui/ui_main.cpp:1292
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "Le chauffage signale une erreur – seul l'arrêt est possible."},  // src/ui/ui_main.cpp:1312
+{"Das ging nicht.", "Cela n'a pas marché."},  // src/ui/ui_main.cpp:1347
+{"Geste %s, Datenseiten %d, Seite %d", "Geste %s, pages de données %d, page %d"},  // src/ui/ui_main.cpp:1654
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Pas de Wi-Fi : %s  –  toucher pour choisir un réseau"},  // src/ui/ui_main.cpp:1861
+{"Kein Schalter.", "Pas un interrupteur."},  // src/ui/ui_main.cpp:2090
+{"Nur Anzeige.", "Affichage seulement."},  // src/ui/ui_main.cpp:2098
+{"Gerät nicht gefunden.", "Appareil introuvable."},  // src/ui/ui_main.cpp:2103
+{"Neues Zigbee-Gerät – Kachel angelegt.", "Nouvel appareil Zigbee – tuile créée."},  // src/ui/ui_main.cpp:2386
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nouveaux appareils Zigbee – tuiles créées."},  // src/ui/ui_main.cpp:2386
+{"Dieses Gerät ist gerade nicht verfügbar.", "Cet appareil n'est pas disponible actuellement."},  // src/ui/ui_main.cpp:2519
 {"Sonntag", "Dimanche"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Lundi"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Mardi"},  // src/ui/ui_saver.cpp:33

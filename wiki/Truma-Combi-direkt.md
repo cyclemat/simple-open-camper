@@ -70,6 +70,7 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 **5. Bedienen**
 - Gleiche Heizungskachel wie beim CP Plus (Gerät „Truma CP Plus“ im Editor) – Antippen öffnet:
   - **Heizung** an/aus, Raumtemperatur 5–30 °C, **Eco/Hoch**
+  - **Lüften** *(Beta, ungetestet)*: nur Umluft, Raumheizung aus, **Stufe 1–10** mit den Pfeilen (wie „Vent“ am CP Plus)
   - **Boiler**: Aus, Eco 40 °C, Heiß 60 °C, **Boost** (bis 40 min bzw. bis das Wasser warm ist; die Raumheizung ruht,
     bis das Wasser 50 °C hat, danach weiter mit „Heiß“)
   - **Energie**: Gas, Mix 900/1800 W, Elektro 900/1800 W (Elektro nur bei der Combi E)

@@ -69,6 +69,11 @@ struct TrumaHeatInfo {
   HeatEnergyStyle energy_style = HES_TRUMA;
   bool has_el = true;            // HES_TRUMA: Elektro-Heizstab vorhanden (Combi direkt ohne E: nur Gas/Diesel)
   bool diesel = false;           // Brennstoff Diesel statt Gas (Combi D) – nur fuer die Beschriftung
+  // Lueften (nur Umluft, Raumheizung aus): Index des Modus in mode_names, -1 = kann das Bedienteil nicht.
+  // Ist heat_on und heat_mode == vent_mode, laeuft das Geblaese mit vent_level (1..10); room_target bleibt die
+  // Temperatur fuer das naechste Heizen. Bisher nur Combi direkt (iNet Box: kennt kein Lueften, 2026-12-03 geprueft).
+  int8_t vent_mode = -1;
+  uint8_t vent_level = 0;
   // Sonstiges
   float outdoor = NAN;           // Aussentemperatur (Alde)
   float fluid = NAN;             // Glykol-/Vorlauftemperatur (Alde 3030, roter Bus)
@@ -80,3 +85,4 @@ struct TrumaHeatInfo {
 };
 
 static inline bool truma_heat_is_key(const std::string &k) { return k.rfind(TRUMA_HEAT_PREFIX, 0) == 0; }
+static inline bool truma_heat_venting(const TrumaHeatInfo &h) { return h.heat_on && h.vent_mode >= 0 && h.heat_mode == h.vent_mode; }

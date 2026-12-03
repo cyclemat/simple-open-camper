@@ -986,6 +986,10 @@ das Panel nicht dran (und umgekehrt).
 
 **Gut zu wissen**
 - Die Box braucht eine **Heizung mit CP Plus** an ihrem LIN-Bus – ohne Heizung bietet sie keine Heizungswerte an.
+- **Lüften („Vent“, Stufe 1–10) wird nicht unterstützt – das liegt an der iNet Box, nicht am Panel.** Die Box bekommt
+  das Lüften vom CP Plus gar nicht gemeldet (sie zeigt dann nur „Heizung aus“) und nimmt es auch nicht als Befehl an –
+  am 3.12.2026 an einer echten Box mit allen Stufen 1–10 geprüft. Lüften also weiter direkt am CP Plus einstellen.
+  Über das Panel geht Lüften nur mit **[Truma Combi direkt](#-truma-combi-direkt--ohne-cp-plus-beta-ungetestet)**.
 - Statt Box per Bluetooth geht auch **[Truma CP Plus am LIN-Bus](#-truma-cp-plus-am-lin-bus)** (Panel per Kabel als
   „iNet Box“) oder ohne CP Plus **[Truma Combi direkt](#-truma-combi-direkt--ohne-cp-plus-beta-ungetestet)**.
 
@@ -1150,6 +1154,7 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 **5. Bedienen**
 - Gleiche Heizungskachel wie beim CP Plus (Gerät „Truma CP Plus“ im Editor) – Antippen öffnet:
   - **Heizung** an/aus, Raumtemperatur 5–30 °C, **Eco/Hoch**
+  - **Lüften** *(Beta, ungetestet)*: nur Umluft, Raumheizung aus, **Stufe 1–10** mit den Pfeilen (wie „Vent“ am CP Plus)
   - **Boiler**: Aus, Eco 40 °C, Heiß 60 °C, **Boost** (bis 40 min bzw. bis das Wasser warm ist; die Raumheizung ruht,
     bis das Wasser 50 °C hat, danach weiter mit „Heiß“)
   - **Energie**: Gas, Mix 900/1800 W, Elektro 900/1800 W (Elektro nur bei der Combi E)

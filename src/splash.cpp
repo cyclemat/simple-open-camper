@@ -201,6 +201,18 @@ bool splash_show() {
   lv_obj_add_flag(s_box, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_t *img = lv_img_create(s_box);
   lv_img_set_src(img, &s_dsc);
+#if UI_GRID > 1
+  // Kleines Display (Freenove 320x240): der ROM-Decoder verkleinert nur in 2er-Potenzen (1024 -> 256 px breit),
+  // das Bild auf Bildschirmbreite aufziehen
+  {
+    int sw = lv_disp_get_hor_res(nullptr), sh = lv_disp_get_ver_res(nullptr);
+    int z = LV_MIN(sw * 256 / c.w, sh * 256 / c.h);
+    if (z > 256) {
+      lv_img_set_size_mode(img, LV_IMG_SIZE_MODE_REAL);
+      lv_img_set_zoom(img, z);
+    }
+  }
+#endif
   lv_obj_center(img);
   build_progress();
   log_i("Startbild %dx%d", c.w, c.h);
@@ -267,7 +279,8 @@ static void build_progress() {
   const int K = UI_2X ? 2 : 1;
   int sw = lv_disp_get_hor_res(nullptr), sh = lv_disp_get_ver_res(nullptr);
   p->steps = !UI_ROUND && sw >= 800;
-  int w = UI_ROUND ? sw * 56 / 100 : LV_MIN(560, sw * 56 / 100);
+  // Rund: schmal (Kreis); kleines Rechteck (UI_GRID, 320 px): breiter, sonst stoesst "WLAN verbinden …" an die Prozent
+  int w = UI_GRID > 1 ? sw * 82 / 100 : UI_ROUND ? sw * 56 / 100 : LV_MIN(560, sw * 56 / 100);
   int pad = 14 * K;
   p->bar_w = w - 2 * pad;
   int h = pad * 2 + 22 * K + 8 * K + 8 * K + (p->steps ? 14 * K + 22 * K : 0);

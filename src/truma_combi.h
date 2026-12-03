@@ -20,7 +20,8 @@ bool combi_start(int uart, int rx, int tx, int en, uint8_t variant);   // von li
 void combi_stop();
 uint32_t combi_version();
 bool combi_get(TrumaHeatInfo &out);
-void combi_set_heat(bool on, float target_c, uint8_t mode);   // mode: 0 Eco, 1 Hoch
+void combi_set_heat(bool on, float target_c, uint8_t mode);   // mode: 0 Eco, 1 Hoch, 2 Lueften (letzte Stufe)
+void combi_set_vent(uint8_t level);                           // Lueften Stufe 1..10 (Raumheizung aus), 0 = aus
 void combi_set_water(TrumaWater w);
 void combi_set_energy(TrumaEnergy e, uint16_t el_power);
 void combi_reset_error();                                      // Stoerung zuruecksetzen (aus, 10 s Bus still)

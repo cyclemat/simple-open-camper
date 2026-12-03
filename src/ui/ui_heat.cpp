@@ -65,7 +65,8 @@ std::string ui_heat_label(const Layout &lay, const TrumaHeatInfo &h) {
 // Zeile unter dem Namen auf der Kachel
 std::string ui_heat_sub(const TrumaHeatInfo &h, bool small) {
   if (!h.connected && !h.has) return h.status;
-  std::string s = h.heat_on ? tr("Ziel ") + ui_temp_text(h.room_target) : "Heizung aus";
+  std::string s = !h.heat_on ? std::string("Heizung aus") : truma_heat_venting(h) ? ui_vent_text(h.vent_level)
+                                                           : tr("Ziel ") + ui_temp_text(h.room_target);
   if (!small) s += std::string(tr("  ·  Boiler ")) + (!h.water_hot && h.water == TW_ECO ? tr("an") : ui_water_text(h.water));
   if (h.error) s = h.status;
   return s;
@@ -77,6 +78,9 @@ static void heat_set(const std::string &key, bool on, float t, uint8_t mode) {
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_heat(on, t);
   else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_heat(on, t, mode);
   else inetx_set_heat(on, t, mode);
+}
+static void vent_set(const std::string &key, uint8_t level) {
+  if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_vent(level);
 }
 static void water_set(const std::string &key, TrumaWater w) {
   if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_water(w);
@@ -95,6 +99,12 @@ static void energy_set(const std::string &key, TrumaEnergy e, uint16_t p) {
 // Fuer die Vollbildseite (ui_heatpage.cpp)
 void ui_heat_cmd_heat(const std::string &key, bool on, float t, uint8_t mode) { heat_set(key, on, t, mode); }
 void ui_heat_cmd_water(const std::string &key, TrumaWater w) { water_set(key, w); }
+void ui_heat_cmd_vent(const std::string &key, uint8_t level) { vent_set(key, level); }
+std::string ui_vent_text(int level) {
+  char b[40];
+  snprintf(b, sizeof(b), tr("Lüften Stufe %d"), level);
+  return b;
+}
 void ui_heat_cmd_energy(const std::string &key, TrumaEnergy e, uint16_t p) { energy_set(key, e, p); }
 
 // ---------------------------------------------------------------- Detailansicht
@@ -138,7 +148,8 @@ static void send_target(lv_timer_t *t) {
   s_h->send_timer = nullptr;
   TrumaHeatInfo h;
   if (!ui_heat_get(s_h->key, h)) return;
-  heat_set(s_h->key, true, s_h->target, h.heat_mode);
+  if (truma_heat_venting(h)) vent_set(s_h->key, (uint8_t)s_h->target);
+  else heat_set(s_h->key, true, s_h->target, h.heat_mode);
   s_h->target = NAN;
   lv_timer_del(t);
 }
@@ -154,9 +165,14 @@ static void h_step_cb(lv_event_t *e) {
   TrumaHeatInfo h;
   if (!current(h)) return;
   int dir = (int)(intptr_t)lv_event_get_user_data(e);
-  float base = !isnan(s_h->target) ? s_h->target : isnan(h.room_target) ? 20 : h.room_target;
-  float t = base + dir * 0.5f;
-  s_h->target = t < 5 ? 5 : t > 30 ? 30 : t;
+  if (truma_heat_venting(h)) {   // Lueften: Stufe 1..10 statt Temperatur
+    float v = (!isnan(s_h->target) ? s_h->target : h.vent_level) + dir;
+    s_h->target = v < 1 ? 1 : v > 10 ? 10 : v;
+  } else {
+    float base = !isnan(s_h->target) ? s_h->target : isnan(h.room_target) ? 20 : h.room_target;
+    float t = base + dir * 0.5f;
+    s_h->target = t < 5 ? 5 : t > 30 ? 30 : t;
+  }
   // Erst senden, wenn eine Weile nicht mehr getippt wurde – sonst gehen viele Befehle raus
   if (s_h->send_timer) lv_timer_reset(s_h->send_timer);
   else s_h->send_timer = lv_timer_create(send_target, 1500, nullptr);
@@ -167,6 +183,11 @@ static void h_step_cb(lv_event_t *e) {
 static void h_mode_cb(lv_event_t *e) {
   TrumaHeatInfo h;
   if (!current(h)) return;
+  if (s_h->send_timer) {   // angefangene Temperatur/Stufe verwerfen: sie gehoert zum alten Modus
+    lv_timer_del(s_h->send_timer);
+    s_h->send_timer = nullptr;
+  }
+  s_h->target = NAN;
   float t = isnan(h.room_target) ? 20 : h.room_target;
   heat_set(s_h->key, true, t, (uint8_t)(intptr_t)lv_event_get_user_data(e));
 }
@@ -219,8 +240,9 @@ static void build_controls(const TrumaHeatInfo &h) {
   lv_obj_t *r = ctl_row(c, "Heizung");
   ui_button(r, ICON_POWER, h.heat_on ? "An" : "Aus", h.heat_on, h_onoff_cb, nullptr);
   ui_icon_button(r, ICON_LEFT, h_step_cb, (void *)(intptr_t)-1, 52);
-  float t = !isnan(s_h->target) ? s_h->target : h.room_target;
-  lv_obj_t *tl = ui_label(r, ui_temp_text(t).c_str(), F_TITLE, isnan(s_h->target) ? C_TEXT : C_AMBER);
+  float t = !isnan(s_h->target) ? s_h->target : truma_heat_venting(h) ? h.vent_level : h.room_target;
+  std::string tt = truma_heat_venting(h) ? ui_vent_text((int)t) : ui_temp_text(t);
+  lv_obj_t *tl = ui_label(r, tt.c_str(), F_TITLE, isnan(s_h->target) ? C_TEXT : C_AMBER);
   lv_obj_set_width(tl, 120);
   lv_obj_set_style_text_align(tl, LV_TEXT_ALIGN_CENTER, 0);
   ui_icon_button(r, ICON_RIGHT, h_step_cb, (void *)(intptr_t)1, 52);
@@ -293,6 +315,7 @@ void ui_heat_update() {
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
   mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style); mix(h.has_el);
+  mix(h.vent_level);
   mix(isnan(h.room_target) ? -1 : (int)(h.room_target * 10)); mix(isnan(s_h->target) ? -1 : (int)(s_h->target * 10));
   if (sig != s_h->sig) {
     s_h->sig = sig;

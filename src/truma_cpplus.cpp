@@ -19,6 +19,7 @@ uint32_t cpplus_version() { return 0; }
 bool cpplus_get(TrumaHeatInfo &) { return false; }
 void cpplus_set_heat(bool, float, uint8_t) {}
 void cpplus_set_water(TrumaWater) {}
+void cpplus_set_vent(uint8_t) {}
 void cpplus_set_energy(TrumaEnergy, uint16_t) {}
 void cpplus_sync_clock() {}
 #else
@@ -594,6 +595,11 @@ void cpplus_set_heat(bool on, float target_c, uint8_t mode) {
   }
   portEXIT_CRITICAL(&s_mux);
   s_ver++;
+}
+
+// Das CP Plus selbst kennt Lueften ueber den LIN-Bus der iNet Box nicht – nur die Combi direkt
+void cpplus_set_vent(uint8_t level) {
+  if (cpplus_is_combi()) combi_set_vent(level);
 }
 
 void cpplus_set_water(TrumaWater w) {

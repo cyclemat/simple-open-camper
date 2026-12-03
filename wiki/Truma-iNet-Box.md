@@ -52,6 +52,10 @@ das Panel nicht dran (und umgekehrt).
 
 **Gut zu wissen**
 - Die Box braucht eine **Heizung mit CP Plus** an ihrem LIN-Bus – ohne Heizung bietet sie keine Heizungswerte an.
+- **Lüften („Vent“, Stufe 1–10) wird nicht unterstützt – das liegt an der iNet Box, nicht am Panel.** Die Box bekommt
+  das Lüften vom CP Plus gar nicht gemeldet (sie zeigt dann nur „Heizung aus“) und nimmt es auch nicht als Befehl an –
+  am 3.12.2026 an einer echten Box mit allen Stufen 1–10 geprüft. Lüften also weiter direkt am CP Plus einstellen.
+  Über das Panel geht Lüften nur mit **[Truma Combi direkt](Truma-Combi-direkt)**.
 - Statt Box per Bluetooth geht auch **[Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)** (Panel per Kabel als
   „iNet Box“) oder ohne CP Plus **[Truma Combi direkt](Truma-Combi-direkt)**.
 

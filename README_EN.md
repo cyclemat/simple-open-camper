@@ -956,6 +956,11 @@ panel cannot get in (and vice versa).
 
 **Good to know**
 - The box needs a **heater with CP Plus** on its LIN bus – without a heater it offers no heater values.
+- **Ventilation ("Vent", levels 1–10) is not supported – this is a limitation of the iNet Box, not of the panel.** The
+  CP Plus does not report ventilation to the box at all (it only shows "heating off"), and the box does not accept it as
+  a command either – checked on 3 Dec 2026 on a real box with all levels 1–10. Keep setting ventilation directly on the
+  CP Plus. Through the panel, ventilation only works with
+  **[Truma Combi direct](#-truma-combi-direct--without-cp-plus-beta-untested)**.
 - Instead of the box over Bluetooth you can also use **[Truma CP Plus on the LIN bus](#-truma-cp-plus-on-the-lin-bus)**
   (panel wired as "iNet Box") or without CP Plus **[Truma Combi direct](#-truma-combi-direct--without-cp-plus-beta-untested)**.
 
@@ -1118,6 +1123,8 @@ e.g. CrowPanel P4: UART1 socket, RX GPIO 48, TX GPIO 47.
 **5. Operation**
 - Same heater tile as with the CP Plus (device "Truma CP Plus" in the editor) – tapping opens:
   - **Heating** on/off, room temperature 5–30 °C, **eco/high**
+  - **Ventilate** *(beta, untested)*: air circulation only, room heating off, **level 1–10** with the arrows (like
+    "Vent" on the CP Plus)
   - **Boiler**: off, eco 40 °C, hot 60 °C, **boost** (up to 40 min or until the water is hot; room heating pauses until
     the water reaches 50 °C, then it continues with "hot")
   - **Energy**: gas, mix 900/1800 W, electric 900/1800 W (electric only on the Combi E)

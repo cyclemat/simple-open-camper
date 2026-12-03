@@ -19,6 +19,8 @@ bool inetbox_get(TrumaHeatInfo &out);
 
 void inetbox_set_heat(bool on, float target_c, uint8_t mode);   // mode: 0 Eco, 1 High (Geblaese)
 void inetbox_set_water(TrumaWater w);
+void inetbox_debug();                      // serieller Befehl "inetbox": alle Werte der Box roh ausgeben
+void inetbox_debug_fan(uint16_t v);         // serieller Befehl "inetbox fan <n>": Geblaese roh schreiben (Test)
 
 // Kopplung: hier starten, dann die Bluetooth-Taste an der iNet Box druecken (3 Minuten Zeit)
 void inetbox_pair_start();

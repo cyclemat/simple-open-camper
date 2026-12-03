@@ -155,6 +155,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["fw"] = FW_VERSION;
   if (SOC_VICTRON_EDITION) d["edition"] = "victron";   // Editor blendet alles aus, was die Edition nicht hat
   d["round"] = (bool)UI_ROUND;   // rundes Display (CrowPanel 1.46"): der Editor zeigt dann Kreis und Reihenfolge
+  d["grid"] = UI_GRID;           // > 1: kleines Rechteck (Freenove 320x240), Ablauf wie rund, aber 2 x 2 Kacheln
   d["lcd_w"] = LCD_H_RES;
   d["lcd_h"] = LCD_V_RES;
   d["knob"] = (bool)UI_KNOB;
@@ -296,6 +297,10 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
   st["energy_writable"] = h.energy_writable;
   st["energy_style"] = h.energy_style == HES_ALDE ? "alde" : h.energy_style == HES_INETX ? "inetx" : h.energy_style == HES_NONE ? "none" : "truma";
   st["has_el"] = h.has_el;   // Combi direkt ohne E: keine Energieauswahl
+  if (h.vent_mode >= 0) {      // Lueften (Combi direkt): Index des Modus und Stufe 1..10
+    st["vent_mode"] = h.vent_mode;
+    st["vent"] = h.vent_level;
+  }
   st["diesel"] = h.diesel;
   st["water_hot"] = h.water_hot;
   if (!isnan(h.outdoor)) st["outdoor"] = h.outdoor;
@@ -1390,6 +1395,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     else if (ib) inetbox_set_heat(on, t, m);
     else inetx_set_heat(on, t, m);
   }
+  if (cp && d["vent"].is<int>()) cpplus_set_vent((uint8_t)constrain((int)d["vent"], 0, 10));   // Lueften-Stufe
   if (d["water"].is<const char *>()) {
     std::string w = d["water"].as<const char *>();
     TrumaWater tw = w == "eco" ? TW_ECO : w == "hot" ? TW_HOT : w == "boost" ? TW_BOOST : TW_OFF;

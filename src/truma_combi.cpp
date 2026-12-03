@@ -9,6 +9,7 @@ uint32_t combi_version() { return 0; }
 bool combi_get(TrumaHeatInfo &) { return false; }
 void combi_set_heat(bool, float, uint8_t) {}
 void combi_set_water(TrumaWater) {}
+void combi_set_vent(uint8_t) {}
 void combi_set_energy(TrumaEnergy, uint16_t) {}
 void combi_reset_error() {}
 bool combi_extra(CombiExtra &) { return false; }
@@ -49,6 +50,8 @@ struct Want {
   bool heat = false;
   float target = 20;
   uint8_t fan = 1;              // 1 Eco, 2 Hoch
+  bool vent = false;            // Lueften: nur Umluft, Raumheizung aus (gilt, solange heat an ist)
+  uint8_t vent_level = 5;       // Stufe 1..10
   TrumaWater water = TW_OFF;
   TrumaEnergy energy = TE_GAS;
   uint16_t power = 0;           // W bei Mix/Elektro
@@ -275,9 +278,13 @@ static void cycle() {
   }
 
   // 2. Sollwerte bestimmen
-  float room_sp = w.heat ? w.target : 0;
-  uint8_t fan;   // 1 Eco, 2 Hoch; ohne Heizung: 0 = Wasser heizen, 0x10 = Umluft Stufe 0 ("aus")
-  if (w.heat) fan = w.fan == 2 ? 2 : 1;
+  bool vent = w.heat && w.vent;
+  float room_sp = w.heat && !vent ? w.target : 0;
+  // 1 Eco, 2 Hoch; ohne Heizung: 0 = Wasser heizen, 0x10 + Stufe = Umluft (Stufe 0 = "aus", 1..10 = Lueften wie
+  // "Vent" am CP Plus)
+  uint8_t fan;
+  if (vent) fan = 0x10 + (w.vent_level < 1 ? 1 : w.vent_level > 10 ? 10 : w.vent_level);
+  else if (w.heat) fan = w.fan == 2 ? 2 : 1;
   else fan = w.water == TW_OFF ? 0x10 : 0x00;
   float water_sp = w.water == TW_ECO ? 40 : (w.water == TW_HOT || w.water == TW_BOOST) ? 60 : 0;
   // Boiler-Boost: bis 40 min bzw. bis das Wasser warm ist; solange das Wasser unter 50 °C ist, ruht die Raumheizung
@@ -511,7 +518,9 @@ bool combi_get(TrumaHeatInfo &o) {
                                    : (s_el ? "Truma Combi E (direkt)" : "Truma Combi (direkt)");
   o.mode_names[0] = "Eco";
   o.mode_names[1] = "Hoch";
-  o.mode_count = 2;
+  o.mode_names[2] = "Lüften";
+  o.mode_count = 3;
+  o.vent_mode = 2;
   o.water_boost = true;
   o.energy_writable = true;
   o.energy_style = HES_TRUMA;
@@ -528,7 +537,8 @@ bool combi_get(TrumaHeatInfo &o) {
   o.heat_on = w.heat;
   o.room_target = w.target;
   o.room_actual = st.room;
-  o.heat_mode = w.fan == 2 ? 1 : 0;
+  o.heat_mode = w.vent ? 2 : w.fan == 2 ? 1 : 0;
+  o.vent_level = w.vent_level;
   o.running = st.room_demand || st.water_demand;
   o.water = w.water;
   o.water_actual = st.water;
@@ -578,8 +588,26 @@ void combi_set_heat(bool on, float target_c, uint8_t mode) {
   float t = target_c < 5 ? 5 : target_c > 30 ? 30 : target_c;
   portENTER_CRITICAL(&s_mux);
   s_want.heat = on;
-  if (!isnan(t)) s_want.target = t;
-  s_want.fan = mode >= 1 ? 2 : 1;
+  if (mode == 2) {
+    s_want.vent = true;   // Lueften mit der zuletzt gewaehlten Stufe, target_c ist hier keine Temperatur
+  } else {
+    if (!isnan(t)) s_want.target = t;
+    s_want.vent = false;
+    s_want.fan = mode >= 1 ? 2 : 1;
+  }
+  portEXIT_CRITICAL(&s_mux);
+  s_ver++;
+}
+
+void combi_set_vent(uint8_t level) {
+  portENTER_CRITICAL(&s_mux);
+  if (level == 0) {
+    s_want.heat = false;
+  } else {
+    s_want.vent_level = level > 10 ? 10 : level;
+    s_want.vent = true;
+    s_want.heat = true;
+  }
   portEXIT_CRITICAL(&s_mux);
   s_ver++;
 }

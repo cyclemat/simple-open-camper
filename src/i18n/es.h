@@ -885,7 +885,7 @@
 {"Oberfläche", "Interfaz"},  // src/splash.cpp:135
 {"MQTT verbinden …", "Conectando MQTT …"},  // src/splash.cpp:137
 {"Geräte laden …", "Cargando dispositivos …"},  // src/splash.cpp:137
-{"Bereit", "Listo"},  // src/splash.cpp:242
+{"Bereit", "Listo"},  // src/splash.cpp:254
 {"wartet auf WLAN", "esperando WiFi"},  // src/tailscale.cpp:63
 {"verbindet …", "conectando …"},  // src/tailscale.cpp:64
 {"meldet sich an …", "iniciando sesión …"},  // src/tailscale.cpp:65
@@ -940,45 +940,55 @@
 {" (Web/App in Benutzung)", ""},  // src/truma.cpp:905
 {"Es sind höchstens vier Gasflaschen möglich", "Se admiten como máximo cuatro bombonas de gas"},  // src/truma.cpp:997
 {"Gasflasche ", "Bombona de gas"},  // src/truma.cpp:1001
-{"Keine Antwort von der Combi (LIN)", "Sin respuesta de la Combi (LIN)"},  // src/truma_combi.cpp:274
-{"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Ya hay un panel de control emitiendo en el bus LIN (¿CP Plus?) – desconéctelo"},  // src/truma_combi.cpp:417
-{"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Fallo en el bus LIN – ¿sigue conectado un CP Plus?"},  // src/truma_combi.cpp:428
-{"Truma Combi D E (direkt)", "Truma Combi D E (directo)"},  // src/truma_combi.cpp:510
-{"Truma Combi D (direkt)", "Truma Combi D (directo)"},  // src/truma_combi.cpp:510
-{"Truma Combi E (direkt)", "Truma Combi E (directo)"},  // src/truma_combi.cpp:511
-{"Truma Combi (direkt)", "Truma Combi (directo)"},  // src/truma_combi.cpp:511
-{"Hoch", "Alto"},  // src/truma_combi.cpp:513
-{"Warte auf die Combi …", "Esperando a la Combi …"},  // src/truma_combi.cpp:543
-{"Störung wird zurückgesetzt …", "Restableciendo la avería …"},  // src/truma_combi.cpp:544
-{"Störung, Code %d", "Avería, código %d"},  // src/truma_combi.cpp:546
-{"Störung – in der Weboberfläche zurücksetzen", "Avería – restablézcala en la interfaz web"},  // src/truma_combi.cpp:548
-{"CP Plus hat den Befehl abgelehnt (Code %u)", "El CP Plus rechazó la orden (código %u)"},  // src/truma_cpplus.cpp:234
-{"Keine Rückmeldung vom CP Plus", "Sin respuesta del CP Plus"},  // src/truma_cpplus.cpp:365
-{"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:514
-{"Boost", "Boost"},  // src/truma_cpplus.cpp:517
-{"Keine Verbindung zum CP Plus (LIN)", "Sin conexión con el CP Plus (LIN)"},  // src/truma_cpplus.cpp:551
-{"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "Esperando registro – ejecute «PR SET» > Init en el CP Plus"},  // src/truma_cpplus.cpp:552
-{"Warte auf Status …", "Esperando estado …"},  // src/truma_cpplus.cpp:553
-{"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:181
-{"Box antwortet nicht – trenne", "La caja no responde – desconectando"},  // src/truma_inetbox.cpp:242
-{"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento rechazado – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:328
-{"Verschlüsselung abgelehnt – neu koppeln?", "Cifrado rechazado – ¿volver a emparejar?"},  // src/truma_inetbox.cpp:329
-{"Kopplung fehlgeschlagen – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento fallido – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:334
-{"Fremdes Gerät abgewiesen", "Dispositivo desconocido rechazado"},  // src/truma_inetbox.cpp:343
-{"Lese Dienste …", "Leyendo servicios …"},  // src/truma_inetbox.cpp:345
-{"Keine Truma iNet Box (keine Truma-Dienste)", "No es una Truma iNet Box (sin servicios Truma)"},  // src/truma_inetbox.cpp:356
-{"Box verbunden – keine Heizung erkannt", "Box conectada – no se detecta calefacción"},  // src/truma_inetbox.cpp:380
-{"Warte auf iNet Box …", "Esperando la iNet Box …"},  // src/truma_inetbox.cpp:413
-{"Bei Bedarf – Box nicht erreicht", "Bajo demanda – box no alcanzada"},  // src/truma_inetbox.cpp:431
-{"Bei Bedarf – getrennt bis zur nächsten Abfrage", "Bajo demanda – desconectado hasta la próxima consulta"},  // src/truma_inetbox.cpp:438
-{"Box verbunden – kopple …", "Caja conectada – emparejando …"},  // src/truma_inetbox.cpp:454
-{"Box verbunden – verschlüssele …", "Caja conectada – cifrando …"},  // src/truma_inetbox.cpp:454
-{"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/truma_inetbox.cpp:466
-{"Truma iNet Box", "Truma iNet Box"},  // src/truma_inetbox.cpp:510
-{"High", "Alto"},  // src/truma_inetbox.cpp:512
-{"Warnung %s", "Aviso %s"},  // src/truma_inetbox.cpp:534
-{"Störung %s", "Avería %s"},  // src/truma_inetbox.cpp:534
-{"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Emparejando – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:537
+{"Keine Antwort von der Combi (LIN)", "Sin respuesta de la Combi (LIN)"},  // src/truma_combi.cpp:277
+{"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Ya hay un panel de control emitiendo en el bus LIN (¿CP Plus?) – desconéctelo"},  // src/truma_combi.cpp:424
+{"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Fallo en el bus LIN – ¿sigue conectado un CP Plus?"},  // src/truma_combi.cpp:435
+{"Truma Combi D E (direkt)", "Truma Combi D E (directo)"},  // src/truma_combi.cpp:517
+{"Truma Combi D (direkt)", "Truma Combi D (directo)"},  // src/truma_combi.cpp:517
+{"Truma Combi E (direkt)", "Truma Combi E (directo)"},  // src/truma_combi.cpp:518
+{"Truma Combi (direkt)", "Truma Combi (directo)"},  // src/truma_combi.cpp:518
+{"Hoch", "Alto"},  // src/truma_combi.cpp:520
+{"Lüften", "Ventilar"},  // src/truma_combi.cpp:521
+{"Warte auf die Combi …", "Esperando a la Combi …"},  // src/truma_combi.cpp:553
+{"Störung wird zurückgesetzt …", "Restableciendo la avería …"},  // src/truma_combi.cpp:554
+{"Störung, Code %d", "Avería, código %d"},  // src/truma_combi.cpp:556
+{"Störung – in der Weboberfläche zurücksetzen", "Avería – restablézcala en la interfaz web"},  // src/truma_combi.cpp:558
+{"CP Plus hat den Befehl abgelehnt (Code %u)", "El CP Plus rechazó la orden (código %u)"},  // src/truma_cpplus.cpp:235
+{"Keine Rückmeldung vom CP Plus", "Sin respuesta del CP Plus"},  // src/truma_cpplus.cpp:366
+{"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:515
+{"Boost", "Boost"},  // src/truma_cpplus.cpp:518
+{"Keine Verbindung zum CP Plus (LIN)", "Sin conexión con el CP Plus (LIN)"},  // src/truma_cpplus.cpp:552
+{"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "Esperando registro – ejecute «PR SET» > Init en el CP Plus"},  // src/truma_cpplus.cpp:553
+{"Warte auf Status …", "Esperando estado …"},  // src/truma_cpplus.cpp:554
+{"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:183
+{"Box antwortet nicht – trenne", "La caja no responde – desconectando"},  // src/truma_inetbox.cpp:244
+{"iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u", ""},  // src/truma_inetbox.cpp:328
+{"Dienst %s", ""},  // src/truma_inetbox.cpp:332
+{"  %s %s%s%s: %s", ""},  // src/truma_inetbox.cpp:340
+{"(nicht lesbar)", ""},  // src/truma_inetbox.cpp:342
+{"iNet Box: Liste fertig", ""},  // src/truma_inetbox.cpp:348
+{"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento rechazado – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:361
+{"Verschlüsselung abgelehnt – neu koppeln?", "Cifrado rechazado – ¿volver a emparejar?"},  // src/truma_inetbox.cpp:362
+{"Kopplung fehlgeschlagen – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento fallido – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:367
+{"Fremdes Gerät abgewiesen", "Dispositivo desconocido rechazado"},  // src/truma_inetbox.cpp:376
+{"Lese Dienste …", "Leyendo servicios …"},  // src/truma_inetbox.cpp:378
+{"Keine Truma iNet Box (keine Truma-Dienste)", "No es una Truma iNet Box (sin servicios Truma)"},  // src/truma_inetbox.cpp:389
+{"Box verbunden – keine Heizung erkannt", "Box conectada – no se detecta calefacción"},  // src/truma_inetbox.cpp:413
+{"Warte auf iNet Box …", "Esperando la iNet Box …"},  // src/truma_inetbox.cpp:446
+{"Bei Bedarf – Box nicht erreicht", "Bajo demanda – box no alcanzada"},  // src/truma_inetbox.cpp:464
+{"Bei Bedarf – getrennt bis zur nächsten Abfrage", "Bajo demanda – desconectado hasta la próxima consulta"},  // src/truma_inetbox.cpp:471
+{"Box verbunden – kopple …", "Caja conectada – emparejando …"},  // src/truma_inetbox.cpp:487
+{"Box verbunden – verschlüssele …", "Caja conectada – cifrando …"},  // src/truma_inetbox.cpp:487
+{"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/truma_inetbox.cpp:499
+{"iNet Box: %s", ""},  // src/truma_inetbox.cpp:528
+{"lese alle Werte der Box ...", ""},  // src/truma_inetbox.cpp:528
+{"nicht verbunden - Liste kommt, sobald die Box verbunden ist", ""},  // src/truma_inetbox.cpp:528
+{"iNet Box: schreibe Geblaese %u", ""},  // src/truma_inetbox.cpp:534
+{"Truma iNet Box", "Truma iNet Box"},  // src/truma_inetbox.cpp:560
+{"High", "Alto"},  // src/truma_inetbox.cpp:562
+{"Warnung %s", "Aviso %s"},  // src/truma_inetbox.cpp:584
+{"Störung %s", "Avería %s"},  // src/truma_inetbox.cpp:584
+{"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Emparejando – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:587
 {"Lese Werte …", "Leyendo valores …"},  // src/truma_inetx.cpp:545
 {"Anmeldung am Bedienteil fehlgeschlagen", "Falló el registro en el panel de control"},  // src/truma_inetx.cpp:590
 {"Getrennt", "Desconectado"},  // src/truma_inetx.cpp:672
@@ -1426,59 +1436,60 @@
 {"Drehen = blättern · Drücken = ändern", ""},  // src/ui/ui_gxov.cpp:2291
 {"Oben/unten tippen = blättern", ""},  // src/ui/ui_gxov.cpp:2291
 {"Heiß", "Caliente"},  // src/ui/ui_heat.cpp:53
-{"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:68
 {"Heizung aus", "Calefacción apagada"},  // src/ui/ui_heat.cpp:68
-{"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:69
-{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:130
-{"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:234
-{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:238
-{"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:238
-{"Gas", "Gas"},  // src/ui/ui_heat.cpp:244
-{"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:247
-{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:248
-{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:248
-{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:248
-{"Energie", "Energía"},  // src/ui/ui_heat.cpp:254
-{"Mix 900 W", "Mixto 900 W"},  // src/ui/ui_heat.cpp:257
-{"Mix 1800 W", "Mixto 1800 W"},  // src/ui/ui_heat.cpp:257
-{"Elektro 900 W", "Eléctrico 900 W"},  // src/ui/ui_heat.cpp:257
-{"Elektro 1800 W", "Eléctrico 1800 W"},  // src/ui/ui_heat.cpp:257
-{"Elektro aus", "Eléctrico apagado"},  // src/ui/ui_heat.cpp:262
-{"Innen ", "Interior"},  // src/ui/ui_heat.cpp:277
-{"   ·   Außen ", "   ·   Exterior"},  // src/ui/ui_heat.cpp:278
-{"   ·   Wasser ", "   ·   Agua"},  // src/ui/ui_heat.cpp:279
-{"   ·   Glykol ", "   ·   Glicol"},  // src/ui/ui_heat.cpp:280
-{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:283
-{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp:306
-{"Zum Zurücksetzen lange drücken.", "Mantenga pulsado para restablecer."},  // src/ui/ui_heatpage.cpp:94
-{"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Restableciendo la avería – la Combi se apaga brevemente."},  // src/ui/ui_heatpage.cpp:99
-{"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No hay calefacción activada – configúrela en la interfaz web en Gas/Calefacción."},  // src/ui/ui_heatpage.cpp:180
-{"Combi bereit", "Combi lista"},  // src/ui/ui_heatpage.cpp:240
-{"Combi an", "Combi encendida"},  // src/ui/ui_heatpage.cpp:241
-{"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:242
-{"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:243
-{"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:244
-{"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:276
-{"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:276
-{"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:276
-{"Elektro 1800", "Eléctrico 1800"},  // src/ui/ui_heatpage.cpp:276
-{"Gas und Elektro: im Heizungsfenster", "Gas y eléctrico: en la ventana de calefacción"},  // src/ui/ui_heatpage.cpp:283
-{"Energieart nicht wählbar", "Tipo de energía no seleccionable"},  // src/ui/ui_heatpage.cpp:283
-{"Energie unbekannt", "Energía desconocida"},  // src/ui/ui_heatpage.cpp:289
-{"Nicht eingeschaltet", "No activado"},  // src/ui/ui_heatpage.cpp:299
-{"Boiler ", "Calentador "},  // src/ui/ui_heatpage.cpp:321
-{"  ·  Boost noch %d min", "  ·  boost %d min restantes"},  // src/ui/ui_heatpage.cpp:324
-{"230 V vorhanden", "230 V presente"},  // src/ui/ui_heatpage.cpp:331
-{"kein 230 V", "sin 230 V"},  // src/ui/ui_heatpage.cpp:331
-{"Raumheizung läuft", "Calefacción en marcha"},  // src/ui/ui_heatpage.cpp:357
-{"Raumheizung ruht", "Calefacción en reposo"},  // src/ui/ui_heatpage.cpp:357
-{"Boiler heizt", "Calentador calentando"},  // src/ui/ui_heatpage.cpp:358
-{"Boiler ruht", "Calentador en reposo"},  // src/ui/ui_heatpage.cpp:358
-{"Frostschutz OK", "Protección antiheladas OK"},  // src/ui/ui_heatpage.cpp:359
-{"Frostschutz prüfen", "Comprobar protección antiheladas"},  // src/ui/ui_heatpage.cpp:359
-{"Heizt gerade", "Calentando"},  // src/ui/ui_heatpage.cpp:363
-{"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:363
-{"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:369
+{"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:69
+{"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:70
+{"Lüften Stufe %d", "Ventilación nivel %d"},  // src/ui/ui_heat.cpp:105
+{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:140
+{"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:256
+{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:260
+{"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:260
+{"Gas", "Gas"},  // src/ui/ui_heat.cpp:266
+{"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:269
+{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:270
+{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:270
+{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:270
+{"Energie", "Energía"},  // src/ui/ui_heat.cpp:276
+{"Mix 900 W", "Mixto 900 W"},  // src/ui/ui_heat.cpp:279
+{"Mix 1800 W", "Mixto 1800 W"},  // src/ui/ui_heat.cpp:279
+{"Elektro 900 W", "Eléctrico 900 W"},  // src/ui/ui_heat.cpp:279
+{"Elektro 1800 W", "Eléctrico 1800 W"},  // src/ui/ui_heat.cpp:279
+{"Elektro aus", "Eléctrico apagado"},  // src/ui/ui_heat.cpp:284
+{"Innen ", "Interior"},  // src/ui/ui_heat.cpp:299
+{"   ·   Außen ", "   ·   Exterior"},  // src/ui/ui_heat.cpp:300
+{"   ·   Wasser ", "   ·   Agua"},  // src/ui/ui_heat.cpp:301
+{"   ·   Glykol ", "   ·   Glicol"},  // src/ui/ui_heat.cpp:302
+{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:305
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp:329
+{"Zum Zurücksetzen lange drücken.", "Mantenga pulsado para restablecer."},  // src/ui/ui_heatpage.cpp:105
+{"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Restableciendo la avería – la Combi se apaga brevemente."},  // src/ui/ui_heatpage.cpp:110
+{"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No hay calefacción activada – configúrela en la interfaz web en Gas/Calefacción."},  // src/ui/ui_heatpage.cpp:191
+{"Combi bereit", "Combi lista"},  // src/ui/ui_heatpage.cpp:251
+{"Combi an", "Combi encendida"},  // src/ui/ui_heatpage.cpp:252
+{"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:253
+{"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:254
+{"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:255
+{"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:288
+{"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:288
+{"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:288
+{"Elektro 1800", "Eléctrico 1800"},  // src/ui/ui_heatpage.cpp:288
+{"Gas und Elektro: im Heizungsfenster", "Gas y eléctrico: en la ventana de calefacción"},  // src/ui/ui_heatpage.cpp:295
+{"Energieart nicht wählbar", "Tipo de energía no seleccionable"},  // src/ui/ui_heatpage.cpp:295
+{"Energie unbekannt", "Energía desconocida"},  // src/ui/ui_heatpage.cpp:301
+{"Nicht eingeschaltet", "No activado"},  // src/ui/ui_heatpage.cpp:311
+{"Boiler ", "Calentador "},  // src/ui/ui_heatpage.cpp:334
+{"  ·  Boost noch %d min", "  ·  boost %d min restantes"},  // src/ui/ui_heatpage.cpp:337
+{"230 V vorhanden", "230 V presente"},  // src/ui/ui_heatpage.cpp:344
+{"kein 230 V", "sin 230 V"},  // src/ui/ui_heatpage.cpp:344
+{"Raumheizung läuft", "Calefacción en marcha"},  // src/ui/ui_heatpage.cpp:371
+{"Raumheizung ruht", "Calefacción en reposo"},  // src/ui/ui_heatpage.cpp:371
+{"Boiler heizt", "Calentador calentando"},  // src/ui/ui_heatpage.cpp:372
+{"Boiler ruht", "Calentador en reposo"},  // src/ui/ui_heatpage.cpp:372
+{"Frostschutz OK", "Protección antiheladas OK"},  // src/ui/ui_heatpage.cpp:373
+{"Frostschutz prüfen", "Comprobar protección antiheladas"},  // src/ui/ui_heatpage.cpp:373
+{"Heizt gerade", "Calentando"},  // src/ui/ui_heatpage.cpp:377
+{"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:377
+{"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:383
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
 {"Zigbee-Modul nicht verbunden", "Módulo Zigbee no conectado"},  // src/ui/ui_main.cpp:40
 {"Unbekanntes Gerät", "Dispositivo desconocido"},  // src/ui/ui_main.cpp:109
@@ -1517,35 +1528,35 @@
 {"%d von 3", "%d de 3"},  // src/ui/ui_main.cpp:990
 {"Verbindung", "Conexión"},  // src/ui/ui_main.cpp:1005
 {"Modell", "Modelo"},  // src/ui/ui_main.cpp:1014
-{"WLAN: ", "WiFi: "},  // src/ui/ui_main.cpp:1100
-{"Passwort: ", "Contraseña: "},  // src/ui/ui_main.cpp:1100
-{"Einrichten im Browser:", "Configurar en el navegador:"},  // src/ui/ui_main.cpp:1107
-{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1114
-{"MQTT verbunden", "MQTT conectado"},  // src/ui/ui_main.cpp:1118
-{"MQTT nicht verbunden", "MQTT no conectado"},  // src/ui/ui_main.cpp:1118
-{"MQTT aus", "MQTT apagado"},  // src/ui/ui_main.cpp:1118
-{"  ·  raus ", "  ·  salida "},  // src/ui/ui_main.cpp:1239
-{"Ladestrom (max.)", "Corriente de carga (máx.)"},  // src/ui/ui_main.cpp:1251
-{"Netzstrom-Begrenzung", "Límite de corriente de red"},  // src/ui/ui_main.cpp:1251
-{"Schalter", "Interruptor"},  // src/ui/ui_main.cpp:1251
-{"Einschalten", "Encender"},  // src/ui/ui_main.cpp:1257
-{"Ausschalten", "Apagar"},  // src/ui/ui_main.cpp:1257
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1265
-{"Fehler – nur Ausschalten", "Error – solo apagar"},  // src/ui/ui_main.cpp:1269
-{"Soll rechts (antippen: links)", "Objetivo derecha (tocar: izquierda)"},  // src/ui/ui_main.cpp:1270
-{"Soll links (antippen: rechts)", "Objetivo izquierda (tocar: derecha)"},  // src/ui/ui_main.cpp:1270
-{"innen ", "dentro "},  // src/ui/ui_main.cpp:1273
-{"jetzt ", "ahora "},  // src/ui/ui_main.cpp:1274
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "La calefacción informa de un error – solo se puede apagar."},  // src/ui/ui_main.cpp:1294
-{"Das ging nicht.", "No funcionó."},  // src/ui/ui_main.cpp:1329
-{"Geste %s, Datenseiten %d, Seite %d", "Gesto %s, páginas de datos %d, página %d"},  // src/ui/ui_main.cpp:1636
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Sin Wi-Fi: %s  –  toque para elegir una red"},  // src/ui/ui_main.cpp:1843
-{"Kein Schalter.", "No es un interruptor."},  // src/ui/ui_main.cpp:2072
-{"Nur Anzeige.", "Solo visualización."},  // src/ui/ui_main.cpp:2080
-{"Gerät nicht gefunden.", "Dispositivo no encontrado."},  // src/ui/ui_main.cpp:2085
-{"Neues Zigbee-Gerät – Kachel angelegt.", "Nuevo dispositivo Zigbee – mosaico creado."},  // src/ui/ui_main.cpp:2364
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nuevos dispositivos Zigbee – mosaicos creados."},  // src/ui/ui_main.cpp:2364
-{"Dieses Gerät ist gerade nicht verfügbar.", "Este dispositivo no está disponible ahora."},  // src/ui/ui_main.cpp:2497
+{"WLAN: ", "WiFi: "},  // src/ui/ui_main.cpp:1118
+{"Passwort: ", "Contraseña: "},  // src/ui/ui_main.cpp:1118
+{"Einrichten im Browser:", "Configurar en el navegador:"},  // src/ui/ui_main.cpp:1125
+{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1132
+{"MQTT verbunden", "MQTT conectado"},  // src/ui/ui_main.cpp:1136
+{"MQTT nicht verbunden", "MQTT no conectado"},  // src/ui/ui_main.cpp:1136
+{"MQTT aus", "MQTT apagado"},  // src/ui/ui_main.cpp:1136
+{"  ·  raus ", "  ·  salida "},  // src/ui/ui_main.cpp:1257
+{"Ladestrom (max.)", "Corriente de carga (máx.)"},  // src/ui/ui_main.cpp:1269
+{"Netzstrom-Begrenzung", "Límite de corriente de red"},  // src/ui/ui_main.cpp:1269
+{"Schalter", "Interruptor"},  // src/ui/ui_main.cpp:1269
+{"Einschalten", "Encender"},  // src/ui/ui_main.cpp:1275
+{"Ausschalten", "Apagar"},  // src/ui/ui_main.cpp:1275
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1283
+{"Fehler – nur Ausschalten", "Error – solo apagar"},  // src/ui/ui_main.cpp:1287
+{"Soll rechts (antippen: links)", "Objetivo derecha (tocar: izquierda)"},  // src/ui/ui_main.cpp:1288
+{"Soll links (antippen: rechts)", "Objetivo izquierda (tocar: derecha)"},  // src/ui/ui_main.cpp:1288
+{"innen ", "dentro "},  // src/ui/ui_main.cpp:1291
+{"jetzt ", "ahora "},  // src/ui/ui_main.cpp:1292
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "La calefacción informa de un error – solo se puede apagar."},  // src/ui/ui_main.cpp:1312
+{"Das ging nicht.", "No funcionó."},  // src/ui/ui_main.cpp:1347
+{"Geste %s, Datenseiten %d, Seite %d", "Gesto %s, páginas de datos %d, página %d"},  // src/ui/ui_main.cpp:1654
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Sin Wi-Fi: %s  –  toque para elegir una red"},  // src/ui/ui_main.cpp:1861
+{"Kein Schalter.", "No es un interruptor."},  // src/ui/ui_main.cpp:2090
+{"Nur Anzeige.", "Solo visualización."},  // src/ui/ui_main.cpp:2098
+{"Gerät nicht gefunden.", "Dispositivo no encontrado."},  // src/ui/ui_main.cpp:2103
+{"Neues Zigbee-Gerät – Kachel angelegt.", "Nuevo dispositivo Zigbee – mosaico creado."},  // src/ui/ui_main.cpp:2386
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nuevos dispositivos Zigbee – mosaicos creados."},  // src/ui/ui_main.cpp:2386
+{"Dieses Gerät ist gerade nicht verfügbar.", "Este dispositivo no está disponible ahora."},  // src/ui/ui_main.cpp:2519
 {"Sonntag", "Domingo"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Lunes"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Martes"},  // src/ui/ui_saver.cpp:33

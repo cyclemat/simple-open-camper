@@ -24,6 +24,8 @@ uint32_t inetbox_version() { return 0; }
 bool inetbox_get(TrumaHeatInfo &) { return false; }
 void inetbox_set_heat(bool, float, uint8_t) {}
 void inetbox_set_water(TrumaWater) {}
+void inetbox_debug() {}
+void inetbox_debug_fan(uint16_t) {}
 void inetbox_pair_start() {}
 bool inetbox_pairing() { return false; }
 bool inetbox_paired() { return false; }
@@ -283,6 +285,7 @@ static bool do_write(const WriteReq &r) {
   size_t bn;
   if (!read_raw(c, back, bn, sizeof(back)) || (bn != 1 && bn != 2)) return false;
   uint16_t v = bn == 2 ? back[0] | (back[1] << 8) : back[0];
+  if (v != r.v) log_w("iNet Box: %u geschrieben, Box meldet %u", r.v, v);
   return v == r.v;
 }
 
@@ -313,6 +316,36 @@ static bool discover(NimBLEClient *c, bool &truma, std::string &list) {
   s_c_wtemp = meas ? meas->getCharacteristic(NimBLEUUID(UUID_M_WATER)) : nullptr;
   s_c_volt = meas ? meas->getCharacteristic(NimBLEUUID(UUID_M_VOLT)) : nullptr;
   return s_c_target && s_c_fan && s_c_water;
+}
+
+// Fehlersuche (serieller Befehl "inetbox"): alle Truma-Merkmale der Box roh auslesen – z. B. um zu sehen, welcher
+// Wert sich aendert, wenn man am CP Plus "Lueften" waehlt. Danach Dienste neu suchen (getCharacteristics(true)
+// verwirft die gemerkten Merkmal-Zeiger).
+static volatile bool s_dump_req = false;
+static void dump_all() {
+  NimBLEClient *c = s_srv->getClient(s_srv->getPeerInfoByHandle(s_conn));
+  if (!c) return;
+  log_printf("iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u\n", s_fan, s_target_raw, s_water);
+  for (NimBLERemoteService *sv : c->getServices(true)) {
+    std::string su = sv->getUUID().toString();
+    if (su.find("fe088214") == std::string::npos) continue;
+    log_printf("Dienst %s\n", su.c_str());
+    for (NimBLERemoteCharacteristic *ch : sv->getCharacteristics(true)) {
+      char hex[3 * 20 + 1] = "";
+      if (ch->canRead()) {
+        NimBLEAttValue v = ch->readValue();
+        size_t n = v.size() < 20 ? v.size() : 20;
+        for (size_t i = 0; i < n; i++) snprintf(hex + 3 * i, 4, "%02X ", v.data()[i]);
+      }
+      log_printf("  %s %s%s%s: %s\n", ch->getUUID().toString().c_str(), ch->canRead() ? "r" : "-",
+                 ch->canWrite() || ch->canWriteNoResponse() ? "w" : "-", ch->canNotify() ? "n" : "-",
+                 ch->canRead() ? hex : "(nicht lesbar)");
+    }
+  }
+  bool truma;
+  std::string sl;
+  discover(c, truma, sl);
+  log_printf("iNet Box: Liste fertig\n");
 }
 
 static void drop(uint16_t h, const char *why) {
@@ -480,10 +513,27 @@ void inetbox_ble_loop() {
     s_next_poll = 0;
     set_status("Verbunden");
   }
+  if (s_dump_req && s_conn != NO_CONN) {
+    s_dump_req = false;
+    dump_all();
+  }
   if (s_conn != NO_CONN && (int32_t)(millis() - s_next_poll) >= 0) {
     poll();
     s_next_poll = millis() + POLL_MS;
   }
+}
+
+void inetbox_debug() {
+  s_dump_req = true;
+  log_printf("iNet Box: %s\n", s_ready ? "lese alle Werte der Box ..." : "nicht verbunden - Liste kommt, sobald die Box verbunden ist");
+}
+
+static void queue_write(WKind k, uint16_t v);
+// Fehlersuche (serieller Befehl "inetbox fan <n>"): Geblaesewert roh schreiben, danach alles auslesen
+void inetbox_debug_fan(uint16_t v) {
+  log_printf("iNet Box: schreibe Geblaese %u\n", v);
+  queue_write(WK_FAN, v);
+  s_dump_req = true;
 }
 
 // ---------------------------------------------------------------- oeffentliche API

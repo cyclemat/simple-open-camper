@@ -27,6 +27,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - Truma Combi direkt *(Beta)*: Auswahl **Combi / Combi E / Combi D / Combi D E**. Ohne „E“ (kein Elektro-Heizstab)
   gibt es keine Energieauswahl mehr und das Panel sendet nie „Elektro“; bei der Combi D steht „Diesel“ statt „Gas“.
   Bisherige Einstellungen gelten als „ohne E“.
+- Truma Combi direkt *(Beta, ungetestet)*: neuer Modus **Lüften** neben Eco/Hoch – nur Umluft, Raumheizung aus,
+  Stufe 1–10 mit den Pfeilen (Bedienfenster, Heizungsseite, Editor).
+- Truma iNet Box: **Lüften wird nicht unterstützt** – die Box bekommt „Vent“ vom CP Plus nicht gemeldet und nimmt es
+  nicht an (an einer echten Box mit allen Stufen geprüft); steht jetzt in Anleitung und Wiki. Neuer serieller
+  Diagnosebefehl `inetbox` (alle Werte der Box roh).
 
 **Behoben**
 - Online-Flasher: **„Nur Firmware (Update)“ hat alle Einstellungen gelöscht** (der Flasher-Baustein löscht ohne
@@ -38,6 +43,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - Freenove 2,8" *(Beta)*: 0.2.24 startete nicht – die Firmware war größer als ihr 4-MB-Speicherbereich. Das Freenove
   hat jetzt die Aufteilung des P4 (2 × 6 MB); „Nur Firmware“ im Online-Flasher schreibt die neue Aufteilung mit,
   Einstellungen bleiben, Kachel-Anordnung und Regeln vorher sichern.
+- Freenove 2,8" *(Beta)*: Der **Web-Editor zeigte ein rundes Display** – jetzt 320 × 240 eckig mit 2 × 2 Kacheln
+  je Bildschirm wie am Gerät (Antippen wählt die Kachel, ‹ › blättert). Am Gerät lagen auf der Info-Seite Überschrift,
+  WLAN-Name und Passwort übereinander (jetzt untereinander), das Startbild war zu klein und „WLAN verbinden“ stieß
+  an die Prozentanzeige, Kacheln ohne Füllung (z. B. Temperatur) waren vom Hintergrund nicht zu unterscheiden.
+  (Rückmeldung aus Victron Edition Issue #15.)
 - Truma Combi direkt *(Beta)*: meldete „Am LIN-Bus sendet schon ein Bedienteil“, obwohl keins angeschlossen war.
   Als fremder Master zählen jetzt nur echte LIN-Köpfe (Sync 0x55 + gültige Kennung), keine einzelnen Störbytes
   oder Weckimpulse der Combi mehr. Was beim Lauschen ankommt, steht im seriellen Log. Ursache war ein offener

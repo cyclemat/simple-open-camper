@@ -83,6 +83,8 @@ void ui_heat_open(const std::string &key);
 void ui_heat_update();
 void ui_heat_close();
 bool ui_heat_is_open();
+void ui_heat_cmd_vent(const std::string &key, uint8_t level);   // Lueften Stufe 1..10 (Combi direkt)
+std::string ui_vent_text(int level);                            // "Lüften Stufe 5"
 void ui_heat_cmd_heat(const std::string &key, bool on, float t, uint8_t mode);   // Befehle an das passende Bedienteil
 void ui_heat_cmd_water(const std::string &key, TrumaWater w);
 void ui_heat_cmd_energy(const std::string &key, TrumaEnergy e, uint16_t p);

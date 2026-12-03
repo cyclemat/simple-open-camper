@@ -1084,13 +1084,31 @@ static void round_label(lv_obj_t *p, const char *t, const lv_font_t *f, lv_color
   lv_obj_t *l = ui_label(p, "", f, c);
   (lv_label_set_text)(l, t);
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
-  lv_obj_set_width(l, UI_RS(w));   // y und w fuer 360 px
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+#if UI_GRID > 1
+  (void)y;
+  (void)w;
+  lv_obj_set_width(l, LV_PCT(100));   // in der Spalte von round_info: untereinander statt fester Hoehe
+#else
+  lv_obj_set_width(l, UI_RS(w));   // y und w fuer 360 px
   lv_obj_align(l, LV_ALIGN_TOP_MID, 0, UI_RS(y));
+#endif
 }
 
 static void round_info() {
   lv_obj_t *c = s_content;
+#if UI_GRID > 1
+  // Kleines Rechteck (320x240): die festen y-Werte sind fuer den 360er-Kreis gerechnet, die Schriften wachsen aber
+  // nicht mit – Zeilen lagen uebereinander. Hier untereinander in einer Spalte, mittig.
+  c = lv_obj_create(s_content);
+  ui_plain(c);
+  lv_obj_clear_flag(c, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_size(c, LCD_H_RES - 16, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(c, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(c, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_row(c, 4, 0);
+  lv_obj_align(c, LV_ALIGN_CENTER, 0, -8);   // Platz fuer "2 / 2" unten
+#endif
   round_label(c, FW_NAME, F_BODY, C_TEXT2, 62);
   std::string ssid, url;
   if (net_connected()) {
@@ -2176,7 +2194,11 @@ void ui_init() {
   ui_plain(s_content);
 #if UI_ROUND
   lv_obj_add_flag(s_bar, LV_OBJ_FLAG_HIDDEN);   // keine Leiste: der runde Bildschirm zeigt nur Kacheln
+#if UI_GRID > 1
+  lv_obj_set_style_bg_color(s_scr, C_BG, 0);     // Raster: Kacheln heben sich wie bei den grossen Panels vom Grund ab
+#else
   lv_obj_set_style_bg_color(s_scr, C_TILE, 0);   // gleiche Farbe wie eine ausgeschaltete Kachel: alles eine Flaeche
+#endif
   lv_obj_set_pos(s_content, 0, 0);
   lv_obj_set_size(s_content, LCD_H_RES, LCD_V_RES);
 #else
