@@ -122,10 +122,12 @@ def read_versions():
 
 
 def manifest(name, version, chip, parts, erase):
+    # erase=True (Komplett): immer alles loeschen. erase=False (Update): esp-web-tools muss FRAGEN (Haekchen ab Werk
+    # aus) – ohne Abfrage loescht esp-web-tools bei Geraeten ohne Improv IMMER den ganzen Flash (Einstellungen weg).
     return {
         'name': name,
         'version': version,
-        'new_install_prompt_erase': erase,
+        'new_install_prompt_erase': not erase,
         'new_install_improv_wait_time': 0,
         'builds': [{'chipFamily': chip, 'parts': [{'path': p, 'offset': o} for p, o in parts]}],
     }

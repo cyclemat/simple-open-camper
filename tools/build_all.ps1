@@ -77,7 +77,25 @@ foreach ($j in $jobs) {
     $pct = ''
     if ($flash) { $pct = ($flash.Line -replace '.*\]\s*', '' -replace '\s*\(.*', '') }
     $dauer = [int]((Get-Date) - $t0).TotalMinutes
+    # Echte Groessenpruefung: firmware.bin gegen den App-Bereich ab 0x10000 aus partitions.bin (PlatformIOs
+    # "Flash %" zaehlt ohne Segment-Ausrichtung - 0.2.24 Freenove zeigte 98,6 % und passte trotzdem nicht)
+    $zuGross = ''
+    $bd = Join-Path $dir ".pio\build\$envName"
+    $fw = Join-Path $bd 'firmware.bin'; $pt = Join-Path $bd 'partitions.bin'
+    if ($code -eq 0 -and (Test-Path $fw) -and (Test-Path $pt)) {
+        $b = [IO.File]::ReadAllBytes($pt); $app = 0
+        for ($i = 0; $i + 32 -le $b.Length; $i += 32) {
+            if ($b[$i] -ne 0xAA -or $b[$i + 1] -ne 0x50) { continue }
+            if ($b[$i + 2] -ne 0) { continue }   # Typ 0 = app
+            if ([BitConverter]::ToUInt32($b, $i + 4) -ne 0x10000) { continue }   # Bereich, in den firmware.bin kommt
+            $app = [BitConverter]::ToUInt32($b, $i + 8)
+        }
+        $len = (Get-Item $fw).Length
+        if ($app -gt 0 -and $len -gt $app) { $code = 1; $zuGross = "  ZU GROSS: $len > $app Bytes" }
+        elseif ($app -gt 0) { $pct = $pct + (' (bin {0:N0} %)' -f (100.0 * $len / $app)) }
+    }
     if ($code -eq 0) { $st = 'OK    ' } else { $st = 'FEHLER'; $fehler++ }
+    $pct = $pct + $zuGross
     ('{0}  {1,-26} {2,4} min  Flash {3}' -f $st, $envName, $dauer, $pct) | Out-File $sum -Append -Encoding utf8
 }
 $ges = [int]((Get-Date) - $start).TotalMinutes
