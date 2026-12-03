@@ -277,7 +277,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/fn28-release-komplett.json",
      "update": "m/fn28-release-update.json"
     }
