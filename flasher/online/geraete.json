@@ -271,7 +271,7 @@
    "id": "fn28",
    "sec": "panel",
    "name": "Freenove 2,8\" Touch (Beta)",
-   "desc": "Freenove FNK0104B (ESP32-S3), 320 × 240 – volles Panel mit allen Funktionen des runden Panels, 4 Kacheln je Bildschirm; eingerichtet wird im Browser. Beta: an echter Hardware noch nicht getestet",
+   "desc": "Freenove FNK0104B (ESP32-S3), 320 × 240 – volles Panel mit allen Funktionen des runden Panels, 4 Kacheln je Bildschirm; eingerichtet wird im Browser. Beta: an echter Hardware noch nicht getestet. Ab 0.2.24 neue Speicheraufteilung (2 × 6 MB): „Nur Firmware“ behält die Einstellungen, Kachel-Anordnung und Regeln vorher sichern",
    "chip": "ESP32-S3",
    "src": [
     {

@@ -147,6 +147,10 @@ def main():
     for src, dst in (() if ONLY and 'crowpanel-p4-sock32' not in ONLY else (('bootloader.bin', P4_BOOT), ('partitions.bin', P4_PART))):
         if os.path.exists(os.path.join(d, src)):
             shutil.copyfile(os.path.join(d, src), os.path.join(new, 'ota', dst))
+    # Freenove 2,8" (2 x 6 MB wie P4): Partitionstabelle fuer "Nur Firmware" (Online-Flasher schreibt sie an 0x8000)
+    d = os.path.join(ROOT, 'crowpanel146-sock32', '.pio', 'build', 'freenove28-panel', 'partitions.bin')
+    if os.path.exists(d) and (not ONLY or 'freenove28-panel' in ONLY):
+        shutil.copyfile(d, os.path.join(new, 'ota', 'fn28-partitionen.bin'))
     if missing:
         print('Nicht gebaut (bleiben wie sie sind):', ', '.join(missing))
 

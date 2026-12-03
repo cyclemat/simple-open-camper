@@ -39,6 +39,11 @@ LANGS = {
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
 P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
 P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicheraufteilung
+# Freenove 2,8" seit 0.2.24-Korrektur mit 2 x 6 MB (partitions_p4.csv): "Nur Firmware" schreibt die Partitionstabelle mit
+# (nvs bleibt an 0x9000 -> Einstellungen bleiben; Bootloader unveraendert)
+UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)]}
+for _i in P4_IDS:
+    UPD_EXTRA[_i] = P4_UPD_EXTRA
 # Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
 # Chip-Revision < 3 (ws4c hat Revision 3)
 
@@ -84,7 +89,8 @@ DEVICES = [
      'crowpanel-146', False),
     ('fn28', 'panel', 'Freenove 2,8" Touch (Beta)', 'Freenove FNK0104B (ESP32-S3), 320 × 240 – volles Panel mit allen '
      'Funktionen des runden Panels, 4 Kacheln je Bildschirm; eingerichtet wird im Browser. Beta: an echter Hardware noch '
-     'nicht getestet', 'ESP32-S3', 'panel-freenove-28.bin', 'freenove28-panel', False),
+     'nicht getestet. Ab 0.2.24 neue Speicheraufteilung (2 × 6 MB): „Nur Firmware“ behält die Einstellungen, '
+     'Kachel-Anordnung und Regeln vorher sichern', 'ESP32-S3', 'panel-freenove-28.bin', 'freenove28-panel', False),
     ('sat32', 'sat', 'Satellit ESP32', 'ESP32 (z. B. DevKit, WROOM)', 'ESP32', 'satellit-esp32.bin', 'esp32', False),
     ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini)', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
     ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),
@@ -161,8 +167,9 @@ def build_online(rel, boot):
             s['komplett'] = mk
             if os.path.exists(os.path.join(ROOT, 'release', 'ota', f)) and did != 'h2':
                 extra = []
-                if did in P4_IDS and all(os.path.exists(os.path.join(ROOT, 'release', 'ota', x)) for x, _ in P4_UPD_EXTRA):
-                    extra = [(up + 'release/ota/' + x, o) for x, o in P4_UPD_EXTRA]
+                ex = UPD_EXTRA.get(did, [])
+                if ex and all(os.path.exists(os.path.join(ROOT, 'release', 'ota', x)) for x, _ in ex):
+                    extra = [(up + 'release/ota/' + x, o) for x, o in ex]
                 mk = 'm/%s-%s-update.json' % (did, key)
                 json.dump(manifest(name, v, chip, extra + boot_part + [(up + 'release/ota/' + f, APP_OFFSET)], False),
                           open(os.path.join(ONLINE, mk), 'w'))
