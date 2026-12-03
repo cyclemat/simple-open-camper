@@ -10,7 +10,7 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p4-release-komplett.json",
      "update": "m/p4-release-update.json"
     },
@@ -47,7 +47,7 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p45-release-komplett.json",
      "update": "m/p45-release-update.json"
     },
@@ -77,7 +77,7 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p49-release-komplett.json",
      "update": "m/p49-release-update.json"
     },
@@ -107,7 +107,7 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p410-release-komplett.json",
      "update": "m/p410-release-update.json"
     },
