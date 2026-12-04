@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.25 – in Arbeit
+## 0.2.25 – 2026-12-04
 
 **Neu**
 - 📱 **Nachrichten aufs Handy über ntfy** (am CrowPanel P4 getestet) – kostenlose App „ntfy“ (Android/iPhone, ohne Konto) installieren,
@@ -22,8 +22,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - Regeln: In „Meldung auf dem Panel“ und „Nachricht aufs Handy“ wird `{Name einer Kachel}` durch ihren aktuellen
   Wert ersetzt, z. B. „Akku {Bordbatterie}“.
 - Dieselheizung Booyood/Nordkapp (V2.1) *(Beta)*: Für die Fehlersuche schreibt das Panel die Statusantwort ins
-  Protokoll, wenn sich An/Aus oder der Fehler ändert, und die Antwort der Heizung auf Ein/Aus/Ändern.
+  Protokoll, wenn sich An/Aus oder der Fehler ändert, und die Antwort der Heizung auf Ein/Aus/Ändern. Alle Meldungen
+  der Dieselheizung stehen jetzt auch im Debug-Log (vorher nur im Bluetooth-Protokoll der Weboberfläche).
 - Bau-Runde prüft die echte Größe jeder Firmware gegen ihren Speicherbereich.
+- P4-Panels: Bluetooth hört jetzt immer voll mit (15 %). Bisher wurde es gedrosselt, sobald die Weboberfläche, die
+  App oder Home Assistant das Panel abfragte – bei dauerhaft offener App zeigten Victron/Simarine dann oft
+  „kein Empfang“ (#7).
 - Truma Combi direkt *(Beta)*: Auswahl **Combi / Combi E / Combi D / Combi D E**. Ohne „E“ (kein Elektro-Heizstab)
   gibt es keine Energieauswahl mehr und das Panel sendet nie „Elektro“; bei der Combi D steht „Diesel“ statt „Gas“.
   Bisherige Einstellungen gelten als „ohne E“.

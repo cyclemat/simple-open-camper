@@ -99,7 +99,7 @@ static bool s_wl_active = false;                     // laufender Scan nutzt die
 static std::vector<NimBLEAddress> s_wl_cur;          // Inhalt der im Controller gesetzten Whitelist
 // Webinterface/App in Benutzung: passiv nur noch sparsam lauschen – WLAN und Bluetooth teilen sich die Antenne.
 #if BOARD_P4
-static const uint16_t SCAN_BUSY_WINDOW = 16;   // Funk im C6: 5 % reichen, die Werte laufen weiter (App offen)
+static const uint16_t SCAN_BUSY_WINDOW = 16;   // ungenutzt: P4 drosselt seit 2026-12-03 nicht mehr (siehe Ablauf)
 #else
 static const uint16_t SCAN_BUSY_WINDOW = 0;    // Antenne im Chip: Editor lud sonst zaeh oder gar nicht -> aus (wie bisher)
 #endif
@@ -838,9 +838,14 @@ static void worker(void *) {
     }
 #endif
     // Waehrend das Webinterface/die App benutzt wird, das Dauer-Lauschen zuruecknehmen: WLAN und Bluetooth teilen sich
-    // die Antenne, der Editor laedt sonst zaeh. S3: aus (wie bisher); P4: sparsam weiter, damit die Werte in der App
-    // nicht stehen bleiben. Einrichten (aktive Suche) laeuft immer weiter.
+    // die Antenne, der Editor laedt sonst zaeh. Nur noch S3: aus (wie bisher). Einrichten (aktive Suche) laeuft immer.
+    // P4 (2026-12-03): keine Drosselung mehr – eine offene App, ein Editor-Tab oder Home Assistant hielten das Panel
+    // dauernd "in Benutzung", Victron/Simarine zeigten dann oft "kein Empfang" (Issue #7). Der C6 schafft beides.
+#if BOARD_P4
+    bool busy = false;
+#else
     bool busy = want_passive && !want_active && web_busy();
+#endif
     if (busy && !SCAN_BUSY_WINDOW) want_passive = false;
     if (want_active) {
       if (!scanning || s_scan_passive) {

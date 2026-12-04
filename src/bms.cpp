@@ -333,7 +333,9 @@ static void logf(const char *fmt, ...) {
   va_start(ap, fmt);
   vsnprintf(b + n, sizeof(b) - n, fmt, ap);
   va_end(ap);
-  log_i("BMS %s", b);
+  // Dieselheizung zusaetzlich als Warnung -> steht auch im Debug-Log (Fehlersuche Booyood/Nordkapp)
+  if (!strncmp(fmt, "Dieselheizung", 13)) log_w("BMS %s", b);
+  else log_i("BMS %s", b);
   Lock l;
   s_log.push_back(b);
   while (s_log.size() > 14) s_log.pop_front();
