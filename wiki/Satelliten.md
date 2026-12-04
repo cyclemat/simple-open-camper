@@ -124,6 +124,34 @@ Satelliten öffnet sich auch jederzeit mit 3× schnell aus/an.
 Am Panel nimmt **Antippen** eines Satelliten in der Liste ihn auch wieder heraus (**Entfernen**), im Editor heißt das
 **Vergessen**.
 
+### Anschließen (mit Bildern)
+
+Alle Sensoren und Schalter kommen an die GPIOs des Satelliten. Welche Pins dein Chip frei hat, zeigt das Web-IF des
+Satelliten; es warnt bei Startpins, Boot-Taste, LED und doppelter Belegung. **Die GPIOs vertragen nur 3,3 V** –
+12 V nie direkt an einen Pin.
+
+**Temperaturfühler DS18B20** – bis 8 Fühler parallel an einem GPIO. Zwischen 3,3 V und der Datenleitung gehört ein
+**4,7-kΩ-Widerstand** (einmal, nicht je Fühler). Im Web-IF GPIO wählen, **Fühler suchen**, je Fühler Name und
+Korrektur eintragen.
+
+![DS18B20 am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_ds18b20.svg)
+
+**Tanksonden** – je Sonde ein GPIO, die Masse-Stange an GND (oder an einen eigenen GPIO). Kein Widerstand nötig, die
+Pull-ups sind im Chip. Details unten unter [Tanksonden](#-tanksonden).
+
+![Tanksonden am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_tanksonden.svg)
+
+**Relais, Taster, Analog** – Relais-Modul an einen GPIO (Versorgung des Moduls meist 5 V), Kontakt oder Taster
+zwischen GPIO und GND (Pull-up intern), Spannungen über einen Spannungsteiler an einen Analog-Pin (ADC1, siehe Tabelle
+oben). Im Web-IF trägst du für Analog zwei Punkte ein (mV → Wert), z. B. 0 mV = 0 V und 2600 mV = 15 V.
+
+![Relais, Taster und Analog am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_ein_ausgaenge.svg)
+
+**Lagesensor MPU-6050 (Wasserwaage)** – an I²C (SDA/SCL), Bild und Einrichtung auf der Seite
+**[Wasserwaage](Wasserwaage)**.
+
+![MPU-6050 am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_wasserwaage.svg)
+
 ### 💧 Tanksonden
 
 Mehrere Edelstahl-Stangen verschiedener Länge im Tank plus eine gemeinsame Masse-Stange. Steht Wasser an einer Sonde,
@@ -154,5 +182,5 @@ Satellit in mehreren Stufen – alles im Web-IF einstellbar:
 Den **Nullpunkt** setzt du per Knopf, wenn das Fahrzeug gerade steht. Achsen tauschen und umkehren geht ebenfalls,
 falls die Platine anders herum eingebaut ist.
 
-Auf dem Panel wird daraus die **[Wasserwaage](Sensoren)**:
+Auf dem Panel wird daraus die **[Wasserwaage](Wasserwaage)**:
 Kachel mit Zentimetern je Seite/Rad, Einrichten im Editor mit eigenem Nullpunkt und Assistent für die Einbaulage.

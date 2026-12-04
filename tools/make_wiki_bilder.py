@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Erzeugt die Anschluss- und Uebersichtsbilder fuers Wiki (docs/bilder/*.svg), Stil wie die LIN-Bilder.
+
+  python tools/make_wiki_bilder.py
+
+Bilder: sat_wasserwaage.svg (MPU-6050), sat_ds18b20.svg (Temperaturfuehler), sat_tanksonden.svg,
+sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche).
+"""
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'docs', 'bilder')
+
+BG, CARD, LINE, TX, TX2, TX3 = '#0F1215', '#181D22', '#272E36', '#E9EDF1', '#8D97A2', '#5E6873'
+AMBER, BLUE, RED, GREEN, PCB = '#F3A43B', '#3C8DFF', '#FF6A5C', '#5BD38A', '#1F3A2E'
+V33, GND, SDA, SCL = RED, '#B8C0C8', BLUE, AMBER
+
+
+class Svg:
+    def __init__(self, w, h, title):
+        self.o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+                  'font-family="Inter, Segoe UI, Arial, sans-serif">',
+                  f'<rect width="{w}" height="{h}" rx="18" fill="{BG}"/>']
+        self.t(24, 38, title, 19, TX, 700)
+
+    def t(self, x, y, s, size=13.5, fill=TX, weight=None, anchor='start'):
+        w = f' font-weight="{weight}"' if weight else ''
+        s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        self.o.append(f'<text x="{x}" y="{y}" fill="{fill}" font-size="{size}"{w} text-anchor="{anchor}">{s}</text>')
+
+    def r(self, x, y, w, h, fill=CARD, stroke=LINE, rx=14, sw=2, dash=None):
+        d = f' stroke-dasharray="{dash}"' if dash else ''
+        self.o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" '
+                      f'stroke-width="{sw}"{d}/>')
+
+    def path(self, d, stroke, sw=3.5, dash=None):
+        da = f' stroke-dasharray="{dash}"' if dash else ''
+        self.o.append(f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="{sw}" stroke-linecap="round" '
+                      f'stroke-linejoin="round"{da}/>')
+
+    def dot(self, x, y, c, r=5):
+        self.o.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
+
+    def pin(self, x, y, label, c, side='r', size=13):
+        """Anschlusspunkt einer Platine; side = Seite, auf der das Kabel abgeht."""
+        self.o.append(f'<rect x="{x - 7}" y="{y - 7}" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>')
+        if side == 'r':
+            self.t(x - 14, y + 5, label, size, c, 700, 'end')
+        else:
+            self.t(x + 14, y + 5, label, size, c, 700)
+
+    def board(self, x, y, w, h, name, sub=None, fill=PCB):
+        self.r(x, y, w, h, fill=fill, stroke='#3E6B57', rx=10)
+        self.t(x + w / 2, y + 26, name, 14, TX, 700, 'middle')
+        if sub:
+            self.t(x + w / 2, y + 44, sub, 11.5, TX2, anchor='middle')
+
+    def save(self, name):
+        self.o.append('</svg>')
+        p = os.path.join(OUT, name)
+        with open(p, 'w', encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(self.o) + '\n')
+        print('geschrieben:', p)
+
+
+def legend(s, x, y, items):
+    for i, (c, txt) in enumerate(items):
+        s.path(f'M{x} {y + i * 22} h26', c, 4)
+        s.t(x + 36, y + i * 22 + 5, txt, 12.5, TX)
+
+
+# ------------------------------------------------------------------------------------------------- Wasserwaage
+def wasserwaage():
+    s = Svg(1000, 600, 'Wasserwaage: MPU-6050 am Satelliten · spirit level: MPU-6050 on a satellite')
+    # ESP32-C3 Super Mini
+    s.board(70, 80, 230, 250, 'ESP32-C3 Super Mini', 'Satellit · satellite-c3')
+    ep = {'3V3': 150, 'GND': 190, 'GPIO 8': 230, 'GPIO 9': 270}
+    for k, y in ep.items():
+        s.pin(285, y, k, TX, 'r')
+    s.r(150, 300, 70, 22, fill='#2A3038', stroke='#46505B', rx=5)
+    s.t(185, 316, 'USB-C', 11, TX2, anchor='middle')
+    # GY-521
+    s.board(620, 80, 230, 330, 'MPU-6050 (GY-521)', 'Lagesensor · tilt sensor')
+    gp = {'VCC': 150, 'GND': 190, 'SCL': 230, 'SDA': 270, 'XDA': 310, 'XCL': 340, 'AD0': 370, 'INT': 400}
+    for k, y in gp.items():
+        if y > 395:
+            continue
+        s.pin(635, y, k, TX if k in ('VCC', 'GND', 'SCL', 'SDA', 'AD0') else TX3, 'l')
+    s.t(705, 398, 'XDA, XCL, INT: frei lassen', 11.5, TX3)
+    # Kabel
+    s.path('M292 150 H460 V150 H628', V33)
+    s.path('M292 190 H440 V190 H628', GND)
+    s.path('M292 230 H420 V270 H628', SDA)   # GPIO 8 -> SDA
+    s.path('M292 270 H400 V230 H628', SCL)   # GPIO 9 -> SCL
+    s.path('M628 370 H560 V190', GND, 2.5, '6 5')
+    s.dot(560, 190, GND)
+    s.t(300, 384, 'AD0 offen oder an GND = Adresse 0x68', 12, TX2)
+    s.t(300, 402, 'AD0 an 3,3 V = 0x69 (im Web-IF wählen)', 12, TX2)
+    legend(s, 360, 92, [(V33, '3,3 V'), (GND, 'GND / Masse')])
+    s.t(305, 222, 'SDA', 12, SDA, 700)
+    s.t(305, 292, 'SCL', 12, SCL, 700)
+    # Tabelle I2C je Chip
+    s.r(24, 440, 470, 140)
+    s.t(44, 466, 'I²C-Pins je Satellit (Standard) · default I²C pins', 14, TX, 700)
+    rows = [('ESP32 (WROOM)', '21', '22'), ('ESP32-C3', '8', '9'), ('ESP32-C3 mit OLED', '5', '6'),
+            ('ESP32-S3', '8', '9'), ('ESP32-C6', '23', '22')]
+    s.t(250, 486, 'SDA', 12, SDA, 700)
+    s.t(320, 486, 'SCL', 12, SCL, 700)
+    for i, (n, a, b) in enumerate(rows):
+        y = 504 + i * 16
+        s.t(44, y, n, 12, TX)
+        s.t(250, y, a, 12, TX)
+        s.t(320, y, b, 12, TX)
+    s.r(510, 440, 466, 140)
+    s.t(530, 466, 'Einbau und Einrichten · mounting', 14, TX, 700)
+    s.t(530, 490, 'Wo der Sensor sitzt, ist egal – nur fest und starr.', 12.5, TX)
+    s.t(530, 510, 'Im Satelliten: MPU-6050 einschalten, Pins wählen.', 12.5, TX)
+    s.t(530, 530, 'Im Panel-Editor: Einstellungen → Wasserwaage,', 12.5, TX)
+    s.t(530, 548, 'Nullpunkt setzen, Einbaulage per Assistent.', 12.5, TX)
+    s.t(530, 568, 'any position works – zero point + wizard in the editor', 11.5, TX2)
+    s.save('sat_wasserwaage.svg')
+
+
+# ------------------------------------------------------------------------------------------------- DS18B20
+def ds18b20():
+    s = Svg(1000, 520, 'Temperaturfühler DS18B20 (1-Wire) · temperature probes')
+    s.board(60, 80, 220, 220, 'Satellit', 'ESP32 / C3 / S3 / C6')
+    for k, y in {'3V3': 150, 'GND': 200, 'GPIO x': 250}.items():
+        s.pin(265, y, k, TX, 'r')
+    # Bus-Leitungen
+    s.path('M272 150 H900', V33)
+    s.path('M272 200 H900', GND)
+    s.path('M272 250 H900', GREEN)
+    # Widerstand zwischen 3V3 und Daten
+    s.path('M360 150 V178', V33, 2.5)
+    s.r(348, 178, 24, 44, fill='#3A2F22', stroke=AMBER, rx=4, sw=2)
+    s.path('M360 222 V250', GREEN, 2.5)
+    s.dot(360, 150, V33)
+    s.dot(360, 250, GREEN)
+    s.t(384, 180, '4,7 kΩ', 13, AMBER, 700)
+    s.t(384, 230, 'zwischen 3,3 V und Daten', 11.5, TX2)
+    # drei Fuehler
+    for i, x in enumerate((520, 680, 840)):
+        for y, c in ((150, V33), (200, GND), (250, GREEN)):
+            s.dot(x - 30 + (y - 150) * 0.3, y, c)
+        s.path(f'M{x - 30} 150 V300', V33, 2.5)
+        s.path(f'M{x - 15} 200 V300', GND, 2.5)
+        s.path(f'M{x} 250 V300', GREEN, 2.5)
+        s.r(x - 44, 300, 60, 70, fill='#2A3038', stroke='#46505B', rx=8)
+        s.t(x - 14, 340, f'#{i + 1}', 14, TX, 700, 'middle')
+        s.r(x - 26, 370, 24, 50, fill='#8D97A2', stroke='#5E6873', rx=10, sw=1)
+    s.t(620, 450, 'bis zu 8 Fühler an einem GPIO · up to 8 probes on one pin', 12.5, TX)
+    legend(s, 40, 340, [(V33, '3,3 V (rot)'), (GND, 'GND (schwarz)'), (GREEN, 'Daten DQ (gelb)')])
+    s.r(24, 420, 560, 80)
+    s.t(44, 446, 'Im Web-IF des Satelliten: GPIO wählen, „Fühler suchen“,', 12.5, TX)
+    s.t(44, 466, 'je Fühler Name und Korrektur. Ohne 4,7 kΩ findet er keinen Fühler.', 12.5, TX)
+    s.t(44, 486, 'pick the GPIO, press search; the 4.7 kΩ pull-up is required', 11.5, TX2)
+    s.save('sat_ds18b20.svg')
+
+
+# ------------------------------------------------------------------------------------------------- Tanksonden
+def tanksonden():
+    s = Svg(1000, 610, 'Tanksonden am Satelliten · tank probes')
+    # Tank
+    tx, ty, tw, th = 520, 140, 420, 330
+    s.r(tx, ty, tw, th, fill='#141A20', stroke='#46505B', rx=18)
+    s.o.append(f'<rect x="{tx + 3}" y="{ty + th - 150}" width="{tw - 6}" height="147" rx="15" fill="{BLUE}" '
+               'fill-opacity="0.25"/>')
+    s.t(tx + tw - 16, ty + th - 14, 'Wasser · water', 12, BLUE, anchor='end')
+    stufen = [100, 80, 60, 40, 20]
+    xs = [tx + 70 + i * 62 for i in range(6)]
+    # Masse-Stange (ganz unten)
+    s.r(xs[0] - 5, ty - 30, 10, th + 18, fill='#8D97A2', stroke='#5E6873', rx=3, sw=1)
+    s.t(xs[0], ty + th + 30, 'Masse', 12, GND, 700, 'middle')
+    for i, p in enumerate(stufen):
+        x = xs[i + 1]
+        bottom = ty + th - (th - 20) * p / 100
+        s.r(x - 5, ty - 30, 10, bottom - ty + 30, fill='#C9D1D9', stroke='#8D97A2', rx=3, sw=1)
+        s.t(x, bottom + 20, f'{p} %', 12, TX, 700, 'middle')
+    # Satellit
+    s.board(40, 140, 230, 300, 'Satellit', 'je Sonde ein GPIO')
+    names = ['GND', 'GPIO a (100 %)', 'GPIO b (80 %)', 'GPIO c (60 %)', 'GPIO d (40 %)', 'GPIO e (20 %)']
+    for i, n in enumerate(names):
+        y = 200 + i * 40
+        s.pin(255, y, n, GND if i == 0 else TX, 'r', 12.5)
+        x = xs[i]
+        s.path(f'M262 {y} H{360 + i * 12} V{78 + i * 6} H{x} V{ty - 30}', GND if i == 0 else AMBER, 2.5)
+    s.r(24, 490, 470, 100)
+    s.t(44, 516, 'So misst er · how it works', 14, TX, 700)
+    s.t(44, 538, 'Steht Wasser an einer Sonde, leitet es zur Masse-Stange.', 12.5, TX)
+    s.t(44, 556, 'Angezeigt wird die höchste nasse Stufe. Pull-ups intern.', 12.5, TX)
+    s.t(44, 576, 'Strom nur beim Messen (alle 60 s) – gegen Korrosion.', 12.5, TX)
+    s.r(510, 490, 466, 100)
+    s.t(530, 516, 'Varianten · options', 14, TX, 700)
+    s.t(530, 538, 'Masse-Stange an GND oder an einen eigenen GPIO.', 12.5, TX)
+    s.t(530, 556, 'Module mit Transistor: „Kontakt = High“ wählen.', 12.5, TX)
+    s.t(530, 576, 'Oder alle Sonden über Widerstände an einen Analog-Pin.', 12.5, TX)
+    s.save('sat_tanksonden.svg')
+
+
+# ------------------------------------------------------------------------------------------------- Ein-/Ausgaenge
+def ein_ausgaenge():
+    s = Svg(1000, 560, 'Relais, Taster und Analog am Satelliten · relays, inputs and analog')
+    # Relais
+    s.r(24, 60, 310, 380)
+    s.t(44, 88, 'Schalter (Relais)', 15, TX, 700)
+    s.t(44, 108, 'switch output', 12, TX2)
+    s.board(44, 130, 110, 150, 'Satellit')
+    for k, y, c in (('GPIO', 190, AMBER), ('GND', 230, GND)):
+        s.pin(140, y, k, TX, 'r', 12)
+    s.board(214, 130, 100, 190, 'Relais', '5 V-Modul', fill='#1D2A3F')
+    for k, y in (('IN', 190), ('GND', 230), ('VCC', 270)):
+        s.pin(228, y, k, TX, 'l', 12)
+    s.path('M147 190 H221', AMBER)
+    s.path('M147 230 H221', GND)
+    s.path('M221 270 H190 V330', V33)
+    s.t(190, 350, '5 V', 13, V33, 700, 'middle')
+    s.t(44, 384, 'bis 8 Ausgänge (16 mit Relaisplatine)', 12, TX)
+    s.t(44, 402, 'aktiv Low wählbar, Zustand nach Start:', 12, TX)
+    s.t(44, 420, 'aus / an / wie zuletzt', 12, TX)
+    # Taster
+    s.r(346, 60, 310, 380)
+    s.t(366, 88, 'Eingang (Kontakt/Taster)', 15, TX, 700)
+    s.t(366, 108, 'input', 12, TX2)
+    s.board(366, 130, 110, 150, 'Satellit')
+    for k, y, c in (('GPIO', 190, GREEN), ('GND', 250, GND)):
+        s.pin(462, y, k, TX, 'r', 12)
+    s.path('M469 190 H560 V205', GREEN)
+    s.path('M469 250 H560 V235', GND)
+    s.path('M560 205 L585 228', TX, 3)
+    s.dot(560, 205, GREEN, 4)
+    s.dot(560, 235, GND, 4)
+    s.t(596, 226, 'Kontakt', 12, TX)
+    s.t(366, 384, 'bis 8 Eingänge, Pull-up intern,', 12, TX)
+    s.t(366, 402, 'Umkehren wählbar (Öffner/Schließer).', 12, TX)
+    s.t(366, 420, 'Kein Widerstand nötig.', 12, TX)
+    # Analog
+    s.r(668, 60, 308, 380)
+    s.t(688, 88, 'Analog (z. B. Spannung)', 15, TX, 700)
+    s.t(688, 108, 'analog input', 12, TX2)
+    s.board(688, 130, 110, 150, 'Satellit')
+    for k, y in (('ADC', 190), ('GND', 250)):
+        s.pin(784, y, k, TX, 'r', 12)
+    s.path('M791 190 H880', BLUE)
+    s.path('M791 250 H880', GND)
+    s.r(868, 120, 24, 50, fill='#3A2F22', stroke=AMBER, rx=4, sw=2)
+    s.r(868, 210, 24, 50, fill='#3A2F22', stroke=AMBER, rx=4, sw=2)
+    s.path('M880 170 V210', BLUE, 2.5)
+    s.dot(880, 190, BLUE)
+    s.path('M880 120 V100', RED, 2.5)
+    s.t(900, 106, '+12 V', 12, RED, 700)
+    s.t(900, 150, 'R1', 12, AMBER, 700)
+    s.t(900, 240, 'R2', 12, AMBER, 700)
+    s.t(688, 330, 'Spannungsteiler', 12, TX, 700)
+    s.t(688, 350, 'z. B. R1 47 kΩ, R2 10 kΩ: 15 V → 2,6 V', 12, TX2)
+    s.t(688, 384, 'Am Pin höchstens 3,3 V!', 12, RED, 700)
+    s.t(688, 402, 'Im Web-IF zwei Punkte eintragen', 12, TX)
+    s.t(688, 420, '(mV → Wert), bis 4 Eingänge (ADC1).', 12, TX)
+    s.r(24, 456, 952, 84, stroke=RED, dash='7 5')
+    s.t(44, 482, 'Vorsicht · caution', 14, RED, 700)
+    s.t(44, 504, 'GPIOs vertragen nur 3,3 V. 12 V nie direkt an einen Pin – Relais-Modul, Optokoppler oder Spannungsteiler nehmen.', 12.5, TX)
+    s.t(44, 524, 'Das Web-IF des Satelliten zeigt je Pin, was er kann, und warnt bei Startpins und doppelter Belegung.', 12.5, TX)
+    s.save('sat_ein_ausgaenge.svg')
+
+
+# ------------------------------------------------------------------------------------------------- Menue
+def menue():
+    s = Svg(1000, 640, 'Weboberfläche des Panels – Aufbau · web interface layout')
+    # Kopfleiste
+    s.r(24, 60, 952, 52, fill='#1D2127', stroke=LINE, rx=12)
+    s.t(48, 92, 'Simple Open Camper', 14, TX, 700)
+    s.t(220, 92, '● verbunden', 12, GREEN)
+    knoepfe = [('Rückgängig', '#262D35', TX), ('Einstellungen', '#262D35', TX), ('Regeln', '#262D35', TX),
+               ('Speichern', AMBER, '#1E1206')]
+    x = 976 - 16
+    for name, f, c in reversed(knoepfe):
+        w = 26 + len(name) * 7.6
+        x -= w
+        s.r(x, 72, w, 30, fill=f, stroke=f, rx=15)
+        s.t(x + w / 2, 92, name, 12.5, c, 700, 'middle')
+        x -= 10
+    # Spalten
+    s.r(24, 124, 220, 300)
+    s.t(44, 150, '① Geräte', 14, TX, 700)
+    for i, n in enumerate(['Licht Wohnraum', 'Gasflasche links', 'Bordbatterie', 'Heizung', 'Frischwasser', '…']):
+        s.r(40, 166 + i * 38, 188, 30, fill='#20262D', stroke=LINE, rx=8, sw=1)
+        s.t(54, 186 + i * 38, n, 12, TX2 if n == '…' else TX)
+    s.r(256, 124, 488, 300)
+    s.t(276, 150, '② Panel (Vorschau)', 14, TX, 700)
+    s.r(276, 166, 448, 220, fill='#0B0D10', stroke='#46505B', rx=10)
+    kach = [(290, 200, 100, 70, AMBER), (400, 200, 100, 70, '#181D22'), (510, 200, 200, 70, '#181D22'),
+            (290, 280, 100, 92, '#181D22'), (400, 280, 100, 92, BLUE), (510, 280, 200, 92, '#181D22')]
+    for kx, ky, kw, kh, kf in kach:
+        s.r(kx, ky, kw, kh, fill=kf, stroke='#272E36', rx=10, sw=1)
+    s.r(276, 166, 448, 24, fill='#11151A', stroke='#11151A', rx=8, sw=0)
+    s.t(290, 183, 'Seite 1   Seite 2   +', 11.5, TX2)
+    s.t(500, 408, 'Raster · Größe ziehen · langes Drücken = Regler', 11.5, TX2, anchor='middle')
+    s.r(756, 124, 220, 300)
+    s.t(776, 150, '③ Eigenschaften', 14, TX, 700)
+    for i, n in enumerate(['Name', 'Symbol', 'Größe', 'Farbe / Anzeige', 'Verschieben', 'Entfernen']):
+        s.t(776, 184 + i * 34, n, 12.5, RED if n == 'Entfernen' else TX)
+        s.path(f'M776 {192 + i * 34} H956', LINE, 1)
+    # Einstellungen
+    s.r(24, 436, 952, 184)
+    s.t(44, 462, '④ Einstellungen – Reiter wie im Menü des Panels (je nach Panel und Firmware)', 14, TX, 700)
+    reiter = ['Netzwerk', 'MQTT', 'Anzeige', 'Geräte', 'Gas/Heizung', 'Victron', 'Votronic', 'RS485', 'Akkus (BMS)',
+              'Power Stations', 'Sensoren', 'Kühlbox', 'Fahrzeug', 'Wasserwaage', 'Ton & Musik', 'Shelly (BT)',
+              'Zigbee', 'Sicherung', 'Info']
+    x, y = 44, 478
+    for n in reiter:
+        w = 22 + len(n) * 7.4
+        if x + w > 956:
+            x, y = 44, y + 40
+        s.r(x, y, w, 30, fill='#20262D', stroke=LINE, rx=15, sw=1)
+        s.t(x + w / 2, y + 20, n, 12.5, TX, 600, 'middle')
+        x += w + 10
+    s.t(44, 606, 'Am Handy: Leiste unten mit Geräte · Panel · Einstellungen · Regeln.', 12, TX2)
+    s.save('menue_weboberflaeche.svg')
+
+
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True)
+    wasserwaage()
+    ds18b20()
+    tanksonden()
+    ein_ausgaenge()
+    menue()

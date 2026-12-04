@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1000" height="640" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700" text-anchor="start">Weboberfläche des Panels – Aufbau · web interface layout</text>
+<rect x="24" y="60" width="952" height="52" rx="12" fill="#1D2127" stroke="#272E36" stroke-width="2"/>
+<text x="48" y="92" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">Simple Open Camper</text>
+<text x="220" y="92" fill="#5BD38A" font-size="12" text-anchor="start">● verbunden</text>
+<rect x="865.6" y="72" width="94.39999999999999" height="30" rx="15" fill="#F3A43B" stroke="#F3A43B" stroke-width="2"/>
+<text x="912.8000000000001" y="92" fill="#1E1206" font-size="12.5" font-weight="700" text-anchor="middle">Speichern</text>
+<rect x="784.0" y="72" width="71.6" height="30" rx="15" fill="#262D35" stroke="#262D35" stroke-width="2"/>
+<text x="819.8" y="92" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="middle">Regeln</text>
+<rect x="649.2" y="72" width="124.8" height="30" rx="15" fill="#262D35" stroke="#262D35" stroke-width="2"/>
+<text x="711.6" y="92" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="middle">Einstellungen</text>
+<rect x="537.2" y="72" width="102.0" height="30" rx="15" fill="#262D35" stroke="#262D35" stroke-width="2"/>
+<text x="588.2" y="92" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="middle">Rückgängig</text>
+<rect x="24" y="124" width="220" height="300" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="44" y="150" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">① Geräte</text>
+<rect x="40" y="166" width="188" height="30" rx="8" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="54" y="186" fill="#E9EDF1" font-size="12" text-anchor="start">Licht Wohnraum</text>
+<rect x="40" y="204" width="188" height="30" rx="8" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="54" y="224" fill="#E9EDF1" font-size="12" text-anchor="start">Gasflasche links</text>
+<rect x="40" y="242" width="188" height="30" rx="8" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="54" y="262" fill="#E9EDF1" font-size="12" text-anchor="start">Bordbatterie</text>
+<rect x="40" y="280" width="188" height="30" rx="8" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="54" y="300" fill="#E9EDF1" font-size="12" text-anchor="start">Heizung</text>
+<rect x="40" y="318" width="188" height="30" rx="8" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="54" y="338" fill="#E9EDF1" font-size="12" text-anchor="start">Frischwasser</text>
+<rect x="40" y="356" width="188" height="30" rx="8" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="54" y="376" fill="#8D97A2" font-size="12" text-anchor="start">…</text>
+<rect x="256" y="124" width="488" height="300" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="276" y="150" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">② Panel (Vorschau)</text>
+<rect x="276" y="166" width="448" height="220" rx="10" fill="#0B0D10" stroke="#46505B" stroke-width="2"/>
+<rect x="290" y="200" width="100" height="70" rx="10" fill="#F3A43B" stroke="#272E36" stroke-width="1"/>
+<rect x="400" y="200" width="100" height="70" rx="10" fill="#181D22" stroke="#272E36" stroke-width="1"/>
+<rect x="510" y="200" width="200" height="70" rx="10" fill="#181D22" stroke="#272E36" stroke-width="1"/>
+<rect x="290" y="280" width="100" height="92" rx="10" fill="#181D22" stroke="#272E36" stroke-width="1"/>
+<rect x="400" y="280" width="100" height="92" rx="10" fill="#3C8DFF" stroke="#272E36" stroke-width="1"/>
+<rect x="510" y="280" width="200" height="92" rx="10" fill="#181D22" stroke="#272E36" stroke-width="1"/>
+<rect x="276" y="166" width="448" height="24" rx="8" fill="#11151A" stroke="#11151A" stroke-width="0"/>
+<text x="290" y="183" fill="#8D97A2" font-size="11.5" text-anchor="start">Seite 1   Seite 2   +</text>
+<text x="500" y="408" fill="#8D97A2" font-size="11.5" text-anchor="middle">Raster · Größe ziehen · langes Drücken = Regler</text>
+<rect x="756" y="124" width="220" height="300" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="776" y="150" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">③ Eigenschaften</text>
+<text x="776" y="184" fill="#E9EDF1" font-size="12.5" text-anchor="start">Name</text>
+<path d="M776 192 H956" fill="none" stroke="#272E36" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776" y="218" fill="#E9EDF1" font-size="12.5" text-anchor="start">Symbol</text>
+<path d="M776 226 H956" fill="none" stroke="#272E36" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776" y="252" fill="#E9EDF1" font-size="12.5" text-anchor="start">Größe</text>
+<path d="M776 260 H956" fill="none" stroke="#272E36" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776" y="286" fill="#E9EDF1" font-size="12.5" text-anchor="start">Farbe / Anzeige</text>
+<path d="M776 294 H956" fill="none" stroke="#272E36" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776" y="320" fill="#E9EDF1" font-size="12.5" text-anchor="start">Verschieben</text>
+<path d="M776 328 H956" fill="none" stroke="#272E36" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776" y="354" fill="#FF6A5C" font-size="12.5" text-anchor="start">Entfernen</text>
+<path d="M776 362 H956" fill="none" stroke="#272E36" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="436" width="952" height="184" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="44" y="462" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">④ Einstellungen – Reiter wie im Menü des Panels (je nach Panel und Firmware)</text>
+<rect x="44" y="478" width="81.2" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="84.6" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Netzwerk</text>
+<rect x="135.2" y="478" width="51.6" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="161.0" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">MQTT</text>
+<rect x="196.79999999999998" y="478" width="73.80000000000001" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="233.7" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Anzeige</text>
+<rect x="280.6" y="478" width="66.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="313.8" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Geräte</text>
+<rect x="357.0" y="478" width="103.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="408.7" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Gas/Heizung</text>
+<rect x="470.4" y="478" width="73.80000000000001" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="507.29999999999995" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Victron</text>
+<rect x="554.2" y="478" width="81.2" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="594.8000000000001" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Votronic</text>
+<rect x="645.4000000000001" y="478" width="59.0" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="674.9000000000001" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">RS485</text>
+<rect x="714.4000000000001" y="478" width="103.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="766.1000000000001" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Akkus (BMS)</text>
+<rect x="827.8000000000001" y="478" width="125.60000000000001" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="890.6" y="498" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Power Stations</text>
+<rect x="44" y="518" width="81.2" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="84.6" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Sensoren</text>
+<rect x="135.2" y="518" width="73.80000000000001" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="172.1" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Kühlbox</text>
+<rect x="219.0" y="518" width="81.2" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="259.6" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Fahrzeug</text>
+<rect x="310.2" y="518" width="103.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="361.9" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Wasserwaage</text>
+<rect x="423.6" y="518" width="103.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="475.3" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Ton &amp; Musik</text>
+<rect x="537.0" y="518" width="103.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="588.7" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Shelly (BT)</text>
+<rect x="650.4" y="518" width="66.4" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="683.6" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Zigbee</text>
+<rect x="726.8" y="518" width="88.60000000000001" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="771.0999999999999" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Sicherung</text>
+<rect x="825.4" y="518" width="51.6" height="30" rx="15" fill="#20262D" stroke="#272E36" stroke-width="1"/>
+<text x="851.1999999999999" y="538" fill="#E9EDF1" font-size="12.5" font-weight="600" text-anchor="middle">Info</text>
+<text x="44" y="606" fill="#8D97A2" font-size="12" text-anchor="start">Am Handy: Leiste unten mit Geräte · Panel · Einstellungen · Regeln.</text>
+</svg>

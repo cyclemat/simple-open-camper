@@ -37,7 +37,7 @@
 - ⚡ **Power Stations** per Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS (Fossibot, AFERIY, Sydpower): Ladestand, Leistung, AC-/DC-Ausgang schalten
 - 💧 **SuperSense-Tankmodul** *(Beta)* – bis zu vier Tanksensoren per Bluetooth
 - 💧 **Simarine STRx** *(STR1 getestet, STR2/STR3 Beta)* – Tanksensoren STR1/STR2/STR3 per Bluetooth-Broadcast, offen oder verschlüsselt
-- 📐 **Wasserwaage** *(mit MPU-6050 getestet, Ruuvi Beta)* – Wohnwagen (Seite und Stützrad in cm) oder Reisemobil (Keilhöhe je Rad), Sensor: Satellit
+- 📐 **[Wasserwaage](Wasserwaage)** *(mit MPU-6050 getestet, Ruuvi Beta)* – Wohnwagen (Seite und Stützrad in cm) oder Reisemobil (Keilhöhe je Rad), Sensor: Satellit
   mit MPU-6050 oder Ruuvi Tag; Nullpunkt und Einbaulage nur im Editor, mit Assistent
 - 🔊 **Ton & Musik** *(Beta, nur P4)* – Warn- und Hinweistöne und Ansagen per Regel über den Lautsprecher-Anschluss;
   MP3-Musik von der SD-Karte gibt es als **Gimmick** obendrauf
@@ -52,8 +52,11 @@
 - 📱 **Live-Ansicht** – das Panel im Browser bzw. am Handy bedienen (`/live`), mit Passwort
 - 🔐 **Tailscale** *(Beta, P4 und rundes Panel)* – Editor und Weboberfläche von unterwegs, ohne offenen Port und ohne
   Cloud: Panel per Link-Anmeldung ins eigene Tailnet
-- 🧩 **Regeln** *(Beta, P4 und rundes Panel)* – Automationen mit grafischen Bausteinen (Blockly) im Editor, z. B. Bewegungslicht,
-  Licht per Taster, Dimmen per Taster
+- 🧩 **[Regeln](Regeln)** *(Beta, P4, rundes Panel, Freenove 2,8")* – Automationen mit grafischen Bausteinen (Blockly) im
+  Editor, z. B. Bewegungslicht, Licht per Taster, Dimmen per Taster, Akku-Warnung
+- 📱 **Nachrichten aufs Handy über ntfy** (am CrowPanel P4 getestet) – kostenlose App ohne Konto; was gemeldet wird,
+  legen die [Regeln](Regeln#nachrichten-aufs-handy-ntfy) fest (Wiederholsperre, Nachtruhe)
+- 🚽 **Thetford iNDUS** *(Beta, ungetestet)* – Grau-/Schwarzwasser, Kartuschen und Meldungen per Bluetooth, siehe [Sensoren](Sensoren)
 
 **Drei Betriebsarten**
 

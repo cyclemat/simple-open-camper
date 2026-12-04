@@ -1,0 +1,53 @@
+# 📐 Wasserwaage (Wohnwagen und Reisemobil) *(mit MPU-6050 getestet)*
+
+Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
+
+- **Wohnwagen:** welche Seite wie viele Zentimeter anheben (Spurweite) und das **Stützrad** wie viele Zentimeter
+  hoch- oder runterkurbeln (Abstand Achse–Stützrad).
+- **Reisemobil:** die **Keilhöhe je Rad** in Zentimetern (Radstand, Spurweite). Ist die nötige Höhe größer als die
+  höchste Stufe der Auffahrkeile, wird es rot („Keile zu klein“). Ein Rad bleibt immer bei 0 – das ist der höchste Punkt.
+- Kachel: größte Neigung in Grad, darunter der nächste Schritt („Vorne rechts 6,5 cm auffahren“). Grün = gerade
+  (ab Werk bis 0,3°), Bernstein = fast gerade (bis 1,5°), Rot = schief bzw. Keile zu klein. Kachel antippen =
+  Draufsicht mit Zentimetern an den Rädern und Libelle.
+
+## Sensor
+
+Zwei Möglichkeiten:
+
+- **Satellit mit MPU-6050** (GY-521-Platine, wenige Euro) – erfolgreich getestet. Der Satellit glättet die Werte
+  (Wackeln, Wind) und schickt sie ans Panel.
+- **Ruuvi Tag** *(Beta, ungetestet)* – unter **Einstellungen → Sensoren** hinzufügen; die Wasserwaage nutzt seinen
+  Beschleunigungssensor (Datenformat 5). Ohne Kabel.
+
+### MPU-6050 anschließen
+
+![MPU-6050 am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_wasserwaage.svg)
+
+Vier Leitungen: **3,3 V → VCC**, **GND → GND**, **SDA → SDA**, **SCL → SCL**. Die Pins sind im Web-IF des Satelliten
+wählbar; die Tabelle im Bild zeigt die üblichen. **AD0** offen lassen (Adresse 0x68) – nur wenn schon ein anderes
+Gerät auf 0x68 sitzt, AD0 an 3,3 V legen und im Web-IF 0x69 wählen. Beim ESP32-C3 mit OLED teilt sich der MPU-6050
+die Pins mit dem Display (SDA GPIO 5, SCL GPIO 6); das OLED zeigt dann selbst eine Libelle.
+
+Im **Web-IF des Satelliten** (Karte MPU-6050): einschalten, Pins und Adresse wählen, speichern. Danach meldet der Satellit
+die Neigung längs und quer ans Panel. Beruhigung (Tiefpass, Median, Zeitfilter, Totband, nur bei Stillstand): siehe
+[Satelliten → Neigung beruhigen](Satelliten#-neigung-beruhigen-mpu-6050).
+
+**Wo** der Sensor sitzt, ist egal – das Fahrzeug ist starr, die Neigung ist überall gleich. Die Zentimeter rechnet das
+Panel nur aus dem Winkel und den Fahrzeugmaßen. Wichtig ist nur, **wie herum** er eingebaut ist.
+
+## Im Panel einrichten
+
+**Nur im Editor** (Einstellungen → **Wasserwaage**), absichtlich nicht am Panel, damit niemand den
+Nullpunkt aus Versehen verstellt:
+
+1. Einschalten, **Sensor** und **Fahrzeug** (Wohnwagen/Reisemobil) wählen, **Maße** eintragen (Spurweite; Wohnwagen:
+   Achse bis Stützrad; Reisemobil: Radstand und höchste Keilstufe).
+2. Fahrzeug auf einem ebenen Platz gerade hinstellen (mit einer echten Wasserwaage prüfen) und **Nullpunkt setzen**.
+   Danach muss der Sensor nicht genau gerade eingebaut sein – auch schräg oder (Ruuvi) senkrecht an der Wand geht.
+3. **Einbaulage:** angeben, wohin die Kante/der Pfeil des Sensors zeigt (vorne, rechts, hinten, links) und ob links/
+   rechts vertauscht ist – **oder den Assistenten nehmen**: „Assistent starten“, dann die Front anheben (Reisemobil:
+   mit beiden Vorderrädern auf die Keile fahren; Wohnwagen: Stützrad hochkurbeln) und „Weiter“. Optional danach die
+   rechte Seite anheben und „Weiter“ – damit prüft er auch links/rechts. Der Assistent stellt die Einbaulage selbst
+   ein, auch wenn der Sensor schräg zur Fahrtrichtung sitzt.
+
+Vorzeichen in der Weboberfläche: längs + = Front tiefer, quer + = rechte Seite höher. API: `/api/level`.
