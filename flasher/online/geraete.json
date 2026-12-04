@@ -17,14 +17,14 @@
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p4-release-es-komplett.json",
      "update": "m/p4-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
     },
@@ -54,14 +54,14 @@
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p45-release-es-komplett.json",
      "update": "m/p45-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p45-release-fr-komplett.json",
      "update": "m/p45-release-fr-update.json"
     }
@@ -84,14 +84,14 @@
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p49-release-es-komplett.json",
      "update": "m/p49-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p49-release-fr-komplett.json",
      "update": "m/p49-release-fr-update.json"
     }
@@ -114,14 +114,14 @@
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p410-release-es-komplett.json",
      "update": "m/p410-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/p410-release-fr-komplett.json",
      "update": "m/p410-release-fr-update.json"
     }
@@ -137,21 +137,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws4c-release-komplett.json",
      "update": "m/ws4c-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws4c-release-es-komplett.json",
      "update": "m/ws4c-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws4c-release-fr-komplett.json",
      "update": "m/ws4c-release-fr-update.json"
     }
@@ -167,7 +167,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws4c1-release-komplett.json",
      "update": "m/ws4c1-release-update.json"
     }
@@ -183,7 +183,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws7-release-komplett.json",
      "update": "m/ws7-release-update.json"
     }
@@ -199,7 +199,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws43b-release-komplett.json",
      "update": "m/ws43b-release-update.json"
     }
@@ -215,7 +215,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ws7800-release-komplett.json",
      "update": "m/ws7800-release-update.json"
     }
@@ -231,7 +231,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/ec7s3-release-komplett.json",
      "update": "m/ec7s3-release-update.json"
     }
@@ -247,21 +247,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/rund-release-komplett.json",
      "update": "m/rund-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/rund-release-es-komplett.json",
      "update": "m/rund-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/rund-release-fr-komplett.json",
      "update": "m/rund-release-fr-update.json"
     }
@@ -293,7 +293,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/sat32-release-komplett.json",
      "update": "m/sat32-release-update.json"
     }
@@ -357,7 +357,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/sats3-release-komplett.json",
      "update": "m/sats3-release-update.json"
     }
@@ -373,7 +373,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/relay-release-komplett.json",
      "update": "m/relay-release-update.json"
     }
@@ -405,7 +405,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/satcyd-release-komplett.json",
      "update": "m/satcyd-release-update.json"
     }
@@ -421,7 +421,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/rdcyd-release-komplett.json",
      "update": "m/rdcyd-release-update.json"
     }
@@ -437,7 +437,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.23",
+     "version": "0.2.25",
      "komplett": "m/rdrund-release-komplett.json",
      "update": "m/rdrund-release-update.json"
     }
@@ -453,7 +453,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.25",
      "komplett": "m/h2-release-komplett.json"
     }
    ]
