@@ -100,6 +100,3 @@ der ursprünglichen Protokoll-Analyse ohne Lizenz. Das ist keine Rechtsberatung.
 
 
 <p align="center"><strong>CycleMat · Dein Licht. Deine Heizung. Dein Panel.</strong></p>
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

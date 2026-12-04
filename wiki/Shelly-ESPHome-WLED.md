@@ -42,6 +42,3 @@ Discovery-Geräten nichts weiter – kein Kreislauf. Wert-Vorlagen werden in der
 - In WLED **Config → Sync Interfaces → MQTT** aktivieren, denselben Broker eintragen, Device Topic
   `wled/<name>` lassen. Das Panel findet die Geräte von selbst.
 - Farbtemperatur und Effekte gehen über MQTT nicht – die stellst du weiter in der WLED-App ein.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

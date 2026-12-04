@@ -50,6 +50,3 @@ Nullpunkt aus Versehen verstellt:
    ein, auch wenn der Sensor schräg zur Fahrtrichtung sitzt.
 
 Vorzeichen in der Weboberfläche: längs + = Front tiefer, quer + = rechte Seite höher. API: `/api/level`.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

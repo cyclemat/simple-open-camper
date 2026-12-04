@@ -9,6 +9,3 @@
 - Kachel: Innentemperatur groß, Soll darunter (zweite Zone daneben).
 - **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Soll ±** je Zone. Einstellungen werden immer aus dem zuletzt
   gelesenen Stand geschrieben, nichts geraten; Reset wird nie gesendet.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

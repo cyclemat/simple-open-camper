@@ -30,6 +30,3 @@ Kein Druck, keine Werbung, keine Bezahlschranke – einfach Open Source mit Leid
 
 
 <a id="lizenz"></a>
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

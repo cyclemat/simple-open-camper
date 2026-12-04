@@ -16,7 +16,7 @@ läuft nur per Bluetooth zur SCU (siehe oben).
 
 | Gerät | Bus und Stecker | Wandler | Baud | Master | Einstellen |
 |---|---|---|---|---|---|
-| Truma CP Plus | LIN, RJ12: **Pin 3 = LIN, Pin 5 = Masse** (am Combi oder per Verteiler) | LIN-Transceiver | 9600 | CP Plus | Weboberfläche: **Gas/Heizung** |
+| Truma CP Plus | LIN, RJ12: **Pin 3 = LIN, Pin 5 = Masse** (am Combi oder per Verteiler; Pin 1/2/4/6 frei, keine 12 V – [Belegung](Truma-CP-Plus-LIN)) | LIN-Transceiver | 9600 | CP Plus | Weboberfläche: **Gas/Heizung** |
 | Alde 3020/3030 | LIN, **gelbe** RJ12-Buchse: **Pin 4 = LIN, Pin 2 = Masse** | LIN-Transceiver + Master-Widerstand | 19200 | **Panel** | Weboberfläche: **Gas/Heizung** |
 | Hobby (CI-BUS) | RS232 am LSG, Kabelsatz „Bluetooth-Modul“ von Hobby | RS232-TTL-Wandler (MAX3232) | 115200 | LSG | am Panel: **Einstellungen → Fahrzeug** |
 | Hymer Connect | – (Bluetooth) | – | – | – | Einstellungen → Fahrzeug |
@@ -74,6 +74,3 @@ gebaut, die Buchse hinten am runden Panel liefert aber 5 V und 5-V-Pegel. Dazwis
 Danach im Browser-Editor **Einstellungen → Zigbee → „Zigbee-Modul verwenden“** einschalten (ab Werk aus) und Geräte
 anlernen; dort lassen sie sich auch umbenennen, einstellen und entfernen. Neue Geräte bekommen von selbst eine Kachel.
 Die Belegung stammt aus Elecrows Schaltplan – vor dem Löten nachmessen. **Nie 5 V oder 5-V-Pegel direkt an das H2!**
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

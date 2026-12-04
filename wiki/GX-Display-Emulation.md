@@ -75,6 +75,3 @@ Eingeschaltet wird sie im Browser-Editor mit **„Victron-Übersicht am runden D
 4. Optional: unter **Füllstände** einzelne Tanks und Sensoren abwählen, und unter **Einstellungen → Anzeige**
    „Nur das Einstellungs-Symbol zeigen“ wählen – dann verschwinden Seitenreiter und Uhr oben, die Seiten wechselst du
    durch Wischen.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

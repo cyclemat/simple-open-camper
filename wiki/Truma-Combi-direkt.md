@@ -50,6 +50,24 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 **2. LIN-Leitung zur Combi**
 - RJ12-Buchse an der **Combi**: **Pin 3 = LIN**, **Pin 5 = Masse**. Das **CP Plus abstecken** (bzw. gar nicht erst anschließen).
 
+**RJ12-Belegung am Truma-Bus**
+
+![RJ12-Belegung](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_truma.svg)
+
+| Pin | Belegung | Anschluss |
+|---|---|---|
+| 1, 2, 4, 6 | – | nicht anschließen |
+| **3** | **LIN** | an **LIN** am Transceiver |
+| **5** | **Masse (GND)** | an **GND** am Transceiver |
+
+- **Zählweise:** Stecker mit den **Kontakten zu dir**, **Rastnase weg von dir**, **Kabel nach unten** – dann ist **Pin 1
+  links**. In der Buchse spiegelbildlich.
+- **Keine 12 V an der Buchse** – der Transceiver bekommt seine 12 V aus dem Bordnetz (mit Sicherung).
+- ⚠️ **Gedrehte Kabel:** Viele RJ12-Telefonkabel sind gedreht (Pin *n* → Pin *7 − n*). Am anderen Ende liegt LIN dann
+  auf **Pin 4** und Masse auf **Pin 2**. Ein gerades (1:1) Kabel nehmen oder am Gerät messen.
+- **Vor dem Anschließen messen:** Pin 5 ↔ Karosserie = Durchgang; Pin 3 ↔ Pin 5 = etwa Bordspannung in Ruhe, schwankt
+  bei Datenverkehr.
+
 **3. In der Weboberfläche einschalten**
 - Weboberfläche → **Einstellungen (Zahnrad) → Gas/Heizung** → **„Heizung am LIN-Bus“**.
 - **Heizung: Truma Combi direkt (ohne CP Plus, Beta)** wählen, darunter **Combi Gas** oder **Combi D (Diesel)**.
@@ -83,6 +101,3 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 - Nach dem Ausschalten sendet das Panel noch 20 s weiter (sonst würde die Combi beim Abschalten den Boiler anwerfen).
 - Fehlt das Panel (Strom weg, Neustart), bekommt die Combi keine Befehle mehr – wie bei einem abgesteckten CP Plus.
 - Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus, Combi direkt **oder** Alde).
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

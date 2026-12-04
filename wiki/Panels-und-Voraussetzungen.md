@@ -352,6 +352,3 @@ am eigenen Board nachmessen.
 - **Startpins** (beim Einschalten nicht nach Masse ziehen): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
 - **LIN (CP Plus, Alde)**, Hobby CI-BUS, Votronic und RS485: Schnittstelle und Pins wählt man in der Weboberfläche;
   das Panel prüft, ob sie schon ein anderes Modul nutzt.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

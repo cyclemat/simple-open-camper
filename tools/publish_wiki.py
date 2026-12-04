@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Schiebt das erzeugte Wiki (wiki/*.md, siehe tools/make_wiki.py) ins GitHub-Wiki des Haupt-Repos.
+"""Schiebt das Wiki (wiki/*.md – eigenständig gepflegt, nicht mehr aus der README erzeugt) ins GitHub-Wiki.
 
 Voraussetzungen (einmalig):
   1. Das Repo ist oeffentlich (bei privaten Repos gibt es das Wiki nur mit bezahltem GitHub-Tarif).
   2. Im Repo unter Settings -> Features "Wikis" einschalten.
   3. Im Reiter "Wiki" einmal "Create the first page" -> Speichern (erst dann legt GitHub das Wiki-Repo an).
-Danach: python tools/publish_wiki.py   (erzeugt das Wiki neu und ersetzt alle Seiten)
+Danach: python tools/publish_wiki.py   (ersetzt alle Seiten im GitHub-Wiki durch wiki/*.md)
 """
 import json
 import os
@@ -32,7 +32,6 @@ if info.get('visibility') != 'PUBLIC':
 if not info.get('hasWikiEnabled'):
     sys.exit('Abbruch: Im Repo unter Settings -> Features "Wikis" einschalten und im Reiter Wiki einmal die erste Seite speichern.')
 
-run([sys.executable, os.path.join(ROOT, 'tools', 'make_wiki.py')])
 tmp = tempfile.mkdtemp(prefix='soc-wiki-')
 try:
     run(['git', 'clone', '-q', 'https://github.com/%s.wiki.git' % SLUG, tmp])
@@ -48,7 +47,7 @@ try:
         sys.exit(0)
     # anonyme GitHub-Adresse statt privater E-Mail
     run(['git', '-c', 'user.name=cyclemat', '-c', 'user.email=6072436+cyclemat@users.noreply.github.com',
-         'commit', '-q', '-m', 'Wiki aus der README aktualisiert'], cwd=tmp)
+         'commit', '-q', '-m', 'Wiki aktualisiert'], cwd=tmp)
     run(['git', 'push', '-q'], cwd=tmp)
     print('Wiki veroeffentlicht: https://github.com/%s/wiki' % SLUG)
 finally:

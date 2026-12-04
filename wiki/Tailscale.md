@@ -23,6 +23,3 @@
   noch nicht einstellbar.
 - Tipp: Andere Geräte im Camper (Satelliten, GX, Zusatzdisplays) erreichst du von unterwegs am einfachsten über einen
   Router mit Tailscale als „Subnet Router“ (z. B. GL.iNet).
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

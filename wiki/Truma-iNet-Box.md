@@ -58,6 +58,3 @@ das Panel nicht dran (und umgekehrt).
   Über das Panel geht Lüften nur mit **[Truma Combi direkt](Truma-Combi-direkt)**.
 - Statt Box per Bluetooth geht auch **[Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)** (Panel per Kabel als
   „iNet Box“) oder ohne CP Plus **[Truma Combi direkt](Truma-Combi-direkt)**.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

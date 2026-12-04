@@ -30,6 +30,3 @@ die Adresse eintragen (Panel-WLAN: `192.168.4.1`, sonst die IP aus Einstellungen
 **Einstellungen:** Zurück-Taste **lange** drücken – Adresse, Tailscale an/aus, Panel neu suchen, Auth-Key (statt
 Browser-Anmeldung), Bildschirm anlassen, Vollbild, gespeichertes Passwort löschen, von Tailscale abmelden.
 Tailscale läuft nur, solange die App genutzt wird (nach 2 min im Hintergrund aus).
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

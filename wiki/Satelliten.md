@@ -156,6 +156,3 @@ falls die Platine anders herum eingebaut ist.
 
 Auf dem Panel wird daraus die **[Wasserwaage](Sensoren)**:
 Kachel mit Zentimetern je Seite/Rad, Einrichten im Editor mit eigenem Nullpunkt und Assistent für die Einbaulage.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

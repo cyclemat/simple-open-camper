@@ -59,6 +59,24 @@ Welche Pins am Panel:
 - RJ12-Buchse am **Combi**: **Pin 3 = LIN**, **Pin 5 = Masse**. Oder mit einem RJ12-Verteiler zwischen Combi und CP Plus
   einschleifen – das CP Plus bleibt angeschlossen.
 
+**RJ12-Belegung am Truma-Bus**
+
+![RJ12-Belegung](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_truma.svg)
+
+| Pin | Belegung | Anschluss |
+|---|---|---|
+| 1, 2, 4, 6 | – | nicht anschließen |
+| **3** | **LIN** | an **LIN** am Transceiver |
+| **5** | **Masse (GND)** | an **GND** am Transceiver |
+
+- **Zählweise:** Stecker mit den **Kontakten zu dir**, **Rastnase weg von dir**, **Kabel nach unten** – dann ist **Pin 1
+  links**. In der Buchse spiegelbildlich.
+- **Keine 12 V an der Buchse** – der Transceiver bekommt seine 12 V aus dem Bordnetz (mit Sicherung).
+- ⚠️ **Gedrehte Kabel:** Viele RJ12-Telefonkabel sind gedreht (Pin *n* → Pin *7 − n*). Am anderen Ende liegt LIN dann
+  auf **Pin 4** und Masse auf **Pin 2**. Ein gerades (1:1) Kabel nehmen oder am Gerät messen.
+- **Vor dem Anschließen messen:** Pin 5 ↔ Karosserie = Durchgang; Pin 3 ↔ Pin 5 = etwa Bordspannung in Ruhe, schwankt
+  bei Datenverkehr.
+
 **3. In der Weboberfläche einschalten** (nicht am Display – dort gibt es diese Einstellung nicht)
 - Weboberfläche des Panels im Browser öffnen (die IP-Adresse steht am Display unter Einstellungen → Info) → **Einstellungen (Zahnrad) → Gas/Heizung** → ganz unten **„Heizung am LIN-Bus“**.
 - **Heizung: Truma CP Plus** wählen.
@@ -94,6 +112,3 @@ Welche Pins am Panel:
 - Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus **oder** Alde). Für Alde siehe [Alde](Heizung).
 - Alle Quellen und Lizenzen: [Protokoll & verwandte Projekte](Quellen-und-Lizenzen).
 - Fehlersuche: im Panel-Log stehen „CP Plus: LIN auf UARTx (RX …, TX …)“ und ggf. Prüfsummenfehler.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

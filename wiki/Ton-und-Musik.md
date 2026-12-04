@@ -24,6 +24,3 @@ Der P4 hat einen Lautsprecher-Anschluss (I2S-Verstärker). Das Panel spielt dar�
   gibt seine Puffer 20 s nach dem Abspielen wieder frei. Der Verstärker ist aus, solange nichts spielt (kein Rauschen).
 - Anschluss: Lautsprecher (z. B. 4–8 Ω, 2–3 W) an die Lautsprecher-Buchse des CrowPanel. Pins laut Elecrow-Beispielen:
   BCLK GPIO 22, LRCK GPIO 21, Daten GPIO 23, Verstärker an GPIO 30 (Low = an) – am P4 V1.2 mit Lautsprecher geprüft.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

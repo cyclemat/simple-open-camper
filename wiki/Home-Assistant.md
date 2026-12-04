@@ -44,6 +44,3 @@ Damit kein Wert im Kreis läuft (Panel → HA → Panel → HA …), gelten fest
 - Topics unter `homeassistant/` liest das Panel nie als Eingang.
 - In der HA-Auswahl im Editor sind Geräte ausgeblendet, die vom Panel selbst oder von seinen Satelliten stammen –
   die gibt es auf dem Panel ja schon direkt.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*

@@ -8,6 +8,3 @@
   sie wie eine App; quer gehalten wird das Panel größer. Mit **Tailscale** auch von unterwegs
   (`http://<name-im-tailnet>/live`).
 - Kostet am Panel nur Rechenzeit, solange jemand zuschaut; geschaltet wird über dieselben Wege wie am Bildschirm.
-
----
-*Diese Seite wird aus der [README](https://github.com/cyclemat/simple-open-camper) erzeugt (`tools/make_wiki.py`) – Änderungen bitte dort.*
