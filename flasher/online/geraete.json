@@ -205,7 +205,7 @@
    "id": "ws7",
    "sec": "panel",
    "name": "Waveshare 7\" (7B)",
-   "desc": "ESP32-S3, 1024 × 600",
+   "desc": "ESP32-S3, 1024 × 600. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt",
    "chip": "ESP32-S3",
    "src": [
     {
@@ -221,7 +221,7 @@
    "id": "ws43b",
    "sec": "panel",
    "name": "Waveshare 4,3\" (4.3B, Beta)",
-   "desc": "ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 (GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Beta: an echter Hardware noch nicht getestet",
+   "desc": "ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 (GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet",
    "chip": "ESP32-S3",
    "src": [
     {
@@ -253,7 +253,7 @@
    "id": "ws7800",
    "sec": "panel",
    "name": "Waveshare 7\" mit 800 × 480 (ohne B, Beta)",
-   "desc": "ESP32-S3-Touch-LCD-7 – das 7\" OHNE „B“ (800 × 480). RS485 an GPIO 15/16, kein CAN (liegt auf den USB-Pins). Für das 7B (1024 × 600) den Eintrag oben nehmen. Beta: an echter Hardware noch nicht getestet",
+   "desc": "ESP32-S3-Touch-LCD-7 – das 7\" OHNE „B“ (800 × 480). RS485 an GPIO 15/16, CAN an GPIO 19/20 statt der Buchse „USB“ (Flashen über „UART“). Für das 7B (1024 × 600) den Eintrag oben nehmen. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet",
    "chip": "ESP32-S3",
    "src": [
     {
@@ -269,7 +269,7 @@
    "id": "ec7s3",
    "sec": "panel",
    "name": "CrowPanel Advance 7\" mit ESP32-S3 (Beta)",
-   "desc": "Elecrow DIS02170A, 800 × 480 – das 7\" mit ESP32-S3 (nicht der P4!). Platine V1.0–V1.5, Licht und Touch über den Hilfs-Controller; SD-Karte nur mit Funktionsschalter auf „SD“. Beta: an echter Hardware noch nicht getestet",
+   "desc": "Elecrow DIS02170A, 800 × 480 – das 7\" mit ESP32-S3 (nicht der P4!). Platine V1.0–V1.5, Licht und Touch über den Hilfs-Controller; SD-Karte nur mit Funktionsschalter auf „SD“. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet",
    "chip": "ESP32-S3",
    "src": [
     {
@@ -285,7 +285,7 @@
    "id": "rund",
    "sec": "panel",
    "name": "CrowPanel 1,46\" rund",
-   "desc": "ESP32-S3, 360 × 360 mit Drehknopf (inkl. Home Assistant Beta)",
+   "desc": "ESP32-S3, 360 × 360 mit Drehknopf (inkl. Home Assistant Beta). Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt",
    "chip": "ESP32-S3",
    "src": [
     {
@@ -331,7 +331,7 @@
    "id": "sat32",
    "sec": "sat",
    "name": "Satellit ESP32",
-   "desc": "ESP32 (z. B. DevKit, WROOM)",
+   "desc": "ESP32 (z. B. DevKit, WROOM). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)",
    "chip": "ESP32",
    "src": [
     {
@@ -347,7 +347,7 @@
    "id": "satc3",
    "sec": "sat",
    "name": "Satellit ESP32-C3",
-   "desc": "ESP32-C3 (z. B. Super Mini). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen), danach wieder Updates über die Weboberfläche",
+   "desc": "ESP32-C3 (z. B. Super Mini). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)",
    "chip": "ESP32-C3",
    "src": [
     {
@@ -363,7 +363,7 @@
    "id": "satc3o",
    "sec": "sat",
    "name": "Satellit ESP32-C3 mit OLED",
-   "desc": "ESP32-C3 mit 0,42\"-OLED (72 × 40). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)",
+   "desc": "ESP32-C3 mit 0,42\"-OLED (72 × 40). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)",
    "chip": "ESP32-C3",
    "src": [
     {
@@ -379,7 +379,7 @@
    "id": "satc6",
    "sec": "sat",
    "name": "Satellit ESP32-C6",
-   "desc": "ESP32-C6. Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)",
+   "desc": "ESP32-C6. Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)",
    "chip": "ESP32-C6",
    "src": [
     {
@@ -395,7 +395,7 @@
    "id": "sats3",
    "sec": "sat",
    "name": "Satellit ESP32-S3",
-   "desc": "ESP32-S3 (DevKitC-1)",
+   "desc": "ESP32-S3 (DevKitC-1). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)",
    "chip": "ESP32-S3",
    "src": [
     {
@@ -411,7 +411,7 @@
    "id": "relay",
    "sec": "sat",
    "name": "16-Relais-Platine",
-   "desc": "ESP32 mit 2 × 74HC595",
+   "desc": "ESP32 mit 2 × 74HC595. Ab 0.2.27 größerer Programmbereich mit Updater: einmal per USB-TTL-Adapter „Nur Firmware“ (Einstellungen bleiben), danach Updates wieder über die Weboberfläche",
    "chip": "ESP32",
    "src": [
     {
@@ -443,7 +443,7 @@
    "id": "satcyd",
    "sec": "sat",
    "name": "CYD-Satellit 2,8\"",
-   "desc": "ESP32-2432S028R mit Anzeige",
+   "desc": "ESP32-2432S028R mit Anzeige. Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)",
    "chip": "ESP32",
    "src": [
     {
@@ -481,7 +481,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.26",
+     "version": "0.2.27",
      "komplett": "m/rdrund-release-komplett.json",
      "update": "m/rdrund-release-update.json"
     }
@@ -497,7 +497,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.26",
+     "version": "0.2.27",
      "komplett": "m/h2-release-komplett.json"
     }
    ]
