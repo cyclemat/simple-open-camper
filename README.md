@@ -10,7 +10,7 @@
 <p align="center">Firmware per USB direkt aus Chrome oder Edge aufspielen – ohne Download, ohne Installation.</p>
 
 <h1 align="center"><img src="assets/van-right.svg" height="36" alt=""> Simple Open Camper <img src="assets/van-left.svg" height="36" alt=""></h1>
-<h3 align="center">S.O.C. – Touch-Panel für den Camper: Zigbee2MQTT, Gas, Wasser, Heizung und Bordtechnik – lokal, ohne Cloud, ohne Home Assistant</h3>
+<h3 align="center">S.O.C. – Touch-Panel für den Camper: Heizung, Strom und Victron, Gas und Wasser, Kühlbox und Licht – lokal, ohne Cloud, ohne Home Assistant</h3>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Hardware-ESP32--P4%20%7C%20ESP32--S3-0089D0" alt="Hardware">
@@ -39,9 +39,10 @@
 
 ## 🚀 Worum geht es?
 
-Ein Wand-Panel mit Touch-Bildschirm, das Lampen und Schalter aus **Zigbee2MQTT direkt per MQTT** steuert – ohne Home
-Assistant dazwischen. Dazu liest es Gasflaschen, Tanks, Akkus, Victron-Geräte und die Heizung im Wohnmobil oder
-Wohnwagen. Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
+Ein Bordpanel mit Touch-Bildschirm für Wohnmobil und Wohnwagen – alles Wichtige an einer Stelle: Es **steuert die
+Heizung** (Truma, Alde, Dieselheizung), zeigt **Akkus, Victron- und GX-Geräte** – auf Wunsch als ganze Seite wie ein
+Victron-GX-Display –, liest **Gas und Tanks**, regelt **Kühlboxen** und schaltet **Licht und Verbraucher** – ohne Home
+Assistant dazwischen. Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
 
 - 🏠 Alles läuft **lokal** auf dem Panel – keine Cloud, kein Konto
 - 📶 Eigenes WLAN möglich (Router-Modus) – kein Heimnetz nötig
@@ -49,11 +50,15 @@ Wohnwagen. Das Layout baust du im Browser-Editor, den das Panel selbst ausliefer
 
 ## ✨ Was es kann – kurz
 
-- 💡 **Licht und Schalter:** Zigbee2MQTT, Zigbee direkt (ESP32-H2-Modul), Shelly, ESPHome/Tasmota, WLED
+- 🔥 **Heizung steuern:** Truma Combi/VarioHeat (CP Plus am LIN-Bus, Combi direkt, iNet X, iNet Box), Alde,
+  Dieselheizungen – Ein/Aus, Solltemperatur, Stufe, Boiler und Energieart; Truma-Störungen im Klartext
+- 🔋 **Strom, Victron und GX:** Victron per Bluetooth, Cerbo GX und andere GX-Geräte, GX-Display-Ansicht, Votronic,
+  Akkus mit Bluetooth-BMS, am CAN-Bus oder RS485-Kabel, Power Stations mit schaltbaren Ausgängen
+- 🧊 **Kühlboxen:** Kompressor-Kühlboxen (Alpicool, IceCube u. a.) – Temperatur, Ein/Aus und Solltemperatur
 - ⛽ **Gas und Tanks:** Truma LevelControl, Mopeka, Senso4s, SuperSense, Simarine STRx, Tanksonden am Satelliten
-- 🔥 **Heizung:** Truma Combi/VarioHeat (CP Plus am LIN-Bus, Combi direkt, iNet X, iNet Box), Alde, Dieselheizungen
-- 🔋 **Strom:** Victron per Bluetooth und Cerbo GX, Votronic, Akkus mit Bluetooth-BMS, Power Stations
-- 🌡️ **Sensoren und mehr:** BTHome, Ruuvi, SwitchBot, Kühlboxen, Wasserwaage für Wohnwagen und Reisemobil
+- 💡 **Licht und Schalter:** Zigbee direkt (ESP32-H2-Modul), Zigbee2MQTT, Shelly, ESPHome/Tasmota, WLED, Relais und
+  Dimmer an Satelliten
+- 🌡️ **Sensoren und mehr:** BTHome, Ruuvi, SwitchBot, Wasserwaage für Wohnwagen und Reisemobil
 - 🛰️ **Satelliten:** kleine ESP32 für Relais, Dimmer, Sensoren und Tanksonden – per WLAN oder RS485
 - 📲 **Fernzugriff:** App „S.O.C. Live“, Live-Ansicht im Browser, Tailscale, Home Assistant
 - 🧩 **Regeln:** Automationen mit grafischen Bausteinen im Editor

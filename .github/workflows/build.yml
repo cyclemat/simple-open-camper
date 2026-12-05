@@ -201,11 +201,13 @@ jobs:
 
   # Wie die lokale Runde (build_all.ps1 -Release): release_local.py --ohne-vorher legt alle gebauten Firmwares nach
   # release/ (Komplettdateien inkl. Updater bzw. Zigbee-Treiber, ota/, Partitionstabellen), make_flasher.py erzeugt
-  # den Online-Flasher. Was nicht gebaut wurde (Fehler), bleibt wie es ist. release/README.md bleibt von Hand gepflegt.
+  # den Online-Flasher. release/README.md bleibt von Hand gepflegt.
+  # Nur wenn ALLE Bauten durchgegangen sind: 0.2.27 hat bei Fehlern trotzdem veroeffentlicht – neue Flasher-Eintraege
+  # (Speicheraufteilung) mit alter Firmware, dazu eine Discord-Meldung ohne neue Panel-Firmware.
   publish:
     name: Firmware nach release/ und in den Flasher
     needs: [build, drivers]
-    if: ${{ !cancelled() && inputs.veroeffentlichen && github.ref == 'refs/heads/main' }}
+    if: ${{ success() && inputs.veroeffentlichen && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

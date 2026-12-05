@@ -180,7 +180,8 @@ void setup() {
     esp_task_wdt_reconfigure(&slow);
     // Umstieg von 2 x 4 MB auf 2 x 6 MB: altes Dateisystem (liegt noch an der alten Stelle) vorher einlesen
     size_t moved = fs_migrate_collect();
-    log_w(moved ? "Neue Speicheraufteilung: Dateisystem zieht um …" : "Dateisystem wird eingerichtet (erster Start) …");
+    if (moved) log_w("Neue Speicheraufteilung: Dateisystem zieht um …");   // log_w braucht ein festes Format
+    else log_w("Dateisystem wird eingerichtet (erster Start) …");
     if (!LittleFS.begin(true)) log_e("LittleFS konnte nicht eingebunden werden");
     else if (moved) fs_migrate_restore();
     uint32_t mask = 0;

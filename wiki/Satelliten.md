@@ -56,7 +56,7 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 | ⛽ Truma LevelControl, 🛢️ Mopeka, ☀️ Victron | per Bluetooth | dieselben Module wie im Panel |
 | 🔋 Akkus, Power Stations, Renogy, Sensoren *(Beta)* | per Bluetooth, bis 6 Geräte | dasselbe Akku-Modul wie im Panel: alle Werte, Power-Station-Ausgänge schaltbar |
 | 🔥 Dieselheizung, ❄️ Kühlbox *(Beta)* | per Bluetooth | am Panel bedienbar (Ein/Aus, Stufe bzw. Soll) |
-| 🔥 Heizung am LIN-Bus *(Beta)* | Truma CP Plus, Truma Combi direkt, Alde Compact | LIN-Transceiver an einer seriellen Schnittstelle; am Panel Heizungskachel mit Bedienseite |
+| 🔥 Heizung am LIN-Bus *(Beta)* | Truma CP Plus, Truma Combi direkt, Alde Compact | LIN-Transceiver an einer seriellen Schnittstelle; am Panel Heizungskachel mit Bedienseite. Nur ESP32-C3, -C6 und -S3 (beim klassischen ESP32 reicht der Speicher nicht) |
 | 💧 Tanksonden | bis 4 Tanks, je bis 5 Sonden | Stangen verschiedener Länge, jede mit eigener Prozentstufe |
 | 🌡️ DS18B20 | bis 8 Fühler an einem GPIO | 1-Wire, Fühler per Knopf suchen, Korrektur je Fühler |
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe oben) | zwei Punkte zum Umrechnen von mV in den Wert |

@@ -10,7 +10,7 @@
 <p align="center">Flash the firmware via USB straight from Chrome or Edge – no download, no installation.</p>
 
 <h1 align="center"><img src="assets/van-right.svg" height="36" alt=""> Simple Open Camper <img src="assets/van-left.svg" height="36" alt=""></h1>
-<h3 align="center">S.O.C. – touch panel for your camper: Zigbee2MQTT, gas, water, heating and on-board systems – local, no cloud, no Home Assistant</h3>
+<h3 align="center">S.O.C. – touch panel for your camper: heating, power and Victron, gas and water, fridge and lights – local, no cloud, no Home Assistant</h3>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Hardware-ESP32--P4%20%7C%20ESP32--S3-0089D0" alt="Hardware">
@@ -39,9 +39,10 @@
 
 ## 🚀 What is it?
 
-A wall panel with a touch screen that controls lights and switches from **Zigbee2MQTT directly over MQTT** – no Home
-Assistant in between. It also reads gas bottles, tanks, batteries, Victron devices and the heating system of your
-motorhome or caravan. You build the layout in the browser editor served by the panel itself.
+An on-board panel with a touch screen for motorhomes and caravans – everything important in one place: it **controls
+the heating** (Truma, Alde, diesel heater), shows **batteries, Victron and GX devices** – optionally as a whole page
+like a Victron GX display –, reads **gas and tanks**, controls **fridges** and switches **lights and loads** – no Home
+Assistant in between. You build the layout in the browser editor served by the panel itself.
 
 - 🏠 Everything runs **locally** on the panel – no cloud, no account
 - 📶 Own Wi-Fi possible (router mode) – no home network needed
@@ -49,11 +50,15 @@ motorhome or caravan. You build the layout in the browser editor served by the p
 
 ## ✨ What it does – in short
 
-- 💡 **Lights and switches:** Zigbee2MQTT, Zigbee direct (ESP32-H2 module), Shelly, ESPHome/Tasmota, WLED
+- 🔥 **Heating control:** Truma Combi/VarioHeat (CP Plus on the LIN bus, Combi direct, iNet X, iNet Box), Alde,
+  diesel heaters – on/off, target temperature, level, boiler and energy source; Truma faults in plain language
+- 🔋 **Power, Victron and GX:** Victron via Bluetooth, Cerbo GX and other GX devices, GX display view, Votronic,
+  batteries with Bluetooth BMS, on the CAN bus or RS485 cable, power stations with switchable outputs
+- 🧊 **Fridges:** compressor fridges (Alpicool, IceCube and others) – temperature, on/off and target temperature
 - ⛽ **Gas and tanks:** Truma LevelControl, Mopeka, Senso4s, SuperSense, Simarine STRx, tank probes on satellites
-- 🔥 **Heating:** Truma Combi/VarioHeat (CP Plus on the LIN bus, Combi direct, iNet X, iNet Box), Alde, diesel heaters
-- 🔋 **Power:** Victron via Bluetooth and Cerbo GX, Votronic, batteries with Bluetooth BMS, power stations
-- 🌡️ **Sensors and more:** BTHome, Ruuvi, SwitchBot, fridges, spirit level for caravans and motorhomes
+- 💡 **Lights and switches:** Zigbee direct (ESP32-H2 module), Zigbee2MQTT, Shelly, ESPHome/Tasmota, WLED, relays and
+  dimmers on satellites
+- 🌡️ **Sensors and more:** BTHome, Ruuvi, SwitchBot, spirit level for caravans and motorhomes
 - 🛰️ **Satellites:** small ESP32 boards for relays, dimmers, sensors and tank probes – via Wi-Fi or RS485
 - 📲 **Remote access:** app "S.O.C. Live", live view in the browser, Tailscale, Home Assistant
 - 🧩 **Rules:** automations with graphical blocks in the editor

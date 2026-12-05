@@ -7,9 +7,11 @@ and cable.
 <p align="center">Flash firmware for panels, satellites and accessories via USB straight from Chrome or Edge – no download, no installation.</p>
 <p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – English help in <code>#help</code> · 🇩🇪 <a href="Home">Deutsch</a></p>
 
-A wall panel with a 7-inch touch screen (1024 × 600) that controls lights and switches from **Zigbee2MQTT directly
-over MQTT** – no Home Assistant in between. It also reads gas bottles, tanks, Victron devices and the heating system
-of your motorhome. You build the layout in the browser editor served by the panel itself.
+An on-board panel with a touch screen for motorhomes and caravans – everything important in one place: it **controls
+the heating** (Truma, Alde, diesel heater), shows **batteries, Victron and GX devices** – optionally as a whole page
+like a Victron GX display –, reads **gas and tanks**, controls **fridges** and switches **lights and loads** – no Home
+Assistant in between. You build the layout in the browser editor served by the panel itself.
+All features in detail: [Features](EN-Features).
 
 > 💡 **How it started:** I run Home Assistant in my own caravan – but just for lights and a few readings, that
 > system draws too much power in the long run. I was looking for something more frugal. That is how the panel
