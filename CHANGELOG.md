@@ -23,6 +23,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   ist danach leer). *(Beta, am Gerät noch ungetestet)*
 
 **Verbessert**
+- **Satelliten ESP32-C3, C3-OLED, C6 und SmartShunt-C3:** neue Speicheraufteilung wie beim CYD – 2944 KB für die
+  Firmware plus kleiner Updater statt zwei Firmware-Plätzen mit je 1,9 MB. Die Firmware war seit 0.2.24 zu groß für
+  den alten Platz und startete aus dem Flasher nicht. **Einmal im Online-Flasher aufspielen** („Nur Firmware“ behält
+  die Einstellungen), danach gehen Updates wieder über die Weboberfläche. Ein Update von 0.2.24 über die Weboberfläche
+  lehnt der Satellit ab (passt nicht) und läuft unverändert weiter. *(Beta – Updater auf C3/C6 noch ungetestet)*
 - **Englische Übersetzung vollständig** (vorher fehlten rund 840 Texte, u. a. in den Einstellungen am Panel, bei
   Akkus, Power Stations, Sensoren, Satelliten, Zigbee und Hymer – sie erschienen auf Deutsch).
 - Debug-Log: Die Zustandszeile (jede Minute) zeigt jetzt auch Bluetooth – ob das Panel lauscht (mit/ohne Whitelist),

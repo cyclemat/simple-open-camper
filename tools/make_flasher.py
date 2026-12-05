@@ -42,6 +42,10 @@ P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicherauftei
 # Freenove 2,8" seit 0.2.24-Korrektur mit 2 x 6 MB (partitions_p4.csv): "Nur Firmware" schreibt die Partitionstabelle mit
 # (nvs bleibt an 0x9000 -> Einstellungen bleiben; Bootloader unveraendert)
 UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)], 'ws43ben': [('ws43b-en-partitionen.bin', 0x8000)]}
+# C3/C6-Satelliten und SmartShunt seit 0.2.26 mit partitions_upd.csv (2944 KB + Updater): "Nur Firmware" schreibt
+# Partitionstabelle und Updater mit (nvs bleibt -> Einstellungen bleiben)
+for _i, _u in (('satc3', 'c3'), ('satc3o', 'c3'), ('shunt', 'c3'), ('satc6', 'c6')):
+    UPD_EXTRA[_i] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-%s.bin' % _u, 0x2F0000)]
 for _i in P4_IDS:
     UPD_EXTRA[_i] = P4_UPD_EXTRA
 # Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
@@ -97,12 +101,12 @@ DEVICES = [
      'nicht getestet. Ab 0.2.24 neue Speicheraufteilung (2 × 6 MB): „Nur Firmware“ behält die Einstellungen, '
      'Kachel-Anordnung und Regeln vorher sichern', 'ESP32-S3', 'panel-freenove-28.bin', 'freenove28-panel', False),
     ('sat32', 'sat', 'Satellit ESP32', 'ESP32 (z. B. DevKit, WROOM)', 'ESP32', 'satellit-esp32.bin', 'esp32', False),
-    ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini)', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
-    ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),
-    ('satc6', 'sat', 'Satellit ESP32-C6', 'ESP32-C6', 'ESP32-C6', 'satellit-esp32-c6.bin', 'esp32-c6', False),
+    ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen), danach wieder Updates über die Weboberfläche', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
+    ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),
+    ('satc6', 'sat', 'Satellit ESP32-C6', 'ESP32-C6. Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C6', 'satellit-esp32-c6.bin', 'esp32-c6', False),
     ('sats3', 'sat', 'Satellit ESP32-S3', 'ESP32-S3 (DevKitC-1)', 'ESP32-S3', 'satellit-esp32-s3.bin', 'esp32-s3', False),
     ('relay', 'sat', '16-Relais-Platine', 'ESP32 mit 2 × 74HC595', 'ESP32', 'satellit-relay16.bin', 'esp32-relay16', False),
-    ('shunt', 'sat', 'SmartShunt-Satellit', 'ESP32-C3 Super Mini + INA228 (Beta)', 'ESP32-C3', 'satellit-shunt-c3.bin', 'shunt-c3', False),
+    ('shunt', 'sat', 'SmartShunt-Satellit', 'ESP32-C3 Super Mini + INA228 (Beta). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C3', 'satellit-shunt-c3.bin', 'shunt-c3', False),
     ('satcyd', 'sat', 'CYD-Satellit 2,8"', 'ESP32-2432S028R mit Anzeige', 'ESP32', 'satellit-cyd.bin', 'esp32-cyd', True),
     ('rdcyd', 'sat', 'Zusatzdisplay CYD 2,8"', 'zeigt Kacheln des Hauptpanels', 'ESP32', 'zusatzdisplay-cyd.bin', 'esp32-cyd-remote', True),
     ('rdrund', 'sat', 'Zusatzdisplay rund 1,46"', 'CrowPanel 1,46" als Zusatzdisplay', 'ESP32-S3', 'zusatzdisplay-146.bin', 'crowpanel-146-remote', False),
