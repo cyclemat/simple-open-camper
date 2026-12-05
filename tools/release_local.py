@@ -45,10 +45,12 @@ ENVS = [
     ('crowpanel-p4-sock32', 'p4-sock32', 'panel-crowpanel-p4'),
     ('crowpanel-p4-sock32-es', 'p4-sock32', 'panel-crowpanel-p4-es'),
     ('crowpanel-p4-sock32-fr', 'p4-sock32', 'panel-crowpanel-p4-fr'),
+    ('crowpanel-p4-sock32-en', 'p4-sock32', 'panel-crowpanel-p4-en'),
     # CrowPanel Advanced 5" (Beta): eigene Firmware (800x480, RGB); 9"/10,1" nehmen die 7"-Dateien
     ('crowpanel-p4-5', 'p4-sock32', 'panel-crowpanel-p4-5'),
     ('crowpanel-p4-5-es', 'p4-sock32', 'panel-crowpanel-p4-5-es'),
     ('crowpanel-p4-5-fr', 'p4-sock32', 'panel-crowpanel-p4-5-fr'),
+    ('crowpanel-p4-5-en', 'p4-sock32', 'panel-crowpanel-p4-5-en'),
     # Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (Beta, rund 720x720): Chip-Revision 3 aus p4-rund4/ (eigenes Framework),
     # aeltere Chips (v1.x) aus p4-sock32/
     ('waveshare-p4-4c', 'p4-rund4', 'panel-waveshare-p4-4c'),

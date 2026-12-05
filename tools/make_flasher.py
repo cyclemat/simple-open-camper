@@ -29,10 +29,10 @@ TESTS = {
 
 # Sprachvarianten aus release/ (eigene Quelle je Sprache): Geraet -> [(Kuerzel, Datei, Bezeichnung)]
 LANGS = {
-    'p4': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
-    'p45': [('es', 'panel-crowpanel-p4-5-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-5-fr.bin', 'Français (Französisch)')],
-    'p49': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
-    'p410': [('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
+    'p4': [('en', 'panel-crowpanel-p4-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
+    'p45': [('en', 'panel-crowpanel-p4-5-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-5-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-5-fr.bin', 'Français (Französisch)')],
+    'p49': [('en', 'panel-crowpanel-p4-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
+    'p410': [('en', 'panel-crowpanel-p4-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
     'rund': [('es', 'panel-crowpanel-146-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-146-fr.bin', 'Français (Französisch)')],
     'ws4c': [('es', 'panel-waveshare-p4-4c-es.bin', 'Español (Spanisch)'), ('fr', 'panel-waveshare-p4-4c-fr.bin', 'Français (Französisch)')],
 }

@@ -21,6 +21,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   **Speicheraufteilung des P4** (2 × 6 MB Programm statt 2 × 4 MB – die 4-MB-Bereiche waren zu über 90 % voll).
   Einstellungen bleiben beim Umstieg erhalten, die **Kachel-Anordnung vorher sichern** (das Dateisystem liegt neu und
   ist danach leer). *(Beta, am Gerät noch ungetestet)*
+- 🇬🇧 **CrowPanel Advanced P4 auf Englisch** (7"/9"/10,1" und 5"): im Online-Flasher als Sprache „English“ neben
+  Deutsch, Spanisch und Französisch (Victron-Beta #17).
 
 **Verbessert**
 - **Satelliten ESP32-C3, C3-OLED, C6 und SmartShunt-C3:** neue Speicheraufteilung wie beim CYD – 2944 KB für die
