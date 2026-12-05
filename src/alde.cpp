@@ -31,7 +31,8 @@ void alde_set_electric(uint8_t) {}
 #include "freertos/task.h"
 
 // Einstellungen aus der Weboberflaeche (alde_start)
-static uart_port_t U = UART_NUM_1, s_red_u = UART_NUM_2;
+// Startwerte; die echten Schnittstellen kommen aus den Einstellungen. C3/C6 haben kein UART_NUM_2.
+static uart_port_t U = UART_NUM_1, s_red_u = (uart_port_t)(UART_NUM_MAX - 1);
 static uint16_t s_model = ALDE_MODEL;
 static uint32_t s_baud = ALDE_BAUD;
 static LinCfg s_pins;

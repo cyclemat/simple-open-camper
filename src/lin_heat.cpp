@@ -50,7 +50,7 @@ void load() {
   if (s_loaded) return;
   s_loaded = true;
   LinCfg c;
-  c.uart = LIN_DEF_UART;
+  c.uart = LIN_DEF_UART < SOC_UART_HP_NUM ? LIN_DEF_UART : SOC_UART_HP_NUM - 1;   // C3/C6: nur UART 0 und 1
   c.rx = LIN_DEF_RX;
   c.tx = LIN_DEF_TX;
   c.en = LIN_DEF_EN;
