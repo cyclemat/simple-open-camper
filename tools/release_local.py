@@ -77,9 +77,12 @@ ENVS = [
 ]
 WITH_UPDATER = {'esp32-cyd-remote'}
 # Seit 0.2.26: C3/C6-Satelliten und SmartShunt mit partitions_upd.csv – Komplettdatei mit dem Updater ihres Chips
-# Umgebung -> (Chip fuer esptool, Updater-Umgebung im Ordner satellite)
-WITH_UPDATER_CHIP = {'esp32-c3': ('esp32c3', 'esp32-c3-updater'), 'esp32-c3-oled': ('esp32c3', 'esp32-c3-updater'),
-                     'shunt-c3': ('esp32c3', 'esp32-c3-updater'), 'esp32-c6': ('esp32c6', 'esp32-c6-updater')}
+# Umgebung -> (Chip fuer esptool, Updater-Umgebung im Ordner satellite, Adresse des Updaters)
+# C6 mit eigener Aufteilung partitions_upd_c6.csv (Updater 1088 KB bei 0x2E0000)
+WITH_UPDATER_CHIP = {'esp32-c3': ('esp32c3', 'esp32-c3-updater', '0x2F0000'),
+                     'esp32-c3-oled': ('esp32c3', 'esp32-c3-updater', '0x2F0000'),
+                     'shunt-c3': ('esp32c3', 'esp32-c3-updater', '0x2F0000'),
+                     'esp32-c6': ('esp32c6', 'esp32-c6-updater', '0x2E0000')}
 P4_BOOT, P4_PART = 'p4-bootloader.bin', 'p4-partitionen.bin'   # in release/ota/
 ESPTOOL = os.path.join(ROOT, 'satellite', '.pio', 'packages', 'tool-esptoolpy', 'esptool.py')
 # esptool braucht seine Module (rich_click …) – die hat das Python von PlatformIO
@@ -148,7 +151,7 @@ def main():
         if env in WITH_UPDATER and upd:
             merge('esp32', out, [('0x0', fac), ('0x2F0000', upd)])
         elif cu and os.path.exists(cu_bin):
-            merge(cu[0], out, [('0x0', fac), ('0x2F0000', cu_bin)])
+            merge(cu[0], out, [('0x0', fac), (cu[2], cu_bin)])
         elif cu:
             print('FEHLER: Updater %s fehlt – %s nicht veroeffentlicht' % (cu[1], env))
             os.remove(os.path.join(new, 'ota', name + '.bin'))
@@ -164,11 +167,14 @@ def main():
     # nvs bleibt an 0x9000 -> Einstellungen bleiben)
     for uenv, uname in (('esp32-c3-updater', 'updater-esp32-c3.bin'), ('esp32-c6-updater', 'updater-esp32-c6.bin')):
         f = os.path.join(ROOT, 'satellite', '.pio', 'build', uenv, 'firmware.bin')
-        if os.path.exists(f) and (not ONLY or any(WITH_UPDATER_CHIP.get(e, ('', ''))[1] == uenv for e in ONLY)):
+        if os.path.exists(f) and (not ONLY or any(WITH_UPDATER_CHIP.get(e, ('', '', ''))[1] == uenv for e in ONLY)):
             shutil.copyfile(f, os.path.join(new, 'ota', uname))
-    f = os.path.join(ROOT, 'satellite', '.pio', 'build', 'esp32-c3', 'partitions.bin')
-    if os.path.exists(f) and (not ONLY or any(e in WITH_UPDATER_CHIP for e in ONLY)):
-        shutil.copyfile(f, os.path.join(new, 'ota', 'sat-upd-partitionen.bin'))
+    # C3/C3-OLED/Shunt: partitions_upd.csv; C6: eigene partitions_upd_c6.csv
+    for penv, users, pname in (('esp32-c3', ('esp32-c3', 'esp32-c3-oled', 'shunt-c3'), 'sat-upd-partitionen.bin'),
+                               ('esp32-c6', ('esp32-c6',), 'sat-c6-partitionen.bin')):
+        f = os.path.join(ROOT, 'satellite', '.pio', 'build', penv, 'partitions.bin')
+        if os.path.exists(f) and (not ONLY or any(e in users for e in ONLY)):
+            shutil.copyfile(f, os.path.join(new, 'ota', pname))
     # P4 (eigene Aufteilung seit 0.2.7): Bootloader + Partitionstabelle fuer den Umstieg ohne Einstellungsverlust
     # (Online-Flasher "Nur Firmware": 0x2000 Bootloader, 0x8000 Partitionen, 0xe000 boot_app0, 0x10000 App)
     d = os.path.join(ROOT, 'p4-sock32', '.pio', 'build', 'crowpanel-p4-sock32')

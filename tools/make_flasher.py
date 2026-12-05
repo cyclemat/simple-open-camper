@@ -44,8 +44,10 @@ P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicherauftei
 UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)], 'ws43ben': [('ws43b-en-partitionen.bin', 0x8000)]}
 # C3/C6-Satelliten und SmartShunt seit 0.2.26 mit partitions_upd.csv (2944 KB + Updater): "Nur Firmware" schreibt
 # Partitionstabelle und Updater mit (nvs bleibt -> Einstellungen bleiben)
-for _i, _u in (('satc3', 'c3'), ('satc3o', 'c3'), ('shunt', 'c3'), ('satc6', 'c6')):
-    UPD_EXTRA[_i] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-%s.bin' % _u, 0x2F0000)]
+for _i in ('satc3', 'satc3o', 'shunt'):
+    UPD_EXTRA[_i] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-c3.bin', 0x2F0000)]
+# C6: eigene Aufteilung partitions_upd_c6.csv (2880 KB + 1088 KB, Updater bei 0x2E0000)
+UPD_EXTRA['satc6'] = [('sat-c6-partitionen.bin', 0x8000), ('updater-esp32-c6.bin', 0x2E0000)]
 for _i in P4_IDS:
     UPD_EXTRA[_i] = P4_UPD_EXTRA
 # Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
