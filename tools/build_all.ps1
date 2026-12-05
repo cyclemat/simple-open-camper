@@ -21,6 +21,7 @@ $sum = Join-Path $root 'build_summary.txt'
 $jobs = @(
     @('.', 'waveshare-7b'),
     @('.', 'waveshare-43b'),
+    @('.', 'waveshare-43b-en'),
     @('.', 'waveshare-7-800'),
     @('.', 'crowpanel-s3-7'),
     @('p4-sock32', 'crowpanel-p4-sock32'),

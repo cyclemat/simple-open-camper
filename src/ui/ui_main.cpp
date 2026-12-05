@@ -765,13 +765,59 @@ static void create_tile(const Tile &t) {
   s_tiles.push_back(tu);
 }
 
+// Name und Unterzeile auf eine Zeile kuerzen, Zeichen fuer Zeichen mit "…" am Ende. LVGL kuerzt mit LONG_DOT erst
+// nach dem Umbruch: ohne feste Hoehe bricht der Name in eine zweite Zeile um und schiebt sich ueber Symbol und Wert,
+// mit fester Hoehe endet die Zeile am Wortende ("Externe…" statt "Externe Steue…"). Auf kleinen Displays (Freenove
+// 320x240, 2x2-Raster) faellt das auf (Victron-Beta #15). Runde Displays haben eigene Regeln (round_fit).
+static void fit_line(lv_obj_t *l) {
+#if UI_ROUND
+  (void)l;
+#else
+  if (!l) return;
+  lv_coord_t w = lv_obj_get_style_width(l, LV_PART_MAIN);
+  if (w <= 0 || LV_COORD_IS_SPEC(w)) return;   // ohne feste Breite: nichts zu kuerzen
+  const lv_font_t *f = lv_obj_get_style_text_font(l, LV_PART_MAIN);
+  lv_coord_t h = lv_obj_get_style_height(l, LV_PART_MAIN);
+  if (h > 0 && !LV_COORD_IS_SPEC(h) && h >= 2 * lv_font_get_line_height(f)) return;   // bewusst mehrzeilig
+  lv_coord_t ls = lv_obj_get_style_text_letter_space(l, LV_PART_MAIN);
+  const char *txt = lv_label_get_text(l);
+  lv_point_t sz;
+  lv_txt_get_size(&sz, txt, f, ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+  if (sz.x <= w) return;
+  lv_font_glyph_dsc_t g;
+  const char *dots = lv_font_get_glyph_dsc(f, &g, 0x2026, 0) ? "\xE2\x80\xA6" : "...";
+  std::string s(txt);
+  while (!s.empty()) {
+    size_t n = s.size() - 1;
+    while (n > 0 && ((uint8_t)s[n] & 0xC0) == 0x80) n--;   // nie ein halbes UTF-8-Zeichen stehen lassen
+    s.resize(n);
+    while (!s.empty() && (s.back() == ' ' || s.back() == '.')) s.pop_back();
+    std::string cut = s + dots;
+    lv_txt_get_size(&sz, cut.c_str(), f, ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    if (sz.x <= w) {
+      (lv_label_set_text)(l, cut.c_str());   // Text ist schon uebersetzt
+      return;
+    }
+  }
+#endif
+}
+
+static void tile_fit(TileUi &t) {
+  fit_line(t.name);
+  fit_line(t.sub);
+}
+
 static void tiles_update_one(const std::string &key) {
   for (auto &t : s_tiles)
-    if (t.key == key && t.sio) sio_paint(t, true);
+    if (t.key == key && t.sio) {
+      sio_paint(t, true);
+      tile_fit(t);
+    }
 }
 
 static void tiles_update(bool force) {
   for (auto &t : s_tiles) {
+    uint32_t sig0 = t.sig;
     if (t.gas) gas_paint(t, force);
     else if (t.vic) vic_paint(t, force);
     else if (t.heat) heat_paint(t, force);
@@ -780,6 +826,7 @@ static void tiles_update(bool force) {
     else if (t.icon_only) icon_paint(t, force);
 #endif
     else tile_paint(t, force);
+    if (force || t.sig != sig0) tile_fit(t);   // nur nach neuem Text, sonst jede Runde Messen
   }
 }
 

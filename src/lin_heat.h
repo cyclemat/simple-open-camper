@@ -30,6 +30,7 @@ void lin_set_cfg(const LinCfg &c);           // speichern und sofort anwenden
 uint8_t lin_dev();                           // gewaehltes Geraet (LIN_OFF, LIN_CPPLUS, LIN_ALDE)
 std::string lin_status();                    // leer = laeuft
 bool lin_uses(int uart, int rx, int tx);     // fuer RS485: belegt die Heizung diese Schnittstelle oder Pins?
+void lin_default_pins(int &rx, int &tx);     // Werks-Buchse dieses Panels (fuer die Vorbelegung im Editor), -1 = keine
 #else
 #define WITH_LIN 0
 inline void lin_begin() {}
@@ -38,4 +39,5 @@ inline void lin_set_cfg(const LinCfg &) {}
 inline uint8_t lin_dev() { return LIN_OFF; }
 inline std::string lin_status() { return ""; }
 inline bool lin_uses(int, int, int) { return false; }
+inline void lin_default_pins(int &rx, int &tx) { rx = -1; tx = -1; }
 #endif

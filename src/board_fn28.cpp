@@ -20,7 +20,7 @@
 #define FN28_LCD_INVERT 1   // Freenove-Einstellung TFT_INVERSION_ON
 #endif
 #ifndef FN28_TOUCH_ROT
-#define FN28_TOUCH_ROT 0    // Drehung des Touch gegenueber dem Bild (0..7), falls Beruehrungen gespiegelt ankommen
+#define FN28_TOUCH_ROT 2    // Touch um 180 Grad gegenueber dem Bild gedreht (am Geraet: links oben traf rechts unten, Victron-Beta #15)
 #endif
 
 static const int PIN_BL = 45, PIN_BAT = 9, PIN_RGB = 42;

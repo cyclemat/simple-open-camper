@@ -1337,6 +1337,10 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   l["rx"] = lc.rx;
   l["tx"] = lc.tx;
   l["en"] = lc.en;
+  int drx = -1, dtx = -1;
+  lin_default_pins(drx, dtx);   // Werks-Buchse dieses Panels (Vorbelegung im Editor)
+  l["def_rx"] = drx;
+  l["def_tx"] = dtx;
   l["model"] = lc.model;
   l["baud"] = lc.baud;
   l["cks"] = lc.cks;

@@ -97,6 +97,9 @@ static bool s_wl_too_many = false;                   // mehr Geraete als Plaetze
 static uint32_t s_wl_built = 0, s_wl_open_until = 0, s_wl_last_open = 0;
 static bool s_wl_active = false;                     // laufender Scan nutzt die Whitelist
 static std::vector<NimBLEAddress> s_wl_cur;          // Inhalt der im Controller gesetzten Whitelist
+// Empfangszaehler fuer die Zustandszeile im Debug-Log (Fehlersuche "kein Empfang", Issue #7)
+static std::atomic<uint32_t> s_cnt_adv{0}, s_cnt_vic{0};
+static std::atomic<uint8_t> s_wl_n{0};
 // Webinterface/App in Benutzung: passiv nur noch sparsam lauschen – WLAN und Bluetooth teilen sich die Antenne.
 #if BOARD_P4
 static const uint16_t SCAN_BUSY_WINDOW = 16;   // ungenutzt: P4 drosselt seit 2026-12-03 nicht mehr (siehe Ablauf)
@@ -399,6 +402,28 @@ static void census_report() {
   s_cen = nullptr;
 }
 
+// Zustandszeile im Debug-Log: Suchlauf (aus/passiv/aktiv, Whitelist), empfangene Pakete je Minute seit dem letzten
+// Aufruf, davon Victron, und mit wie vielen Geraeten das Panel gerade verbunden ist
+std::string truma_ble_status() {
+  static uint32_t last_ms = 0, last_adv = 0, last_vic = 0;
+  uint32_t now = millis(), adv = s_cnt_adv, vic = s_cnt_vic;
+  if (!s_ble_ready) return "BT aus";
+  bool scanning = NimBLEDevice::getScan()->isScanning();
+  std::string r = std::string("BT ") + (!scanning ? "Suche steht" : s_scan_passive ? "lauscht" : "sucht aktiv");
+  if (scanning && s_wl_active) r += " (Whitelist " + std::to_string(s_wl_n.load()) + ")";
+  if (scanning && s_scan_busy) r += " (sparsam)";
+  if (last_ms && now - last_ms >= 1000) {
+    uint32_t dt = now - last_ms;
+    r += ", " + std::to_string((uint32_t)((uint64_t)(adv - last_adv) * 60000 / dt)) + " Pakete/min (Victron " +
+         std::to_string((uint32_t)((uint64_t)(vic - last_vic) * 60000 / dt)) + ")";
+  }
+  last_ms = now;
+  last_adv = adv;
+  last_vic = vic;
+  r += ", verbunden " + std::to_string(NimBLEDevice::getConnectedClients().size());
+  return r;
+}
+
 void truma_ble_census(uint16_t seconds) {
   Lock l;
   if (s_cen_until) return;   // laeuft schon
@@ -424,6 +449,7 @@ static void wl_note(const NimBLEAdvertisedDevice *dev);   // Whitelist: Adressty
 
 class ScanCB : public NimBLEScanCallbacks {
   void onResult(const NimBLEAdvertisedDevice *dev) override {
+    s_cnt_adv++;
     wl_note(dev);
     if (s_cen_until) {
       Lock l;
@@ -457,6 +483,7 @@ class ScanCB : public NimBLEScanCallbacks {
         return;
       }
       if (mid == VICTRON_MANUFACTURER_ID) {
+        s_cnt_vic++;
         if (ble_proto_on(BLE_P_VICTRON)) {
           victron_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : "");
           vctl_on_adv(mac, dev->getAddress().getType());
@@ -656,6 +683,7 @@ static void scan_start(bool setup, bool busy, const std::vector<NimBLEAddress> *
   sc->start(0, false, true);
   s_scan_busy = busy;
   s_wl_active = use_wl;
+  s_wl_n = use_wl ? (uint8_t)s_wl_cur.size() : 0;
 }
 
 static void scan_stop() {

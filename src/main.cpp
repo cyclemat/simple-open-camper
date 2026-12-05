@@ -130,6 +130,7 @@ static std::string dbg_status() {
   std::string ts = ts_status_line();
   if (!ts.empty()) s += " · " + ts;
   if (net_ap_active()) s += " · Panel-WLAN " + std::to_string(net_ap_clients()) + " Teilnehmer";
+  s += " · " + truma_ble_status();
   int used = 0, tcp = 0, udp = 0;
   debug_sockets(&used, &tcp, &udp, false);
   s += " · Sockets " + std::to_string(used) + "/" + std::to_string(CONFIG_LWIP_MAX_SOCKETS) + " (TCP " + std::to_string(tcp) +

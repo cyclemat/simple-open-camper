@@ -51,7 +51,7 @@
 // an GPIO 42, microSD per SDMMC 4 Bit (dbglog.cpp), kein Lichtsensor. Pinbelegung aus den Freenove-Unterlagen
 // (Schaltplan, Beispiele) – eigene Umsetzung. BETA, ungetestet.
 #ifndef SAT_TOUCH_ROT
-#define SAT_TOUCH_ROT 0   // Drehung des Touch gegenueber dem Bild (0..7), falls Beruehrungen gespiegelt ankommen
+#define SAT_TOUCH_ROT 2   // Touch um 180 Grad gegenueber dem Bild gedreht (am Freenove-Panel festgestellt, Victron-Beta #15)
 #endif
 #ifndef SAT_LCD_INVERT
 #define SAT_LCD_INVERT 1  // laut Freenove-Einstellung TFT_INVERSION_ON
@@ -149,13 +149,35 @@ class CydDisplay : public lgfx::LGFX_Device {   // Name bleibt, damit der Rest d
   }
 };
 #else
+// Zwei CYD-Varianten mit gleichen Pins: der alte CYD (nur Micro-USB) hat einen ILI9341, der neuere "CYD2USB"
+// (Micro-USB + USB-C) meist einen ST7789 – mit dem ILI9341-Treiber ist dessen Bild blass/ausgewaschen. Welcher Chip
+// verbaut ist, liest cyd_detect() beim Start aus (Kennung RDDID), dann wird das passende Panel eingehaengt.
+#ifndef SAT_ST7789_INVERT
+#define SAT_ST7789_INVERT 0   // ST7789 im CYD2USB: nicht invertiert (am Geraet verglichen 2026-12-04)
+#endif
 class CydDisplay : public lgfx::LGFX_Device {
   lgfx::Panel_ILI9341 panel_;
+  lgfx::Panel_ST7789 panel_st_;
   lgfx::Bus_SPI bus_;
   lgfx::Light_PWM light_;
   lgfx::Touch_XPT2046 touch_;
 
  public:
+  // ST7789 statt ILI9341 verwenden (vor init() aufrufen). Bus, Licht und Touch sind dieselben.
+  void use_st7789() {
+    panel_st_.setBus(&bus_);
+    auto c = panel_.config();   // gleiche Pins und Groesse
+    c.invert = SAT_ST7789_INVERT;
+    c.rgb_order = false;
+    c.offset_rotation = 2;   // Bild stand auf dem Kopf (CYD2USB)
+    panel_st_.config(c);
+    auto t = touch_.config();
+    t.offset_rotation = 2;   // LovyanGFX dreht den Touch mit dem Panel mit – zurueckdrehen, der Touch sitzt wie beim alten CYD
+    touch_.config(t);
+    panel_st_.setLight(&light_);
+    panel_st_.setTouch(&touch_);
+    setPanel(&panel_st_);
+  }
   CydDisplay() {
     {
       auto c = bus_.config();
@@ -234,6 +256,11 @@ static int s_per = 4;            // Kacheln pro Seite fuer Seiten ohne eigene An
 static std::vector<uint8_t> s_pl; // Kacheln je Seite (Seite 1, 2, …) aus dem Editor; danach gilt s_per
 static int s_lay = 0;            // Aufteilung, fuer die die Kacheln gerade angeordnet sind
 static uint8_t s_bright = 200;   // Helligkeit 20..255
+#if !SAT_BOARD_FN28
+static uint8_t s_lcd_mode = 0;   // Display-Chip: 0 automatisch, 1 ILI9341, 2 ST7789 (NVS "satdisp"/"lcd")
+static uint32_t s_lcd_id = 0;    // beim Start gelesene Kennung
+static bool s_lcd_st = false;    // ST7789 in Verwendung
+#endif
 static uint16_t s_dim_min = 2;   // nach so vielen Minuten ohne Beruehrung dimmen, 0 = nie
 #if SAT_REMOTE
 #define SAT_CLOCK 1   // Uhr als Bildschirmschoner (Zeit kommt vom Hauptpanel)
@@ -1952,6 +1979,11 @@ void sat_display_json(JsonObject o) {
   JsonArray pl = o["pl"].to<JsonArray>();
   for (uint8_t v : s_pl) pl.add(v);
   o["bright"] = s_bright;
+#if !SAT_BOARD_FN28
+  o["lcd"] = s_lcd_mode;                          // 0 automatisch, 1 ILI9341, 2 ST7789 (gilt nach Neustart)
+  o["lcd_chip"] = s_lcd_st ? "ST7789" : "ILI9341";  // gerade verwendet
+  o["lcd_id"] = s_lcd_id;                         // gelesene Kennung (Fehlersuche)
+#endif
   o["dim"] = s_dim_min;
   o["clock"] = SAT_CLOCK;   // Firmware kann die Uhr als Bildschirmschoner
   o["saver"] = s_saver;
@@ -2057,6 +2089,15 @@ bool sat_display_apply(JsonObjectConst c) {
       if (s_pl.size() < 16) s_pl.push_back(norm_per(v));
   }
   if (c["bright"].is<int>()) s_bright = constrain(c["bright"].as<int>(), 20, 255);
+#if !SAT_BOARD_FN28
+  if (c["lcd"].is<int>() && c["lcd"].as<int>() != s_lcd_mode) {   // Display-Chip: wirkt erst nach dem Neustart
+    s_lcd_mode = constrain(c["lcd"].as<int>(), 0, 2);
+    Preferences p;
+    p.begin("satdisp", false);
+    p.putUChar("lcd", s_lcd_mode);
+    p.end();
+  }
+#endif
   if (c["dim"].is<int>()) s_dim_min = constrain(c["dim"].as<int>(), 0, 600);
   if (c["saver"].is<int>()) s_saver = c["saver"].as<int>() ? SAT_CLOCK : 0;
 #if SAT_REMOTE
@@ -2118,6 +2159,57 @@ void sat_display_light(JsonObject o) {
 
 bool sat_display_night() { return s_auto && s_night_on; }
 
+#if !SAT_BOARD_FN28
+// Display-Chip des CYD erkennen: Kennung (Befehl 0x04, RDDID) langsam per Hand ueber die Display-Pins lesen, bevor
+// LovyanGFX den SPI-Bus uebernimmt. ST7789 meldet 85 85 52 (nach einem Leer-Takt), der ILI9341 etwas anderes.
+// Einstellung "lcd" in NVS "satdisp": 0 = automatisch, 1 = ILI9341 erzwingen, 2 = ST7789 erzwingen.
+static uint32_t cyd_read(uint8_t cmd) {   // 8 Bit Befehl, dann 32 Takte lesen (Daten bei steigender Flanke)
+  const int SCK = 14, MOSI = 13, MISO = 12, CS = 15, DC = 2;
+  pinMode(CS, OUTPUT);
+  digitalWrite(CS, HIGH);
+  pinMode(DC, OUTPUT);
+  pinMode(SCK, OUTPUT);
+  digitalWrite(SCK, LOW);
+  pinMode(MOSI, OUTPUT);
+  pinMode(MISO, INPUT);
+  delayMicroseconds(10);
+  digitalWrite(DC, LOW);   // Befehl
+  digitalWrite(CS, LOW);
+  for (int i = 7; i >= 0; i--) {
+    digitalWrite(MOSI, (cmd >> i) & 1);
+    delayMicroseconds(5);
+    digitalWrite(SCK, HIGH);
+    delayMicroseconds(5);
+    digitalWrite(SCK, LOW);
+  }
+  digitalWrite(DC, HIGH);
+  uint32_t v = 0;
+  for (int i = 0; i < 32; i++) {
+    delayMicroseconds(5);
+    digitalWrite(SCK, HIGH);
+    delayMicroseconds(5);
+    v = (v << 1) | (digitalRead(MISO) ? 1 : 0);
+    digitalWrite(SCK, LOW);
+  }
+  digitalWrite(CS, HIGH);
+  pinMode(MOSI, INPUT);
+  pinMode(SCK, INPUT);
+  return v;
+}
+static uint32_t s_lcd_d3 = 0;
+static bool cyd_detect() {
+  s_lcd_id = cyd_read(0x04);   // RDDID: ST7789 85 85 52 (mit/ohne Leer-Takt)
+  s_lcd_d3 = cyd_read(0xD3);   // ILI9341 "Read ID4": 00 93 41 nach einem Leer-Byte
+  // ST7789-Kennungen: 85 85 52 laut Datenblatt; der CYD2USB (USB-C) meldet 81 81 B3 (am Geraet gelesen 2026-12-04,
+  // Rohwert 0x40C0D9FF). Erstes und zweites Byte gleich, mit oder ohne Leer-Takt.
+  auto st_id = [](uint32_t id) { return (id >> 16) == ((id >> 8) & 0xFF) && ((id >> 16) == 0x85 || (id >> 16) == 0x81); };
+  uint32_t v = s_lcd_id;
+  bool st = st_id((v >> 7) & 0xFFFFFF) || st_id((v >> 8) & 0xFFFFFF);
+  bool ili = ((s_lcd_d3 >> 8) & 0xFFFF) == 0x9341 || (s_lcd_d3 & 0xFFFF) == 0x9341 || ((s_lcd_d3 >> 7) & 0xFFFF) == 0x9341;
+  return st && !ili;
+}
+#endif
+
 void sat_display_begin() {
 #ifdef SAT_RGB_WS2812
   rgbLedWrite(SAT_RGB_WS2812, 0, 0, 0);   // RGB-LED aus
@@ -2127,8 +2219,38 @@ void sat_display_begin() {
     digitalWrite(p, HIGH);
   }
 #endif
+#if !SAT_BOARD_FN28
+  {
+    Preferences p;
+    p.begin("satdisp", true);
+    s_lcd_mode = p.getUChar("lcd", 0);
+    p.end();
+    bool st = cyd_detect();
+    s_lcd_st = s_lcd_mode == 2 || (s_lcd_mode == 0 && st);
+    log_w("Display: Kennung 04=0x%08lX D3=0x%08lX -> %s erkannt, verwendet %s (Einstellung %s)", (unsigned long)s_lcd_id,
+          (unsigned long)s_lcd_d3,
+          st ? "ST7789" : "ILI9341", s_lcd_st ? "ST7789" : "ILI9341",
+          s_lcd_mode == 1 ? "ILI9341" : s_lcd_mode == 2 ? "ST7789" : "automatisch");
+    if (s_lcd_st) s_lcd.use_st7789();
+  }
+#endif
   s_lcd.init();
   s_lcd.setRotation(SAT_DISPLAY_ROTATION);
+#if !SAT_BOARD_FN28
+  if (s_lcd_st) {   // CYD2USB: ohne neu gesetzte Gammakurve wirkt das Bild blass (am Geraet verglichen, Variante "C")
+    s_lcd.startWrite();
+    s_lcd.writeCommand(0x26);   // GAMSET: erst Kurve 2, dann 1
+    s_lcd.writeData(0x02);
+    s_lcd.endWrite();
+    delay(120);
+    s_lcd.startWrite();
+    s_lcd.writeCommand(0x26);
+    s_lcd.writeData(0x01);
+    s_lcd.writeCommand(0xC6);   // FRCTRL2: schnellere Bildwiederholung (~111 Hz statt 60 Hz) – weniger Querlinien (Variante "D")
+    s_lcd.writeData(0x01);
+    s_lcd.endWrite();
+  }
+#endif
   touch_cal_load();
   load_cfg();
   if (SAT_LDR_PIN >= 0) {
@@ -2348,7 +2470,101 @@ static void web_tick(uint32_t now) {
 }
 #endif
 
+// Display-Werte live ausprobieren ueber die serielle Schnittstelle (115200), ohne neu zu bauen. Zeile + Enter:
+//   lcd c6 01        Befehl 0xC6 mit Daten 0x01 ans Display (beliebig viele Datenbytes, hex)
+//   lcd inv 0|1      Farbumkehr aus/an
+//   lcd hell 0..255  Hintergrundlicht
+//   lcd spi 1..80    SPI-Takt in MHz
+//   lcd rot 0..7     Drehung (Bild und Touch)
+//   lcd test         Testbild (Verlaeufe, Kacheln) – die Oberflaeche pausiert
+//   lcd ui           zurueck zur Oberflaeche
+// Nur fuer die Fehlersuche: nichts wird gespeichert, ein Neustart stellt alles zurueck.
+static bool s_lcd_hold = false;
+static void lcd_testbild() {
+#if SAT_SPLASH
+  if (SPLASH_CYD_JPG_LEN) {   // Startbild: daran sieht man Linien und Farben am besten
+    s_lcd.drawJpg(SPLASH_CYD_JPG, SPLASH_CYD_JPG_LEN, 0, 0);
+    return;
+  }
+#endif
+  s_lcd.fillScreen(s_lcd.color888(0x0F, 0x12, 0x15));
+  int w = s_lcd.width(), h = s_lcd.height();
+  for (int x = 0; x < w; x++) {
+    uint8_t g = x * 255 / (w - 1);
+    s_lcd.drawFastVLine(x, 0, 30, s_lcd.color888(g, g, g));
+    s_lcd.drawFastVLine(x, 30, 20, s_lcd.color888(g, 0, 0));
+    s_lcd.drawFastVLine(x, 50, 20, s_lcd.color888(0, g, 0));
+    s_lcd.drawFastVLine(x, 70, 20, s_lcd.color888(0, 0, g));
+  }
+  int kw = (w - 30) / 2, kh = h - 110;
+  s_lcd.fillRoundRect(10, 100, kw, kh, 18, s_lcd.color888(0x18, 0x1D, 0x22));
+  s_lcd.drawRoundRect(10, 100, kw, kh, 18, s_lcd.color888(0x27, 0x2E, 0x36));
+  s_lcd.fillRoundRect(20 + kw, 100, kw, kh, 18, s_lcd.color888(0xF3, 0xA4, 0x3B));
+  s_lcd.setTextColor(s_lcd.color888(0xE9, 0xED, 0xF1));
+  s_lcd.setTextSize(2);
+  s_lcd.setCursor(22, 112);
+  s_lcd.print("Text hell");
+  s_lcd.setTextColor(s_lcd.color888(0x8D, 0x97, 0xA2));
+  s_lcd.setCursor(22, 140);
+  s_lcd.print("Text grau");
+  s_lcd.setTextColor(s_lcd.color888(0x1E, 0x12, 0x06));
+  s_lcd.setCursor(30 + kw, 112);
+  s_lcd.print("Bernstein");
+}
+static void lcd_serial() {
+  static char line[64];
+  static uint8_t n = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c != '\n' && c != '\r') {
+      if (n < sizeof(line) - 1) line[n++] = c;
+      continue;
+    }
+    line[n] = 0;
+    n = 0;
+    if (strncmp(line, "lcd ", 4)) continue;
+    const char *a = line + 4;
+    if (!strncmp(a, "spi ", 4)) {   // SPI-Takt in MHz (z. B. 10, 20, 27, 40)
+      int mhz = constrain(atoi(a + 4), 1, 80);
+      if (auto *pn = s_lcd.getPanel())
+        if (auto *bus = pn->getBus()) bus->setClock(mhz * 1000000UL);
+      if (s_lcd_hold) lcd_testbild();
+    } else if (!strncmp(a, "hell ", 5)) {
+      s_lcd.setBrightness(constrain(atoi(a + 5), 0, 255));
+    } else if (!strncmp(a, "inv ", 4)) {
+      s_lcd.invertDisplay(atoi(a + 4));
+    } else if (!strncmp(a, "rot ", 4)) {
+      s_lcd.setRotation(atoi(a + 4) & 7);
+      if (!s_lcd_hold) lv_obj_invalidate(lv_scr_act());
+    } else if (!strcmp(a, "test")) {
+      s_lcd_hold = true;
+      lcd_testbild();
+    } else if (!strcmp(a, "ui")) {
+      s_lcd_hold = false;
+      lv_obj_invalidate(lv_scr_act());
+    } else {   // Rohbefehl: hex-Bytes, erstes = Befehl
+      uint8_t b[16];
+      int k = 0;
+      char *e;
+      for (const char *p = a; *p && k < 16; p = e) {
+        long v = strtol(p, &e, 16);
+        if (e == p) break;
+        b[k++] = (uint8_t)v;
+      }
+      if (!k) continue;
+      s_lcd.startWrite();
+      s_lcd.writeCommand(b[0]);
+      for (int i = 1; i < k; i++) s_lcd.writeData(b[i]);
+      s_lcd.endWrite();
+      if (s_lcd_hold) lcd_testbild();
+    }
+    Serial.printf("lcd ok: %s\n", line + 4);
+  }
+}
+
 void sat_display_loop() {
+  lcd_serial();
+  if (s_lcd_hold) return;   // Testbild steht (lcd test)
   if (s_cal_req) {
     s_cal_req = false;
     touch_cal_run();

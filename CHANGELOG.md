@@ -3,6 +3,53 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.26 – 2026-12-05
+
+**Neu**
+- 🔥 Truma Combi direkt: **Combi ab 2018** (Gas und Diesel) *(Beta)* – das Panel erkennt beim Start per Produkt-ID,
+  welche Combi dran ist, und spricht die neuere mit ihren eigenen Rahmen an (Befehl, Temperaturen, Spannung, Zustände,
+  Fehlernummer wie „Störung, Code 504“ bzw. „Warnung, Code …“). Erkennung und Lesen an einer Combi-Gas-Steuerplatine
+  von 2018 geprüft; Heizen/Boiler/Lüften an einer kompletten Heizung **noch ungetestet**. Ältere Combis wie bisher.
+- 📟 **CYD mit USB-C („CYD2USB“, ESP32-2432S028 mit Micro-USB + USB-C)** für Satellit, Zusatzdisplay und
+  Victron-Display: Das Display wird beim Start erkannt. Der neuere CYD hat statt des ILI9341 einen ST7789-kompatiblen
+  Chip (Panel TPM408-2.8) – mit dem alten Treiber war das Bild farblos, gespiegelt und gedreht. Jetzt stimmen Lage,
+  Farben und Touch. Die Erkennung steht im Debug-Log („Display: Kennung …“). Am CYD2USB geprüft; leichte waagerechte
+  Schlieren bleiben (Eigenschaft des Panels, per Einstellung nicht zu beheben). Alte CYDs wie bisher.
+  Für die Fehlersuche lassen sich Display-Werte über die serielle Schnittstelle live ändern (`lcd test`, `lcd ui`,
+  `lcd hell`, `lcd spi`, `lcd inv`, `lcd rot`, `lcd <Befehl> <Daten>` in hex; nichts wird gespeichert).
+- 🇬🇧 **Waveshare 4.3B auf Englisch** (Victron-Beta #13): volle Firmware `waveshare-43b-en` mit der
+  **Speicheraufteilung des P4** (2 × 6 MB Programm statt 2 × 4 MB – die 4-MB-Bereiche waren zu über 90 % voll).
+  Einstellungen bleiben beim Umstieg erhalten, die **Kachel-Anordnung vorher sichern** (das Dateisystem liegt neu und
+  ist danach leer). *(Beta, am Gerät noch ungetestet)*
+
+**Verbessert**
+- **Englische Übersetzung vollständig** (vorher fehlten rund 840 Texte, u. a. in den Einstellungen am Panel, bei
+  Akkus, Power Stations, Sensoren, Satelliten, Zigbee und Hymer – sie erschienen auf Deutsch).
+- Debug-Log: Die Zustandszeile (jede Minute) zeigt jetzt auch Bluetooth – ob das Panel lauscht (mit/ohne Whitelist),
+  wie viele Pakete je Minute ankommen (davon Victron) und mit wie vielen Geräten es verbunden ist. Zur Fehlersuche bei
+  „kein Empfang“ (#7).
+- Debug-Log: Das „Protokoll (für die Fehlersuche)“ von Akkus, Power Stations und Dieselheizung steht jetzt
+  vollständig im Debug-Log (bisher nur die Zeilen, die mit „Dieselheizung“ beginnen), ebenso die Meldungen der iNet Box
+  und die Erkennung der Combi.
+
+**Behoben**
+- Dieselheizung Booyood/Nordkapp (V2.1) *(Beta)*: zeigte dauerhaft **Fehler E1** und ließ sich deshalb **nicht
+  einschalten** (#4). Die Heizung meldet im Status immer die Fehlertabelle mit, ohne Fehlercode – das wurde als Fehler
+  gelesen. Jetzt zählt nur ein echter Fehlercode; ist wirklich ein Fehler aktiv, steht „Einschalten gesperrt“ im
+  Protokoll. Meldet die Heizung keine Spannung, steht dort „–“ statt 0,0 V.
+- Truma iNet Box per Bluetooth: Die **Meldung der Box war abgeschnitten** („Warnung Leider gibt es die Warn“, #5) und
+  Umlaute fielen weg. Jetzt kommt der ganze Satz mit Umlauten; auf der Heizungsseite bricht er um. Jede neue Meldung
+  steht auch im Protokoll. *(An einer Box noch nicht geprüft.)*
+- Freenove 2,8" (Panel und Satellit): **Touch war um 180° verdreht** – ein Tippen links oben landete rechts unten
+  (Victron-Beta #15). *(Am Gerät noch nicht geprüft.)*
+- Kacheln auf kleinen Displays: Ein langer Name wie „Wechselrichter“ brach in eine zweite Zeile um und lag dann über
+  Symbol und Wert; die Unterzeile endete schon am Wortende („Externe…“). Name und Unterzeile werden jetzt Zeichen für
+  Zeichen auf eine Zeile gekürzt („Wechselri…“, „Externe Steue…“) (#15).
+- Shelly per Bluetooth *(Beta)*: Manche Shellys (z. B. Plus RGBW PM) antworteten nicht. Das Panel schreibt die Anfrage
+  jetzt nur noch einmal (mit Bestätigung, wenn der Shelly das anbietet), wartet auf die Antwortlänge auch per
+  Benachrichtigung und bis zu 8 s. Bleibt die Antwort aus, steht im Debug-Log, woran es lag (Methode, MTU, Größe,
+  Verbindung) (#15). *(Am Gerät noch nicht geprüft.)*
+
 ## 0.2.25 – 2026-12-04
 
 **Neu**

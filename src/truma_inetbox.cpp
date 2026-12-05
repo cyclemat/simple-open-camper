@@ -125,7 +125,7 @@ static uint8_t s_fan = 0;
 static uint16_t s_water = 0;
 static float s_room = NAN, s_wtemp = NAN, s_volt = NAN;
 static uint8_t s_fault_sev = 0;                // 0 keine, 1 Warnung, 2 Stoerung, sonst unbekannt
-static char s_fault[24] = "";
+static char s_fault[100] = "";   // Meldungstext der Box (ganzer Satz, UTF-8)
 static uint32_t s_last_rx_ms = 0;
 static uint8_t s_want_target = 20;             // Solltemperatur fuer das naechste Einschalten
 static char s_status[96] = "Nicht gekoppelt";
@@ -218,17 +218,37 @@ static float read_meas(NimBLERemoteCharacteristic *c, bool volt) {
   if (volt) return v > 0 && v <= 40 ? v : NAN;
   return v >= -40 && v <= 100 ? v : NAN;
 }
-// Meldung: [0] Schwere, Rest Text; leer oder nur Nullen = keine
+// Meldung: [0] Schwere, Rest Text; leer oder nur Nullen = keine. Der Text ist ein ganzer Satz mit Umlauten (UTF-8):
+// vollstaendig uebernehmen, nur gueltige UTF-8-Zeichen, Steuerzeichen als Leerzeichen, keine doppelten Leerzeichen.
 static void read_fault(NimBLERemoteCharacteristic *c, uint8_t &sev, char *txt, size_t txt_n) {
-  uint8_t b[64];
+  uint8_t b[128];
   size_t n;
   if (!read_raw(c, b, n, sizeof(b))) return;
   while (n && !b[n - 1]) n--;
   if (!n || sev) return;   // keine Meldung, oder es gibt schon eine (Heizung zuerst)
   sev = b[0];
   size_t k = 0;
-  for (size_t i = 1; i < n && k + 1 < txt_n; i++)
-    if (b[i] >= 32 && b[i] < 127) txt[k++] = b[i];
+  for (size_t i = 1; i < n;) {
+    uint8_t ch = b[i];
+    size_t len = ch < 0x80 ? 1 : (ch & 0xE0) == 0xC0 ? 2 : (ch & 0xF0) == 0xE0 ? 3 : (ch & 0xF8) == 0xF0 ? 4 : 0;
+    bool ok = len && i + len <= n;
+    for (size_t j = 1; ok && j < len; j++) ok = (b[i + j] & 0xC0) == 0x80;
+    if (!ok) {   // kaputtes Byte: ueberspringen
+      i++;
+      continue;
+    }
+    if (len == 1 && ch < 32) {
+      if (k && txt[k - 1] != ' ' && k + 1 < txt_n) txt[k++] = ' ';
+    } else if (len == 1 && ch == ' ' && (!k || txt[k - 1] == ' ')) {
+      // doppeltes Leerzeichen weglassen
+    } else {
+      if (k + len >= txt_n) break;   // passt nicht mehr ganz: lieber kuerzer als ein halbes Zeichen
+      memcpy(txt + k, b + i, len);
+      k += len;
+    }
+    i += len;
+  }
+  while (k && txt[k - 1] == ' ') k--;
   txt[k] = 0;
 }
 
@@ -250,7 +270,7 @@ static void poll() {
   s_od_polled = true;
   float room = read_meas(s_c_room, false), wt = read_meas(s_c_wtemp, false), volt = read_meas(s_c_volt, true);
   uint8_t sev = 0;
-  char txt[24] = "";
+  char txt[sizeof(s_fault)] = "";
   read_fault(s_c_fault_h, sev, txt, sizeof(txt));
   read_fault(s_c_fault_p, sev, txt, sizeof(txt));
   Lock l;
@@ -264,6 +284,8 @@ static void poll() {
   s_room = room;
   s_wtemp = wt;
   s_volt = volt;
+  if (s_fault_sev != sev || strcmp(s_fault, txt))   // nur bei Aenderung, damit Rueckmeldungen den ganzen Text zeigen
+    log_w("iNet Box: Meldung Schwere %u: %s", sev, sev ? txt : "(keine)");
   s_fault_sev = sev;
   strncpy(s_fault, txt, sizeof(s_fault) - 1);
   if (t) {
@@ -579,7 +601,7 @@ bool inetbox_get(TrumaHeatInfo &o) {
   o.error = s_fault_sev ? (s_fault_sev == 1 ? 1 : 2) : 0;
   o.age_s = s_last_rx_ms ? (int32_t)((millis() - s_last_rx_ms) / 1000) : -1;
   o.busy = uxQueueMessagesWaiting(s_wq) > 0;
-  char b[96];
+  char b[sizeof(s_fault) + 32];
   if (s_ready && s_fault_sev) {
     snprintf(b, sizeof(b), s_fault_sev == 1 ? tr("Warnung %s") : tr("Störung %s"), s_fault[0] ? s_fault : "?");
     o.status = b;

@@ -34,6 +34,17 @@ static const uint32_t RESET_MAX_MS = 120000;
 static const uint32_t BOOST_MAX_MS = 40UL * 60 * 1000;
 static const uint32_t LISTEN_MS = 1500;          // vor dem ersten Senden lauschen (fremder Master?)
 static const uint32_t CYCLE_PAUSE_MS = 100;
+// Combi ab 2018 (Gas 0x0340, Diesel 0x0320): ganz andere Rahmen als die aeltere Combi – Befehl 0x20, Rueckmeldung
+// 0x21/0x22 (Aufbau nach den Protokolldaten, am Pruefstand mit einer Combi-Gas-Platine von 2018 gegengeprueft).
+// Welche Combi dran ist, erkennt das Panel per Produkt-ID (B2, Lieferant 0x4617 + Geraete-ID).
+static const uint8_t F18_CMD = 0x20, F18_INFO1 = 0x21, F18_INFO2 = 0x22;
+static const uint16_t SUPPLIER = 0x4617;
+static const uint16_t FID_GAS_2018 = 0x0340, FID_DIESEL_2018 = 0x0320, FID_DIESEL_OLD = 0x0310, FID_GAS_OLD = 0x0301;
+static const uint32_t DETECT_RETRY_MS = 30000;
+enum Gen : uint8_t { GEN_UNKNOWN = 0, GEN_OLD = 1, GEN_2018 = 2 };
+static uint8_t s_gen = GEN_UNKNOWN;    // erkannte Combi (unbekannt: wie bisher die aeltere Combi ansprechen)
+static uint16_t s_fid = 0;             // erkannte Geraete-ID (0 = keine Antwort)
+static uint32_t s_detect_ms = 0;
 
 static uart_port_t s_uart = UART_NUM_1;
 static int8_t s_pin_rx = -1, s_pin_tx = -1, s_pin_en = -1;
@@ -67,6 +78,8 @@ struct State {
   float room = NAN, water = NAN, volt = NAN;
   uint8_t req_state = 0, cur_state = 0;
   uint8_t err_class = 0, err_code = 0, err_short = 0;
+  uint8_t err_sev = 0;      // Combi ab 2018: 1 Warnung, 2 Stoerung (0 = keine)
+  uint16_t err_num = 0;     // Combi ab 2018: Fehlernummer wie im Fehlerspeicher (z. B. 504)
   bool resetting = false;
   int boost_min = 0;
 };
@@ -99,6 +112,11 @@ static void send_break() {
   uart_write_bytes(s_uart, (const char *)&z, 1);
   uart_wait_tx_done(s_uart, pdMS_TO_TICKS(20));
   uart_set_baudrate(s_uart, 9600);
+  // Break-Delimiter: kurz warten, bis der Bus beruhigt ist, bevor der Sync (0x55) kommt. Dann das Echo des
+  // Break-Bytes verwerfen. Ohne das reitet auf langsamen Bussen (z. B. P4) das 0x55 noch auf der abklingenden
+  // Break-Flanke -> das erste Byte kommt verfaelscht zurueck und der Master meldet faelschlich "Stoerung".
+  delayMicroseconds(200);
+  uart_flush_input(s_uart);
 }
 
 // Bytefolge in einem Puffer suchen (Echo des Transceivers bzw. Kopf vor der Antwort)
@@ -121,8 +139,16 @@ static bool lin_write(uint8_t id, const uint8_t d[8]) {
   send_break();
   uart_write_bytes(s_uart, (const char *)f, sizeof(f));
   uart_wait_tx_done(s_uart, pdMS_TO_TICKS(30));
-  uint8_t e[24];
-  int n = uart_read_bytes(s_uart, e, sizeof(e), pdMS_TO_TICKS(5));
+  // Echo einsammeln (der Transceiver spiegelt beim Senden) und den eigenen Rahmen darin suchen. Grosszuegiges
+  // Fenster, damit auf langsamen Bussen keine Bytes verpasst werden (vorher feste 5 ms -> zu knapp auf dem P4).
+  uint8_t e[32];
+  int n = 0;
+  int64_t until = esp_timer_get_time() + 25000;
+  while (n < (int)sizeof(e) && esp_timer_get_time() < until) {
+    int r = uart_read_bytes(s_uart, e + n, sizeof(e) - n, pdMS_TO_TICKS(5));
+    if (r > 0) n += r;
+    if (find(e, n, f, sizeof(f)) >= 0) break;
+  }
   bool ok = n > 0 && find(e, n, f, sizeof(f)) >= 0;
   s_echo_bad = ok ? 0 : s_echo_bad + 1;
   return ok;
@@ -205,6 +231,162 @@ static bool bus_busy(uint32_t ms) {
   return heads >= 2;
 }
 
+// ---------------------------------------------------------------- Erkennung (Produkt-ID, nur lesend)
+// Die Combi ab 2018 beantwortet keine Platzhalter-Anfrage, nur Lieferant + ihre eigene Geraete-ID (wie das CP Plus
+// fragt). Nach einer Ruhepause bleibt die erste Anfrage oft unbeantwortet -> mehrere Runden.
+static uint16_t product_id() {
+  static const uint16_t fids[] = {FID_GAS_2018, FID_DIESEL_2018, FID_DIESEL_OLD, FID_GAS_OLD};
+  for (int runde = 0; runde < 3 && !s_stop; runde++) {
+    for (uint16_t fid : fids) {
+      uint8_t q[8] = {0x7F, 0x06, 0xB2, 0x00, (uint8_t)(SUPPLIER & 0xFF), (uint8_t)(SUPPLIER >> 8), (uint8_t)(fid & 0xFF),
+                      (uint8_t)(fid >> 8)};
+      lin_write(F_DIAG_REQ, q);
+      vTaskDelay(pdMS_TO_TICKS(10));
+      uint8_t r[8];
+      // Antwort: NAD, 06, F2, Lieferant (2), Geraete-ID (2), Variante
+      if (lin_read(F_DIAG_RESP, r) && r[2] == 0xF2 && (r[3] | (r[4] << 8)) == SUPPLIER) return r[5] | (r[6] << 8);
+      vTaskDelay(pdMS_TO_TICKS(30));
+    }
+  }
+  return 0;
+}
+
+static void detect() {
+  s_detect_ms = millis();
+  uint16_t fid = product_id();
+  uint8_t gen = fid == FID_GAS_2018 || fid == FID_DIESEL_2018 ? GEN_2018 : fid ? GEN_OLD : GEN_UNKNOWN;
+  if (fid == FID_DIESEL_2018 || fid == FID_DIESEL_OLD) s_var = COMBI_DIESEL;
+  else if (fid) s_var = COMBI_GAS;
+  if (fid != s_fid || gen != s_gen) {
+    s_fid = fid;
+    s_gen = gen;
+    s_ver++;
+    if (fid) log_w("Combi erkannt: Geraete-ID 0x%04X (%s)", fid, gen == GEN_2018 ? "ab 2018" : "aeltere Combi");
+    else log_w("Combi: keine Antwort auf die Produkt-ID – spreche sie wie die aeltere Combi an");
+  }
+}
+
+// ---------------------------------------------------------------- Combi ab 2018
+static uint8_t s_cnt18 = 0;          // Befehlszaehler (4 Bit), wird bei jeder Aenderung weitergezaehlt
+static uint64_t s_cmd18 = 0;         // letzter Befehl ohne Zaehler (0 = noch keiner)
+
+static float temp12(uint32_t raw) {  // 12 Bit, 0,1 K, -273 °C
+  if (raw == 0 || raw >= 0xFFE) return NAN;
+  float c = raw / 10.0f - 273.0f;
+  return c >= -40 && c <= 120 ? c : NAN;
+}
+static uint64_t le64(const uint8_t *d) {
+  uint64_t v = 0;
+  for (int i = 7; i >= 0; i--) v = (v << 8) | d[i];
+  return v;
+}
+
+static void cycle_2018(const Want &w, uint32_t now) {
+  // 1. Befehl 0x20 – im Aus-Zustand Byte fuer Byte wie das CP Plus (AA AA AA FA 00 01 E0 0F)
+  bool vent = w.heat && w.vent;
+  uint32_t room = 0xAAA, water = 0xAAA;                       // 0xAAA = aus
+  if (!w.reset && w.heat && !vent) room = (uint32_t)lroundf((w.target + 273.0f) * 10.0f);
+  if (!w.reset) {
+    if (w.water == TW_ECO) water = 0xC3A;                       // 40 °C
+    else if (w.water == TW_HOT) water = 0xCD0;                  // 55 °C
+    else if (w.water == TW_BOOST) water = 0xD02;                // Boost 60 °C (macht die Combi selbst)
+  }
+  uint32_t fuel = 0xFA, el = 0, prio = 1;                       // Brennstoff „auto max“, Vorrang Brennstoff
+  if (s_el && w.energy == TE_MIX) { prio = 3; el = w.power >= 1800 ? 0x12 : 0x09; }        // beides, Vorrang Strom
+  else if (s_el && w.energy == TE_ELECTRIC) { prio = 2; el = w.power >= 1800 ? 0x12 : 0x09; fuel = 0; }
+  uint32_t fan = 0;                                             // 1..10 Umluft, 0x0B Eco, 0x0D Hoch
+  if (!w.reset && vent) fan = w.vent_level < 1 ? 1 : w.vent_level > 10 ? 10 : w.vent_level;
+  else if (!w.reset && w.heat) fan = w.fan == 2 ? 0x0D : 0x0B;
+  uint64_t v = room | ((uint64_t)water << 12) | ((uint64_t)fuel << 24) | ((uint64_t)el << 32) |
+               ((uint64_t)prio << 40) | ((uint64_t)fan << 44) | (0x7FULL << 53);   // Pumpe 0, kein Raum-Boost
+  if (v != s_cmd18) {
+    if (s_cmd18) s_cnt18 = (s_cnt18 + 1) & 0x0F;
+    s_cmd18 = v;
+  }
+  v |= (uint64_t)s_cnt18 << 60;
+  uint8_t f[8];
+  for (int i = 0; i < 8; i++) f[i] = (v >> (8 * i)) & 0xFF;
+  lin_write(F18_CMD, f);
+  s_on = !w.reset && (w.heat || w.water != TW_OFF);
+
+  // 2. Rueckmeldung 0x21 (Temperaturen) und 0x22 (Spannung, Zustaende)
+  uint8_t a[8], b[8];
+  bool ok1 = lin_read(F18_INFO1, a);
+  bool ok2 = lin_read(F18_INFO2, b);
+  if (ok1 || ok2) {
+    s_last_ok = now;
+    portENTER_CRITICAL(&s_mux);
+    State n = s_st;
+    n.has = true;
+    n.rx_ms = now;
+    if (ok1) {
+      uint64_t x = le64(a);
+      n.room = temp12(x & 0xFFF);
+      n.water = temp12((x >> 12) & 0xFFF);
+    }
+    if (ok2) {
+      uint64_t x = le64(b);
+      uint32_t vr = x & 0xFFF;
+      n.volt = vr ? vr / 10.0f : NAN;
+      if (!(n.volt > 5 && n.volt < 40)) n.volt = NAN;
+      n.antifreeze = (x >> 12) & 1;
+      n.supply230 = (x >> 13) & 1;
+      n.window = (x >> 14) & 1;
+      n.room_demand = (x >> 15) & 1;
+      n.water_demand = (x >> 16) & 1;
+      n.error = (x >> 24) & 1;
+      if (!n.error) n.err_sev = 0, n.err_num = 0;
+    }
+    bool changed = !s_st.has || s_st.antifreeze != n.antifreeze || s_st.supply230 != n.supply230 ||
+                   s_st.window != n.window || s_st.room_demand != n.room_demand || s_st.water_demand != n.water_demand ||
+                   s_st.error != n.error || !(s_st.room == n.room || (isnan(s_st.room) && isnan(n.room))) ||
+                   !(s_st.water == n.water || (isnan(s_st.water) && isnan(n.water)));
+    s_st = n;
+    portEXIT_CRITICAL(&s_mux);
+    if (changed) s_ver++;
+    set_note("");
+  } else if (now - s_last_ok > 5000) {
+    set_note("Keine Antwort von der Combi (LIN)");
+  }
+
+  // 3. Diagnose abwechselnd wie das CP Plus: Ein/Aus-Zustand (B8) und Fehlerinfo (B2 Kennung 0x23)
+  bool err_turn = s_diag_turn++ & 1;
+  uint8_t q[8];
+  if (err_turn) {
+    uint8_t e[8] = {0x7F, 0x06, 0xB2, 0x23, (uint8_t)(SUPPLIER & 0xFF), (uint8_t)(SUPPLIER >> 8), (uint8_t)(s_fid & 0xFF),
+                    (uint8_t)(s_fid >> 8)};
+    memcpy(q, e, 8);
+  } else {
+    uint8_t e[8] = {0x01, 0x06, 0xB8, (uint8_t)(s_fid & 0xFF), (uint8_t)(s_fid >> 8), (uint8_t)(s_on ? 1 : 0), 0x00, 0xFF};
+    memcpy(q, e, 8);
+  }
+  lin_write(F_DIAG_REQ, q);
+  vTaskDelay(pdMS_TO_TICKS(10));
+  uint8_t r[8];
+  if (lin_read(F_DIAG_RESP, r) && r[2] == (uint8_t)(q[2] + 0x40)) {
+    portENTER_CRITICAL(&s_mux);
+    bool ch;
+    if (err_turn) {
+      // Antwort: F2, Schwere (1 Warnung, 2 Stoerung), Gruppe, Abschnitt -> Nummer Gruppe*100 + Abschnitt (z. B. 504)
+      uint8_t sev = r[3] <= 2 ? r[3] : 0;
+      uint16_t num = sev ? r[4] * 100 + r[5] : 0;
+      ch = s_st.err_sev != sev || s_st.err_num != num;
+      s_st.err_sev = sev;
+      s_st.err_num = num;
+    } else {
+      ch = s_st.req_state != r[3] || s_st.cur_state != r[4];
+      s_st.req_state = r[3];
+      s_st.cur_state = r[4];
+    }
+    portEXIT_CRITICAL(&s_mux);
+    if (ch) s_ver++;
+    if (!err_turn && w.reset && r[4] == 1) {   // Reset: Combi meldet „bereit“ -> 10 s Ruhe auf dem Bus
+      s_quiet = true;
+      s_quiet_until = millis() + RESET_QUIET_MS;
+    }
+  }
+}
+
 static void cycle() {
   uint32_t now = millis();
   Want w;
@@ -237,7 +419,14 @@ static void cycle() {
     s_ver++;
   }
 
-  // 1. Status lesen
+  // Noch nicht erkannt und keine Antwort: alle 30 s erneut nach der Produkt-ID fragen
+  if (s_gen == GEN_UNKNOWN && now - s_last_ok > 5000 && now - s_detect_ms > DETECT_RETRY_MS) detect();
+  if (s_gen == GEN_2018) {
+    cycle_2018(w, now);
+    return;
+  }
+
+  // 1. Status lesen (aeltere Combi)
   uint8_t d[8];
   if (lin_read(F_STATUS, d)) {
     s_last_ok = now;
@@ -427,8 +616,9 @@ static void lin_task(void *) {
       }
       listening = false;
       s_echo_bad = 0;
-      s_last_ok = millis();
       set_note("");
+      if (s_gen == GEN_UNKNOWN) detect();   // welche Combi? (nur lesend)
+      s_last_ok = millis();
     }
     cycle();
     if (s_echo_bad >= 6) {   // eigene Rahmen kommen verfaelscht zurueck: anderer Sender oder Leitung gestoert
@@ -487,6 +677,11 @@ bool combi_start(int uart, int rx, int tx, int en, uint8_t variant) {
   s_off_ms = s_reset_ms = 0;
   s_quiet = false;
   s_boost_on = s_boost_done = false;
+  s_gen = GEN_UNKNOWN;
+  s_fid = 0;
+  s_detect_ms = 0;
+  s_cmd18 = 0;
+  s_cnt18 = 0;
   s_note = "";
   s_stop = false;
   s_running = true;
@@ -514,8 +709,12 @@ uint32_t combi_version() { return s_ver; }
 bool combi_get(TrumaHeatInfo &o) {
   o = TrumaHeatInfo();
   o.key = TRUMA_HEAT_KEY_CPPLUS;   // gleiche Kachel wie das CP Plus
-  o.source = s_var == COMBI_DIESEL ? (s_el ? "Truma Combi D E (direkt)" : "Truma Combi D (direkt)")
-                                   : (s_el ? "Truma Combi E (direkt)" : "Truma Combi (direkt)");
+  if (s_gen == GEN_2018)
+    o.source = s_var == COMBI_DIESEL ? (s_el ? "Truma Combi D E ab 2018 (direkt)" : "Truma Combi D ab 2018 (direkt)")
+                                     : (s_el ? "Truma Combi E ab 2018 (direkt)" : "Truma Combi ab 2018 (direkt)");
+  else
+    o.source = s_var == COMBI_DIESEL ? (s_el ? "Truma Combi D E (direkt)" : "Truma Combi D (direkt)")
+                                     : (s_el ? "Truma Combi E (direkt)" : "Truma Combi (direkt)");
   o.mode_names[0] = "Eco";
   o.mode_names[1] = "Hoch";
   o.mode_names[2] = "Lüften";
@@ -545,14 +744,18 @@ bool combi_get(TrumaHeatInfo &o) {
   o.energy = w.energy;
   o.el_power = w.energy == TE_GAS ? 0 : w.power;
   o.battery_v = st.volt;
-  o.error = st.err_class >= 10 ? st.err_class * 1000 + st.err_code : (st.error ? 1 : 0);
+  if (s_gen == GEN_2018) o.error = st.err_sev == 2 && st.err_num ? st.err_num : (st.error ? 1 : 0);
+  else o.error = st.err_class >= 10 ? st.err_class * 1000 + st.err_code : (st.error ? 1 : 0);
   o.age_s = st.has ? (int32_t)((now - st.rx_ms) / 1000) : -1;
   char b[64];
   if (!s_running) o.status = "LIN-Pins nicht eingestellt";
   else if (note[0]) o.status = note;
   else if (!st.has) o.status = "Warte auf die Combi …";
   else if (st.resetting) o.status = "Störung wird zurückgesetzt …";
-  else if (st.err_class >= 10 && st.err_code) {
+  else if (s_gen == GEN_2018 && st.err_num && st.err_sev) {
+    snprintf(b, sizeof(b), st.err_sev == 2 ? tr("Störung, Code %d") : tr("Warnung, Code %d"), st.err_num);
+    o.status = b;
+  } else if (st.err_class >= 10 && st.err_code) {
     snprintf(b, sizeof(b), tr("Störung, Code %d"), st.err_code);
     o.status = b;
   } else if (st.error) o.status = "Störung – in der Weboberfläche zurücksetzen";

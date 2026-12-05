@@ -41,7 +41,7 @@ P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
 P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicheraufteilung
 # Freenove 2,8" seit 0.2.24-Korrektur mit 2 x 6 MB (partitions_p4.csv): "Nur Firmware" schreibt die Partitionstabelle mit
 # (nvs bleibt an 0x9000 -> Einstellungen bleiben; Bootloader unveraendert)
-UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)]}
+UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)], 'ws43ben': [('ws43b-en-partitionen.bin', 0x8000)]}
 for _i in P4_IDS:
     UPD_EXTRA[_i] = P4_UPD_EXTRA
 # Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
@@ -75,6 +75,11 @@ DEVICES = [
     ('ws43b', 'panel', 'Waveshare 4,3" (4.3B, Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 '
      '(GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Beta: an echter Hardware noch nicht getestet',
      'ESP32-S3', 'panel-waveshare-43b.bin', 'waveshare-43b', False),
+    ('ws43ben', 'panel', 'Waveshare 4.3" (4.3B) – English (Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – full firmware in '
+     'English (translation not perfect yet). New memory layout (2 × 6 MB): "Firmware only" keeps your settings, but '
+     'back up the tile layout first. / Volle Firmware auf Englisch, neue Speicheraufteilung: Einstellungen bleiben, '
+     'Kachel-Anordnung vorher sichern. Beta: an echter Hardware noch nicht getestet',
+     'ESP32-S3', 'panel-waveshare-43b-en.bin', 'waveshare-43b-en', False),
     ('ws7800', 'panel', 'Waveshare 7" mit 800 × 480 (ohne B, Beta)', 'ESP32-S3-Touch-LCD-7 – das 7" OHNE „B“ (800 × 480). '
      'RS485 an GPIO 15/16, kein CAN (liegt auf den USB-Pins). Für das 7B (1024 × 600) den Eintrag oben nehmen. '
      'Beta: an echter Hardware noch nicht getestet',

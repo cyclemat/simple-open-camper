@@ -41,6 +41,7 @@ bool truma_get(const std::string &key, TrumaInfo &out);
 static inline bool truma_is_key(const std::string &k) { return k.rfind(TRUMA_KEY_PREFIX, 0) == 0; }
 
 void truma_measure(const std::string &mac);       // leer = alle
+std::string truma_ble_status();                     // Debug-Log: Bluetooth-Suchlauf und Empfang je Minute
 void truma_ble_census(uint16_t seconds);           // serieller Befehl "ble": Geraete in Reichweite zaehlen
 std::string truma_scan_status();                   // serieller Befehl "debug": Scan-Art, Lauschanteil, Whitelist
 void truma_scan_start();                           // bis zu 3 Minuten nach LevelControls suchen

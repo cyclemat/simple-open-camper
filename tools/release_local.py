@@ -35,6 +35,8 @@ ENVS = [
     ('waveshare-7b', '.', 'panel-waveshare-7b'),
     # Waveshare 800x480 (Beta): ESP32-S3-Touch-LCD-4.3B und ESP32-S3-Touch-LCD-7 (ohne B)
     ('waveshare-43b', '.', 'panel-waveshare-43b'),
+    # 4.3B auf Englisch (volle Version, Aufteilung 2 x 6 MB wie der P4)
+    ('waveshare-43b-en', '.', 'panel-waveshare-43b-en'),
     ('waveshare-7-800', '.', 'panel-waveshare-7-800'),
     # Elecrow CrowPanel Advance 7" mit ESP32-S3 (800x480, Beta)
     ('crowpanel-s3-7', '.', 'panel-crowpanel-s3-7'),
@@ -151,6 +153,10 @@ def main():
     d = os.path.join(ROOT, 'crowpanel146-sock32', '.pio', 'build', 'freenove28-panel', 'partitions.bin')
     if os.path.exists(d) and (not ONLY or 'freenove28-panel' in ONLY):
         shutil.copyfile(d, os.path.join(new, 'ota', 'fn28-partitionen.bin'))
+    # 4.3B Englisch (2 x 6 MB): ebenso die Partitionstabelle fuer "Nur Firmware"
+    d = os.path.join(ROOT, '.pio', 'build', 'waveshare-43b-en', 'partitions.bin')
+    if os.path.exists(d) and (not ONLY or 'waveshare-43b-en' in ONLY):
+        shutil.copyfile(d, os.path.join(new, 'ota', 'ws43b-en-partitionen.bin'))
     if missing:
         print('Nicht gebaut (bleiben wie sie sind):', ', '.join(missing))
 

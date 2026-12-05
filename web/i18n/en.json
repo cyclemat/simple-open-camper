@@ -258,6 +258,8 @@
  "RX-Pin": "RX pin",
  "TX-Pin": "TX pin",
  "Freigabe-Pin (SLP/EN)": "Enable pin (SLP/EN)",
+ "Pins der Buchse dieses Panels": "Pins of this panel's socket",
+ "{} (RX {} / TX {})": "",
  "Modell": "Model",
  "Compact 3020": "",
  "Compact 3030": "",

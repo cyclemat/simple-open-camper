@@ -11,6 +11,14 @@ Störungen. Gedacht für Fahrzeuge **ohne CP Plus** oder wenn das Panel das einz
 **Combi Gas** und **Combi D (Diesel)**. Wer das CP Plus behalten will, nimmt stattdessen
 [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN) (dort meldet sich das Panel als iNet Box an).
 
+**Combi ab 2018** (Gas und Diesel, neuere Steuerplatine) *(Beta, ab Firmware 0.2.26)*: Diese Combis verstehen ganz
+andere Befehle als die älteren. Das Panel fragt beim Start, welche Combi dran ist, und stellt sich selbst darauf ein –
+in der Weboberfläche ändert sich nichts, unter „Combi direkt“ steht dann „Truma Combi ab 2018 (direkt)“. Geprüft ist
+bisher nur an einer einzelnen Combi-Gas-Steuerplatine (2018): Erkennung, Raum-/Wassertemperatur, Spannung, Zustände und
+Fehlernummer (z. B. „Störung, Code 504“). Ob die Combi die Befehle (Heizen, Boiler, Lüften) annimmt, ist **noch nicht
+an einer kompletten Heizung getestet**; der Boiler-Boost läuft bei diesen Combis in der Heizung selbst. Wie sich eine
+verriegelte Störung zurücksetzen lässt, ist bei der Combi ab 2018 ebenfalls noch offen.
+
 > **Grundlage und Dank:** Den Master-Betrieb hat **[olivluca/TruMinus](https://github.com/olivluca/TruMinus)**
 > ausgearbeitet (an einer Combi D erprobt; die Gas-Variante ist auch dort ungetestet). Simple Open Camper nutzt nur das
 > Protokollwissen daraus, der Code ist eine eigene Umsetzung (das Original steht unter GPL-3.0).
@@ -84,6 +92,7 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 | „Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?“ | die eigenen Rahmen kommen verfälscht zurück | CP Plus ab? Leitung prüfen |
 | „OK“ | verbunden | fertig |
 | „Störung – in der Weboberfläche zurücksetzen“ / „Störung, Code …“ | die Combi meldet eine Störung | Ursache beheben, dann **„Störung zurücksetzen“** |
+| „Warnung, Code …“ (Combi ab 2018) | die Combi meldet eine Warnung, sie läuft weiter | Ursache prüfen (z. B. Spannung, Fenster) |
 
 **5. Bedienen**
 - Gleiche Heizungskachel wie beim CP Plus (Gerät „Truma CP Plus“ im Editor) – Antippen öffnet:

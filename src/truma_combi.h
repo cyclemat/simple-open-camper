@@ -2,6 +2,9 @@
 // Bedienteil (CP-Plus-Ersatz). BETA, an echter Hardware noch nicht getestet.
 // Protokollwissen nach olivluca/TruMinus (GPL-3.0, getestet dort an der Combi D) – eigene Umsetzung, kein Code
 // uebernommen. Zwei Varianten (Weboberflaeche, Gas/Heizung): Combi Gas und Combi D (Diesel).
+// Combi ab 2018 (Gas 0x0340, Diesel 0x0320): erkennt das Panel selbst per Produkt-ID (B2) und spricht sie mit den
+// neuen Rahmen an – Befehl 0x20, Rueckmeldung 0x21/0x22, Fehlerinfo B2 0x23, Ein/Aus B8. BETA: Erkennung und Lesen
+// an einer Combi-Gas-Platine (2018) geprueft, das Uebernehmen der Befehle noch nicht (Platine stand auf Stoerung).
 //
 // Ablauf je Runde (Master): Status 0x16 lesen, Sollwerte schreiben (0x02 simulierte Raumtemperatur = aus,
 // 0x03 Raum-Soll, 0x04 Wasser-Soll, 0x05 Energievorrang, 0x06 Leistungsgrenze, 0x07 Geblaese/Pumpe, Gas zusaetzlich

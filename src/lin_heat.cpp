@@ -212,4 +212,9 @@ bool lin_uses(int uart, int rx, int tx) {
     return true;
   return false;
 }
+
+void lin_default_pins(int &rx, int &tx) {
+  rx = LIN_DEF_RX;
+  tx = LIN_DEF_TX;
+}
 #endif

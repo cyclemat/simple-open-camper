@@ -53,211 +53,212 @@
 {"SuperB", "SuperB"},  // src/bms.cpp:122
 {"super b", "super b"},  // src/bms.cpp:123
 {"Warte …", "Esperando …"},  // src/bms.cpp:216
-{"Verbunden", "Conectado"},  // src/bms.cpp:432
-{"lesen ", "leer "},  // src/bms.cpp:504
-{"schreiben ", "escribir "},  // src/bms.cpp:505
-{"ohne-Antw ", "sin-resp "},  // src/bms.cpp:506
-{"notify ", "notify "},  // src/bms.cpp:507
-{"Super B Epsilon V2", "Super B Epsilon V2"},  // src/bms.cpp:545
-{"Super B ", "Super B "},  // src/bms.cpp:635
-{" – Schreiben abgelehnt", " – escritura rechazada"},  // src/bms.cpp:709
-{" – nichts empfangen", " – no se recibió nada"},  // src/bms.cpp:711
-{" – empfangen %u B:", " – recibido %u B:"},  // src/bms.cpp:713
-{"Anmeldung abgelehnt – dieser Akku wird noch nicht unterstuetzt", "Inicio de sesión rechazado – esta batería aún no es compatible"},  // src/bms.cpp:984
-{" (MAC umgedreht)", " (MAC invertida)"},  // src/bms.cpp:991
-{"Passwort abgelehnt – bitte neu eintragen", "Contraseña rechazada – introdúzcala de nuevo"},  // src/bms.cpp:998
-{"Das Passwort muss 6 Zeichen haben", "La contraseña debe tener 6 caracteres"},  // src/bms.cpp:1002
-{"mit-Antw", "con-resp"},  // src/bms.cpp:1038
-{"JBD, Variante FFF0", "JBD, variante FFF0"},  // src/bms.cpp:1074
-{"JBD, Variante FFE0", "JBD, variante FFE0"},  // src/bms.cpp:1075
-{"Dieselheizung FFE0", "Calefactor diésel FFE0"},  // src/bms.cpp:1216
-{"Dieselheizung FFE0/FFE2", "Calefactor diésel FFE0/FFE2"},  // src/bms.cpp:1217
-{"Dieselheizung FFF0", "Calefactor diésel FFF0"},  // src/bms.cpp:1221
-{"Verbindung getrennt", "Conexión cerrada"},  // src/bms.cpp:1292
-{"Kopplung abgelehnt – braucht der Akku eine PIN?", "Emparejamiento rechazado – ¿necesita la batería un PIN?"},  // src/bms.cpp:1301
-{"Akku verlangt eine Kopplungs-PIN – bitte eintragen", "La batería pide un PIN de emparejamiento – introdúzcalo"},  // src/bms.cpp:1320
-{"vom Bluetooth-Stack abgelehnt", "rechazado por la pila Bluetooth"},  // src/bms.cpp:1330
-{"Unbekannte Protokollversion ", "Versión de protocolo desconocida "},  // src/bms.cpp:1524
-{"Unverschluesselt, obwohl ein Schluessel eingetragen ist – Paket verworfen", "Sin cifrar aunque hay una clave introducida – paquete descartado"},  // src/bms.cpp:1550
-{"Verschluesselt – Schluessel aus der Simarine-App (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave de la app Simarine (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:1556
-{"Warte auf Geraetedaten …", "Esperando datos del dispositivo …"},  // src/bms.cpp:1560
-{"Schluessel passt nicht", "La clave no coincide"},  // src/bms.cpp:1575
-{"Kein gueltiger Fuellstand", "Nivel de llenado no válido"},  // src/bms.cpp:1583
-{"Fenster offen", "Ventana abierta"},  // src/bms.cpp:1669
-{"Fenster zu", "Ventana cerrada"},  // src/bms.cpp:1669
-{"Tür offen", "Puerta abierta"},  // src/bms.cpp:1669
-{"Tür zu", "Puerta cerrada"},  // src/bms.cpp:1669
-{"Bewegung", "Movimiento"},  // src/bms.cpp:1673
-{"keine Bewegung", "sin movimiento"},  // src/bms.cpp:1673
-{"Nässe!", "¡Humedad!"},  // src/bms.cpp:1674
-{"Rauch!", "¡Humo!"},  // src/bms.cpp:1675
-{"CO!", "¡CO!"},  // src/bms.cpp:1676
-{"Gas!", "¡Gas!"},  // src/bms.cpp:1677
-{"Batterie schwach", "Batería baja"},  // src/bms.cpp:1678
-{"Manipulation", "Manipulación"},  // src/bms.cpp:1679
-{"Erschütterung", "Vibración"},  // src/bms.cpp:1680
-{"Taster: kurz", "Pulsador: corto"},  // src/bms.cpp:1682
-{"Taster: doppelt", "Pulsador: doble"},  // src/bms.cpp:1682
-{"Taster: dreifach", "Pulsador: triple"},  // src/bms.cpp:1682
-{"Taster: lang", "Pulsador: largo"},  // src/bms.cpp:1682
-{"Taster: sehr lang", "Pulsador: muy largo"},  // src/bms.cpp:1683
-{"Taster: lang doppelt", "Pulsador: largo doble"},  // src/bms.cpp:1683
-{"Taster: lang dreifach", "Pulsador: largo triple"},  // src/bms.cpp:1683
-{"Kein BTHome v2", "No es BTHome v2"},  // src/bms.cpp:1697
-{"Verschluesselt – Schluessel (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:1704
-{"Gefunden: %s \"%s\" %d dBm, %s%s%s", "Encontrado: %s \"%s\" %d dBm, %s%s%s"},  // src/bms.cpp:2034
-{" (Super-B-Dienst)", " (servicio Super B)"},  // src/bms.cpp:2035
-{" ASCII", " ASCII"},  // src/bms.cpp:2035
-{" binaer", " binario"},  // src/bms.cpp:2035
-{"Verbinde …", "Conectando …"},  // src/bms.cpp:2105
-{"nicht loeschbar", "no se puede borrar"},  // src/bms.cpp:2146
-{"Verbinde %s …%s", "Conectando %s …%s"},  // src/bms.cpp:2149
-{" (gekoppelt)", " (emparejado)"},  // src/bms.cpp:2149
-{"Nicht erreichbar – Akku in Reichweite? App geschlossen?", "No accesible – ¿batería al alcance? ¿App cerrada?"},  // src/bms.cpp:2160
-{" – PIN falsch?", " – ¿PIN incorrecto?"},  // src/bms.cpp:2188
-{"Kopplung abgelehnt – PIN pruefen", "Emparejamiento rechazado – compruebe el PIN"},  // src/bms.cpp:2190
-{"Kopplung fehlgeschlagen", "Error de emparejamiento"},  // src/bms.cpp:2190
-{"Verbunden, aber keine Werte – siehe Protokoll", "Conectado, pero sin valores – ver registro"},  // src/bms.cpp:2288
-{"Verbunden, warte auf Werte …", "Conectado, esperando valores …"},  // src/bms.cpp:2290
-{"Renogy ", "Renogy "},  // src/bms.cpp:2343
-{", Modell ", ", modelo "},  // src/bms.cpp:2369
-{"passwordA2409PW", ""},  // src/bms.cpp:2465
-{"Dieselheizung (V2.1) %s: %s", "Calefactor diésel (V2.1) %s: %s"},  // src/bms.cpp:2637
-{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", ""},  // src/bms.cpp:2651
-{"Status", "Estado"},  // src/bms.cpp:2663
-{"Dieselheizung (V2.1): %s, Modus %d, %d", ""},  // src/bms.cpp:2674
-{"Antwort", ""},  // src/bms.cpp:2675
-{"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Calefactor diésel (V2.1): sin respuesta a la orden"},  // src/bms.cpp:2676
-{"Dieselheizung (V2.1): ausschalten", ""},  // src/bms.cpp:2679
-{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", ""},  // src/bms.cpp:2741
-{"Dieselheizung: %s", "Calefactor diésel: %s"},  // src/bms.cpp:2761
-{"Bitte an der Kühlbox die Settings-Taste drücken …", "Pulse la tecla Settings de la nevera …"},  // src/bms.cpp:2868
-{"Kuehlbox: gekoppelt (Bind %u)", "Nevera: emparejada (Bind %u)"},  // src/bms.cpp:2872
-{"Super B: Anfrage nicht gesendet", "Super B: petición no enviada"},  // src/bms.cpp:2984
-{"SuperSense: Init nicht bestaetigt", "SuperSense: inicialización no confirmada"},  // src/bms.cpp:3036
-{"Fuellstand: ", "Nivel: "},  // src/bms.cpp:3052
-{" Byte ", " byte "},  // src/bms.cpp:3052
-{"keine Verbindung", "sin conexión"},  // src/bms.cpp:3057
-{"Akku verlangt vermutlich ein Passwort (wie in der App) – bitte als PIN eintragen", "La batería probablemente pide una contraseña (como en la app) – introdúzcala como PIN"},  // src/bms.cpp:3095
-{"Bluetti ", "Bluetti "},  // src/bms.cpp:3494
-{"Low-Byte zuerst", ""},  // src/bms.cpp:3605
-{"High-Byte zuerst", ""},  // src/bms.cpp:3605
-{"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "Falta el número de serie de EcoFlow – añádala de nuevo mediante la búsqueda"},  // src/bms.cpp:3682
-{"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "Falta el ID de usuario de EcoFlow – inicie sesión en el editor (Power Stations)"},  // src/bms.cpp:3683
-{"~11014642E00201FD35\r", "~11014642E00201FD35\r"},  // src/bms.cpp:3864
-{"Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)", "Esperando valores … (¿difusión activada en la app Simarine? ¿App desconectada?)"},  // src/bms.cpp:4161
-{"Warte auf Werte …", "Esperando valores …"},  // src/bms.cpp:4162
-{"Keine Werte – Sensor in Reichweite?", "Sin valores – ¿sensor al alcance?"},  // src/bms.cpp:4163
-{"Suche gestartet (60 s)", "Búsqueda iniciada (60 s)"},  // src/bms.cpp:4194
-{"Ungültige Adresse", "Dirección no válida"},  // src/bms.cpp:4216
-{"Dieses Gerät ist schon eingerichtet", "Este dispositivo ya está configurado"},  // src/bms.cpp:4218
-{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind", "No queda espacio – ya están configurados todos los dispositivos Bluetooth posibles"},  // src/bms.cpp:4221
-{"EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)", "Añada EcoFlow mediante «Buscar Power Stations» (se necesita el número de serie)"},  // src/bms.cpp:4236
-{"Eingerichtet: %s \"%s\"", "Configurado: %s \"%s\""},  // src/bms.cpp:4243
-{"E-Mail und Passwort eingeben", "Introduzca correo y contraseña"},  // src/bms.cpp:4284
-{"Anmeldung läuft schon", "El inicio de sesión ya está en curso"},  // src/bms.cpp:4285
-{"Melde an …", "Registrando …"},  // src/bms.cpp:4288
-{"Zu wenig Speicher für die Anmeldung", "Memoria insuficiente para iniciar sesión"},  // src/bms.cpp:4292
-{"EcoFlow ist in dieser Firmware nicht eingebaut", "EcoFlow no está incluido en este firmware"},  // src/bms.cpp:4299
-{"AC", "AC"},  // src/bms.cpp:4328
-{"DC", "DC"},  // src/bms.cpp:4328
-{"Stufe", "Nivel"},  // src/bms.cpp:4349
-{"Soll-°C", "°C obj."},  // src/bms.cpp:4349
-{"rein ", "entrada "},  // src/bms.cpp:4431
-{"raus ", "salida "},  // src/bms.cpp:4432
-{" ppm", " ppm"},  // src/bms.cpp:4438
-{"Fehler E", "Error E"},  // src/bms.cpp:4442
-{"an", "encendido"},  // src/bms.cpp:4443
-{"aus", "apagado"},  // src/bms.cpp:4443
-{"Stufe ", "Nivel "},  // src/bms.cpp:4444
-{"Soll ", "Objetivo "},  // src/bms.cpp:4454
-{"kein Tanksensor angeschlossen", "no hay sensor de depósito conectado"},  // src/bms.cpp:4465
-{" mV", " mV"},  // src/bms.cpp:4485
-{" (max)", " (máx)"},  // src/bms.cpp:4497
-{" (min)", " (mín)"},  // src/bms.cpp:4498
-{"Zelle ", "Celda "},  // src/bms.cpp:4499
-{"Wh", "Wh"},  // src/bms.cpp:4511
-{"Selbsttest", "Autotest"},  // src/bms.cpp:4514
-{"Zündung", "Encendido"},  // src/bms.cpp:4514
-{"läuft", "en marcha"},  // src/bms.cpp:4514
-{"kühlt ab", "enfriando"},  // src/bms.cpp:4514
-{"lüftet", "ventilando"},  // src/bms.cpp:4514
-{"Zustand", "Estado"},  // src/bms.cpp:4515
-{"Betrieb", "Funcionamiento"},  // src/bms.cpp:4516
-{"Solltemperatur", "Temperatura objetivo"},  // src/bms.cpp:4518
-{"Innenraum", "Interior"},  // src/bms.cpp:4519
-{"Brennkammer", "Cámara de combustión"},  // src/bms.cpp:4520
-{"Spannung", "Tensión"},  // src/bms.cpp:4521
-{"CO", "CO"},  // src/bms.cpp:4522
-{"Fehler", "Fallo"},  // src/bms.cpp:4523
-{" rechts", " derecha"},  // src/bms.cpp:4529
-{" links", " izquierda"},  // src/bms.cpp:4529
-{"Innen", "Interior"},  // src/bms.cpp:4530
-{"Soll", "Objetivo"},  // src/bms.cpp:4531
-{"Eco", "Eco"},  // src/bms.cpp:4533
-{"Max", "Máx"},  // src/bms.cpp:4533
-{"Temperatur", "Temperatura"},  // src/bms.cpp:4540
-{"Luftfeuchte", "Humedad"},  // src/bms.cpp:4541
-{"Luftdruck", "Presión atmosférica"},  // src/bms.cpp:4542
-{"hPa", "hPa"},  // src/bms.cpp:4542
-{"CO2", "CO2"},  // src/bms.cpp:4543
-{"Feinstaub PM2,5", "Partículas PM2,5"},  // src/bms.cpp:4544
-{"Batterie", "Batería"},  // src/bms.cpp:4545
-{"Tage", "días"},  // src/bms.cpp:4556
-{"Meldung", "Mensaje"},  // src/bms.cpp:4560
-{"keine", "ninguno"},  // src/bms.cpp:4560
-{"Kartusche Spülwasser", "Cartucho agua de descarga"},  // src/bms.cpp:4561
-{"Kartusche Grauwasser", "Cartucho aguas grises"},  // src/bms.cpp:4561
-{"Kartusche Schwarzwasser", "Cartucho aguas negras"},  // src/bms.cpp:4561
-{"nicht eingesetzt", "no colocado"},  // src/bms.cpp:4564
-{"Versorgung", "Alimentación"},  // src/bms.cpp:4565
-{"Tank 1", "Depósito 1"},  // src/bms.cpp:4570
-{"Tank 2", "Depósito 2"},  // src/bms.cpp:4570
-{"Tank 3", "Depósito 3"},  // src/bms.cpp:4570
-{"Tank 4", "Depósito 4"},  // src/bms.cpp:4570
-{"Frischwasser", "Agua limpia"},  // src/bms.cpp:4575
-{"Grauwasser", "Aguas grises"},  // src/bms.cpp:4575
-{"Schwarzwasser", "Aguas negras"},  // src/bms.cpp:4575
-{"Kraftstoff", "Combustible"},  // src/bms.cpp:4575
-{"Inhalt", "Contenido"},  // src/bms.cpp:4576
-{"Tankart", "Tipo de depósito"},  // src/bms.cpp:4577
-{"Funk", "Radio"},  // src/bms.cpp:4578
-{"offen", "abierto"},  // src/bms.cpp:4578
-{"verschluesselt", "cifrado"},  // src/bms.cpp:4578
-{"Tanks", "Depósitos"},  // src/bms.cpp:4581
-{"Solar", "Solar"},  // src/bms.cpp:4586
-{"Ladephase", "Fase de carga"},  // src/bms.cpp:4588
-{"Heute", "Hoy"},  // src/bms.cpp:4589
-{"Last", "Carga"},  // src/bms.cpp:4590
-{"Ladestrom", "Corriente de carga"},  // src/bms.cpp:4594
-{"Eingang", "Entrada"},  // src/bms.cpp:4596
-{"Leistung", "Potencia"},  // src/bms.cpp:4603
-{"Ausgang", "Salida"},  // src/bms.cpp:4604
-{"Hz", "Hz"},  // src/bms.cpp:4604
-{"Netz", "Red"},  // src/bms.cpp:4605
-{"Ladezustand", "Estado de carga"},  // src/bms.cpp:4608
-{"AC-Ausgang", "Salida AC"},  // src/bms.cpp:4616
-{"DC-Ausgang", "Salida DC"},  // src/bms.cpp:4617
-{"AC-Eingang", "Entrada AC"},  // src/bms.cpp:4618
-{"DC-Eingang", "Entrada DC"},  // src/bms.cpp:4619
-{"Restzeit", "Tiempo restante"},  // src/bms.cpp:4623
-{"Strom", "Corriente"},  // src/bms.cpp:4630
-{"Starter", "Arranque"},  // src/bms.cpp:4632
-{"lädt", "cargando"},  // src/bms.cpp:4648
-{"Zyklen", "Ciclos"},  // src/bms.cpp:4651
-{"Gesundheit", "Salud"},  // src/bms.cpp:4652
-{"Kapazität", "Capacidad"},  // src/bms.cpp:4655
-{" Ah", " Ah"},  // src/bms.cpp:4656
-{"Zellen", "Celdas"},  // src/bms.cpp:4658
-{"0x%lX", "0x%lX"},  // src/bms.cpp:4661
-{"Alarmcode", "Código de alarma"},  // src/bms.cpp:4662
-{"Alarm", "Alarma"},  // src/bms.cpp:4672
-{"entlädt", "descargando"},  // src/bms.cpp:4672
-{"Ruhe", "reposo"},  // src/bms.cpp:4672
-{", niedrig", ", bajo"},  // src/bms.cpp:4673
-{", Laden aus", ", carga desactivada"},  // src/bms.cpp:4674
-{", Entladen aus", ", descarga desactivada"},  // src/bms.cpp:4675
-{"in Ordnung", "correcto"},  // src/bms.cpp:4677
+{"Verbunden", "Conectado"},  // src/bms.cpp:434
+{"lesen ", "leer "},  // src/bms.cpp:506
+{"schreiben ", "escribir "},  // src/bms.cpp:507
+{"ohne-Antw ", "sin-resp "},  // src/bms.cpp:508
+{"notify ", "notify "},  // src/bms.cpp:509
+{"Super B Epsilon V2", "Super B Epsilon V2"},  // src/bms.cpp:547
+{"Super B ", "Super B "},  // src/bms.cpp:637
+{" – Schreiben abgelehnt", " – escritura rechazada"},  // src/bms.cpp:711
+{" – nichts empfangen", " – no se recibió nada"},  // src/bms.cpp:713
+{" – empfangen %u B:", " – recibido %u B:"},  // src/bms.cpp:715
+{"Anmeldung abgelehnt – dieser Akku wird noch nicht unterstuetzt", "Inicio de sesión rechazado – esta batería aún no es compatible"},  // src/bms.cpp:986
+{" (MAC umgedreht)", " (MAC invertida)"},  // src/bms.cpp:993
+{"Passwort abgelehnt – bitte neu eintragen", "Contraseña rechazada – introdúzcala de nuevo"},  // src/bms.cpp:1000
+{"Das Passwort muss 6 Zeichen haben", "La contraseña debe tener 6 caracteres"},  // src/bms.cpp:1004
+{"mit-Antw", "con-resp"},  // src/bms.cpp:1040
+{"JBD, Variante FFF0", "JBD, variante FFF0"},  // src/bms.cpp:1076
+{"JBD, Variante FFE0", "JBD, variante FFE0"},  // src/bms.cpp:1077
+{"Dieselheizung FFE0", "Calefactor diésel FFE0"},  // src/bms.cpp:1218
+{"Dieselheizung FFE0/FFE2", "Calefactor diésel FFE0/FFE2"},  // src/bms.cpp:1219
+{"Dieselheizung FFF0", "Calefactor diésel FFF0"},  // src/bms.cpp:1223
+{"Verbindung getrennt", "Conexión cerrada"},  // src/bms.cpp:1294
+{"Kopplung abgelehnt – braucht der Akku eine PIN?", "Emparejamiento rechazado – ¿necesita la batería un PIN?"},  // src/bms.cpp:1303
+{"Akku verlangt eine Kopplungs-PIN – bitte eintragen", "La batería pide un PIN de emparejamiento – introdúzcalo"},  // src/bms.cpp:1322
+{"vom Bluetooth-Stack abgelehnt", "rechazado por la pila Bluetooth"},  // src/bms.cpp:1332
+{"Unbekannte Protokollversion ", "Versión de protocolo desconocida "},  // src/bms.cpp:1526
+{"Unverschluesselt, obwohl ein Schluessel eingetragen ist – Paket verworfen", "Sin cifrar aunque hay una clave introducida – paquete descartado"},  // src/bms.cpp:1552
+{"Verschluesselt – Schluessel aus der Simarine-App (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave de la app Simarine (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:1558
+{"Warte auf Geraetedaten …", "Esperando datos del dispositivo …"},  // src/bms.cpp:1562
+{"Schluessel passt nicht", "La clave no coincide"},  // src/bms.cpp:1577
+{"Kein gueltiger Fuellstand", "Nivel de llenado no válido"},  // src/bms.cpp:1585
+{"Fenster offen", "Ventana abierta"},  // src/bms.cpp:1671
+{"Fenster zu", "Ventana cerrada"},  // src/bms.cpp:1671
+{"Tür offen", "Puerta abierta"},  // src/bms.cpp:1671
+{"Tür zu", "Puerta cerrada"},  // src/bms.cpp:1671
+{"Bewegung", "Movimiento"},  // src/bms.cpp:1675
+{"keine Bewegung", "sin movimiento"},  // src/bms.cpp:1675
+{"Nässe!", "¡Humedad!"},  // src/bms.cpp:1676
+{"Rauch!", "¡Humo!"},  // src/bms.cpp:1677
+{"CO!", "¡CO!"},  // src/bms.cpp:1678
+{"Gas!", "¡Gas!"},  // src/bms.cpp:1679
+{"Batterie schwach", "Batería baja"},  // src/bms.cpp:1680
+{"Manipulation", "Manipulación"},  // src/bms.cpp:1681
+{"Erschütterung", "Vibración"},  // src/bms.cpp:1682
+{"Taster: kurz", "Pulsador: corto"},  // src/bms.cpp:1684
+{"Taster: doppelt", "Pulsador: doble"},  // src/bms.cpp:1684
+{"Taster: dreifach", "Pulsador: triple"},  // src/bms.cpp:1684
+{"Taster: lang", "Pulsador: largo"},  // src/bms.cpp:1684
+{"Taster: sehr lang", "Pulsador: muy largo"},  // src/bms.cpp:1685
+{"Taster: lang doppelt", "Pulsador: largo doble"},  // src/bms.cpp:1685
+{"Taster: lang dreifach", "Pulsador: largo triple"},  // src/bms.cpp:1685
+{"Kein BTHome v2", "No es BTHome v2"},  // src/bms.cpp:1699
+{"Verschluesselt – Schluessel (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:1706
+{"Gefunden: %s \"%s\" %d dBm, %s%s%s", "Encontrado: %s \"%s\" %d dBm, %s%s%s"},  // src/bms.cpp:2036
+{" (Super-B-Dienst)", " (servicio Super B)"},  // src/bms.cpp:2037
+{" ASCII", " ASCII"},  // src/bms.cpp:2037
+{" binaer", " binario"},  // src/bms.cpp:2037
+{"Verbinde …", "Conectando …"},  // src/bms.cpp:2107
+{"nicht loeschbar", "no se puede borrar"},  // src/bms.cpp:2148
+{"Verbinde %s …%s", "Conectando %s …%s"},  // src/bms.cpp:2151
+{" (gekoppelt)", " (emparejado)"},  // src/bms.cpp:2151
+{"Nicht erreichbar – Akku in Reichweite? App geschlossen?", "No accesible – ¿batería al alcance? ¿App cerrada?"},  // src/bms.cpp:2162
+{" – PIN falsch?", " – ¿PIN incorrecto?"},  // src/bms.cpp:2190
+{"Kopplung abgelehnt – PIN pruefen", "Emparejamiento rechazado – compruebe el PIN"},  // src/bms.cpp:2192
+{"Kopplung fehlgeschlagen", "Error de emparejamiento"},  // src/bms.cpp:2192
+{"Verbunden, aber keine Werte – siehe Protokoll", "Conectado, pero sin valores – ver registro"},  // src/bms.cpp:2290
+{"Verbunden, warte auf Werte …", "Conectado, esperando valores …"},  // src/bms.cpp:2292
+{"Renogy ", "Renogy "},  // src/bms.cpp:2345
+{", Modell ", ", modelo "},  // src/bms.cpp:2371
+{"passwordA2409PW", ""},  // src/bms.cpp:2467
+{"Dieselheizung (V2.1) %s: %s", "Calefactor diésel (V2.1) %s: %s"},  // src/bms.cpp:2642
+{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", ""},  // src/bms.cpp:2656
+{"Status", "Estado"},  // src/bms.cpp:2668
+{"Dieselheizung (V2.1): %s, Modus %d, %d", ""},  // src/bms.cpp:2679
+{"Antwort", ""},  // src/bms.cpp:2680
+{"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Calefactor diésel (V2.1): sin respuesta a la orden"},  // src/bms.cpp:2681
+{"Dieselheizung (V2.1): ausschalten", ""},  // src/bms.cpp:2684
+{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", ""},  // src/bms.cpp:2692
+{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", ""},  // src/bms.cpp:2748
+{"Dieselheizung: %s", "Calefactor diésel: %s"},  // src/bms.cpp:2768
+{"Bitte an der Kühlbox die Settings-Taste drücken …", "Pulse la tecla Settings de la nevera …"},  // src/bms.cpp:2875
+{"Kuehlbox: gekoppelt (Bind %u)", "Nevera: emparejada (Bind %u)"},  // src/bms.cpp:2879
+{"Super B: Anfrage nicht gesendet", "Super B: petición no enviada"},  // src/bms.cpp:2991
+{"SuperSense: Init nicht bestaetigt", "SuperSense: inicialización no confirmada"},  // src/bms.cpp:3043
+{"Fuellstand: ", "Nivel: "},  // src/bms.cpp:3059
+{" Byte ", " byte "},  // src/bms.cpp:3059
+{"keine Verbindung", "sin conexión"},  // src/bms.cpp:3064
+{"Akku verlangt vermutlich ein Passwort (wie in der App) – bitte als PIN eintragen", "La batería probablemente pide una contraseña (como en la app) – introdúzcala como PIN"},  // src/bms.cpp:3102
+{"Bluetti ", "Bluetti "},  // src/bms.cpp:3501
+{"Low-Byte zuerst", ""},  // src/bms.cpp:3612
+{"High-Byte zuerst", ""},  // src/bms.cpp:3612
+{"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "Falta el número de serie de EcoFlow – añádala de nuevo mediante la búsqueda"},  // src/bms.cpp:3689
+{"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "Falta el ID de usuario de EcoFlow – inicie sesión en el editor (Power Stations)"},  // src/bms.cpp:3690
+{"~11014642E00201FD35\r", "~11014642E00201FD35\r"},  // src/bms.cpp:3871
+{"Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)", "Esperando valores … (¿difusión activada en la app Simarine? ¿App desconectada?)"},  // src/bms.cpp:4168
+{"Warte auf Werte …", "Esperando valores …"},  // src/bms.cpp:4169
+{"Keine Werte – Sensor in Reichweite?", "Sin valores – ¿sensor al alcance?"},  // src/bms.cpp:4170
+{"Suche gestartet (60 s)", "Búsqueda iniciada (60 s)"},  // src/bms.cpp:4201
+{"Ungültige Adresse", "Dirección no válida"},  // src/bms.cpp:4223
+{"Dieses Gerät ist schon eingerichtet", "Este dispositivo ya está configurado"},  // src/bms.cpp:4225
+{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind", "No queda espacio – ya están configurados todos los dispositivos Bluetooth posibles"},  // src/bms.cpp:4228
+{"EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)", "Añada EcoFlow mediante «Buscar Power Stations» (se necesita el número de serie)"},  // src/bms.cpp:4243
+{"Eingerichtet: %s \"%s\"", "Configurado: %s \"%s\""},  // src/bms.cpp:4250
+{"E-Mail und Passwort eingeben", "Introduzca correo y contraseña"},  // src/bms.cpp:4291
+{"Anmeldung läuft schon", "El inicio de sesión ya está en curso"},  // src/bms.cpp:4292
+{"Melde an …", "Registrando …"},  // src/bms.cpp:4295
+{"Zu wenig Speicher für die Anmeldung", "Memoria insuficiente para iniciar sesión"},  // src/bms.cpp:4299
+{"EcoFlow ist in dieser Firmware nicht eingebaut", "EcoFlow no está incluido en este firmware"},  // src/bms.cpp:4306
+{"AC", "AC"},  // src/bms.cpp:4335
+{"DC", "DC"},  // src/bms.cpp:4335
+{"Stufe", "Nivel"},  // src/bms.cpp:4356
+{"Soll-°C", "°C obj."},  // src/bms.cpp:4356
+{"rein ", "entrada "},  // src/bms.cpp:4438
+{"raus ", "salida "},  // src/bms.cpp:4439
+{" ppm", " ppm"},  // src/bms.cpp:4445
+{"Fehler E", "Error E"},  // src/bms.cpp:4449
+{"an", "encendido"},  // src/bms.cpp:4450
+{"aus", "apagado"},  // src/bms.cpp:4450
+{"Stufe ", "Nivel "},  // src/bms.cpp:4451
+{"Soll ", "Objetivo "},  // src/bms.cpp:4461
+{"kein Tanksensor angeschlossen", "no hay sensor de depósito conectado"},  // src/bms.cpp:4472
+{" mV", " mV"},  // src/bms.cpp:4492
+{" (max)", " (máx)"},  // src/bms.cpp:4504
+{" (min)", " (mín)"},  // src/bms.cpp:4505
+{"Zelle ", "Celda "},  // src/bms.cpp:4506
+{"Wh", "Wh"},  // src/bms.cpp:4518
+{"Selbsttest", "Autotest"},  // src/bms.cpp:4521
+{"Zündung", "Encendido"},  // src/bms.cpp:4521
+{"läuft", "en marcha"},  // src/bms.cpp:4521
+{"kühlt ab", "enfriando"},  // src/bms.cpp:4521
+{"lüftet", "ventilando"},  // src/bms.cpp:4521
+{"Zustand", "Estado"},  // src/bms.cpp:4522
+{"Betrieb", "Funcionamiento"},  // src/bms.cpp:4523
+{"Solltemperatur", "Temperatura objetivo"},  // src/bms.cpp:4525
+{"Innenraum", "Interior"},  // src/bms.cpp:4526
+{"Brennkammer", "Cámara de combustión"},  // src/bms.cpp:4527
+{"Spannung", "Tensión"},  // src/bms.cpp:4528
+{"CO", "CO"},  // src/bms.cpp:4529
+{"Fehler", "Fallo"},  // src/bms.cpp:4530
+{" rechts", " derecha"},  // src/bms.cpp:4536
+{" links", " izquierda"},  // src/bms.cpp:4536
+{"Innen", "Interior"},  // src/bms.cpp:4537
+{"Soll", "Objetivo"},  // src/bms.cpp:4538
+{"Eco", "Eco"},  // src/bms.cpp:4540
+{"Max", "Máx"},  // src/bms.cpp:4540
+{"Temperatur", "Temperatura"},  // src/bms.cpp:4547
+{"Luftfeuchte", "Humedad"},  // src/bms.cpp:4548
+{"Luftdruck", "Presión atmosférica"},  // src/bms.cpp:4549
+{"hPa", "hPa"},  // src/bms.cpp:4549
+{"CO2", "CO2"},  // src/bms.cpp:4550
+{"Feinstaub PM2,5", "Partículas PM2,5"},  // src/bms.cpp:4551
+{"Batterie", "Batería"},  // src/bms.cpp:4552
+{"Tage", "días"},  // src/bms.cpp:4563
+{"Meldung", "Mensaje"},  // src/bms.cpp:4567
+{"keine", "ninguno"},  // src/bms.cpp:4567
+{"Kartusche Spülwasser", "Cartucho agua de descarga"},  // src/bms.cpp:4568
+{"Kartusche Grauwasser", "Cartucho aguas grises"},  // src/bms.cpp:4568
+{"Kartusche Schwarzwasser", "Cartucho aguas negras"},  // src/bms.cpp:4568
+{"nicht eingesetzt", "no colocado"},  // src/bms.cpp:4571
+{"Versorgung", "Alimentación"},  // src/bms.cpp:4572
+{"Tank 1", "Depósito 1"},  // src/bms.cpp:4577
+{"Tank 2", "Depósito 2"},  // src/bms.cpp:4577
+{"Tank 3", "Depósito 3"},  // src/bms.cpp:4577
+{"Tank 4", "Depósito 4"},  // src/bms.cpp:4577
+{"Frischwasser", "Agua limpia"},  // src/bms.cpp:4582
+{"Grauwasser", "Aguas grises"},  // src/bms.cpp:4582
+{"Schwarzwasser", "Aguas negras"},  // src/bms.cpp:4582
+{"Kraftstoff", "Combustible"},  // src/bms.cpp:4582
+{"Inhalt", "Contenido"},  // src/bms.cpp:4583
+{"Tankart", "Tipo de depósito"},  // src/bms.cpp:4584
+{"Funk", "Radio"},  // src/bms.cpp:4585
+{"offen", "abierto"},  // src/bms.cpp:4585
+{"verschluesselt", "cifrado"},  // src/bms.cpp:4585
+{"Tanks", "Depósitos"},  // src/bms.cpp:4588
+{"Solar", "Solar"},  // src/bms.cpp:4593
+{"Ladephase", "Fase de carga"},  // src/bms.cpp:4595
+{"Heute", "Hoy"},  // src/bms.cpp:4596
+{"Last", "Carga"},  // src/bms.cpp:4597
+{"Ladestrom", "Corriente de carga"},  // src/bms.cpp:4601
+{"Eingang", "Entrada"},  // src/bms.cpp:4603
+{"Leistung", "Potencia"},  // src/bms.cpp:4610
+{"Ausgang", "Salida"},  // src/bms.cpp:4611
+{"Hz", "Hz"},  // src/bms.cpp:4611
+{"Netz", "Red"},  // src/bms.cpp:4612
+{"Ladezustand", "Estado de carga"},  // src/bms.cpp:4615
+{"AC-Ausgang", "Salida AC"},  // src/bms.cpp:4623
+{"DC-Ausgang", "Salida DC"},  // src/bms.cpp:4624
+{"AC-Eingang", "Entrada AC"},  // src/bms.cpp:4625
+{"DC-Eingang", "Entrada DC"},  // src/bms.cpp:4626
+{"Restzeit", "Tiempo restante"},  // src/bms.cpp:4630
+{"Strom", "Corriente"},  // src/bms.cpp:4637
+{"Starter", "Arranque"},  // src/bms.cpp:4639
+{"lädt", "cargando"},  // src/bms.cpp:4655
+{"Zyklen", "Ciclos"},  // src/bms.cpp:4658
+{"Gesundheit", "Salud"},  // src/bms.cpp:4659
+{"Kapazität", "Capacidad"},  // src/bms.cpp:4662
+{" Ah", " Ah"},  // src/bms.cpp:4663
+{"Zellen", "Celdas"},  // src/bms.cpp:4665
+{"0x%lX", "0x%lX"},  // src/bms.cpp:4668
+{"Alarmcode", "Código de alarma"},  // src/bms.cpp:4669
+{"Alarm", "Alarma"},  // src/bms.cpp:4679
+{"entlädt", "descargando"},  // src/bms.cpp:4679
+{"Ruhe", "reposo"},  // src/bms.cpp:4679
+{", niedrig", ", bajo"},  // src/bms.cpp:4680
+{", Laden aus", ", carga desactivada"},  // src/bms.cpp:4681
+{", Entladen aus", ", descarga desactivada"},  // src/bms.cpp:4682
+{"in Ordnung", "correcto"},  // src/bms.cpp:4684
 {"kein Touch erkannt", "no se detecta pantalla táctil"},  // src/board.cpp:29
 {" 0x%02X", " 0x%02X"},  // src/board.cpp:282
 {"GT%c%c%c%c @0x%02X, %ux%u", "GT%c%c%c%c @0x%02X, %ux%u"},  // src/board.cpp:386
@@ -651,12 +652,12 @@
 {" · Zigbee-Modul ", " · Módulo Zigbee "},  // src/main.cpp:128
 {" · Panel-WLAN ", " · WiFi del panel "},  // src/main.cpp:132
 {" Teilnehmer", " participantes"},  // src/main.cpp:132
-{" · Sockets ", ""},  // src/main.cpp:135
-{" (TCP ", ""},  // src/main.cpp:135
-{", UDP ", ""},  // src/main.cpp:136
-{"Sockets fast voll (", ""},  // src/main.cpp:150
-{"nach 10 s", "tras 10 s"},  // src/main.cpp:271
-{"nach 60 s", "tras 60 s"},  // src/main.cpp:272
+{" · Sockets ", ""},  // src/main.cpp:136
+{" (TCP ", ""},  // src/main.cpp:136
+{", UDP ", ""},  // src/main.cpp:137
+{"Sockets fast voll (", ""},  // src/main.cpp:151
+{"nach 10 s", "tras 10 s"},  // src/main.cpp:272
+{"nach 60 s", "tras 60 s"},  // src/main.cpp:273
 {"11 kg (Europa)", "11 kg (Europa)"},  // src/mopeka.cpp:34
 {"6 kg (Europa)", "6 kg (Europa)"},  // src/mopeka.cpp:35
 {"14 kg (Europa)", "14 kg (Europa)"},  // src/mopeka.cpp:36
@@ -903,56 +904,69 @@
 {"hinten links", "trasera izquierda"},  // src/tpms.cpp:300
 {"hinten rechts", "trasera derecha"},  // src/tpms.cpp:301
 {"Warte auf erste Messung …", "Esperando la primera medición …"},  // src/truma.cpp:59
-{"Verbindung fehlgeschlagen – ist die App verbunden?", "Conexión fallida – ¿está conectada la app?"},  // src/truma.cpp:232
-{"Unbekanntes Gerät (Dienst fehlt)", "Dispositivo desconocido (falta el servicio)"},  // src/truma.cpp:239
-{"Passwort nicht lesbar", "Contraseña ilegible"},  // src/truma.cpp:243
-{"Messung läuft …", "Midiendo …"},  // src/truma.cpp:248
-{"Unplausibler Messwert", "Medición no plausible"},  // src/truma.cpp:263
-{"Kein Messwert erhalten", "No se recibió ninguna medición"},  // src/truma.cpp:265
-{"Apple", "Apple"},  // src/truma.cpp:355
-{"Microsoft", "Microsoft"},  // src/truma.cpp:356
-{"Samsung", "Samsung"},  // src/truma.cpp:357
-{"Google", "Google"},  // src/truma.cpp:358
-{"Victron", "Victron"},  // src/truma.cpp:359
-{"Nordic", "Nordic"},  // src/truma.cpp:360
-{"Garmin", "Garmin"},  // src/truma.cpp:361
-{"Huami", "Huami"},  // src/truma.cpp:362
-{"===== Bluetooth in Reichweite (%lu s, aktive Suche) =====", "===== Bluetooth al alcance (%lu s, búsqueda activa) ====="},  // src/truma.cpp:370
-{" – Liste voll", " – lista llena"},  // src/truma.cpp:372
-{"Nach Hersteller:", "Por fabricante:"},  // src/truma.cpp:383
-{" %s %d,", " %s %d,"},  // src/truma.cpp:386
-{" 0x%04X %d,", " 0x%04X %d,"},  // src/truma.cpp:387
-{"Staerkste Sender:", "Emisores más fuertes:"},  // src/truma.cpp:389
-{"0x%04X", "0x%04X"},  // src/truma.cpp:394
-{"  %s %4d dBm %5lu Pakete  %-9s %s", "  %s %4d dBm %5lu paquetes  %-9s %s"},  // src/truma.cpp:395
-{"Kein Speicher fuer die Zaehlung", "Sin memoria para el recuento"},  // src/truma.cpp:407
-{"SOC-Panel", "SOC-Panel"},  // src/truma.cpp:499
-{"Nicht gefunden – außer Reichweite?", "No encontrado – ¿fuera de alcance?"},  // src/truma.cpp:731
-{"Bluetooth aus", ""},  // src/truma.cpp:883
-{"kein Scan", ""},  // src/truma.cpp:885
-{"aktive Suche (90 %%)", ""},  // src/truma.cpp:888
-{"Whitelist", ""},  // src/truma.cpp:899
-{"offen (mehr als 12 Geraete)", ""},  // src/truma.cpp:900
-{"offen (Lernfenster)", ""},  // src/truma.cpp:901
-{"offen (keine eingerichteten Geraete)", ""},  // src/truma.cpp:902
-{"offen (Suche/Kopplung oder nichts gesehen)", ""},  // src/truma.cpp:903
-{"passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", ""},  // src/truma.cpp:904
-{" (Web/App in Benutzung)", ""},  // src/truma.cpp:905
-{"Es sind höchstens vier Gasflaschen möglich", "Se admiten como máximo cuatro bombonas de gas"},  // src/truma.cpp:997
-{"Gasflasche ", "Bombona de gas"},  // src/truma.cpp:1001
-{"Keine Antwort von der Combi (LIN)", "Sin respuesta de la Combi (LIN)"},  // src/truma_combi.cpp:277
-{"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Ya hay un panel de control emitiendo en el bus LIN (¿CP Plus?) – desconéctelo"},  // src/truma_combi.cpp:424
-{"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Fallo en el bus LIN – ¿sigue conectado un CP Plus?"},  // src/truma_combi.cpp:435
-{"Truma Combi D E (direkt)", "Truma Combi D E (directo)"},  // src/truma_combi.cpp:517
-{"Truma Combi D (direkt)", "Truma Combi D (directo)"},  // src/truma_combi.cpp:517
-{"Truma Combi E (direkt)", "Truma Combi E (directo)"},  // src/truma_combi.cpp:518
-{"Truma Combi (direkt)", "Truma Combi (directo)"},  // src/truma_combi.cpp:518
-{"Hoch", "Alto"},  // src/truma_combi.cpp:520
-{"Lüften", "Ventilar"},  // src/truma_combi.cpp:521
-{"Warte auf die Combi …", "Esperando a la Combi …"},  // src/truma_combi.cpp:553
-{"Störung wird zurückgesetzt …", "Restableciendo la avería …"},  // src/truma_combi.cpp:554
-{"Störung, Code %d", "Avería, código %d"},  // src/truma_combi.cpp:556
-{"Störung – in der Weboberfläche zurücksetzen", "Avería – restablézcala en la interfaz web"},  // src/truma_combi.cpp:558
+{"Verbindung fehlgeschlagen – ist die App verbunden?", "Conexión fallida – ¿está conectada la app?"},  // src/truma.cpp:235
+{"Unbekanntes Gerät (Dienst fehlt)", "Dispositivo desconocido (falta el servicio)"},  // src/truma.cpp:242
+{"Passwort nicht lesbar", "Contraseña ilegible"},  // src/truma.cpp:246
+{"Messung läuft …", "Midiendo …"},  // src/truma.cpp:251
+{"Unplausibler Messwert", "Medición no plausible"},  // src/truma.cpp:266
+{"Kein Messwert erhalten", "No se recibió ninguna medición"},  // src/truma.cpp:268
+{"Apple", "Apple"},  // src/truma.cpp:358
+{"Microsoft", "Microsoft"},  // src/truma.cpp:359
+{"Samsung", "Samsung"},  // src/truma.cpp:360
+{"Google", "Google"},  // src/truma.cpp:361
+{"Victron", "Victron"},  // src/truma.cpp:362
+{"Nordic", "Nordic"},  // src/truma.cpp:363
+{"Garmin", "Garmin"},  // src/truma.cpp:364
+{"Huami", "Huami"},  // src/truma.cpp:365
+{"===== Bluetooth in Reichweite (%lu s, aktive Suche) =====", "===== Bluetooth al alcance (%lu s, búsqueda activa) ====="},  // src/truma.cpp:373
+{" – Liste voll", " – lista llena"},  // src/truma.cpp:375
+{"Nach Hersteller:", "Por fabricante:"},  // src/truma.cpp:386
+{" %s %d,", " %s %d,"},  // src/truma.cpp:389
+{" 0x%04X %d,", " 0x%04X %d,"},  // src/truma.cpp:390
+{"Staerkste Sender:", "Emisores más fuertes:"},  // src/truma.cpp:392
+{"0x%04X", "0x%04X"},  // src/truma.cpp:397
+{"  %s %4d dBm %5lu Pakete  %-9s %s", "  %s %4d dBm %5lu paquetes  %-9s %s"},  // src/truma.cpp:398
+{"BT aus", ""},  // src/truma.cpp:410
+{"BT ", ""},  // src/truma.cpp:412
+{"Suche steht", ""},  // src/truma.cpp:412
+{"sucht aktiv", ""},  // src/truma.cpp:412
+{" (Whitelist ", ""},  // src/truma.cpp:413
+{" (sparsam)", ""},  // src/truma.cpp:414
+{" Pakete/min (Victron ", ""},  // src/truma.cpp:417
+{", verbunden ", ""},  // src/truma.cpp:423
+{"Kein Speicher fuer die Zaehlung", "Sin memoria para el recuento"},  // src/truma.cpp:432
+{"SOC-Panel", "SOC-Panel"},  // src/truma.cpp:526
+{"Nicht gefunden – außer Reichweite?", "No encontrado – ¿fuera de alcance?"},  // src/truma.cpp:759
+{"Bluetooth aus", ""},  // src/truma.cpp:916
+{"kein Scan", ""},  // src/truma.cpp:918
+{"aktive Suche (90 %%)", ""},  // src/truma.cpp:921
+{"Whitelist", ""},  // src/truma.cpp:932
+{"offen (mehr als 12 Geraete)", ""},  // src/truma.cpp:933
+{"offen (Lernfenster)", ""},  // src/truma.cpp:934
+{"offen (keine eingerichteten Geraete)", ""},  // src/truma.cpp:935
+{"offen (Suche/Kopplung oder nichts gesehen)", ""},  // src/truma.cpp:936
+{"passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", ""},  // src/truma.cpp:937
+{" (Web/App in Benutzung)", ""},  // src/truma.cpp:938
+{"Es sind höchstens vier Gasflaschen möglich", "Se admiten como máximo cuatro bombonas de gas"},  // src/truma.cpp:1030
+{"Gasflasche ", "Bombona de gas"},  // src/truma.cpp:1034
+{"Keine Antwort von der Combi (LIN)", "Sin respuesta de la Combi (LIN)"},  // src/truma_combi.cpp:336
+{"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Ya hay un panel de control emitiendo en el bus LIN (¿CP Plus?) – desconéctelo"},  // src/truma_combi.cpp:600
+{"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Fallo en el bus LIN – ¿sigue conectado un CP Plus?"},  // src/truma_combi.cpp:612
+{"Truma Combi D E ab 2018 (direkt)", "Truma Combi D E desde 2018 (directo)"},  // src/truma_combi.cpp:700
+{"Truma Combi D ab 2018 (direkt)", "Truma Combi D desde 2018 (directo)"},  // src/truma_combi.cpp:700
+{"Truma Combi E ab 2018 (direkt)", "Truma Combi E desde 2018 (directo)"},  // src/truma_combi.cpp:701
+{"Truma Combi ab 2018 (direkt)", "Truma Combi desde 2018 (directo)"},  // src/truma_combi.cpp:701
+{"Truma Combi D E (direkt)", "Truma Combi D E (directo)"},  // src/truma_combi.cpp:703
+{"Truma Combi D (direkt)", "Truma Combi D (directo)"},  // src/truma_combi.cpp:703
+{"Truma Combi E (direkt)", "Truma Combi E (directo)"},  // src/truma_combi.cpp:704
+{"Truma Combi (direkt)", "Truma Combi (directo)"},  // src/truma_combi.cpp:704
+{"Hoch", "Alto"},  // src/truma_combi.cpp:706
+{"Lüften", "Ventilar"},  // src/truma_combi.cpp:707
+{"Warte auf die Combi …", "Esperando a la Combi …"},  // src/truma_combi.cpp:740
+{"Störung wird zurückgesetzt …", "Restableciendo la avería …"},  // src/truma_combi.cpp:741
+{"Störung, Code %d", "Avería, código %d"},  // src/truma_combi.cpp:743
+{"Warnung, Code %d", "Aviso, código %d"},  // src/truma_combi.cpp:743
+{"Störung – in der Weboberfläche zurücksetzen", "Avería – restablézcala en la interfaz web"},  // src/truma_combi.cpp:748
 {"CP Plus hat den Befehl abgelehnt (Code %u)", "El CP Plus rechazó la orden (código %u)"},  // src/truma_cpplus.cpp:235
 {"Keine Rückmeldung vom CP Plus", "Sin respuesta del CP Plus"},  // src/truma_cpplus.cpp:366
 {"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:515
@@ -961,34 +975,34 @@
 {"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "Esperando registro – ejecute «PR SET» > Init en el CP Plus"},  // src/truma_cpplus.cpp:553
 {"Warte auf Status …", "Esperando estado …"},  // src/truma_cpplus.cpp:554
 {"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:183
-{"Box antwortet nicht – trenne", "La caja no responde – desconectando"},  // src/truma_inetbox.cpp:244
-{"iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u", ""},  // src/truma_inetbox.cpp:328
-{"Dienst %s", ""},  // src/truma_inetbox.cpp:332
-{"  %s %s%s%s: %s", ""},  // src/truma_inetbox.cpp:340
-{"(nicht lesbar)", ""},  // src/truma_inetbox.cpp:342
-{"iNet Box: Liste fertig", ""},  // src/truma_inetbox.cpp:348
-{"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento rechazado – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:361
-{"Verschlüsselung abgelehnt – neu koppeln?", "Cifrado rechazado – ¿volver a emparejar?"},  // src/truma_inetbox.cpp:362
-{"Kopplung fehlgeschlagen – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento fallido – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:367
-{"Fremdes Gerät abgewiesen", "Dispositivo desconocido rechazado"},  // src/truma_inetbox.cpp:376
-{"Lese Dienste …", "Leyendo servicios …"},  // src/truma_inetbox.cpp:378
-{"Keine Truma iNet Box (keine Truma-Dienste)", "No es una Truma iNet Box (sin servicios Truma)"},  // src/truma_inetbox.cpp:389
-{"Box verbunden – keine Heizung erkannt", "Box conectada – no se detecta calefacción"},  // src/truma_inetbox.cpp:413
-{"Warte auf iNet Box …", "Esperando la iNet Box …"},  // src/truma_inetbox.cpp:446
-{"Bei Bedarf – Box nicht erreicht", "Bajo demanda – box no alcanzada"},  // src/truma_inetbox.cpp:464
-{"Bei Bedarf – getrennt bis zur nächsten Abfrage", "Bajo demanda – desconectado hasta la próxima consulta"},  // src/truma_inetbox.cpp:471
-{"Box verbunden – kopple …", "Caja conectada – emparejando …"},  // src/truma_inetbox.cpp:487
-{"Box verbunden – verschlüssele …", "Caja conectada – cifrando …"},  // src/truma_inetbox.cpp:487
-{"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/truma_inetbox.cpp:499
-{"iNet Box: %s", ""},  // src/truma_inetbox.cpp:528
-{"lese alle Werte der Box ...", ""},  // src/truma_inetbox.cpp:528
-{"nicht verbunden - Liste kommt, sobald die Box verbunden ist", ""},  // src/truma_inetbox.cpp:528
-{"iNet Box: schreibe Geblaese %u", ""},  // src/truma_inetbox.cpp:534
-{"Truma iNet Box", "Truma iNet Box"},  // src/truma_inetbox.cpp:560
-{"High", "Alto"},  // src/truma_inetbox.cpp:562
-{"Warnung %s", "Aviso %s"},  // src/truma_inetbox.cpp:584
-{"Störung %s", "Avería %s"},  // src/truma_inetbox.cpp:584
-{"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Emparejando – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:587
+{"Box antwortet nicht – trenne", "La caja no responde – desconectando"},  // src/truma_inetbox.cpp:264
+{"iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u", ""},  // src/truma_inetbox.cpp:350
+{"Dienst %s", ""},  // src/truma_inetbox.cpp:354
+{"  %s %s%s%s: %s", ""},  // src/truma_inetbox.cpp:362
+{"(nicht lesbar)", ""},  // src/truma_inetbox.cpp:364
+{"iNet Box: Liste fertig", ""},  // src/truma_inetbox.cpp:370
+{"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento rechazado – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:383
+{"Verschlüsselung abgelehnt – neu koppeln?", "Cifrado rechazado – ¿volver a emparejar?"},  // src/truma_inetbox.cpp:384
+{"Kopplung fehlgeschlagen – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento fallido – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:389
+{"Fremdes Gerät abgewiesen", "Dispositivo desconocido rechazado"},  // src/truma_inetbox.cpp:398
+{"Lese Dienste …", "Leyendo servicios …"},  // src/truma_inetbox.cpp:400
+{"Keine Truma iNet Box (keine Truma-Dienste)", "No es una Truma iNet Box (sin servicios Truma)"},  // src/truma_inetbox.cpp:411
+{"Box verbunden – keine Heizung erkannt", "Box conectada – no se detecta calefacción"},  // src/truma_inetbox.cpp:435
+{"Warte auf iNet Box …", "Esperando la iNet Box …"},  // src/truma_inetbox.cpp:468
+{"Bei Bedarf – Box nicht erreicht", "Bajo demanda – box no alcanzada"},  // src/truma_inetbox.cpp:486
+{"Bei Bedarf – getrennt bis zur nächsten Abfrage", "Bajo demanda – desconectado hasta la próxima consulta"},  // src/truma_inetbox.cpp:493
+{"Box verbunden – kopple …", "Caja conectada – emparejando …"},  // src/truma_inetbox.cpp:509
+{"Box verbunden – verschlüssele …", "Caja conectada – cifrando …"},  // src/truma_inetbox.cpp:509
+{"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/truma_inetbox.cpp:521
+{"iNet Box: %s", ""},  // src/truma_inetbox.cpp:550
+{"lese alle Werte der Box ...", ""},  // src/truma_inetbox.cpp:550
+{"nicht verbunden - Liste kommt, sobald die Box verbunden ist", ""},  // src/truma_inetbox.cpp:550
+{"iNet Box: schreibe Geblaese %u", ""},  // src/truma_inetbox.cpp:556
+{"Truma iNet Box", "Truma iNet Box"},  // src/truma_inetbox.cpp:582
+{"High", "Alto"},  // src/truma_inetbox.cpp:584
+{"Warnung %s", "Aviso %s"},  // src/truma_inetbox.cpp:606
+{"Störung %s", "Avería %s"},  // src/truma_inetbox.cpp:606
+{"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Emparejando – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:609
 {"Lese Werte …", "Leyendo valores …"},  // src/truma_inetx.cpp:545
 {"Anmeldung am Bedienteil fehlgeschlagen", "Falló el registro en el panel de control"},  // src/truma_inetx.cpp:590
 {"Getrennt", "Desconectado"},  // src/truma_inetx.cpp:672
@@ -1464,32 +1478,32 @@
 {"Zum Zurücksetzen lange drücken.", "Mantenga pulsado para restablecer."},  // src/ui/ui_heatpage.cpp:105
 {"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Restableciendo la avería – la Combi se apaga brevemente."},  // src/ui/ui_heatpage.cpp:110
 {"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No hay calefacción activada – configúrela en la interfaz web en Gas/Calefacción."},  // src/ui/ui_heatpage.cpp:191
-{"Combi bereit", "Combi lista"},  // src/ui/ui_heatpage.cpp:251
-{"Combi an", "Combi encendida"},  // src/ui/ui_heatpage.cpp:252
-{"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:253
-{"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:254
-{"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:255
-{"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:288
-{"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:288
-{"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:288
-{"Elektro 1800", "Eléctrico 1800"},  // src/ui/ui_heatpage.cpp:288
-{"Gas und Elektro: im Heizungsfenster", "Gas y eléctrico: en la ventana de calefacción"},  // src/ui/ui_heatpage.cpp:295
-{"Energieart nicht wählbar", "Tipo de energía no seleccionable"},  // src/ui/ui_heatpage.cpp:295
-{"Energie unbekannt", "Energía desconocida"},  // src/ui/ui_heatpage.cpp:301
-{"Nicht eingeschaltet", "No activado"},  // src/ui/ui_heatpage.cpp:311
-{"Boiler ", "Calentador "},  // src/ui/ui_heatpage.cpp:334
-{"  ·  Boost noch %d min", "  ·  boost %d min restantes"},  // src/ui/ui_heatpage.cpp:337
-{"230 V vorhanden", "230 V presente"},  // src/ui/ui_heatpage.cpp:344
-{"kein 230 V", "sin 230 V"},  // src/ui/ui_heatpage.cpp:344
-{"Raumheizung läuft", "Calefacción en marcha"},  // src/ui/ui_heatpage.cpp:371
-{"Raumheizung ruht", "Calefacción en reposo"},  // src/ui/ui_heatpage.cpp:371
-{"Boiler heizt", "Calentador calentando"},  // src/ui/ui_heatpage.cpp:372
-{"Boiler ruht", "Calentador en reposo"},  // src/ui/ui_heatpage.cpp:372
-{"Frostschutz OK", "Protección antiheladas OK"},  // src/ui/ui_heatpage.cpp:373
-{"Frostschutz prüfen", "Comprobar protección antiheladas"},  // src/ui/ui_heatpage.cpp:373
-{"Heizt gerade", "Calentando"},  // src/ui/ui_heatpage.cpp:377
-{"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:377
-{"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:383
+{"Combi bereit", "Combi lista"},  // src/ui/ui_heatpage.cpp:259
+{"Combi an", "Combi encendida"},  // src/ui/ui_heatpage.cpp:260
+{"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:261
+{"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:262
+{"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:263
+{"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:296
+{"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:296
+{"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:296
+{"Elektro 1800", "Eléctrico 1800"},  // src/ui/ui_heatpage.cpp:296
+{"Gas und Elektro: im Heizungsfenster", "Gas y eléctrico: en la ventana de calefacción"},  // src/ui/ui_heatpage.cpp:303
+{"Energieart nicht wählbar", "Tipo de energía no seleccionable"},  // src/ui/ui_heatpage.cpp:303
+{"Energie unbekannt", "Energía desconocida"},  // src/ui/ui_heatpage.cpp:309
+{"Nicht eingeschaltet", "No activado"},  // src/ui/ui_heatpage.cpp:319
+{"Boiler ", "Calentador "},  // src/ui/ui_heatpage.cpp:342
+{"  ·  Boost noch %d min", "  ·  boost %d min restantes"},  // src/ui/ui_heatpage.cpp:345
+{"230 V vorhanden", "230 V presente"},  // src/ui/ui_heatpage.cpp:352
+{"kein 230 V", "sin 230 V"},  // src/ui/ui_heatpage.cpp:352
+{"Raumheizung läuft", "Calefacción en marcha"},  // src/ui/ui_heatpage.cpp:379
+{"Raumheizung ruht", "Calefacción en reposo"},  // src/ui/ui_heatpage.cpp:379
+{"Boiler heizt", "Calentador calentando"},  // src/ui/ui_heatpage.cpp:380
+{"Boiler ruht", "Calentador en reposo"},  // src/ui/ui_heatpage.cpp:380
+{"Frostschutz OK", "Protección antiheladas OK"},  // src/ui/ui_heatpage.cpp:381
+{"Frostschutz prüfen", "Comprobar protección antiheladas"},  // src/ui/ui_heatpage.cpp:381
+{"Heizt gerade", "Calentando"},  // src/ui/ui_heatpage.cpp:385
+{"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:385
+{"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:391
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
 {"Zigbee-Modul nicht verbunden", "Módulo Zigbee no conectado"},  // src/ui/ui_main.cpp:40
 {"Unbekanntes Gerät", "Dispositivo desconocido"},  // src/ui/ui_main.cpp:109

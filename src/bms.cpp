@@ -333,9 +333,9 @@ static void logf(const char *fmt, ...) {
   va_start(ap, fmt);
   vsnprintf(b + n, sizeof(b) - n, fmt, ap);
   va_end(ap);
-  // Dieselheizung zusaetzlich als Warnung -> steht auch im Debug-Log (Fehlersuche Booyood/Nordkapp)
-  if (!strncmp(fmt, "Dieselheizung", 13)) log_w("BMS %s", b);
-  else log_i("BMS %s", b);
+  // Als Warnung ausgeben -> steht auch im Debug-Log (Akkus, Power Stations, Dieselheizung: Zeilen tragen den Namen
+  // des Geraets, z. B. "Standheizung: Ein/Aus 1 angefordert"). Das Protokoll ist kurz und nur bei Ereignissen.
+  log_w("BMS %s", b);
   Lock l;
   s_log.push_back(b);
   while (s_log.size() > 14) s_log.pop_front();
@@ -2558,10 +2558,13 @@ static bool v21_status(const std::string &d, uint16_t dt, HeatVals &h) {
     h.mode = 1;
     h.level = par;
   }
-  h.err = fc >= 128 ? ((fd & 0x3F) ? (fd & 0x3F) : 1) : 0;
+  // fault_code >= 128 nennt nur die Fehlertabelle (XMZ/TY/JW), der Fehler selbst steht in fault_display Bit 0-5.
+  // Code 0 = kein Fehler (Nordkapp meldet dauerhaft 0x81 mit Code 0, die App zeigt dann keinen Fehler – Issue #4).
+  h.err = fc >= 128 ? (fd & 0x3F) : 0;
   float cab = (int16_t)le(18);
   h.cab = fahrenheit ? (cab - 32) * 5 / 9.0f : cab;
-  h.volt = le(23) / 10.0f;
+  int v = le(23);
+  if (v && v != 0xFFFF) h.volt = v / 10.0f;   // 0 = meldet diese Heizung nicht (Nordkapp)
   h.kase = (int16_t)le(25) / 10.0f;
   int co = le(27);
   if (co && co != 0xFFFF) h.co = co / 10;
@@ -2685,6 +2688,8 @@ static bool heater_poll_v21(const std::string &mac, NimBLERemoteCharacteristic *
     v21_ask(mac, wr, ver, dt, 0x01, 0x00, run, 4, d);
   } else {
     sent = false;
+    if (want_on && !h.on && h.err && w_pwr == 1)
+      logf("Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", h.err);
   }
   if (sent) {
     delay(700);

@@ -208,6 +208,8 @@ void ui_heatpage_build(lv_obj_t *parent) {
   s_p.src = ui_label(head, "", F_SMALL, C_TEXT3);
   lv_obj_set_flex_grow(s_p.src, 1);
   s_p.status = ui_label(head, "", F_BODY, C_TEXT2);
+  lv_label_set_long_mode(s_p.status, LV_LABEL_LONG_DOT);   // ganzer Text steht bei einer Stoerung im Chip darunter
+  lv_obj_set_style_max_width(s_p.status, lv_pct(45), 0);
   // drei Felder
   lv_obj_t *row = lv_obj_create(root);
   ui_plain(row);
@@ -234,7 +236,11 @@ void ui_heatpage_build(lv_obj_t *parent) {
 static void chip(const char *icon, const char *text, lv_color_t col) {
   lv_obj_t *c = lv_obj_create(s_p.chips);
   ui_plain(c);
-  lv_obj_set_size(c, LV_SIZE_CONTENT, GS(40));
+  // lange Meldungen (z. B. ganzer Satz der iNet Box) brechen um statt ueber den Rand zu laufen
+  lv_obj_set_size(c, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_style_min_height(c, GS(40), 0);
+  lv_obj_set_style_max_width(c, lv_pct(100), 0);
+  lv_obj_set_style_pad_ver(c, GS(6), 0);
   lv_obj_set_style_bg_color(c, C_FIELD, 0);
   lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
   lv_obj_set_style_radius(c, LV_RADIUS_CIRCLE, 0);
@@ -243,7 +249,9 @@ static void chip(const char *icon, const char *text, lv_color_t col) {
   lv_obj_set_flex_align(c, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(c, GS(8), 0);
   if (icon) ui_icon(c, icon, F_ICON_S, col);
-  ui_label(c, text, F_SMALL, col);
+  lv_obj_t *l = ui_label(c, text, F_SMALL, col);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+  lv_obj_set_style_max_width(l, LCD_H_RES - GS(160), 0);   // Bildschirm minus Rand, Symbol und Polster
 }
 
 static const char *state_text(uint8_t s) {
