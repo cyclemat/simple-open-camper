@@ -41,11 +41,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   - **Akkus, Power Stations und mehr per Bluetooth:** Akkus mit eigenem BMS, Renogy-Laderegler/-Lader/-Wechselrichter,
     Power Stations (AC-/DC-Ausgang schalten), China-Dieselheizung (Ein/Aus, Stufe, Soll), Kompressor-Kühlbox
     (Ein/Aus, Soll), Ruuvi, SwitchBot, BTHome und Simarine. Einrichten in der Weboberfläche des Satelliten (Karte
-    „Akkus, Power Stations, Heizung, Kühlbox und Sensoren“, Haken unter „Bluetooth-Geräte auswerten“, ab Werk aus).
+    „Akkus, Power Stations, Heizung, Kühlbox und Sensoren“, Haken unter „Bluetooth-Geräte auswerten“, ab Werk aus). Nur
+    Satelliten mit ESP32-C3, -C6 und -S3 – beim klassischen ESP32 (WROOM, 16-Relais-Platine, CYD) reicht der interne
+    schnelle Speicher (IRAM) dafür nicht.
   - **Heizung am LIN-Bus:** Truma CP Plus, Truma Combi direkt und Alde Compact am Satelliten (Karte „Heizung am
-    LIN-Bus“, ab Werk aus). Am Panel erscheint sie als Heizungskachel mit Bedienseite – wie eine Heizung am Panel. Nur
-    Satelliten mit ESP32-C3, -C6 und -S3 – beim klassischen ESP32 (WROOM, CYD, 16-Relais-Platine) reicht der interne
-    Speicher dafür nicht.
+    LIN-Bus“, ab Werk aus). Am Panel erscheint sie als Heizungskachel mit Bedienseite – wie eine Heizung am Panel. 
   - **Protokoll:** neue Typen `bms` und `heat`, dazu **ein** Gerätebefehl für alle Module (`{"dev":…,"id":…,"op":…}`)
     auf allen Wegen – MQTT, UDP (verschlüsselt, Einmal-Nonce) und RS485 (mit Quittung). Neue Geräte-Module brauchen
     künftig nur einen neuen Typ, kein neues Paketformat. RS485-Zeilen dürfen jetzt 1200 statt 700 Zeichen lang sein.

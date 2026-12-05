@@ -53,9 +53,9 @@ and fully white every 20 minutes.
 | Type | Capacity | Notes |
 |---|---|---|
 | ⛽ Truma LevelControl, 🛢️ Mopeka, ☀️ Victron | via Bluetooth | same modules as in the panel |
-| 🔋 Batteries, power stations, Renogy, sensors *(Beta)* | via Bluetooth, up to 6 devices | the same battery module as in the panel: all values, power station outputs switchable |
-| 🔥 Diesel heater, ❄️ cool box *(Beta)* | via Bluetooth | controllable from the panel (on/off, level or set point) |
-| 🔥 Heater on the LIN bus *(Beta)* | Truma CP Plus, Truma Combi direct, Alde Compact | LIN transceiver on a serial port; on the panel a heater tile with control page. Only ESP32-C3, -C6 and -S3 (not enough memory on the classic ESP32) |
+| 🔋 Batteries, power stations, Renogy, sensors *(Beta)* | via Bluetooth, up to 6 devices | the same battery module as in the panel: all values, power station outputs switchable. Only ESP32-C3, -C6 and -S3 (not enough internal memory on the classic ESP32) |
+| 🔥 Diesel heater, ❄️ cool box *(Beta)* | via Bluetooth | controllable from the panel (on/off, level or set point); part of the battery module, so only ESP32-C3, -C6 and -S3 |
+| 🔥 Heater on the LIN bus *(Beta)* | Truma CP Plus, Truma Combi direct, Alde Compact | LIN transceiver on a serial port; on the panel a heater tile with control page |
 | 💧 Tank probes | up to 4 tanks, up to 5 probes each | rods of different lengths, each with its own percentage step |
 | 🌡️ DS18B20 | up to 8 sensors on one GPIO | 1-Wire, search sensors with a button, offset per sensor |
 | 📈 Analog | up to 4 inputs (ADC1, see above) | two points to convert mV into the value |
