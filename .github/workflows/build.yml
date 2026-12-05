@@ -16,6 +16,10 @@ on:
         description: 'Fertige Firmware nach release/ und in den Online-Flasher legen (committen)'
         type: boolean
         default: true
+      discord_melden:
+        description: 'Nach dem Veroeffentlichen im Discord (#ankuendigungen) melden'
+        type: boolean
+        default: true
 
 concurrency:
   group: build-${{ github.ref }}
@@ -232,6 +236,7 @@ jobs:
           python tools/make_flasher.py
           git status --short | head -50
       - name: Committen (nur bei Aenderungen)
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -241,9 +246,51 @@ jobs:
             exit 0
           fi
           VER=$(sed -n 's/.*SOC_VERSION "\([^"]*\)".*/\1/p' src/soc_version.h)
+          # Version des letzten Releases (Commit-Text "Release 0.2.xx ...") – fuer die Discord-Meldung
+          PREV=$(git log -1 --format=%s -- release | sed -n 's/^Release \([0-9][0-9.]*\).*/\1/p')
           git commit -q -m "Release $VER aus ${GITHUB_SHA::7} (GitHub-Bau) [skip ci]"
           for i in 1 2 3; do
-            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then
+              echo "neu=true" >> "$GITHUB_OUTPUT"
+              echo "ver=$VER" >> "$GITHUB_OUTPUT"
+              echo "prev=$PREV" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             sleep 5
           done
           exit 1
+      # Meldung in den Discord-Kanal #ankuendigungen (Webhook-Adresse als Secret DISCORD_WEBHOOK). Neue Version:
+      # Abschnitt aus dem Changelog; gleiche Version neu gebaut: nur kurzer Hinweis. Ohne Secret passiert nichts.
+      - name: Discord melden
+        if: ${{ steps.commit.outputs.neu == 'true' && inputs.discord_melden }}
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          VER: ${{ steps.commit.outputs.ver }}
+          PREV: ${{ steps.commit.outputs.prev }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "Kein DISCORD_WEBHOOK – keine Meldung"; exit 0; fi
+          python - <<'EOF'
+          import json, os, re, urllib.request
+          ver, prev = os.environ['VER'], os.environ.get('PREV', '')
+          flasher = 'https://cyclemat.github.io/simple-open-camper/flasher/'
+          log = 'https://github.com/cyclemat/simple-open-camper/blob/main/CHANGELOG.md'
+          if ver != prev:
+              text = open('CHANGELOG.md', encoding='utf-8').read()
+              m = re.search(r'^## ' + re.escape(ver) + r'\b.*?\n(.*?)(?=^## |\Z)', text, re.S | re.M)
+              body = (m.group(1).strip() if m else '')
+              body = re.sub(r'\n{3,}', '\n\n', body)
+              if len(body) > 3500:
+                  body = body[:3500].rsplit('\n', 1)[0] + '\n…'
+              title = '🚐 Neue Firmware %s' % ver
+          else:
+              body = 'Die Firmware %s wurde neu gebaut (Korrekturen, siehe Changelog).' % ver
+              title = '🔧 Firmware %s aktualisiert' % ver
+          embed = {'title': title, 'url': log, 'color': 0xF3A43B,
+                   'description': body + '\n\n⚡ **Online-Flasher:** ' + flasher + '\n📄 **Changelog:** ' + log}
+          data = json.dumps({'username': 'Firmware', 'embeds': [embed],
+                             'allowed_mentions': {'parse': []}}).encode()
+          req = urllib.request.Request(os.environ['WEBHOOK'], data=data, method='POST',
+                                       headers={'Content-Type': 'application/json', 'User-Agent': 'soc-release'})
+          urllib.request.urlopen(req, timeout=20)
+          print('Discord-Meldung gesendet:', title)
+          EOF
