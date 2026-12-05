@@ -10,21 +10,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p4-release-komplett.json",
      "update": "m/p4-release-update.json"
     },
     {
+     "key": "release-en",
+     "label": "English (Englisch)",
+     "version": "0.2.26",
+     "komplett": "m/p4-release-en-komplett.json",
+     "update": "m/p4-release-en-update.json"
+    },
+    {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p4-release-es-komplett.json",
      "update": "m/p4-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
     },
@@ -47,21 +54,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p45-release-komplett.json",
      "update": "m/p45-release-update.json"
     },
     {
+     "key": "release-en",
+     "label": "English (Englisch)",
+     "version": "0.2.26",
+     "komplett": "m/p45-release-en-komplett.json",
+     "update": "m/p45-release-en-update.json"
+    },
+    {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p45-release-es-komplett.json",
      "update": "m/p45-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p45-release-fr-komplett.json",
      "update": "m/p45-release-fr-update.json"
     }
@@ -77,21 +91,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p49-release-komplett.json",
      "update": "m/p49-release-update.json"
     },
     {
+     "key": "release-en",
+     "label": "English (Englisch)",
+     "version": "0.2.26",
+     "komplett": "m/p49-release-en-komplett.json",
+     "update": "m/p49-release-en-update.json"
+    },
+    {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p49-release-es-komplett.json",
      "update": "m/p49-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p49-release-fr-komplett.json",
      "update": "m/p49-release-fr-update.json"
     }
@@ -107,21 +128,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p410-release-komplett.json",
      "update": "m/p410-release-update.json"
     },
     {
+     "key": "release-en",
+     "label": "English (Englisch)",
+     "version": "0.2.26",
+     "komplett": "m/p410-release-en-komplett.json",
+     "update": "m/p410-release-en-update.json"
+    },
+    {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p410-release-es-komplett.json",
      "update": "m/p410-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/p410-release-fr-komplett.json",
      "update": "m/p410-release-fr-update.json"
     }
@@ -137,21 +165,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws4c-release-komplett.json",
      "update": "m/ws4c-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws4c-release-es-komplett.json",
      "update": "m/ws4c-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws4c-release-fr-komplett.json",
      "update": "m/ws4c-release-fr-update.json"
     }
@@ -167,7 +195,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws4c1-release-komplett.json",
      "update": "m/ws4c1-release-update.json"
     }
@@ -183,7 +211,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws7-release-komplett.json",
      "update": "m/ws7-release-update.json"
     }
@@ -199,9 +227,25 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws43b-release-komplett.json",
      "update": "m/ws43b-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "ws43ben",
+   "sec": "panel",
+   "name": "Waveshare 4.3\" (4.3B) – English (Beta)",
+   "desc": "ESP32-S3-Touch-LCD-4.3B, 800 × 480 – full firmware in English (translation not perfect yet). New memory layout (2 × 6 MB): \"Firmware only\" keeps your settings, but back up the tile layout first. / Volle Firmware auf Englisch, neue Speicheraufteilung: Einstellungen bleiben, Kachel-Anordnung vorher sichern. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-S3",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.26",
+     "komplett": "m/ws43ben-release-komplett.json",
+     "update": "m/ws43ben-release-update.json"
     }
    ]
   },
@@ -215,7 +259,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ws7800-release-komplett.json",
      "update": "m/ws7800-release-update.json"
     }
@@ -231,7 +275,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/ec7s3-release-komplett.json",
      "update": "m/ec7s3-release-update.json"
     }
@@ -247,21 +291,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/rund-release-komplett.json",
      "update": "m/rund-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/rund-release-es-komplett.json",
      "update": "m/rund-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/rund-release-fr-komplett.json",
      "update": "m/rund-release-fr-update.json"
     }
@@ -277,7 +321,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/fn28-release-komplett.json",
      "update": "m/fn28-release-update.json"
     }
@@ -293,7 +337,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/sat32-release-komplett.json",
      "update": "m/sat32-release-update.json"
     }
@@ -303,13 +347,13 @@
    "id": "satc3",
    "sec": "sat",
    "name": "Satellit ESP32-C3",
-   "desc": "ESP32-C3 (z. B. Super Mini)",
+   "desc": "ESP32-C3 (z. B. Super Mini). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen), danach wieder Updates über die Weboberfläche",
    "chip": "ESP32-C3",
    "src": [
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.26",
      "komplett": "m/satc3-release-komplett.json",
      "update": "m/satc3-release-update.json"
     }
@@ -319,13 +363,13 @@
    "id": "satc3o",
    "sec": "sat",
    "name": "Satellit ESP32-C3 mit OLED",
-   "desc": "ESP32-C3 mit 0,42\"-OLED (72 × 40)",
+   "desc": "ESP32-C3 mit 0,42\"-OLED (72 × 40). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)",
    "chip": "ESP32-C3",
    "src": [
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.26",
      "komplett": "m/satc3o-release-komplett.json",
      "update": "m/satc3o-release-update.json"
     }
@@ -335,13 +379,13 @@
    "id": "satc6",
    "sec": "sat",
    "name": "Satellit ESP32-C6",
-   "desc": "ESP32-C6",
+   "desc": "ESP32-C6. Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)",
    "chip": "ESP32-C6",
    "src": [
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.26",
      "komplett": "m/satc6-release-komplett.json",
      "update": "m/satc6-release-update.json"
     }
@@ -357,7 +401,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/sats3-release-komplett.json",
      "update": "m/sats3-release-update.json"
     }
@@ -373,7 +417,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/relay-release-komplett.json",
      "update": "m/relay-release-update.json"
     }
@@ -383,13 +427,13 @@
    "id": "shunt",
    "sec": "sat",
    "name": "SmartShunt-Satellit",
-   "desc": "ESP32-C3 Super Mini + INA228 (Beta)",
+   "desc": "ESP32-C3 Super Mini + INA228 (Beta). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)",
    "chip": "ESP32-C3",
    "src": [
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.24",
+     "version": "0.2.26",
      "komplett": "m/shunt-release-komplett.json",
      "update": "m/shunt-release-update.json"
     }
@@ -405,7 +449,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/satcyd-release-komplett.json",
      "update": "m/satcyd-release-update.json"
     }
@@ -421,7 +465,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/rdcyd-release-komplett.json",
      "update": "m/rdcyd-release-update.json"
     }
@@ -437,7 +481,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/rdrund-release-komplett.json",
      "update": "m/rdrund-release-update.json"
     }
@@ -453,7 +497,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.25",
+     "version": "0.2.26",
      "komplett": "m/h2-release-komplett.json"
     }
    ]
