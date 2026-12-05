@@ -216,6 +216,14 @@ void board_wake() {
 }
 bool board_is_dimmed() { return s_dimmed; }
 
+#if CAN_USB_SHARED && defined(EXIO_USB_SEL)
+void board_can_select(bool can) {
+  if (!s_exio_ok) return;
+  exio_pin(EXIO_USB_SEL, can);
+  log_w("GPIO 19/20: %s", can ? "CAN (Buchse USB jetzt aus, UART geht weiter)" : "USB");
+}
+#endif
+
 #if BOARD_DIO
 // ---------------------------------------------------------------- Ein-/Ausgaenge (Waveshare 4.3B, Beta)
 // Eingaenge: die Richtung der CH422G gilt fuer IO0..7 gemeinsam – zum Lesen kurz alle auf "Eingang", dann sofort

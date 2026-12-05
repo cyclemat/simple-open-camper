@@ -1,0 +1,7 @@
+# Satelliten ab 0.2.27 (4 MB Flash): EIN grosser Programmbereich, so gross wie moeglich (4032 KB) – kein Update ueber
+# WLAN mehr, Updates nur per USB (Online-Flasher "Nur Firmware"). Die Einstellungen (nvs) liegen an derselben Stelle
+# wie in min_spiffs.csv und partitions_upd.csv – beim Umstieg bleiben sie erhalten. Kein otadata, kein Updater, kein
+# Dateisystem (Satelliten speichern alles im NVS), kein Coredump.
+# Name,   Type, SubType, Offset,   Size,
+nvs,      data, nvs,     0x9000,   0x5000,
+factory,  app,  factory, 0x10000,  0x3F0000,

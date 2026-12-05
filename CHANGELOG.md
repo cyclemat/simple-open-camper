@@ -3,6 +3,99 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.27 – 2026-12-05
+
+**Neu**
+- 🔋 **Liontron-Akkus mit EKOcast** *(Beta, an keinem Akku getestet)* (#9): Die Suche unter **Akkus** findet sie wie
+  die anderen Akkus. Das Panel liest die Werte nur mit, die der Akku per Bluetooth aussendet – keine Verbindung, kein
+  Passwort, die Liontron-App darf offen bleiben. Angezeigt werden Ladezustand, Spannung, Strom, Leistung, Restzeit,
+  Kapazität, Zyklen und Zellspannungen. Die Temperatur fehlt bewusst: Der Akku sendet laut Liontron im Funk einen
+  festen Wert, keinen Messwert. Nach dem von Liontron veröffentlichten EKOcast-Protokoll
+  (`docs/protokolle/liontron_ekocast.md`). Ältere Liontron-Akkus mit JBD-BMS laufen wie bisher als „JBD“.
+- 🔋 **Akku am CAN-Bus** *(Beta, an keinem Akku getestet)*: Akkus, die mit dem Wechselrichter per
+  CAN sprechen (Protokoll Pylontech/SMA/Victron, 500 kbit/s – das können viele LiFePO4-Akkus mit CAN-Anschluss),
+  erscheinen bei der Suche unter **Akkus** als „Akku am CAN-Bus“. Die Suche schaltet CAN dafür ein (500 kbit/s, nur
+  mithören). Angezeigt werden Ladezustand, Gesundheit, Spannung, Strom, Leistung, Temperatur, Lade- und
+  Entladegrenze, Freigaben und Alarme. Das Panel sendet nichts auf den Bus – deshalb muss ein anderes Gerät die
+  Nachrichten bestätigen (Wechselrichter, Cerbo GX). Hängen nur Akku und Panel am Bus, gibt es dafür unter
+  **RS485 / CAN** den Schalter **„Panel antwortet wie ein Wechselrichter“** (ab Werk aus, mit Rückfrage): Das Panel
+  bestätigt dann die Nachrichten und sendet jede Sekunde das Lebenszeichen eines Wechselrichters (0x305) – viele Akkus
+  senden erst damit.
+  `docs/protokolle/can_akku_pylontech.md`.
+- 🔋 **Akku am RS485-Kabel** *(Beta, an keinem Akku getestet)*: Neuer Modus **„Akku (BMS)“** für einen
+  RS485-Anschluss. Ein Akku mit **JBD-, Daly- oder JK-BMS** hängt mit seiner RS485- bzw. UART-Buchse am Panel; das
+  Panel erkennt das Protokoll selbst (JBD und Daly 9600 Baud, JK 115200 Baud) und fragt alle 5 s ab. Bei der Suche
+  unter **Akkus** erscheint er als „Akku an RS485“. Angezeigt werden Ladezustand, Spannung, Strom, Leistung,
+  Temperatur, Zyklen, Kapazität, Restzeit, Zellspannungen, Lade-/Entlade-Freigabe und Alarme. Je Anschluss ein Akku,
+  beide Anschlüsse dürfen gleichzeitig im Akku-Modus laufen. Es wird nur gelesen. `docs/protokolle/rs485_akku.md`.
+- 🔌 **CAN-Bus auf allen Panels** *(Beta, ungetestet)*: In der Weboberfläche heißt der Reiter jetzt
+  **„RS485 / CAN“**, mit Schalter, Bitrate, TX/RX-Pin, Stand und Empfangszähler. Vorbelegt sind die eingebauten
+  Anschlüsse: Waveshare 4.3B TX 15 / RX 16, Waveshare 7" und 7B TX 20 / RX 19. Beim 7"/7B teilt sich CAN die Pins mit
+  der Buchse „USB“ – solange CAN läuft, geht sie nicht (Flashen und Log weiter über die Buchse „UART“); deshalb ab Werk aus, Einschalten nur mit Rückfrage, und die Akku-Suche
+  schaltet ihn dort nicht selbst ein. Andere Boards: Pins eines eigenen CAN-Transceivers (z. B. SN65HVD230) eintragen.
+  Das gilt auch für die P4-Panels, das Freenove 2,8" und das runde CrowPanel (ohne eingebauten Anschluss, Pins frei
+  wählbar).
+- 🛰️ **Satelliten können jetzt alle Geräte wie das Panel** *(Beta, ungetestet)*: Ein Satellit nimmt dem Panel Arbeit
+  ab – was an ihm hängt, erscheint am Panel **wie ein eigenes Gerät** (gleiche Kacheln, alle Werte) und lässt sich dort
+  **bedienen**.
+  - **Akkus, Power Stations und mehr per Bluetooth:** Akkus mit eigenem BMS, Renogy-Laderegler/-Lader/-Wechselrichter,
+    Power Stations (AC-/DC-Ausgang schalten), China-Dieselheizung (Ein/Aus, Stufe, Soll), Kompressor-Kühlbox
+    (Ein/Aus, Soll), Ruuvi, SwitchBot, BTHome und Simarine. Einrichten in der Weboberfläche des Satelliten (Karte
+    „Akkus, Power Stations, Heizung, Kühlbox und Sensoren“, Haken unter „Bluetooth-Geräte auswerten“, ab Werk aus).
+  - **Heizung am LIN-Bus:** Truma CP Plus, Truma Combi direkt und Alde Compact am Satelliten (Karte „Heizung am
+    LIN-Bus“, ab Werk aus). Am Panel erscheint sie als Heizungskachel mit Bedienseite – wie eine Heizung am Panel.
+  - **Protokoll:** neue Typen `bms` und `heat`, dazu **ein** Gerätebefehl für alle Module (`{"dev":…,"id":…,"op":…}`)
+    auf allen Wegen – MQTT, UDP (verschlüsselt, Einmal-Nonce) und RS485 (mit Quittung). Neue Geräte-Module brauchen
+    künftig nur einen neuen Typ, kein neues Paketformat. RS485-Zeilen dürfen jetzt 1200 statt 700 Zeichen lang sein.
+  - Am Panel stehen solche Geräte in den Einstellungen unter „An Satelliten“ bzw. mit dem Namen des Satelliten;
+    Einrichten, PIN und Entfernen gehen in der Weboberfläche des Satelliten.
+  - Panel und Satellit brauchen beide 0.2.27.
+- ⚠️ **Truma-Fehler im Klartext** *(Beta, an keinem Panel getestet)*: Meldet die Truma-Heizung eine Störung oder
+  Warnung mit Nummer (CP Plus, Combi direkt, iNet X – auch am Satelliten), zeigt das Heizungsfenster und die
+  Heizungsseite **„Was bedeutet das?“**: Bedeutung, was man selbst tun kann und Hinweise für die Werkstatt. Die Texte
+  liegen als Datei auf der **SD-Karte** (`panel/truma-fehler-de.txt`), nicht in der Firmware. Ohne Datei legt das
+  Panel eine kleine Beispieldatei mit zwei Nummern an; eine vorhandene Datei bleibt unangetastet. Die vollständige
+  Datei (8 Sprachen) erzeugt **`tools/truma_fehlertexte.py`** aus den Daten der Truma Diagnostic Suite auf dem eigenen
+  Rechner – die Texte sind © Truma und deshalb nicht im Projekt. Gesucht wird über einen Index auf der Karte
+  (Binärsuche, nur die eine Zeile wird gelesen) – kein Arbeitsspeicher dauerhaft belegt. Wiki: „Truma-Fehlertexte“.
+
+**Verbessert**
+- 📱 **Heizung in der Live-Ansicht und der App bedienen** *(Beta, nicht am Gerät getestet)* (#5): Heizung antippen
+  öffnet jetzt dieselben Werte und Knöpfe wie im Editor – Ein/Aus, Solltemperatur bzw. Lüftungsstufe, Stufe, Boiler
+  und Energie; das Fenster frischt sich selbst auf. Vorher zeigte es nur die Werte. Die App „S.O.C. Live“ zeigt die
+  Live-Ansicht des Panels und kann das damit ohne eigenes Update.
+- 🔥 **Heizungsseite aufgeräumt** *(nicht am Gerät getestet)*: Bei „Raum“ und „Boiler“ sitzt der Ein/Aus-Knopf jetzt
+  quadratisch neben der Temperatur, darunter die Solltemperatur (‹ 21,0 °C ›) und darunter die Stufen (Eco, High,
+  Boost bzw. Eco 40°, Heiß 60°, Boost). Vorher liefen die Bedienelemente auf schmaleren Bildschirmen (P4)
+  übereinander. Der Boiler-Knopf schaltet aus bzw. auf Eco.
+- 💾 **Alle S3-Panels mit 2 × 6 MB** *(Beta, nicht am Gerät getestet)*: Waveshare 7B, 4.3B, 7" 800 × 480, CrowPanel
+  Advance 7" (S3) und das runde CrowPanel 1,46" bekommen dieselbe Speicheraufteilung wie P4 und Freenove (2 × 6 MB
+  Programm statt 2 × 4 MB, Dateisystem 3,9 statt 7,9 MB) – das runde Panel war mit 97–99 % fast voll. Umstieg einmal
+  mit **„Nur Firmware“** im Online-Flasher: Die Einstellungen bleiben, und **Kachel-Anordnung, Regeln und Bilder ziehen
+  beim ersten Start von selbst ins neue Dateisystem um** (`src/fs_migrate.cpp` liest das alte Dateisystem an seiner
+  alten Stelle). Updates über die App gehen mit der alten Aufteilung weiter, solange die Firmware hineinpasst; sonst
+  sagt das Panel, dass einmal der Online-Flasher nötig ist.
+- 💾 **Satelliten mit dem ganzen Speicher** *(nicht am Gerät getestet)*: Satellit ESP32 (WROOM), C3, C3 mit OLED, C6,
+  S3 und der CYD-Satellit bekommen einen einzigen großen Programmbereich (4032 KB statt 1,9 MB bzw. 2,9 MB + Updater) –
+  Platz für mehr Funktionen. **Updates gehen dafür nur noch per USB** im Online-Flasher („Nur Firmware“, die
+  Einstellungen bleiben); die Weboberfläche des Satelliten sagt das. Der Umstieg ist ebenfalls einmal „Nur Firmware“.
+  Ausnahmen: Die **16-Relais-Platine** (kein USB-Anschluss) bekommt den großen Bereich mit Updater, Updates gehen dort
+  weiter über die Weboberfläche; SmartShunt, Zusatzdisplays und Victron-Display bleiben wie sie sind.
+- 🔍 **Diagnose für BrightEMS-Power-Stations (AFERIY u. a.)** (#4): Bei eingeschaltetem Debug-Log schreibt das Panel
+  jede Abfrage ins Log (Ladezustand-Register, Leistung rein/raus, Schalterbits, Restzeit, Signalstärke, Dauer der
+  Verbindung), dazu alle Register beim ersten Mal, danach alle 10 Minuten und wenn sich ein Schalter ändert. Ohne
+  Antwort steht im Log, was gesendet und was empfangen wurde. Im Debug-Log erscheinen außerdem alle kurzen
+  Bluetooth-Verbindungen der Akkus und Power Stations, nicht nur die erste und die fehlgeschlagenen.
+- 📖 **Wiki statt langer README:** Die README zeigt jetzt oben den Online-Flasher und nur noch das Wichtigste, alles
+  andere steht im Wiki. Neu im Wiki: **Board-Infos** mit einer Seite je Board (Pinbelegung, Buchsen, freie Pins für
+  LIN, RS485, CAN und Zigbee) und das **Handbuch auf Englisch**.
+
+**Behoben**
+- 📶 **Bluetooth „kein Empfang“ (P4)** *(Beta, nicht am Gerät getestet)* (#7): Seit das Panel im Ruhebetrieb nur noch
+  die eingerichteten Geräte hört (Whitelist im Bluetooth-Controller), kam laut Debug-Log bei einem P4 gar kein Paket
+  mehr an (0 Pakete/min). Kommt mit Whitelist 2 Minuten lang nichts an, schaltet das Panel sie jetzt bis zum Neustart
+  ab und hört wieder alle Geräte; das Debug-Log meldet das.
+
 ## 0.2.26 – 2026-12-05
 
 **Neu**
@@ -47,6 +140,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   einschalten** (#4). Die Heizung meldet im Status immer die Fehlertabelle mit, ohne Fehlercode – das wurde als Fehler
   gelesen. Jetzt zählt nur ein echter Fehlercode; ist wirklich ein Fehler aktiv, steht „Einschalten gesperrt“ im
   Protokoll. Meldet die Heizung keine Spannung, steht dort „–“ statt 0,0 V.
+- Truma Combi direkt: fälschliche **„Störung auf dem LIN-Bus“** (#5) – das erste Byte nach dem Break kam besonders
+  am P4 verfälscht zurück. Das Panel wartet jetzt nach dem Break kurz und sucht seinen Rahmen im ganzen Echo des
+  Transceivers. An einer Combi im Modus „Combi direkt“ geprüft.
 - Truma iNet Box per Bluetooth: Die **Meldung der Box war abgeschnitten** („Warnung Leider gibt es die Warn“, #5) und
   Umlaute fielen weg. Jetzt kommt der ganze Satz mit Umlauten; auf der Heizungsseite bricht er um. Jede neue Meldung
   steht auch im Protokoll. *(An einer Box noch nicht geprüft.)*

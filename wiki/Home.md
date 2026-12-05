@@ -4,6 +4,7 @@ Bedienpanel für Wohnmobil und Wohnwagen: Licht, Gas, Heizung und Batterie auf e
 
 <h2 align="center"><a href="https://cyclemat.github.io/simple-open-camper/flasher/">⚡ Zum Online-Flasher ⚡</a></h2>
 <p align="center">Firmware für Panels, Satelliten und Zubehör per USB direkt aus Chrome oder Edge aufspielen – ohne Download, ohne Installation.</p>
+<p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – Hilfe, Austausch, Beta-Tests · 🇬🇧 <a href="EN-Home">English</a></p>
 
 Ein Wand-Panel mit 7-Zoll-Touch (1024 × 600), das Lampen und Schalter aus **Zigbee2MQTT direkt per MQTT** steuert –
 ohne Home Assistant dazwischen. Dazu liest es Gasflaschen, Tanks, Victron-Geräte und die Heizung im Wohnmobil.
@@ -34,6 +35,7 @@ Reihenfolge der Reiter, danach die Regeln und das Anschließen der Sensoren.
 ### Start
 - [Funktionen](Funktionen)
 - [Panels und Voraussetzungen](Panels-und-Voraussetzungen)
+- [Board-Infos – Pinbelegung und Anschlüsse je Board](Board-Infos)
 - [Installation und Flashen](Installation)
 - [Weboberfläche – Überblick](Weboberflaeche)
 
@@ -46,8 +48,9 @@ Reihenfolge der Reiter, danach die Regeln und das Anschließen der Sensoren.
   - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
   - [Truma Combi direkt (Beta)](Truma-Combi-direkt)
   - [Truma iNet Box (Beta)](Truma-iNet-Box)
+  - [Truma-Fehlertexte im Klartext (Beta)](Truma-Fehlertexte)
 - Victron · Votronic · Akkus · Power Stations: [Akkus und Victron](Akkus-und-Victron) · [GX Display Emulation](GX-Display-Emulation)
-- RS485: [RS485 und Modbus](RS485)
+- RS485 / CAN: [RS485, Modbus und CAN](RS485)
 - Sensoren: [Sensoren](Sensoren)
 - Kühlbox: [Kühlbox](Kuehlbox)
 - Fahrzeug: [Hymer und Hobby](Fahrzeug)
@@ -77,4 +80,4 @@ Reihenfolge der Reiter, danach die Regeln und das Anschließen der Sensoren.
 - [Mitmachen und Unterstützen](Mitmachen)
 
 ---
-[Code und fertige Firmware](https://github.com/cyclemat/simple-open-camper) · [Änderungen](https://github.com/cyclemat/simple-open-camper/blob/main/CHANGELOG.md) · [English README](https://github.com/cyclemat/simple-open-camper/blob/main/README_EN.md)
+[Code und fertige Firmware](https://github.com/cyclemat/simple-open-camper) · [Änderungen](https://github.com/cyclemat/simple-open-camper/blob/main/CHANGELOG.md) · [English](EN-Home)

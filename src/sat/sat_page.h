@@ -7,6 +7,7 @@
 #include "sat_oled.h"
 #include "sat_sens.h"
 #include "sat_shunt.h"
+#include "../lin_heat.h"   // WITH_LIN (Karte Heizung am LIN-Bus)
 #ifndef SAT_BLE_SENS
 #define SAT_BLE_SENS 1
 #endif
@@ -108,6 +109,7 @@ button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.d{color:v
 <label class="ck"><input type="checkbox" id="pMopeka">Mopeka</label>
 <label class="ck"><input type="checkbox" id="pVictron">Victron (Instant Readout)</label>
 <label class="ck" id="pHymerL" style="display:none"><input type="checkbox" id="pHymer">Hymer Connect (SCU im Fahrzeug)</label>
+<label class="ck" id="pBmsL" style="display:none"><input type="checkbox" id="pBms">Akkus, Power Stations, Heizung, Kühlbox, Sensoren</label>
 <div class="row" style="margin-top:10px"><button class="p" id="bSave" style="flex:none">Speichern</button></div>
 </div>
 
@@ -214,7 +216,8 @@ static const char SAT_PAGE_C[] PROGMEM = R"HTML(<div class="card" id="dbCard" st
 <p class="hint" id="fwInfo"></p>
 <div id="updRow" style="display:none"><p class="hint">Update: „Update-Modus starten“ – das Gerät startet in den kleinen Updater (gleiche Adresse, gleiches Passwort). Dort die neue Firmware hochladen; danach startet sie von selbst. Hier unten lässt sich nur der Updater selbst erneuern (max. 1 MB).</p>
 <div class="row"><button id="bUpd" style="flex:none">Update-Modus starten</button></div></div>
-<div class="row"><input type="file" id="fwFile" accept=".bin"><button id="bFw" style="flex:none">Hochladen</button><button id="bReboot" style="flex:none">Neu starten</button></div>
+<p class="hint" id="usbOnly" style="display:none">Update nur per USB: im <a href="https://cyclemat.github.io/simple-open-camper/flasher/" target="_blank">Online-Flasher</a> „Nur Firmware“ wählen – die Einstellungen bleiben. (Seit 0.2.27 nutzt die Firmware den ganzen Speicher, für ein Update über WLAN ist kein Platz mehr.) / Update via USB only: choose "Firmware only" in the online flasher – settings stay.</p>
+<div class="row"><span id="fwUp" style="display:contents"><input type="file" id="fwFile" accept=".bin"><button id="bFw" style="flex:none">Hochladen</button></span><button id="bReboot" style="flex:none">Neu starten</button></div>
 </div>
 </div>
 </main><div id="toast"></div>
@@ -234,7 +237,7 @@ function fill(){
   $('#rsBaud').value=S.rs485.baud;$('#rsRx').value=S.rs485.rx;$('#rsTx').value=S.rs485.tx;$('#rsDe').value=S.rs485.de}
  $('#qHost').value=S.mqtt.host;$('#qPort').value=S.mqtt.port;$('#qUser').value=S.mqtt.user;$('#qBase').value=S.mqtt.base;
  $('#qHa').value=S.mqtt.ha_prefix;$('#qHaOn').checked=S.mqtt.ha;$('#qPass').placeholder=S.mqtt.has_pass?'unverändert':'kein Passwort';
- $('#uIp').value=S.udp_target;$('#sBlePw').value=S.ble_pw;$('#pTruma').checked=S.ble.truma;$('#pMopeka').checked=S.ble.mopeka;$('#pVictron').checked=S.ble.victron;if('hymer' in S.ble){$('#pHymerL').style.display='';$('#pHymer').checked=S.ble.hymer}
+ $('#uIp').value=S.udp_target;$('#sBlePw').value=S.ble_pw;$('#pTruma').checked=S.ble.truma;$('#pMopeka').checked=S.ble.mopeka;$('#pVictron').checked=S.ble.victron;if('hymer' in S.ble){$('#pHymerL').style.display='';$('#pHymer').checked=S.ble.hymer}if('bms' in S.ble){$('#pBmsL').style.display='';$('#pBms').checked=S.ble.bms}
  $('#trInt').value=S.truma.interval;boxes();
 }
 function boxes(){$('#mqttBox').style.display=$('#mMqtt').checked?'':'none';$('#udpBox').style.display=$('#mUdp').checked?'':'none';$('#rsBox').style.display=$('#mRs').checked?'':'none'}
@@ -253,7 +256,7 @@ function render(){
 
  $('#chips').innerHTML=c.map(x=>`<span class="chip ${x[0]}">${esc(x[1])}</span>`).join('');
  $('#bleName').textContent='Per Bluetooth heißt dieser Satellit „'+S.ble_name+'“. Das Panel nimmt ihn automatisch auf, wenn das Passwort passt.';
- $('#fwInfo').textContent='Version '+S.fw+(S.chip?' ('+S.chip+')':'')+', freier Speicher '+Math.round(S.heap/1024)+' KB, läuft seit '+Math.round(S.uptime/60)+' Min.'+(S.upd_slot?(S.upd_ok?' · Updater vorhanden':' · Updater fehlt (einmal per USB aufspielen)'):'');$('#updRow').style.display=S.upd_slot?'':'none';$('#bUpd').disabled=!S.upd_ok;
+ $('#fwInfo').textContent='Version '+S.fw+(S.chip?' ('+S.chip+')':'')+', freier Speicher '+Math.round(S.heap/1024)+' KB, läuft seit '+Math.round(S.uptime/60)+' Min.'+(S.upd_slot?(S.upd_ok?' · Updater vorhanden':' · Updater fehlt (einmal per USB aufspielen)'):'');$('#updRow').style.display=S.upd_slot?'':'none';$('#bUpd').disabled=!S.upd_ok;$('#usbOnly').style.display=S.ota===false?'':'none';$('#fwUp').style.display=S.ota===false?'none':'contents';
  if(document.activeElement&&document.activeElement.closest('.card')&&document.activeElement.closest('#trList,#moList,#viList'))return;
  const T=S.truma;
  $('#trList').innerHTML=T.sensors.length?T.sensors.map(x=>`<div class="dev"><div class="t"><input value="${esc(x.name)}" data-trn="${x.mac}" maxlength="32">
@@ -440,7 +443,7 @@ $('#bSave').onclick=()=>{
   mqtt:{host:$('#qHost').value.trim(),port:+$('#qPort').value||1883,user:$('#qUser').value.trim(),base:$('#qBase').value.trim(),ha:$('#qHaOn').checked,ha_prefix:$('#qHa').value.trim()},
   modes:{mqtt:$('#mMqtt').checked,udp:$('#mUdp').checked,rs485:$('#mRs').checked},
   rs485:{uart:+$('#rsUart').value||1,baud:+$('#rsBaud').value||115200,rx:$('#rsRx').value===''?-1:+$('#rsRx').value,tx:$('#rsTx').value===''?-1:+$('#rsTx').value,de:$('#rsDe').value===''?-1:+$('#rsDe').value},udp_target:$('#uIp').value.trim(),ble_pw:$('#sBlePw').value.trim(),
-  ble:{truma:$('#pTruma').checked,mopeka:$('#pMopeka').checked,victron:$('#pVictron').checked,...('hymer' in S.ble?{hymer:$('#pHymer').checked}:{})}};
+  ble:{truma:$('#pTruma').checked,mopeka:$('#pMopeka').checked,victron:$('#pVictron').checked,...('hymer' in S.ble?{hymer:$('#pHymer').checked}:{}),...('bms' in S.ble?{bms:$('#pBms').checked}:{})}};
  if($('#cWpass').value)d.wifi.pass=$('#cWpass').value;if($('#qPass').value)d.mqtt.pass=$('#qPass').value;
  post('/api/config',d).then(r=>{toast(r.restart?'Gespeichert – der Satellit startet neu und verbindet sich mit dem WLAN.':'Gespeichert.');$('#cWpass').value='';$('#qPass').value='';loaded=false;setTimeout(load,r.restart?8000:500)}).catch(e=>toast(e.message,true));
 };
@@ -604,6 +607,86 @@ $('#bSnSave').onclick=()=>post('/api/sens',{sda:SN.sda,scl:SN.scl,list:SN.list})
 setInterval(snLiveUpd,5000);
 snLoad();)HTML";
 #endif
+#if WITH_BMS && SAT_BLE_SENS
+// Akku-Modul (wie im Victron-Display, vicdisp/vd_page.h): alle Geraete in einer Karte. Die Werte gehen ans Panel und
+// erscheinen dort wie eigene Geraete; bedienen geht hier und am Panel.
+static const char SAT_PAGE_BM_CARD[] PROGMEM = R"HTML(<div class="card" id="bmCard" style="display:none"><h2>Akkus, Power Stations, Heizung, Kühlbox und Sensoren</h2>
+<p class="hint">Bluetooth-Geräte wie am Panel: Akkus mit eigenem BMS (Super B, Power Quarry, Daly/Bulltron, JBD, JK, LiTime, Renogy, Eco-Worthy, ANT, Vatrer, Liontron), Renogy-Laderegler, DC-DC-Lader und Wechselrichter, Power Stations (Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS), China-Dieselheizung, Kompressor-Kühlbox sowie Ruuvi, SwitchBot, BTHome und Simarine. Alle Werte gehen ans Panel und erscheinen dort wie eigene Geräte; Ausgänge, Heizung und Kühlbox lassen sich hier und am Panel bedienen. Die App des Herstellers vorher schließen – viele Geräte sprechen nur mit einem. Beta, ungetestet.</p>
+<p class="hint" id="bmOff" style="display:none"><b>Ausgeschaltet:</b> oben unter „Bluetooth-Geräte auswerten“ den Haken bei „Akkus, Power Stations …“ setzen und speichern.</p>
+<div id="bmList"></div>
+<div class="row" style="margin-top:8px"><button id="bBmScan" style="flex:none">Geräte suchen</button></div>
+<div id="efBox" style="display:none;margin-top:10px"><h2 style="font-size:14px">EcoFlow-Konto</h2><p class="hint" id="efState"></p><div class="row"><label class="f"><span>E-Mail</span><input id="efMail" type="email" autocomplete="username"></label><label class="f"><span>Passwort (wird nicht gespeichert)</span><input id="efPw" type="password" autocomplete="current-password"></label></div><div class="row"><button id="bEfLogin" style="flex:none">Anmelden und Benutzer-ID holen</button></div><p class="hint">EcoFlow-Power-Stations verlangen die Benutzer-ID des Kontos. Der Satellit holt sie einmal über das Internet (WLAN mit Internet nötig).</p></div>
+<div id="bmFound"></div>
+<details style="margin-top:10px"><summary class="hint">Protokoll (für die Fehlersuche)</summary><pre id="bmLog" class="mono" style="white-space:pre-wrap;font-size:12px"></pre></details></div>
+)HTML";
+static const char SAT_PAGE_BM_JS[] PROGMEM = R"HTML(// ---------------- Akku-Modul
+const BMN={1:'Super B',2:'Power Quarry',3:'Power Quarry',4:'Daly/Bulltron',5:'JBD',6:'JK-BMS',7:'LiTime',8:'Renogy',9:'Eco-Worthy',10:'ANT',11:'Vatrer',12:'Renogy BT-1/BT-2',13:'Renogy Laderegler',14:'Renogy DC-DC-Lader',15:'Renogy Wechselrichter',16:'Renogy Smart Shunt',17:'Renogy Pro',18:'Bluetti',19:'Allpowers',20:'Anker SOLIX',21:'Anker SOLIX C300',22:'Anker SOLIX Gen 2',23:'Anker SOLIX F3800',24:'EcoFlow',25:'EcoFlow',26:'SuperSense Tankmodul (Beta)',27:'Ruuvi',28:'SwitchBot',29:'Simarine STRx',30:'BTHome',31:'Dieselheizung',32:'Kühlbox',33:'BrightEMS (Fossibot/AFERIY)',35:'Liontron'};
+function bmRender(){const B=S.bms;if(!B)return;$('#bmCard').style.display='';$('#bmOff').style.display=S.ble.bms?'none':'';
+ if(document.activeElement&&document.activeElement.closest('#bmList'))return;
+ const row=x=>`<div class="dev"><div class="t"><input value="${esc(x.name)}" data-bmn="${x.mac}" maxlength="32">
+  <div class="v">${esc(x.model)} · ${x.has?esc(x.sum)+' · '+(x.connected?age(x.age):'getrennt'):esc(x.status)} · <span class="mono">${x.mac}</span></div>
+  <div class="v">PIN / Passwort: <input data-bmp="${x.mac}" maxlength="32" style="width:7em;padding:4px 8px" placeholder="${x.pin?'gespeichert':'keine'}">${x.pin_need&&!x.pin?' <b style="color:var(--err)">– Gerät verlangt eine PIN</b>':''}</div></div>
+  ${x.ac!=null?`<button data-bmo="${x.mac}" data-ac="1" data-on="${x.ac==1?0:1}">AC ${x.ac==1?'aus':'ein'}</button>`:''}${x.dc!=null?`<button data-bmo="${x.mac}" data-ac="0" data-on="${x.dc==1?0:1}">DC ${x.dc==1?'aus':'ein'}</button>`:''}${x.dev==8?`<button data-bmh="${x.mac}" data-w="0" data-v="${x.hon==1?0:1}">Heizung ${x.hon==1?'aus':'ein'}</button><button data-bmh="${x.mac}" data-w="${x.hmode==2?2:1}" data-v="${x.hmode==2?(x.hset||20)-1:(x.hlv||5)-1}">−</button><button data-bmh="${x.mac}" data-w="${x.hmode==2?2:1}" data-v="${x.hmode==2?(x.hset||20)+1:(x.hlv||5)+1}">+</button>`:''}${x.dev==9&&x.fon!=null?`<button data-bmf="${x.mac}" data-w="0" data-v="${x.fon==1?0:1}">Kühlbox ${x.fon==1?'aus':'ein'}</button><button data-bmf="${x.mac}" data-w="1" data-v="${x.fset-1}">−</button><button data-bmf="${x.mac}" data-w="1" data-v="${x.fset+1}">+</button>`:''}<button class="d" data-bmr="${x.mac}">Entfernen</button></div>`;
+ $('#bmList').innerHTML=B.devices.length?B.devices.map(row).join(''):'<p class="hint">Noch kein Gerät eingerichtet.</p>';
+ $('#bBmScan').disabled=!S.ble.bms||B.scanning||B.devices.length>=B.max;$('#bBmScan').textContent=B.scanning?'Suche läuft …':'Geräte suchen';
+ $('#bmFound').innerHTML=B.scanning||B.found.length?'<h2 style="margin-top:12px">Gefunden</h2>'+(B.found.length?B.found.map((f,i)=>`<div class="dev"><div class="t">${esc(f.name||'Gerät')} <span class="mono">${f.mac}</span><div class="v">${BMN[f.model]||'Power Quarry'+(f.product?' '+esc(f.product):'')} · Signal ${sig(f.rssi)}${f.configured?', eingerichtet':''}</div></div><button data-bma="${i}" ${f.configured?'disabled':''}>Hinzufügen</button></div>`).join(''):'<p class="hint">Noch nichts gefunden … Gerät eingeschaltet und in der Nähe?</p>'):'';
+ $('#efBox').style.display=B.ecoflow?'':'none';if(B.ecoflow)$('#efState').textContent=(B.ef_uid_set?'Benutzer-ID gespeichert ('+(B.ef_uid_hint||'')+').':'Noch keine Benutzer-ID.')+(B.ef_login_text?' '+B.ef_login_text:'');
+ $('#bmLog').textContent=(B.log||[]).join('\n')||'–'}
+{const r0=render;render=function(){r0();bmRender()}}
+function bmAddDlg(f){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9';
+ o.innerHTML=`<div class="card" style="width:100%;max-width:380px;margin:0"><h2>Gerät hinzufügen</h2><p class="hint mono">${esc(f.name||'')} ${f.mac}</p>
+ <label class="f"><span>Name, z. B. „Bordbatterie“</span><input id="dN" maxlength="32"></label>
+ <label class="f"><span>Ist eine Kopplungs-PIN bzw. ein Schlüssel nötig?</span><select id="dQ"><option value="0">Nein</option><option value="1">Ja</option></select></label>
+ <label class="f" id="dPl" style="display:none"><span>PIN bzw. Passwort aus der App des Herstellers (Simarine/BTHome: Schlüssel, 32 Zeichen)</span><input id="dP" maxlength="32" autocomplete="off"></label>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button id="dC">Abbrechen</button><button class="p" id="dO">Hinzufügen</button></div></div>`;
+ document.body.appendChild(o);const q=s=>o.querySelector(s);q('#dN').value=f.name||'Gerät';q('#dQ').value=f.model==1?'1':'0';if(f.model==27||f.model==28)q('#dQ').parentNode.style.display='none';
+ const sh=()=>{q('#dPl').style.display=q('#dQ').value=='1'?'':'none'};sh();q('#dQ').onchange=()=>{sh();if(q('#dQ').value=='1')q('#dP').focus()};
+ q('#dC').onclick=()=>o.remove();
+ q('#dO').onclick=()=>{const pin=q('#dQ').value=='1'?q('#dP').value.replace(/[^0-9A-Za-z]/g,''):'';if(q('#dQ').value=='1'&&!pin)return toast('Bitte die PIN bzw. das Passwort eingeben.',true);
+  o.remove();act('/api/bms',{add:{mac:f.mac,addr_type:f.addr_type,name:q('#dN').value.trim()||'Gerät',model:f.model,cap:f.cap,cells:f.cells,pin:pin}},pin?'Eingerichtet – koppele mit PIN …':'Eingerichtet – verbinde …')}}
+$('#bBmScan').onclick=()=>act('/api/bms',{scan:true},'Suche gestartet (1 Minute).');
+$('#bEfLogin').onclick=()=>{const m=$('#efMail').value.trim(),w=$('#efPw').value;if(!m||!w)return toast('E-Mail und Passwort eingeben.',true);act('/api/bms',{ef_login:{email:m,password:w}},'Anmeldung läuft …');$('#efPw').value=''};
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.bmn)act('/api/bms',{rename:{mac:d.bmn,name:t.value}},'Name gespeichert.');
+ if(d.bmp)act('/api/bms',{pin:{mac:d.bmp,pin:t.value}},'PIN gespeichert – verbinde neu.')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.bmr&&confirm('Gerät entfernen?'))act('/api/bms',{remove:d.bmr});
+ if(d.bmo)act('/api/bms',{output:{mac:d.bmo,ac:d.ac=='1',on:d.on=='1'}},'Gesendet.');
+ if(d.bmh)act('/api/bms',{heat:{mac:d.bmh,what:+d.w,value:+d.v}},'Gesendet.');
+ if(d.bmf)act('/api/bms',{fridge:{mac:d.bmf,what:+d.w,value:+d.v}},'Gesendet.');
+ if(d.bma)bmAddDlg(S.bms.found[+d.bma])});
+)HTML";
+#endif
+#if WITH_LIN
+// Heizung am LIN-Bus (Truma CP Plus, Combi direkt, Alde): Einstellungen; bedient wird am Panel wie eine eigene Heizung
+static const char SAT_PAGE_LIN_CARD[] PROGMEM = R"HTML(<div class="card" id="lnCard" style="display:none"><h2>Heizung am LIN-Bus</h2>
+<p class="hint">Truma CP Plus (der Satellit spielt die iNet Box), Truma Combi direkt (ohne CP Plus, der Satellit ist Master) oder Alde Compact 3020/3030. Dazu ein LIN-Transceiver (z. B. TJA1021) an einer seriellen Schnittstelle. Die Heizung erscheint am Panel als eigene Kachel und wird dort bedient – wie eine Heizung am Panel. Beta, ungetestet.</p>
+<div class="row"><label class="f"><span>Heizung</span><select id="lnDev"></select></label><label class="f"><span>Schnittstelle</span><select id="lnUart"></select></label></div>
+<div class="row"><label class="f"><span>RX (GPIO, vom Transceiver)</span><input id="lnRx" type="number" min="-1" max="48"></label><label class="f"><span>TX (GPIO, zum Transceiver)</span><input id="lnTx" type="number" min="-1" max="48"></label><label class="f"><span>Freigabe EN/SLP (GPIO, -1 = fest)</span><input id="lnEn" type="number" min="-1" max="48"></label></div>
+<div class="row" id="lnCv" style="display:none"><label class="ck"><input type="checkbox" id="lnDiesel">Combi D (Diesel)</label><label class="ck"><input type="checkbox" id="lnEl">mit Heizstab (E)</label></div>
+<div id="lnAlde" style="display:none"><div class="row"><label class="f"><span>Modell</span><select id="lnModel"><option value="3020">Compact 3020</option><option value="3030">Compact 3030</option><option value="3031">Compact 3030 Plus</option></select></label>
+<label class="f"><span>Baudrate</span><select id="lnBaud"><option value="19200">19200</option><option value="9600">9600</option></select></label>
+<label class="f"><span>Prüfsumme</span><select id="lnCks"><option value="0">automatisch</option><option value="1">klassisch</option><option value="2">erweitert</option></select></label></div>
+<div class="row"><label class="f"><span>Roter Bus: Schnittstelle</span><select id="lnRu"></select></label><label class="f"><span>Roter Bus: RX (GPIO, -1 = keiner)</span><input id="lnRr" type="number" min="-1" max="48"></label></div></div>
+<p class="hint" id="lnStat"></p>
+<div class="row"><button class="p" id="bLnSave" style="flex:none">Speichern</button></div></div>
+)HTML";
+static const char SAT_PAGE_LIN_JS[] PROGMEM = R"HTML(// ---------------- Heizung am LIN-Bus
+let lnFilled=false;
+function lnRender(){const L=S.lin;if(!L)return;$('#lnCard').style.display='';
+ if(!lnFilled){lnFilled=true;const dv=$('#lnDev');dv.innerHTML='';dv.add(new Option('Aus',0));if(L.cp)dv.add(new Option('Truma CP Plus',1));if(L.combi)dv.add(new Option('Truma Combi direkt (ohne CP Plus)',3));if(L.alde)dv.add(new Option('Alde Compact',2));
+  for(const s of ['#lnUart','#lnRu']){const u=$(s);u.innerHTML='';for(let i=1;i<L.uart_n;i++)u.add(new Option('UART'+i,i))}
+  dv.value=L.dev;$('#lnUart').value=L.uart;$('#lnRx').value=L.rx;$('#lnTx').value=L.tx;$('#lnEn').value=L.en;$('#lnModel').value=L.model;$('#lnBaud').value=L.baud;$('#lnCks').value=L.cks;$('#lnRu').value=L.red_uart;$('#lnRr').value=L.red_rx;
+  $('#lnDiesel').checked=!!(L.cv&1);$('#lnEl').checked=!!(L.cv&2);lnBox()}
+ const st=L.state;$('#lnStat').textContent=L.dev==0?'Aus.':L.status?'Fehler: '+L.status:st?(st.con?'Verbunden':'Keine Verbindung')+(st.room!=null?' · Raum '+num(st.room,1,'°C'):'')+(st.tgt!=null?' · Soll '+num(st.tgt,1,'°C'):'')+(st.wat_t!=null?' · Wasser '+num(st.wat_t,0,'°C'):'')+(st.status?' · '+st.status:''):'Läuft – warte auf die Heizung …'}
+function lnBox(){const v=+$('#lnDev').value;$('#lnAlde').style.display=v==2?'':'none';$('#lnCv').style.display=v==3?'':'none'}
+$('#lnDev').onchange=lnBox;
+{const r1=render;render=function(){r1();lnRender()}}
+const lnN=id=>{const v=$(id).value;return v===''?-1:+v};
+$('#bLnSave').onclick=()=>post('/api/lin',{dev:+$('#lnDev').value,uart:+$('#lnUart').value,rx:lnN('#lnRx'),tx:lnN('#lnTx'),en:lnN('#lnEn'),model:+$('#lnModel').value,baud:+$('#lnBaud').value,cks:+$('#lnCks').value,red_uart:+$('#lnRu').value,red_rx:lnN('#lnRr'),cv:($('#lnDiesel').checked?1:0)|($('#lnEl').checked?2:0)})
+ .then(()=>{toast('Gespeichert – die Heizung startet.');lnFilled=false;load()}).catch(e=>{toast(e.message,true);lnFilled=false;load()});
+)HTML";
+#endif
 static const char SAT_PAGE_END[] PROGMEM = R"HTML(load();ioLoad();setInterval(load,3000);
 </script></body></html>)HTML";
 static const char *const SAT_PAGE_PARTS[] = {
@@ -618,6 +701,12 @@ static const char *const SAT_PAGE_PARTS[] = {
     SAT_PAGE_SN_CARD,
 #endif
     SAT_PAGE_B,
+#if WITH_BMS && SAT_BLE_SENS
+    SAT_PAGE_BM_CARD,
+#endif
+#if WITH_LIN
+    SAT_PAGE_LIN_CARD,
+#endif
 #if SAT_PAGE_DP
     SAT_PAGE_DP_CARD,
 #endif
@@ -636,6 +725,12 @@ static const char *const SAT_PAGE_PARTS[] = {
 #endif
 #if SAT_SHUNT
     SAT_PAGE_SH_JS,
+#endif
+#if WITH_BMS && SAT_BLE_SENS
+    SAT_PAGE_BM_JS,
+#endif
+#if WITH_LIN
+    SAT_PAGE_LIN_JS,
 #endif
     SAT_PAGE_END,
 };

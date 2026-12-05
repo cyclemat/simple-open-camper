@@ -16,6 +16,8 @@
 #include "panelsat.h"
 #include "zb_direct.h"
 #include "lin_heat.h"
+#include "bms.h"
+#include "bms_wire.h"
 #include "i18n/i18n.h"
 
 namespace {
@@ -697,6 +699,156 @@ void mb_task(void *arg) {
   vTaskDelete(nullptr);
 }
 
+// ================================================================ Modus "Akku (BMS)" (JBD, Daly, JK – ein Akku je Anschluss)
+#if WITH_BMS && BMS_RS485_ON
+const uint32_t BW_POLL_MS = 5000;      // Abfrage
+const uint32_t BW_SEARCH_MS = 5000;    // Pause zwischen zwei Suchrunden (alle Protokolle)
+const uint32_t BW_FIRST_MS = 500;      // Wartezeit auf das erste Zeichen
+const uint32_t BW_GAP_MS = 40;         // Pause = Antwort zu Ende
+const size_t BW_BUF = 640;
+
+void bw_wait(int bus, uint32_t ms) {
+  for (uint32_t t = 0; t < ms && !s_stop[bus]; t += 50) vTaskDelay(pdMS_TO_TICKS(50));
+}
+
+// Anfrage senden, Antwort sammeln, bis eine Pause kommt. Das Echo eines Wandlers bleibt drin (die Auswertung sucht
+// den Antwortrahmen), es zaehlt aber nicht als Antwort.
+size_t bw_txn(int bus, Port &p, const uint8_t *req, size_t n, uint8_t *buf) {
+  p.send(req, n);
+  size_t len = 0;
+  uint32_t start = millis(), last = 0;
+  for (;;) {
+    while (p.ser.available() && len < BW_BUF) {
+      buf[len++] = (uint8_t)p.ser.read();
+      last = millis();
+    }
+    uint32_t now = millis();
+    bool echo_only = len <= n && !memcmp(buf, req, len);
+    if (len >= BW_BUF) break;
+    if (echo_only ? now - start > BW_FIRST_MS : now - last > BW_GAP_MS) break;
+    vTaskDelay(pdMS_TO_TICKS(2));
+  }
+  if (len <= n && !memcmp(buf, req, len)) s_timeouts[bus]++;
+  return len;
+}
+
+// Eine Abfrage im Protokoll proto. full = auch Seltenes (Zellen, Nennkapazitaet …). true = Grundwerte gueltig
+bool bw_poll(int bus, Port &p, uint8_t proto, uint8_t *buf, BmsWireVals &v, bool full) {
+  uint8_t req[24];
+  size_t n, len;
+  bool ok = false;
+  switch (proto) {
+    case BW_JBD:
+      n = bw_jbd_req(0x03, req);
+      len = bw_txn(bus, p, req, n, buf);
+      ok = bw_jbd_basic(buf, len, v);
+      if (ok && full) {
+        vTaskDelay(pdMS_TO_TICKS(50));
+        n = bw_jbd_req(0x04, req);
+        len = bw_txn(bus, p, req, n, buf);
+        bw_jbd_cells(buf, len, v);
+      }
+      break;
+    case BW_DALY: {
+      uint8_t d[11][8];
+      auto ask = [&](uint8_t cmd, int frames) -> int {
+        vTaskDelay(pdMS_TO_TICKS(20));   // der Daly braucht eine kurze Pause zwischen zwei Anfragen
+        size_t m = bw_daly_req(cmd, req);
+        size_t l = bw_txn(bus, p, req, m, buf);
+        return bw_daly_frames(buf, l, cmd, d, frames);
+      };
+      if (ask(0x90, 1) != 1 || !bw_daly_soc(d[0], v)) break;
+      ok = true;
+      if (ask(0x93, 1) == 1) bw_daly_fet(d[0], v);
+      if (ask(0x92, 1) == 1) bw_daly_temp(d[0], v);
+      if (ask(0x98, 1) == 1) bw_daly_alarms(d[0], v);
+      if (full) {
+        if (ask(0x50, 1) == 1) bw_daly_rated(d[0], v);
+        int cells = ask(0x94, 1) == 1 ? bw_daly_status(d[0], v) : 0;
+        if (cells) {
+          int want = (cells + 2) / 3, got = ask(0x95, want);
+          bw_daly_cells(d, got, cells, v);
+        }
+      }
+      break;
+    }
+    case BW_JK:
+      n = bw_jk_req(req);
+      len = bw_txn(bus, p, req, n, buf);
+      ok = bw_jk_parse(buf, len, v);
+      break;
+  }
+  if (ok) s_rx_ok[bus]++;
+  else s_rx_bad[bus]++;
+  return ok;
+}
+
+void bw_task(void *arg) {
+  int bus = (int)(intptr_t)arg;
+  Rs485Cfg c;
+  {
+    Lock l;
+    c = s_cfg[bus];
+  }
+  uint32_t baud = c.baud ? c.baud : 9600;
+  Port *p = new Port(c, baud);
+  uint8_t *buf = (uint8_t *)heap_caps_malloc(BW_BUF, MALLOC_CAP_8BIT);
+  logf("Bus %d Akku: UART%d RX %d TX %d DE %d, %s", bus + 1, c.uart, c.rx, c.tx, c.de,
+       c.baud ? "feste Baudrate" : "Baudrate je Protokoll");
+  uint8_t proto = BW_NONE;
+  uint8_t fails = 0;
+  uint32_t polls = 0;
+  char st[96];
+  while (buf && !s_stop[bus]) {
+    if (proto == BW_NONE) {
+      set_status(bus, tr("Suche Akku (JBD, Daly, JK) …"));
+      for (uint8_t q = 1; q <= BW_PROTOS && !s_stop[bus] && proto == BW_NONE; q++) {
+        uint32_t bd = c.baud ? c.baud : bms_wire_baud(q);
+        if (bd != baud) {
+          baud = bd;
+          p->ser.updateBaudRate(baud);
+          vTaskDelay(pdMS_TO_TICKS(20));
+        }
+        BmsWireVals v;
+        if (bw_poll(bus, *p, q, buf, v, true)) {
+          proto = q;
+          fails = 0;
+          polls = 1;
+          logf("Bus %d: %s-Akku gefunden (%lu Baud), %.2f V, %d %%", bus + 1, bms_wire_name(q), (unsigned long)baud, v.volt,
+               v.soc);
+          bms_wire_feed(bus, q, v);
+        }
+      }
+      if (proto == BW_NONE) {
+        set_status(bus, tr("Kein Akku gefunden (JBD, Daly, JK probiert) – Kabel, A/B vertauscht, Baudrate?"));
+        bw_wait(bus, BW_SEARCH_MS);
+        continue;
+      }
+    } else {
+      BmsWireVals v;
+      if (bw_poll(bus, *p, proto, buf, v, ++polls % 3 == 0)) {
+        fails = 0;
+        bms_wire_feed(bus, proto, v);
+      } else if (++fails >= 4) {
+        logf("Bus %d: %s-Akku antwortet nicht mehr", bus + 1, bms_wire_name(proto));
+        proto = BW_NONE;
+        continue;
+      }
+    }
+    snprintf(st, sizeof(st), fails ? tr("%s-Akku: Antwort fehlt (%d×)") : tr("%s-Akku verbunden"), bms_wire_name(proto),
+             (int)fails);
+    set_status(bus, st);
+    bw_wait(bus, BW_POLL_MS);
+  }
+  if (!buf) set_status(bus, tr("Zu wenig Speicher"));
+  heap_caps_free(buf);
+  delete p;
+  if (buf) set_status(bus, "");
+  s_task[bus] = nullptr;
+  vTaskDelete(nullptr);
+}
+#endif   // WITH_BMS && BMS_RS485_ON
+
 // ---------------------------------------------------------------- starten / stoppen
 void bus_stop(int bus) {
   if (!s_task[bus]) return;
@@ -721,7 +873,7 @@ void bus_apply(int bus) {
     return;
   }
   if (other.on && s_task[1 - bus]) {
-    if (other.mode == c.mode) {
+    if (other.mode == c.mode && c.mode != RS485_M_BMS) {   // Akkus: je Anschluss einer, beide duerfen
       set_status(bus, tr("Dieser Modus läuft schon am anderen Anschluss"));
       return;
     }
@@ -747,7 +899,13 @@ void bus_apply(int bus) {
 #endif
   s_stop[bus] = false;
   s_rx_ok[bus] = s_rx_bad[bus] = s_timeouts[bus] = 0;
-  if (c.mode == RS485_M_MODBUS) {
+  if (c.mode == RS485_M_BMS) {
+#if WITH_BMS && BMS_RS485_ON
+    xTaskCreatePinnedToCore(bw_task, "rs485bms", 4096, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
+#else
+    set_status(bus, tr("Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten"));
+#endif
+  } else if (c.mode == RS485_M_MODBUS) {
     xTaskCreatePinnedToCore(mb_task, "rs485mb", 4096, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
   } else {
 #if WITH_SATELLITES
@@ -781,7 +939,7 @@ void rs485_set_cfg(int bus, const Rs485Cfg &c) {
     if (o.on == c.on && o.mode == c.mode && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.de == c.de && o.baud == c.baud)
       return;
     s_cfg[bus] = c;
-    if (s_cfg[bus].mode > RS485_M_MODBUS) s_cfg[bus].mode = RS485_M_SAT;
+    if (s_cfg[bus].mode > RS485_M_BMS) s_cfg[bus].mode = RS485_M_SAT;
     s_ver++;
   }
   save_cfg(bus);
@@ -823,7 +981,7 @@ void rs485_print_debug() {
   for (int b = 0; b < RS485_BUSES; b++) {
     const Rs485Cfg &c = s_cfg[b];
     log_printf("RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s\n", b + 1, c.on ? "an" : "aus",
-               c.mode == RS485_M_MODBUS ? "Modbus" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
+               c.mode == RS485_M_MODBUS ? "Modbus" : c.mode == RS485_M_BMS ? "Akku" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
                s_task[b] ? "laeuft" : "-");
     log_printf("  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu\n", s_status[b].c_str(), (unsigned long)s_rx_ok[b],
                (unsigned long)s_rx_bad[b], (unsigned long)s_timeouts[b]);
@@ -867,8 +1025,10 @@ bool rs485_sat_cmd(const std::string &sat, const std::string &cmd_json) {
   Lock l;
   auto it = s_sats.find(sat);
   if (it == s_sats.end() || !it->second.online) return false;
-  // derselbe Schalter nochmal (z. B. Schieberegler): den wartenden Befehl ersetzen statt anzuhaengen
-  for (size_t i = 1; i < s_cmds.size(); i++)
+  // derselbe Schalter nochmal (z. B. Schieberegler): den wartenden Befehl ersetzen statt anzuhaengen. Nur Schalter –
+  // Geraete-Befehle ({"dev":..}) verschiedener Art (z. B. AC und DC einer Power Station) duerfen sich nicht ersetzen.
+  bool sw = cmd_json.rfind("{\"switch\"", 0) == 0;
+  for (size_t i = 1; sw && i < s_cmds.size(); i++)
     if (s_cmds[i].sat == sat && s_cmds[i].json.compare(0, 24, cmd_json, 0, 24) == 0) {
       s_cmds[i].json = cmd_json;
       s_cmds[i].tries = 0;

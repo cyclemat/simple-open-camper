@@ -48,6 +48,7 @@
 #include "zb_direct.h"
 #include "dbglog.h"
 #include "tailscale.h"
+#include "fs_migrate.h"
 
 static void apply_settings_event(Settings *st) {
   Settings old = settings_copy();
@@ -177,8 +178,11 @@ void setup() {
     // kommen die Leerlauf-Tasks nicht dran -> Watchdog-Neustart. Darum fuer das Formatieren nur warnen statt neu starten.
     esp_task_wdt_config_t slow = {.timeout_ms = 120000, .idle_core_mask = 0, .trigger_panic = false};
     esp_task_wdt_reconfigure(&slow);
-    log_w("Dateisystem wird eingerichtet (erster Start) …");
+    // Umstieg von 2 x 4 MB auf 2 x 6 MB: altes Dateisystem (liegt noch an der alten Stelle) vorher einlesen
+    size_t moved = fs_migrate_collect();
+    log_w(moved ? "Neue Speicheraufteilung: Dateisystem zieht um …" : "Dateisystem wird eingerichtet (erster Start) …");
     if (!LittleFS.begin(true)) log_e("LittleFS konnte nicht eingebunden werden");
+    else if (moved) fs_migrate_restore();
     uint32_t mask = 0;
 #if CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0
     mask |= 1u << 0;

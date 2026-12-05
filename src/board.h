@@ -30,6 +30,9 @@ void board_lcd_cmd(const char *args);
 // Rueckgabe true = verbraucht: weder aufwecken noch an LVGL weitergeben. nullptr = aus.
 typedef bool (*BoardTouchHook)(uint8_t n, const int16_t *x, const int16_t *y);
 void board_set_touch_hook(BoardTouchHook h);                 // Bildspeicher (RGB565, im PSRAM) – nur fuer Diagnose
+// Waveshare 7"/7B: eingebauter CAN teilt sich GPIO 19/20 mit USB – true = CAN, false = USB (Vorgabe). Nur Boards mit
+// CAN_USB_SHARED (app_config.h, board.cpp); aufgerufen von can.cpp.
+void board_can_select(bool can);
 // Galvanisch getrennte Ein-/Ausgaenge an der Schraubklemme (Waveshare 4.3B: je 2, Beta). Andere Boards: keine.
 #if defined(BOARD_WS43B) && BOARD_WS43B
 int board_dio_count();

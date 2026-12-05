@@ -2,9 +2,10 @@
 // Spaeter z. B. fuer Victron VE.Can, Akkus/BMS per CAN oder NMEA 2000: andere Module abonnieren Nachrichten nach
 // Kennung (can_subscribe) und senden (can_send).
 //
-// Schalter: WITH_CAN (Vorgabe 0). Wirkt nur auf Boards mit CAN-Pins (PIN_CAN_TX/PIN_CAN_RX in app_config.h, z. B.
-// Waveshare ESP32-S3-Touch-LCD-4.3B: TX GPIO 15, RX GPIO 16, Transceiver TJA1051). Ab Werk aus; laeuft nur, wenn in
-// den Einstellungen eingeschaltet. Ab Werk "nur mithoeren": das Panel sendet und bestaetigt nichts auf dem Bus und
+// Schalter: WITH_CAN (Vorgabe 0). Pins einstellbar; vorbelegt bei Boards mit eingebautem Anschluss (CAN_DEF_TX/RX in
+// app_config.h: Waveshare 4.3B TX 15/RX 16, Transceiver TJA1051; Waveshare 7"/7B TX 20/RX 19, geteilt mit USB), sonst
+// die Pins eines externen Transceivers (z. B. SN65HVD230) eintragen. Ab Werk aus; laeuft nur, wenn eingeschaltet und
+// Pins eingetragen. Ab Werk "nur mithoeren": das Panel sendet und bestaetigt nichts auf dem Bus und
 // kann so keinen bestehenden Bus stoeren – Senden muss ausdruecklich erlaubt werden.
 // Speicher: ein eigener Task nur, solange CAN laeuft; der Mitschnitt (letzte 16 Nachrichten) nur, solange er an ist.
 #pragma once
@@ -30,10 +31,16 @@ struct CanConfig {
   bool on = false;          // ab Werk aus
   uint32_t bitrate = 250000;   // 125000, 250000, 500000, 1000000
   bool listen_only = true;  // nur mithoeren (sendet und bestaetigt nichts)
+  // Panel antwortet wie ein Wechselrichter (Akku am CAN-Bus, Pylontech-Protokoll): sendet jede Sekunde das
+  // Lebenszeichen 0x305 und bestaetigt die Nachrichten des Akkus. Ab Werk aus; nur mit listen_only = false wirksam.
+  bool inv_reply = false;
+  int8_t tx = -1, rx = -1;  // Pins (Vorbelegung je Board: CAN_DEF_TX/RX in app_config.h), -1 = nicht eingetragen
 };
 
 struct CanStatus {
-  bool available = false;   // Board hat CAN-Pins und Firmware mit WITH_CAN
+  bool available = false;   // Firmware mit WITH_CAN (Pins: eingebauter Anschluss oder externer Transceiver)
+  int8_t def_tx = -1, def_rx = -1;   // eingebauter Anschluss des Boards (-1 = keiner bekannt)
+  bool usb_shared = false;  // eingebauter CAN teilt sich die Pins mit USB (Waveshare 7"/7B)
   bool running = false;
   std::string state;        // "aus", "läuft", "Bus aus (zu viele Fehler)", ...
   uint32_t rx = 0, tx = 0, rx_lost = 0, tx_failed = 0, bus_errors = 0;

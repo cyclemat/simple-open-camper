@@ -33,7 +33,8 @@
 - ♨️ **Alde-Warmwasserheizung** (Compact 3020, 3030, 3030 Plus) über den LIN-Bus
 - 🔋 **Akkus mit Bluetooth-BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(Beta)*,
   JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: Ladezustand, Spannung, Strom, Temperatur, Zellen –
-  nur lesen; Kopplungs-PIN bzw. Passwort aus der Hersteller-App möglich
+  nur lesen; Kopplungs-PIN bzw. Passwort aus der Hersteller-App möglich; dazu **Liontron mit EKOcast** *(Beta)*,
+  **Akkus am CAN-Bus** (Pylontech/SMA/Victron-Protokoll, *Beta*) und **am RS485-Kabel** (JBD, Daly, JK, *Beta*)
 - ⚡ **Power Stations** per Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS (Fossibot, AFERIY, Sydpower): Ladestand, Leistung, AC-/DC-Ausgang schalten
 - 💧 **SuperSense-Tankmodul** *(Beta)* – bis zu vier Tanksensoren per Bluetooth
 - 💧 **Simarine STRx** *(STR1 getestet, STR2/STR3 Beta)* – Tanksensoren STR1/STR2/STR3 per Bluetooth-Broadcast, offen oder verschlüsselt

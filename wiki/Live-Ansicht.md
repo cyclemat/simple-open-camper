@@ -4,6 +4,8 @@
 
 - **`http://<panel>/live`** (bzw. Knopf **„Live“** oben im Editor) zeigt das Panel mit seinen Seiten und Kacheln im
   Browser – **Antippen schaltet**, **lange drücken** öffnet Helligkeit bzw. Ein/Aus. Werte frischen sich alle 1,5 s auf.
+- **Heizung antippen** *(ab 0.2.27, Beta)*: Werte und Bedienung wie am Panel – Ein/Aus, Solltemperatur (bzw.
+  Lüftungsstufe), Stufe, Boiler und Energie. Das gilt auch für die App „S.O.C. Live“, die diese Seite anzeigt.
 - Geschützt durch das **Zugangspasswort** (wie der Editor). Am Handy „Zum Startbildschirm hinzufügen“ – dann startet
   sie wie eine App; quer gehalten wird das Panel größer. Mit **Tailscale** auch von unterwegs
   (`http://<name-im-tailnet>/live`).

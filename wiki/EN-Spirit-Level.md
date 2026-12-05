@@ -1,0 +1,33 @@
+# Spirit level
+
+### 📐 Spirit level (caravan and motorhome) *(tested with MPU-6050)*
+
+Shows how unlevel the vehicle stands and **what to do**:
+
+- **Caravan:** which side to raise by how many centimetres (track width) and how far to wind the **jockey wheel** up or
+  down (distance axle–jockey wheel).
+- **Motorhome:** the **ramp height per wheel** in centimetres (wheelbase, track width). If more than the highest step of
+  your levelling ramps is needed, it turns red ("ramps too small"). One wheel always stays at 0 – that is the highest point.
+- Tile: largest tilt in degrees and the next step ("Front right: drive up 6.5 cm"). Green = level (default up to 0.3°),
+  amber = almost level (up to 1.5°), red = unlevel or ramps too small. Tap the tile for a top view with centimetres at
+  the wheels and a bubble level.
+
+**Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
+sensors; uses its accelerometer, data format 5).
+
+**Where** the sensor sits does not matter – the vehicle is rigid, the tilt is the same everywhere. The centimetres come
+from the angle and the vehicle dimensions only. What matters is **which way round** it is mounted.
+
+**Setup – in the editor only** (Settings → **Spirit level** / „Wasserwaage“), on purpose not on the panel so nobody
+changes the zero point by accident:
+
+1. Switch on, pick the **sensor** and **vehicle** (caravan/motorhome), enter the **dimensions** (track width; caravan:
+   axle to jockey wheel; motorhome: wheelbase and highest ramp step).
+2. Park on level ground (check with a real spirit level) and **set the zero point**. After that the sensor does not
+   have to be mounted level – tilted or (Ruuvi) upright on a wall works too.
+3. **Orientation:** choose where the edge/arrow of the sensor points (front, right, back, left) and whether left/right
+   is swapped – **or use the wizard**: "Start wizard", raise the front (motorhome: both front wheels onto the ramps;
+   caravan: wind up the jockey wheel) and "Next". Optionally raise the right side and "Next" to check left/right too.
+   The wizard sets the orientation itself, even if the sensor sits at an angle to the direction of travel.
+
+Signs in the web UI: longitudinal + = front lower, lateral + = right side higher. API: `/api/level`.

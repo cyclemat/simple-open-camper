@@ -2,9 +2,12 @@
 
 **[⚡ Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/)**
 
+**[🇬🇧 English manual](EN-Home)** · **[Discord](https://discord.gg/wvPvU5Mc6G)**
+
 **Start**
 - [Funktionen](Funktionen)
 - [Panels und Voraussetzungen](Panels-und-Voraussetzungen)
+- [Board-Infos (Pinbelegung)](Board-Infos)
 - [Installation und Flashen](Installation)
 - [Weboberfläche – Überblick](Weboberflaeche)
 
@@ -17,8 +20,9 @@
   - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
   - [Truma Combi direkt (Beta)](Truma-Combi-direkt)
   - [Truma iNet Box (Beta)](Truma-iNet-Box)
+  - [Truma-Fehlertexte (Beta)](Truma-Fehlertexte)
 - Victron · Votronic · Akkus · Power Stations: [Akkus und Victron](Akkus-und-Victron) · [GX Display Emulation](GX-Display-Emulation)
-- RS485: [RS485 und Modbus](RS485)
+- RS485 / CAN: [RS485, Modbus und CAN](RS485)
 - Sensoren: [Sensoren](Sensoren)
 - Kühlbox: [Kühlbox](Kuehlbox)
 - Fahrzeug: [Hymer und Hobby](Fahrzeug)

@@ -126,6 +126,24 @@
 #define BMS_INDUS_ON 1
 #endif
 #endif
+// Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
+// kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
+// EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
+// JBD-BMS laufen weiter als JBD.
+#ifndef BMS_LIONTRON_ON
+#define BMS_LIONTRON_ON 1
+#endif
+// Akku am CAN-Bus mit dem verbreiteten Wechselrichter-Protokoll (Pylontech/SMA/Victron-kompatibel, 500 kbit/s, 0x351
+// Grenzen, 0x355 SoC/SoH, 0x356 V/A/°C, 0x359/0x35A Alarme, 0x35C Freigaben, 0x35E Hersteller). Nur mithoeren – ein
+// anderer Teilnehmer (Wechselrichter, Cerbo) muss die Nachrichten bestaetigen. BETA, ungetestet. Wirkt nur mit WITH_CAN.
+// Protokollwissen u. a. aus mr-manuel/venus-os_dbus-serialbattery (AGPL-3.0) – eigene Umsetzung, kein Code uebernommen.
+#ifndef BMS_CANBAT_ON
+#define BMS_CANBAT_ON 1
+#endif
+#define BMS_CAN_KEY "can-pylontech-bus"   // Platzhalter statt MAC (17 Zeichen wie eine MAC-Adresse)
+// Akku am RS485-Kabel (Modus "Akku (BMS)" eines RS485-Anschlusses): ein Akku je Anschluss, Platzhalter
+// "rs485-batt-bus-01" bzw. "-02" statt MAC. Schalter BMS_RS485_ON in bms_wire.h. BETA, ungetestet.
+#define BMS_RS485_KEY_FMT "rs485-batt-bus-%02d"
 #define BMS_TANKS 4   // Kanaele je SuperSense-Tankmodul
 
 // Hoechstzahl eingerichteter Geraete (Akkus, Power Stations, Sensoren, Heizung, Kuehlbox zusammen). Sensoren
@@ -158,7 +176,10 @@ enum BmsModel : uint8_t {
   BMS_HEATER = 31,   // China-Dieselheizung
   BMS_FRIDGE = 32,   // Kompressor-Kuehlbox
   BMS_BRIGHTEMS = 33, // Power Station mit App "BrightEMS" (Fossibot, AFERIY, Sydpower, ABOK)
-  BMS_INDUS = 34      // Thetford iNDUS Sanitaersystem (bms_indus.inc)
+  BMS_INDUS = 34,     // Thetford iNDUS Sanitaersystem (bms_indus.inc)
+  BMS_LIONTRON = 35,  // Liontron EKOcast (nur Werbepakete)
+  BMS_CANBAT = 36,    // Akku am CAN-Bus (Pylontech-Protokoll, nur mithoeren)
+  BMS_RS485 = 37      // Akku am RS485-Kabel (JBD, Daly, JK – Abfrage in rs485.cpp, Auswertung bms_wire.cpp)
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)
@@ -209,6 +230,8 @@ struct BmsInfo {
   int capacity_ah = 0;                // Nennkapazitaet (Power Quarry, fuer die Restzeit)
   std::vector<uint16_t> cells_mv;     // Zellspannungen (Power Quarry)
   uint32_t alarms = 0;                // Alarmbits (Power Quarry binaer), 0 = keine
+  // Lade-/Entladegrenzen, die der Akku dem Wechselrichter vorgibt (CAN-Akku), NAN = unbekannt
+  float lim_cv = NAN, lim_cc = NAN, lim_dv = NAN, lim_dc = NAN;
   std::string status;                 // "Verbunden", "Verbinde …", "Nicht erreichbar" …
   // Renogy-Geraete (dev != Akku): volt/amp = Batterie bzw. Ladestrom; NAN/-1 = unbekannt
   uint8_t dev = BMS_DEV_BATTERY;      // BmsDev
@@ -246,6 +269,9 @@ struct BmsInfo {
   float ht_case = NAN;
   // Kuehlbox: an -1/0/1, Eco -1/0/1, Zonen 0..2, Soll/Ist je Zone in °C (-128 = keiner), waehlbarer Bereich
   int fr_on = -1, fr_eco = -1, fr_zones = 0, fr_set[2] = {-128, -128}, fr_cur[2] = {-128, -128}, fr_min = -20, fr_max = 20;
+  // Panel: Geraet haengt an einem Satelliten (Name des Satelliten, "" = am Panel). Einrichten, Umbenennen und Entfernen
+  // gehen dann nur in der Weboberflaeche des Satelliten; Werte und Bedienen wie bei eigenen Geraeten.
+  std::string sat;
 };
 
 struct BmsFound {
@@ -312,6 +338,9 @@ std::string bms_value_text(const BmsInfo &b);         // Kurzfassung ("78 %  · 
 std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b);   // alle Werte (Bezeichnung, Wert)
 std::string bms_cells_text(const BmsInfo &b);   // "3,312–3,327 V  ·  Δ 15 mV", "" ohne Zellwerte
 std::vector<std::pair<std::string, std::string>> bms_cell_rows(const BmsInfo &b);   // je Zelle eine Zeile
+// Akku am RS485-Kabel: Werte einer Abfrage von rs485.cpp (proto: BmsWireProto aus bms_wire.h)
+struct BmsWireVals;
+void bms_wire_feed(int bus, uint8_t proto, const BmsWireVals &v);
 #else
 inline void bms_begin() {}
 inline uint32_t bms_version() { return 0; }

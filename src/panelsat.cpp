@@ -19,6 +19,7 @@
 #include <Arduino.h>
 #include <algorithm>
 #include <map>
+#include <memory>
 #include <Preferences.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -43,6 +44,8 @@ struct Dev {
   MopekaInfo m;
   VictronInfo v;
   SatPoint p;               // eigene Anschluesse des Satelliten (Sensor/Schalter)
+  std::shared_ptr<BmsInfo> b;         // Akku-Modul (nur SAT_T_BMS – spart Speicher bei allen anderen)
+  std::shared_ptr<TrumaHeatInfo> h;   // Heizung (nur SAT_T_HEAT)
   uint32_t pending_ms = 0;  // Schalter: Befehl unterwegs (Anzeige vorab umgestellt)
   bool named = false;       // Name kam per MQTT/UDP (Bluetooth bringt keinen mit)
   int32_t age_rx = -1;      // "age" beim Empfang
@@ -74,6 +77,7 @@ struct Lock {
 static std::map<std::string, Dev> s_devs;    // "truma/<mac>" ...
 static std::map<std::string, Node> s_nodes;  // Kennung -> Satellit
 static volatile uint32_t s_ver = 1;
+static volatile uint32_t s_dev_ver = 1;   // nur Akku-Modul und Heizungen (bms_version/ui_heat_version)
 
 // Bluetooth: gemeinsames Passwort aller Satelliten (Schluessel fuer die Verschluesselung der Werbepakete).
 // Satelliten mit passendem Passwort werden automatisch aufgenommen und gemerkt ("Satellite-<MAC>").
@@ -136,6 +140,8 @@ static const char *type_name(SatType t) {
     case SAT_T_MOPEKA: return "mopeka";
     case SAT_T_SENSOR: return "sensor";
     case SAT_T_SWITCH: return "switch";
+    case SAT_T_BMS: return "bms";
+    case SAT_T_HEAT: return "heat";
     default: return "victron";
   }
 }
@@ -145,12 +151,16 @@ static bool type_of(const std::string &s, SatType &t) {
   else if (s == "victron") t = SAT_T_VICTRON;
   else if (s == "sensor") t = SAT_T_SENSOR;
   else if (s == "switch") t = SAT_T_SWITCH;
+  else if (s == "bms") t = SAT_T_BMS;
+  else if (s == "heat") t = SAT_T_HEAT;
   else return false;
   return true;
 }
 static bool is_point(SatType t) { return t == SAT_T_SENSOR || t == SAT_T_SWITCH; }
 // Geraete eines Sensors gehoeren allen (MAC), Anschluesse nur ihrem Satelliten ("tank1" gibt es mehrfach)
+// Heizungen ebenfalls je Satellit ("cpplus" kann an mehreren haengen)
 static std::string dev_key(const std::string &sat, SatType t, const std::string &mac) {
+  if (t == SAT_T_HEAT) return "heat/" + sat + "/" + mac;
   return is_point(t) ? "point/" + sat + "/" + mac : std::string(type_name(t)) + "/" + mac;
 }
 
@@ -190,6 +200,18 @@ static void store_json(const std::string &sat, SatType type, const std::string &
     case SAT_T_TRUMA: sat_from_json(d, x.t); x.age_rx = x.t.age_s; break;
     case SAT_T_MOPEKA: sat_from_json(d, x.m); x.age_rx = x.m.age_s; break;
     case SAT_T_VICTRON: sat_from_json(d, x.v); x.age_rx = x.v.age_s; break;
+    case SAT_T_BMS:
+      if (!x.b) x.b = std::make_shared<BmsInfo>();
+      sat_from_json(d, *x.b);
+      x.age_rx = x.b->age_s;
+      s_dev_ver++;
+      break;
+    case SAT_T_HEAT:
+      if (!x.h) x.h = std::make_shared<TrumaHeatInfo>();
+      sat_from_json(d, *x.h);
+      x.age_rx = x.h->age_s;
+      s_dev_ver++;
+      break;
     case SAT_T_SENSOR:
     case SAT_T_SWITCH: {
       bool keep = x.pending_ms && millis() - x.pending_ms < 5000 && x.p.on != (d["on"] | false);
@@ -221,7 +243,10 @@ static void store_json(const std::string &sat, SatType type, const std::string &
 
 static void remove_dev(const std::string &sat, SatType type, const std::string &mac) {
   Lock l;
-  if (s_devs.erase(dev_key(sat, type, lower(mac)))) s_ver++;
+  if (s_devs.erase(dev_key(sat, type, lower(mac)))) {
+    s_ver++;
+    if (type == SAT_T_BMS || type == SAT_T_HEAT) s_dev_ver++;
+  }
 }
 
 static void store_info(const std::string &sat, JsonObjectConst d, uint8_t via) {
@@ -232,6 +257,10 @@ static void store_info(const std::string &sat, JsonObjectConst d, uint8_t via) {
   n.fw = d["fw"] | "";
   n.rssi = d["rssi"] | 0;
   if (d["ble"].is<const char *>()) n.ble = lower(d["ble"].as<const char *>());
+  if (d["nonce"].is<uint32_t>()) {   // Befehls-Nonce (seit 0.2.27): auch ohne Schalter bekannt
+    n.sw_nonce = d["nonce"].as<uint32_t>();
+    n.has_nonce = true;
+  }
   n.seen_ms = millis();
   n.via |= via;
   s_ver++;
@@ -600,6 +629,8 @@ static const Dev *dev_of_key(const std::string &key) {
   else if (mopeka_is_key(key)) k = "mopeka/" + key.substr(strlen(MOPEKA_KEY_PREFIX));
   else if (key.rfind(VICTRON_KEY_PREFIX, 0) == 0) k = "victron/" + key.substr(strlen(VICTRON_KEY_PREFIX));
   else if (key.rfind(SATSHUNT_KEY_PREFIX, 0) == 0) k = "point/" + key.substr(strlen(SATSHUNT_KEY_PREFIX)) + "/analog51";
+  else if (key.rfind(BMS_KEY_PREFIX, 0) == 0) k = "bms/" + lower(key.substr(strlen(BMS_KEY_PREFIX)));
+  else if (key.rfind(TRUMA_HEAT_SAT_PREFIX, 0) == 0) k = "heat/" + key.substr(strlen(TRUMA_HEAT_SAT_PREFIX));
   else return nullptr;
   auto it = s_devs.find(k);
   return it == s_devs.end() ? nullptr : &it->second;
@@ -861,6 +892,129 @@ static bool sat_light_raw(const std::string &key, int hue, int sat, int ct, std:
   return true;
 }
 
+// ---------------------------------------------------------------- Akku-Modul und Heizungen der Satelliten
+static BmsInfo bms_of(const Dev &x) {
+  BmsInfo b = *x.b;
+  b.key = BMS_KEY_PREFIX + x.mac;
+  b.mac = x.mac;
+  b.age_s = age_now(x);
+  b.sat = node_name(x.sat);
+  if (node_offline(x)) {
+    b.status = tr(TXT_SAT_OFFLINE);
+    b.connected = false;
+    b.age_s = 9999;
+  }
+  return b;
+}
+static TrumaHeatInfo heat_of(const Dev &x) {
+  TrumaHeatInfo h = *x.h;
+  h.key = TRUMA_HEAT_SAT_PREFIX + x.sat + "/" + x.mac;
+  h.age_s = age_now(x);
+  h.sat = node_name(x.sat);
+  if (node_offline(x)) {
+    h.status = tr(TXT_SAT_OFFLINE);
+    h.connected = false;
+  }
+  return h;
+}
+
+std::vector<BmsInfo> panelsat_bms_list() {
+  std::vector<BmsInfo> r;
+  if (!s_mtx) return r;
+  Lock l;
+  for (auto &e : s_devs)
+    if (e.second.type == SAT_T_BMS && e.second.b) r.push_back(bms_of(e.second));
+  return r;
+}
+bool panelsat_bms_get(const std::string &key, BmsInfo &out) {
+  if (!s_mtx || key.rfind(BMS_KEY_PREFIX, 0) != 0) return false;
+  Lock l;
+  const Dev *x = dev_of_key(key);
+  if (!x || x->type != SAT_T_BMS || !x->b) return false;
+  out = bms_of(*x);
+  return true;
+}
+std::vector<TrumaHeatInfo> panelsat_heat_list() {
+  std::vector<TrumaHeatInfo> r;
+  if (!s_mtx) return r;
+  Lock l;
+  for (auto &e : s_devs)
+    if (e.second.type == SAT_T_HEAT && e.second.h) r.push_back(heat_of(e.second));
+  return r;
+}
+bool panelsat_heat_get(const std::string &key, TrumaHeatInfo &out) {
+  if (!s_mtx || key.rfind(TRUMA_HEAT_SAT_PREFIX, 0) != 0) return false;
+  Lock l;
+  const Dev *x = dev_of_key(key);
+  if (!x || x->type != SAT_T_HEAT || !x->h) return false;
+  out = heat_of(*x);
+  return true;
+}
+uint32_t panelsat_dev_version() { return s_dev_ver; }
+
+// Geraete-Befehl an den Satelliten, der das Geraet liefert. Wege wie beim Schalten: RS485 mit Quittung, sonst MQTT
+// und/oder UDP (verschluesselt mit der Befehls-Nonce des Satelliten).
+bool panelsat_dev_cmd(const std::string &key, const std::string &fields, std::string *err) {
+  std::string sat, ip, ble, json;
+  uint8_t key16[16];
+  uint32_t nonce = 0;
+  bool has_nonce = false;
+  int via = 0;   // Bits: 1 MQTT, 2 UDP, 4 RS485
+  if (!s_mtx) return false;
+  {
+    Lock l;
+    const Dev *x = dev_of_key(key);
+    if (!x || (x->type != SAT_T_BMS && x->type != SAT_T_HEAT) || x->sat.empty()) {
+      if (err) *err = tr("Gerät nicht gefunden.");
+      return false;
+    }
+    auto it = s_nodes.find(x->sat);
+    if (it == s_nodes.end()) {
+      if (err) *err = tr("Satellit unbekannt.");
+      return false;
+    }
+    const Node &n = it->second;
+    sat = x->sat;
+    ip = n.ip;
+    ble = n.ble;
+    nonce = n.sw_nonce;
+    has_nonce = n.has_nonce;
+    memcpy(key16, s_key, 16);
+    json = std::string("{\"dev\":\"") + (x->type == SAT_T_BMS ? "bms" : "heat") + "\",\"id\":\"" + x->mac + "\"," + fields + "}";
+    if (n.mqtt_online == 1 && z2m_connected()) via |= 1;
+    if ((x->via & VIA_UDP) && !ip.empty() && !ble.empty() && has_nonce) via |= 2;
+    if ((x->via & VIA_RS485) && rs485_sat_online(sat)) via |= 4;
+  }
+  if (json.size() > SAT_CMD_JSON_MAX) {
+    if (err) *err = tr("Befehl zu lang.");
+    return false;
+  }
+  if (via & 4) {
+    if (rs485_sat_cmd(sat, json)) via = 4;
+    else via &= ~4;
+  }
+  if (!via) {
+    if (err) *err = tr("Der Satellit ist gerade nicht erreichbar.");
+    return false;
+  }
+  if (via & 1) z2m_publish(std::string(SAT_BASE) + "/" + sat + "/cmd", json);
+  if (via & 2) {
+    uint8_t md[16 + SAT_CMD_JSON_MAX];
+    size_t len = sat_cmd_seal_json(md, sizeof(md), key16, ble, ++s_cmd_counter, json, nonce);
+    bool sent = len > 0 && udp_send_to(ip, md, len);
+    if (sent) {   // UDP kann verloren gehen: kurz danach nochmal (wirkt nur einmal – die Nonce ist dann verbraucht)
+      vTaskDelay(pdMS_TO_TICKS(40));
+      udp_send_to(ip, md, len);
+    }
+    if (!sent && !(via & 1)) {
+      if (err) *err = tr("Senden fehlgeschlagen.");
+      return false;
+    }
+  }
+  log_i("Satellit %s: Geraete-Befehl %s", sat.c_str(), json.c_str());
+  return true;
+}
+
 void panelsat_forget(const std::string &id) {
   rs485_sat_forget(id);
   Lock l;
@@ -875,6 +1029,7 @@ void panelsat_forget(const std::string &id) {
     else ++it;
   }
   s_ver++;
+  s_dev_ver++;
 }
 
 std::vector<SatNode> panelsat_nodes() {
@@ -926,6 +1081,12 @@ static std::string sat_via_text_raw(const std::string &) { return ""; }
 bool panelsat_measure(const std::string &) { return false; }
 void panelsat_forget(const std::string &) {}
 bool panelsat_on_adv(const std::string &, const uint8_t *, size_t, int) { return false; }
+std::vector<BmsInfo> panelsat_bms_list() { return {}; }
+bool panelsat_bms_get(const std::string &, BmsInfo &) { return false; }
+std::vector<TrumaHeatInfo> panelsat_heat_list() { return {}; }
+bool panelsat_heat_get(const std::string &, TrumaHeatInfo &) { return false; }
+uint32_t panelsat_dev_version() { return 0; }
+bool panelsat_dev_cmd(const std::string &, const std::string &, std::string *) { return false; }
 std::string panelsat_password() { return ""; }
 void panelsat_set_password(const std::string &) {}
 static std::vector<SatPoint> sat_point_list_raw() { return {}; }
@@ -1323,4 +1484,22 @@ std::string panelsat_via_text(const std::string &key) {
   if (hy_key(key)) return tr("Hymer Connect (Bluetooth)");
   if (hb_key(key)) return tr("Hobby (Bluetooth/CI-BUS)");
   return sat_via_text_raw(key);
+}
+
+// ---------------------------------------------------------------- Heizung an einem Satelliten bedienen
+#include <stdio.h>
+bool panelsat_heat_set(const std::string &key, bool on, float target_c, uint8_t mode, std::string *err) {
+  char f[80];
+  snprintf(f, sizeof(f), "\"op\":\"heat\",\"on\":%s,\"t\":%.1f,\"m\":%u", on ? "true" : "false",
+           isnan(target_c) ? 20.0f : target_c, (unsigned)mode);
+  return panelsat_dev_cmd(key, f, err);
+}
+bool panelsat_heat_water(const std::string &key, TrumaWater w, std::string *err) {
+  return panelsat_dev_cmd(key, "\"op\":\"water\",\"v\":" + std::to_string((int)w), err);
+}
+bool panelsat_heat_vent(const std::string &key, uint8_t level, std::string *err) {
+  return panelsat_dev_cmd(key, "\"op\":\"vent\",\"v\":" + std::to_string((int)level), err);
+}
+bool panelsat_heat_energy(const std::string &key, TrumaEnergy e, uint16_t power_w, std::string *err) {
+  return panelsat_dev_cmd(key, "\"op\":\"energy\",\"e\":" + std::to_string((int)e) + ",\"p\":" + std::to_string((int)power_w), err);
 }

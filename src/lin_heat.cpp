@@ -9,13 +9,18 @@
 #include "driver/gpio.h"
 #include "soc/soc_caps.h"
 #include "alde.h"
-#include "hobby.h"
-#include "rs485.h"
 #include "truma_cpplus.h"
 #include "truma_combi.h"
+#include "i18n/i18n.h"
+#if PANEL_SATELLITE
+// Satellit: eigene Pruefung (RS485 zum Panel, GPIO-Karte) – src/sat/sat_heat.cpp
+std::string sat_lin_busy(int uart, int rx, int tx);
+#else
+#include "hobby.h"
+#include "rs485.h"
 #include "votronic.h"
 #include "zb_direct.h"
-#include "i18n/i18n.h"
+#endif
 
 // Vorbelegung je Board (app_config.h); sonst die Werte aus [truma] in platformio.ini
 #ifndef LIN_DEF_UART
@@ -94,6 +99,9 @@ bool pin_hit(int a, int b) { return a >= 0 && a == b; }
 
 // belegt diese Schnittstelle bzw. diese Pins schon ein anderes Modul? Leer = frei
 std::string busy(int uart, int rx, int tx) {
+#if PANEL_SATELLITE
+  return sat_lin_busy(uart, rx, tx);
+#else
   if ((hobby_cfg().uart_on && hobby_cfg().uart == uart) || (votronic_cfg().uart_on && votronic_cfg().uart == uart))
     return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
 #if WITH_RS485
@@ -110,6 +118,7 @@ std::string busy(int uart, int rx, int tx) {
     return tr("Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul");
 #endif
   return "";
+#endif   // PANEL_SATELLITE
 }
 
 std::string check(const LinCfg &c) {

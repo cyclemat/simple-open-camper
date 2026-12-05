@@ -4,8 +4,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#if WITH_CAN && defined(PIN_CAN_TX) && defined(PIN_CAN_RX)
+#if WITH_CAN
 #include <Arduino.h>
+#if CAN_USB_SHARED
+#include "board.h"   // board_can_select: GPIO 19/20 zwischen USB und CAN umschalten
+#endif
 #include <Preferences.h>
 #include "driver/twai.h"
 #include "freertos/FreeRTOS.h"
@@ -70,6 +73,19 @@ void deliver(const CanFrame &f) {
 }
 
 // Empfang und Bus-Ueberwachung; laeuft nur, solange CAN eingeschaltet ist
+static const char *run_text() {
+  return s_cfg.listen_only ? "läuft (nur mithören)" : s_cfg.inv_reply ? "läuft (antwortet wie ein Wechselrichter)" : "läuft";
+}
+
+// Lebenszeichen eines Wechselrichters (Pylontech-Protokoll, Kennung 0x305, 8 Byte 0): viele Akkus senden erst,
+// wenn es regelmaessig kommt
+static void send_inv_alive() {
+  CanFrame f;
+  f.id = 0x305;
+  f.len = 8;
+  can_send(f);
+}
+
 void can_task(void *) {
   uint32_t t_stat = 0;
   while (!s_stop) {
@@ -100,7 +116,8 @@ void can_task(void *) {
         } else if (st.state == TWAI_STATE_STOPPED) {
           twai_start();
         } else if (st.state == TWAI_STATE_RUNNING) {
-          set_state(s_cfg.listen_only ? "läuft (nur mithören)" : "läuft");
+          set_state(run_text());
+          if (s_cfg.inv_reply && !s_cfg.listen_only) send_inv_alive();
         }
       }
     }
@@ -117,32 +134,50 @@ void stop_bus() {
   twai_driver_uninstall();
   s_running = false;
   set_state("aus");
+#if CAN_USB_SHARED
+  if (s_cfg.tx == CAN_DEF_TX && s_cfg.rx == CAN_DEF_RX) board_can_select(false);   // Pins wieder an USB
+#endif
 }
 
 void start_bus() {
   if (s_running || !s_cfg.on) return;
+  if (s_cfg.tx < 0 || s_cfg.rx < 0 || s_cfg.tx == s_cfg.rx) {
+    set_state("Pins fehlen (RX/TX eintragen)");
+    return;
+  }
   twai_timing_config_t t;
   if (!timing_for(s_cfg.bitrate, t)) {
     set_state("Bitrate nicht unterstützt");
     return;
   }
-  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)PIN_CAN_TX, (gpio_num_t)PIN_CAN_RX,
+#if CAN_USB_SHARED
+  // eingebauter CAN (Waveshare 7"/7B): GPIO 19/20 von USB auf CAN umschalten – die Buchse „USB“ geht danach nicht, „UART“ schon
+  if (s_cfg.tx == CAN_DEF_TX && s_cfg.rx == CAN_DEF_RX) board_can_select(true);
+#endif
+  twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)s_cfg.tx, (gpio_num_t)s_cfg.rx,
                                                         s_cfg.listen_only ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
   g.rx_queue_len = 16;
   g.tx_queue_len = s_cfg.listen_only ? 0 : 8;
   twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+  auto usb_back = [] {
+#if CAN_USB_SHARED
+    if (s_cfg.tx == CAN_DEF_TX && s_cfg.rx == CAN_DEF_RX) board_can_select(false);
+#endif
+  };
   if (twai_driver_install(&g, &t, &f) != ESP_OK) {
-    set_state("Treiber startet nicht");
+    usb_back();
+    set_state("Treiber startet nicht (Pins pruefen)");
     return;
   }
   if (twai_start() != ESP_OK) {
     twai_driver_uninstall();
+    usb_back();
     set_state("Start fehlgeschlagen");
     return;
   }
   s_stop = false;
   s_running = true;
-  set_state(s_cfg.listen_only ? "läuft (nur mithören)" : "läuft");
+  set_state(run_text());
   if (xTaskCreate(can_task, "can", 3072, nullptr, 4, &s_task) != pdPASS) {
     stop_bus();
     set_state("kein Speicher für den CAN-Task");
@@ -160,7 +195,13 @@ void can_begin() {
     s_cfg.on = p.getBool("on", false);
     s_cfg.bitrate = p.getUInt("br", 250000);
     s_cfg.listen_only = p.getBool("lo", true);
+    s_cfg.inv_reply = p.getBool("ir", false);
+    s_cfg.tx = (int8_t)p.getChar("tx", CAN_DEF_TX);
+    s_cfg.rx = (int8_t)p.getChar("rx", CAN_DEF_RX);
     p.end();
+  } else {
+    s_cfg.tx = CAN_DEF_TX;
+    s_cfg.rx = CAN_DEF_RX;
   }
   start_bus();
 }
@@ -176,6 +217,9 @@ void can_set_config(const CanConfig &c) {
     p.putBool("on", c.on);
     p.putUInt("br", c.bitrate);
     p.putBool("lo", c.listen_only);
+    p.putBool("ir", c.inv_reply);
+    p.putChar("tx", c.tx);
+    p.putChar("rx", c.rx);
     p.end();
   }
   start_bus();
@@ -184,6 +228,9 @@ void can_set_config(const CanConfig &c) {
 CanStatus can_status() {
   CanStatus st;
   st.available = true;
+  st.def_tx = CAN_DEF_TX;
+  st.def_rx = CAN_DEF_RX;
+  st.usb_shared = CAN_USB_SHARED;
   if (!s_mtx) return st;
   Lock l;
   st.running = s_running;

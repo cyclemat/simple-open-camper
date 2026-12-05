@@ -32,6 +32,8 @@
 #define TRUMA_HEAT_KEY_INETX "trumaheat:inetx"
 #define TRUMA_HEAT_KEY_INETBOX "trumaheat:inetbox"   // klassische iNet Box per Bluetooth
 #define TRUMA_HEAT_KEY_ALDE "trumaheat:alde"     // Alde Compact 3020/3030 (gleiche Kachel, eigenes Modul alde.cpp)
+// Heizung an einem Satelliten: "trumaheat:sat/<Satellit>/<art>" (art = cpplus | inetx | inetbox | alde), siehe panelsat
+#define TRUMA_HEAT_SAT_PREFIX "trumaheat:sat/"
 
 // Wie das Bedienteil die Energiequelle waehlt (fuer die Bedienelemente)
 enum HeatEnergyStyle : uint8_t {
@@ -79,9 +81,13 @@ struct TrumaHeatInfo {
   float fluid = NAN;             // Glykol-/Vorlauftemperatur (Alde 3030, roter Bus)
   float battery_v = NAN;
   int error = 0;                 // 0 = kein Fehler
+  int err_code = 0;              // Truma-Fehlernummer fuer den Klartext von der SD-Karte (auch Warnungen), 0 = keine
+  std::string err_fam;           // Geraetefamilie fuer den Klartext: "G" Combi Gas, "D" Combi D, "DA" aeltere Combi D,
+                                 // "" = unbekannt (dann gilt der Eintrag ohne Kennbuchstaben)
   bool busy = false;             // Befehl ist unterwegs
   int32_t age_s = -1;            // Sekunden seit dem letzten Status
   std::string status;            // "OK", "Warte auf CP Plus …", ...
+  std::string sat;               // Panel: Heizung haengt an diesem Satelliten ("" = am Panel)
 };
 
 static inline bool truma_heat_is_key(const std::string &k) { return k.rfind(TRUMA_HEAT_PREFIX, 0) == 0; }

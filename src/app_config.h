@@ -211,12 +211,18 @@
 // CAN (TWAI, Transceiver TJA1051) und RS485 (automatische Richtung) an der Schraubklemme
 #define PIN_CAN_TX     15
 #define PIN_CAN_RX     16
+#define CAN_DEF_TX     15    // Vorbelegung in den CAN-Einstellungen (Waveshare-Beispiel: TX 15, RX 16)
+#define CAN_DEF_RX     16
 #define RS485_DEF_RX   43    // Vorbelegung RS485-Bus 1 (Modul bleibt ab Werk aus)
 #define RS485_DEF_TX   44
 #else
-// Waveshare 7" (800x480, ESP32-S3-Touch-LCD-7): keine Ein-/Ausgaenge, RS485 an GPIO 15/16. CAN liegt auf GPIO 19/20 –
-// denselben Pins wie USB (Umschaltung ueber EXIO5) – und bleibt deshalb aus: USB wird zum Flashen und Loggen gebraucht.
+// Waveshare 7" (800x480, ESP32-S3-Touch-LCD-7): keine Ein-/Ausgaenge, RS485 an GPIO 15/16. CAN (eingebauter
+// Transceiver) liegt auf GPIO 20 TX / 19 RX – denselben Pins wie USB, Umschaltung ueber EXIO5 (high = CAN, laut
+// Waveshare-Beispiel 07_TWAIreceive). Ab Werk USB; CAN nur, wenn in den Einstellungen eingeschaltet (dann geht die Buchse „USB“ nicht; Flashen/Log weiter ueber die Buchse „UART“, GPIO 43/44).
 #define EXIO_USB_SEL   5     // low = USB (Vorgabe), high = CAN
+#define CAN_DEF_TX     20
+#define CAN_DEF_RX     19
+#define CAN_USB_SHARED 1
 #define RS485_DEF_RX   16    // Vorbelegung RS485-Bus 1 (Modul bleibt ab Werk aus)
 #define RS485_DEF_TX   15
 #endif
@@ -252,6 +258,22 @@
 #define EXIO_SD_CS     4
 #define EXIO_USB_SEL   5     // low = USB, high = CAN
 #define EXIO_LCD_VDD   6
+#if !BOARD_P4 && !BOARD_CROWPANEL146 && !BOARD_FN28
+// Waveshare 7B: CAN (eingebauter Transceiver) auf GPIO 20 TX / 19 RX, geteilt mit USB (EXIO5 = 1 -> CAN, laut
+// Waveshare-Beispiel 04_CAN). Ab Werk USB.
+#define CAN_DEF_TX     20
+#define CAN_DEF_RX     19
+#define CAN_USB_SHARED 1
+#endif
+#endif
+// CAN: Vorbelegung der Pins (-1 = kein eingebauter Anschluss bekannt: Pins eines externen Transceivers wie SN65HVD230
+// selbst eintragen). CAN_USB_SHARED: eingebauter CAN teilt sich die Pins mit USB (EXIO_USB_SEL schaltet um).
+#ifndef CAN_DEF_TX
+#define CAN_DEF_TX -1
+#define CAN_DEF_RX -1
+#endif
+#ifndef CAN_USB_SHARED
+#define CAN_USB_SHARED 0
 #endif
 #ifndef BOARD_DIO
 #define BOARD_DIO 0

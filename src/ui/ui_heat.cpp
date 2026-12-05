@@ -10,6 +10,8 @@
 #include "../truma_inetbox.h"
 #include "../alde.h"
 #include "../settings.h"
+#include "../panelsat.h"   // Heizungen an Satelliten ("trumaheat:sat/…")
+#include "../truma_errtext.h"   // Klartext zur Fehlernummer von der SD-Karte
 #include <Arduino.h>
 
 // iNet X zaehlt nur, wenn es eingebaut und in den Einstellungen eingeschaltet ist
@@ -21,7 +23,7 @@ bool ui_heat_get(const std::string &key, TrumaHeatInfo &out) {
   if (key == TRUMA_HEAT_KEY_INETX && inetx_on()) return inetx_get(out);
   if (key == TRUMA_HEAT_KEY_INETBOX && inetbox_on()) return inetbox_get(out);
   if (key == TRUMA_HEAT_KEY_ALDE && alde_enabled()) return alde_get(out);
-  return false;
+  return panelsat_heat_get(key, out);
 }
 
 std::vector<TrumaHeatInfo> ui_heat_list() {
@@ -31,11 +33,13 @@ std::vector<TrumaHeatInfo> ui_heat_list() {
   if (inetx_on() && inetx_get(h)) out.push_back(h);
   if (inetbox_on() && inetbox_get(h)) out.push_back(h);
   if (alde_enabled() && alde_get(h)) out.push_back(h);
+  for (auto &x : panelsat_heat_list()) out.push_back(x);   // Heizungen an Satelliten
   return out;
 }
 
 uint32_t ui_heat_version() {
-  return ((cpplus_version() * 31 + inetx_version()) * 31 + alde_version()) * 31 + inetbox_version();
+  return (((cpplus_version() * 31 + inetx_version()) * 31 + alde_version()) * 31 + inetbox_version()) * 31 +
+         panelsat_dev_version();
 }
 
 std::string ui_temp_text(float c) {
@@ -59,6 +63,7 @@ const char *ui_water_text(TrumaWater w) {
 std::string ui_heat_label(const Layout &lay, const TrumaHeatInfo &h) {
   auto it = lay.names.find(h.key);
   if (it != lay.names.end() && !it->second.empty()) return it->second;
+  if (!h.sat.empty()) return std::string(tr("Heizung")) + " · " + h.sat;   // an einem Satelliten
   return tr("Heizung");
 }
 
@@ -73,23 +78,34 @@ std::string ui_heat_sub(const TrumaHeatInfo &h, bool small) {
 }
 
 // Steuerbefehle an das passende Bedienteil
+static void sat_fail(bool ok, const std::string &err) {
+  if (!ok) ui_toast(err.empty() ? tr("Der Satellit ist gerade nicht erreichbar.") : err.c_str());
+}
 static void heat_set(const std::string &key, bool on, float t, uint8_t mode) {
-  if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_heat(on, t, mode);
+  std::string err;
+  if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_set(key, on, t, mode, &err), err);
+  else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_heat(on, t, mode);
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_heat(on, t);
   else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_heat(on, t, mode);
   else inetx_set_heat(on, t, mode);
 }
 static void vent_set(const std::string &key, uint8_t level) {
-  if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_vent(level);
+  std::string err;
+  if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_vent(key, level, &err), err);
+  else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_vent(level);
 }
 static void water_set(const std::string &key, TrumaWater w) {
-  if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_water(w);
+  std::string err;
+  if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_water(key, w, &err), err);
+  else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_water(w);
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_water(w);
   else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_water(w);
   else inetx_set_water(w);
 }
 static void energy_set(const std::string &key, TrumaEnergy e, uint16_t p) {
-  if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_energy(e, p);
+  std::string err;
+  if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_energy(key, e, p, &err), err);
+  else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_energy(e, p);
   else if (key == TRUMA_HEAT_KEY_ALDE) {
     alde_set_gas(e == TE_GAS || e == TE_MIX);
     alde_set_electric(e == TE_GAS || e == TE_NONE ? 0 : p / 1000);
@@ -107,10 +123,149 @@ std::string ui_vent_text(int level) {
 }
 void ui_heat_cmd_energy(const std::string &key, TrumaEnergy e, uint16_t p) { energy_set(key, e, p); }
 
+// ---------------------------------------------------------------- Fehler erklaeren (Klartext von der SD-Karte)
+struct ErrDlg {
+  lv_obj_t *ov = nullptr, *title = nullptr, *body = nullptr;
+  lv_timer_t *poll = nullptr;
+  uint32_t id = 0;
+  int code = 0;
+};
+static ErrDlg *s_err = nullptr;
+
+static void err_delete_cb(lv_event_t *e) {
+  ErrDlg *d = (ErrDlg *)lv_event_get_user_data(e);
+  if (d->poll) lv_timer_del(d->poll);
+  if (d == s_err) s_err = nullptr;
+  delete d;
+}
+static void err_close() {
+  if (s_err && s_err->ov) lv_obj_del_async(s_err->ov);
+}
+static void err_ov_click(lv_event_t *e) {
+  if (lv_event_get_target(e) == lv_event_get_current_target(e)) err_close();
+}
+static void err_close_cb(lv_event_t *) { err_close(); }
+
+static lv_obj_t *err_text(lv_obj_t *parent, const std::string &txt, const lv_font_t *font, lv_color_t col) {
+  lv_obj_t *l = ui_label(parent, "", font, col);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(l, lv_pct(100));
+  (lv_label_set_text)(l, txt.c_str());   // Text aus der Datei: nicht durch tr()
+  return l;
+}
+
+// Ergebnis der Suche abholen und anzeigen
+static void err_poll_cb(lv_timer_t *) {
+  if (!s_err) return;
+  TrumaErrText r;
+  if (!truma_errtext_get(s_err->id, r)) return;
+  lv_timer_del(s_err->poll);
+  s_err->poll = nullptr;
+  lv_obj_t *b = s_err->body;
+  lv_obj_clean(b);
+  char t[200];
+  if (r.state == TET_FOUND || r.state == TET_EMPTY) {
+    snprintf(t, sizeof(t), r.sev == "W" ? tr("Warnung, Code %d") : tr("Störung, Code %d"), s_err->code);
+    (lv_label_set_text)(s_err->title, t);
+  }
+  switch (r.state) {
+    case TET_FOUND:
+      if (!r.user.empty()) err_text(b, r.user, F_BODY, C_TEXT);
+      if (!r.todo.empty()) {
+        ui_label(b, "Was tun", F_SMALL, C_AMBER);
+        err_text(b, r.todo, F_BODY, C_TEXT);
+      }
+      if (!r.service.empty() || !r.shints.empty()) {
+        ui_label(b, "Für die Werkstatt", F_SMALL, C_TEXT2);
+        if (!r.service.empty()) err_text(b, r.service, F_SMALL, C_TEXT2);
+        if (!r.shints.empty()) err_text(b, r.shints, F_SMALL, C_TEXT2);
+      }
+      snprintf(t, sizeof(t), tr("Quelle: %s auf der SD-Karte"), r.file.c_str());
+      err_text(b, t, F_SMALL, C_TEXT3);
+      break;
+    case TET_EMPTY:
+      snprintf(t, sizeof(t), tr("Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung."), r.file.c_str());
+      err_text(b, t, F_BODY, C_TEXT2);
+      err_text(b, tr("Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“."),
+               F_SMALL, C_TEXT3);
+      break;
+    case TET_MISSING:
+      snprintf(t, sizeof(t), tr("Diese Nummer steht nicht in %s auf der SD-Karte."), r.file.c_str());
+      err_text(b, t, F_BODY, C_TEXT2);
+      break;
+    case TET_NO_SD:
+      snprintf(t, sizeof(t), tr("Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt)."),
+               i18n_lang());
+      err_text(b, t, F_BODY, C_TEXT2);
+      break;
+    default:
+      snprintf(t, sizeof(t), tr("Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt)."), i18n_lang());
+      err_text(b, t, F_BODY, C_TEXT2);
+      break;
+  }
+}
+
+// Fenster mit Bedeutung und Loesung zur Truma-Fehlernummer der Heizung
+void ui_heat_err_popup(const TrumaHeatInfo &h) {
+  if (!h.err_code) return;
+  if (s_err) lv_obj_del(s_err->ov);
+  ErrDlg *d = s_err = new ErrDlg();
+  d->code = h.err_code;
+  d->ov = lv_obj_create(lv_layer_top());
+  ui_plain(d->ov);
+  lv_obj_set_size(d->ov, LV_HOR_RES, LV_VER_RES);
+  lv_obj_set_style_bg_color(d->ov, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(d->ov, LV_OPA_60, 0);
+  lv_obj_add_flag(d->ov, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(d->ov, err_ov_click, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(d->ov, err_delete_cb, LV_EVENT_DELETE, d);
+
+  lv_obj_t *card = lv_obj_create(d->ov);
+  ui_plain(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);   // lange Hinweise: scrollen
+  lv_obj_set_size(card, LV_MIN(760, LV_HOR_RES - 40), LV_SIZE_CONTENT);
+  lv_obj_set_style_max_height(card, LV_VER_RES - 40, 0);
+  lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(card, C_CARD, 0);
+  lv_obj_set_style_radius(card, 24, 0);
+  lv_obj_set_style_border_width(card, 1, 0);
+  lv_obj_set_style_border_color(card, C_LINE, 0);
+  lv_obj_set_style_pad_all(card, 26, 0);
+  lv_obj_set_style_pad_row(card, 12, 0);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_center(card);
+
+  lv_obj_t *hdr = lv_obj_create(card);
+  ui_plain(hdr);
+  lv_obj_set_size(hdr, lv_pct(100), 56);
+  lv_obj_t *ic = ui_icon(hdr, ICON_WARNING, F_ICON_S, h.error ? C_RED : C_AMBER);
+  lv_obj_align(ic, LV_ALIGN_LEFT_MID, 0, 0);
+  char t[64];
+  snprintf(t, sizeof(t), h.error ? tr("Störung, Code %d") : tr("Warnung, Code %d"), h.err_code);
+  d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
+  (lv_label_set_text)(d->title, t);
+  lv_obj_align(d->title, LV_ALIGN_LEFT_MID, 48, 0);
+  lv_obj_t *xb = ui_icon_button(hdr, ICON_CLOSE, err_close_cb, nullptr, 52);
+  lv_obj_align(xb, LV_ALIGN_RIGHT_MID, 0, 0);
+
+  d->body = lv_obj_create(card);
+  ui_plain(d->body);
+  lv_obj_set_size(d->body, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(d->body, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(d->body, 10, 0);
+  ui_label(d->body, "Suche auf der SD-Karte …", F_BODY, C_TEXT2);
+
+  d->id = truma_errtext_find(h.err_code, h.err_fam.c_str());
+  if (d->id) d->poll = lv_timer_create(err_poll_cb, 150, nullptr);
+  else lv_label_set_text(lv_obj_get_child(d->body, 0), "Suche konnte nicht gestartet werden.");
+}
+
 // ---------------------------------------------------------------- Detailansicht
 struct HeatDlg {
   std::string key;
   lv_obj_t *ov = nullptr, *title = nullptr, *cur = nullptr, *ctrl = nullptr, *status = nullptr;
+  lv_obj_t *errbtn = nullptr;   // "Was bedeutet das?" – nur bei einer Truma-Fehlernummer
   float target = NAN;           // am Panel eingestellt, noch nicht gesendet
   lv_timer_t *send_timer = nullptr;
   uint32_t sig = 0;
@@ -133,6 +288,10 @@ static void h_ov_click(lv_event_t *e) {
   if (lv_event_get_target(e) == lv_event_get_current_target(e)) ui_heat_close();
 }
 static void h_close_cb(lv_event_t *) { ui_heat_close(); }
+static void h_err_cb(lv_event_t *) {
+  TrumaHeatInfo h;
+  if (s_h && ui_heat_get(s_h->key, h)) ui_heat_err_popup(h);
+}
 
 static bool current(TrumaHeatInfo &h) {
   if (!s_h || !ui_heat_get(s_h->key, h)) return false;
@@ -311,6 +470,8 @@ void ui_heat_update() {
   std::string st = h.status == "OK" ? (h.running ? "Heizt gerade" : "Bereit") : h.status;
   if (h.busy && h.status == "OK") st = "Befehl wird übertragen …";
   lv_label_set_text(s_h->status, st.c_str());
+  if (h.err_code) lv_obj_clear_flag(s_h->errbtn, LV_OBJ_FLAG_HIDDEN);
+  else lv_obj_add_flag(s_h->errbtn, LV_OBJ_FLAG_HIDDEN);
   // Bedienelemente nur neu bauen, wenn sich etwas Sichtbares geaendert hat
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
@@ -384,6 +545,9 @@ void ui_heat_open(const std::string &key) {
   d->status = ui_label(card, "", F_SMALL, C_TEXT2);
   lv_label_set_long_mode(d->status, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(d->status, lv_pct(100));
+  d->errbtn = ui_button(card, ICON_INFO, "Was bedeutet das?", false, h_err_cb, nullptr);
+  lv_obj_add_flag(d->errbtn, LV_OBJ_FLAG_HIDDEN);
+  truma_errtext_example();   // SD-Karte ohne Fehlertext-Datei: kleine Beispieldatei anlegen
   ui_heat_update();
 }
 
@@ -405,6 +569,7 @@ bool ui_heat_is_open() { return false; }
 void ui_heat_close() {}
 void ui_heat_update() {}
 void ui_heat_open(const std::string &) {}
+void ui_heat_err_popup(const TrumaHeatInfo &) {}
 void ui_heat_cmd_heat(const std::string &, bool, float, uint8_t) {}
 void ui_heat_cmd_water(const std::string &, TrumaWater) {}
 void ui_heat_cmd_energy(const std::string &, TrumaEnergy, uint16_t) {}

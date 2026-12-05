@@ -2899,7 +2899,7 @@ static void bms_found_cb(lv_event_t *e) {
   o.max_len = 32;
   o.on_ok = [f](const std::string &t, bool) {
     if (is_ps(f.model) || f.model == BMS_RUUVI || f.model == BMS_SWITCHBOT || f.model == BMS_BTHOME ||
-        f.model == BMS_HEATER || f.model == BMS_FRIDGE) {   // keine PIN-Frage (Heizung: Passkey 1234, bei Bedarf in den Einstellungen)
+        f.model == BMS_HEATER || f.model == BMS_FRIDGE || f.model == BMS_LIONTRON || f.model == BMS_CANBAT || f.model == BMS_RS485) {   // keine PIN-Frage (Heizung: Passkey 1234, bei Bedarf in den Einstellungen)
       std::string err = bms_add(f.mac, f.addr_type, t, f.model, f.capacity_ah, f.cells);
       ui_toast(err.empty() ? "Eingerichtet – das Panel verbindet sich gleich." : err.c_str());
       if (err.empty()) offer_tile(BMS_KEY_PREFIX + lower_mac(f.mac), t.empty() ? std::string(bms_model_text(f.model)) : t);
@@ -2912,7 +2912,9 @@ static void bms_found_cb(lv_event_t *e) {
 }
 
 static void bms_scan_cb(lv_event_t *) {
-  if (bms_list().size() >= BMS_MAX) {
+  size_t own = 0;   // nur am Panel eingerichtete zaehlen (Geraete an Satelliten belegen hier keinen Platz)
+  for (auto &b : bms_list()) own += b.sat.empty();
+  if (own >= BMS_MAX) {
     ui_toast("Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind.");
     return;
   }
@@ -2979,7 +2981,9 @@ static void build_bms(BmsCat cat) {
     if (bms_cat_of(b.model) != cat) continue;
     auto it = lay.names.find(b.key);
     std::string label = it != lay.names.end() && !it->second.empty() ? it->second : b.name;
-    s_bms_vals.push_back(ui_row(g, label.c_str(), bms_summary(b).c_str(), bms_row_cb, (void *)(intptr_t)s_bms_keys.size()));
+    std::string val = bms_summary(b);
+    if (!b.sat.empty()) val += std::string("  ·  ") + tr("Satellit") + " " + b.sat;   // dort eingerichtet
+    s_bms_vals.push_back(ui_row(g, label.c_str(), val.c_str(), bms_row_cb, (void *)(intptr_t)s_bms_keys.size()));
     s_bms_keys.push_back(b.key);
   }
   if (s_bms_keys.empty())
@@ -3013,9 +3017,9 @@ static void build_bms(BmsCat cat) {
     for (size_t i = 0; i < s_bms_found.size(); i++) {
       const BmsFound &f = s_bms_found[i];
       std::string title = (f.name.empty() ? std::string(bms_model_text(f.model)) : f.name) + "  ·  " + bms_model_text(f.model);
-      const char *q = f.rssi > -65 ? "stark" : f.rssi > -80 ? "mittel" : "schwach";
+      const char *q = f.model == BMS_CANBAT ? "CAN-Bus" : f.model == BMS_RS485 ? "RS485" : f.rssi > -65 ? "stark" : f.rssi > -80 ? "mittel" : "schwach";
       char v[64];
-      snprintf(v, sizeof(v), "%s%s", f.configured ? tr("eingerichtet, ") : "", q);
+      snprintf(v, sizeof(v), "%s%s", f.configured ? tr("eingerichtet, ") : "", tr(q));
       ui_row(fg, title.c_str(), v, bms_found_cb, (void *)(intptr_t)i);
     }
   }
@@ -3153,7 +3157,10 @@ void ui_settings_tick_victron() {
     }
     for (size_t i = 0; i < s_bms_keys.size() && i < s_bms_vals.size(); i++) {
       BmsInfo b;
-      if (bms_get(s_bms_keys[i], b)) lv_label_set_text(s_bms_vals[i], bms_summary(b).c_str());
+      if (!bms_get(s_bms_keys[i], b)) continue;
+      std::string val = bms_summary(b);
+      if (!b.sat.empty()) val += std::string("  ·  ") + tr("Satellit") + " " + b.sat;
+      lv_label_set_text(s_bms_vals[i], val.c_str());
     }
     return;
   }

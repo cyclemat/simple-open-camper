@@ -91,7 +91,7 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 | „Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken“ | ein anderer Master ist am Bus | CP Plus abstecken – das Panel sendet erst, wenn der Bus frei ist |
 | „Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?“ | die eigenen Rahmen kommen verfälscht zurück | CP Plus ab? Leitung prüfen |
 | „OK“ | verbunden | fertig |
-| „Störung – in der Weboberfläche zurücksetzen“ / „Störung, Code …“ | die Combi meldet eine Störung | Ursache beheben, dann **„Störung zurücksetzen“** |
+| „Störung – in der Weboberfläche zurücksetzen“ / „Störung, Code …“ | die Combi meldet eine Störung | Ursache beheben ([Truma-Fehler im Klartext](Truma-Fehlertexte)), dann **„Störung zurücksetzen“** |
 | „Warnung, Code …“ (Combi ab 2018) | die Combi meldet eine Warnung, sie läuft weiter | Ursache prüfen (z. B. Spannung, Fenster) |
 
 **5. Bedienen**

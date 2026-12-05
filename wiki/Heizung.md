@@ -22,6 +22,10 @@
 - **iNet X:** In den Einstellungen das Protokoll einschalten, **„iNet X koppeln“** tippen und dann am Bedienteil
   **„Gerät hinzufügen“** öffnen (3 Minuten Zeit). Das iNet X merkt sich höchstens vier Geräte.
 - **Klassische iNet Box** (mit CP Plus) per Bluetooth *(Beta)*: Anleitung unter [Truma iNet Box per Bluetooth](Truma-iNet-Box).
+- **Störungen im Klartext** *(Beta)*: Meldet die Truma eine Störung mit Nummer, erklärt **„Was bedeutet das?“** sie –
+  Bedeutung, was man selbst prüfen kann, und Hinweise für die Werkstatt. Die Texte liegen auf der SD-Karte; die
+  vollständige Datei erzeugt das Werkzeug `tools/truma_fehlertexte.py` aus der Truma Diagnostic Suite:
+  [Truma-Fehler im Klartext](Truma-Fehlertexte).
 
 ### ♨️ Alde
 

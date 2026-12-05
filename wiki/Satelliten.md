@@ -34,7 +34,8 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
   (bzw. BOOT drücken), danach loslassen.
 - Sie braucht eine **eigene 5-V-Versorgung** – der Wandler reicht dafür nicht (beim Schalten der Relais bricht
   sonst die Spannung ein bzw. die USB-Verbindung ab). GND von Platine und Wandler verbinden.
-- Spätere Updates gehen über die Weboberfläche des Satelliten, ohne Wandler.
+- Spätere Updates gehen über die Weboberfläche des Satelliten, ohne Wandler (die Relais-Platine behält dafür als
+  einziger Satellit den kleinen Updater).
 
 **4-Kanal-MOSFET-Platine** *(Beta, ungetestet)* (diymore „DC 5-60V 4 Way MOS Switch Module“, ESP32-WROOM-32E) –
 [bei Amazon](https://link.amazon/B0bRpt0Lw):
@@ -53,6 +54,9 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
 | Art | Umfang | Hinweise |
 |---|---|---|
 | ⛽ Truma LevelControl, 🛢️ Mopeka, ☀️ Victron | per Bluetooth | dieselben Module wie im Panel |
+| 🔋 Akkus, Power Stations, Renogy, Sensoren *(Beta)* | per Bluetooth, bis 6 Geräte | dasselbe Akku-Modul wie im Panel: alle Werte, Power-Station-Ausgänge schaltbar |
+| 🔥 Dieselheizung, ❄️ Kühlbox *(Beta)* | per Bluetooth | am Panel bedienbar (Ein/Aus, Stufe bzw. Soll) |
+| 🔥 Heizung am LIN-Bus *(Beta)* | Truma CP Plus, Truma Combi direkt, Alde Compact | LIN-Transceiver an einer seriellen Schnittstelle; am Panel Heizungskachel mit Bedienseite |
 | 💧 Tanksonden | bis 4 Tanks, je bis 5 Sonden | Stangen verschiedener Länge, jede mit eigener Prozentstufe |
 | 🌡️ DS18B20 | bis 8 Fühler an einem GPIO | 1-Wire, Fühler per Knopf suchen, Korrektur je Fühler |
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe oben) | zwei Punkte zum Umrechnen von mV in den Wert |
@@ -70,7 +74,14 @@ Drehen. Der MPU-6050 kommt an dieselben Pins wie das OLED (SDA GPIO 5, SCL GPIO 
   Topics: `panelsat/<id>/sensor/<punkt>`, schalten mit `panelsat/<id>/switch/<punkt>/set` (`ON` / `OFF` / `TOGGLE`).
 
 Bluetooth dient nur noch zum **Einrichten** – als Datenweg war es zu langsam. Auch die ausgewerteten
-Bluetooth-Geräte (Truma, Mopeka, Victron) sind ab Werk aus: am Satelliten nur einschalten, was er lesen soll.
+Bluetooth-Geräte (Truma, Mopeka, Victron, Akkus …) sind ab Werk aus: am Satelliten nur einschalten, was er lesen soll.
+
+**Wie am Panel** *(seit 0.2.27, Beta)*: Akkus, Power Stations, Heizungen und Kühlboxen am Satelliten erscheinen am
+Panel wie eigene Geräte – gleiche Kacheln, alle Werte, und sie lassen sich dort bedienen (Ausgänge, Heizung,
+Kühlbox). Die Befehle gehen über denselben Weg wie die Werte: per RS485 mit Quittung, per UDP verschlüsselt (jeder
+Befehl wirkt nur einmal) bzw. per MQTT. Eingerichtet, umbenannt und entfernt werden diese Geräte in der
+Weboberfläche des **Satelliten**; das Panel zeigt sie in seinen Einstellungen unter „An Satelliten“. Panel und
+Satellit brauchen dafür beide mindestens 0.2.27.
 
 Im Panel muss dafür `satellites = 1` unter `[features]` in der `platformio.ini` stehen (Standard).
 

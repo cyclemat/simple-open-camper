@@ -11,6 +11,7 @@
 #include "cerbo.h"
 #include "gx_find.h"
 #include "bms.h"
+#include "bms_wire.h"
 #include "zb_direct.h"
 #include "rules.h"
 #include "notify.h"
@@ -34,6 +35,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "rs485.h"
+#include "can.h"
 #include "level.h"
 #include "audio.h"
 #include "victron_ctl.h"
@@ -224,6 +226,9 @@ static esp_err_t h_info(httpd_req_t *req) {
 #if WITH_RS485
   d["feat"]["rs485"] = true;
 #endif
+#if WITH_CAN
+  d["feat"]["can"] = true;
+#endif
 #if WITH_LEVEL
   d["feat"]["level"] = true;
 #endif
@@ -317,7 +322,7 @@ static bool heat_get(const std::string &key, TrumaHeatInfo &h) {
   if (key == TRUMA_HEAT_KEY_INETX && inetx_enabled() && ble_proto_on(BLE_P_INETX)) return inetx_get(h);
   if (key == TRUMA_HEAT_KEY_INETBOX && inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) return inetbox_get(h);
   if (key == TRUMA_HEAT_KEY_ALDE && alde_enabled()) return alde_get(h);
-  return false;
+  return panelsat_heat_get(key, h);   // Heizung an einem Satelliten
 }
 
 static void vic_state(JsonObject st, const VictronInfo &v) {
@@ -507,6 +512,21 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["online"] = h.connected;
     heat_state(o["state"].to<JsonObject>(), h);
   }
+  // Heizungen an Satelliten (seit 0.2.27): wie eigene, Schluessel "trumaheat:sat/<Satellit>/<art>"
+  for (auto &h : panelsat_heat_list()) {
+    JsonObject o = arr.add<JsonObject>();
+    o["key"] = h.key;
+    o["ieee"] = "SAT";
+    o["name"] = TXT_HEAT;
+    auto it = lay.names.find(h.key);
+    o["label"] = it != lay.names.end() && !it->second.empty() ? it->second : std::string(TXT_HEAT) + " · " + h.sat;
+    o["model"] = h.source;
+    o["vendor"] = h.source.rfind("Alde", 0) == 0 ? "Alde" : "Truma";
+    o["kind"] = "heat";
+    o["online"] = h.connected;
+    o["sat"] = panelsat_via_text(h.key);
+    heat_state(o["state"].to<JsonObject>(), h);
+  }
   // Victron (Instant Readout)
   for (auto &v : victron_list()) {
     JsonObject o = arr.add<JsonObject>();
@@ -527,6 +547,7 @@ static esp_err_t h_devices(httpd_req_t *req) {
     VictronInfo v;
     victron_from_bms(b, v);
     JsonObject o = arr.add<JsonObject>();
+    if (!b.sat.empty()) o["sat"] = panelsat_via_text(b.key);   // Geraet an einem Satelliten
     o["key"] = v.key;
     o["ieee"] = v.mac;
     o["name"] = v.name;
@@ -1385,6 +1406,25 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     return send_ok(req);
   }
 #endif
+  // Heizung an einem Satelliten: {"key":"trumaheat:sat/…", "heat":{..}, "vent":n, "water":"…", "energy":{..}}
+  std::string hkey = d["key"] | "";
+  if (panelsat_is_heat_key(hkey)) {
+    std::string err;
+    bool ok = true;
+    if (!d["heat"].isNull())
+      ok &= panelsat_heat_set(hkey, d["heat"]["on"] | false, d["heat"]["target"] | 20.0f, d["heat"]["mode"] | 0, &err);
+    if (ok && d["vent"].is<int>()) ok &= panelsat_heat_vent(hkey, (uint8_t)constrain((int)d["vent"], 0, 10), &err);
+    if (ok && d["water"].is<const char *>()) {
+      std::string w = d["water"].as<const char *>();
+      ok &= panelsat_heat_water(hkey, w == "eco" ? TW_ECO : w == "hot" ? TW_HOT : w == "boost" ? TW_BOOST : TW_OFF, &err);
+    }
+    if (ok && !d["energy"].isNull()) {
+      std::string en = d["energy"]["e"] | "gas";
+      TrumaEnergy te = en == "mix" ? TE_MIX : en == "electric" ? TE_ELECTRIC : en == "none" ? TE_NONE : TE_GAS;
+      ok &= panelsat_heat_energy(hkey, te, d["energy"]["power"] | 0, &err);
+    }
+    return ok ? send_ok(req) : send_err(req, "503 Service Unavailable", err.c_str());
+  }
   std::string src = d["src"] | "";
   bool cp = src == "cpplus", al = src == "alde", ib = src == "inetbox";
   if (cp ? !cpplus_enabled() : al ? !alde_enabled() : ib ? !(inetbox_enabled() && ble_proto_on(BLE_P_INETBOX))
@@ -1515,6 +1555,7 @@ static esp_err_t h_bms_get(httpd_req_t *req) {
     o["sum"] = bms_value_text(b);
     o["pin"] = b.pin_set;        // Kopplungs-PIN gespeichert
     o["pin_need"] = b.pin_need;  // Akku hat beim Koppeln eine PIN verlangt
+    if (!b.sat.empty()) o["sat"] = b.sat;   // haengt an diesem Satelliten: dort einrichten/entfernen
   }
   JsonArray bf = d["found"].to<JsonArray>();
   for (auto &f : bms_found()) {
@@ -2056,12 +2097,70 @@ static esp_err_t h_votronic_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_CAN
+// CAN-Bus (Beta): Einstellungen, Zustand und Zaehler. Pins vorbelegt bei Boards mit eingebautem Anschluss.
+static esp_err_t h_can_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  CanConfig c = can_config();
+  CanStatus st = can_status();
+  d["on"] = c.on;
+  d["bitrate"] = c.bitrate;
+  d["listen_only"] = c.listen_only;
+  d["inv_reply"] = c.inv_reply;
+  d["tx"] = c.tx;
+  d["rx"] = c.rx;
+  d["def_tx"] = st.def_tx;
+  d["def_rx"] = st.def_rx;
+  d["usb_shared"] = st.usb_shared;
+  d["running"] = st.running;
+  d["state"] = st.state;
+  d["rx_n"] = st.rx;
+  d["tx_n"] = st.tx;
+  d["lost"] = st.rx_lost;
+  d["bus_errors"] = st.bus_errors;
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+
+static esp_err_t h_can_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  CanConfig c = can_config();
+  if (d["on"].is<bool>()) c.on = d["on"];
+  if (d["bitrate"].is<int>()) {
+    uint32_t br = d["bitrate"];
+    if (br != 125000 && br != 250000 && br != 500000 && br != 1000000)
+      return send_err(req, "400 Bad Request", "Bitrate: 125, 250, 500 oder 1000 kbit/s");
+    c.bitrate = br;
+  }
+  // Senden nur ausdruecklich (Standard: nur mithoeren)
+  if (d["listen_only"].is<bool>()) c.listen_only = d["listen_only"];
+  // Panel antwortet wie ein Wechselrichter: schaltet Senden mit ein bzw. beim Ausschalten wieder auf nur mithoeren
+  if (d["inv_reply"].is<bool>()) {
+    c.inv_reply = d["inv_reply"];
+    c.listen_only = !c.inv_reply;
+  }
+  if (d["tx"].is<int>()) c.tx = (int8_t)constrain((int)d["tx"], -1, 60);
+  if (d["rx"].is<int>()) c.rx = (int8_t)constrain((int)d["rx"], -1, 60);
+  if (c.on && c.tx >= 0 && c.tx == c.rx) return send_err(req, "400 Bad Request", "RX und TX müssen verschieden sein");
+  can_set_config(c);
+  return send_ok(req);
+}
+#endif
+
 #if WITH_RS485
 // RS485 (Beta): Busse, gefundene Satelliten und Modbus-Relaisplatinen. Solange die Seite offen ist, sucht das Panel oefter.
 static esp_err_t h_rs485_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   d["uart_n"] = rs485_uart_count();
   d["sat_ok"] = (bool)WITH_SATELLITES;
+  d["bms_ok"] = (bool)(WITH_BMS && BMS_RS485_ON);
   d["ports"] = RS485_PORTS;   // Board mit eigenem Hinweis zu den Buchsen (rundes CrowPanel: "c146")
   JsonArray ba = d["buses"].to<JsonArray>();
   for (int b = 0; b < RS485_BUSES; b++) {
@@ -2132,7 +2231,7 @@ static esp_err_t h_rs485_post(httpd_req_t *req) {
   if (bus < 0 || bus >= RS485_BUSES) return send_err(req, "400 Bad Request", "Ungültiger Bus");
   Rs485Cfg c = rs485_cfg(bus);
   if (d["on"].is<bool>()) c.on = d["on"];
-  if (d["mode"].is<int>()) c.mode = (uint8_t)constrain((int)d["mode"], 0, 1);
+  if (d["mode"].is<int>()) c.mode = (uint8_t)constrain((int)d["mode"], 0, 2);
   if (d["uart"].is<int>()) {
     int u = d["uart"];
     if (u < 1 || u >= rs485_uart_count()) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
@@ -2664,6 +2763,10 @@ static esp_err_t h_c6_post(httpd_req_t *req) {
 static esp_err_t h_ota(httpd_req_t *req) {
   const esp_partition_t *part = esp_ota_get_next_update_partition(nullptr);
   if (!part) return send_err(req, "500 Internal Server Error", "Keine OTA-Partition");
+  if (req->content_len > part->size && part->size <= 0x400000)   // alte Aufteilung 2 x 4 MB (bis 0.2.26)
+    return send_err(req, "400 Bad Request",
+                    "Firmware zu groß für die alte Speicheraufteilung – einmal im Online-Flasher „Nur Firmware“ "
+                    "aufspielen (Einstellungen und Kacheln bleiben), danach gehen Updates wieder hier");
   if (req->content_len == 0 || req->content_len > part->size) return send_err(req, "400 Bad Request", "Datei zu groß");
   esp_ota_handle_t h;
   // Stueckweise loeschen (beim Schreiben): OTA_SIZE_UNKNOWN loescht vorab die ganze Partition (> 3 MB, mehrere Sekunden)
@@ -2989,6 +3092,10 @@ void web_start() {
 #if WITH_RS485
   reg("/api/rs485", HTTP_GET, h_rs485_get);
   reg("/api/rs485", HTTP_POST, h_rs485_post);
+#endif
+#if WITH_CAN
+  reg("/api/can", HTTP_GET, h_can_get);
+  reg("/api/can", HTTP_POST, h_can_post);
 #endif
 #if WITH_LEVEL
   reg("/api/level", HTTP_GET, h_level_get);

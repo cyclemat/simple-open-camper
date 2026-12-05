@@ -11,6 +11,9 @@ Wohnwagen und Reisemobil und **[Ton & Musik](Ton-und-Musik)** *(Beta)* am P4.
 
 Wer eines davon hat und testen mag: Rückmeldungen, Logs und Ideen sind sehr willkommen!
 
+💬 **[Discord-Server](https://discord.gg/wvPvU5Mc6G)** – Hilfe auf Deutsch in `#hilfe`, Austausch, Einbau-Fotos und
+Beta-Tests. Bestätigte Fehler bitte weiterhin als [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues).
+
 ## 🛠 Feedback & Beiträge
 
 - Fehler und Ideen bitte als Issue melden – gern mit Log von der Buchse „UART“

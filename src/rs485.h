@@ -8,6 +8,9 @@
 //                      Neuanschluss-Adresse: Antwortet dort eine Platine, bekommt sie die naechste freie Adresse (2 …)
 //                      und erscheint als Geraet. Deshalb immer nur EINE neue Platine anstecken. Die Relais erscheinen
 //                      als Schalter eines Satelliten "RS485": Schluessel "satio:RS485/switch<n>".
+//  Modus "Akku (BMS)"  ein Akku mit JBD-, Daly- oder JK-BMS am Kabel (Protokoll wird von selbst erkannt, Abfrage alle
+//                      5 s, siehe bms_wire.h). Der Akku erscheint bei der Akku-Suche als "Akku an RS485". Beide
+//                      Anschluesse duerfen in diesem Modus laufen (je ein Akku).
 //
 // Wandler: TTL<->RS485 mit automatischer Richtungsumschaltung an RX/TX; fuer Wandler mit DE/RE-Pin ist "DE" waehlbar.
 // Eigene Umsetzung; Waveshare-Befehle nach deren oeffentlicher Anleitung (Register 0x4000 Adresse, 0x8000 Version).
@@ -30,7 +33,7 @@
 #define RS485_MB_DEVS 7               // Modbus-Geraete je Panel (Adressen 2 … 8)
 #define RS485_MB_CH 32                // Kanaele je Geraet (Punktnummer = Platz * 32 + Kanal + 1)
 
-enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1 };
+enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1, RS485_M_BMS = 2 };
 
 struct Rs485Cfg {
   bool on = false;
@@ -38,7 +41,7 @@ struct Rs485Cfg {
   int8_t uart = 1;      // Hardware-UART (1 …)
   int8_t rx = -1, tx = -1;
   int8_t de = -1;       // Richtungs-Pin (High = senden), -1 = Wandler schaltet selbst um
-  uint32_t baud = 0;    // 0 = Vorgabe des Modus (Satelliten 115200, Modbus 9600)
+  uint32_t baud = 0;    // 0 = Vorgabe des Modus (Satelliten 115200, Modbus 9600, Akku je Protokoll 9600/115200)
 };
 
 // Ein Modbus-Geraet (Waveshare-Relaisplatine)

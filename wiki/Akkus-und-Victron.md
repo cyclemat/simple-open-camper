@@ -12,6 +12,22 @@
   ANT, Eco-Worthy, Renogy, Vatrer und Power Quarry/Shentec. **Akku-Kachel lange drücken**: Fenster mit allen Werten,
   die der Akku liefert (Spannung, Strom, Leistung, Restzeit, Temperatur, Zyklen, Gesundheit, Kapazität, Alarme) und
   allen Zellen als Kästchen – die höchste orange, die niedrigste blau umrandet, dazu die Differenz (Δ).
+- **Liontron mit EKOcast** *(Beta, ungetestet)*: Das Panel liest nur mit, was der Akku per Bluetooth aussendet – keine
+  Verbindung, kein Passwort, die Liontron-App darf offen bleiben. Ladezustand, Spannung, Strom, Leistung, Restzeit,
+  Kapazität, Zyklen und Zellspannungen; keine Temperatur (der Akku sendet im Funk nur einen festen Wert). Ältere
+  Liontron-Akkus mit JBD-BMS laufen als „JBD“.
+- **Akku am CAN-Bus** *(Beta, ungetestet)*: Akkus, die mit dem Wechselrichter per CAN sprechen (Protokoll
+  Pylontech/SMA/Victron, 500 kbit/s), erscheinen bei der Suche als „Akku am CAN-Bus“ – Ladezustand, Gesundheit,
+  Spannung, Strom, Leistung, Temperatur, Lade- und Entladegrenze, Freigaben und Alarme. Ab Werk hört das Panel nur
+  mit und sendet nichts: Ein anderes Gerät am Bus (Wechselrichter, Cerbo GX) muss die Nachrichten bestätigen. Hängen
+  nur Akku und Panel am Bus, den Schalter **„Panel antwortet wie ein Wechselrichter“** einschalten *(Beta)*: Dann
+  bestätigt das Panel die Nachrichten und sendet jede Sekunde das Lebenszeichen eines Wechselrichters – viele Akkus
+  senden erst damit. CAN-Anschluss
+  und Pins je Board: [Board-Infos](Board-Infos); einstellen in der Weboberfläche unter **RS485 / CAN**. Beim
+  Waveshare 7"/7B legt eingeschaltetes CAN die Buchse „USB“ still (Flashen über „UART“ geht weiter) – dort schaltet die Suche CAN nicht selbst ein.
+- **Akku am RS485-Kabel** *(Beta, ungetestet)*: Akkus mit **JBD-, Daly- oder JK-BMS** per Kabel statt Bluetooth –
+  einen RS485-Anschluss auf den Modus „Akku (BMS)“ stellen, dann erscheint der Akku bei der Suche als „… an RS485“.
+  Details: [RS485](RS485).
 - PIN/Passwort und Entfernen gibt es nur in den Einstellungen, nicht im Fenster der Kachel.
 - Nur lesen – am Akku wird nichts geschaltet oder eingestellt. Power Stations: AC-/DC-Ausgang schaltbar.
 - **BrightEMS** *(Beta, ungetestet)*: alle Power Stations, die mit der App **BrightEMS** laufen – Fossibot F2400/F3600

@@ -307,7 +307,8 @@ static void run(const char *cmd) {
     CanStatus s = can_status();
     CanConfig c = can_config();
     log_printf("CAN: %s, %lu kbit/s%s, empfangen %lu, gesendet %lu, verloren %lu, Sendefehler %lu, Busfehler %lu\n",
-               s.state.c_str(), (unsigned long)(c.bitrate / 1000), c.listen_only ? " (nur mithoeren)" : "",
+               s.state.c_str(), (unsigned long)(c.bitrate / 1000),
+               c.listen_only ? " (nur mithoeren)" : c.inv_reply ? " (Panel antwortet, 0x305 jede Sekunde)" : "",
                (unsigned long)s.rx, (unsigned long)s.tx, (unsigned long)s.rx_lost, (unsigned long)s.tx_failed,
                (unsigned long)s.bus_errors);
     for (auto &f : can_recent()) log_printf("  %s\n", can_frame_text(f).c_str());

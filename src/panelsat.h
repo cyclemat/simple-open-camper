@@ -69,3 +69,21 @@ bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::strin
 // Farblicht als Lampe (ControlView) fuer Lampenfenster und Zusatzdisplays; false = kein Farblicht
 struct ControlView;
 bool panelsat_ctl_get(const std::string &key, ControlView &out);
+
+// Geraete aus dem Akku-Modul und Heizungen an Satelliten – erscheinen wie eigene Geraete des Panels:
+// Akku-Modul unter "bms:<mac>" (bms_list/bms_get mischen sie ein), Heizungen unter "trumaheat:sat/<Satellit>/<art>"
+// (ui_heat_list/ui_heat_get). BmsInfo.sat bzw. TrumaHeatInfo.sat = Name des Satelliten.
+std::vector<BmsInfo> panelsat_bms_list();
+bool panelsat_bms_get(const std::string &key, BmsInfo &out);
+std::vector<TrumaHeatInfo> panelsat_heat_list();
+bool panelsat_heat_get(const std::string &key, TrumaHeatInfo &out);
+uint32_t panelsat_dev_version();   // steigt bei neuen Werten dieser Geraete
+// Geraete-Befehl (sat_proto.h "Geraete-Befehle"): fields = die Felder nach "dev" und "id", z. B. "\"op\":\"out\",
+// \"ac\":true,\"on\":false". Geht per RS485 (mit Quittung), MQTT oder UDP (verschluesselt, mit Nonce).
+bool panelsat_dev_cmd(const std::string &key, const std::string &fields, std::string *err = nullptr);
+// Heizung an einem Satelliten bedienen (Schluessel "trumaheat:sat/…") – wie cpplus_set_heat/_water/_vent/_energy
+inline bool panelsat_is_heat_key(const std::string &k) { return k.rfind(TRUMA_HEAT_SAT_PREFIX, 0) == 0; }
+bool panelsat_heat_set(const std::string &key, bool on, float target_c, uint8_t mode, std::string *err = nullptr);
+bool panelsat_heat_water(const std::string &key, TrumaWater w, std::string *err = nullptr);
+bool panelsat_heat_vent(const std::string &key, uint8_t level, std::string *err = nullptr);
+bool panelsat_heat_energy(const std::string &key, TrumaEnergy e, uint16_t power_w, std::string *err = nullptr);

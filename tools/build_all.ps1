@@ -46,7 +46,6 @@ if ($Satelliten) {
     $jobs += @(
         @('satellite', 'esp32-updater'),
         @('satellite', 'esp32-c3-updater'),
-        @('satellite', 'esp32-c6-updater'),
         @('satellite', 'esp32'),
         @('satellite', 'esp32-c3'),
         @('satellite', 'esp32-c3-oled'),

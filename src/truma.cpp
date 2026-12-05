@@ -100,6 +100,11 @@ static std::vector<NimBLEAddress> s_wl_cur;          // Inhalt der im Controller
 // Empfangszaehler fuer die Zustandszeile im Debug-Log (Fehlersuche "kein Empfang", Issue #7)
 static std::atomic<uint32_t> s_cnt_adv{0}, s_cnt_vic{0};
 static std::atomic<uint8_t> s_wl_n{0};
+// Waechter (Issue #7, P4 mit Whitelist: 0 Pakete/min ueber Minuten): kommt mit Whitelist WL_DEAD_MS lang gar nichts an,
+// obwohl die Geraete eben noch gehoert wurden, taugt sie auf diesem Geraet nicht -> bis zum Neustart offen hoeren
+static const uint32_t WL_DEAD_MS = 120000;
+static bool s_wl_broken = false;
+static uint32_t s_wl_since = 0, s_wl_adv0 = 0;   // Whitelist-Scan laeuft seit, Paketzaehler beim Start
 // Webinterface/App in Benutzung: passiv nur noch sparsam lauschen – WLAN und Bluetooth teilen sich die Antenne.
 #if BOARD_P4
 static const uint16_t SCAN_BUSY_WINDOW = 16;   // ungenutzt: P4 drosselt seit 2026-12-03 nicht mehr (siehe Ablauf)
@@ -412,6 +417,7 @@ std::string truma_ble_status() {
   std::string r = std::string("BT ") + (!scanning ? "Suche steht" : s_scan_passive ? "lauscht" : "sucht aktiv");
   if (scanning && s_wl_active) r += " (Whitelist " + std::to_string(s_wl_n.load()) + ")";
   if (scanning && s_scan_busy) r += " (sparsam)";
+  if (s_wl_broken) r += " (Whitelist abgeschaltet: nichts empfangen)";
   if (last_ms && now - last_ms >= 1000) {
     uint32_t dt = now - last_ms;
     r += ", " + std::to_string((uint32_t)((uint64_t)(adv - last_adv) * 60000 / dt)) + " Pakete/min (Victron " +
@@ -582,7 +588,8 @@ static void wl_rebuild() {
   if (ble_proto_on(BLE_P_MOPEKA))
     for (auto &d : mopeka_list()) wl_add(v, d.mac);
   if (ble_proto_on(BLE_P_BMS))
-    for (auto &d : bms_list()) wl_add(v, d.mac);
+    for (auto &d : bms_list())
+      if (d.sat.empty()) wl_add(v, d.mac);   // Geraete an Satelliten hoert das Panel nicht selbst
   for (auto &d : shb_list()) wl_add(v, d.mac);
   Lock l;
   for (auto &d : v)
@@ -616,7 +623,14 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out) {
   uint32_t now = millis();
   if (!s_wl_built || now - s_wl_built > 30000) wl_rebuild();
   out.clear();
-  if (open_needed || s_wl_too_many || s_wl.empty()) return false;
+  if (open_needed || s_wl_too_many || s_wl.empty() || s_wl_broken) return false;
+  if (s_wl_active && s_wl_since && now - s_wl_since > WL_DEAD_MS && s_cnt_adv == s_wl_adv0 && s_ble_ready &&
+      NimBLEDevice::getScan()->isScanning()) {
+    s_wl_broken = true;
+    log_w("Bluetooth: mit Whitelist seit %u s kein Paket – hoere bis zum Neustart wieder alle Geraete",
+          (unsigned)((now - s_wl_since) / 1000));
+    return false;
+  }
   if (s_wl_open_until) {   // offenes Fenster (Lernen nach dem Start, fehlende Geraete)
     if ((int32_t)(now - s_wl_open_until) < 0) return false;
     s_wl_open_until = 0;
@@ -684,6 +698,8 @@ static void scan_start(bool setup, bool busy, const std::vector<NimBLEAddress> *
   s_scan_busy = busy;
   s_wl_active = use_wl;
   s_wl_n = use_wl ? (uint8_t)s_wl_cur.size() : 0;
+  s_wl_since = use_wl ? (millis() | 1) : 0;
+  s_wl_adv0 = s_cnt_adv;
 }
 
 static void scan_stop() {

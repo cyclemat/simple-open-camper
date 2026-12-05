@@ -15,10 +15,15 @@
 #include "../mopeka.h"
 #include "../victron.h"
 #include "../hymer.h"
+#include "../bms.h"
+#include "../lin_heat.h"
+#include "sat_heat.h"
+#include "../i18n/i18n.h"
 #include "../devsetup.h"
 
 #include <ArduinoJson.h>
 #include <Update.h>
+#include "esp_ota_ops.h"
 #include <WebServer.h>
 #include <WiFi.h>
 #include <new>
@@ -88,6 +93,8 @@ static void h_state() {
   d["oled"] = (bool)SAT_OLED;
   d["upd_slot"] = (uint32_t)updater_slot_size();   // 0 = Aufteilung ohne Updater (Upload ersetzt die Firmware direkt)
   d["upd_ok"] = updater_available();
+  // partitions_max.csv (Satelliten ab 0.2.27): nur ein Programmbereich -> kein Update ueber WLAN, nur per USB
+  d["ota"] = esp_ota_get_next_update_partition(nullptr) != nullptr;
 #if SAT_REMOTE
   d["remote"] = true;   // Zusatzdisplay: Kacheln vom Hauptpanel
   d["rd"] = rd_status();
@@ -133,6 +140,9 @@ static void h_state() {
   b["truma"] = (g_sat.ble & BLE_P_TRUMA) != 0;
   b["mopeka"] = (g_sat.ble & BLE_P_MOPEKA) != 0;
   b["victron"] = (g_sat.ble & BLE_P_VICTRON) != 0;
+#if WITH_BMS && (!defined(SAT_BLE_SENS) || SAT_BLE_SENS)
+  b["bms"] = (g_sat.ble & BLE_P_BMS) != 0;
+#endif
   if (hymer_enabled()) {
     b["hymer"] = (g_sat.ble & BLE_P_HYMER) != 0;
     JsonObject hy = d["hymer"].to<JsonObject>();
@@ -245,6 +255,99 @@ static void h_state() {
     o["rssi"] = f.rssi;
     o["configured"] = f.configured;
   }
+#if WITH_LIN
+  // Heizung am LIN-Bus: Einstellungen und Zustand (die Bedienung laeuft ueber das Panel)
+  {
+    LinCfg lc = lin_cfg();
+    JsonObject l = d["lin"].to<JsonObject>();
+    l["cp"] = (bool)WITH_TRUMA_CPPLUS;
+    l["alde"] = (bool)WITH_ALDE;
+    l["combi"] = (bool)WITH_TRUMA_COMBI;
+    l["uart_n"] = (int)SOC_UART_HP_NUM;
+    l["dev"] = lc.dev;
+    l["uart"] = lc.uart;
+    l["rx"] = lc.rx;
+    l["tx"] = lc.tx;
+    l["en"] = lc.en;
+    l["model"] = lc.model;
+    l["baud"] = lc.baud;
+    l["cks"] = lc.cks;
+    l["red_uart"] = lc.red_uart;
+    l["red_rx"] = lc.red_rx;
+    l["cv"] = lc.combi;
+    l["status"] = lin_status();
+    for (auto &h : sat_heat_list()) {
+      if (h.key != TRUMA_HEAT_KEY_CPPLUS && h.key != TRUMA_HEAT_KEY_ALDE) continue;
+      JsonObject s = l["state"].to<JsonObject>();
+      s["src"] = h.source;
+      s["con"] = h.connected;
+      s["has"] = h.has;
+      s["on"] = h.heat_on;
+      if (!isnan(h.room_actual)) s["room"] = h.room_actual;
+      if (!isnan(h.room_target)) s["tgt"] = h.room_target;
+      if (!isnan(h.water_actual)) s["wat_t"] = h.water_actual;
+      s["err"] = h.error;
+      s["status"] = h.status;
+    }
+  }
+#endif
+#if WITH_BMS && (!defined(SAT_BLE_SENS) || SAT_BLE_SENS)
+  // Akku-Modul: wie im Victron-Display (vicdisp/vd_main.cpp) – Akkus, Power Stations, Sensoren, Heizung, Kuehlbox
+  JsonObject bm = d["bms"].to<JsonObject>();
+  bm["scanning"] = bms_discovery_running();
+  bm["max"] = BMS_MAX;
+  bm["supersense"] = (bool)BMS_SUPERSENSE_ON;
+  bm["ecoflow"] = (bool)BMS_ECOFLOW_ON;
+  bm["ef_uid_set"] = bms_ef_uid_set();
+  bm["ef_uid_hint"] = bms_ef_uid_hint();
+  bm["ef_login_state"] = bms_ef_login_state();
+  bm["ef_login_text"] = tr_parts(bms_ef_login_text());
+  JsonArray bd = bm["devices"].to<JsonArray>();
+  for (auto &x : bms_list()) {
+    JsonObject o = bd.add<JsonObject>();
+    o["mac"] = x.mac;
+    o["name"] = x.name;
+    o["model"] = x.model_text;
+    o["kind"] = (int)x.model;
+    o["connected"] = x.connected;
+    o["has"] = x.has;
+    o["age"] = x.age_s;
+    o["pin"] = x.pin_set;
+    o["pin_need"] = x.pin_need;
+    o["status"] = tr_parts(x.status);
+    o["dev"] = x.dev;
+    o["sum"] = tr_parts(bms_value_text(x));
+    if (x.can_ac) o["ac"] = x.ac_on;
+    if (x.can_dc) o["dc"] = x.dc_on;
+    if (x.dev == BMS_DEV_HEATER) {
+      o["hon"] = x.ht_on;
+      o["hmode"] = x.ht_mode;
+      if (x.ht_level > 0) o["hlv"] = x.ht_level;
+      if (x.ht_set > 0) o["hset"] = x.ht_set;
+    }
+    if (x.dev == BMS_DEV_FRIDGE && x.fr_zones) {
+      o["fon"] = x.fr_on;
+      o["fset"] = x.fr_set[0];
+      if (x.fr_zones > 1) o["fset2"] = x.fr_set[1];
+    }
+  }
+  JsonArray bf = bm["found"].to<JsonArray>();
+  for (auto &f : bms_found()) {
+    JsonObject o = bf.add<JsonObject>();
+    o["mac"] = f.mac;
+    o["name"] = f.name;
+    o["addr_type"] = f.addr_type;
+    o["rssi"] = f.rssi;
+    o["model"] = (int)f.model;
+    o["service"] = f.service;
+    o["product"] = f.product;
+    o["cap"] = f.capacity_ah;
+    o["cells"] = f.cells;
+    o["configured"] = f.configured;
+  }
+  JsonArray bl = bm["log"].to<JsonArray>();
+  for (auto &line : bms_log()) bl.add(line);
+#endif
   send_json(d);
 }
 
@@ -324,6 +427,9 @@ static void h_config() {
     set_bit("mopeka", BLE_P_MOPEKA);
     set_bit("victron", BLE_P_VICTRON);
     if (hymer_enabled()) set_bit("hymer", BLE_P_HYMER);
+#if WITH_BMS && (!defined(SAT_BLE_SENS) || SAT_BLE_SENS)
+    set_bit("bms", BLE_P_BMS);
+#endif
   }
   bool hymer_off = !(g_sat.ble & BLE_P_HYMER);
   sat_config_save();
@@ -406,6 +512,66 @@ static void h_victron() {
   if (!d["rename"].isNull()) victron_rename(d["rename"]["mac"] | "", d["rename"]["name"] | "");
   send_ok();
 }
+
+#if WITH_BMS && (!defined(SAT_BLE_SENS) || SAT_BLE_SENS)
+// Akku-Modul (wie vicdisp/vd_main.cpp h_bms): {"scan":true} | {"add":{..}} | {"remove":mac} | {"rename":{mac,name}} |
+// {"pin":{mac,pin}} | {"output":{mac,ac,on}} | {"heat":{mac,what,value}} | {"fridge":{mac,what,value}} | {"ef_uid":..} |
+// {"ef_login":{email,password}}
+static void h_bms() {
+  JsonDocument d;
+  if (!body(d)) return;
+  if (d["scan"] | false) bms_discovery_start();
+  if (!d["add"].isNull()) {
+    std::string err = bms_add(d["add"]["mac"] | "", d["add"]["addr_type"] | 0, d["add"]["name"] | "",
+                              (BmsModel)(int)(d["add"]["model"] | (int)BMS_SUPERB), d["add"]["cap"] | 0,
+                              d["add"]["cells"] | 0);
+    if (!err.empty()) return send_err(err.c_str());
+    std::string pin = d["add"]["pin"] | "";
+    if (!pin.empty()) bms_set_pin(d["add"]["mac"] | "", pin);
+  }
+  if (d["remove"].is<const char *>()) bms_remove(d["remove"].as<const char *>());
+  if (!d["rename"].isNull()) bms_rename(d["rename"]["mac"] | "", d["rename"]["name"] | "");
+  if (!d["pin"].isNull()) bms_set_pin(d["pin"]["mac"] | "", d["pin"]["pin"] | "");
+  if (!d["heat"].isNull() && !bms_heater_cmd(d["heat"]["mac"] | "", d["heat"]["what"] | -1, d["heat"]["value"] | 0))
+    return send_err("Das ging nicht");
+  if (!d["fridge"].isNull() && !bms_fridge_cmd(d["fridge"]["mac"] | "", d["fridge"]["what"] | -1, d["fridge"]["value"] | 0))
+    return send_err("Das ging nicht");
+  if (!d["output"].isNull() && !bms_set_output(d["output"]["mac"] | "", d["output"]["ac"] | true, d["output"]["on"] | false))
+    return send_err("Dieses Gerät lässt sich nicht schalten");
+  if (d["ef_uid"].is<const char *>()) bms_ef_set_uid(d["ef_uid"].as<const char *>());
+  if (!d["ef_login"].isNull()) {
+    std::string err = bms_ef_login_start(d["ef_login"]["email"] | "", d["ef_login"]["password"] | "");
+    if (!err.empty()) return send_err(err.c_str());
+  }
+  send_ok();
+}
+#endif
+
+#if WITH_LIN
+// Heizung am LIN-Bus: {"dev":0..3,"uart":1,"rx":..,"tx":..,"en":..,"model":3030,"baud":19200,"cks":0,"red_uart":..,
+// "red_rx":..,"cv":0} – speichern und sofort anwenden (lin_heat.cpp prueft Pins und Belegung)
+static void h_lin() {
+  JsonDocument d;
+  if (!body(d)) return;
+  LinCfg c = lin_cfg();
+  auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
+  if (d["dev"].is<int>()) c.dev = (uint8_t)constrain((int)d["dev"], 0, 3);
+  if (d["uart"].is<int>()) c.uart = (int8_t)constrain((int)d["uart"], 1, (int)SOC_UART_HP_NUM - 1);
+  if (d["rx"].is<int>()) c.rx = pin(d["rx"]);
+  if (d["tx"].is<int>()) c.tx = pin(d["tx"]);
+  if (d["en"].is<int>()) c.en = pin(d["en"]);
+  if (d["model"].is<int>()) c.model = (uint16_t)(int)d["model"];
+  if (d["baud"].is<int>()) c.baud = (uint32_t)(int)d["baud"];
+  if (d["cks"].is<int>()) c.cks = (uint8_t)constrain((int)d["cks"], 0, 2);
+  if (d["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)d["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
+  if (d["red_rx"].is<int>()) c.red_rx = pin(d["red_rx"]);
+  if (d["cv"].is<int>()) c.combi = (uint8_t)constrain((int)d["cv"], 0, 3);
+  lin_set_cfg(c);
+  std::string st = lin_status();
+  if (c.dev && !st.empty()) return send_err(st.c_str());
+  send_ok();
+}
+#endif
 
 // Hymer Connect: {"pair":true} | {"forget":true} | {"switch":"switch112","on":true}
 static void h_hymer() {
@@ -524,7 +690,11 @@ static void h_io_action() {
 static bool s_upd_ok = false, s_upd_auth = false;
 static void h_update_done() {
   if (!s_upd_auth) return devsetup::deny();
-  s_srv.send(200, "application/json", s_upd_ok ? "{\"ok\":true,\"restart\":true}" : "{\"error\":\"Update fehlgeschlagen\"}");
+  bool ota = esp_ota_get_next_update_partition(nullptr) != nullptr;
+  s_srv.send(200, "application/json",
+             s_upd_ok ? "{\"ok\":true,\"restart\":true}"
+             : !ota   ? "{\"error\":\"Update nur per USB (Online-Flasher „Nur Firmware“, Einstellungen bleiben)\"}"
+                      : "{\"error\":\"Update fehlgeschlagen\"}");
   if (s_upd_ok) s_restart_at = millis() + 1500;
 }
 static void h_update_data() {
@@ -535,7 +705,8 @@ static void h_update_data() {
     // geht ueber den Update-Modus (sonst waere der Updater halb ueberschrieben)
     size_t want = s_srv.hasArg("size") ? (size_t)s_srv.arg("size").toInt() : 0, slot = updater_slot_size();
     bool fits = !slot || (want && want <= slot);
-    s_upd_ok = s_upd_auth && fits && Update.begin(want ? want : UPDATE_SIZE_UNKNOWN);
+    bool ota = esp_ota_get_next_update_partition(nullptr) != nullptr;   // ohne zweiten Bereich: nur per USB
+    s_upd_ok = s_upd_auth && fits && ota && Update.begin(want ? want : UPDATE_SIZE_UNKNOWN);
   } else if (u.status == UPLOAD_FILE_WRITE) {
     if (s_upd_ok && Update.write(u.buf, u.currentSize) != u.currentSize) s_upd_ok = false;
   } else if (u.status == UPLOAD_FILE_END) {
@@ -564,6 +735,12 @@ void sat_web_begin() {
   s_srv.on("/api/mopeka", HTTP_POST, G(h_mopeka));
   s_srv.on("/api/victron", HTTP_POST, G(h_victron));
   s_srv.on("/api/hymer", HTTP_POST, G(h_hymer));
+#if WITH_BMS && (!defined(SAT_BLE_SENS) || SAT_BLE_SENS)
+  s_srv.on("/api/bms", HTTP_POST, G(h_bms));
+#endif
+#if WITH_LIN
+  s_srv.on("/api/lin", HTTP_POST, G(h_lin));
+#endif
   s_srv.on("/api/io", HTTP_GET, G(h_io_get));
 #if SAT_REMOTE
   // Zusatzdisplay: Kachelliste beim Hauptpanel holen (nur durchreichen, nichts speichern) und Auswahl dort ablegen

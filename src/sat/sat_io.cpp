@@ -1133,6 +1133,20 @@ String sat_io_pin_owner(int pin) {
 }
 uint32_t sat_io_last_switch_ms() { return s_sw_ms; }
 
+uint32_t sat_io_nonce() {
+  Lock l;
+  return s_nonce;
+}
+
+bool sat_io_take_nonce(uint32_t nonce) {
+  Lock l;
+  if (nonce != s_nonce) return false;
+  s_nonce = esp_random();
+  s_sw_ms = millis();   // schnelle Rueckmeldung: neue Nonce und Werte gleich senden
+  s_ver++;
+  return true;
+}
+
 bool sat_io_has_switches() {
   if (hymer_has_switches()) return true;
   for (auto &s : s_cfg.sw)

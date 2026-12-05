@@ -26,6 +26,8 @@
 #include "../truma.h"
 #include "../mopeka.h"
 #include "../victron.h"
+#include "../bms.h"
+#include "../lin_heat.h"
 #include "../dbglog.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
@@ -101,11 +103,15 @@ void setup() {
   victron_begin();
   mopeka_begin();
   hymer_begin();       // Hymer Connect (nur mit WITH_HYMER, sonst leer)
+#if WITH_BMS
+  bms_begin();         // Akkus, Power Stations, Dieselheizung, Kuehlbox … (Bluetooth-Ablauf in truma.cpp, ab Werk aus)
+#endif
 #endif
   // Bluetooth gleich starten, wenn der Satellit Werbepakete senden soll (sonst erst mit dem ersten Sensor)
   if (g_sat.modes & SAT_M_BLE) truma_ble_init();
   truma_begin();
   sat_io_begin();
+  lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)
   wifi_begin();
   sat_web_begin();

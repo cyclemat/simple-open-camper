@@ -7,8 +7,10 @@ so, wie das Panel sie berechnet** (Werte, Farben, Pegel), quer über den ganzen 
 
 <p><img src="https://github.com/cyclemat/simple-open-camper/raw/main/assets/app/live.png" width="49%" alt="S.O.C. Live – Kacheln wie am Panel"> <img src="https://github.com/cyclemat/simple-open-camper/raw/main/assets/app/detail.png" width="49%" alt="S.O.C. Live – alle Werte eines Akkus"></p>
 
-- **Antippen** schaltet Licht und Steckdosen; bei Messwerten (Akku, Victron, Gas, Heizung, Sensoren) öffnet sich ein
+- **Antippen** schaltet Licht und Steckdosen; bei Messwerten (Akku, Victron, Gas, Sensoren) öffnet sich ein
   Fenster mit **allen Werten** – beim Akku z. B. Ladezustand, Spannung, Strom, Leistung, Temperatur und Zellen.
+- **Heizung antippen** *(ab 0.2.27, Beta)*: Werte und Bedienung wie am Panel – Ein/Aus, Solltemperatur, Stufe,
+  Boiler, Energie (CP Plus, Combi direkt, iNet X, iNet Box, Alde, auch am Satelliten).
 - **Lange drücken** auf ein dimmbares Licht: Helligkeit.
 - **Tailscale ist eingebaut** – die Tailscale-App wird nicht gebraucht, kein offener Port am Router.
 - Das Zugangspasswort des Panels gibst du einmal ein, die App merkt es sich (nur auf dem Handy).

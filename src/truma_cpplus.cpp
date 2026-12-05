@@ -541,6 +541,7 @@ bool cpplus_get(TrumaHeatInfo &o) {
     o.energy = st.mix_a <= 3 ? (TrumaEnergy)st.mix_a : TE_GAS;
     o.el_power = st.el_a;
     o.error = st.err_hi * 100 + st.err_lo;
+    o.err_code = o.error;   // Klartext von der SD-Karte: Familie unbekannt, es gilt der Eintrag ohne Kennbuchstaben
     o.age_s = (now - st_ms) / 1000;
   }
   o.busy = pending;

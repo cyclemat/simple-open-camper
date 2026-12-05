@@ -55,6 +55,9 @@ const char *bms_model_text(BmsModel m) {
     case BMS_HEATER: return "Dieselheizung";
     case BMS_FRIDGE: return "Kühlbox";
     case BMS_INDUS: return "Thetford iNDUS";
+    case BMS_LIONTRON: return "Liontron EKOcast";
+    case BMS_CANBAT: return "Akku am CAN-Bus";
+    case BMS_RS485: return "Akku an RS485";
     default: return "Akku";
   }
 }
@@ -106,12 +109,23 @@ BmsDev bms_dev_of(BmsModel m) {
 #include <atomic>
 #include <ctype.h>
 #include <deque>
+#include <map>
 #include <stdarg.h>
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "victron.h"   // victron_state_text (Ladephase der Renogy-Geraete)
+#include "can.h"       // CAN-Akku (Pylontech-Protokoll)
+#include "rs485.h"     // Akku am RS485-Kabel
+#include "bms_wire.h"
+#include "dbglog.h"   // dbglog_on(): ausfuehrliches Protokoll nur bei eingeschaltetem Debug-Log
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
+#if !PANEL_SATELLITE
+#include "panelsat.h"   // Geraete an Satelliten: bms_list/bms_get mischen sie ein, Befehle gehen dorthin
+#define BMS_REMOTE 1
+#else
+#define BMS_REMOTE 0
+#endif
 
 namespace {   // dateilokal: gleichnamige Typen anderer Dateien duerfen sich nicht vermischen
 
@@ -254,6 +268,11 @@ struct Bat {
   std::string rx;   // Empfangspuffer (Notify)
   bool wr_resp = false;   // mit Bestaetigung schreiben (falls ohne nichts ankommt)
   int mos_raw = -1;       // Power Quarry: Rohwert MOS-Status (0x0A, Byte 2) – Bedeutung noch ungeklaert
+  int lt_fet = -1, lt_lock = -1;   // Liontron: FET-Bits und Lock-Feld roh (Bedeutung nicht dokumentiert, nur Protokoll)
+  // CAN-Akku: Grenzen (0x351), welche Nachrichten schon da waren (Bit 0 0x355, 1 0x356, 2 0x359, 3 0x35A, 4 0x35C)
+  float lim_cv = NAN, lim_cc = NAN, lim_dv = NAN, lim_dc = NAN;
+  uint8_t cb_seen = 0;
+  uint32_t cb_a359 = 0, cb_a35a = 0;
   uint32_t polls = 0;     // Zaehler: nur jede 3. Abfrage (1 min) auch Ladezustand/Temperatur/Kapazitaet/Alarme
   int rssi = 0;           // Signal zuletzt (fuers Protokoll bei Trennung)
   uint8_t silent = 0;     // Abfragen hintereinander ganz ohne Empfang
@@ -270,9 +289,11 @@ struct Bat {
   bool polled() const {
     return model != BMS_SUPERB && model != BMS_UNKNOWN && !adv_only() && !is_anker(model) && !is_ecoflow(model);
   }
-  bool adv_only() const {   // nur Werbepakete (Ruuvi, SwitchBot), nie verbinden
-    return model == BMS_RUUVI || model == BMS_SWITCHBOT || model == BMS_SIMARINE || model == BMS_BTHOME;
+  bool adv_only() const {   // nur Werbepakete (Ruuvi, SwitchBot, Liontron …), nie verbinden
+    return model == BMS_RUUVI || model == BMS_SWITCHBOT || model == BMS_SIMARINE || model == BMS_BTHOME ||
+           model == BMS_LIONTRON || model == BMS_CANBAT || model == BMS_RS485;
   }
+  bool wired() const { return model == BMS_CANBAT || model == BMS_RS485; }   // Kabel statt Funk: braucht keinen Bluetooth-Scan
   int8_t daly_x81 = -1;    // Daly: -1 noch unbekannt, 0 Protokoll D2, 1 Protokoll 0x81 (Antwort 0x51)
   int jk_sw = -1;          // JK: Firmware-Hauptversion (ab 11 Aufbau 32S)
   std::string eco_a1, eco_a2;   // Eco-Worthy: letzte Rahmen A1/A2 (je ein Notify)
@@ -1597,6 +1618,301 @@ static void sm_take(Bat &b, const std::string &adv, const std::string &meta, int
 }
 #endif
 
+#if BMS_LIONTRON_ON
+// Liontron EKOcast: Herstellerdaten 11 02 (Telink 0x0211, LE) + 27 Byte, Werte Big Endian. Index p[] ohne die ID
+// (Liontron-Doku zaehlt mit ID: dort +2).
+//   p[4..5] Spannung: obere 13 Bit x 0,01 V, untere 2 Bit FET-Zustand; p[6..7] Strom (roh - 32767) x 0,01 A;
+//   p[8..9] Rest-Ah x 0,01; p[10..11] Nenn-Ah x 0,01; p[12] Bit 1..7 SoC %; Temperatur 6 Bit (p[12] Bit 0 oben,
+//   p[13] Bit 3..7) x 2 - 30 °C – laut Liontron im Funk FEST (Firmware-Fehler), daher nicht angezeigt;
+//   p[13] Bit 0..2 Zellen - 1; Zyklen p[14] << 6 | p[15] >> 2; p[17..24] Zellen je (roh x 10 + 1500) mV; p[25] BMS-Version;
+//   p[2..3] "Lock". Neuere Firmware sendet zusaetzlich BLE5-Rahmen (>= 60 Byte, p[0] = 0x01) mit anderem Aufbau –
+//   undokumentiert, wird ignoriert.
+namespace {   // dateilokal (ODR)
+struct LtVals {
+  float v = NAN, a = NAN, rem = NAN, cap = NAN, ntc = NAN;
+  int soc = -1, cells = 0, cycles = -1, fet = -1, lock = -1, ver = -1;
+  uint16_t cell_mv[8] = {0};
+};
+}  // namespace
+// 1 = gueltig, 0 = keine Liontron-Werte, -1 = BLE5-Rahmen (Liontron, aber nicht lesbar)
+static int lt_parse(const std::string &md, LtVals &o) {
+  if (md.size() < 2 || (uint8_t)md[0] != 0x11 || (uint8_t)md[1] != 0x02) return 0;
+  const uint8_t *p = (const uint8_t *)md.data() + 2;
+  size_t n = md.size() - 2;
+  if (n >= 60 && p[0] == 0x01) return -1;
+  if (n < 27) return 0;
+  uint16_t vr = p[4] << 8 | p[5];
+  o.v = (vr >> 3) / 100.0f;
+  o.fet = p[5] & 0x03;
+  o.a = ((int32_t)(p[6] << 8 | p[7]) - 32767) / 100.0f;
+  o.rem = (p[8] << 8 | p[9]) / 100.0f;
+  o.cap = (p[10] << 8 | p[11]) / 100.0f;
+  o.soc = p[12] >> 1;
+  o.ntc = (((p[13] & 0xF8) >> 3) | ((p[12] & 0x01) << 5)) * 2 - 30;
+  o.cells = (p[13] & 0x07) + 1;
+  o.cycles = p[14] << 6 | p[15] >> 2;
+  o.lock = p[2] << 8 | p[3];
+  o.ver = p[25];
+  for (int i = 0; i < o.cells; i++) o.cell_mv[i] = p[17 + i] * 10 + 1500;
+  // Telink-ID teilen sich viele Geraete: nur plausible Akku-Werte gelten
+  if (o.soc > 100 || o.v < 2.0f || o.v > 70.0f) return 0;
+  float per_cell = o.v / o.cells;
+  if (per_cell < 2.0f || per_cell > 4.0f) return 0;
+  return 1;
+}
+static std::string lt_hex(const std::string &md) {
+  std::string s;
+  char h[4];
+  for (size_t i = 0; i < md.size(); i++) {
+    snprintf(h, sizeof(h), "%02X", (uint8_t)md[i]);
+    s += h;
+  }
+  return s;
+}
+// Werte eines eingerichteten Liontron uebernehmen (unter Lock). Der Akku sendet mehrmals je Sekunde: neue Version nur
+// bei spuerbarer Aenderung oder nach einer Minute.
+static void lt_take(Bat &b, const LtVals &v, const std::string &md, int rssi) {
+  if (!b.has || v.fet != b.lt_fet || v.lock != b.lt_lock) {   // Rohdaten fuers Protokoll (Bedeutung noch offen)
+    logf("%s: %.2f V %.2f A %d %% %.1f/%.1f Ah, %d Zellen, %d Zyklen, FET %d, Lock %04X, BMS %d, Funk-Temp. %.0f °C",
+         b.name.c_str(), v.v, v.a, v.soc, v.rem, v.cap, v.cells, v.cycles, v.fet, v.lock, v.ver, v.ntc);
+    logf("%s: roh %s", b.name.c_str(), lt_hex(md).c_str());
+  }
+  bool ch = !b.has || v.soc != b.soc || !isfinite(b.volt) || fabsf(v.v - b.volt) >= 0.01f || !isfinite(b.amp) ||
+            fabsf(v.a - b.amp) >= 0.05f || !b.last_ms || millis() - b.last_ms > 60000;
+  b.volt = v.v;
+  b.amp = v.a;
+  b.soc = v.soc;
+  b.cap_ah = (int)lroundf(v.cap);
+  b.cycles = v.cycles;
+  b.temp = NAN;   // Funk-Temperatur ist laut Liontron fest, kein Messwert
+  b.cell_mv.assign(v.cell_mv, v.cell_mv + v.cells);
+  b.lt_fet = v.fet;
+  b.lt_lock = v.lock;
+  b.ttg = -1;
+  if (isfinite(v.rem) && v.a <= -0.5f) b.ttg = (int32_t)(v.rem / -v.a * 3600.0f);
+  // gemeinsame Flags: ok, entlaedt, laedt, niedrig, Laden/Entladen erlaubt (FET-Bits noch ungeklaert -> erlaubt)
+  b.flags = 0x01 | (v.a < -0.2f ? 0x02 : 0) | (v.a > 0.2f ? 0x04 : 0) | (v.soc <= 10 ? 0x08 : 0) | 0x10 | 0x20;
+  b.rssi = rssi;
+  b.has = true;
+  b.status = "OK";
+  b.last_ms = millis();
+  if (ch) s_ver++;
+}
+#endif
+
+#if WITH_CAN && BMS_CANBAT_ON
+// Akku am CAN-Bus, Wechselrichter-Protokoll (Pylontech/SMA, 11-Bit-Kennungen, Little Endian):
+//   0x351 Ladespannung 0,1 V, Ladestrom 0,1 A, Entladestrom 0,1 A, Entladespannung 0,1 V (Grenzen)
+//   0x355 SoC %, SoH %;  0x356 Spannung 0,01 V, Strom 0,1 A (+ laden), Temperatur 0,1 °C
+//   0x359 Pylontech: [0..1] Schutz (abgeschaltet), [2..3] Warnungen;  0x35A SMA: [0..3] Alarme, [4..7] Warnungen,
+//         je 2 Bit (01 = aktiv);  0x35C [0] Bit 7 Laden erlaubt, Bit 6 Entladen erlaubt;  0x35E Hersteller (ASCII)
+// Laeuft im CAN-Task: kurz halten. Nachrichten kommen etwa jede Sekunde.
+static uint32_t s_cb_seen_ms = 0;   // letzte Akku-Nachricht (0x355/0x356) – fuer die Suche
+static std::string s_cb_maker;      // 0x35E
+static uint16_t le16u(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }   // le16s gibt es schon (oben)
+
+static void cb_found() {   // waehrend der Suche: Akku am CAN-Bus anbieten (unter Lock)
+  for (auto &f : s_found)
+    if (f.mac == BMS_CAN_KEY) return;
+  if (s_found.size() >= 12) return;
+  BmsFound f;
+  f.mac = BMS_CAN_KEY;
+  f.name = s_cb_maker.empty() ? std::string("Akku am CAN-Bus") : s_cb_maker;
+  f.model = BMS_CANBAT;
+  f.service = true;   // eindeutig
+  f.configured = find_mac(BMS_CAN_KEY) != nullptr;
+  s_found.push_back(f);
+  s_ver++;
+  logf("Gefunden: Akku am CAN-Bus%s%s", s_cb_maker.empty() ? "" : " – ", s_cb_maker.c_str());
+}
+
+static void cb_frame(const CanFrame &f) {
+  if (f.ext || f.rtr || f.len < 2) return;
+  const uint8_t *d = f.data;
+  Lock l;
+  if (f.id == 0x35E) {
+    std::string m;
+    for (int i = 0; i < f.len && d[i]; i++)
+      if (d[i] >= 0x20 && d[i] < 0x7F) m += (char)d[i];
+    while (!m.empty() && m.back() == ' ') m.pop_back();
+    s_cb_maker = m;
+  }
+  if (f.id == 0x355 || f.id == 0x356) {
+    s_cb_seen_ms = millis() | 1;
+    if (s_disc_until) cb_found();
+  }
+  Bat *b = find_mac(BMS_CAN_KEY);
+  if (!b || b->remove || b->model != BMS_CANBAT) return;
+  bool ch = false;
+  switch (f.id) {
+    case 0x351:
+      if (f.len < 8) return;
+      b->lim_cv = le16u(d) / 10.0f;
+      b->lim_cc = le16s(d + 2) / 10.0f;
+      b->lim_dc = le16s(d + 4) / 10.0f;
+      b->lim_dv = le16u(d + 6) / 10.0f;
+      return;
+    case 0x355: {
+      if (f.len < 4) return;
+      int soc = le16u(d), soh = le16u(d + 2);
+      if (soc > 100) return;
+      ch = soc != b->soc;
+      b->soc = soc;
+      b->soh = soh <= 100 ? soh : -1;
+      b->cb_seen |= 0x01;
+      break;
+    }
+    case 0x356: {
+      if (f.len < 6) return;
+      float v = le16s(d) / 100.0f, a = le16s(d + 2) / 10.0f, t = le16s(d + 4) / 10.0f;
+      ch = !isfinite(b->volt) || fabsf(v - b->volt) >= 0.01f || !isfinite(b->amp) || fabsf(a - b->amp) >= 0.1f;
+      b->volt = v;
+      b->amp = a;
+      b->temp = t > -60 && t < 120 ? t : NAN;
+      b->cb_seen |= 0x02;
+      break;
+    }
+    case 0x359:
+      if (f.len < 4) return;
+      b->cb_a359 = (uint32_t)d[0] | (uint32_t)d[1] << 8 | (uint32_t)d[2] << 16 | (uint32_t)d[3] << 24;
+      b->cb_seen |= 0x04;
+      break;
+    case 0x35A:
+      if (f.len < 4) return;
+      b->cb_a35a = ((uint32_t)d[0] | (uint32_t)d[1] << 8 | (uint32_t)d[2] << 16 | (uint32_t)d[3] << 24) & 0x55555555u;
+      b->cb_seen |= 0x08;
+      break;
+    case 0x35C:
+      b->chg_on = d[0] & 0x80;
+      b->dis_on = d[0] & 0x40;
+      b->cb_seen |= 0x10;
+      break;
+    case 0x35E:
+      if (!s_cb_maker.empty()) b->model_text = "Akku am CAN-Bus (" + s_cb_maker + ")";
+      return;
+    default:
+      return;
+  }
+  if ((b->cb_seen & 0x03) != 0x03) return;   // erst mit Ladezustand und Spannung/Strom
+  bool first = !b->has;
+  // Schutz (0x359 Byte 0..1) bzw. SMA-Alarm (0x35A) = Akku hat abgeschaltet; Warnungen nur als Alarmcode
+  bool prot = (b->cb_a359 & 0xFFFF) || b->cb_a35a;
+  uint32_t alarms = b->cb_a359 ? b->cb_a359 : b->cb_a35a;
+  ch |= first || alarms != b->alarms || !b->last_ms || millis() - b->last_ms > 60000;
+  b->alarms = alarms;
+  float a = b->amp;
+  b->flags = (prot ? 0 : 0x01) | (a < -0.2f ? 0x02 : 0) | (a > 0.2f ? 0x04 : 0) | (b->soc <= 10 ? 0x08 : 0) |
+             (b->chg_on ? 0x10 : 0) | (b->dis_on ? 0x20 : 0);
+  b->has = true;
+  b->status = "OK";
+  b->last_ms = millis();
+  if (first)
+    logf("%s: %d %% %.2f V %.1f A %.1f °C (CAN%s%s)", b->name.c_str(), b->soc, b->volt, b->amp, b->temp,
+         s_cb_maker.empty() ? "" : ", ", s_cb_maker.c_str());
+  if (ch) s_ver++;
+}
+
+// Suche unter Akkus: CAN mit 500 kbit/s und nur mithoeren einschalten (wie die Suche Bluetooth einschaltet)
+static void cb_discovery() {
+  if (!can_available()) return;
+  CanConfig c = can_config();
+  CanStatus st = can_status();
+  if (!c.on && (c.tx < 0 || c.rx < 0)) return;   // kein CAN-Anschluss eingetragen: nur Bluetooth suchen
+  if (!c.on && st.usb_shared) {   // 7"/7B: CAN wuerde USB trennen – nur bewusst in den Einstellungen einschalten
+    logf("CAN ist aus – für Akkus am CAN-Bus in den Einstellungen einschalten (Buchse „USB“ dann aus, Flashen über „UART“)");
+    return;
+  }
+  if (!c.on) {
+    c.on = true;
+    c.bitrate = 500000;
+    c.listen_only = !c.inv_reply;   // „Panel antwortet“ bleibt, wie in der Weboberflaeche eingestellt
+    can_set_config(c);
+    logf(c.inv_reply ? "CAN eingeschaltet (500 kbit/s, Panel antwortet wie ein Wechselrichter) – für Akkus am CAN-Bus"
+                     : "CAN eingeschaltet (500 kbit/s, nur mithören) – für Akkus am CAN-Bus");
+  } else if (c.bitrate != 500000) {
+    logf("CAN läuft mit %lu kbit/s – Akkus mit Pylontech-Protokoll senden mit 500 kbit/s",
+         (unsigned long)(c.bitrate / 1000));
+  }
+  Lock l;
+  if (s_cb_seen_ms && millis() - s_cb_seen_ms < 10000) cb_found();
+}
+#endif
+
+#if WITH_RS485 && BMS_RS485_ON
+// Akku am RS485-Kabel: rs485.cpp fragt ab (Modus "Akku (BMS)", ein Akku je Anschluss) und liefert hier die Werte.
+// Waehrend der Suche erscheint der Akku in der Fundliste, eingerichtet wird er wie ein Bluetooth-Akku.
+static uint32_t s_rw_seen_ms[RS485_BUSES] = {};   // letzte gueltige Antwort je Anschluss
+static uint8_t s_rw_proto[RS485_BUSES] = {};
+
+static std::string rw_key(int bus) {
+  char k[24];
+  snprintf(k, sizeof(k), BMS_RS485_KEY_FMT, bus + 1);
+  return k;
+}
+
+static void rw_found(int bus) {   // waehrend der Suche anbieten (unter Lock)
+  std::string key = rw_key(bus);
+  for (auto &f : s_found)
+    if (f.mac == key) return;
+  if (s_found.size() >= 12) return;
+  BmsFound f;
+  f.mac = key;
+  char n[48];
+  snprintf(n, sizeof(n), "%s an RS485 %d", bms_wire_name(s_rw_proto[bus]), bus + 1);
+  f.name = n;
+  f.model = BMS_RS485;
+  f.service = true;   // eindeutig
+  f.configured = find_mac(key) != nullptr;
+  s_found.push_back(f);
+  s_ver++;
+  logf("Gefunden: %s", n);
+}
+
+static void rw_discovery() {
+  Lock l;
+  for (int bus = 0; bus < RS485_BUSES; bus++)
+    if (s_rw_seen_ms[bus] && millis() - s_rw_seen_ms[bus] < 20000) rw_found(bus);
+}
+
+void bms_wire_feed(int bus, uint8_t proto, const BmsWireVals &v) {
+  if (!s_mtx || bus < 0 || bus >= RS485_BUSES) return;
+  Lock l;
+  s_rw_seen_ms[bus] = millis() | 1;
+  s_rw_proto[bus] = proto;
+  if (s_disc_until) rw_found(bus);
+  Bat *b = find_mac(rw_key(bus));
+  if (!b || b->remove || b->model != BMS_RS485) return;
+  bool first = !b->has;
+  b->model_text = std::string("Akku an RS485 (") + bms_wire_name(proto) + ")";
+  if (v.soc >= 0) b->soc = v.soc;
+  b->volt = v.volt;
+  b->amp = v.amp;
+  if (isfinite(v.temp)) b->temp = v.temp;
+  if (v.cycles >= 0) b->cycles = v.cycles;
+  if (v.cap_ah > 0) b->cap_ah = v.cap_ah;
+  if (!v.cells_mv.empty()) b->cell_mv = v.cells_mv;
+  b->alarms = v.alarms;
+  b->chg_on = v.chg_on;
+  b->dis_on = v.dis_on;
+  float a = b->amp;
+  int soc = b->soc;
+  b->ttg = -1;
+  if (isfinite(a) && a <= -0.5f) {
+    float rem = isfinite(v.rem_ah) && v.rem_ah > 0 ? v.rem_ah : b->cap_ah > 0 && soc >= 0 ? soc / 100.0f * b->cap_ah : NAN;
+    if (isfinite(rem)) b->ttg = (int32_t)(rem / -a * 3600.0f);
+  }
+  b->flags = (b->alarms ? 0 : 0x01) | (a < -0.2f ? 0x02 : 0) | (a > 0.2f ? 0x04 : 0) | (soc >= 0 && soc <= 10 ? 0x08 : 0) |
+             (b->chg_on ? 0x10 : 0) | (b->dis_on ? 0x20 : 0);
+  b->has = true;
+  b->last_ms = millis();
+  b->status = "OK";
+  if (first)
+    logf("%s: %d %% %.2f V %.2f A %.1f °C, %u Zellen (RS485 %d, %s)", b->name.c_str(), b->soc, b->volt, b->amp, b->temp,
+         (unsigned)b->cell_mv.size(), bus + 1, bms_wire_name(proto));
+  s_ver++;
+}
+#endif
+
 #if BMS_BTHOME_ON
 #if !BMS_SIMARINE_ON
 static bool sm_key(const std::string &hex, uint8_t key[16]) {   // 32 Hex-Zeichen -> 16 Byte
@@ -1843,6 +2159,28 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
     }
   }
 #endif
+  bool lion = false;
+#if BMS_LIONTRON_ON
+  if (!ruuvi && !sbot && !strx && !bth && dev->haveManufacturerData()) {
+    std::string md = dev->getManufacturerData();
+    LtVals lv;
+    int r = lt_parse(md, lv);
+    if (r != 0) {
+      std::string mac = lower(dev->getAddress().toString());
+      {
+        Lock l;
+        Bat *b = find_mac(mac);
+        if (b) {
+          if (r > 0 && b->model == BMS_LIONTRON && !b->remove) lt_take(*b, lv, md, dev->getRSSI());
+          return true;
+        }
+      }
+      if (!s_disc_until) return true;
+      lion = r > 0;
+      if (!lion) return true;   // BLE5-Rahmen: der Akku sendet auch den lesbaren Rahmen
+    }
+  }
+#endif
   if (!s_disc_until) return false;
   bool svc = dev->isAdvertisingService(NimBLEUUID(SB_SERVICE)) || dev->isAdvertisingService(NimBLEUUID(SB2_SERVICE));
   if (!svc && dev->haveManufacturerData()) {   // Epsilon V2: Hersteller-ID 0x50BE
@@ -1865,7 +2203,8 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
   if (sbot) model = BMS_SWITCHBOT;
   if (strx) model = BMS_SIMARINE;
   if (bth) model = BMS_BTHOME;
-  if (!svc && !hint && !ss && !indus && !ruuvi && !sbot && !strx && !bth) {
+  if (lion) model = BMS_LIONTRON;
+  if (!svc && !hint && !ss && !indus && !ruuvi && !sbot && !strx && !bth && !lion) {
     model = pq_detect(name, dev->haveManufacturerData() ? dev->getManufacturerData() : std::string(), &prod);
     std::string un = name;
     for (auto &ch : un) ch = toupper((unsigned char)ch);
@@ -2002,6 +2341,9 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_FRIDGE: on = BMS_FRIDGE_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
+      case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
+      case BMS_CANBAT:
+      case BMS_RS485: on = false; break;   // kommt nie per Bluetooth
       default: break;
     }
     if (!on) return false;
@@ -2044,7 +2386,7 @@ void bms_scan_wanted(bool &passive, bool &active) {
     Lock l;
     uint32_t now = millis();
     for (auto &b : s_bats) {
-      if (!b.adv_only() || b.remove) continue;
+      if (!b.adv_only() || b.wired() || b.remove) continue;
       passive = true;
       if (b.model == BMS_SWITCHBOT && (!b.last_ms || now - b.last_ms > 90000)) active = true;
       // Simarine: Metadaten (Inhalt, Modus, fuer die Entschluesselung) kommen nur in der Scan-Antwort
@@ -2130,7 +2472,7 @@ void bms_connect_now() {
   {
     Lock l;
     Bat *b = find_mac(mac);
-    quiet = b && b->polled() && b->has;   // Kurzverbindungen: nur beim ersten Mal und bei Fehlern ins Protokoll
+    quiet = b && b->polled() && b->has && !dbglog_on();   // Kurzverbindungen: nur beim ersten Mal, bei Fehlern und im Debug-Log
   }
   bool reset_bond = false;
   {
@@ -3603,6 +3945,38 @@ void bms_poll_now() {
       ex.remain = rm > 0 && rm < 60000 ? rm : -1;
       ok = isfinite(soc);
       if (!ok) pq_note(nullptr, 0, true, f);
+      // Fehlersuche (Issue #4, AFERIY): bei eingeschaltetem Debug-Log jede Abfrage, alle Register beim ersten Mal je
+      // Verbindung und danach alle 10 min bzw. wenn sich die Schalterbits aendern
+      if (dbglog_on()) {
+        static std::map<std::string, std::pair<uint32_t, int>> dumped;   // MAC -> (Zeitpunkt, Schalterbits)
+        std::string nm = mac;
+        int rs = 0;
+        unsigned long since = 0;
+        {
+          Lock l;
+          Bat *b = find_mac(mac);
+          if (b) {
+            nm = b->name;
+            rs = b->rssi;
+            since = b->conn_ms ? (millis() - b->conn_ms) / 1000 : 0;
+          }
+        }
+        log_w("BMS %s: BrightEMS SoC-Register %d, rein %d W (AC %d, DC %d), raus %d W, Schalter %04X (AC %d, DC %d), "
+              "Rest %d min, %u Byte, %d dBm, verbunden seit %lu s, Pruefsumme %s",
+              nm.c_str(), sr, rg(6), rg(3), rg(4), rg(20), fl & 0xFFFF, (fl >> 11) & 1, (fl >> 10) & 1, rm,
+              (unsigned)f.size(), rs, since, lo ? "Low-Byte zuerst" : "High-Byte zuerst");
+        auto &dm = dumped[mac];
+        if (!dm.first || millis() - dm.first > 600000 || dm.second != fl || since < 15) {
+          dm = {millis() | 1, fl};
+          size_t nreg = f.size() > 6 ? (f.size() - 6) / 2 : 0;
+          for (size_t r0 = 0; r0 < nreg; r0 += 16) {
+            char line[200];
+            int k = snprintf(line, sizeof(line), "Register %2u-%2u:", (unsigned)r0, (unsigned)std::min(nreg, r0 + 16) - 1);
+            for (size_t r = r0; r < nreg && r < r0 + 16; r++) k += snprintf(line + k, sizeof(line) - k, " %04X", rg((int)r) & 0xFFFF);
+            log_w("BMS %s: %s", nm.c_str(), line);
+          }
+        }
+      }
     } else {   // keine Antwort: beim naechsten Mal die andere Reihenfolge der Pruefsumme probieren
       Lock l;
       Bat *b = find_mac(mac);
@@ -3610,6 +3984,7 @@ void bms_poll_now() {
         b->rid = lo ? 0 : 1;
         logf("%s: BrightEMS ohne Antwort – naechste Abfrage mit Pruefsumme %s", b->name.c_str(),
              b->rid ? "Low-Byte zuerst" : "High-Byte zuerst");
+        if (dbglog_on()) log_w("BMS %s: BrightEMS %s", b->name.c_str(), s_pq_diag.c_str());   // gesendet/empfangen roh
       }
     }
 #endif
@@ -4034,9 +4409,16 @@ void bms_begin() {
 #endif
   uint32_t now = millis();
   for (auto &b : s_bats) b.next_try = now + 15000;   // erst nach dem Start von WLAN und Display
+#if WITH_CAN && BMS_CANBAT_ON
+  if (can_available()) can_subscribe(0x350, 0x7F0, cb_frame);   // 0x350..0x35F (laeuft nur, wenn CAN an ist)
+#endif
 }
 
+#if BMS_REMOTE
+uint32_t bms_version() { return s_ver + panelsat_dev_version() * 7919; }
+#else
 uint32_t bms_version() { return s_ver; }
+#endif
 
 bool bms_has_devices() {
   if (!s_mtx) return false;
@@ -4074,6 +4456,10 @@ static BmsInfo info_of(const Bat &b) {
   i.capacity_ah = b.cap_ah;
   i.cells_mv = b.cell_mv;
   i.alarms = b.alarms;
+  i.lim_cv = b.lim_cv;
+  i.lim_cc = b.lim_cc;
+  i.lim_dv = b.lim_dv;
+  i.lim_dc = b.lim_dc;
   i.status = b.status;
   i.dev = bms_dev_of(b.model);
   for (int k = 0; k < BMS_TANKS; k++) {   // SuperSense: % = roh / 2475 (ohne Kalibrierung), °C aus 10-Bit-Wert
@@ -4166,8 +4552,14 @@ static BmsInfo info_of(const Bat &b) {
     i.connected = b.last_ms && millis() - b.last_ms < 60000;
     i.status = !b.sm_err.empty() && (!b.has || !i.connected) ? b.sm_err
                : !b.has ? (b.model == BMS_SIMARINE ? "Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)"
-                                                    : "Warte auf Werte …")
-               : i.connected ? "OK" : "Keine Werte – Sensor in Reichweite?";
+                           : b.model == BMS_CANBAT ? "Warte auf Werte … (CAN an, 500 kbit/s, Wechselrichter am Bus?)"
+                           : b.model == BMS_RS485  ? "Warte auf Werte … (RS485-Anschluss im Modus „Akku (BMS)“?)"
+                                                   : "Warte auf Werte …")
+               : i.connected                ? "OK"
+               : b.model == BMS_LIONTRON ? "Keine Werte – Akku in Reichweite?"
+               : b.model == BMS_CANBAT   ? "Keine Werte vom CAN-Bus"
+               : b.model == BMS_RS485    ? "Keine Antwort über RS485 – Kabel, A/B vertauscht?"
+                                            : "Keine Werte – Sensor in Reichweite?";
   }
   return i;
 }
@@ -4175,30 +4567,64 @@ static BmsInfo info_of(const Bat &b) {
 std::vector<BmsInfo> bms_list() {
   std::vector<BmsInfo> out;
   if (!s_mtx) return out;
-  Lock l;
-  for (auto &b : s_bats)
-    if (!b.remove) out.push_back(info_of(b));
+  {
+    Lock l;
+    for (auto &b : s_bats)
+      if (!b.remove) out.push_back(info_of(b));
+  }
+#if BMS_REMOTE
+  // Geraete an Satelliten wie eigene; am Panel selbst eingerichtete haben Vorrang (gleiche MAC)
+  size_t own = out.size();
+  for (auto &r : panelsat_bms_list()) {
+    bool dup = false;
+    for (size_t i = 0; i < own && !dup; i++) dup = out[i].mac == r.mac;
+    if (!dup) out.push_back(std::move(r));
+  }
+#endif
   return out;
 }
 
 bool bms_get(const std::string &key, BmsInfo &out) {
   if (!s_mtx) return false;
-  Lock l;
-  for (auto &b : s_bats)
-    if (!b.remove && BMS_KEY_PREFIX + b.mac == key) {
-      out = info_of(b);
-      return true;
-    }
+  {
+    Lock l;
+    for (auto &b : s_bats)
+      if (!b.remove && BMS_KEY_PREFIX + b.mac == key) {
+        out = info_of(b);
+        return true;
+      }
+  }
+#if BMS_REMOTE
+  return panelsat_bms_get(key, out);
+#else
   return false;
+#endif
 }
 
-void bms_discovery_start() {
+#if BMS_REMOTE
+// Geraet am Panel selbst eingerichtet? Sonst gehen Befehle an den Satelliten, der es liefert.
+static bool is_local(const std::string &mac) {
   Lock l;
-  s_found.clear();
-  s_seen.clear();
-  s_disc_until = (millis() + DISCOVERY_MS) | 1;
-  s_ver++;
-  logf("Suche gestartet (60 s)");
+  Bat *b = find_mac(lower(mac));
+  return b && !b->remove;
+}
+#endif
+
+void bms_discovery_start() {
+  {
+    Lock l;
+    s_found.clear();
+    s_seen.clear();
+    s_disc_until = (millis() + DISCOVERY_MS) | 1;
+    s_ver++;
+    logf("Suche gestartet (60 s)");
+  }
+#if WITH_CAN && BMS_CANBAT_ON
+  cb_discovery();   // ausserhalb der Sperre: can_set_config wartet auf den CAN-Task, der sie evtl. haelt
+#endif
+#if WITH_RS485 && BMS_RS485_ON
+  rw_discovery();
+#endif
 }
 
 bool bms_discovery_running() { return s_disc_until != 0; }
@@ -4324,6 +4750,11 @@ std::string bms_ef_login_text() {
 
 bool bms_set_output(const std::string &mac, bool ac, bool on) {
   if (!s_mtx) return false;
+#if BMS_REMOTE
+  if (!is_local(mac))
+    return panelsat_dev_cmd(BMS_KEY_PREFIX + lower(mac), std::string("\"op\":\"out\",\"ac\":") + (ac ? "true" : "false") +
+                                                             ",\"on\":" + (on ? "true" : "false"));
+#endif
   Lock l;
   Bat *b = find_mac(lower(mac));
   if (!b || bms_dev_of(b->model) != BMS_DEV_PSTATION) return false;
@@ -4346,6 +4777,11 @@ static bool want_now(Bat *b) {
 }
 bool bms_heater_cmd(const std::string &mac, int what, int value) {
   if (!s_mtx) return false;
+#if BMS_REMOTE
+  if (!is_local(mac))
+    return panelsat_dev_cmd(BMS_KEY_PREFIX + lower(mac),
+                            "\"op\":\"heater\",\"w\":" + std::to_string(what) + ",\"v\":" + std::to_string(value));
+#endif
   Lock l;
   Bat *b = find_mac(lower(mac));
   if (!b || b->model != BMS_HEATER) return false;
@@ -4358,6 +4794,11 @@ bool bms_heater_cmd(const std::string &mac, int what, int value) {
 }
 bool bms_fridge_cmd(const std::string &mac, int what, int value) {
   if (!s_mtx) return false;
+#if BMS_REMOTE
+  if (!is_local(mac))
+    return panelsat_dev_cmd(BMS_KEY_PREFIX + lower(mac),
+                            "\"op\":\"fridge\",\"w\":" + std::to_string(what) + ",\"v\":" + std::to_string(value));
+#endif
   Lock l;
   Bat *b = find_mac(lower(mac));
   if (!b || b->model != BMS_FRIDGE) return false;
@@ -4663,6 +5104,8 @@ std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b) {
                              std::to_string(b.capacity_ah) + " Ah");
       std::string zs = bms_cells_text(b);
       if (!zs.empty()) add("Zellen", zs);
+      if (isfinite(b.lim_cv) || isfinite(b.lim_cc)) add("Ladegrenze", both(fnum(b.lim_cv, 1, "V"), fnum(b.lim_cc, 0, "A")));
+      if (isfinite(b.lim_dv) || isfinite(b.lim_dc)) add("Entladegrenze", both(fnum(b.lim_dv, 1, "V"), fnum(b.lim_dc, 0, "A")));
       if (b.alarms) {
         char t[24];
         snprintf(t, sizeof(t), "0x%lX", (unsigned long)b.alarms);

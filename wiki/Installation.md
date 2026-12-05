@@ -19,6 +19,15 @@ Firmware wählen – ohne Download und ohne Installation. Bereiche **Panels** un
 **„Nur Firmware (Update)“** (Einstellungen bleiben) oder **„Komplett (neu einrichten)“**; P4 und rundes Panel
 zusätzlich auf **Español** und **Français**.
 
+> ⚠️ **Alle S3-Panels ab 0.2.27: neue Speicheraufteilung** *(Beta)* – Waveshare 7B, 4.3B, 7" 800 × 480, CrowPanel
+> Advance 7" (S3) und das runde CrowPanel 1,46" bekommen wie P4 und Freenove 2 × 6 MB Programm statt 2 × 4 MB (das
+> Dateisystem wird dafür kleiner: 3,9 statt 7,9 MB). Einmal mit dem Online-Flasher **„Nur Firmware (Update)“**
+> aufspielen – das schreibt die neue Aufteilung mit. Die **Einstellungen bleiben**, und **Kachel-Anordnung, Regeln und
+> Bilder ziehen beim ersten Start von selbst um** (das Panel liest das alte Dateisystem und schreibt es neu; der erste
+> Start dauert dadurch etwas länger). Sicherheitshalber vorher trotzdem sichern (Einstellungen → Sicherung auf SD).
+> Updates über die App gehen auch mit der alten Aufteilung weiter, solange die Firmware hineinpasst – sonst meldet das
+> Panel, dass einmal der Online-Flasher nötig ist.
+
 > ⚠️ **P4 ab 0.2.7: neue Speicheraufteilung** (2 × 6 MB Programm statt 2 × 4 MB, die Firmware passte nicht mehr).
 > Einmal mit dem Online-Flasher **„Nur Firmware (Update)“** aufspielen – das schreibt die neue Aufteilung mit,
 > die **Einstellungen bleiben** (WLAN, Geräte, Passwörter). Das **Dateisystem ist danach leer**: Kachel-Anordnung,

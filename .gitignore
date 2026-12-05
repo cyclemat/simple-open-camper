@@ -42,3 +42,6 @@ flasher/gen/
 /CLAUDE.md
 /docs/claude-notizen.md
 build_summary.txt
+
+# Truma-Fehlertext-DB nach Sprachen (eigene lokale Daten, nicht ins Repo)
+/tools/truma-db/

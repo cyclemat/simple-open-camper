@@ -42,12 +42,19 @@ P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicherauftei
 # Freenove 2,8" seit 0.2.24-Korrektur mit 2 x 6 MB (partitions_p4.csv): "Nur Firmware" schreibt die Partitionstabelle mit
 # (nvs bleibt an 0x9000 -> Einstellungen bleiben; Bootloader unveraendert)
 UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)], 'ws43ben': [('ws43b-en-partitionen.bin', 0x8000)]}
+# Alle anderen S3-Panels seit 0.2.27 ebenfalls 2 x 6 MB (partitions_p4.csv): Partitionstabelle mitschreiben, das alte
+# Dateisystem zieht beim ersten Start um (src/fs_migrate.*)
+for _i in ('ws7', 'ws43b', 'ws7800', 'ec7s3', 'rund'):
+    UPD_EXTRA[_i] = [('s3-partitionen.bin', 0x8000)]
 # C3/C6-Satelliten und SmartShunt seit 0.2.26 mit partitions_upd.csv (2944 KB + Updater): "Nur Firmware" schreibt
 # Partitionstabelle und Updater mit (nvs bleibt -> Einstellungen bleiben)
-for _i in ('satc3', 'satc3o', 'shunt'):
-    UPD_EXTRA[_i] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-c3.bin', 0x2F0000)]
-# C6: eigene Aufteilung partitions_upd_c6.csv (2880 KB + 1088 KB, Updater bei 0x2E0000)
-UPD_EXTRA['satc6'] = [('sat-c6-partitionen.bin', 0x8000), ('updater-esp32-c6.bin', 0x2E0000)]
+UPD_EXTRA['shunt'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-c3.bin', 0x2F0000)]
+# Satelliten seit 0.2.27 mit partitions_max.csv (ein Programmbereich 4032 KB, kein Updater, Updates per USB):
+# "Nur Firmware" schreibt die Tabelle mit (nvs bleibt -> Einstellungen bleiben)
+for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'sats3', 'satcyd'):
+    UPD_EXTRA[_i] = [('sat-partitionen.bin', 0x8000)]
+# Relais-Platine (kein USB): partitions_upd.csv mit Updater – einmal per Adapter umsteigen, danach Updates per WLAN
+UPD_EXTRA['relay'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32.bin', 0x2F0000)]
 for _i in P4_IDS:
     UPD_EXTRA[_i] = P4_UPD_EXTRA
 # Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
@@ -77,9 +84,9 @@ DEVICES = [
     ('ws4c1', 'panel', 'Waveshare 4" rund – älterer Chip v1.x (Beta)', 'Wie oben, aber für Boards mit ESP32-P4 der '
      'Chip-Revision v1.x. Beta: an echter Hardware noch nicht getestet',
      'ESP32-P4', 'panel-waveshare-p4-4c-r1.bin', 'waveshare-p4-4c-r1', False),
-    ('ws7', 'panel', 'Waveshare 7" (7B)', 'ESP32-S3, 1024 × 600', 'ESP32-S3', 'panel-waveshare-7b.bin', 'waveshare-7b', False),
+    ('ws7', 'panel', 'Waveshare 7" (7B)', 'ESP32-S3, 1024 × 600. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt', 'ESP32-S3', 'panel-waveshare-7b.bin', 'waveshare-7b', False),
     ('ws43b', 'panel', 'Waveshare 4,3" (4.3B, Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 '
-     '(GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Beta: an echter Hardware noch nicht getestet',
+     '(GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet',
      'ESP32-S3', 'panel-waveshare-43b.bin', 'waveshare-43b', False),
     ('ws43ben', 'panel', 'Waveshare 4.3" (4.3B) – English (Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – full firmware in '
      'English (translation not perfect yet). New memory layout (2 × 6 MB): "Firmware only" keeps your settings, but '
@@ -87,29 +94,29 @@ DEVICES = [
      'Kachel-Anordnung vorher sichern. Beta: an echter Hardware noch nicht getestet',
      'ESP32-S3', 'panel-waveshare-43b-en.bin', 'waveshare-43b-en', False),
     ('ws7800', 'panel', 'Waveshare 7" mit 800 × 480 (ohne B, Beta)', 'ESP32-S3-Touch-LCD-7 – das 7" OHNE „B“ (800 × 480). '
-     'RS485 an GPIO 15/16, kein CAN (liegt auf den USB-Pins). Für das 7B (1024 × 600) den Eintrag oben nehmen. '
-     'Beta: an echter Hardware noch nicht getestet',
+     'RS485 an GPIO 15/16, CAN an GPIO 19/20 statt der Buchse „USB“ (Flashen über „UART“). Für das 7B (1024 × 600) den '
+     'Eintrag oben nehmen. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet',
      'ESP32-S3', 'panel-waveshare-7-800.bin', 'waveshare-7-800', False),
     ('ec7s3', 'panel', 'CrowPanel Advance 7" mit ESP32-S3 (Beta)', 'Elecrow DIS02170A, 800 × 480 – das 7" mit ESP32-S3 '
      '(nicht der P4!). Platine V1.0–V1.5, Licht und Touch über den Hilfs-Controller; SD-Karte nur mit Funktionsschalter auf '
-     '„SD“. Beta: an echter Hardware noch nicht getestet',
+     '„SD“. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet',
      'ESP32-S3', 'panel-crowpanel-s3-7.bin', 'crowpanel-s3-7', False),
     ('ws7v', 'panel', 'Waveshare 7" – Victron-Edition', 'ESP32-S3, nur Victron/Gas/Akkus/Shelly (Beta)', 'ESP32-S3', None,
      'waveshare-7b-victron', False),
-    ('rund', 'panel', 'CrowPanel 1,46" rund', 'ESP32-S3, 360 × 360 mit Drehknopf (inkl. Home Assistant Beta)', 'ESP32-S3', 'panel-crowpanel-146.bin',
+    ('rund', 'panel', 'CrowPanel 1,46" rund', 'ESP32-S3, 360 × 360 mit Drehknopf (inkl. Home Assistant Beta). Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt', 'ESP32-S3', 'panel-crowpanel-146.bin',
      'crowpanel-146', False),
     ('fn28', 'panel', 'Freenove 2,8" Touch (Beta)', 'Freenove FNK0104B (ESP32-S3), 320 × 240 – volles Panel mit allen '
      'Funktionen des runden Panels, 4 Kacheln je Bildschirm; eingerichtet wird im Browser. Beta: an echter Hardware noch '
      'nicht getestet. Ab 0.2.24 neue Speicheraufteilung (2 × 6 MB): „Nur Firmware“ behält die Einstellungen, '
      'Kachel-Anordnung und Regeln vorher sichern', 'ESP32-S3', 'panel-freenove-28.bin', 'freenove28-panel', False),
-    ('sat32', 'sat', 'Satellit ESP32', 'ESP32 (z. B. DevKit, WROOM)', 'ESP32', 'satellit-esp32.bin', 'esp32', False),
-    ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen), danach wieder Updates über die Weboberfläche', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
-    ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),
-    ('satc6', 'sat', 'Satellit ESP32-C6', 'ESP32-C6. Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C6', 'satellit-esp32-c6.bin', 'esp32-c6', False),
-    ('sats3', 'sat', 'Satellit ESP32-S3', 'ESP32-S3 (DevKitC-1)', 'ESP32-S3', 'satellit-esp32-s3.bin', 'esp32-s3', False),
-    ('relay', 'sat', '16-Relais-Platine', 'ESP32 mit 2 × 74HC595', 'ESP32', 'satellit-relay16.bin', 'esp32-relay16', False),
+    ('sat32', 'sat', 'Satellit ESP32', 'ESP32 (z. B. DevKit, WROOM). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32', 'satellit-esp32.bin', 'esp32', False),
+    ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
+    ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),
+    ('satc6', 'sat', 'Satellit ESP32-C6', 'ESP32-C6. Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-C6', 'satellit-esp32-c6.bin', 'esp32-c6', False),
+    ('sats3', 'sat', 'Satellit ESP32-S3', 'ESP32-S3 (DevKitC-1). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-S3', 'satellit-esp32-s3.bin', 'esp32-s3', False),
+    ('relay', 'sat', '16-Relais-Platine', 'ESP32 mit 2 × 74HC595. Ab 0.2.27 größerer Programmbereich mit Updater: einmal per USB-TTL-Adapter „Nur Firmware“ (Einstellungen bleiben), danach Updates wieder über die Weboberfläche', 'ESP32', 'satellit-relay16.bin', 'esp32-relay16', False),
     ('shunt', 'sat', 'SmartShunt-Satellit', 'ESP32-C3 Super Mini + INA228 (Beta). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C3', 'satellit-shunt-c3.bin', 'shunt-c3', False),
-    ('satcyd', 'sat', 'CYD-Satellit 2,8"', 'ESP32-2432S028R mit Anzeige', 'ESP32', 'satellit-cyd.bin', 'esp32-cyd', True),
+    ('satcyd', 'sat', 'CYD-Satellit 2,8"', 'ESP32-2432S028R mit Anzeige. Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32', 'satellit-cyd.bin', 'esp32-cyd', False),
     ('rdcyd', 'sat', 'Zusatzdisplay CYD 2,8"', 'zeigt Kacheln des Hauptpanels', 'ESP32', 'zusatzdisplay-cyd.bin', 'esp32-cyd-remote', True),
     ('rdrund', 'sat', 'Zusatzdisplay rund 1,46"', 'CrowPanel 1,46" als Zusatzdisplay', 'ESP32-S3', 'zusatzdisplay-146.bin', 'crowpanel-146-remote', False),
     # Victron-Display: nicht im Hauptprojekt (eigenes Beta-Repo mit eigenem Online-Flasher)

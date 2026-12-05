@@ -9,6 +9,7 @@
 #include "../layout.h"
 #include "../truma_cpplus.h"
 #include "../truma_combi.h"
+#include "../truma_errtext.h"
 #include "../truma_inetbox.h"
 
 #define GS(v) ((v) * LCD_H_RES / 1024)   // Masse sind fuer 1024 x 600 gebaut
@@ -16,8 +17,8 @@
 namespace {
 struct HeatPageUi {
   lv_obj_t *root = nullptr, *title = nullptr, *src = nullptr, *status = nullptr, *chips = nullptr;
-  lv_obj_t *room_v = nullptr, *room_sub = nullptr, *room_ctl = nullptr, *flame = nullptr;
-  lv_obj_t *water_v = nullptr, *water_sub = nullptr, *water_ctl = nullptr;
+  lv_obj_t *room_v = nullptr, *room_sub = nullptr, *room_ctl = nullptr, *flame = nullptr, *room_side = nullptr;
+  lv_obj_t *water_v = nullptr, *water_sub = nullptr, *water_ctl = nullptr, *water_side = nullptr;
   lv_obj_t *en_v = nullptr, *en_sub = nullptr, *en_ctl = nullptr;
   std::string key;
   float target = NAN;            // am Panel eingestellt, noch nicht gesendet
@@ -83,6 +84,13 @@ static void mode_cb(lv_event_t *e) {
   ui_heat_cmd_heat(s_p.key, true, isnan(h.room_target) ? 20 : h.room_target, (uint8_t)(intptr_t)lv_event_get_user_data(e));
 }
 
+// Boiler ein/aus (quadratischer Knopf neben der Temperatur): an = Eco
+static void water_power_cb(lv_event_t *) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  ui_heat_cmd_water(s_p.key, h.water == TW_OFF ? TW_ECO : TW_OFF);
+}
+
 static void water_cb(lv_event_t *e) {
   TrumaHeatInfo h;
   if (!current(h)) return;
@@ -111,6 +119,12 @@ static void reset_cb(lv_event_t *e) {
   }
 }
 
+// Klartext zur Truma-Fehlernummer (SD-Karte)
+static void err_cb(lv_event_t *) {
+  TrumaHeatInfo h;
+  if (ui_heat_get(s_p.key, h)) ui_heat_err_popup(h);
+}
+
 // ---------------------------------------------------------------- Aufbau
 // Wischen links/rechts muss bis zur Seite durchkommen (Seitenwechsel in ui_main.cpp): alle Flaechen und Knoepfe
 // reichen Gesten an ihr Elternobjekt weiter – wie in ui_gxov.cpp
@@ -127,8 +141,30 @@ static lv_obj_t *small_btn(lv_obj_t *parent, const char *icon, const char *text,
   return b;
 }
 
+// Quadratischer Ein/Aus-Knopf neben dem grossen Wert
+static lv_obj_t *power_btn(lv_obj_t *parent, bool on, lv_event_cb_t cb) {
+  int s = GS(64) < 56 ? 56 : GS(64);   // grosse Tippflaeche auch auf kleinen Bildschirmen
+  lv_obj_t *b = ui_button(parent, ICON_POWER, nullptr, on, cb, nullptr);
+  lv_obj_set_size(b, s, s);
+  lv_obj_set_style_pad_hor(b, 0, 0);
+  return b;
+}
+
+// Zeile in den Bedienelementen eines Felds (bricht um, wenn der Platz nicht reicht)
+static lv_obj_t *ctl_line(lv_obj_t *ctl, bool center) {
+  lv_obj_t *r = lv_obj_create(ctl);
+  ui_plain(r);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_flex_align(r, center ? LV_FLEX_ALIGN_CENTER : LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
+                        LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(r, GS(8), 0);
+  lv_obj_set_style_pad_row(r, GS(8), 0);
+  return r;
+}
+
 static lv_obj_t *card(lv_obj_t *row, const char *icon, const char *title, lv_color_t col, lv_obj_t **val,
-                      lv_obj_t **sub, lv_obj_t **ctl, lv_obj_t **ic_out = nullptr) {
+                      lv_obj_t **sub, lv_obj_t **ctl, lv_obj_t **ic_out = nullptr, lv_obj_t **side = nullptr) {
   lv_obj_t *c = lv_obj_create(row);
   ui_plain(c);
   lv_obj_set_flex_grow(c, 1);
@@ -150,7 +186,20 @@ static lv_obj_t *card(lv_obj_t *row, const char *icon, const char *title, lv_col
   lv_obj_t *ic = ui_icon(head, icon, F_ICON_S, col);
   if (ic_out) *ic_out = ic;
   ui_label(head, title, F_BODY, C_TEXT2);
-  *val = ui_label(c, "–", F_BIG, C_TEXT);
+  // grosser Wert, rechts daneben Platz fuer den Ein/Aus-Knopf
+  lv_obj_t *vr = lv_obj_create(c);
+  ui_plain(vr);
+  lv_obj_set_size(vr, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(vr, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(vr, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(vr, GS(10), 0);
+  *val = ui_label(vr, "–", F_BIG, C_TEXT);
+  lv_obj_set_flex_grow(*val, 1);
+  if (side) {
+    *side = lv_obj_create(vr);
+    ui_plain(*side);
+    lv_obj_set_size(*side, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  }
   *sub = ui_label(c, "", F_SMALL, C_TEXT2);
   lv_label_set_long_mode(*sub, LV_LABEL_LONG_DOT);
   lv_obj_set_width(*sub, lv_pct(100));
@@ -161,9 +210,7 @@ static lv_obj_t *card(lv_obj_t *row, const char *icon, const char *title, lv_col
   *ctl = lv_obj_create(c);
   ui_plain(*ctl);
   lv_obj_set_size(*ctl, lv_pct(100), LV_SIZE_CONTENT);
-  lv_obj_set_flex_flow(*ctl, LV_FLEX_FLOW_ROW_WRAP);
-  lv_obj_set_flex_align(*ctl, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  lv_obj_set_style_pad_column(*ctl, GS(8), 0);
+  lv_obj_set_flex_flow(*ctl, LV_FLEX_FLOW_COLUMN);   // Zeilen: Temperatur einstellen, darunter die Stufen
   lv_obj_set_style_pad_row(*ctl, GS(8), 0);
   return c;
 }
@@ -177,6 +224,7 @@ void ui_heatpage_forget() {
 void ui_heatpage_build(lv_obj_t *parent) {
   ui_heatpage_forget();
   std::vector<TrumaHeatInfo> list = ui_heat_list();
+  if (!list.empty()) truma_errtext_example();   // SD-Karte ohne Fehlertext-Datei: kleine Beispieldatei anlegen
   lv_obj_t *root = lv_obj_create(parent);
   ui_plain(root);
   lv_obj_set_size(root, LCD_H_RES, UI_CONTENT_H);
@@ -217,8 +265,8 @@ void ui_heatpage_build(lv_obj_t *parent) {
   lv_obj_set_flex_grow(row, 1);
   lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
   lv_obj_set_style_pad_column(row, GS(14), 0);
-  card(row, ICON_FLAME, "Raum", C_AMBER, &s_p.room_v, &s_p.room_sub, &s_p.room_ctl, &s_p.flame);
-  card(row, ICON_DROP, "Boiler", C_BLUE, &s_p.water_v, &s_p.water_sub, &s_p.water_ctl);
+  card(row, ICON_FLAME, "Raum", C_AMBER, &s_p.room_v, &s_p.room_sub, &s_p.room_ctl, &s_p.flame, &s_p.room_side);
+  card(row, ICON_DROP, "Boiler", C_BLUE, &s_p.water_v, &s_p.water_sub, &s_p.water_ctl, nullptr, &s_p.water_side);
   card(row, ICON_LIGHTNING, "Energie", C_GREEN, &s_p.en_v, &s_p.en_sub, &s_p.en_ctl);
   // Zustand und Meldungen
   s_p.chips = lv_obj_create(root);
@@ -265,30 +313,38 @@ static const char *state_text(uint8_t s) {
 }
 
 static void build_controls(const TrumaHeatInfo &h) {
-  // Raum: an/aus, Solltemperatur, Modus
+  // Raum: Ein/Aus neben der Temperatur, darunter Solltemperatur, darunter die Stufen
+  lv_obj_clean(s_p.room_side);
+  power_btn(s_p.room_side, h.heat_on, onoff_cb);
   lv_obj_t *c = s_p.room_ctl;
   lv_obj_clean(c);
-  small_btn(c, ICON_POWER, h.heat_on ? "An" : "Aus", h.heat_on, onoff_cb, nullptr);
-  ui_icon_button(c, ICON_LEFT, step_cb, (void *)(intptr_t)-1, GS(50));
+  lv_obj_t *r = ctl_line(c, true);
+  ui_icon_button(r, ICON_LEFT, step_cb, (void *)(intptr_t)-1, GS(50));
   float t = !isnan(s_p.target) ? s_p.target : truma_heat_venting(h) ? h.vent_level : h.room_target;
   std::string tt = truma_heat_venting(h) ? ui_vent_text((int)t) : ui_temp_text(t);
-  lv_obj_t *tl = ui_label(c, tt.c_str(), F_TITLE, isnan(s_p.target) ? C_TEXT : C_AMBER);
-  lv_obj_set_width(tl, GS(110));
+  lv_obj_t *tl = ui_label(r, tt.c_str(), F_TITLE, isnan(s_p.target) ? C_TEXT : C_AMBER);
+  lv_obj_set_style_min_width(tl, GS(110), 0);
   lv_obj_set_style_text_align(tl, LV_TEXT_ALIGN_CENTER, 0);
-  ui_icon_button(c, ICON_RIGHT, step_cb, (void *)(intptr_t)1, GS(50));
-  for (int i = 0; h.mode_count > 1 && i < h.mode_count; i++)
-    small_btn(c, nullptr, h.mode_names[i], h.heat_on && h.heat_mode == i, mode_cb, (void *)(intptr_t)i);
-  // Boiler
+  ui_icon_button(r, ICON_RIGHT, step_cb, (void *)(intptr_t)1, GS(50));
+  if (h.mode_count > 1) {
+    r = ctl_line(c, false);
+    for (int i = 0; i < h.mode_count; i++)
+      small_btn(r, nullptr, h.mode_names[i], h.heat_on && h.heat_mode == i, mode_cb, (void *)(intptr_t)i);
+  }
+  // Boiler: Ein/Aus neben der Temperatur, darunter die Stufen
+  lv_obj_clean(s_p.water_side);
+  power_btn(s_p.water_side, h.water != TW_OFF, water_power_cb);
   c = s_p.water_ctl;
   lv_obj_clean(c);
-  for (int w = TW_OFF; w <= TW_BOOST; w++) {
+  r = ctl_line(c, false);
+  for (int w = TW_ECO; w <= TW_BOOST; w++) {
     if ((w == TW_BOOST && !h.water_boost) || (w == TW_HOT && !h.water_hot)) continue;
-    const char *n = w == TW_OFF ? "Aus" : w == TW_ECO ? (h.water_hot ? "Eco 40°" : "An") : w == TW_HOT ? "Heiß 60°" : "Boost";
-    small_btn(c, nullptr, n, h.water == w, water_cb, (void *)(intptr_t)w);
+    const char *n = w == TW_ECO ? (h.water_hot ? "Eco 40°" : "An") : w == TW_HOT ? "Heiß 60°" : "Boost";
+    small_btn(r, nullptr, n, h.water == w, water_cb, (void *)(intptr_t)w);
   }
   // Energie
-  c = s_p.en_ctl;
-  lv_obj_clean(c);
+  lv_obj_clean(s_p.en_ctl);
+  c = ctl_line(s_p.en_ctl, false);
   if (h.energy_style == HES_TRUMA && !h.has_el) {   // Combi ohne E: nichts zu waehlen
     ui_label(c, h.diesel ? "Diesel" : "Gas", F_SMALL, C_TEXT3);
   } else if (h.energy_style == HES_TRUMA && h.energy_writable) {
@@ -360,6 +416,8 @@ void ui_heatpage_update() {
   if (sig != s_p.sig) {
     s_p.sig = sig;
     build_controls(h);
+    bubble_all(s_p.room_side);
+    bubble_all(s_p.water_side);
     bubble_all(s_p.room_ctl);
     bubble_all(s_p.water_ctl);
     bubble_all(s_p.en_ctl);
@@ -368,6 +426,7 @@ void ui_heatpage_update() {
   uint32_t cs = 7;
   auto cmix = [&cs](int x) { cs = cs * 31 + (uint32_t)x; };
   cmix(combi); cmix(h.running); cmix(h.error); cmix(h.connected); cmix(h.age_s >= 0 ? h.age_s / 60 : -1);
+  cmix(h.err_code);
   if (combi) {
     cmix(cx.room_demand); cmix(cx.water_demand); cmix(cx.antifreeze); cmix(cx.supply230); cmix(cx.cur_state);
     cmix(cx.error); cmix(cx.err_code); cmix(cx.resetting);
@@ -385,6 +444,8 @@ void ui_heatpage_update() {
     chip(ICON_FLAME, h.running ? "Heizt gerade" : "Brenner aus", h.running ? C_AMBER : C_TEXT3);
     if (h.age_s >= 0) chip(ICON_CLOCK, ui_age_text(h.age_s).c_str(), C_TEXT3);
   }
+  if (h.err_code && !h.error) chip(ICON_WARNING, h.status.c_str(), C_AMBER);   // Warnung mit Nummer
+  if (h.err_code) small_btn(s_p.chips, ICON_INFO, "Was bedeutet das?", false, err_cb, nullptr);
   if (h.error) {
     chip(ICON_WARNING, h.status.c_str(), C_RED);
     if (combi && !cx.resetting) {

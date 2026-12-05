@@ -38,6 +38,10 @@ bool sat_io_switch_nonce(uint8_t idx, uint8_t val, uint32_t nonce);
 // Farblicht: Farbe (hue 0..359, sat 0..100) bzw. Farbtemperatur (ct in Mired); -1 = unveraendert. Schaltet ein.
 bool sat_io_light(uint8_t idx, int hue, int sat, int ct);
 bool sat_io_light_nonce(uint8_t idx, int hue, int sat, int ct, uint32_t nonce);
+// Befehls-Nonce des Satelliten (eine fuer alle verschluesselten UDP-Befehle: Schalter, Farbe, Geraete-Befehle).
+// sat_io_take_nonce: passt sie, wird sie verbraucht (neue Nonce, Info/Schalter melden sie neu) -> true.
+uint32_t sat_io_nonce();
+bool sat_io_take_nonce(uint32_t nonce);
 uint32_t sat_io_last_switch_ms();          // millis() der letzten Schaltung (fuer schnelle Rueckmeldung)
 
 void sat_io_config_json(JsonObject o);     // Einstellungen fuer die Weboberflaeche

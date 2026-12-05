@@ -1,6 +1,7 @@
 #include "sat_send.h"
 #include "sat_config.h"
 #include "sat_io.h"
+#include "sat_heat.h"
 #include "../sat_proto.h"
 #include "../truma.h"
 #include "../mopeka.h"
@@ -35,10 +36,21 @@ static const char *type_name(SatType t) {
     case SAT_T_MOPEKA: return "mopeka";
     case SAT_T_SENSOR: return "sensor";
     case SAT_T_SWITCH: return "switch";
+    case SAT_T_BMS: return "bms";
+    case SAT_T_HEAT: return "heat";
     default: return "victron";
   }
 }
 static std::string dev_key(const Snap &s) { return std::string(type_name(s.type)) + "/" + s.mac; }
+
+// Alle Quellen, deren Werte der Satellit weitergibt: steigt bei neuen Werten
+static uint32_t values_version() {
+  uint32_t v = truma_version() * 7 + mopeka_version() * 13 + victron_version() * 31 + sat_io_version() * 61;
+#if WITH_BMS
+  v += bms_version() * 97;
+#endif
+  return v + sat_heat_version() * 89;
+}
 
 template <class T>
 static void fill(Snap &s, const T &info) {
@@ -48,6 +60,17 @@ static void fill(Snap &s, const T &info) {
   d.remove("age");
   serializeJson(d, s.sig);
   s.adv_len = sat_adv_encode(s.adv, sizeof(s.adv), info);
+}
+
+// Akkus und Heizungen: keine Kurzform fuer Bluetooth-Werbepakete (zu viele Werte) – nur MQTT, UDP und RS485
+template <class T>
+static void fill_long(Snap &s, const T &info) {
+  JsonDocument d;
+  sat_to_json(d.to<JsonObject>(), info);
+  serializeJson(d, s.json);
+  d.remove("age");
+  serializeJson(d, s.sig);
+  s.adv_len = 0;
 }
 
 static std::vector<Snap> collect() {
@@ -79,6 +102,30 @@ static std::vector<Snap> collect() {
     s.model = victron_kind_text(v.kind);
     s.kind = v.kind == VIC_SOLAR ? "solar" : v.kind == VIC_SHUNT ? "shunt" : v.kind == VIC_DCDC ? "dcdc" : "";
     fill(s, v);
+    out.push_back(std::move(s));
+  }
+#if WITH_BMS
+  // Akku-Modul: Akkus, Power Stations, Renogy-Geraete, Dieselheizung, Kuehlbox, Klima- und Tanksensoren
+  for (auto &b : bms_list()) {
+    Snap s;
+    s.type = SAT_T_BMS;
+    s.mac = b.mac;
+    s.name = b.name;
+    s.model = b.model_text;
+    s.kind = b.dev == BMS_DEV_BATTERY || b.dev == BMS_DEV_SHUNT || b.dev == BMS_DEV_PSTATION ? "bat" : "";
+    fill_long(s, b);
+    out.push_back(std::move(s));
+  }
+#endif
+  // Heizungen (Truma CP Plus/Combi, iNet X, iNet Box, Alde) – Art = Schluessel ohne "trumaheat:"
+  for (auto &h : sat_heat_list()) {
+    Snap s;
+    s.type = SAT_T_HEAT;
+    s.mac = h.key.substr(strlen(TRUMA_HEAT_PREFIX));
+    s.name = h.source;
+    s.model = h.source;
+    s.kind = "heat";
+    fill_long(s, h);
     out.push_back(std::move(s));
   }
   for (auto &p : sat_io_points()) {
@@ -123,7 +170,24 @@ bool sat_mqtt_publish(const std::string &topic, const std::string &payload) {
   return true;
 }
 
+// Geraete-Befehl {"dev":"bms"|"heat","id":..,"op":..} (sat_proto.h, "Geraete-Befehle") – true = ausgefuehrt
+static bool dev_cmd(JsonObjectConst d) {
+  std::string dev = d["dev"] | "", op = d["op"] | "", id = d["id"] | "";
+  bool ok = false;
+#if WITH_BMS
+  if (dev == "bms") {
+    if (op == "out") ok = bms_set_output(id, d["ac"] | true, d["on"] | false);
+    else if (op == "heater") ok = bms_heater_cmd(id, d["w"] | -1, d["v"] | 0);
+    else if (op == "fridge") ok = bms_fridge_cmd(id, d["w"] | -1, d["v"] | 0);
+  }
+#endif
+  if (dev == "heat") ok = sat_heat_cmd(d);
+  log_i("Geraete-Befehl %s/%s %s: %s", dev.c_str(), id.c_str(), op.c_str(), ok ? "ausgefuehrt" : "abgelehnt");
+  return ok;
+}
+
 static void handle_cmd_obj(JsonObjectConst d) {
+  if (d["dev"].is<const char *>()) dev_cmd(d);
   if (d["measure"].is<const char *>()) truma_measure(d["measure"].as<const char *>());
   // {"switch":"switch1","on":true}  (ohne "on": umschalten); Dimmer: {"switch":"switch1","bri":40} (0 = aus)
   // Farblicht: {"switch":"switch1","hs":[30,80]} bzw. {"switch":"switch1","ct":250}, auch zusammen mit "bri"
@@ -338,6 +402,17 @@ static const HaField HA_SHUNT[] = {
     {"consumed", "Verbraucht", "Ah", nullptr, "measurement"},
     {"remaining", "Restlaufzeit", "min", "duration", "measurement"},
 };
+static const HaField HA_BAT[] = {
+    {"soc", "Ladestand", "%", "battery", "measurement"},
+    {"v", "Spannung", "V", "voltage", "measurement"},
+    {"a", "Strom", "A", "current", "measurement"},
+    {"t", "Temperatur", "°C", "temperature", "measurement"},
+};
+static const HaField HA_HEAT[] = {
+    {"room", "Raumtemperatur", "°C", "temperature", "measurement"},
+    {"tgt", "Solltemperatur", "°C", "temperature", nullptr},
+    {"wat_t", "Wassertemperatur", "°C", "temperature", "measurement"},
+};
 static const HaField HA_DCDC[] = {
     {"v", "Ausgang Spannung", "V", "voltage", "measurement"},
     {"i", "Ausgang Strom", "A", "current", "measurement"},
@@ -401,10 +476,17 @@ static void ha_device(const Snap &s) {
   const char *mf = "Victron";
   if (s.type == SAT_T_TRUMA) { f = HA_TRUMA; n = 4; mf = "Truma"; }
   else if (s.type == SAT_T_MOPEKA) { f = s.kind == "kg" ? HA_MOPEKA_KG : HA_MOPEKA_L; n = 4; mf = "Mopeka"; }
+  else if (s.type == SAT_T_BMS) {   // nur Grundwerte; Bedienen und alle Werte ueber das Panel
+    if (s.kind == "bat") { f = HA_BAT; n = 4; }
+    mf = "Akku";
+  } else if (s.type == SAT_T_HEAT) { f = HA_HEAT; n = 3; mf = "Truma"; }
   else if (s.kind == "solar") { f = HA_SOLAR; n = 4; }
   else if (s.kind == "shunt") { f = HA_SHUNT; n = 5; }
   else if (s.kind == "dcdc") { f = HA_DCDC; n = 3; }
-  if (!f) return;   // Victron-Geraeteart noch unbekannt – spaeter erneut
+  if (!f) {   // Victron-Geraeteart noch unbekannt – spaeter erneut; Akku-Modul ohne Grundwerte: nie
+    if (s.type == SAT_T_BMS) s_ha[key] = {};
+    return;
+  }
   std::string obj = nocolon(s.mac);
   JsonDocument dev;
   dev["ids"].add(std::string(g_sat.id.c_str()) + "_" + obj);
@@ -548,6 +630,7 @@ static std::string info_json() {
   d["heap"] = ESP.getFreeHeap();
   d["modes"] = g_sat.modes;
   d["ble"] = sat_ble_mac().c_str();   // Ziel fuer verschluesselte Schaltbefehle
+  d["nonce"] = sat_io_nonce();        // Befehls-Nonce (auch ohne Schalter: Geraete-Befehle per UDP)
   std::string s;
   serializeJson(d, s);
   return s;
@@ -620,6 +703,23 @@ static void cmd_key_update() {
 
 static bool cmd_handle(const uint8_t *md, size_t len) {
   if (s_own_mac.empty()) return false;
+  if (len != SAT_CMD_LEN && len != SAT_CMD_LIGHT_LEN) {   // Geraete-Befehl (JSON)
+    std::string json;
+    uint32_t nonce;
+    if (!sat_cmd_open_json(md, len, s_cmd_key, s_own_mac, json, nonce)) {
+      log_w("Geraete-Befehl abgelehnt: Schluessel/Ziel passt nicht (Ziel %s)", s_own_mac.c_str());
+      return false;
+    }
+    if (!sat_io_take_nonce(nonce)) {
+      log_i("Geraete-Befehl: Nonce %08lx veraltet oder schon ausgefuehrt", (unsigned long)nonce);
+      return false;
+    }
+    JsonDocument d;
+    if (deserializeJson(d, json) || !d["dev"].is<const char *>()) return false;
+    if (!dev_cmd(d.as<JsonObjectConst>())) return false;
+    s_cmd_ok++;
+    return true;
+  }
   SatPointKind k;
   uint8_t idx, val;
   uint32_t nonce;
@@ -653,9 +753,9 @@ static void udp_receive() {
   for (int i = 0; i < 4; i++) {
     int n = s_udp.parsePacket();
     if (n <= 0) return;
-    uint8_t b[64];
+    uint8_t b[16 + SAT_CMD_JSON_MAX];
     int r = s_udp.read(b, sizeof(b));
-    if ((r == SAT_CMD_LEN || r == SAT_CMD_LIGHT_LEN) && b[0] == 0xFF && b[1] == 0xFF && b[2] == 0x43) {
+    if (r >= SAT_CMD_LEN && b[0] == 0xFF && b[1] == 0xFF && b[2] == 0x43) {
       log_i("UDP-Schaltbefehl von %s", s_udp.remoteIP().toString().c_str());
       cmd_handle(b, r);
     } else if (s_udp.remoteIP() != WiFi.localIP()) {   // eigene Rundsendungen kommen hier auch an
@@ -828,7 +928,7 @@ static void rs_task(void *) {
   size_t len = 0;
   bool skip = false;
   auto refresh = [&]() {
-    uint32_t ver = truma_version() * 7 + mopeka_version() * 13 + victron_version() * 31 + sat_io_version() * 61;
+    uint32_t ver = values_version();
     uint32_t now = millis();
     if (ver != seen_ver || now - snap_ms > 5000 || snaps.empty()) {
       seen_ver = ver;
@@ -920,6 +1020,7 @@ static void rs_apply() {
 
 // ---------------------------------------------------------------- Ablauf
 static uint32_t s_last_ms = 0, s_info_ms = 0, s_udp_info_ms = 0, s_seen_ver = 0;
+static uint32_t s_info_nonce = 0, s_udp_info_nonce = 0;   // zuletzt gemeldete Befehls-Nonce (neu -> Info gleich senden)
 static std::vector<Snap> s_snaps;
 static uint32_t s_snap_ms = 0;
 static bool s_udp_on = false;
@@ -944,7 +1045,7 @@ void sat_send_loop() {
   // Bluetooth: Schaltbefehle des Panels nur hoeren, wenn es Schalter gibt
   sat_ble_listen((g_sat.modes & SAT_M_BLE) && sat_io_has_switches());
   if (s_udp_on && WiFi.isConnected()) udp_receive();
-  uint32_t ver = truma_version() * 7 + mopeka_version() * 13 + victron_version() * 31 + sat_io_version() * 61;
+  uint32_t ver = values_version();
   bool fresh_io = ver != s_seen_ver && now - sat_io_last_switch_ms() < 1000;
   // Bluetooth-Rotation: je Paket 1 s, bei vielen Werten 0,5 s; nach dem Schalten sofort
   if (g_sat.modes & SAT_M_BLE) {
@@ -973,14 +1074,18 @@ void sat_send_loop() {
     bool fresh = s_mqtt_fresh;
     s_mqtt_fresh = false;
     mqtt_publish_all(s_snaps, fresh);
-    if (fresh || now - s_info_ms > 60000) {
+    if (fresh || now - s_info_ms > 60000 || s_info_nonce != sat_io_nonce()) {
       s_info_ms = now;
+      s_info_nonce = sat_io_nonce();
       publish(sat_topic("info").c_str(), info_json());
     }
   }
   if ((g_sat.modes & SAT_M_UDP) && wifi && s_udp_on) {
-    bool info = now - s_udp_info_ms > 30000 || !s_udp_info_ms;
-    if (info) s_udp_info_ms = now;
+    bool info = now - s_udp_info_ms > 30000 || !s_udp_info_ms || s_udp_info_nonce != sat_io_nonce();
+    if (info) {
+      s_udp_info_ms = now;
+      s_udp_info_nonce = sat_io_nonce();
+    }
     udp_publish_all(s_snaps, info);
   }
 }

@@ -82,6 +82,7 @@ std::string ui_heat_sub(const TrumaHeatInfo &h, bool small);
 void ui_heat_open(const std::string &key);
 void ui_heat_update();
 void ui_heat_close();
+void ui_heat_err_popup(const TrumaHeatInfo &h);   // Klartext zur Truma-Fehlernummer (SD-Karte), nur bei h.err_code
 bool ui_heat_is_open();
 void ui_heat_cmd_vent(const std::string &key, uint8_t level);   // Lueften Stufe 1..10 (Combi direkt)
 std::string ui_vent_text(int level);                            // "Lüften Stufe 5"

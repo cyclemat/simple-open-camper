@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <algorithm>
 #include <ctype.h>
+#include <mutex>
+#include <set>
 #include "mbedtls/aes.h"
 #include "mbedtls/sha256.h"
 
@@ -662,5 +664,404 @@ bool sat_cmd_open_light(const uint8_t *in, size_t len, const uint8_t key[16], co
     sat = std::min<int>(100, md[16]);
     ct = -1;
   }
+  return true;
+}
+
+// ---------------------------------------------------------------- Akku-Modul (BmsInfo) – nur gesetzte Werte
+// Kurze Feldnamen: ein Akku mit 16 Zellen und allen Werten passt so in eine RS485-Zeile (SAT_RS485_LINE_MAX).
+static void puti(JsonObject o, const char *k, int v, int none) {
+  if (v != none) o[k] = v;
+}
+static void putb(JsonObject o, const char *k, bool v, bool dflt) {
+  if (v != dflt) o[k] = v;
+}
+static void puts_(JsonObject o, const char *k, const std::string &v) {
+  if (!v.empty()) o[k] = v;
+}
+template <class T, size_t N>
+static void put_arr(JsonObject o, const char *k, const T (&a)[N], T none) {
+  bool any = false;
+  for (size_t i = 0; i < N; i++) any |= a[i] != none;
+  if (!any) return;
+  JsonArray r = o[k].to<JsonArray>();
+  for (size_t i = 0; i < N; i++) r.add(a[i]);
+}
+template <size_t N>
+static void put_farr(JsonObject o, const char *k, const float (&a)[N], float scale) {
+  bool any = false;
+  for (size_t i = 0; i < N; i++) any |= !isnan(a[i]);
+  if (!any) return;
+  JsonArray r = o[k].to<JsonArray>();
+  for (size_t i = 0; i < N; i++) {
+    if (isnan(a[i])) r.add<JsonVariant>();   // null
+    else r.add(roundf(a[i] * scale) / scale);
+  }
+}
+template <class T, size_t N>
+static void get_arr(JsonObjectConst o, const char *k, T (&a)[N]) {
+  JsonArrayConst r = o[k].as<JsonArrayConst>();
+  if (r.isNull()) return;
+  for (size_t i = 0; i < N && i < r.size(); i++)
+    if (r[i].is<int>()) a[i] = (T)r[i].as<int>();
+}
+template <size_t N>
+static void get_farr(JsonObjectConst o, const char *k, float (&a)[N]) {
+  JsonArrayConst r = o[k].as<JsonArrayConst>();
+  if (r.isNull()) return;
+  for (size_t i = 0; i < N && i < r.size(); i++) a[i] = r[i].is<float>() ? r[i].as<float>() : NAN;
+}
+
+void sat_to_json(JsonObject o, const BmsInfo &b) {
+  o["name"] = b.name;
+  o["model"] = (int)b.model;
+  puts_(o, "mt", b.model_text);
+  puts_(o, "sn", b.serial);
+  puts_(o, "fw", b.firmware);
+  o["dev"] = b.dev;
+  o["con"] = b.connected;
+  o["has"] = b.has;
+  putb(o, "pin", b.pin_set, false);
+  putb(o, "pinn", b.pin_need, false);
+  o["age"] = b.age_s;
+  puts_(o, "status", b.status);
+  if (!b.has) return;
+  puti(o, "soc", b.soc, -1);
+  puti(o, "soh", b.soh, -1);
+  put(o, "v", b.volt);
+  put(o, "a", b.amp);
+  puti(o, "ttg", b.ttg_s, -1);
+  putb(o, "ok", b.ok, true);
+  putb(o, "chg", b.charging, false);
+  putb(o, "dis", b.discharging, false);
+  putb(o, "low", b.low, false);
+  putb(o, "chok", b.charge_allowed, true);
+  putb(o, "disok", b.discharge_allowed, true);
+  put(o, "t", b.temp, 10);
+  puti(o, "cyc", b.cycles, -1);
+  puti(o, "cap", b.capacity_ah, 0);
+  if (!b.cells_mv.empty()) {
+    JsonArray c = o["cells"].to<JsonArray>();
+    for (uint16_t mv : b.cells_mv) c.add(mv);
+  }
+  if (b.alarms) o["al"] = b.alarms;
+  float lim[4] = {b.lim_cv, b.lim_cc, b.lim_dv, b.lim_dc};
+  put_farr(o, "lim", lim, 10);
+  put(o, "pv_v", b.pv_v);
+  put(o, "pv_w", b.pv_w, 1);
+  put(o, "in_v", b.in_v);
+  put(o, "in_a", b.in_a);
+  put(o, "in_w", b.in_w, 1);
+  put(o, "ld_a", b.load_a);
+  put(o, "ld_w", b.load_w, 1);
+  put(o, "ac_v", b.ac_v, 10);
+  put(o, "ac_a", b.ac_a);
+  put(o, "ac_w", b.ac_w, 1);
+  put(o, "ac_hz", b.ac_hz, 10);
+  put(o, "grid_v", b.grid_v, 10);
+  put(o, "st_v", b.starter_v);
+  puti(o, "yld", b.yield_wh, -1);
+  puti(o, "cst", b.chg_state, -1);
+  put(o, "ps_in", b.ps_in_w, 1);
+  put(o, "ps_out", b.ps_out_w, 1);
+  put(o, "ps_aci", b.ps_ac_in_w, 1);
+  put(o, "ps_dci", b.ps_dc_in_w, 1);
+  put(o, "ps_aco", b.ps_ac_out_w, 1);
+  put(o, "ps_dco", b.ps_dc_out_w, 1);
+  puti(o, "ac_on", b.ac_on, -1);
+  puti(o, "dc_on", b.dc_on, -1);
+  putb(o, "can_ac", b.can_ac, false);
+  putb(o, "can_dc", b.can_dc, false);
+  puti(o, "rem", b.remain_min, -1);
+  put_arr(o, "tk_p", b.tank_pct, -1);
+  put_arr(o, "tk_r", b.tank_raw, -1);
+  put_farr(o, "tk_t", b.tank_temp, 10);
+  puti(o, "tk_n", b.tank_names, 0);
+  // Thetford iNDUS
+  const IndusVals &n = b.in;
+  bool indus = b.model == BMS_INDUS;
+  if (indus) {
+    JsonObject x = o["indus"].to<JsonObject>();
+    put_arr(x, "lvl", n.lvl, -1);
+    if (n.err) x["err"] = n.err;
+    put(x, "v", n.volt);
+    put(x, "t", n.temp, 10);
+    puti(x, "fw", n.fw, -1);
+    puti(x, "crtu", n.crtu, -1);
+    put_arr(x, "vol", n.vol, -1);
+    put_arr(x, "full", n.full, -1);
+    put_arr(x, "warn", n.warn, -1);
+    put_arr(x, "cart", n.cart, -1);
+  }
+  put(o, "hum", b.hum, 10);
+  put(o, "press", b.press, 10);
+  put(o, "pm25", b.pm25, 10);
+  puti(o, "co2", b.co2, -1);
+  put_farr(o, "acc", b.acc, 1000);
+  put(o, "tk_l", b.tank_l, 10);
+  put(o, "tk_cap", b.tank_cap_l, 10);
+  puti(o, "tk_k", b.tank_kind, -1);
+  puti(o, "sm", b.sm_mode, 0);
+  puts_(o, "note", b.note);
+  if (b.dev == BMS_DEV_HEATER) {
+    JsonObject x = o["ht"].to<JsonObject>();
+    puti(x, "on", b.ht_on, -1);
+    puti(x, "step", b.ht_step, -1);
+    puti(x, "mode", b.ht_mode, -1);
+    puti(x, "lvl", b.ht_level, -1);
+    puti(x, "set", b.ht_set, -1);
+    puti(x, "err", b.ht_err, 0);
+    puti(x, "co", b.ht_co, -1);
+    put(x, "case", b.ht_case, 1);
+  }
+  if (b.dev == BMS_DEV_FRIDGE) {
+    JsonObject x = o["fr"].to<JsonObject>();
+    puti(x, "on", b.fr_on, -1);
+    puti(x, "eco", b.fr_eco, -1);
+    x["z"] = b.fr_zones;
+    put_arr(x, "set", b.fr_set, -128);
+    put_arr(x, "cur", b.fr_cur, -128);
+    x["min"] = b.fr_min;
+    x["max"] = b.fr_max;
+  }
+}
+
+void sat_from_json(JsonObjectConst o, BmsInfo &b) {
+  b = BmsInfo();
+  b.name = o["name"] | "Akku";
+  b.model = (BmsModel)(o["model"] | 0);
+  b.model_text = o["mt"] | "";
+  b.serial = o["sn"] | "";
+  b.firmware = o["fw"] | "";
+  b.dev = o["dev"] | 0;
+  b.connected = o["con"] | false;
+  b.has = o["has"] | false;
+  b.pin_set = o["pin"] | false;
+  b.pin_need = o["pinn"] | false;
+  b.age_s = o["age"] | -1;
+  b.status = o["status"] | "";
+  if (!b.has) return;
+  b.soc = o["soc"] | -1;
+  b.soh = o["soh"] | -1;
+  b.volt = getf(o, "v");
+  b.amp = getf(o, "a");
+  b.ttg_s = o["ttg"] | -1;
+  b.ok = o["ok"] | true;
+  b.charging = o["chg"] | false;
+  b.discharging = o["dis"] | false;
+  b.low = o["low"] | false;
+  b.charge_allowed = o["chok"] | true;
+  b.discharge_allowed = o["disok"] | true;
+  b.temp = getf(o, "t");
+  b.cycles = o["cyc"] | -1;
+  b.capacity_ah = o["cap"] | 0;
+  for (JsonVariantConst c : o["cells"].as<JsonArrayConst>()) b.cells_mv.push_back(c.as<uint16_t>());
+  b.alarms = o["al"] | 0u;
+  float lim[4] = {NAN, NAN, NAN, NAN};
+  get_farr(o, "lim", lim);
+  b.lim_cv = lim[0];
+  b.lim_cc = lim[1];
+  b.lim_dv = lim[2];
+  b.lim_dc = lim[3];
+  b.pv_v = getf(o, "pv_v");
+  b.pv_w = getf(o, "pv_w");
+  b.in_v = getf(o, "in_v");
+  b.in_a = getf(o, "in_a");
+  b.in_w = getf(o, "in_w");
+  b.load_a = getf(o, "ld_a");
+  b.load_w = getf(o, "ld_w");
+  b.ac_v = getf(o, "ac_v");
+  b.ac_a = getf(o, "ac_a");
+  b.ac_w = getf(o, "ac_w");
+  b.ac_hz = getf(o, "ac_hz");
+  b.grid_v = getf(o, "grid_v");
+  b.starter_v = getf(o, "st_v");
+  b.yield_wh = o["yld"] | -1;
+  b.chg_state = o["cst"] | -1;
+  b.ps_in_w = getf(o, "ps_in");
+  b.ps_out_w = getf(o, "ps_out");
+  b.ps_ac_in_w = getf(o, "ps_aci");
+  b.ps_dc_in_w = getf(o, "ps_dci");
+  b.ps_ac_out_w = getf(o, "ps_aco");
+  b.ps_dc_out_w = getf(o, "ps_dco");
+  b.ac_on = o["ac_on"] | -1;
+  b.dc_on = o["dc_on"] | -1;
+  b.can_ac = o["can_ac"] | false;
+  b.can_dc = o["can_dc"] | false;
+  b.remain_min = o["rem"] | -1;
+  get_arr(o, "tk_p", b.tank_pct);
+  get_arr(o, "tk_r", b.tank_raw);
+  get_farr(o, "tk_t", b.tank_temp);
+  b.tank_names = o["tk_n"] | 0;
+  JsonObjectConst x = o["indus"];
+  if (!x.isNull()) {
+    IndusVals &n = b.in;
+    get_arr(x, "lvl", n.lvl);
+    n.err = x["err"] | 0;
+    n.volt = getf(x, "v");
+    n.temp = getf(x, "t");
+    n.fw = x["fw"] | -1;
+    n.crtu = x["crtu"] | -1;
+    get_arr(x, "vol", n.vol);
+    get_arr(x, "full", n.full);
+    get_arr(x, "warn", n.warn);
+    get_arr(x, "cart", n.cart);
+  }
+  b.hum = getf(o, "hum");
+  b.press = getf(o, "press");
+  b.pm25 = getf(o, "pm25");
+  b.co2 = o["co2"] | -1;
+  get_farr(o, "acc", b.acc);
+  b.tank_l = getf(o, "tk_l");
+  b.tank_cap_l = getf(o, "tk_cap");
+  b.tank_kind = o["tk_k"] | -1;
+  b.sm_mode = o["sm"] | 0;
+  b.note = o["note"] | "";
+  x = o["ht"];
+  if (!x.isNull()) {
+    b.ht_on = x["on"] | -1;
+    b.ht_step = x["step"] | -1;
+    b.ht_mode = x["mode"] | -1;
+    b.ht_level = x["lvl"] | -1;
+    b.ht_set = x["set"] | -1;
+    b.ht_err = x["err"] | 0;
+    b.ht_co = x["co"] | -1;
+    b.ht_case = getf(x, "case");
+  }
+  x = o["fr"];
+  if (!x.isNull()) {
+    b.fr_on = x["on"] | -1;
+    b.fr_eco = x["eco"] | -1;
+    b.fr_zones = x["z"] | 0;
+    get_arr(x, "set", b.fr_set);
+    get_arr(x, "cur", b.fr_cur);
+    b.fr_min = x["min"] | -20;
+    b.fr_max = x["max"] | 20;
+  }
+}
+
+// ---------------------------------------------------------------- Heizung (TrumaHeatInfo)
+// Namen der Heizstufen: TrumaHeatInfo haelt nur Zeiger – empfangene Namen werden einmal gemerkt (wenige, nie geloescht)
+static const char *intern(const std::string &s) {
+  static std::set<std::string> *pool = new std::set<std::string>();
+  static std::mutex mtx;
+  std::lock_guard<std::mutex> g(mtx);
+  return pool->insert(s).first->c_str();
+}
+
+void sat_to_json(JsonObject o, const TrumaHeatInfo &h) {
+  o["src"] = h.source;
+  o["con"] = h.connected;
+  o["has"] = h.has;
+  o["age"] = h.age_s;
+  puts_(o, "status", h.status);
+  o["on"] = h.heat_on;
+  put(o, "tgt", h.room_target, 10);
+  put(o, "room", h.room_actual, 10);
+  o["mode"] = h.heat_mode;
+  JsonArray m = o["modes"].to<JsonArray>();
+  for (int i = 0; i < h.mode_count && i < 4; i++) m.add(h.mode_names[i] ? h.mode_names[i] : "");
+  o["run"] = h.running;
+  o["wat"] = (int)h.water;
+  put(o, "wat_t", h.water_actual, 10);
+  o["boost"] = h.water_boost;
+  o["hot"] = h.water_hot;
+  o["en"] = (int)h.energy;
+  o["elw"] = h.el_power;
+  o["enw"] = h.energy_writable;
+  o["es"] = (int)h.energy_style;
+  o["has_el"] = h.has_el;
+  putb(o, "diesel", h.diesel, false);
+  puti(o, "vm", h.vent_mode, -1);
+  puti(o, "vl", h.vent_level, 0);
+  put(o, "out", h.outdoor, 10);
+  put(o, "fluid", h.fluid, 10);
+  put(o, "bat", h.battery_v);
+  puti(o, "err", h.error, 0);
+  puti(o, "ec", h.err_code, 0);     // Truma-Fehlernummer fuer den Klartext am Panel
+  puts_(o, "ef", h.err_fam);
+  putb(o, "busy", h.busy, false);
+}
+
+void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h) {
+  std::string key = h.key;
+  h = TrumaHeatInfo();
+  h.key = key;
+  h.source = o["src"] | "";
+  h.connected = o["con"] | false;
+  h.has = o["has"] | false;
+  h.age_s = o["age"] | -1;
+  h.status = o["status"] | "";
+  h.heat_on = o["on"] | false;
+  h.room_target = getf(o, "tgt");
+  h.room_actual = getf(o, "room");
+  h.heat_mode = o["mode"] | 0;
+  h.mode_count = 0;
+  for (JsonVariantConst m : o["modes"].as<JsonArrayConst>()) {
+    if (h.mode_count >= 4) break;
+    h.mode_names[h.mode_count++] = intern(m.as<const char *>() ? m.as<const char *>() : "");
+  }
+  h.running = o["run"] | false;
+  h.water = (TrumaWater)(o["wat"] | 0);
+  h.water_actual = getf(o, "wat_t");
+  h.water_boost = o["boost"] | true;
+  h.water_hot = o["hot"] | true;
+  h.energy = (TrumaEnergy)(o["en"] | 1);
+  h.el_power = o["elw"] | 0;
+  h.energy_writable = o["enw"] | true;
+  h.energy_style = (HeatEnergyStyle)(o["es"] | 0);
+  h.has_el = o["has_el"] | true;
+  h.diesel = o["diesel"] | false;
+  h.vent_mode = o["vm"] | -1;
+  h.vent_level = o["vl"] | 0;
+  h.outdoor = getf(o, "out");
+  h.fluid = getf(o, "fluid");
+  h.battery_v = getf(o, "bat");
+  h.error = o["err"] | 0;
+  h.err_code = o["ec"] | 0;
+  h.err_fam = (const char *)(o["ef"] | "");
+  h.busy = o["busy"] | false;
+}
+
+// ---------------------------------------------------------------- Geraete-Befehl Panel -> Satellit (UDP, JSON)
+size_t sat_cmd_seal_json(uint8_t *out, size_t cap, const uint8_t key[16], const std::string &target_ble_mac, uint16_t counter,
+                         const std::string &json_in, uint32_t nonce) {
+  uint8_t t[6];
+  std::string json = json_in;
+  if (json.empty() || json.size() > SAT_CMD_JSON_MAX || !mac_bytes(target_ble_mac, t)) return 0;
+  size_t len = 13 + json.size();
+  if (len == CMD_LEN || len == SAT_CMD_LIGHT_LEN) {   // nie mit den festen Schaltbefehlen verwechseln
+    json += ' ';
+    len++;
+  }
+  if (cap < len) return 0;
+  out[0] = 0xFF;
+  out[1] = 0xFF;
+  out[2] = 0x43;   // 'C'
+  out[3] = CMD_VER;
+  w16(out + 4, counter);
+  out[6] = 3;
+  out[7] = nonce & 0xFF;
+  out[8] = (nonce >> 8) & 0xFF;
+  out[9] = (nonce >> 16) & 0xFF;
+  out[10] = (nonce >> 24) & 0xFF;
+  memcpy(out + 11, json.data(), json.size());
+  w16(out + len - 2, crc16(out + 6, len - 8));
+  cmd_ctr(out + 6, len - 6, key, t, counter);
+  return len;
+}
+
+bool sat_cmd_open_json(const uint8_t *in, size_t len, const uint8_t key[16], const std::string &own_ble_mac, std::string &json,
+                       uint32_t &nonce) {
+  uint8_t t[6];
+  if (len < 14 || len > 13 + SAT_CMD_JSON_MAX + 1 || len == CMD_LEN || len == SAT_CMD_LIGHT_LEN) return false;
+  if (in[0] != 0xFF || in[1] != 0xFF || in[2] != 0x43 || in[3] != CMD_VER) return false;
+  if (!mac_bytes(own_ble_mac, t)) return false;
+  uint8_t md[13 + SAT_CMD_JSON_MAX + 1];
+  memcpy(md, in, len);
+  cmd_ctr(md + 6, len - 6, key, t, r16(md + 4));
+  if (crc16(md + 6, len - 8) != r16(md + len - 2)) return false;   // anderes Ziel oder falsches Passwort
+  if (md[6] != 3) return false;
+  nonce = (uint32_t)md[7] | ((uint32_t)md[8] << 8) | ((uint32_t)md[9] << 16) | ((uint32_t)md[10] << 24);
+  json.assign((const char *)md + 11, len - 13);
   return true;
 }

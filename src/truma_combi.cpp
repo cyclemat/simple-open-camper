@@ -746,6 +746,14 @@ bool combi_get(TrumaHeatInfo &o) {
   o.battery_v = st.volt;
   if (s_gen == GEN_2018) o.error = st.err_sev == 2 && st.err_num ? st.err_num : (st.error ? 1 : 0);
   else o.error = st.err_class >= 10 ? st.err_class * 1000 + st.err_code : (st.error ? 1 : 0);
+  // Klartext von der SD-Karte (truma_errtext): Nummer wie im Truma-Fehlerspeicher, auch bei Warnungen
+  if (s_gen == GEN_2018 && st.err_sev && st.err_num) {
+    o.err_code = st.err_num;
+    o.err_fam = s_var == COMBI_DIESEL ? "D" : "G";
+  } else if (s_gen != GEN_2018 && st.err_class >= 10 && st.err_code) {
+    o.err_code = st.err_code;   // aeltere Combi D: Diagnosecode (Beta – Zuordnung nicht am Geraet geprueft)
+    o.err_fam = "DA";
+  }
   o.age_s = st.has ? (int32_t)((now - st.rx_ms) / 1000) : -1;
   char b[64];
   if (!s_running) o.status = "LIN-Pins nicht eingestellt";

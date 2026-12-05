@@ -75,14 +75,13 @@ ENVS = [
     ('shunt-c3', 'shunt', 'satellit-shunt-c3'),
     ('zigbee-h2', 'h2', 'zigbee-modul-h2'),
 ]
-WITH_UPDATER = {'esp32-cyd-remote'}
+WITH_UPDATER = {'esp32-cyd-remote', 'esp32-relay16'}   # Relais-Platine: kein USB -> Updates per WLAN (Updater)
 # Seit 0.2.26: C3/C6-Satelliten und SmartShunt mit partitions_upd.csv – Komplettdatei mit dem Updater ihres Chips
 # Umgebung -> (Chip fuer esptool, Updater-Umgebung im Ordner satellite, Adresse des Updaters)
 # C6 mit eigener Aufteilung partitions_upd_c6.csv (Updater 1088 KB bei 0x2E0000)
-WITH_UPDATER_CHIP = {'esp32-c3': ('esp32c3', 'esp32-c3-updater', '0x2F0000'),
-                     'esp32-c3-oled': ('esp32c3', 'esp32-c3-updater', '0x2F0000'),
-                     'shunt-c3': ('esp32c3', 'esp32-c3-updater', '0x2F0000'),
-                     'esp32-c6': ('esp32c6', 'esp32-c6-updater', '0x2E0000')}
+# Seit 0.2.27: Satelliten (ESP32, C3, C3-OLED, C6, S3, Relais, CYD) mit partitions_max.csv – ein Programmbereich,
+# KEIN Updater mehr (Updates per USB). Nur der SmartShunt behaelt partitions_upd.csv mit Updater.
+WITH_UPDATER_CHIP = {'shunt-c3': ('esp32c3', 'esp32-c3-updater', '0x2F0000')}
 P4_BOOT, P4_PART = 'p4-bootloader.bin', 'p4-partitionen.bin'   # in release/ota/
 ESPTOOL = os.path.join(ROOT, 'satellite', '.pio', 'packages', 'tool-esptoolpy', 'esptool.py')
 # esptool braucht seine Module (rich_click …) – die hat das Python von PlatformIO
@@ -169,12 +168,15 @@ def main():
         f = os.path.join(ROOT, 'satellite', '.pio', 'build', uenv, 'firmware.bin')
         if os.path.exists(f) and (not ONLY or any(WITH_UPDATER_CHIP.get(e, ('', '', ''))[1] == uenv for e in ONLY)):
             shutil.copyfile(f, os.path.join(new, 'ota', uname))
-    # C3/C3-OLED/Shunt: partitions_upd.csv; C6: eigene partitions_upd_c6.csv
-    for penv, users, pname in (('esp32-c3', ('esp32-c3', 'esp32-c3-oled', 'shunt-c3'), 'sat-upd-partitionen.bin'),
-                               ('esp32-c6', ('esp32-c6',), 'sat-c6-partitionen.bin')):
-        f = os.path.join(ROOT, 'satellite', '.pio', 'build', penv, 'partitions.bin')
-        if os.path.exists(f) and (not ONLY or any(e in users for e in ONLY)):
-            shutil.copyfile(f, os.path.join(new, 'ota', pname))
+    # Shunt: partitions_upd.csv (aus dem Shunt-Projekt). Satelliten: partitions_max.csv – die Tabelle ist fuer alle
+    # Chips gleich (nvs + ein Programmbereich), eine Datei fuer "Nur Firmware"
+    f = os.path.join(ROOT, 'shunt', '.pio', 'build', 'shunt-c3', 'partitions.bin')
+    if os.path.exists(f) and (not ONLY or 'shunt-c3' in ONLY or 'esp32-relay16' in ONLY):
+        shutil.copyfile(f, os.path.join(new, 'ota', 'sat-upd-partitionen.bin'))
+    sat_users = ('esp32', 'esp32-c3', 'esp32-c3-oled', 'esp32-c6', 'esp32-s3', 'esp32-cyd')
+    f = os.path.join(ROOT, 'satellite', '.pio', 'build', 'esp32', 'partitions.bin')
+    if os.path.exists(f) and (not ONLY or any(e in sat_users for e in ONLY)):
+        shutil.copyfile(f, os.path.join(new, 'ota', 'sat-partitionen.bin'))
     # P4 (eigene Aufteilung seit 0.2.7): Bootloader + Partitionstabelle fuer den Umstieg ohne Einstellungsverlust
     # (Online-Flasher "Nur Firmware": 0x2000 Bootloader, 0x8000 Partitionen, 0xe000 boot_app0, 0x10000 App)
     d = os.path.join(ROOT, 'p4-sock32', '.pio', 'build', 'crowpanel-p4-sock32')
@@ -185,6 +187,10 @@ def main():
     d = os.path.join(ROOT, 'crowpanel146-sock32', '.pio', 'build', 'freenove28-panel', 'partitions.bin')
     if os.path.exists(d) and (not ONLY or 'freenove28-panel' in ONLY):
         shutil.copyfile(d, os.path.join(new, 'ota', 'fn28-partitionen.bin'))
+    # Alle S3-Panels seit 0.2.27 mit 2 x 6 MB (partitions_p4.csv, gleiche Tabelle): eine Datei fuer "Nur Firmware"
+    d = os.path.join(ROOT, '.pio', 'build', 'waveshare-7b', 'partitions.bin')
+    if os.path.exists(d) and (not ONLY or 'waveshare-7b' in ONLY):
+        shutil.copyfile(d, os.path.join(new, 'ota', 's3-partitionen.bin'))
     # 4.3B Englisch (2 x 6 MB): ebenso die Partitionstabelle fuer "Nur Firmware"
     d = os.path.join(ROOT, '.pio', 'build', 'waveshare-43b-en', 'partitions.bin')
     if os.path.exists(d) and (not ONLY or 'waveshare-43b-en' in ONLY):

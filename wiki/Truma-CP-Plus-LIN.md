@@ -53,7 +53,7 @@ Welche Pins am Panel:
 | CrowPanel P4 5" | UART-Buchse (DIP-Schalter auf „UART“) | GPIO 48 | GPIO 47 | ja (UART2) |
 | Waveshare 7B | UART-Stiftleiste (Schalter auf „UART“) | GPIO 15 | GPIO 16 | ja (UART2) |
 | Rundes Panel 1,46" | I²C-Buchse J36 (SDA/SCL) – Pegel vorher messen | GPIO 38 | GPIO 39 | ja (UART1) |
-| andere Panels | freie GPIOs (siehe [Pinbelegung aller Panels](Panels-und-Voraussetzungen)) | frei wählbar | frei wählbar | nein |
+| andere Panels | freie GPIOs (siehe [Board-Infos](Board-Infos)) | frei wählbar | frei wählbar | nein |
 
 **2. LIN-Leitung zur Heizung**
 - RJ12-Buchse am **Combi**: **Pin 3 = LIN**, **Pin 5 = Masse**. Oder mit einem RJ12-Verteiler zwischen Combi und CP Plus
@@ -98,7 +98,7 @@ Welche Pins am Panel:
 | „Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen“ | der Bus läuft, das CP Plus kennt das Panel noch nicht | am CP Plus **PR SET → Init** |
 | „Warte auf Status …“ | angemeldet, der erste Status kommt gleich | kurz warten |
 | „OK“ | verbunden | fertig |
-| „Störung, Code …“ | die Heizung meldet eine Störung | Code in der Truma-Anleitung nachsehen |
+| „Störung, Code …“ | die Heizung meldet eine Störung | **„Was bedeutet das?“** tippen ([Truma-Fehler im Klartext](Truma-Fehlertexte)) oder Code in der Truma-Anleitung nachsehen |
 
 **6. Bedienen**
 - Im Editor erscheint die Heizung als Gerät **„Truma CP Plus“** – aufs Panel ziehen. Antippen öffnet Raumtemperatur

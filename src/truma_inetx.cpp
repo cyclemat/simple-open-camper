@@ -800,6 +800,7 @@ bool inetx_get(TrumaHeatInfo &o) {
   o.energy = el ? (gas ? TE_MIX : TE_ELECTRIC) : TE_GAS;
   if (has(P_VBAT)) o.battery_v = val(P_VBAT) / 10.0f;
   o.error = s_err;
+  o.err_code = s_err;   // Klartext von der SD-Karte (Eintrag ohne Kennbuchstaben)
   o.age_s = s_last_rx_ms ? (int32_t)((millis() - s_last_rx_ms) / 1000) : -1;
   o.busy = uxQueueMessagesWaiting(s_wq) > 0;
   char b[64];
