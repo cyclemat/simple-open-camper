@@ -6,6 +6,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.26 – 2026-12-05
 
 **Neu**
+- 💬 **Discord-Server** für Hilfe (Deutsch und Englisch), Austausch und Beta-Tests:
+  [discord.gg/wvPvU5Mc6G](https://discord.gg/wvPvU5Mc6G) – Link auch oben in der README.
 - 🔥 Truma Combi direkt: **Combi ab 2018** (Gas und Diesel) *(Beta)* – das Panel erkennt beim Start per Produkt-ID,
   welche Combi dran ist, und spricht die neuere mit ihren eigenen Rahmen an (Befehl, Temperaturen, Spannung, Zustände,
   Fehlernummer wie „Störung, Code 504“ bzw. „Warnung, Code …“). Erkennung und Lesen an einer Combi-Gas-Steuerplatine

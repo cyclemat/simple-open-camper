@@ -20,6 +20,10 @@
   <a href="README.md">🇩🇪 Deutsch</a> · <strong>🇬🇧 English</strong>
 </p>
 
+<p align="center">
+  <a href="https://discord.gg/wvPvU5Mc6G"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Join Discord"></a>
+</p>
+
 > **Lights, gas, heating and battery on one screen – straight over MQTT, Bluetooth and LIN bus.**
 
 ---
@@ -34,6 +38,9 @@ batteries, the new **[spirit level](#-spirit-level-caravan-and-motorhome-tested-
 motorhomes and **[sound & music](#-sound--music-p4-only-beta)** *(beta)* on the P4.
 
 If you own one of them and want to help: feedback, logs and ideas are very welcome!
+
+💬 **New: [Discord server](https://discord.gg/wvPvU5Mc6G)** – English help in `#help`, discussion, build photos and
+beta testing. Confirmed bugs still go to [GitHub issues](https://github.com/cyclemat/simple-open-camper/issues).
 
 ---
 

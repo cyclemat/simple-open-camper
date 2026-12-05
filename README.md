@@ -20,6 +20,10 @@
   <strong>🇩🇪 Deutsch</strong> · <a href="README_EN.md">🇬🇧 English</a>
 </p>
 
+<p align="center">
+  <a href="https://discord.gg/wvPvU5Mc6G"><img src="https://img.shields.io/badge/Discord-beitreten-5865F2?logo=discord&logoColor=white" alt="Discord beitreten"></a>
+</p>
+
 > **Licht, Gas, Heizung und Batterie auf einem Bildschirm – direkt per MQTT, Bluetooth und LIN-Bus.**
 
 ---
@@ -34,6 +38,9 @@ Power Stations sowie die neuen Sensoren **SuperSense**, **Simarine STRx**, **Ruu
 Wohnwagen und Reisemobil und **[Ton & Musik](#-ton--musik-nur-p4-beta)** *(Beta)* am P4.
 
 Wer eines davon hat und testen mag: Rückmeldungen, Logs und Ideen sind sehr willkommen!
+
+💬 **Neu: [Discord-Server](https://discord.gg/wvPvU5Mc6G)** – Hilfe auf Deutsch in `#hilfe`, Austausch, Einbau-Fotos und
+Beta-Tests. Bestätigte Fehler bitte weiterhin als [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues).
 
 ---
 
