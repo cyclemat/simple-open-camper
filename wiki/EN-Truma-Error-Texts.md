@@ -18,6 +18,20 @@ connected to a [satellite](EN-Satellites). The iNet Box and Alde do not report a
 **The texts are on the SD card, not in the firmware.** They come from Truma and must not be distributed with the
 project. Without the file the panel shows just “Fault, code …” as before.
 
+#### Ready-made file to download
+
+For a quick start there is a **free collection** of the most important fault codes (Combi gas before and from 2018,
+older Combi D, VarioHeat, AquaGo, air conditioner – about 70 codes with meaning and remedy). The texts are our own short
+descriptions based on Truma's public operating instructions, no warranty – they may be passed on:
+
+- **[truma-fehler-en.txt](https://github.com/cyclemat/simple-open-camper/raw/main/TrumaSD_Files/truma-fehler-en.txt)** (English) · **[truma-fehler-de.txt](https://github.com/cyclemat/simple-open-camper/raw/main/TrumaSD_Files/truma-fehler-de.txt)** (German)
+- Download (right-click → "Save link as") and copy it to the `panel/` folder on the SD card. If the panel has already
+  created the example file there, simply overwrite it.
+- The collection itself (for other tools): [TrumaSD_Files](https://github.com/cyclemat/simple-open-camper/tree/main/TrumaSD_Files).
+
+More detail (service codes, workshop hints, about 1200 errors) comes with your own file from the Truma Diagnostic
+Suite (below).
+
 #### The file on the SD card
 
 - Location: `panel/truma-fehler-en.txt` on the SD card (German `truma-fehler-de.txt` etc.). If there is no file in the

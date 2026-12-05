@@ -12,11 +12,14 @@ Quellen (eine davon):
                    "C:\\Program Files\\Truma\\DiagnosticSuiteTC\\Data\\ProductInfos"
                    (Produktdateien *.cbor, ErrorText_<sprache>.csv, product-mapping.json). Alle 8 Sprachen:
                    de en fr es it nl da sv.
-  --db DATEI ...   bereits zusammengefuehrte truma_db_<sprache>.json (Format des Truma-LIN-Tools).
+  --db DATEI ...   bereits zusammengefuehrte truma_db_<sprache>.json (Format des Truma-LIN-Tools) oder die freie
+                   Sammlung TrumaSD_Files/truma_db.json (eigene Kurzbeschreibungen, Deutsch und Englisch in einer
+                   Datei: Felder user_de/user_en, userhints_de/userhints_en).
 Ohne Angabe: tools/truma-db/truma_db_*.json, sonst der Standardordner der Diagnostic Suite.
 
-Die erzeugten Dateien enthalten Texte von Truma: nur fuer den eigenen Gebrauch, nicht ins Repo, nicht weitergeben.
-Ausgabe ab Werk nach tools/truma-db/sd/ (in .gitignore).
+Dateien aus der Diagnostic Suite enthalten Texte von Truma: nur fuer den eigenen Gebrauch, nicht ins Repo, nicht
+weitergeben. Ausgabe ab Werk nach tools/truma-db/sd/ (in .gitignore). Die freie Sammlung darf weitergegeben werden –
+fertige Dateien daraus liegen in TrumaSD_Files/ (erzeugt mit: --db TrumaSD_Files/truma_db.json --out TrumaSD_Files).
 
 Dateiaufbau (UTF-8, eine Zeile je Fehler, '#' = Kommentar):
     Schluessel|Art|Bedeutung|Was tun|Service|Hinweise fuer den Service
@@ -202,23 +205,39 @@ def load_suite(folder, lang):
     return out
 
 
+UNSURE = {"de": " (Zuordnung nicht sicher)", "en": " (assignment not certain)"}
+
+
 def load_db(path):
+    """Liefert [(sprache, kopfzeile, produkte)]. Eine Sprache je Datei (truma_db_<sprache>.json) oder – bei der freien
+    Sammlung mit Feldern user_<sprache> – alle darin enthaltenen Sprachen."""
     with open(path, encoding="utf-8") as f:
         d = json.load(f)
     fid_of = collections.defaultdict(set)
     for fid, lst in (d.get("fid_map") or {}).items():
         for x in lst:
             fid_of[x.get("model", "")].add(fid)
-    out = []
-    for p in d.get("products", []):
-        rows = []
-        for e in p.get("errors", []):
-            if not isinstance(e.get("code"), int):
-                continue
-            rows.append((e["code"], sev_text(e.get("severity")), clean(e.get("user")), hints(e.get("userhints")),
-                         clean(e.get("service")), hints(e.get("servicehints"))))
-        out.append((p["name"], family(p["name"], fid_of.get(p["name"], ())), rows))
-    return d.get("lang") or "", out
+    langs = sorted({k[5:] for p in d.get("products", []) for e in p.get("errors", []) for k in e
+                    if re.fullmatch(r"user_[a-z]{2}", k)})
+    info = d.get("info") or {}
+    jobs = []
+    for lang in langs or [d.get("lang") or ""]:
+        sfx = "_" + lang if langs else ""
+        out = []
+        for p in d.get("products", []):
+            rows = []
+            for e in p.get("errors", []):
+                if not isinstance(e.get("code"), int):
+                    continue
+                user = clean(e.get("user" + sfx))
+                if user and e.get("unsicher"):
+                    user += UNSURE.get(lang, UNSURE["en"])
+                rows.append((e["code"], sev_text(e.get("severity")), user, hints(e.get("userhints" + sfx)),
+                             clean(e.get("service" + sfx)), hints(e.get("servicehints" + sfx))))
+            out.append((p["name"], family(p["name"], fid_of.get(p["name"], ())), rows))
+        note = info.get("hinweis_" + lang) or info.get("hinweis_en") or ""
+        jobs.append((lang, clean(note).replace("\\n", " "), out))
+    return jobs
 
 
 # ------------------------------------------------------------------ Zusammenfassen und schreiben
@@ -250,12 +269,15 @@ def build(products):
     return [(k, lines[k]) for k in sorted(lines, key=sort_key)]
 
 
-def write(path, lang, source, lines):
+def write(path, lang, source, lines, note=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     today = datetime.date.today().isoformat()
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(f"# SOC Truma-Fehlertexte ({lang}) – erzeugt {today} mit tools/truma_fehlertexte.py aus {source}\n")
-        f.write("# Texte (c) Truma – nur fuer den eigenen Gebrauch, nicht weitergeben oder veroeffentlichen.\n")
+        if note:   # freie Sammlung: deren eigener Hinweis statt des Truma-Vermerks
+            f.write("# " + note + "\n")
+        else:
+            f.write("# Texte (c) Truma – nur fuer den eigenen Gebrauch, nicht weitergeben oder veroeffentlichen.\n")
         f.write("# Schluessel|Art|Bedeutung|Was tun|Service|Hinweise fuer den Service   "
                 "(504 = alle Combi, D504 = nur Combi D, ...)\n")
         for k, v in lines:
@@ -271,7 +293,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(DB_DIR, "sd"), help="Zielordner (Vorgabe tools/truma-db/sd)")
     a = ap.parse_args()
 
-    jobs = []   # (sprache, quelle, produkte)
+    jobs = []   # (sprache, quelle, produkte, hinweis)
     if a.db is None and not a.suite:
         dbs = sorted(glob.glob(os.path.join(DB_DIR, "truma_db_*.json")))
         if dbs:
@@ -286,18 +308,18 @@ def main():
             if not os.path.exists(os.path.join(a.suite, f"ErrorText_{lang}.csv")):
                 print(f"  {lang}: keine ErrorText_{lang}.csv – ausgelassen")
                 continue
-            jobs.append((lang, "Truma Diagnostic Suite", load_suite(a.suite, lang)))
+            jobs.append((lang, "Truma Diagnostic Suite", load_suite(a.suite, lang), None))
     for path in a.db or []:
-        lang, prods = load_db(path)
-        if not lang:
-            m = re.search(r"_([a-z]{2})\.json$", path)
-            lang = m.group(1) if m else "de"
-        jobs.append((lang, os.path.basename(path), prods))
+        for lang, note, prods in load_db(path):
+            if not lang:
+                m = re.search(r"_([a-z]{2})\.json$", path)
+                lang = m.group(1) if m else "de"
+            jobs.append((lang, os.path.basename(path), prods, note or None))
     if not jobs:
         raise SystemExit("nichts erzeugt")
-    for lang, source, prods in jobs:
+    for lang, source, prods, note in jobs:
         print(f"{lang}: {len(prods)} Produkte aus {source}")
-        write(os.path.join(a.out, f"truma-fehler-{lang}.txt"), lang, source, build(prods))
+        write(os.path.join(a.out, f"truma-fehler-{lang}.txt"), lang, source, build(prods), note)
     print("Auf die SD-Karte des Panels in den Ordner panel/ kopieren (z. B. panel/truma-fehler-de.txt).")
 
 

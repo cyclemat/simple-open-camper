@@ -60,6 +60,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Datei (8 Sprachen) erzeugt **`tools/truma_fehlertexte.py`** aus den Daten der Truma Diagnostic Suite auf dem eigenen
   Rechner – die Texte sind © Truma und deshalb nicht im Projekt. Gesucht wird über einen Index auf der Karte
   (Binärsuche, nur die eine Zeile wird gelesen) – kein Arbeitsspeicher dauerhaft belegt. Wiki: „Truma-Fehlertexte“.
+  **Fertige freie Dateien** (Deutsch und Englisch, rund 70 Codes, eigene Kurzbeschreibungen) liegen zum Herunterladen
+  in `TrumaSD_Files/` (`truma-fehler-de.txt`, `truma-fehler-en.txt`) – einfach nach `panel/` auf die SD-Karte kopieren.
 
 **Verbessert**
 - 📱 **Heizung in der Live-Ansicht und der App bedienen** *(Beta, nicht am Gerät getestet)* (#5): Heizung antippen

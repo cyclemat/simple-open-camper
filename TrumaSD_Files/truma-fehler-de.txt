@@ -1,0 +1,69 @@
+# SOC Truma-Fehlertexte (de) – erzeugt 2026-12-05 mit tools/truma_fehlertexte.py aus truma_db.json
+# Eigene Kurzbeschreibungen nach den oeffentlich zugaenglichen Bedienungsanleitungen und FAQ von Truma. Kein offizielles Truma-Dokument, ohne Gewaehr. Massgeblich ist die Gebrauchsanweisung des eigenen Geraets. Arbeiten an Gas- und Heizungsanlagen nur durch Fachleute.
+# Schluessel|Art|Bedeutung|Was tun|Service|Hinweise fuer den Service   (504 = alle Combi, D504 = nur Combi D, ...)
+17|W|Warmwasser-Betrieb, aber der Wasserbehaelter ist leer.|• Heizung ausschalten und abkuehlen lassen\n• Boiler mit Wasser fuellen, dann neu starten||
+18|W|Warmluft zu heiss: Ausstroemer oder Umluftansaugung verdeckt, nicht alle Warmluftrohre angeschlossen.|• Ausstroemer und Umluftansaugung freimachen\n• Alle Warmluftrohre anschliessen||
+21||Raumtemperaturfuehler oder sein Kabel defekt.|• Kabel und Stecker pruefen\n• Fuehlerwiderstand messen: etwa 16,2 kOhm bei 15 Grad C, 12,6 kOhm bei 20 Grad C, 10,0 kOhm bei 25 Grad C\n• Fuehler tauschen||
+24||Batteriespannung wird knapp (unter 10,4 V).|• Batterie laden||
+29||Kurzschluss im Heizelement des FrostControl.|• Heizelement abstecken\n• Heizelement tauschen||
+42|W|Fenster ueber dem Kamin ist offen (Fensterschalter).|• Fenster schliessen||
+43|E|Ueberspannung (ueber 16,4 V).|• Batterie und Ladegeraet pruefen||
+44|E|Unterspannung (unter 10,0 V).|• Batterie laden\n• Alte Batterie ggf. ersetzen||
+45|W|Keine 230 V fuer den Elektrobetrieb, 230-V-Sicherung defekt oder Ueberhitzungsschutz ausgeloest.|• 230-V-Versorgung herstellen\n• 230-V-Sicherung tauschen\n• Hilft das nicht: Truma-Service||
+112|E|Kein Gas: Gasflasche leer oder Flaschen-/Schnellschlussventil zu. (Zuordnung nicht sicher)|• Gasflasche pruefen bzw. tauschen\n• Ventile oeffnen, dann Stoerung quittieren||
+121||Gasdruckregler vereist oder zu viel Butan in der Flasche. (Zuordnung nicht sicher)|• Reglerheizung verwenden (z. B. EisEx)\n• Propan verwenden - Butan ist unter 10 Grad C ungeeignet||
+122||Verbrennungsluft-Ansaugung oder Abgasaustritt verstopft. (Zuordnung nicht sicher)|• Kamin von Schneematsch, Eis oder Laub befreien||
+202|E|Kein Gas: Gasflasche leer oder Flaschen-/Absperrventil zu. (Zuordnung nicht sicher)|• Gasflasche pruefen bzw. tauschen\n• Ventile oeffnen, dann Stoerung quittieren||
+211|E|Gasdruckregler vereist oder zu viel Butan; laut Truma-FAQ auch Ventil zu oder Ueberhitzungsschutz. (Zuordnung nicht sicher)|• Propan verwenden\n• Reglerheizung verwenden\n• Gasversorgung und Ventile pruefen||
+212|E|Verbrennungsluft/Abgas verstopft, Ventil zu, Gasdruckregler defekt oder Ueberhitzung. (Zuordnung nicht sicher)|• Kamin freimachen\n• Gasventile oeffnen\n• Abkuehlen lassen, Wasser nachfuellen\n• Hilft das nicht: Gasdruckregler bzw. Elektronik vom Service pruefen lassen||
+255|W|Keine Verbindung zur Heizung: keine 12 V an der Heizung oder Kabel zum Bedienteil fehlt/defekt.|• 12-V-Versorgung der Heizung pruefen\n• Verbindung Heizung - Bedienteil pruefen\n• Hilft das nicht: Truma-Service||
+301||Ueberspannung (ueber 16,4 V).|• Batterie und Ladegeraet pruefen||
+302||Unterspannung (unter 10,0 V).|• Batterie laden\n• Alte Batterie ggf. ersetzen||
+303||Batteriespannung wird knapp (unter 10,4 V).|• Batterie laden||
+401||Sommerbetrieb, aber der Wasserbehaelter ist leer.|• Abkuehlen lassen\n• Boiler mit Wasser fuellen||
+402||Warmluft zu heiss: Ausstroemer oder Umluftansaugung verdeckt, nicht alle Warmluftrohre angeschlossen.|• Ausstroemer und Umluftansaugung freimachen\n• Warmluftrohre pruefen||
+407||Keine 230 V oder 230-V-Sicherung defekt.|• 230-V-Versorgung herstellen\n• 230-V-Sicherung tauschen||
+408|W|Mischbetrieb: kein Gas, die Heizung laeuft nur noch elektrisch.|• Gasversorgung pruefen (wie bei 507/516)||
+412|W|Fenster ueber oder neben dem Kamin ist offen (Fensterschalter).|• Fenster schliessen||
+419||Ueberhitzungsschutz des Elektroteils hat ausgeloest; im Mischbetrieb laeuft Gas weiter.|• Ueberhitzungsschutz zuruecksetzen lassen\n• Hilft das nicht: Truma-Service||
+507|E|Kein Gas: Gasflasche leer.|• Volle Gasflasche anschliessen, dann Stoerung quittieren||
+516|E|Kein Gas: Flaschen- oder Schnellschlussventil zu.|• Gasversorgung pruefen, Ventile oeffnen, dann Stoerung quittieren||
+517|E|Gaszufuhr gestoert: Regler vereist, zu viel Butan, Verbrennungsluft/Abgas verstopft oder Gasdruckregler defekt.|• Reglerheizung verwenden (z. B. EisEx)\n• Propan verwenden - Butan ist unter 10 Grad C ungeeignet\n• Kamin von Schnee, Eis oder Laub befreien\n• Hilft das nicht: Gasdruckregler pruefen lassen||
+607||Zu oft hintereinander quittiert - Sperre.|• 15 Minuten warten, dann erneut quittieren||
+621||Raumtemperaturfuehler oder sein Kabel defekt. (Zuordnung nicht sicher)|• Kabel und Stecker pruefen\n• Fuehlerwiderstand messen (etwa 12,6 kOhm bei 20 Grad C)\n• Fuehler tauschen||
+624||Kurzschluss im Heizelement des FrostControl. (Zuordnung nicht sicher)|• Heizelement tauschen||
+A1||Raumtemperaturfuehler ausgefallen (Kurzschluss oder Kabelbruch).|• Truma-Service||
+A2||Innerer Vereisungsfuehler hat angesprochen.|• Filter pruefen, ggf. tauschen||
+A4||Aeusserer Vereisungsfuehler hat angesprochen (falls vorhanden).|• Luftoeffnungen auf dem Dach von Laub und Hindernissen freihalten||
+A8||IR-Empfaenger abgesteckt oder Kabel unterbrochen.|• Anschluss des IR-Empfaengers pruefen\n• Sonst: Truma-Service||
+A17||Spannungseinbruch an der 230-V-Versorgung. (Zuordnung nicht sicher)|• 230-V-Versorgung pruefen\n• Der Verdichter startet nach etwa 3 Minuten selbst wieder||
+DA111|E|Raumtemperaturfuehler oder sein Kabel defekt.|• Kabel pruefen\n• Fuehlerwiderstand messen\n• Fuehler tauschen||
+DA122|E|Kein Kraftstoff: Tank leer, zu wenig im Tank oder Fahrzeug steht schraeg.|• Tanken\n• Kraftstoffleitung wie bei der Erstinbetriebnahme befuellen||
+DA131|E|Keine Verbindung zwischen Heizung und Bedienteil.|• Verbindung Heizung - Bedienteil pruefen\n• Hilft das nicht: Truma-Service||
+DA132|E|Kurzschluss im Heizelement des FrostControl.|• Heizelement abstecken und tauschen||
+DA150|E|Warmluft zu heiss: nicht alle 4 Warmluftrohre angeschlossen, Ausstroemer oder Ansaugung verdeckt.|• Alle 4 Warmluftrohre anschliessen\n• Ausstroemer und Ansaugung freimachen||
+DA151|E|Wasser zu heiss (Winterbetrieb bzw. leerer Wasserbehaelter - Quellen uneinig). (Zuordnung nicht sicher)|• Ausschalten und abkuehlen lassen\n• Boiler mit Wasser fuellen\n• Ausstroemer und Ansaugung freimachen||
+DA152|E|Wasser zu heiss im Sommerbetrieb (meist leerer Wasserbehaelter).|• Ausschalten und abkuehlen lassen\n• Boiler mit Wasser fuellen||
+DA160|E|Unterspannung (unter 10,2 V).|• Batterie laden\n• Kurzfristig grosse Verbraucher aus oder Motor ca. 4 min laufen lassen\n• Schwache Batterie ersetzen||
+DA161|E|Ueberspannung (ueber 16,4 V).|• Batterie und Ladegeraet pruefen||
+DA162|E|Fenster ueber dem Kamin ist offen (Fensterschalter).|• Fenster schliessen||
+DA164|E|Keine 230 V, 230-V-Sicherung defekt oder Ueberhitzungsschutz ausgeloest.|• 230-V-Versorgung herstellen\n• 230-V-Sicherung tauschen\n• Ueberhitzungsschutz zuruecksetzen lassen||
+DA170||Batteriespannung wird knapp (unter 11,5 V).|• Verbraucher reduzieren\n• Batterie laden||
+V2|E|Keine Flamme erkannt.|• Gasversorgung pruefen, Ventile oeffnen\n• Stoerung quittieren; bleibt sie: Truma-Service||
+V16|E|Gaszufuhr gestoert: Flasche leer, Ventil zu, zu viel Butan oder Verbrennungsluft/Abgas verstopft.|• Gasflasche tauschen bzw. Ventile oeffnen\n• Propan verwenden\n• Kamin von Schnee, Eis oder Laub befreien||
+V25|W|Ueberspannung (ueber 16,4 V).|• Batterie und Ladegeraet pruefen||
+V26|W|Unterspannung (unter 10 V).|• Batterie laden\n• Alte Batterie ggf. ersetzen||
+V27|W|Warmluft-Ausstroemer oder Umluftansaugung verdeckt, Endausstroemer geschlossen.|• Ausstroemer und Ansaugung freimachen\n• Endausstroemer oeffnen||
+V29|W|Batteriespannung wird knapp (unter 10,4 V).|• Batterie laden||
+V255|W|Keine Verbindung zur Heizung: keine 12 V an der Heizung oder Kabel zum Bedienteil fehlt/defekt.|• 12-V-Versorgung pruefen\n• Verbindung Heizung - Bedienteil pruefen||
+W1|E|Keine Flamme nach Gasfreigabe und Zuendung (nach 3 Versuchen).|• Gasversorgung pruefen, Ventile oeffnen\n• Bleibt der Fehler: Truma-Service||
+W2|E|Uebertemperaturschalter offen oder abgesteckt.|• Abkuehlen lassen, Stoerung quittieren\n• Bleibt der Fehler: Truma-Service||
+W3|E|Abgas-Druckschalter meldet falsch (Abgasweg verstopft oder Schalter/Geblaese defekt).|• Abgasweg freimachen\n• Bleibt der Fehler: Truma-Service||
+W4|E|Wasser zu heiss (ueber 85 Grad C), Uebertemperaturschalter hat ausgeloest.|• Abkuehlen lassen, Stoerung quittieren||
+W5|E|Flamme zur falschen Zeit erkannt.|• Truma-Service||
+W6|E|Gasventil-Sicherheitskreis: Waerme angefordert, aber Gas nicht freigegeben. (Zuordnung nicht sicher)|• Truma-Service||
+W7|E|Interner Fehler der Brennersteuerung.|• Truma-Service||
+W9|E|Fuehler Wasser-Austrittstemperatur: Kurzschluss, unterbrochen oder unter -10 Grad C.|• Bei Frost: Geraet auftauen lassen\n• Sonst: Truma-Service||
+W10|E|Sicherheitskreis offen (einer der Temperatur- oder Druckschalter). (Zuordnung nicht sicher)|• Truma-Service||
+W11|E|Ueberwachung der Gasfreigabe hat ausgeloest. (Zuordnung nicht sicher)|• Truma-Service||
+W12||Interner Fehler. (Zuordnung nicht sicher)|• Truma-Service||

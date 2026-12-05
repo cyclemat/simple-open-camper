@@ -1,0 +1,69 @@
+# SOC Truma-Fehlertexte (en) – erzeugt 2026-12-05 mit tools/truma_fehlertexte.py aus truma_db.json
+# Own short descriptions based on Truma's publicly available operating instructions and FAQ. Not an official Truma document, no warranty. The operating instructions of your own appliance take precedence. Work on gas and heating systems by qualified persons only.
+# Schluessel|Art|Bedeutung|Was tun|Service|Hinweise fuer den Service   (504 = alle Combi, D504 = nur Combi D, ...)
+17|W|Hot-water mode, but the water container is empty.|• Switch off the heater and let it cool down\n• Fill the boiler with water, then restart||
+18|W|Warm air too hot: outlets or circulating-air intake blocked, not all warm-air ducts connected.|• Clear the outlets and the circulating-air intake\n• Connect all warm-air ducts||
+21||Room temperature sensor or its cable faulty.|• Check cable and plug\n• Measure sensor resistance: about 16.2 kOhm at 15 deg C, 12.6 kOhm at 20 deg C, 10.0 kOhm at 25 deg C\n• Replace the sensor||
+24||Battery voltage getting low (below 10.4 V).|• Charge the battery||
+29||Short circuit in the FrostControl heating element.|• Unplug the heating element\n• Replace the heating element||
+42|W|Window above the cowl is open (window switch).|• Close the window||
+43|E|Overvoltage (above 16.4 V).|• Check battery and charger||
+44|E|Undervoltage (below 10.0 V).|• Charge the battery\n• Replace an old battery if needed||
+45|W|No 230 V for electric mode, 230 V fuse blown or overheating protection tripped.|• Restore the 230 V supply\n• Replace the 230 V fuse\n• If that does not help: Truma service||
+112|E|No gas: cylinder empty or cylinder/quick-acting valve closed. (assignment not certain)|• Check or replace the gas cylinder\n• Open the valves, then acknowledge the fault||
+121||Gas pressure regulator iced up or too much butane in the cylinder. (assignment not certain)|• Use a regulator heater (e.g. EisEx)\n• Use propane - butane is unsuitable below 10 deg C||
+122||Combustion-air intake or exhaust outlet blocked. (assignment not certain)|• Clear the cowl of slush, ice or leaves||
+202|E|No gas: cylinder empty or cylinder/shut-off valve closed. (assignment not certain)|• Check or replace the gas cylinder\n• Open the valves, then acknowledge the fault||
+211|E|Gas pressure regulator iced up or too much butane; per Truma FAQ also valve closed or overheating protection. (assignment not certain)|• Use propane\n• Use a regulator heater\n• Check gas supply and valves||
+212|E|Combustion air/exhaust blocked, valve closed, gas regulator faulty or overheating. (assignment not certain)|• Clear the cowl\n• Open the gas valves\n• Let it cool down, refill water\n• If that does not help: have the regulator or electronics checked by service||
+255|W|No connection to the heater: no 12 V at the heater or cable to the panel missing/faulty.|• Check the heater's 12 V supply\n• Check the heater-panel connection\n• If that does not help: Truma service||
+301||Overvoltage (above 16.4 V).|• Check battery and charger||
+302||Undervoltage (below 10.0 V).|• Charge the battery\n• Replace an old battery if needed||
+303||Battery voltage getting low (below 10.4 V).|• Charge the battery||
+401||Summer mode, but the water container is empty.|• Let it cool down\n• Fill the boiler with water||
+402||Warm air too hot: outlets or circulating-air intake blocked, not all warm-air ducts connected.|• Clear the outlets and the circulating-air intake\n• Check the warm-air ducts||
+407||No 230 V or 230 V fuse blown.|• Restore the 230 V supply\n• Replace the 230 V fuse||
+408|W|Mixed mode: no gas, the heater keeps running on electricity only.|• Check the gas supply (as for 507/516)||
+412|W|Window above or next to the cowl is open (window switch).|• Close the window||
+419||Overheating protection of the electric part tripped; in mixed mode gas keeps running.|• Have the overheating protection reset\n• If that does not help: Truma service||
+507|E|No gas: cylinder empty.|• Connect a full cylinder, then acknowledge the fault||
+516|E|No gas: cylinder or quick-acting valve closed.|• Check the gas supply, open the valves, then acknowledge the fault||
+517|E|Gas supply disturbed: regulator iced up, too much butane, combustion air/exhaust blocked or gas regulator faulty.|• Use a regulator heater (e.g. EisEx)\n• Use propane - butane is unsuitable below 10 deg C\n• Clear the cowl of snow, ice or leaves\n• If that does not help: have the gas regulator checked||
+607||Fault acknowledged too often in a row - lockout.|• Wait 15 minutes, then acknowledge again||
+621||Room temperature sensor or its cable faulty. (assignment not certain)|• Check cable and plug\n• Measure sensor resistance (about 12.6 kOhm at 20 deg C)\n• Replace the sensor||
+624||Short circuit in the FrostControl heating element. (assignment not certain)|• Replace the heating element||
+A1||Room temperature sensor failed (short circuit or broken cable).|• Truma service||
+A2||Internal icing sensor triggered.|• Check the filter, replace if needed||
+A4||External icing sensor triggered (if fitted).|• Keep the roof air openings free of leaves and obstacles||
+A8||IR receiver unplugged or cable broken.|• Check the IR receiver connection\n• Otherwise: Truma service||
+A17||Voltage drop on the 230 V supply. (assignment not certain)|• Check the 230 V supply\n• The compressor restarts by itself after about 3 minutes||
+DA111|E|Room temperature sensor or its cable faulty.|• Check the cable\n• Measure sensor resistance\n• Replace the sensor||
+DA122|E|No fuel: tank empty, too little fuel or vehicle on a slope.|• Refuel\n• Fill the fuel line as for first start-up||
+DA131|E|No connection between heater and panel.|• Check the heater-panel connection\n• If that does not help: Truma service||
+DA132|E|Short circuit in the FrostControl heating element.|• Unplug and replace the heating element||
+DA150|E|Warm air too hot: not all 4 warm-air ducts connected, outlets or intake blocked.|• Connect all 4 warm-air ducts\n• Clear the outlets and the intake||
+DA151|E|Water too hot (winter mode or empty water container - sources disagree). (assignment not certain)|• Switch off and let it cool down\n• Fill the boiler with water\n• Clear the outlets and the intake||
+DA152|E|Water too hot in summer mode (usually empty water container).|• Switch off and let it cool down\n• Fill the boiler with water||
+DA160|E|Undervoltage (below 10.2 V).|• Charge the battery\n• Short term: switch off big loads or run the engine for about 4 min\n• Replace a weak battery||
+DA161|E|Overvoltage (above 16.4 V).|• Check battery and charger||
+DA162|E|Window above the cowl is open (window switch).|• Close the window||
+DA164|E|No 230 V, 230 V fuse blown or overheating protection tripped.|• Restore the 230 V supply\n• Replace the 230 V fuse\n• Have the overheating protection reset||
+DA170||Battery voltage getting low (below 11.5 V).|• Reduce consumption\n• Charge the battery||
+V2|E|No flame detected.|• Check the gas supply, open the valves\n• Acknowledge the fault; if it persists: Truma service||
+V16|E|Gas supply disturbed: cylinder empty, valve closed, too much butane or combustion air/exhaust blocked.|• Replace the cylinder or open the valves\n• Use propane\n• Clear the cowl of snow, ice or leaves||
+V25|W|Overvoltage (above 16.4 V).|• Check battery and charger||
+V26|W|Undervoltage (below 10 V).|• Charge the battery\n• Replace an old battery if needed||
+V27|W|Warm-air outlets or circulating-air intake blocked, end outlet closed.|• Clear the outlets and the intake\n• Open the end outlet||
+V29|W|Battery voltage getting low (below 10.4 V).|• Charge the battery||
+V255|W|No connection to the heater: no 12 V at the heater or cable to the panel missing/faulty.|• Check the 12 V supply\n• Check the heater-panel connection||
+W1|E|No flame after gas release and ignition (after 3 attempts).|• Check the gas supply, open the valves\n• If it persists: Truma service||
+W2|E|Over-temperature switch open or unplugged.|• Let it cool down, acknowledge the fault\n• If it persists: Truma service||
+W3|E|Exhaust pressure switch reports wrongly (exhaust blocked or switch/fan faulty).|• Clear the exhaust path\n• If it persists: Truma service||
+W4|E|Water too hot (above 85 deg C), over-temperature switch tripped.|• Let it cool down, acknowledge the fault||
+W5|E|Flame detected at the wrong time.|• Truma service||
+W6|E|Gas valve safety circuit: heat requested but gas not released. (assignment not certain)|• Truma service||
+W7|E|Internal error of the burner control.|• Truma service||
+W9|E|Water outlet temperature sensor: short circuit, open or below -10 deg C.|• In frost: let the appliance thaw\n• Otherwise: Truma service||
+W10|E|Safety circuit open (one of the temperature or pressure switches). (assignment not certain)|• Truma service||
+W11|E|Gas-release monitoring tripped. (assignment not certain)|• Truma service||
+W12||Internal error. (assignment not certain)|• Truma service||

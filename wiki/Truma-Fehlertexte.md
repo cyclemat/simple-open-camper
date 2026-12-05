@@ -18,6 +18,20 @@ Das geht mit **Truma CP Plus am LIN-Bus**, **Truma Combi direkt** und dem **iNet
 **Die Texte liegen auf der SD-Karte, nicht in der Firmware.** Sie stammen von Truma und dürfen deshalb nicht mit dem
 Projekt verteilt werden. Ohne Datei zeigt das Panel wie bisher nur „Störung, Code …“.
 
+#### Fertige Datei zum Herunterladen
+
+Für den schnellen Start gibt es eine **freie Sammlung** mit den wichtigsten Fehlercodes (Combi Gas bis und ab 2018,
+ältere Combi D, VarioHeat, AquaGo, Klimaanlage – rund 70 Codes mit Bedeutung und Abhilfe). Die Texte sind eigene
+Kurzbeschreibungen nach den öffentlichen Bedienungsanleitungen von Truma, ohne Gewähr – sie dürfen weitergegeben werden:
+
+- **[truma-fehler-de.txt](https://github.com/cyclemat/simple-open-camper/raw/main/TrumaSD_Files/truma-fehler-de.txt)** (Deutsch) · **[truma-fehler-en.txt](https://github.com/cyclemat/simple-open-camper/raw/main/TrumaSD_Files/truma-fehler-en.txt)** (Englisch)
+- Herunterladen (Rechtsklick → „Ziel speichern unter“) und auf der SD-Karte in den Ordner `panel/` kopieren. Hat das
+  Panel dort schon die Beispieldatei angelegt, einfach überschreiben.
+- Die Sammlung selbst (für andere Werkzeuge): [TrumaSD_Files](https://github.com/cyclemat/simple-open-camper/tree/main/TrumaSD_Files).
+
+Ausführlicher (Service-Codes, Hinweise für die Werkstatt, rund 1200 Fehler) wird es mit der eigenen Datei aus der
+Truma Diagnostic Suite (unten).
+
 #### Die Datei auf der SD-Karte
 
 - Ort: `panel/truma-fehler-de.txt` auf der SD-Karte (für Englisch `truma-fehler-en.txt` usw.). Gibt es die Datei in
