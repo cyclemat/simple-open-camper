@@ -92,7 +92,9 @@ def run(*a):
 
 
 def merge(chip, out, parts):
-    args = [PY, ESPTOOL, '--chip', chip, 'merge-bin', '-o', out]
+    # lokal das esptool von PlatformIO; auf GitHub (Linux) das per pip installierte Modul
+    tool = [PY, ESPTOOL] if os.path.exists(ESPTOOL) else [sys.executable, '-m', 'esptool']
+    args = tool + ['--chip', chip, 'merge-bin', '-o', out]
     for off, f in parts:
         args += [off, f]
     subprocess.run(args, check=True, capture_output=True)

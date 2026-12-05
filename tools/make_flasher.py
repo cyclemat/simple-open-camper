@@ -155,12 +155,19 @@ def test_sources(did):
 
 def build_online(rel, boot):
     """Geraeteliste + Manifeste fuer den Online-Flasher (GitHub Pages): https://<user>.github.io/<repo>/flasher/"""
+    # Ohne PlatformIO-Framework (GitHub-Lauf): die schon im Repo liegende Startauswahl weiterverwenden
+    keep = None
+    old_boot = os.path.join(ONLINE, 'boot_app0.bin')
+    if not os.path.exists(boot) and os.path.exists(old_boot):
+        keep = open(old_boot, 'rb').read()
     if os.path.isdir(ONLINE):
         shutil.rmtree(ONLINE)
     os.makedirs(os.path.join(ONLINE, 'm'))
-    have_boot = os.path.exists(boot)
-    if have_boot:
+    have_boot = os.path.exists(boot) or keep is not None
+    if os.path.exists(boot):
         shutil.copyfile(boot, os.path.join(ONLINE, 'boot_app0.bin'))
+    elif keep is not None:
+        open(old_boot, 'wb').write(keep)
     up = '../../../'   # von flasher/online/m/ zum Repo-Wurzelordner
     boot_part = [(up + 'flasher/online/boot_app0.bin', OTADATA_OFFSET)] if have_boot else []
     out = []
