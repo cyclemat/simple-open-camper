@@ -16,6 +16,13 @@
   charger** – on the panel **"Kacheln anlegen"** creates them all at once. Serial command `votronic`.
 - Protocol: [`docs/protokolle/votronic.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/votronic.md) (German).
 
+## Wiring (Display Link)
+
+![Wiring Votronic Display Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)
+
+Socket pinout (top view): 1 TXD (to the panel RX), 2 VBAT+ (not as supply!), 3 leave open, 4 GND, 5 RXD, 6 GND.
+At most 50 mA per pin. Free pins per panel: [Wired connections](EN-Wired-Connections).
+
 ---
 
 ← Back to the [start page](EN-Home)

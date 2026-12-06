@@ -35,6 +35,16 @@ läuft nur per Bluetooth zur SCU (siehe oben).
 
 ![Anschlussplan Alde am LIN-Bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_alde.svg)
 
+![RJ12-Belegung Alde](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_alde.svg)
+
+**Anschlussplan Hobby (CI-BUS)** – Details auf der Seite [Hobby](Fahrzeug-Hobby):
+
+![Anschlussplan Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
+
+**Anschlussplan Votronic (Display-Link)** – Details auf der Seite [Votronic](Votronic):
+
+![Anschlussplan Votronic Display-Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)
+
 **LIN-Transceiver** (TJA1020/TJA1021, fertiges Modul; MCP2025 sinngemäß):
 
 | Transceiver | Anschluss |

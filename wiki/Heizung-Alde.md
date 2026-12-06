@@ -13,6 +13,8 @@
 
 ![Anschlussplan Alde am LIN-Bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_alde.svg)
 
+![RJ12-Belegung Alde, gelbe Buchse](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_alde.svg)
+
 **Grundregeln**
 
 - Die Pins des ESP32 vertragen nur **3,3 V**. Den Bus nie direkt anschließen: LIN (12 V) nur über einen

@@ -12,6 +12,8 @@
 
 ![Wiring Alde on the LIN bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_alde.svg)
 
+![RJ12 pinout Alde, yellow socket](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_alde.svg)
+
 **Basic rules**
 
 - The ESP32 pins only tolerate **3.3 V**. Never connect the bus directly: LIN (12 V) only through a

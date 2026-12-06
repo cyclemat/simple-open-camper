@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1000" height="560" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700" text-anchor="start">Votronic Display-Link (RJ11, 6-polig) – nur Empfang · receive only</text>
+<rect x="24" y="60" width="300" height="330" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="40" y="88" fill="#E9EDF1" font-size="16" font-weight="700" text-anchor="start">Votronic-Gerät</text>
+<text x="40" y="108" fill="#8D97A2" font-size="12.5" text-anchor="start">Display-Buchse · display socket</text>
+<circle cx="52" cy="135" r="13" fill="#3C8DFF" stroke="#272E36" stroke-width="2"/>
+<text x="52" y="140" fill="#1E1206" font-size="13" font-weight="700" text-anchor="middle">1</text>
+<text x="76" y="140" fill="#3C8DFF" font-size="14" font-weight="700" text-anchor="start">TXD</text>
+<text x="140" y="140" fill="#E9EDF1" font-size="12" text-anchor="start">Daten → Panel-RX</text>
+<circle cx="52" cy="175" r="13" fill="#FF6A5C" stroke="#272E36" stroke-width="2"/>
+<text x="52" y="180" fill="#1E1206" font-size="13" font-weight="700" text-anchor="middle">2</text>
+<text x="76" y="180" fill="#FF6A5C" font-size="14" font-weight="700" text-anchor="start">VBAT+</text>
+<text x="140" y="180" fill="#E9EDF1" font-size="12" text-anchor="start">nicht zur Versorgung!</text>
+<circle cx="52" cy="215" r="13" fill="#2A3038" stroke="#272E36" stroke-width="2"/>
+<text x="52" y="220" fill="#8D97A2" font-size="13" font-weight="700" text-anchor="middle">3</text>
+<text x="76" y="220" fill="#5E6873" font-size="14" font-weight="700" text-anchor="start">–</text>
+<text x="140" y="220" fill="#8D97A2" font-size="12" text-anchor="start">frei lassen · leave open</text>
+<circle cx="52" cy="255" r="13" fill="#C9D1D9" stroke="#272E36" stroke-width="2"/>
+<text x="52" y="260" fill="#1E1206" font-size="13" font-weight="700" text-anchor="middle">4</text>
+<text x="76" y="260" fill="#C9D1D9" font-size="14" font-weight="700" text-anchor="start">GND</text>
+<text x="140" y="260" fill="#E9EDF1" font-size="12" text-anchor="start">Masse</text>
+<circle cx="52" cy="295" r="13" fill="#2A3038" stroke="#272E36" stroke-width="2"/>
+<text x="52" y="300" fill="#8D97A2" font-size="13" font-weight="700" text-anchor="middle">5</text>
+<text x="76" y="300" fill="#5E6873" font-size="14" font-weight="700" text-anchor="start">RXD</text>
+<text x="140" y="300" fill="#8D97A2" font-size="12" text-anchor="start">nicht anschließen</text>
+<circle cx="52" cy="335" r="13" fill="#C9D1D9" stroke="#272E36" stroke-width="2"/>
+<text x="52" y="340" fill="#1E1206" font-size="13" font-weight="700" text-anchor="middle">6</text>
+<text x="76" y="340" fill="#C9D1D9" font-size="14" font-weight="700" text-anchor="start">GND</text>
+<text x="140" y="340" fill="#E9EDF1" font-size="12" text-anchor="start">Masse → Panel-GND</text>
+<circle cx="324" cy="135" r="5" fill="#3C8DFF"/>
+<circle cx="324" cy="335" r="5" fill="#E9EDF1"/>
+<rect x="380" y="60" width="260" height="200" rx="10" fill="#20262D" stroke="#F3A43B" stroke-width="2"/>
+<text x="396" y="86" fill="#F3A43B" font-size="14.5" font-weight="700" text-anchor="start">Spannungsteiler (falls nötig)</text>
+<text x="396" y="104" fill="#8D97A2" font-size="12" text-anchor="start">voltage divider if level &gt; 3,3 V</text>
+<rect x="440" y="125" width="0" height="0"/>
+<path d="M324,135 L470,135" fill="none" stroke="#3C8DFF" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="470" y="150" width="70" height="20" rx="3" fill="#2A3038" stroke="#8D97A2" stroke-width="2"/>
+<text x="505" y="165" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="middle">R1</text>
+<path d="M470,135 L470,160 L470,160" fill="none" stroke="#3C8DFF" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M540,160 L600,160 L600,135 L740,135" fill="none" stroke="#3C8DFF" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="590" y="185" width="20" height="50" rx="3" fill="#2A3038" stroke="#8D97A2" stroke-width="2"/>
+<text x="625" y="215" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">R2</text>
+<path d="M600,160 L600,185" fill="none" stroke="#3C8DFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M600,235 L600,335" fill="none" stroke="#8D97A2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M324,335 L740,335" fill="none" stroke="#8D97A2" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="396" y="252" fill="#8D97A2" font-size="11.5" text-anchor="start">Pegel vorher messen · measure first</text>
+<rect x="740" y="60" width="236" height="330" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="754" y="86" fill="#E9EDF1" font-size="16" font-weight="700" text-anchor="start">Panel</text>
+<text x="754" y="106" fill="#8D97A2" font-size="12.5" text-anchor="start">freie serielle Schnittstelle</text>
+<circle cx="740" cy="135" r="5" fill="#E9EDF1"/>
+<text x="752" y="139.5" fill="#E9EDF1" font-size="13.5" text-anchor="start">RX-Pin (frei wählbar)</text>
+<circle cx="740" cy="335" r="5" fill="#E9EDF1"/>
+<text x="752" y="339.5" fill="#E9EDF1" font-size="13.5" text-anchor="start">GND</text>
+<text x="754" y="375" fill="#5E6873" font-size="11.5" text-anchor="start">TX bleibt frei · TX not used</text>
+<rect x="24" y="410" width="466" height="120" rx="14" fill="#181D22" stroke="#FF6A5C" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="44" y="438" fill="#FF6A5C" font-size="15" font-weight="700" text-anchor="start">Pin 2 (VBAT+) nicht nutzen</text>
+<text x="44" y="462" fill="#E9EDF1" font-size="12.5" text-anchor="start">Pin 2 führt Batteriespannung – nicht zur Versorgung des Panels.</text>
+<text x="44" y="481" fill="#E9EDF1" font-size="12.5" text-anchor="start">Höchstens 50 mA je Pin. Pin 3 frei lassen.</text>
+<text x="44" y="506" fill="#8D97A2" font-size="12" text-anchor="start">pin 2 carries battery voltage – never use it as supply</text>
+<rect x="510" y="410" width="466" height="120" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="530" y="438" fill="#E9EDF1" font-size="15" font-weight="700" text-anchor="start">Einrichten · setup</text>
+<text x="530" y="462" fill="#E9EDF1" font-size="12.5" text-anchor="start">Einstellungen → Votronic → Display-Link: Schnittstelle, RX-Pin.</text>
+<text x="530" y="481" fill="#E9EDF1" font-size="12.5" text-anchor="start">1000 Baud, 8N1 – das Panel liest nur. Serieller Befehl: votronic</text>
+<text x="530" y="506" fill="#8D97A2" font-size="12" text-anchor="start">Pegel über 3,3 V: Teiler R1/R2 so wählen, dass am RX max. 3,3 V liegen.</text>
+</svg>

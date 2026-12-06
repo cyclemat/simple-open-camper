@@ -35,6 +35,16 @@ Bluetooth to the SCU (see above).
 
 ![Wiring Alde on the LIN bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_alde.svg)
 
+![RJ12 pinout Alde](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_alde.svg)
+
+**Hobby wiring diagram (CI-BUS)** – details on the page [Hobby](EN-Vehicle-Hobby):
+
+![Wiring Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
+
+**Votronic wiring diagram (Display Link)** – details on the page [Votronic](EN-Votronic):
+
+![Wiring Votronic Display Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)
+
 **LIN transceiver** (TJA1020/TJA1021 ready-made module; MCP2025 likewise):
 
 | Transceiver | Connection |

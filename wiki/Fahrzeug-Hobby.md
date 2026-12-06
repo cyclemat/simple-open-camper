@@ -22,6 +22,8 @@
 
 ## Verkabelung (CI-BUS)
 
+![Anschlussplan Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
+
 **Grundregeln**
 
 - Die Pins des ESP32 vertragen nur **3,3 V**. Den Bus nie direkt anschließen: LIN (12 V) nur über einen

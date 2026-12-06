@@ -22,6 +22,8 @@
 
 ## Wiring (CI-BUS)
 
+![Wiring Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
+
 **Basic rules**
 
 - The ESP32 pins only tolerate **3.3 V**. Never connect the bus directly: LIN (12 V) only through a

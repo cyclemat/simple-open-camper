@@ -16,6 +16,13 @@
   **Votronic Ladebooster** – am Panel legt **„Kacheln anlegen“** alles auf einmal an. Serieller Befehl `votronic`.
 - Protokoll: [`docs/protokolle/votronic.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/votronic.md).
 
+## Verkabelung (Display-Link)
+
+![Anschlussplan Votronic Display-Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)
+
+Belegung der Buchse (Draufsicht): 1 TXD (zum RX des Panels), 2 VBAT+ (nicht zur Versorgung!), 3 frei lassen, 4 GND,
+5 RXD, 6 GND. Höchstens 50 mA je Pin. Freie Pins je Panel: [Kabelanschlüsse](Kabelanschluesse).
+
 ---
 
 ← Zurück zur [Startseite](Home)
