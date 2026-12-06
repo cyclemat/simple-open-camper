@@ -44,6 +44,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - ⚡ **Weboberfläche startet schneller** *(Beta)*: Das Panel schickt die Seite mit einer Kennung. Browser und App
   laden sie nur nach einem Firmware-Update neu, sonst kommt nur ein kurzes „unverändert“ – spürbar vor allem
   über Tailscale von unterwegs. Die App „S.O.C. Live“ nutzt das ab Version 0.2.29 (neu in `release/soc-live.apk`).
+- 📱 **App „S.O.C. Live“ hochkant lesbar** *(Beta, Issue #11)*: Hochkant stehen die Kacheln jetzt in Originalgröße
+  untereinander (meist zwei nebeneinander) und lassen sich scrollen, statt dass das ganze Panel winzig verkleinert
+  wird; die Seiten-Reiter bleiben oben. Quer bleibt alles wie am Panel. Victron-Übersicht, Heizungsseite sowie
+  runde und Raster-Displays werden weiter als Ganzes gezeigt. Die Android-App dreht sich dafür jetzt auch auf
+  Panel-Seiten hochkant (bisher fest quer). Neu in `release/soc-live.apk`; iPhone-App ab 0.2.30.
 - 🔍 **Debug-Log mit Speicherübersicht**: Panels schreiben einmal gut eine Minute nach dem Start (bzw. nach dem
   Einschalten des Logs) die Speichertabelle der Startschritte und alle Tasks mit Stack-Reserve ins Log – wie `boot`
   und `tasks` an der Konsole, nur ohne Kabel. Hilft bei knappem internem RAM (Issue #9).
