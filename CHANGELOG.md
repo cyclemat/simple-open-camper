@@ -43,7 +43,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   neuen Stand von allein – bisher erst nach dem Neuladen der Seite.
 - ⚡ **Weboberfläche startet schneller** *(Beta)*: Das Panel schickt die Seite mit einer Kennung. Browser und App
   laden sie nur nach einem Firmware-Update neu, sonst kommt nur ein kurzes „unverändert“ – spürbar vor allem
-  über Tailscale von unterwegs. Die App „S.O.C. Live“ nutzt das ab ihrer nächsten Version.
+  über Tailscale von unterwegs. Die App „S.O.C. Live“ nutzt das ab Version 0.2.29 (neu in `release/soc-live.apk`).
 - 🔍 **Debug-Log mit Speicherübersicht**: Panels schreiben einmal gut eine Minute nach dem Start (bzw. nach dem
   Einschalten des Logs) die Speichertabelle der Startschritte und alle Tasks mit Stack-Reserve ins Log – wie `boot`
   und `tasks` an der Konsole, nur ohne Kabel. Hilft bei knappem internem RAM (Issue #9).

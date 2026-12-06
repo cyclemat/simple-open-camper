@@ -17,7 +17,7 @@ so, wie das Panel sie berechnet** (Werte, Farben, Pegel), quer über den ganzen 
 
 **Installieren und einrichten**
 
-1. [`release/soc-live.apk`](https://github.com/cyclemat/simple-open-camper/blob/main/release/soc-live.apk) aufs Handy laden und öffnen (Android 7 oder neuer, 64 Bit;
+1. [`release/soc-live.apk`](https://github.com/cyclemat/simple-open-camper/raw/main/release/soc-live.apk) aufs Handy laden und öffnen (Android 7 oder neuer, 64 Bit;
    „Installation aus unbekannten Quellen“ einmal erlauben).
 2. Hinweise lesen und bestätigen.
 3. **„Mit Tailscale anmelden“** – der Browser öffnet die Tailscale-Anmeldung, das Handy erscheint als **soc-live** in
