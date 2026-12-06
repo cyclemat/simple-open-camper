@@ -8,9 +8,9 @@
 #include "../i18n/i18n.h"
 
 // Masse wie die Anzeige im Wasserwaagen-Fenster (ui_victron.cpp lvl_build), hier 1,5-fach (bei 1024 Pixel Breite)
-static const float SC = 1.5f * LCD_H_RES / 1024.0f;
-static int P(float v) { return (int)lroundf(v * SC); }
-static const float BR = 66;   // Ausschlag der Libelle bei 3 Grad (vor dem Vergroessern)
+static const float LEV_SC = 1.5f * LCD_H_RES / 1024.0f;
+static int LEVP(float v) { return (int)lroundf(v * LEV_SC); }
+static const float LEV_BR = 66;   // Ausschlag der Libelle bei 3 Grad (vor dem Vergroessern)
 
 namespace {
 struct LevelPageUi {
@@ -61,9 +61,9 @@ static lv_obj_t *box(lv_obj_t *par, int x, int y, int w, int h, int r, lv_color_
 
 static lv_obj_t *text(lv_obj_t *par, const char *t, float cx, float y, lv_color_t c) {   // waagerecht um cx zentriert
   lv_obj_t *l = ui_label(par, t, F_SMALL, c);
-  lv_obj_set_width(l, P(120));
+  lv_obj_set_width(l, LEVP(120));
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_set_pos(l, P(cx) - P(60), P(y));
+  lv_obj_set_pos(l, LEVP(cx) - LEVP(60), LEVP(y));
   return l;
 }
 
@@ -110,8 +110,8 @@ static void show() {
   }
   int bx = 0, by = 0;
   if (has) {
-    bx = (int)lroundf(fmaxf(-1.0f, fminf(1.0f, v.lv_roll / 3.0f)) * P(BR));
-    by = (int)lroundf(fmaxf(-1.0f, fminf(1.0f, v.lv_pitch / 3.0f)) * P(BR));
+    bx = (int)lroundf(fmaxf(-1.0f, fminf(1.0f, v.lv_roll / 3.0f)) * LEVP(LEV_BR));
+    by = (int)lroundf(fmaxf(-1.0f, fminf(1.0f, v.lv_pitch / 3.0f)) * LEVP(LEV_BR));
   }
   lv_obj_align(s_l.bubble, LV_ALIGN_CENTER, bx, by);
   lv_obj_set_style_bg_color(s_l.bubble, sc, 0);
@@ -151,42 +151,42 @@ void ui_levelpage_build(lv_obj_t *parent) {
   lv_obj_set_width(s_l.note, LCD_H_RES - 32);
   lv_obj_set_style_text_align(s_l.note, LV_TEXT_ALIGN_CENTER, 0);
   lv_label_set_long_mode(s_l.note, LV_LABEL_LONG_DOT);
-  lv_obj_align(s_l.note, LV_ALIGN_TOP_MID, 0, P(10));
+  lv_obj_align(s_l.note, LV_ALIGN_TOP_MID, 0, LEVP(10));
   s_l.deg = ui_label(root, "", F_BODY, C_TEXT2);
   lv_obj_set_width(s_l.deg, LCD_H_RES - 32);
   lv_obj_set_style_text_align(s_l.deg, LV_TEXT_ALIGN_CENTER, 0);
-  lv_obj_align_to(s_l.deg, s_l.note, LV_ALIGN_OUT_BOTTOM_MID, 0, P(4));
+  lv_obj_align_to(s_l.deg, s_l.note, LV_ALIGN_OUT_BOTTOM_MID, 0, LEVP(4));
   // Anzeige: Draufsicht (380 x 210) und Libelle (180), zusammen 380 + 30 + 210 breit, waagerecht mittig
-  const int VW = P(380), VH = P(210), GAP = P(30), LW = P(210);
-  int x0 = (LCD_H_RES - (VW + GAP + LW)) / 2;
-  int y0 = UI_CONTENT_H - VH - P(28);   // unten Platz fuer die Seitenpunkte
-  lv_obj_t *top = box(root, x0, y0, VW, VH, P(16), C_BG);
+  const int vw = LEVP(380), vh = LEVP(210), gap = LEVP(30), lw = LEVP(210);
+  int x0 = (LCD_H_RES - (vw + gap + lw)) / 2;
+  int y0 = UI_CONTENT_H - vh - LEVP(28);   // unten Platz fuer die Seitenpunkte
+  lv_obj_t *top = box(root, x0, y0, vw, vh, LEVP(16), C_BG);
   lv_obj_set_style_border_width(top, 1, 0);
   lv_obj_set_style_border_color(top, C_LINE, 0);
   if (s_l.type == 0) {   // Wohnwagen: Deichsel mit Stuetzrad links, eine Achse
-    s_l.dp[0].x = P(96); s_l.dp[0].y = P(75);
-    s_l.dp[1].x = P(40); s_l.dp[1].y = P(105);
-    s_l.dp[2].x = P(96); s_l.dp[2].y = P(135);
+    s_l.dp[0].x = LEVP(96); s_l.dp[0].y = LEVP(75);
+    s_l.dp[1].x = LEVP(40); s_l.dp[1].y = LEVP(105);
+    s_l.dp[2].x = LEVP(96); s_l.dp[2].y = LEVP(135);
     lv_obj_t *ln = lv_line_create(top);
     lv_line_set_points(ln, s_l.dp, 3);
-    lv_obj_set_style_line_width(ln, P(4), 0);
+    lv_obj_set_style_line_width(ln, LEVP(4), 0);
     lv_obj_set_style_line_color(ln, C_TEXT3, 0);
     lv_obj_set_style_line_rounded(ln, true, 0);
-    box(top, P(96), P(45), P(270), P(120), P(18), C_FIELD);
-    s_l.wheel[0] = box(top, P(212), P(31), P(50), P(14), P(4), C_TEXT3);
-    s_l.wheel[1] = box(top, P(212), P(165), P(50), P(14), P(4), C_TEXT3);
-    s_l.wheel[2] = box(top, P(26), P(91), P(28), P(28), P(14), C_FIELD);
-    lv_obj_set_style_border_width(s_l.wheel[2], P(3), 0);
+    box(top, LEVP(96), LEVP(45), LEVP(270), LEVP(120), LEVP(18), C_FIELD);
+    s_l.wheel[0] = box(top, LEVP(212), LEVP(31), LEVP(50), LEVP(14), LEVP(4), C_TEXT3);
+    s_l.wheel[1] = box(top, LEVP(212), LEVP(165), LEVP(50), LEVP(14), LEVP(4), C_TEXT3);
+    s_l.wheel[2] = box(top, LEVP(26), LEVP(91), LEVP(28), LEVP(28), LEVP(14), C_FIELD);
+    lv_obj_set_style_border_width(s_l.wheel[2], LEVP(3), 0);
     s_l.wlbl[0] = text(top, "", 237, 6, C_TEXT2);
     s_l.wlbl[1] = text(top, "", 237, 182, C_TEXT2);
     s_l.wlbl[2] = text(top, "", 60, 38, C_TEXT2);
     text(top, "Deichsel", 60, 150, C_TEXT3);
   } else {               // Reisemobil: Fahrerhaus links, vier Raeder (vorne rechts, vorne links, hinten rechts, hinten links)
-    box(top, P(20), P(45), P(346), P(120), P(20), C_FIELD);
-    box(top, P(20), P(45), P(70), P(120), P(20), lv_color_hex(0x2A3138));
+    box(top, LEVP(20), LEVP(45), LEVP(346), LEVP(120), LEVP(20), C_FIELD);
+    box(top, LEVP(20), LEVP(45), LEVP(70), LEVP(120), LEVP(20), lv_color_hex(0x2A3138));
     const int X[4] = {62, 62, 274, 274}, Y[4] = {31, 165, 31, 165};
     for (int k = 0; k < 4; k++) {
-      s_l.wheel[k] = box(top, P(X[k]), P(Y[k]), P(54), P(14), P(4), C_TEXT3);
+      s_l.wheel[k] = box(top, LEVP(X[k]), LEVP(Y[k]), LEVP(54), LEVP(14), LEVP(4), C_TEXT3);
       s_l.wlbl[k] = text(top, "", X[k] + 27, Y[k] == 31 ? 6 : 182, C_TEXT2);
     }
   }
@@ -194,28 +194,28 @@ void ui_levelpage_build(lv_obj_t *parent) {
   text(top, "rechts", 330, 6, C_TEXT3);
   text(top, "links", 330, 182, C_TEXT3);
   // Libelle: Ring bei 2 Grad, gruener Bereich in der Mitte, die Blase wandert zur hoeheren Seite
-  lv_obj_t *lib = box(root, x0 + VW + GAP, y0, LW, LW, LV_RADIUS_CIRCLE, C_BG);
+  lv_obj_t *lib = box(root, x0 + vw + gap, y0, lw, lw, LV_RADIUS_CIRCLE, C_BG);
   lv_obj_set_style_border_width(lib, 2, 0);
   lv_obj_set_style_border_color(lib, lv_color_hex(0x2E3740), 0);
-  lv_obj_t *r1 = box(lib, 0, 0, P(BR * 4 / 3), P(BR * 4 / 3), LV_RADIUS_CIRCLE, C_BG);
+  lv_obj_t *r1 = box(lib, 0, 0, LEVP(LEV_BR * 4 / 3), LEVP(LEV_BR * 4 / 3), LV_RADIUS_CIRCLE, C_BG);
   lv_obj_set_style_border_width(r1, 1, 0);
   lv_obj_set_style_border_color(r1, C_LINE, 0);
   lv_obj_center(r1);
-  lv_obj_t *hl = box(lib, 0, 0, P(180), 1, 0, C_LINE);
+  lv_obj_t *hl = box(lib, 0, 0, LEVP(180), 1, 0, C_LINE);
   lv_obj_center(hl);
-  lv_obj_t *vl = box(lib, 0, 0, 1, P(180), 0, C_LINE);
+  lv_obj_t *vl = box(lib, 0, 0, 1, LEVP(180), 0, C_LINE);
   lv_obj_center(vl);
-  lv_obj_t *gz = box(lib, 0, 0, P(32), P(32), LV_RADIUS_CIRCLE, C_BG);
+  lv_obj_t *gz = box(lib, 0, 0, LEVP(32), LEVP(32), LV_RADIUS_CIRCLE, C_BG);
   lv_obj_set_style_bg_opa(gz, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(gz, 2, 0);
   lv_obj_set_style_border_color(gz, C_GREEN, 0);
   lv_obj_center(gz);
   lv_obj_t *f = ui_label(lib, s_l.type == 0 ? "Deichsel" : "Front", F_SMALL, C_TEXT3);
-  lv_obj_align(f, LV_ALIGN_TOP_MID, 0, P(8));
+  lv_obj_align(f, LV_ALIGN_TOP_MID, 0, LEVP(8));
   lv_obj_t *h = ui_label(lib, "Heck", F_SMALL, C_TEXT3);
-  lv_obj_align(h, LV_ALIGN_BOTTOM_MID, 0, -P(8));
-  s_l.bubble = box(lib, 0, 0, P(26), P(26), LV_RADIUS_CIRCLE, C_TEXT3);
-  lv_obj_set_style_shadow_width(s_l.bubble, P(14), 0);
+  lv_obj_align(h, LV_ALIGN_BOTTOM_MID, 0, -LEVP(8));
+  s_l.bubble = box(lib, 0, 0, LEVP(26), LEVP(26), LV_RADIUS_CIRCLE, C_TEXT3);
+  lv_obj_set_style_shadow_width(s_l.bubble, LEVP(14), 0);
   lv_obj_set_style_shadow_opa(s_l.bubble, LV_OPA_60, 0);
   lv_obj_center(s_l.bubble);
   bubble_all(root);
