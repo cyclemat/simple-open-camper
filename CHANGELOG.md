@@ -3,6 +3,34 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.30 – 2026-12-06
+
+**Neu**
+- 📐 **Wasserwaage als ganze Seite** *(Beta)*: Im Editor eine Seite auf „Ganze Seite: Wasserwaage“ stellen – das
+  Panel zeigt dann groß den nächsten Schritt („Rechts 2,5 cm anheben“) in Grün/Bernstein/Rot, die Neigung längs und
+  quer, die Draufsicht mit Zentimetern an den Rädern bzw. am Stützrad und die Libelle. Live-Ansicht und App zeigen
+  dieselbe Seite mit echten Werten (jede Sekunde neu). Für Panels ab 800 Pixel Breite (nicht rund, nicht
+  Victron-Edition). Ist die Wasserwaage nicht eingerichtet, steht dort ein Hinweis.
+
+**Verbessert**
+- 📱 **App „S.O.C. Live“ hochkant auch für ganze Seiten** *(Beta)*: Victron-Übersicht, Heizungsseite und Wasserwaage
+  werden hochkant nicht mehr als kleines Querbild in der Mitte gezeigt, sondern füllen die Breite: Victron-Kurzinfo,
+  Übersicht, Füllstände und Meldungen untereinander mit den Reitern fest unten, die Heizung mit den Funktionstasten
+  unter den Werten, die Wasserwaage mit Draufsicht und Libelle untereinander. Neu in `release/soc-live.apk`;
+  iPhone-App ab 0.2.30.
+- 🖼️ **Hintergrundbilder auch in den Einstellungen** *(Beta)*: Einstellungen → Anzeige → „Hintergrundbilder“ zeigt
+  alle Seiten mit Vorschau; je Seite „Bild wählen“, „Ersetzen“ und „Entfernen“ (gleicher Dialog wie im Editor:
+  zuschneiden, abdunkeln). Jede Seite kann ihr eigenes Bild haben. Victron-Übersicht und Heizungsseite haben keinen
+  Hintergrund und fehlen deshalb in der Liste. Bisher ging das nur im Editor über die Seiten-Eigenschaften.
+- 📸 **Bildschirmfoto für alle Panels** *(Beta)*: In der Weboberfläche unter Einstellungen → Info → „Bildschirmfoto
+  herunterladen“ (BMP, ohne Kabel). Über USB mit dem seriellen Befehl `screenshot` – bisher nur in der Victron-Edition
+  und der Display-Testfirmware, jetzt auf allen Panels mit Bildspeicher (nicht CrowPanel 1,46" und Freenove 2,8").
+  Die Daten gehen jetzt lauflängenkodiert und auf der Schnittstelle zurück, über die der Befehl kam, damit es auch über
+  USB-Seriell-Wandler mit 115200 Baud in vertretbarer Zeit geht.
+- 🧰 **`tools/screenshot.py` neu** *(Beta)*: sucht die seriellen Schnittstellen selbst und lässt eine auswählen,
+  speichert als PNG im Bilder-Ordner des Benutzers (Windows auch bei verschobenem Ordner, macOS `~/Pictures`, Linux
+  XDG-Bilderordner) und fragt, wohin, wenn es den nicht gibt. Neue Wiki-Seite „Werkzeuge“ (DE/EN).
+
 ## 0.2.29 – 2026-12-06
 
 **Neu**

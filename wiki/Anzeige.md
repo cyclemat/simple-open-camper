@@ -8,6 +8,10 @@
 - **Eigenes Logo** (PNG) und **eigene Symbole** – siehe [Symbole](Symbole).
 - **Eigenes Startbild** *(Beta, seit 0.2.28)*: **Startbild → Bild wählen …** – beliebiges Bild, der Browser bringt es
   auf die Bildschirmgröße; liegt auf der SD-Karte bzw. im Panel – siehe [Startbild](Startbild#-eigenes-startbild-hochladen-seit-0228-beta).
+- **Hintergrundbilder** *(Beta, ab 0.2.30)*: jede Seite kann ein eigenes Bild haben (Grundriss, Foto). Unter
+  **Hintergrundbilder** stehen alle Seiten mit Vorschau, je Seite **Bild wählen** bzw. **Ersetzen** und **Entfernen**;
+  das Bild wird zugeschnitten und abgedunkelt. Geht auch im Editor: Seite antippen, dann rechts **Hintergrund**.
+  Victron-Übersicht und Heizungsseite haben keinen Hintergrund.
 - **LED-Ring** (rundes Panel): Warnen ab … %.
 - **Kopfleiste** an/aus und **Netzwerkname** des Panels.
 

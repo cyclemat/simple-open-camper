@@ -35,6 +35,7 @@
 #include "../audio.h"         // WITH_AUDIO
 #include "ui_gxov.h"          // WITH_GXOV: Seite "Victron-Übersicht"
 #include "ui_heatpage.h"      // WITH_HEATPAGE: Seite "Heizung"
+#include "ui_levelpage.h"     // WITH_LEVELPAGE: Seite "Wasserwaage"
 // Victron-Edition: kein Zigbee-Text im Programm (Funktion dort nicht eingebaut)
 #if WITH_ZB_DIRECT
 #define ZBD_OFFLINE_TXT tr("Zigbee-Modul nicht verbunden")
@@ -838,15 +839,16 @@ static int onboard_mode() {
   if (net_mode() != NET_AP && net_mode() != NET_OFF && g_settings.wifi_ssid.isEmpty()) return OB_WIFI;
   if (!SOC_VICTRON_EDITION && g_settings.mqtt_on && !settings_mqtt_configured()) return OB_MQTT;
   size_t total = 0;
-  bool gx_page = false;   // Seite "Victron-Übersicht" (ui_gxov.cpp) braucht keine Kacheln
+  bool gx_page = false;   // ganze Seiten (Victron-Übersicht, Heizung, Wasserwaage) brauchen keine Kacheln
   for (auto &p : s_lay.pages) {
     total += p.tiles.size();
-    gx_page |= (WITH_GXOV && p.kind == "gx") || (WITH_HEATPAGE && p.kind == "heat");
+    gx_page |= (WITH_GXOV && p.kind == "gx") || (WITH_HEATPAGE && p.kind == "heat") || (WITH_LEVELPAGE && p.kind == "level");
   }
   if (!SOC_VICTRON_EDITION && total == 0 && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
   if (total == 0 && !gx_page) return OB_EMPTY_ALL;
   if (s_page < (int)s_lay.pages.size() && s_lay.pages[s_page].tiles.empty() &&
-      !(WITH_GXOV && s_lay.pages[s_page].kind == "gx") && !(WITH_HEATPAGE && s_lay.pages[s_page].kind == "heat"))
+      !(WITH_GXOV && s_lay.pages[s_page].kind == "gx") && !(WITH_HEATPAGE && s_lay.pages[s_page].kind == "heat") &&
+      !(WITH_LEVELPAGE && s_lay.pages[s_page].kind == "level"))
     return OB_EMPTY_PAGE;
   return OB_NONE;
 }
@@ -1838,6 +1840,9 @@ void ui_main_rebuild() {
 #if WITH_HEATPAGE
   ui_heatpage_forget();
 #endif
+#if WITH_LEVELPAGE
+  ui_levelpage_forget();
+#endif
 
   const Page &pg = s_lay.pages[s_page];
   const lv_img_dsc_t *dsc = pg.bg ? bg_get(pg.id) : nullptr;
@@ -1865,6 +1870,12 @@ void ui_main_rebuild() {
 #if WITH_HEATPAGE
   if (pg.kind == "heat") {   // ganze Seite Heizung statt Kacheln
     ui_heatpage_build(s_content);
+    return;
+  }
+#endif
+#if WITH_LEVELPAGE
+  if (pg.kind == "level") {   // ganze Seite Wasserwaage statt Kacheln
+    ui_levelpage_build(s_content);
     return;
   }
 #endif

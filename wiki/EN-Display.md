@@ -8,6 +8,10 @@
 - **Own logo** (PNG) and **own icons** – see [Splash screen and icons](EN-Splash-and-Icons).
 - **Custom splash screen** *(beta, since 0.2.28)*: **Startbild → Bild wählen …** – any image, the browser scales it to
   the screen size; stored on the SD card or in the panel – see [Splash screen and icons](EN-Splash-and-Icons).
+- **Background images** *(beta, from 0.2.30)*: every page can have its own image (floor plan, photo). Under
+  **Background images** all pages are listed with a preview, each with **Choose image** or **Replace** and **Remove**;
+  the image is cropped and darkened. Also in the editor: tap the page, then **Background** on the right. The Victron
+  overview and the heating page have no background.
 - **LED ring** (round panel): warn from … %.
 - **Header bar** on/off and the panel's **network name**.
 

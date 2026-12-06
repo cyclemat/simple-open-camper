@@ -72,7 +72,7 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
     pg.name = std::string(p["name"] | "Seite").substr(0, 32);
     pg.bg = p["bg"] | false;
     std::string kind = p["kind"] | "";
-    if (kind == "gx" || kind == "heat") pg.kind = kind;   // ganze Seite: Victron-Uebersicht bzw. Heizung
+    if (kind == "gx" || kind == "heat" || kind == "level") pg.kind = kind;   // ganze Seite: Victron, Heizung, Wasserwaage
     for (JsonVariant h : p["hide"].as<JsonArray>()) {
       const char *k = h | "";
       if (*k && pg.hide.size() < 48) pg.hide.push_back(std::string(k).substr(0, 64));

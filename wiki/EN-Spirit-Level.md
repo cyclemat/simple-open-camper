@@ -15,6 +15,11 @@ Shows how unlevel the vehicle stands and **what to do**:
   the wheels and a bubble level.
 - **In the browser and the app** *(from 0.2.29, beta)*: the same top view with bubble level in the web interface
   (Settings → Spirit level) and in the live view or the "S.O.C. Live" app (tap the tile), refreshed every second.
+- **As a whole page** *(from 0.2.30, beta)*: in the editor pick a page and switch on **"Whole page: spirit level"**
+  under **Page content** on the right, then save. The panel then shows the next step large in the status colour, the
+  tilt along/across, the top view with centimetres and the bubble level – handy while manoeuvring on the pitch. Live
+  view and app show the same page with values; the app in portrait puts top view and bubble level below each other.
+  Panels with at least 800 pixels width only (not round, not the Victron edition).
 
 **Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
 sensors; uses its accelerometer, data format 5).

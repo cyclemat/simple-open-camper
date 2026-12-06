@@ -13,6 +13,11 @@ Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
   Draufsicht mit Zentimetern an den Rädern und Libelle.
 - **Im Browser und in der App** *(ab 0.2.29, Beta)*: dieselbe Draufsicht mit Libelle in der Weboberfläche
   (Einstellungen → Wasserwaage) und in der Live-Ansicht bzw. App „S.O.C. Live“ (Kachel antippen), jede Sekunde neu.
+- **Als ganze Seite** *(ab 0.2.30, Beta)*: Im Editor eine Seite wählen und rechts unter **Inhalt der Seite** den
+  Schalter **„Ganze Seite: Wasserwaage“** einschalten, speichern. Das Panel zeigt dann groß den nächsten Schritt in der
+  Zustandsfarbe, darunter die Neigung längs/quer, die Draufsicht mit Zentimetern und die Libelle – praktisch beim
+  Rangieren auf dem Stellplatz. Live-Ansicht und App zeigen dieselbe Seite mit Werten, die App hochkant mit Draufsicht
+  und Libelle untereinander. Nur Panels ab 800 Pixel Breite (nicht rund, nicht Victron-Edition).
 
 ## Sensor
 

@@ -69,6 +69,7 @@
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include "esp_heap_caps.h"
+#include <time.h>
 #include "esp_http_server.h"
 #include "esp_ota_ops.h"
 #include "esp_system.h"
@@ -78,6 +79,7 @@
 #include "ui/ui.h"
 #include "ui/ui_gxov.h"   // WITH_GXOV
 #include "ui/ui_heatpage.h"   // WITH_HEATPAGE
+#include "ui/ui_levelpage.h"  // WITH_LEVELPAGE
 #include "mqtt_broker.h"
 #include <Preferences.h>
 #include <atomic>
@@ -220,6 +222,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["grid"] = UI_GRID;           // > 1: kleines Rechteck (Freenove 320x240), Ablauf wie rund, aber 2 x 2 Kacheln
   d["lcd_w"] = LCD_H_RES;
   d["lcd_h"] = LCD_V_RES;
+  d["screenshot"] = board_framebuffer() != nullptr;   // Debug: /api/screenshot
   d["knob"] = (bool)UI_KNOB;
   d["ledring"] = UI_LEDRING;          // Anzahl LEDs im Ring, 0 = keiner
   d["web_setup"] = (bool)UI_WEB_SETUP; // kein Einstellungsmenue am Display: alles hier im Browser
@@ -307,6 +310,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["shb"] = (bool)WITH_SHELLY_BLE;
   d["feat"]["gxov"] = (bool)WITH_GXOV;   // Seiten-Art "Victron-Übersicht" (ui/ui_gxov.cpp)
   d["feat"]["heatpage"] = (bool)WITH_HEATPAGE;   // Seiten-Art "Heizung" (ui/ui_heatpage.cpp)
+  d["feat"]["levelpage"] = (bool)WITH_LEVELPAGE;   // Seiten-Art "Wasserwaage" (ui/ui_levelpage.cpp)
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -861,6 +865,58 @@ static esp_err_t h_bg_post(httpd_req_t *req) {
   app_post(EV_BG_CHANGED, nullptr, page.c_str());
   if (!ok) return send_err(req, "500 Internal Server Error", on_sd ? "Schreiben auf die SD-Karte fehlgeschlagen" : "Speichern im Flash fehlgeschlagen");
   return send_ok(req);
+}
+
+// ---------------------------------------------------------------- Screenshot (Debug)
+// GET /api/screenshot = Bildspeicher als BMP (24 Bit) zum Herunterladen. Liest direkt aus dem PSRAM, Puffer fuer ein
+// paar Zeilen nur waehrend der Uebertragung. Ohne Bildspeicher (SPI-Displays) 404.
+static esp_err_t h_screenshot_get(httpd_req_t *req) {
+  const uint16_t *fb = (const uint16_t *)board_framebuffer();
+  if (!fb) return send_err(req, "404 Not Found", "Dieses Display hat keinen Bildspeicher");
+  const int w = LCD_H_RES, h = LCD_V_RES, rows = 4;
+  const size_t stride = ((size_t)w * 3 + 3) & ~(size_t)3;
+  uint8_t *buf = (uint8_t *)heap_caps_malloc(stride * rows, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!buf) return send_err(req, "500 Internal Server Error", "Kein Speicher");
+  memset(buf, 0, stride * rows);
+  uint8_t hd[54] = {'B', 'M'};
+  auto le32 = [&](int at, uint32_t v) { for (int i = 0; i < 4; i++) hd[at + i] = (uint8_t)(v >> (8 * i)); };
+  le32(2, 54 + stride * h);   // Dateigroesse
+  le32(10, 54);               // Beginn der Pixel
+  le32(14, 40);               // BITMAPINFOHEADER
+  le32(18, w);
+  le32(22, h);                // positiv = unterste Zeile zuerst
+  hd[26] = 1;                 // Ebenen
+  hd[28] = 24;                // Bit je Pixel
+  le32(34, stride * h);
+  le32(38, 2835);             // 72 dpi
+  le32(42, 2835);
+  char name[64];
+  time_t now = time(nullptr);
+  struct tm t;
+  if (now > 1700000000 && localtime_r(&now, &t)) strftime(name, sizeof(name), "screenshot-%Y%m%d-%H%M%S.bmp", &t);
+  else snprintf(name, sizeof(name), "screenshot-%lu.bmp", (unsigned long)(millis() / 1000));
+  std::string cd = std::string("attachment; filename=\"") + name + "\"";
+  httpd_resp_set_type(req, "image/bmp");
+  httpd_resp_set_hdr(req, "Content-Disposition", cd.c_str());
+  httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+  esp_err_t e = httpd_resp_send_chunk(req, (const char *)hd, sizeof(hd));
+  for (int y = h - 1; e == ESP_OK && y >= 0;) {
+    int n = 0;
+    for (; n < rows && y >= 0; n++, y--) {
+      const uint16_t *src = fb + (size_t)y * w;
+      uint8_t *d = buf + stride * n;
+      for (int x = 0; x < w; x++) {
+        uint16_t px = src[x];
+        uint8_t r = (px >> 11) & 31, g = (px >> 5) & 63, b = px & 31;
+        *d++ = (uint8_t)((b << 3) | (b >> 2));
+        *d++ = (uint8_t)((g << 2) | (g >> 4));
+        *d++ = (uint8_t)((r << 3) | (r >> 2));
+      }
+    }
+    e = httpd_resp_send_chunk(req, (const char *)buf, stride * n);
+  }
+  heap_caps_free(buf);
+  return e == ESP_OK ? httpd_resp_send_chunk(req, nullptr, 0) : e;
 }
 
 // ---------------------------------------------------------------- Eigenes Startbild (seit 0.2.28)
@@ -3462,6 +3518,7 @@ void web_start() {
   reg("/api/bg", HTTP_GET, h_bg_get);
   reg("/api/bg", HTTP_POST, h_bg_post);
   reg("/api/splash", HTTP_GET, h_splash_get);
+  reg("/api/screenshot", HTTP_GET, h_screenshot_get);
   reg("/api/splash", HTTP_POST, h_splash_post);
 #if WITH_USER_ICONS
   reg("/api/icons", HTTP_GET, h_icons_get);

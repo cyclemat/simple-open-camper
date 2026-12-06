@@ -167,6 +167,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 ### Technical
 - [Configuration (modules, languages)](EN-Configuration)
 - [Troubleshooting and maintenance](EN-Troubleshooting)
+- [Tools (screenshot, flasher)](EN-Tools)
 - [REST API](EN-REST-API)
 
 ### Project

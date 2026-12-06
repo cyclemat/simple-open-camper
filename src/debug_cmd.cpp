@@ -38,9 +38,6 @@
 #define HAS_C6 0
 #endif
 
-#ifndef DISPLAY_TESTING
-#define DISPLAY_TESTING 0
-#endif
 
 static char s_line[32];
 static uint8_t s_len = 0;
@@ -92,10 +89,17 @@ static void print_tasks() {
   heap_caps_free(t);
 }
 
-// ---------------------------------------------------------------- Screenshot (nur Display-Tests)
-// Schickt den Bildspeicher roh ueber USB: "SOCSHOT <b> <h> RGB565\n", Pixel (little endian), "\nSOCEND\n".
-// Abholen mit tools/screenshot.py. Liest direkt aus dem PSRAM – kein zusaetzlicher Speicher.
-#if DISPLAY_TESTING
+// ---------------------------------------------------------------- Screenshot (alle Panels mit Bildspeicher)
+// Schickt den Bildspeicher ueber die Schnittstelle, auf der der Befehl kam:
+//   "SOCSHOT <b> <h> RLE565\n", dann Laeufe [Anzahl 1..255][Pixel RGB565, little endian], am Ende "\nSOCEND\n".
+// Die Lauflaengen machen es bei der Oberflaeche (grosse gleichfarbige Flaechen) meist viel kleiner – wichtig ueber
+// UART mit 115200 Baud. Abholen mit tools/screenshot.py. Liest direkt aus dem PSRAM, nur ein kleiner Puffer auf dem
+// Stack. Ohne Bildspeicher (SPI-Displays: CrowPanel 1.46", Freenove 2.8") gibt es nur einen Hinweis.
+#ifndef WITH_SCREENSHOT
+#define WITH_SCREENSHOT 1
+#endif
+static uint8_t s_src = 0;   // woher der letzte Befehl kam: 0 = USB des Chips (Serial/JTAG), 1 = Serial
+#if WITH_SCREENSHOT
 static bool jtag_write(const uint8_t *p, size_t n) {
   while (n) {
     uint32_t t0 = millis();
@@ -111,20 +115,47 @@ static bool jtag_write(const uint8_t *p, size_t n) {
   return true;
 }
 
+static bool shot_write(const uint8_t *p, size_t n) {
+  if (s_src == 0) return jtag_write(p, n);
+  return Serial.write(p, n) == n;
+}
+
 static void send_screenshot() {
-  const uint8_t *fb = (const uint8_t *)board_framebuffer();
+  const uint16_t *fb = (const uint16_t *)board_framebuffer();
   if (!fb) {
-    log_printf("Kein Bildspeicher\n");
+    log_printf("Screenshot: dieses Display hat keinen Bildspeicher\n");
     return;
   }
   char head[48];
-  int hn = snprintf(head, sizeof(head), "SOCSHOT %d %d RGB565\n", LCD_H_RES, LCD_V_RES);
+  int hn = snprintf(head, sizeof(head), "SOCSHOT %d %d RLE565\n", LCD_H_RES, LCD_V_RES);
   uint32_t t0 = millis();
-  bool ok = jtag_write((const uint8_t *)head, hn);
-  size_t total = (size_t)LCD_H_RES * LCD_V_RES * 2;
-  for (size_t pos = 0; ok && pos < total; pos += 4096) ok = jtag_write(fb + pos, total - pos < 4096 ? total - pos : 4096);
-  if (ok) jtag_write((const uint8_t *)"\nSOCEND\n", 8);
-  log_printf("Screenshot %s (%lu ms)\n", ok ? "gesendet" : "abgebrochen", (unsigned long)(millis() - t0));
+  bool ok = shot_write((const uint8_t *)head, hn);
+  const size_t total = (size_t)LCD_H_RES * LCD_V_RES;
+  uint8_t buf[384];   // 128 Laeufe
+  size_t bn = 0, pos = 0, bytes = 0;
+  uint8_t flushes = 0;
+  while (ok && pos < total) {
+    const uint16_t px = fb[pos];
+    size_t run = 1;
+    while (run < 255 && pos + run < total && fb[pos + run] == px) run++;
+    buf[bn++] = (uint8_t)run;
+    buf[bn++] = px & 0xFF;
+    buf[bn++] = px >> 8;
+    pos += run;
+    if (bn == sizeof(buf)) {
+      ok = shot_write(buf, bn);
+      bytes += bn;
+      bn = 0;
+      if (++flushes == 0) vTaskDelay(1);   // alle 256 Puffer kurz abgeben (Watchdog der Leerlauf-Tasks)
+    }
+  }
+  if (ok && bn) {
+    ok = shot_write(buf, bn);
+    bytes += bn;
+  }
+  if (ok) ok = shot_write((const uint8_t *)"\nSOCEND\n", 8);
+  log_printf("Screenshot %s (%u KB, %lu ms)\n", ok ? "gesendet" : "abgebrochen", (unsigned)(bytes / 1024),
+             (unsigned long)(millis() - t0));
 }
 #endif
 
@@ -360,7 +391,7 @@ static void run(const char *cmd) {
     log_printf("Touch: 20 s lang Rohwerte und Gesten ausgeben - jetzt wischen/tippen\n");
     board_touch_debug(20000);
 #endif
-#if DISPLAY_TESTING
+#if WITH_SCREENSHOT
   } else if (!strcmp(cmd, "screenshot")) {
     send_screenshot();
 #endif
@@ -399,7 +430,7 @@ static void run(const char *cmd) {
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
     log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s\n",
-               WITH_VOTRONIC ? ", votronic" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", DISPLAY_TESTING ? ", screenshot (tools/screenshot.py)" : "",
+               WITH_VOTRONIC ? ", votronic" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin)" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
@@ -431,9 +462,13 @@ void debug_poll() {
   while (usb_serial_jtag_ll_rxfifo_data_available()) {
     uint32_t n = usb_serial_jtag_ll_read_rxfifo(b, sizeof(b));
     if (!n) break;
+    s_src = 0;
     for (uint32_t i = 0; i < n; i++) feed((char)b[i]);
   }
-  while (Serial.available()) feed((char)Serial.read());   // UART0 (Stiftleiste / USB-Seriell-Wandler)
+  while (Serial.available()) {
+    s_src = 1;
+    feed((char)Serial.read());
+  }   // UART0 (Stiftleiste / USB-Seriell-Wandler)
   // Debug-Log an: einmal gut 60 s nach dem Start (WLAN, MQTT, Bluetooth laufen dann) Startschritte und Tasks ins Log –
   // zeigt ohne serielles Kabel, wohin der interne RAM geht (Issue #9). Spaeter eingeschaltet: einmal danach.
   static bool s_mem_done = false, s_was_on = false;

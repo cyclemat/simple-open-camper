@@ -131,6 +131,7 @@
 **Technik**
 - [Konfiguration (Module, Sprachen)](Konfiguration)
 - [Fehlersuche und Wartung](Fehlersuche)
+- [Werkzeuge (Screenshot, Flasher)](Werkzeuge)
 - [REST-API](REST-API)
 
 **Projekt**

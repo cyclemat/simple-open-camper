@@ -5,7 +5,7 @@
 //   boot                 freier interner RAM nach jedem Startschritt (siehe debug_mark)
 //   ble                  20 s lang alle Bluetooth-Geraete in Reichweite zaehlen (Pakete/s, Hersteller)
 //   hymer                Hymer-Verbindung: Kopplung, Status, gesehene SCU-Kandidaten
-//   screenshot           nur Display-Tests: Bildspeicher roh senden (tools/screenshot.py)
+//   screenshot           Bildspeicher senden (Lauflaengen, tools/screenshot.py); auch im Browser: /api/screenshot
 //   sockets              belegte Netzwerk-Sockets mit Port und Gegenstelle (Vorrat am P4: 16 fuer alles)
 //   log on|off           Debug-Log (SD-Karte) ein-/ausschalten, "log" = Stand und Dateien, "log zeigen" = letzte 8 KB
 //   reboot               Panel neu starten

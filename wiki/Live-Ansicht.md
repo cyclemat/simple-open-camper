@@ -14,6 +14,8 @@
   oder eigene Symbole geändert, zeigt eine offene Live-Ansicht nach wenigen Sekunden den neuen Stand – ohne Neuladen.
 - **Ganze Seiten** *(ab 0.2.29, Beta)*: Eine Seite „Victron-Übersicht“ zeigt in der Live-Ansicht echte Werte mit
   Kurzinfo, Übersicht, Füllständen und Meldungen (siehe [GX Display Emulation](GX-Display-Emulation)), eine Seite
-  „Heizung“ die Heizung mit Bedienung. Bisher war dort nur eine Vorschau ohne Werte zu sehen.
+  „Heizung“ die Heizung mit Bedienung. Bisher war dort nur eine Vorschau ohne Werte zu sehen. Ab 0.2.30 *(Beta)*
+  auch eine Seite „Wasserwaage“ (siehe [Wasserwaage](Wasserwaage)); hochkant ordnet die App ganze Seiten
+  untereinander an, statt sie klein in die Mitte zu setzen.
 - **Schneller Start** *(ab 0.2.29, Beta)*: Die Seite selbst wird nur nach einem Firmware-Update neu übertragen, sonst
   kommen nur noch die Werte. Das merkt man vor allem über Tailscale.
