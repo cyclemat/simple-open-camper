@@ -16,14 +16,20 @@ ports of a satellite called **"BT-Geräte"** – each with the device name in fr
 | **Junctek KG-F / KH-F** battery monitor (module "BTG…") | connection | voltage, current (+ charge / − discharge), power, remaining capacity, time left, temperature |
 | **LevelMate Pro** leveling sensor | connection, read only | tilt side and front/rear in cm, temperature |
 | **Xantrex Freedom X / XC** inverter-charger (name "ID…") | connection | AC in/out, load W and %, battery, charge current, state of charge, frequency, mode; **inverter on/off** |
+| **SkyRC spirit level** RVLevel / RVbalance ("Berger Smart Level" app) *(from 0.2.31)* | connection, read only | tilt side and front/rear in degrees, battery – also usable as sensor for the [spirit level](EN-Spirit-Level) |
+| **SkyRC battery monitor** BatterySense, BatMonitor, BVM02, BVM48, CarCell *(from 0.2.31)* | connection, read only | voltage, temperature |
+| **Berger/HY leveling sensor** RVLeveler, HY_EasyLevel ("Berger Smart" app) *(from 0.2.31)* | connection | tilt side and front/rear in degrees, adjustment per corner in cm, battery, temperature – also usable as sensor for the [spirit level](EN-Spirit-Level) |
+| **Berger/HY axle-load scale** Berger Smart Scale ("Berger Smart" app) *(from 0.2.31)* | connection | weight in kg at the selected wheel, wheel number, battery |
+| **Berger/HY tyre pressure** ("Berger Smart" app) *(from 0.2.31, beta, untested, unclear)* | listen | **raw values** only: voltage, pressure, temperature, acceleration – the conversion is not known yet, see below |
 
 Not included: BM6 (different key), Junctek KM-F (Wi-Fi only), Xiaomi with old encryption (v2/v3).
 Xiaomi sensors with **pvvx/ATC firmware** already work via [BTHome](EN-Sensor-BTHome).
 
 ## Connection
 
-Bluetooth only, no wires. Close the vendor app on your phone if the device needs a connection (Junctek, LevelMate, Xantrex) –
-it only talks to one device. The panel keeps at most **one** such connection at a time.
+Bluetooth only, no wires. Close the vendor app on your phone if the device needs a connection (Junctek, LevelMate, Xantrex,
+SkyRC, Berger/HY) – it only talks to one device. The panel keeps at most **one** such connection at a time and **takes turns**
+(see "Good to know").
 
 ## Setup
 
@@ -37,8 +43,27 @@ it only talks to one device. The panel keeps at most **one** such connection at 
 
 - Junctek: the shunt has no state of charge in % – the remaining capacity in Ah is shown.
 - Govee H5074/H5179 only send values on request – the panel then scans actively (a bit more radio traffic).
+- **Several devices with a connection** *(from 0.2.31, beta)*: the panel takes turns. With only one device set up,
+  it stays connected. If others are waiting, each gets about **1 minute**, the sensor of the
+  [spirit level](EN-Spirit-Level) **5 minutes**. The SkyRC battery monitor is only read briefly **every 2 minutes**.
+  Values of devices that are not connected right now stay on screen (they count as current for up to 5 minutes).
+  A device that does not answer is retried with growing pauses.
+- **Power stations and batteries come first:** the devices here only connect if one Bluetooth slot stays free
+  afterwards (the panel has 3, the round one 5). Power stations, batteries (BMS) and Victron control still get
+  through.
+- SkyRC and Berger/HY: the sign of the tilt is not yet checked on a device. For the spirit level it does not matter –
+  the setup wizard sets the direction itself.
+- **Berger/HY tyre pressure** *(beta, untested, unclear)*: the sensor is detected, but the meaning of the bytes is
+  not known yet – raw numbers are shown. If you have one: please send a debug log (see below), ideally with the
+  pressure the app shows at the same time.
+- **SkyRC, Berger/HY: no values or odd values?** It may already work – or it needs a debug log:
+  [turn on the debug log](EN-Troubleshooting) (Editor → Settings → Info), add the device, wait a few minutes,
+  download the log and send it on [Discord](https://discord.gg/wvPvU5Mc6G). The panel then records the raw data of the
+  device, so the conversion can be checked.
 - Protocols and sources (all MIT or Apache, own implementation):
-  [docs/protokolle/blesens.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/blesens.md).
+  [docs/protokolle/blesens.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/blesens.md);
+  SkyRC and Berger/HY: [docs/protokolle/berger_skyrc_gasolina.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/berger_skyrc_gasolina.md)
+  (protocol knowledge from the vendor apps, own implementation).
 
 ---
 

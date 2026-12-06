@@ -29,57 +29,74 @@
 {"Lüftet", "Ventilating"},  // src/autoterm.cpp:291
 {"Unbekannter Zustand", "Unknown state"},  // src/autoterm.cpp:292
 {"Autoterm", "Autoterm"},  // src/autoterm.cpp:331
-{"Alte Verschlüsselung (MiBeacon v2/v3) wird nicht unterstützt", "Old encryption (MiBeacon v2/v3) is not supported"},  // src/blesens.cpp:227
-{"Bindkey fehlt", "Bindkey missing"},  // src/blesens.cpp:231
-{"Bindkey passt nicht", "Bindkey does not match"},  // src/blesens.cpp:253
-{"Luftfeuchte", "Humidity"},  // src/blesens.cpp:371
-{"Batterie", "Battery"},  // src/blesens.cpp:372
-{"Spannung", "Voltage"},  // src/blesens.cpp:375
-{"Ladestand", "State of charge"},  // src/blesens.cpp:376
-{"Strom", "Current"},  // src/blesens.cpp:381
-{"Restkapazität", "Remaining capacity"},  // src/blesens.cpp:383
-{"Ah", "Ah"},  // src/blesens.cpp:383
-{"Restzeit", "Time left"},  // src/blesens.cpp:384
-{"AC-Eingang", "AC input"},  // src/blesens.cpp:389
-{"AC-Ausgang", "AC output"},  // src/blesens.cpp:390
-{"Last", "Load"},  // src/blesens.cpp:391
-{"Auslastung", "Load"},  // src/blesens.cpp:392
-{"Ladestrom", "Charge current"},  // src/blesens.cpp:394
-{"Frequenz", "Frequency"},  // src/blesens.cpp:396
-{"Hz", "Hz"},  // src/blesens.cpp:396
-{"lädt nicht", "not charging"},  // src/blesens.cpp:397
-{"Konstantstrom", "Constant current"},  // src/blesens.cpp:397
-{"Konstantspannung", "Constant voltage"},  // src/blesens.cpp:397
-{"Erhaltung", "Float"},  // src/blesens.cpp:397
-{"Ausgleich", "Equalize"},  // src/blesens.cpp:397
-{"Pause", "Pause"},  // src/blesens.cpp:397
-{"Einschalten", "Switch on"},  // src/blesens.cpp:400
-{"Bereitschaft", "Standby"},  // src/blesens.cpp:401
-{"Netzbetrieb", "Mains mode"},  // src/blesens.cpp:402
-{"Batteriebetrieb", "Battery mode"},  // src/blesens.cpp:403
-{"Störung", "Fault"},  // src/blesens.cpp:404
-{"Energiesparen", "Power saving"},  // src/blesens.cpp:405
-{"Wechselrichter", "Inverter"},  // src/blesens.cpp:414
-{"Neigung seitlich", "Tilt sideways"},  // src/blesens.cpp:425
-{"Neigung vorn/hinten", "Tilt front/rear"},  // src/blesens.cpp:426
-{"Schalter nicht gefunden.", "Switch not found."},  // src/blesens.cpp:438
-{"Xantrex ist gerade nicht verbunden.", "Xantrex is not connected right now."},  // src/blesens.cpp:442
-{"Bluetooth", "Bluetooth"},  // src/blesens.cpp:448
-{"Govee", "Govee"},  // src/blesens.cpp:478
-{"Inkbird", "Inkbird"},  // src/blesens.cpp:479
-{"Xiaomi (MiBeacon)", "Xiaomi (MiBeacon)"},  // src/blesens.cpp:480
-{"BM2 Batteriewächter", "BM2 battery monitor"},  // src/blesens.cpp:481
-{"Junctek KG-F/KH-F", "Junctek KG-F/KH-F"},  // src/blesens.cpp:482
-{"LevelMate Pro", "LevelMate Pro"},  // src/blesens.cpp:483
-{"Xantrex Freedom X", "Xantrex Freedom X"},  // src/blesens.cpp:484
-{"Empfängt", "Receiving"},  // src/blesens.cpp:501
-{"Verbinde …", "Connecting …"},  // src/blesens.cpp:502
-{"Wartet (nur eine Verbindung gleichzeitig)", "Waiting (only one connection at a time)"},  // src/blesens.cpp:503
-{"Kein Empfang", "No reception"},  // src/blesens.cpp:504
-{"nicht erreichbar – App am Handy schließen", "not reachable – close the app on the phone"},  // src/blesens.cpp:680
-{"Dienst 1910 fehlt", "Service 1910 missing"},  // src/blesens.cpp:690
-{"Dienst AA10 fehlt", "Service AA10 missing"},  // src/blesens.cpp:705
-{"BT-Geräte", "BT devices"},  // src/blesens.h:25
+{"Alte Verschlüsselung (MiBeacon v2/v3) wird nicht unterstützt", "Old encryption (MiBeacon v2/v3) is not supported"},  // src/blesens.cpp:273
+{"Bindkey fehlt", "Bindkey missing"},  // src/blesens.cpp:277
+{"Bindkey passt nicht", "Bindkey does not match"},  // src/blesens.cpp:299
+{"Luftfeuchte", "Humidity"},  // src/blesens.cpp:485
+{"Batterie", "Battery"},  // src/blesens.cpp:486
+{"Spannung", "Voltage"},  // src/blesens.cpp:489
+{"Ladestand", "State of charge"},  // src/blesens.cpp:490
+{"Strom", "Current"},  // src/blesens.cpp:495
+{"Restkapazität", "Remaining capacity"},  // src/blesens.cpp:497
+{"Ah", "Ah"},  // src/blesens.cpp:497
+{"Restzeit", "Time left"},  // src/blesens.cpp:498
+{"AC-Eingang", "AC input"},  // src/blesens.cpp:503
+{"AC-Ausgang", "AC output"},  // src/blesens.cpp:504
+{"Last", "Load"},  // src/blesens.cpp:505
+{"Auslastung", "Load"},  // src/blesens.cpp:506
+{"Ladestrom", "Charge current"},  // src/blesens.cpp:508
+{"Frequenz", "Frequency"},  // src/blesens.cpp:510
+{"Hz", "Hz"},  // src/blesens.cpp:510
+{"lädt nicht", "not charging"},  // src/blesens.cpp:511
+{"Konstantstrom", "Constant current"},  // src/blesens.cpp:511
+{"Konstantspannung", "Constant voltage"},  // src/blesens.cpp:511
+{"Erhaltung", "Float"},  // src/blesens.cpp:511
+{"Ausgleich", "Equalize"},  // src/blesens.cpp:511
+{"Pause", "Pause"},  // src/blesens.cpp:511
+{"Einschalten", "Switch on"},  // src/blesens.cpp:514
+{"Bereitschaft", "Standby"},  // src/blesens.cpp:515
+{"Netzbetrieb", "Mains mode"},  // src/blesens.cpp:516
+{"Batteriebetrieb", "Battery mode"},  // src/blesens.cpp:517
+{"Störung", "Fault"},  // src/blesens.cpp:518
+{"Energiesparen", "Power saving"},  // src/blesens.cpp:519
+{"Wechselrichter", "Inverter"},  // src/blesens.cpp:528
+{"Neigung seitlich", "Tilt sideways"},  // src/blesens.cpp:540
+{"Neigung vorn/hinten", "Tilt front/rear"},  // src/blesens.cpp:541
+{"Ausgleich vorne links", "Adjust front left"},  // src/blesens.cpp:544
+{"Ausgleich vorne rechts", "Adjust front right"},  // src/blesens.cpp:544
+{"Ausgleich hinten links", "Adjust rear left"},  // src/blesens.cpp:544
+{"Ausgleich hinten rechts", "Adjust rear right"},  // src/blesens.cpp:545
+{"Spannung (roh)", "Voltage (raw)"},  // src/blesens.cpp:555
+{"Druck (roh)", "Pressure (raw)"},  // src/blesens.cpp:556
+{"Temperatur (roh)", "Temperature (raw)"},  // src/blesens.cpp:557
+{"Beschleunigung (roh)", "Acceleration (raw)"},  // src/blesens.cpp:558
+{"Gewicht", "Weight"},  // src/blesens.cpp:561
+{"Rad", "Wheel"},  // src/blesens.cpp:562
+{"Schalter nicht gefunden.", "Switch not found."},  // src/blesens.cpp:579
+{"Xantrex ist gerade nicht verbunden.", "Xantrex is not connected right now."},  // src/blesens.cpp:583
+{"Bluetooth", "Bluetooth"},  // src/blesens.cpp:589
+{"Govee", "Govee"},  // src/blesens.cpp:619
+{"Inkbird", "Inkbird"},  // src/blesens.cpp:620
+{"Xiaomi (MiBeacon)", "Xiaomi (MiBeacon)"},  // src/blesens.cpp:621
+{"BM2 Batteriewächter", "BM2 battery monitor"},  // src/blesens.cpp:622
+{"Junctek KG-F/KH-F", "Junctek KG-F/KH-F"},  // src/blesens.cpp:623
+{"LevelMate Pro", "LevelMate Pro"},  // src/blesens.cpp:624
+{"Xantrex Freedom X", "Xantrex Freedom X"},  // src/blesens.cpp:625
+{"SkyRC Wasserwaage", "SkyRC spirit level"},  // src/blesens.cpp:626
+{"SkyRC Batteriewächter", "SkyRC battery monitor"},  // src/blesens.cpp:627
+{"Berger/HY Nivellier-Kreisel", "Berger/HY leveling sensor"},  // src/blesens.cpp:628
+{"Berger/HY Achslast-Waage", "Berger/HY axle-load scale"},  // src/blesens.cpp:629
+{"Berger/HY Reifendruck (roh)", "Berger/HY tyre pressure (raw)"},  // src/blesens.cpp:630
+{"Empfängt", "Receiving"},  // src/blesens.cpp:647
+{"Verbinde …", "Connecting …"},  // src/blesens.cpp:648
+{"Wartet (nur eine Verbindung gleichzeitig, reihum)", "Waiting (one connection at a time, taking turns)"},  // src/blesens.cpp:649
+{"Kein Empfang", "No reception"},  // src/blesens.cpp:650
+{"Werbung", "Advert"},  // src/blesens.cpp:756
+{"nicht erreichbar – App am Handy schließen", "not reachable – close the app on the phone"},  // src/blesens.cpp:875
+{"Dienst 1910 fehlt", "Service 1910 missing"},  // src/blesens.cpp:885
+{"Dienst FFF0 fehlt", "Service FFF0 missing"},  // src/blesens.cpp:896
+{"Dienst AA10 fehlt", "Service AA10 missing"},  // src/blesens.cpp:919
+{"BT-Geräte", "BT devices"},  // src/blesens.h:30
 {"-Wunused-function", "-Wunused-function"},  // src/bms.cpp:4
 {"Super B", "Super B"},  // src/bms.cpp:24
 {"Power Quarry / Shentec", "Power Quarry / Shentec"},  // src/bms.cpp:26
@@ -116,242 +133,246 @@
 {"Truma Cooler C69", "Truma Cooler C69"},  // src/bms.cpp:58
 {"Dometic CFX", "Dometic CFX"},  // src/bms.cpp:59
 {"Engel", "Engel"},  // src/bms.cpp:60
-{"Thetford iNDUS", "Thetford iNDUS"},  // src/bms.cpp:61
-{"Liontron EKOcast", "Liontron EKOcast"},  // src/bms.cpp:62
-{"Akku am CAN-Bus", "Battery on CAN bus"},  // src/bms.cpp:63
-{"Akku an RS485", "Battery on RS485"},  // src/bms.cpp:64
-{"Akku", "Battery"},  // src/bms.cpp:65
-{"SuperB", "SuperB"},  // src/bms.cpp:144
-{"super b", "super b"},  // src/bms.cpp:145
-{"Warte …", "Waiting …"},  // src/bms.cpp:238
-{"Verbunden", "Connected"},  // src/bms.cpp:469
-{"lesen ", "read"},  // src/bms.cpp:541
-{"schreiben ", "write"},  // src/bms.cpp:542
-{"ohne-Antw ", "no-resp"},  // src/bms.cpp:543
-{"notify ", "notify "},  // src/bms.cpp:544
-{"Super B Epsilon V2", "Super B Epsilon V2"},  // src/bms.cpp:582
-{"Super B ", "Super B "},  // src/bms.cpp:672
-{" – Schreiben abgelehnt", " – write rejected"},  // src/bms.cpp:746
-{" – nichts empfangen", " – nothing received"},  // src/bms.cpp:748
-{" – empfangen %u B:", " – received %u B:"},  // src/bms.cpp:750
-{"Anmeldung abgelehnt – dieser Akku wird noch nicht unterstuetzt", "Login rejected – this battery is not supported yet"},  // src/bms.cpp:1021
-{" (MAC umgedreht)", " (MAC reversed)"},  // src/bms.cpp:1028
-{"Passwort abgelehnt – bitte neu eintragen", "Password rejected – please enter it again"},  // src/bms.cpp:1035
-{"Das Passwort muss 6 Zeichen haben", "The password must have 6 characters"},  // src/bms.cpp:1039
-{"mit-Antw", "with-resp"},  // src/bms.cpp:1075
-{"JBD, Variante FFF0", "JBD, variant FFF0"},  // src/bms.cpp:1111
-{"JBD, Variante FFE0", "JBD, variant FFE0"},  // src/bms.cpp:1112
-{"Dieselheizung FFE0", "Diesel heater FFE0"},  // src/bms.cpp:1253
-{"Dieselheizung FFE0/FFE2", "Diesel heater FFE0/FFE2"},  // src/bms.cpp:1254
-{"Dieselheizung FFF0", "Diesel heater FFF0"},  // src/bms.cpp:1258
-{"Hcalory MVP2", "Hcalory MVP2"},  // src/bms.cpp:1264
-{"Hcalory MVP2, BDF7", "Hcalory MVP2, BDF7"},  // src/bms.cpp:1265
-{"Verbindung getrennt", "Connection closed"},  // src/bms.cpp:1500
-{"Kopplung abgelehnt – braucht der Akku eine PIN?", "Pairing rejected – does the battery need a PIN?"},  // src/bms.cpp:1509
-{"Akku verlangt eine Kopplungs-PIN – bitte eintragen", "Battery requires a pairing PIN – please enter it"},  // src/bms.cpp:1528
-{"vom Bluetooth-Stack abgelehnt", "rejected by the Bluetooth stack"},  // src/bms.cpp:1538
-{"Unbekannte Protokollversion ", "Unknown protocol version"},  // src/bms.cpp:1732
-{"Unverschluesselt, obwohl ein Schluessel eingetragen ist – Paket verworfen", "Unencrypted although a key is set – packet discarded"},  // src/bms.cpp:1758
-{"Verschluesselt – Schluessel aus der Simarine-App (32 Zeichen) als PIN / Passwort eintragen", "Encrypted – enter the key from the Simarine app (32 characters) as PIN / password"},  // src/bms.cpp:1764
-{"Warte auf Geraetedaten …", "Waiting for device data …"},  // src/bms.cpp:1768
-{"Schluessel passt nicht", "Key does not match"},  // src/bms.cpp:1783
-{"Kein gueltiger Fuellstand", "No valid level"},  // src/bms.cpp:1791
-{"Zelle zu hoch (Ausgleich)", "cell too high (balancing)"},  // src/bms.cpp:1869
-{"Zelle zu tief", "cell too low"},  // src/bms.cpp:1869
-{"Akku zu hoch", "battery too high"},  // src/bms.cpp:1869
-{"Akku zu tief", "battery too low"},  // src/bms.cpp:1870
-{"zu warm", "too warm"},  // src/bms.cpp:1870
-{"zu kalt", "too cold"},  // src/bms.cpp:1870
-{"Ueberstrom Laden", "overcurrent charging"},  // src/bms.cpp:1870
-{"Ueberstrom Entladen", "overcurrent discharging"},  // src/bms.cpp:1871
-{"0x%04X", "0x%04X"},  // src/bms.cpp:1878
-{"ab Werk", "factory default"},  // src/bms.cpp:1892
-{" (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)", " (base firmware – according to Liontron, flash again with LIONFlash)"},  // src/bms.cpp:1895
-{"Gefunden: Akku am CAN-Bus%s%s", "Found: battery on CAN bus%s%s"},  // src/bms.cpp:1948
-{"Akku am CAN-Bus (", "Battery on CAN bus ("},  // src/bms.cpp:2013
-{"CAN ist aus – für Akkus am CAN-Bus in den Einstellungen einschalten (Buchse „USB“ dann aus, Flashen über „UART“)", "CAN is off – switch it on in the settings for batteries on the CAN bus (“USB” socket then off, flash via “UART”)"},  // src/bms.cpp:2044
-{"CAN eingeschaltet (500 kbit/s, Panel antwortet wie ein Wechselrichter) – für Akkus am CAN-Bus", "CAN switched on (500 kbit/s, panel replies like an inverter) – for batteries on the CAN bus"},  // src/bms.cpp:2052
-{"CAN eingeschaltet (500 kbit/s, nur mithören) – für Akkus am CAN-Bus", "CAN switched on (500 kbit/s, listen only) – for batteries on the CAN bus"},  // src/bms.cpp:2053
-{"CAN läuft mit %lu kbit/s – Akkus mit Pylontech-Protokoll senden mit 500 kbit/s", "CAN runs at %lu kbit/s – batteries with Pylontech protocol send at 500 kbit/s"},  // src/bms.cpp:2055
-{"Gefunden: %s", "Found: %s"},  // src/bms.cpp:2090
-{"Akku an RS485 (", "Battery on RS485 ("},  // src/bms.cpp:2108
-{"Fenster offen", "Window open"},  // src/bms.cpp:2209
-{"Fenster zu", "Window closed"},  // src/bms.cpp:2209
-{"Tür offen", "Door open"},  // src/bms.cpp:2209
-{"Tür zu", "Door closed"},  // src/bms.cpp:2209
-{"Bewegung", "Motion"},  // src/bms.cpp:2213
-{"keine Bewegung", "No motion"},  // src/bms.cpp:2213
-{"Nässe!", "Water!"},  // src/bms.cpp:2214
-{"Rauch!", "Smoke!"},  // src/bms.cpp:2215
-{"CO!", "CO!"},  // src/bms.cpp:2216
-{"Gas!", "Gas!"},  // src/bms.cpp:2217
-{"Batterie schwach", "Battery low"},  // src/bms.cpp:2218
-{"Manipulation", "Tamper"},  // src/bms.cpp:2219
-{"Erschütterung", "Vibration"},  // src/bms.cpp:2220
-{"Taster: kurz", "Button: short"},  // src/bms.cpp:2222
-{"Taster: doppelt", "Button: double"},  // src/bms.cpp:2222
-{"Taster: dreifach", "Button: triple"},  // src/bms.cpp:2222
-{"Taster: lang", "Button: long"},  // src/bms.cpp:2222
-{"Taster: sehr lang", "Button: very long"},  // src/bms.cpp:2223
-{"Taster: lang doppelt", "Button: long double"},  // src/bms.cpp:2223
-{"Taster: lang dreifach", "Button: long triple"},  // src/bms.cpp:2223
-{"Kein BTHome v2", "Not BTHome v2"},  // src/bms.cpp:2237
-{"Verschluesselt – Schluessel (32 Zeichen) als PIN / Passwort eintragen", "Encrypted – enter the key (32 characters) as PIN / password"},  // src/bms.cpp:2244
-{"Gefunden: %s \"%s\" %d dBm, %s%s%s", "Found: %s \"%s\" %d dBm, %s%s%s"},  // src/bms.cpp:2626
-{" (Super-B-Dienst)", " (Super B service)"},  // src/bms.cpp:2627
-{" ASCII", " ASCII"},  // src/bms.cpp:2627
-{" binaer", " binary"},  // src/bms.cpp:2627
-{"nicht loeschbar", "cannot be deleted"},  // src/bms.cpp:2738
-{"Verbinde %s …%s", "Connecting %s …%s"},  // src/bms.cpp:2741
-{" (gekoppelt)", " (paired)"},  // src/bms.cpp:2741
-{"Nicht erreichbar – Akku in Reichweite? App geschlossen?", "Not reachable – battery in range? App closed?"},  // src/bms.cpp:2752
-{" – PIN falsch?", " – wrong PIN?"},  // src/bms.cpp:2780
-{"Kopplung abgelehnt – PIN pruefen", "Pairing rejected – check the PIN"},  // src/bms.cpp:2782
-{"Kopplung fehlgeschlagen", "Pairing failed"},  // src/bms.cpp:2782
-{"Verbunden, aber keine Werte – siehe Protokoll", "Connected, but no values – see log"},  // src/bms.cpp:2894
-{"Verbunden, warte auf Werte …", "Connected, waiting for values …"},  // src/bms.cpp:2896
-{"Renogy ", "Renogy "},  // src/bms.cpp:2949
-{", Modell ", ", model"},  // src/bms.cpp:2975
-{"passwordA2409PW", "passwordA2409PW"},  // src/bms.cpp:3071
-{"Dieselheizung (V2.1) %s: %s", "Diesel heater (V2.1) %s: %s"},  // src/bms.cpp:3246
-{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", "Diesel heater (V2.1): login rejected – enter the PIN of the Booyood app in the PIN field (default 1234)"},  // src/bms.cpp:3260
-{"Status", "Status"},  // src/bms.cpp:3272
-{"Dieselheizung (V2.1): %s, Modus %d, %d", "Diesel heater (V2.1): %s, mode %d, %d"},  // src/bms.cpp:3283
-{"Antwort", "Response"},  // src/bms.cpp:3284
-{"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Diesel heater (V2.1): no reply to the command"},  // src/bms.cpp:3285
-{"Dieselheizung (V2.1): ausschalten", "Diesel heater (V2.1): switching off"},  // src/bms.cpp:3288
-{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", "Diesel heater (V2.1): error %d active – switching on blocked"},  // src/bms.cpp:3296
-{"Hcalory: keine Statusmeldung – PIN falsch (ab Werk 0000)? App getrennt?", "Hcalory: no status message – wrong PIN (default 0000)? App disconnected?"},  // src/bms.cpp:3384
-{"Hcalory: Fehler %d aktiv – Einschalten gesperrt", "Hcalory: error %d active – switching on blocked"},  // src/bms.cpp:3397
-{"Hcalory: Befehl gesendet", "Hcalory: command sent"},  // src/bms.cpp:3413
-{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", "Diesel heater: Booyood V2.1 protocol detected (version %d, device type %d)"},  // src/bms.cpp:3478
-{"Dieselheizung: %s", "Diesel heater: %s"},  // src/bms.cpp:3498
-{"Bitte an der Kühlbox die Settings-Taste drücken …", "Please press the Settings button on the cool box …"},  // src/bms.cpp:3605
-{"Kuehlbox: gekoppelt (Bind %u)", "Cool box: paired (bind %u)"},  // src/bms.cpp:3609
-{", Turbo", ", Turbo"},  // src/bms.cpp:3926
-{"501C002300010096%02X%02X00%02X00%02X00%02X009BAD1B00ECFFE4FF\r", ""},  // src/bms.cpp:3991
-{"Super B: Anfrage nicht gesendet", "Super B: request not sent"},  // src/bms.cpp:4059
-{"SuperSense: Init nicht bestaetigt", "SuperSense: init not confirmed"},  // src/bms.cpp:4111
-{"Fuellstand: ", "Level:"},  // src/bms.cpp:4127
-{" Byte ", " byte"},  // src/bms.cpp:4127
-{"keine Verbindung", "no connection"},  // src/bms.cpp:4132
-{"Akku verlangt vermutlich ein Passwort (wie in der App) – bitte als PIN eintragen", "The battery probably needs a password (as in the app) – please enter it as PIN"},  // src/bms.cpp:4170
-{"Bluetti ", "Bluetti "},  // src/bms.cpp:4569
-{"Low-Byte zuerst", "low byte first"},  // src/bms.cpp:4702
-{"High-Byte zuerst", "high byte first"},  // src/bms.cpp:4702
-{"Register %2u-%2u:", "Registers %2u-%2u:"},  // src/bms.cpp:4709
-{"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "EcoFlow serial number missing – please add it again via search"},  // src/bms.cpp:4799
-{"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "EcoFlow user ID missing – sign in (Power Stations)"},  // src/bms.cpp:4800
-{"~11014642E00201FD35\r", "~11014642E00201FD35\r"},  // src/bms.cpp:4994
-{"Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)", "Waiting for values … (broadcast enabled in the Simarine app? App disconnected?)"},  // src/bms.cpp:5334
-{"Warte auf Werte … (Liontron-App getrennt?)", "Waiting for values … (Liontron app disconnected?)"},  // src/bms.cpp:5335
-{"Warte auf Werte … (CAN an, 500 kbit/s, Wechselrichter am Bus?)", "Waiting for values … (CAN on, 500 kbit/s, inverter on the bus?)"},  // src/bms.cpp:5336
-{"Warte auf Werte … (RS485-Anschluss im Modus „Akku (BMS)“?)", "Waiting for values … (RS485 port in mode “Battery (BMS)”?)"},  // src/bms.cpp:5337
-{"Warte auf Werte …", "Waiting for values …"},  // src/bms.cpp:5338
-{"Keine Werte – Akku in Reichweite? Liontron-App getrennt?", "No values – battery in range? Liontron app disconnected?"},  // src/bms.cpp:5340
-{"Keine Werte vom CAN-Bus", "No values from the CAN bus"},  // src/bms.cpp:5341
-{"Keine Antwort über RS485 – Kabel, A/B vertauscht?", "No reply via RS485 – cable, A/B swapped?"},  // src/bms.cpp:5342
-{"Keine Werte – Sensor in Reichweite?", "No values – sensor in range?"},  // src/bms.cpp:5343
-{"Suche gestartet (60 s)", "Search started (60 s)"},  // src/bms.cpp:5401
-{"Ungültige Adresse", "Invalid address"},  // src/bms.cpp:5430
-{"Dieses Gerät ist schon eingerichtet", "This device is already set up"},  // src/bms.cpp:5432
-{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind", "No space left – the maximum number of Bluetooth devices is already set up"},  // src/bms.cpp:5435
-{"EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)", "Please add EcoFlow via “Search power stations” (serial number needed)"},  // src/bms.cpp:5450
-{"Eingerichtet: %s \"%s\"", "Set up: %s \"%s\""},  // src/bms.cpp:5457
-{"E-Mail und Passwort eingeben", "Enter email and password"},  // src/bms.cpp:5498
-{"Anmeldung läuft schon", "Sign-in already running"},  // src/bms.cpp:5499
-{"Melde an …", "Registering …"},  // src/bms.cpp:5502
-{"Zu wenig Speicher für die Anmeldung", "Not enough memory for sign-in"},  // src/bms.cpp:5506
-{"EcoFlow ist in dieser Firmware nicht eingebaut", "EcoFlow is not included in this firmware"},  // src/bms.cpp:5513
-{"AC", "AC"},  // src/bms.cpp:5547
-{"DC", "DC"},  // src/bms.cpp:5547
-{"Stufe", "Level"},  // src/bms.cpp:5573
-{"Soll-°C", "Target °C"},  // src/bms.cpp:5573
-{"rein ", "in "},  // src/bms.cpp:5663
-{"raus ", "out "},  // src/bms.cpp:5664
-{" ppm", " ppm"},  // src/bms.cpp:5670
-{"Fehler E", "Error E"},  // src/bms.cpp:5674
-{"an", "on"},  // src/bms.cpp:5675
-{"aus", "off"},  // src/bms.cpp:5675
-{"Stufe ", "Level"},  // src/bms.cpp:5676
-{"Soll ", "Target"},  // src/bms.cpp:5686
-{"kein Tanksensor angeschlossen", "no tank sensor connected"},  // src/bms.cpp:5697
-{" mV", " mV"},  // src/bms.cpp:5717
-{" (max)", " (max)"},  // src/bms.cpp:5729
-{" (min)", " (min)"},  // src/bms.cpp:5730
-{"Zelle ", "Cell"},  // src/bms.cpp:5731
-{"Wh", "Wh"},  // src/bms.cpp:5743
-{"Selbsttest", "Self-test"},  // src/bms.cpp:5746
-{"Zündung", "Ignition"},  // src/bms.cpp:5746
-{"läuft", "running"},  // src/bms.cpp:5746
-{"kühlt ab", "cooling down"},  // src/bms.cpp:5746
-{"lüftet", "ventilating"},  // src/bms.cpp:5746
-{"Zustand", "State"},  // src/bms.cpp:5747
-{"Betrieb", "Operation"},  // src/bms.cpp:5748
-{"Solltemperatur", "Set temperature"},  // src/bms.cpp:5750
-{"Innenraum", "Interior"},  // src/bms.cpp:5751
-{"Brennkammer", "Combustion chamber"},  // src/bms.cpp:5752
-{"CO", "CO"},  // src/bms.cpp:5754
-{"Fehler", "Fault"},  // src/bms.cpp:5755
-{" rechts", " right"},  // src/bms.cpp:5761
-{" links", " left"},  // src/bms.cpp:5761
-{"Innen", "Inside"},  // src/bms.cpp:5762
-{"Soll", "Target"},  // src/bms.cpp:5763
-{"Eco", "Eco"},  // src/bms.cpp:5765
-{"Max", "Max"},  // src/bms.cpp:5765
-{"Luftdruck", "Air pressure"},  // src/bms.cpp:5774
-{"hPa", "hPa"},  // src/bms.cpp:5774
-{"CO2", "CO2"},  // src/bms.cpp:5775
-{"Feinstaub PM2,5", "Fine dust PM2.5"},  // src/bms.cpp:5776
-{"Tage", "days"},  // src/bms.cpp:5788
-{"Meldung", "Message"},  // src/bms.cpp:5792
-{"keine", "none"},  // src/bms.cpp:5792
-{"Kartusche Spülwasser", "Flush water cartridge"},  // src/bms.cpp:5793
-{"Kartusche Grauwasser", "Grey water cartridge"},  // src/bms.cpp:5793
-{"Kartusche Schwarzwasser", "Black water cartridge"},  // src/bms.cpp:5793
-{"nicht eingesetzt", "not inserted"},  // src/bms.cpp:5796
-{"Versorgung", "Supply"},  // src/bms.cpp:5797
-{"Tank 1", "Tank 1"},  // src/bms.cpp:5802
-{"Tank 2", "Tank 2"},  // src/bms.cpp:5802
-{"Tank 3", "Tank 3"},  // src/bms.cpp:5802
-{"Tank 4", "Tank 4"},  // src/bms.cpp:5802
-{"Frischwasser", "Fresh water"},  // src/bms.cpp:5807
-{"Grauwasser", "Grey water"},  // src/bms.cpp:5807
-{"Schwarzwasser", "Black water"},  // src/bms.cpp:5807
-{"Kraftstoff", "Fuel"},  // src/bms.cpp:5807
-{"Inhalt", "Content"},  // src/bms.cpp:5808
-{"Tankart", "Tank type"},  // src/bms.cpp:5809
-{"Funk", "Radio"},  // src/bms.cpp:5810
-{"offen", "open"},  // src/bms.cpp:5810
-{"verschluesselt", "encrypted"},  // src/bms.cpp:5810
-{"Tanks", "Tanks"},  // src/bms.cpp:5813
-{"Solar", "Solar"},  // src/bms.cpp:5818
-{"Ladephase", "Charge state"},  // src/bms.cpp:5820
-{"Heute", "Today"},  // src/bms.cpp:5821
-{"Eingang", "Input"},  // src/bms.cpp:5828
-{"Ausgang", "Output"},  // src/bms.cpp:5836
-{"Netz", "Grid"},  // src/bms.cpp:5837
-{"Ladezustand", "State of charge"},  // src/bms.cpp:5840
-{"DC-Ausgang", "DC output"},  // src/bms.cpp:5849
-{"DC-Eingang", "DC input"},  // src/bms.cpp:5851
-{"Starter", "Starter"},  // src/bms.cpp:5864
-{"lädt", "charging"},  // src/bms.cpp:5880
-{"Zyklen", "Cycles"},  // src/bms.cpp:5883
-{"Gesundheit", "Health"},  // src/bms.cpp:5884
-{"Kapazität", "Capacity"},  // src/bms.cpp:5887
-{" Ah", " Ah"},  // src/bms.cpp:5888
-{"Zellen", "Cells"},  // src/bms.cpp:5890
-{"Ladegrenze", "Charge limit"},  // src/bms.cpp:5891
-{"Entladegrenze", "Discharge limit"},  // src/bms.cpp:5892
-{"0x%lX", "0x%lX"},  // src/bms.cpp:5895
-{"Alarmcode", "Alarm code"},  // src/bms.cpp:5896
-{"Alarm", "Alarm"},  // src/bms.cpp:5906
-{"entlädt", "discharging"},  // src/bms.cpp:5906
-{"Ruhe", "Idle"},  // src/bms.cpp:5906
-{", niedrig", ", low"},  // src/bms.cpp:5907
-{", Laden aus", ", charging off"},  // src/bms.cpp:5908
-{", Entladen aus", ", discharging off"},  // src/bms.cpp:5909
-{"in Ordnung", "OK"},  // src/bms.cpp:5911
+{"Berger (ASCII)", "Berger (ASCII)"},  // src/bms.cpp:61
+{"Thetford iNDUS", "Thetford iNDUS"},  // src/bms.cpp:62
+{"Liontron EKOcast", "Liontron EKOcast"},  // src/bms.cpp:63
+{"Akku am CAN-Bus", "Battery on CAN bus"},  // src/bms.cpp:64
+{"Akku an RS485", "Battery on RS485"},  // src/bms.cpp:65
+{"Akku", "Battery"},  // src/bms.cpp:66
+{"SuperB", "SuperB"},  // src/bms.cpp:145
+{"super b", "super b"},  // src/bms.cpp:146
+{"Warte …", "Waiting …"},  // src/bms.cpp:239
+{"Verbunden", "Connected"},  // src/bms.cpp:470
+{"lesen ", "read"},  // src/bms.cpp:542
+{"schreiben ", "write"},  // src/bms.cpp:543
+{"ohne-Antw ", "no-resp"},  // src/bms.cpp:544
+{"notify ", "notify "},  // src/bms.cpp:545
+{"Super B Epsilon V2", "Super B Epsilon V2"},  // src/bms.cpp:583
+{"Super B ", "Super B "},  // src/bms.cpp:673
+{" – Schreiben abgelehnt", " – write rejected"},  // src/bms.cpp:747
+{" – nichts empfangen", " – nothing received"},  // src/bms.cpp:749
+{" – empfangen %u B:", " – received %u B:"},  // src/bms.cpp:751
+{"Anmeldung abgelehnt – dieser Akku wird noch nicht unterstuetzt", "Login rejected – this battery is not supported yet"},  // src/bms.cpp:1034
+{" (MAC umgedreht)", " (MAC reversed)"},  // src/bms.cpp:1041
+{"Passwort abgelehnt – bitte neu eintragen", "Password rejected – please enter it again"},  // src/bms.cpp:1048
+{"Das Passwort muss 6 Zeichen haben", "The password must have 6 characters"},  // src/bms.cpp:1052
+{"mit-Antw", "with-resp"},  // src/bms.cpp:1088
+{"JBD, Berger FFF0", "JBD, Berger FFF0"},  // src/bms.cpp:1127
+{"JBD, Variante FFF0", "JBD, variant FFF0"},  // src/bms.cpp:1129
+{"JBD, Variante FFE0", "JBD, variant FFE0"},  // src/bms.cpp:1130
+{"Berger FFF6", "Berger FFF6"},  // src/bms.cpp:1140
+{"Dieselheizung FFE0", "Diesel heater FFE0"},  // src/bms.cpp:1295
+{"Dieselheizung FFE0/FFE2", "Diesel heater FFE0/FFE2"},  // src/bms.cpp:1296
+{"Dieselheizung FFF0", "Diesel heater FFF0"},  // src/bms.cpp:1300
+{"Hcalory MVP2", "Hcalory MVP2"},  // src/bms.cpp:1306
+{"Hcalory MVP2, BDF7", "Hcalory MVP2, BDF7"},  // src/bms.cpp:1307
+{"Verbindung getrennt", "Connection closed"},  // src/bms.cpp:1542
+{"Kopplung abgelehnt – braucht der Akku eine PIN?", "Pairing rejected – does the battery need a PIN?"},  // src/bms.cpp:1551
+{"Akku verlangt eine Kopplungs-PIN – bitte eintragen", "Battery requires a pairing PIN – please enter it"},  // src/bms.cpp:1570
+{"vom Bluetooth-Stack abgelehnt", "rejected by the Bluetooth stack"},  // src/bms.cpp:1580
+{"Unbekannte Protokollversion ", "Unknown protocol version"},  // src/bms.cpp:1774
+{"Unverschluesselt, obwohl ein Schluessel eingetragen ist – Paket verworfen", "Unencrypted although a key is set – packet discarded"},  // src/bms.cpp:1800
+{"Verschluesselt – Schluessel aus der Simarine-App (32 Zeichen) als PIN / Passwort eintragen", "Encrypted – enter the key from the Simarine app (32 characters) as PIN / password"},  // src/bms.cpp:1806
+{"Warte auf Geraetedaten …", "Waiting for device data …"},  // src/bms.cpp:1810
+{"Schluessel passt nicht", "Key does not match"},  // src/bms.cpp:1825
+{"Kein gueltiger Fuellstand", "No valid level"},  // src/bms.cpp:1833
+{"Zelle zu hoch (Ausgleich)", "cell too high (balancing)"},  // src/bms.cpp:1911
+{"Zelle zu tief", "cell too low"},  // src/bms.cpp:1911
+{"Akku zu hoch", "battery too high"},  // src/bms.cpp:1911
+{"Akku zu tief", "battery too low"},  // src/bms.cpp:1912
+{"zu warm", "too warm"},  // src/bms.cpp:1912
+{"zu kalt", "too cold"},  // src/bms.cpp:1912
+{"Ueberstrom Laden", "overcurrent charging"},  // src/bms.cpp:1912
+{"Ueberstrom Entladen", "overcurrent discharging"},  // src/bms.cpp:1913
+{"0x%04X", "0x%04X"},  // src/bms.cpp:1920
+{"ab Werk", "factory default"},  // src/bms.cpp:1934
+{" (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)", " (base firmware – according to Liontron, flash again with LIONFlash)"},  // src/bms.cpp:1937
+{"Gefunden: Akku am CAN-Bus%s%s", "Found: battery on CAN bus%s%s"},  // src/bms.cpp:1990
+{"Akku am CAN-Bus (", "Battery on CAN bus ("},  // src/bms.cpp:2055
+{"CAN ist aus – für Akkus am CAN-Bus in den Einstellungen einschalten (Buchse „USB“ dann aus, Flashen über „UART“)", "CAN is off – switch it on in the settings for batteries on the CAN bus (“USB” socket then off, flash via “UART”)"},  // src/bms.cpp:2086
+{"CAN eingeschaltet (500 kbit/s, Panel antwortet wie ein Wechselrichter) – für Akkus am CAN-Bus", "CAN switched on (500 kbit/s, panel replies like an inverter) – for batteries on the CAN bus"},  // src/bms.cpp:2094
+{"CAN eingeschaltet (500 kbit/s, nur mithören) – für Akkus am CAN-Bus", "CAN switched on (500 kbit/s, listen only) – for batteries on the CAN bus"},  // src/bms.cpp:2095
+{"CAN läuft mit %lu kbit/s – Akkus mit Pylontech-Protokoll senden mit 500 kbit/s", "CAN runs at %lu kbit/s – batteries with Pylontech protocol send at 500 kbit/s"},  // src/bms.cpp:2097
+{"Gefunden: %s", "Found: %s"},  // src/bms.cpp:2132
+{"Akku an RS485 (", "Battery on RS485 ("},  // src/bms.cpp:2150
+{"Fenster offen", "Window open"},  // src/bms.cpp:2251
+{"Fenster zu", "Window closed"},  // src/bms.cpp:2251
+{"Tür offen", "Door open"},  // src/bms.cpp:2251
+{"Tür zu", "Door closed"},  // src/bms.cpp:2251
+{"Bewegung", "Motion"},  // src/bms.cpp:2255
+{"keine Bewegung", "No motion"},  // src/bms.cpp:2255
+{"Nässe!", "Water!"},  // src/bms.cpp:2256
+{"Rauch!", "Smoke!"},  // src/bms.cpp:2257
+{"CO!", "CO!"},  // src/bms.cpp:2258
+{"Gas!", "Gas!"},  // src/bms.cpp:2259
+{"Batterie schwach", "Battery low"},  // src/bms.cpp:2260
+{"Manipulation", "Tamper"},  // src/bms.cpp:2261
+{"Erschütterung", "Vibration"},  // src/bms.cpp:2262
+{"Taster: kurz", "Button: short"},  // src/bms.cpp:2264
+{"Taster: doppelt", "Button: double"},  // src/bms.cpp:2264
+{"Taster: dreifach", "Button: triple"},  // src/bms.cpp:2264
+{"Taster: lang", "Button: long"},  // src/bms.cpp:2264
+{"Taster: sehr lang", "Button: very long"},  // src/bms.cpp:2265
+{"Taster: lang doppelt", "Button: long double"},  // src/bms.cpp:2265
+{"Taster: lang dreifach", "Button: long triple"},  // src/bms.cpp:2265
+{"Kein BTHome v2", "Not BTHome v2"},  // src/bms.cpp:2279
+{"Verschluesselt – Schluessel (32 Zeichen) als PIN / Passwort eintragen", "Encrypted – enter the key (32 characters) as PIN / password"},  // src/bms.cpp:2286
+{"Gefunden: %s \"%s\" %d dBm, %s%s%s", "Found: %s \"%s\" %d dBm, %s%s%s"},  // src/bms.cpp:2670
+{" (Super-B-Dienst)", " (Super B service)"},  // src/bms.cpp:2671
+{" ASCII", " ASCII"},  // src/bms.cpp:2671
+{" binaer", " binary"},  // src/bms.cpp:2671
+{"nicht loeschbar", "cannot be deleted"},  // src/bms.cpp:2782
+{"Verbinde %s …%s", "Connecting %s …%s"},  // src/bms.cpp:2785
+{" (gekoppelt)", " (paired)"},  // src/bms.cpp:2785
+{"Nicht erreichbar – Akku in Reichweite? App geschlossen?", "Not reachable – battery in range? App closed?"},  // src/bms.cpp:2796
+{" – PIN falsch?", " – wrong PIN?"},  // src/bms.cpp:2824
+{"Kopplung abgelehnt – PIN pruefen", "Pairing rejected – check the PIN"},  // src/bms.cpp:2826
+{"Kopplung fehlgeschlagen", "Pairing failed"},  // src/bms.cpp:2826
+{"Verbunden, aber keine Werte – siehe Protokoll", "Connected, but no values – see log"},  // src/bms.cpp:2941
+{"Verbunden, warte auf Werte …", "Connected, waiting for values …"},  // src/bms.cpp:2943
+{"Renogy ", "Renogy "},  // src/bms.cpp:2996
+{", Modell ", ", model"},  // src/bms.cpp:3022
+{"passwordA2409PW", "passwordA2409PW"},  // src/bms.cpp:3118
+{"Dieselheizung (V2.1) %s: %s", "Diesel heater (V2.1) %s: %s"},  // src/bms.cpp:3293
+{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", "Diesel heater (V2.1): login rejected – enter the PIN of the Booyood app in the PIN field (default 1234)"},  // src/bms.cpp:3307
+{"Status", "Status"},  // src/bms.cpp:3319
+{"Dieselheizung (V2.1): %s, Modus %d, %d", "Diesel heater (V2.1): %s, mode %d, %d"},  // src/bms.cpp:3330
+{"Antwort", "Response"},  // src/bms.cpp:3331
+{"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Diesel heater (V2.1): no reply to the command"},  // src/bms.cpp:3332
+{"Dieselheizung (V2.1): ausschalten", "Diesel heater (V2.1): switching off"},  // src/bms.cpp:3335
+{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", "Diesel heater (V2.1): error %d active – switching on blocked"},  // src/bms.cpp:3343
+{"Hcalory: keine Statusmeldung – PIN falsch (ab Werk 0000)? App getrennt?", "Hcalory: no status message – wrong PIN (default 0000)? App disconnected?"},  // src/bms.cpp:3431
+{"Hcalory: Fehler %d aktiv – Einschalten gesperrt", "Hcalory: error %d active – switching on blocked"},  // src/bms.cpp:3444
+{"Hcalory: Befehl gesendet", "Hcalory: command sent"},  // src/bms.cpp:3460
+{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", "Diesel heater: Booyood V2.1 protocol detected (version %d, device type %d)"},  // src/bms.cpp:3525
+{"Dieselheizung: %s", "Diesel heater: %s"},  // src/bms.cpp:3545
+{"Bitte an der Kühlbox die Settings-Taste drücken …", "Please press the Settings button on the cool box …"},  // src/bms.cpp:3652
+{"Kuehlbox: gekoppelt (Bind %u)", "Cool box: paired (bind %u)"},  // src/bms.cpp:3656
+{", Turbo", ", Turbo"},  // src/bms.cpp:3973
+{"501C002300010096%02X%02X00%02X00%02X00%02X009BAD1B00ECFFE4FF\r", ""},  // src/bms.cpp:4038
+{"Super B: Anfrage nicht gesendet", "Super B: request not sent"},  // src/bms.cpp:4106
+{"SuperSense: Init nicht bestaetigt", "SuperSense: init not confirmed"},  // src/bms.cpp:4158
+{"Fuellstand: ", "Level:"},  // src/bms.cpp:4174
+{" Byte ", " byte"},  // src/bms.cpp:4174
+{"keine Verbindung", "no connection"},  // src/bms.cpp:4179
+{"Akku verlangt vermutlich ein Passwort (wie in der App) – bitte als PIN eintragen", "The battery probably needs a password (as in the app) – please enter it as PIN"},  // src/bms.cpp:4217
+{"Bluetti ", "Bluetti "},  // src/bms.cpp:4616
+{"Low-Byte zuerst", "low byte first"},  // src/bms.cpp:4749
+{"High-Byte zuerst", "high byte first"},  // src/bms.cpp:4749
+{"Register %2u-%2u:", "Registers %2u-%2u:"},  // src/bms.cpp:4756
+{"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "EcoFlow serial number missing – please add it again via search"},  // src/bms.cpp:4846
+{"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "EcoFlow user ID missing – sign in (Power Stations)"},  // src/bms.cpp:4847
+{":015150000EFE~", ":015150000EFE~"},  // src/bms.cpp:5019
+{"~11014642E00201FD35\r", "~11014642E00201FD35\r"},  // src/bms.cpp:5082
+{"Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)", "Waiting for values … (broadcast enabled in the Simarine app? App disconnected?)"},  // src/bms.cpp:5422
+{"Warte auf Werte … (Liontron-App getrennt?)", "Waiting for values … (Liontron app disconnected?)"},  // src/bms.cpp:5423
+{"Warte auf Werte … (CAN an, 500 kbit/s, Wechselrichter am Bus?)", "Waiting for values … (CAN on, 500 kbit/s, inverter on the bus?)"},  // src/bms.cpp:5424
+{"Warte auf Werte … (RS485-Anschluss im Modus „Akku (BMS)“?)", "Waiting for values … (RS485 port in mode “Battery (BMS)”?)"},  // src/bms.cpp:5425
+{"Warte auf Werte …", "Waiting for values …"},  // src/bms.cpp:5426
+{"Keine Werte – Akku in Reichweite? Liontron-App getrennt?", "No values – battery in range? Liontron app disconnected?"},  // src/bms.cpp:5428
+{"Keine Werte vom CAN-Bus", "No values from the CAN bus"},  // src/bms.cpp:5429
+{"Keine Antwort über RS485 – Kabel, A/B vertauscht?", "No reply via RS485 – cable, A/B swapped?"},  // src/bms.cpp:5430
+{"Keine Werte – Sensor in Reichweite?", "No values – sensor in range?"},  // src/bms.cpp:5431
+{"Suche gestartet (60 s)", "Search started (60 s)"},  // src/bms.cpp:5489
+{"Ungültige Adresse", "Invalid address"},  // src/bms.cpp:5518
+{"Dieses Gerät ist schon eingerichtet", "This device is already set up"},  // src/bms.cpp:5520
+{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind", "No space left – the maximum number of Bluetooth devices is already set up"},  // src/bms.cpp:5523
+{"EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)", "Please add EcoFlow via “Search power stations” (serial number needed)"},  // src/bms.cpp:5538
+{"Eingerichtet: %s \"%s\"", "Set up: %s \"%s\""},  // src/bms.cpp:5545
+{"E-Mail und Passwort eingeben", "Enter email and password"},  // src/bms.cpp:5586
+{"Anmeldung läuft schon", "Sign-in already running"},  // src/bms.cpp:5587
+{"Melde an …", "Registering …"},  // src/bms.cpp:5590
+{"Zu wenig Speicher für die Anmeldung", "Not enough memory for sign-in"},  // src/bms.cpp:5594
+{"EcoFlow ist in dieser Firmware nicht eingebaut", "EcoFlow is not included in this firmware"},  // src/bms.cpp:5601
+{"AC", "AC"},  // src/bms.cpp:5635
+{"DC", "DC"},  // src/bms.cpp:5635
+{"Stufe", "Level"},  // src/bms.cpp:5661
+{"Soll-°C", "Target °C"},  // src/bms.cpp:5661
+{"rein ", "in "},  // src/bms.cpp:5751
+{"raus ", "out "},  // src/bms.cpp:5752
+{" ppm", " ppm"},  // src/bms.cpp:5758
+{"Fehler E", "Error E"},  // src/bms.cpp:5762
+{"an", "on"},  // src/bms.cpp:5763
+{"aus", "off"},  // src/bms.cpp:5763
+{"Stufe ", "Level"},  // src/bms.cpp:5764
+{"Soll ", "Target"},  // src/bms.cpp:5774
+{"kein Tanksensor angeschlossen", "no tank sensor connected"},  // src/bms.cpp:5785
+{" mV", " mV"},  // src/bms.cpp:5805
+{" (max)", " (max)"},  // src/bms.cpp:5817
+{" (min)", " (min)"},  // src/bms.cpp:5818
+{"Zelle ", "Cell"},  // src/bms.cpp:5819
+{"Wh", "Wh"},  // src/bms.cpp:5831
+{"Selbsttest", "Self-test"},  // src/bms.cpp:5834
+{"Zündung", "Ignition"},  // src/bms.cpp:5834
+{"läuft", "running"},  // src/bms.cpp:5834
+{"kühlt ab", "cooling down"},  // src/bms.cpp:5834
+{"lüftet", "ventilating"},  // src/bms.cpp:5834
+{"Zustand", "State"},  // src/bms.cpp:5835
+{"Betrieb", "Operation"},  // src/bms.cpp:5836
+{"Solltemperatur", "Set temperature"},  // src/bms.cpp:5838
+{"Innenraum", "Interior"},  // src/bms.cpp:5839
+{"Brennkammer", "Combustion chamber"},  // src/bms.cpp:5840
+{"CO", "CO"},  // src/bms.cpp:5842
+{"Fehler", "Fault"},  // src/bms.cpp:5843
+{" rechts", " right"},  // src/bms.cpp:5849
+{" links", " left"},  // src/bms.cpp:5849
+{"Innen", "Inside"},  // src/bms.cpp:5850
+{"Soll", "Target"},  // src/bms.cpp:5851
+{"Eco", "Eco"},  // src/bms.cpp:5853
+{"Max", "Max"},  // src/bms.cpp:5853
+{"Luftdruck", "Air pressure"},  // src/bms.cpp:5862
+{"hPa", "hPa"},  // src/bms.cpp:5862
+{"CO2", "CO2"},  // src/bms.cpp:5863
+{"Feinstaub PM2,5", "Fine dust PM2.5"},  // src/bms.cpp:5864
+{"Tage", "days"},  // src/bms.cpp:5876
+{"Meldung", "Message"},  // src/bms.cpp:5880
+{"keine", "none"},  // src/bms.cpp:5880
+{"Kartusche Spülwasser", "Flush water cartridge"},  // src/bms.cpp:5881
+{"Kartusche Grauwasser", "Grey water cartridge"},  // src/bms.cpp:5881
+{"Kartusche Schwarzwasser", "Black water cartridge"},  // src/bms.cpp:5881
+{"nicht eingesetzt", "not inserted"},  // src/bms.cpp:5884
+{"Versorgung", "Supply"},  // src/bms.cpp:5885
+{"Tank 1", "Tank 1"},  // src/bms.cpp:5890
+{"Tank 2", "Tank 2"},  // src/bms.cpp:5890
+{"Tank 3", "Tank 3"},  // src/bms.cpp:5890
+{"Tank 4", "Tank 4"},  // src/bms.cpp:5890
+{"Frischwasser", "Fresh water"},  // src/bms.cpp:5895
+{"Grauwasser", "Grey water"},  // src/bms.cpp:5895
+{"Schwarzwasser", "Black water"},  // src/bms.cpp:5895
+{"Kraftstoff", "Fuel"},  // src/bms.cpp:5895
+{"Inhalt", "Content"},  // src/bms.cpp:5896
+{"Tankart", "Tank type"},  // src/bms.cpp:5897
+{"Funk", "Radio"},  // src/bms.cpp:5898
+{"offen", "open"},  // src/bms.cpp:5898
+{"verschluesselt", "encrypted"},  // src/bms.cpp:5898
+{"Tanks", "Tanks"},  // src/bms.cpp:5901
+{"Solar", "Solar"},  // src/bms.cpp:5906
+{"Ladephase", "Charge state"},  // src/bms.cpp:5908
+{"Heute", "Today"},  // src/bms.cpp:5909
+{"Eingang", "Input"},  // src/bms.cpp:5916
+{"Ausgang", "Output"},  // src/bms.cpp:5924
+{"Netz", "Grid"},  // src/bms.cpp:5925
+{"Ladezustand", "State of charge"},  // src/bms.cpp:5928
+{"DC-Ausgang", "DC output"},  // src/bms.cpp:5937
+{"DC-Eingang", "DC input"},  // src/bms.cpp:5939
+{"Starter", "Starter"},  // src/bms.cpp:5952
+{"lädt", "charging"},  // src/bms.cpp:5968
+{"Zyklen", "Cycles"},  // src/bms.cpp:5971
+{"Gesundheit", "Health"},  // src/bms.cpp:5972
+{"Kapazität", "Capacity"},  // src/bms.cpp:5975
+{" Ah", " Ah"},  // src/bms.cpp:5976
+{"Zellen", "Cells"},  // src/bms.cpp:5978
+{"Ladegrenze", "Charge limit"},  // src/bms.cpp:5979
+{"Entladegrenze", "Discharge limit"},  // src/bms.cpp:5980
+{"0x%lX", "0x%lX"},  // src/bms.cpp:5983
+{"Alarmcode", "Alarm code"},  // src/bms.cpp:5984
+{"Alarm", "Alarm"},  // src/bms.cpp:5994
+{"entlädt", "discharging"},  // src/bms.cpp:5994
+{"Ruhe", "Idle"},  // src/bms.cpp:5994
+{", niedrig", ", low"},  // src/bms.cpp:5995
+{", Laden aus", ", charging off"},  // src/bms.cpp:5996
+{", Entladen aus", ", discharging off"},  // src/bms.cpp:5997
+{"in Ordnung", "OK"},  // src/bms.cpp:5999
 {"Daly", "Daly"},  // src/bms_wire.cpp:9
 {"kein Touch erkannt", "no touch detected"},  // src/board.cpp:29
 {" 0x%02X", " 0x%02X"},  // src/board.cpp:290
@@ -739,38 +760,38 @@
 {"TLS: SCU meldet Fehler %d", "TLS: SCU reports error %d"},  // src/hymer_tls.cpp:321
 {"TLS: Nachricht zu groß", "TLS: message too large"},  // src/hymer_tls.cpp:332
 {"TLS: Datenstrom kaputt", "TLS: data stream broken"},  // src/hymer_tls.cpp:358
-{"Satellit ", "Satellite "},  // src/level.cpp:113
-{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:113
-{"Ruuvi ", "Ruuvi "},  // src/level.cpp:118
-{"Wasserwaage ist ausgeschaltet.", "Spirit level is switched off."},  // src/level.cpp:205
-{"Der Sensor liefert gerade keinen Wert.", "The sensor is not sending a value right now."},  // src/level.cpp:208
-{"Sensor wurde gerade gewechselt.", "The sensor was just changed."},  // src/level.cpp:217
-{"Abgebrochen.", "Cancelled."},  // src/level.cpp:236
-{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Now drive both front wheels onto the ramps (or raise the front another way), then “Next”."},  // src/level.cpp:248
-{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Now wind the jockey wheel up a good bit (drawbar up), then “Next”."},  // src/level.cpp:249
-{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Hardly any tilt measured – please raise the front a bit more and press “Next” again."},  // src/level.cpp:254
-{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: drive only the right wheels onto ramps, then “Next” – or “Done”."},  // src/level.cpp:261
-{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: raise the right side (stabiliser/ramp), then “Next” – or “Done”."},  // src/level.cpp:262
-{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Hardly any sideways tilt measured – please raise the right side a bit more."},  // src/level.cpp:267
-{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Done – the mounting orientation is set. Level the vehicle again and set the zero point if needed."},  // src/level.cpp:272
-{"Fertig – die Einbaulage ist eingestellt.", "Done – the mounting orientation is set."},  // src/level.cpp:277
-{"Bitte den Assistenten neu starten.", "Please start the wizard again."},  // src/level.cpp:279
-{"Wasserwaage", "Spirit level"},  // src/level.cpp:298
-{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "No sensor selected – set it up in the web interface."},  // src/level.cpp:306
-{"Sensor liefert keine Neigung.", "Sensor does not report tilt."},  // src/level.cpp:310
-{"Ausgerichtet", "Level"},  // src/level.cpp:326
-{"Rechts ", "Right side "},  // src/level.cpp:329
-{"Links ", "Left side "},  // src/level.cpp:329
-{" anheben", " up"},  // src/level.cpp:329
-{"Stützrad ", "Jockey wheel "},  // src/level.cpp:331
-{" hoch", " up"},  // src/level.cpp:332
-{" runter", " down"},  // src/level.cpp:332
-{"Vorne rechts", "Front right"},  // src/level.cpp:347
-{"Vorne links", "Front left"},  // src/level.cpp:347
-{"Hinten rechts", "Rear right"},  // src/level.cpp:347
-{"Hinten links", "Rear left"},  // src/level.cpp:347
-{" – Keile zu klein", " – ramps too small"},  // src/level.cpp:351
-{" auffahren", " onto the ramp"},  // src/level.cpp:351
+{"Satellit ", "Satellite "},  // src/level.cpp:114
+{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:114
+{"Ruuvi ", "Ruuvi "},  // src/level.cpp:119
+{"Wasserwaage ist ausgeschaltet.", "Spirit level is switched off."},  // src/level.cpp:215
+{"Der Sensor liefert gerade keinen Wert.", "The sensor is not sending a value right now."},  // src/level.cpp:218
+{"Sensor wurde gerade gewechselt.", "The sensor was just changed."},  // src/level.cpp:227
+{"Abgebrochen.", "Cancelled."},  // src/level.cpp:246
+{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Now drive both front wheels onto the ramps (or raise the front another way), then “Next”."},  // src/level.cpp:258
+{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Now wind the jockey wheel up a good bit (drawbar up), then “Next”."},  // src/level.cpp:259
+{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Hardly any tilt measured – please raise the front a bit more and press “Next” again."},  // src/level.cpp:264
+{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: drive only the right wheels onto ramps, then “Next” – or “Done”."},  // src/level.cpp:271
+{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: raise the right side (stabiliser/ramp), then “Next” – or “Done”."},  // src/level.cpp:272
+{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Hardly any sideways tilt measured – please raise the right side a bit more."},  // src/level.cpp:277
+{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Done – the mounting orientation is set. Level the vehicle again and set the zero point if needed."},  // src/level.cpp:282
+{"Fertig – die Einbaulage ist eingestellt.", "Done – the mounting orientation is set."},  // src/level.cpp:287
+{"Bitte den Assistenten neu starten.", "Please start the wizard again."},  // src/level.cpp:289
+{"Wasserwaage", "Spirit level"},  // src/level.cpp:308
+{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "No sensor selected – set it up in the web interface."},  // src/level.cpp:316
+{"Sensor liefert keine Neigung.", "Sensor does not report tilt."},  // src/level.cpp:320
+{"Ausgerichtet", "Level"},  // src/level.cpp:336
+{"Rechts ", "Right side "},  // src/level.cpp:339
+{"Links ", "Left side "},  // src/level.cpp:339
+{" anheben", " up"},  // src/level.cpp:339
+{"Stützrad ", "Jockey wheel "},  // src/level.cpp:341
+{" hoch", " up"},  // src/level.cpp:342
+{" runter", " down"},  // src/level.cpp:342
+{"Vorne rechts", "Front right"},  // src/level.cpp:357
+{"Vorne links", "Front left"},  // src/level.cpp:357
+{"Hinten rechts", "Rear right"},  // src/level.cpp:357
+{"Hinten links", "Rear left"},  // src/level.cpp:357
+{" – Keile zu klein", " – ramps too small"},  // src/level.cpp:361
+{" auffahren", " onto the ramp"},  // src/level.cpp:361
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "This port is already in use (Hobby or Votronic)"},  // src/lin_heat.cpp:117
 {"Diese Schnittstelle oder diese Pins nutzt schon RS485", "This UART or these pins are already used by RS485"},  // src/lin_heat.cpp:124
 {"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "This UART or these pins are already used by the Zigbee module"},  // src/lin_heat.cpp:129
@@ -824,46 +845,48 @@
 {"Sockets fast voll (", "Sockets almost full ("},  // src/main.cpp:159
 {"nach 10 s", "after 10 s"},  // src/main.cpp:291
 {"nach 60 s", "after 60 s"},  // src/main.cpp:292
-{"11 kg (Europa)", "11 kg (Europe)"},  // src/mopeka.cpp:34
-{"6 kg (Europa)", "6 kg (Europe)"},  // src/mopeka.cpp:35
-{"14 kg (Europa)", "14 kg (Europe)"},  // src/mopeka.cpp:36
-{"20 lb (USA)", "20 lb (USA)"},  // src/mopeka.cpp:37
-{"30 lb (USA)", "30 lb (USA)"},  // src/mopeka.cpp:38
-{"40 lb (USA)", "40 lb (USA)"},  // src/mopeka.cpp:39
-{"Pro Check", "Pro Check"},  // src/mopeka.cpp:48
-{"Pro-200", "Pro-200"},  // src/mopeka.cpp:49
-{"Pro Check H2O", "Pro Check H2O"},  // src/mopeka.cpp:50
-{"Lippert BottleCheck", "Lippert BottleCheck"},  // src/mopeka.cpp:51
-{"Pro Plus", "Pro Plus"},  // src/mopeka.cpp:52
-{"Pro Plus (Mobilfunk)", "Pro Plus (cellular)"},  // src/mopeka.cpp:53
-{"TD40/TD200 (Mobilfunk)", "TD40/TD200 (cellular)"},  // src/mopeka.cpp:55
-{"Pro Check Universal", "Pro Check Universal"},  // src/mopeka.cpp:56
-{"Pro-200B", "Pro-200B"},  // src/mopeka.cpp:57
-{"Check Standard", "Check Standard"},  // src/mopeka.cpp:58
-{"Check XL", "Check XL"},  // src/mopeka.cpp:59
-{"Check eTrailer", "Check eTrailer"},  // src/mopeka.cpp:61
-{"Senso4s Basic", "Senso4s Basic"},  // src/mopeka.cpp:62
-{"Senso4s Plus", "Senso4s Plus"},  // src/mopeka.cpp:63
-{"Mopeka", "Mopeka"},  // src/mopeka.cpp:64
-{"Warte auf Sensor … (misst alle 15 Minuten)", "Waiting for sensor … (measures every 15 minutes)"},  // src/mopeka.cpp:440
-{"Kein Empfang – außer Reichweite?", "No reception – out of range?"},  // src/mopeka.cpp:441
-{"Nicht bereit – Nullabgleich in der Senso4s-App", "Not ready – zero calibration in the Senso4s app"},  // src/mopeka.cpp:442
-{"Einstellfehler – Flaschengewicht/Inhalt in der Senso4s-App prüfen", "Setup error – check bottle weight/content in the Senso4s app"},  // src/mopeka.cpp:443
-{"Batterien leer", "Batteries empty"},  // src/mopeka.cpp:444
-{"Warnung:", "Warning:"},  // src/mopeka.cpp:447
-{" Temperatur", " temperature"},  // src/mopeka.cpp:447
-{" Neigung", " tilt"},  // src/mopeka.cpp:447
-{" Bewegung", " motion"},  // src/mopeka.cpp:447
-{"Warte auf Sensor …", "Waiting for sensor …"},  // src/mopeka.cpp:451
-{"Kein Echo – Sensor richtig angebracht?", "No echo – sensor mounted correctly?"},  // src/mopeka.cpp:453
-{"Ungültige Bluetooth-Adresse", "Invalid Bluetooth address"},  // src/mopeka.cpp:520
-{"Dieser Sensor ist schon eingerichtet", "This sensor is already set up"},  // src/mopeka.cpp:524
-{"Es sind höchstens vier Mopeka-Sensoren möglich", "At most four Mopeka sensors are possible"},  // src/mopeka.cpp:525
-{"Gasflasche", "Gas bottle"},  // src/mopeka.cpp:535
-{"Höhe muss zwischen 0 und 3000 mm liegen", "Height must be between 0 and 3000 mm"},  // src/mopeka.cpp:568
-{"Leer und voll liegen zu dicht beieinander", "Empty and full are too close together"},  // src/mopeka.cpp:569
-{"Ungültiger Inhalt", "Invalid capacity"},  // src/mopeka.cpp:570
-{"Sensor nicht gefunden", "Sensor not found"},  // src/mopeka.cpp:580
+{"11 kg (Europa)", "11 kg (Europe)"},  // src/mopeka.cpp:44
+{"6 kg (Europa)", "6 kg (Europe)"},  // src/mopeka.cpp:45
+{"14 kg (Europa)", "14 kg (Europe)"},  // src/mopeka.cpp:46
+{"20 lb (USA)", "20 lb (USA)"},  // src/mopeka.cpp:47
+{"30 lb (USA)", "30 lb (USA)"},  // src/mopeka.cpp:48
+{"40 lb (USA)", "40 lb (USA)"},  // src/mopeka.cpp:49
+{"Pro Check", "Pro Check"},  // src/mopeka.cpp:58
+{"Pro-200", "Pro-200"},  // src/mopeka.cpp:59
+{"Pro Check H2O", "Pro Check H2O"},  // src/mopeka.cpp:60
+{"Lippert BottleCheck", "Lippert BottleCheck"},  // src/mopeka.cpp:61
+{"Pro Plus", "Pro Plus"},  // src/mopeka.cpp:62
+{"Pro Plus (Mobilfunk)", "Pro Plus (cellular)"},  // src/mopeka.cpp:63
+{"TD40/TD200 (Mobilfunk)", "TD40/TD200 (cellular)"},  // src/mopeka.cpp:65
+{"Pro Check Universal", "Pro Check Universal"},  // src/mopeka.cpp:66
+{"Pro-200B", "Pro-200B"},  // src/mopeka.cpp:67
+{"Check Standard", "Check Standard"},  // src/mopeka.cpp:68
+{"Check XL", "Check XL"},  // src/mopeka.cpp:69
+{"Check eTrailer", "Check eTrailer"},  // src/mopeka.cpp:71
+{"Senso4s Basic", "Senso4s Basic"},  // src/mopeka.cpp:72
+{"Senso4s Plus", "Senso4s Plus"},  // src/mopeka.cpp:73
+{"Gasolina", "Gasolina"},  // src/mopeka.cpp:74
+{"SkyRC PTS01", "SkyRC PTS01"},  // src/mopeka.cpp:75
+{"Mopeka", "Mopeka"},  // src/mopeka.cpp:76
+{"Warte auf Sensor … (misst alle 15 Minuten)", "Waiting for sensor … (measures every 15 minutes)"},  // src/mopeka.cpp:543
+{"Kein Empfang – außer Reichweite?", "No reception – out of range?"},  // src/mopeka.cpp:544
+{"Nicht bereit – Nullabgleich in der Senso4s-App", "Not ready – zero calibration in the Senso4s app"},  // src/mopeka.cpp:545
+{"Einstellfehler – Flaschengewicht/Inhalt in der Senso4s-App prüfen", "Setup error – check bottle weight/content in the Senso4s app"},  // src/mopeka.cpp:546
+{"Batterien leer", "Batteries empty"},  // src/mopeka.cpp:547
+{"Warnung:", "Warning:"},  // src/mopeka.cpp:550
+{" Temperatur", " temperature"},  // src/mopeka.cpp:550
+{" Neigung", " tilt"},  // src/mopeka.cpp:550
+{" Bewegung", " motion"},  // src/mopeka.cpp:550
+{"Warte auf Sensor …", "Waiting for sensor …"},  // src/mopeka.cpp:554
+{"Kein Echo – Sensor richtig angebracht?", "No echo – sensor mounted correctly?"},  // src/mopeka.cpp:556
+{"Ungültige Bluetooth-Adresse", "Invalid Bluetooth address"},  // src/mopeka.cpp:623
+{"Dieser Sensor ist schon eingerichtet", "This sensor is already set up"},  // src/mopeka.cpp:627
+{"Es sind höchstens vier Mopeka-Sensoren möglich", "At most four Mopeka sensors are possible"},  // src/mopeka.cpp:628
+{"Gasflasche", "Gas bottle"},  // src/mopeka.cpp:638
+{"Höhe muss zwischen 0 und 3000 mm liegen", "Height must be between 0 and 3000 mm"},  // src/mopeka.cpp:671
+{"Leer und voll liegen zu dicht beieinander", "Empty and full are too close together"},  // src/mopeka.cpp:672
+{"Ungültiger Inhalt", "Invalid capacity"},  // src/mopeka.cpp:673
+{"Sensor nicht gefunden", "Sensor not found"},  // src/mopeka.cpp:683
 {"MQTT-Gerät", "MQTT device"},  // src/mqtt_disco.cpp:265
 {"OFF", "OFF"},  // src/mqtt_disco.cpp:276
 {"Nicht verbunden.", "Not connected."},  // src/mqtt_disco.cpp:498
@@ -2579,6 +2602,7 @@
 {"Dieses Victron-Gerät ist nicht mehr eingerichtet.", "This Victron device is no longer set up."},  // src/ui/ui_victron.cpp:1210
 {"PIN", "PIN"},  // src/ui/ui_victron.cpp:1352
 // --- nicht mehr im Quelltext gefunden ---
+{"Wartet (nur eine Verbindung gleichzeitig)", "Waiting (only one connection at a time)"},
 {"Keine Werte – Akku in Reichweite?", "No values – battery in range?"},
 {"Treiber startet nicht", "Driver does not start"},
 {"Multi", "Multi"},

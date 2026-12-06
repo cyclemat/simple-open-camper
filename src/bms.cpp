@@ -58,6 +58,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_TRUMA_C69: return "Truma Cooler C69";
     case BMS_CFX: return "Dometic CFX";
     case BMS_ENGEL: return "Engel";
+    case BMS_BERGER: return "Berger (ASCII)";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -775,6 +776,16 @@ static bool pq_hex_frame(const std::string &rx, uint8_t cmd, std::string &data) 
   return false;
 }
 
+// Berger-Akku (App "Berger", BETA): Antwort ":0154…~" als Text (Hex-Ziffern, ausgewertet in der Abfrage)
+static bool berger_frame(const std::string &rx, std::string &out) {
+  size_t a = rx.find(":0154");
+  if (a == std::string::npos) return false;
+  size_t e = rx.find('~', a);
+  if (e == std::string::npos) return false;
+  out = rx.substr(a, e - a + 1);
+  return true;
+}
+
 // ASCII: "~" … "\r", Pruefsumme und Laenge pruefen, INFO als Bytes
 static bool pq_ascii_frame(const std::string &rx, std::string &info) {
   size_t a = rx.find('~');
@@ -880,7 +891,8 @@ static bool ant_frame(const std::string &rx, std::string &data) {
 
 // Anfrage senden, auf passende Antwort warten (Puffer gehoert dem Akku, gefuellt per Notify).
 // kind: 0 Power Quarry binaer (cmd = Befehl), 1 Power Quarry ASCII, 2 Modbus (cmd = erwartete Datenlaenge),
-//       3 JBD (cmd), 4 JK (Zelldaten-Rahmen), 5 LiTime (Antwort ab cmd*2 Byte, dann kurz ruhig)
+//       3 JBD (cmd), 4 JK (Zelldaten-Rahmen), 5 LiTime (Antwort ab cmd*2 Byte, dann kurz ruhig), 7 ANT,
+//       8 Berger ASCII (":0154…~")
 static bool pq_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const uint8_t *req, size_t n, int kind,
                    uint8_t cmd, std::string &out, uint32_t timeout_ms) {
   {
@@ -912,6 +924,7 @@ static bool pq_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const
       case 3: got = jbd_frame(b->rx, cmd, out); break;
       case 4: got = jk_frame(b->rx, out); break;
       case 7: got = ant_frame(b->rx, out); break;
+      case 8: got = berger_frame(b->rx, out); break;
       case 5: {   // LiTime: kein Rahmen, feste Laenge – warten bis genug da ist und 150 ms nichts mehr kommt
         static size_t last_n = 0;
         static uint32_t last_ms = 0;
@@ -1107,12 +1120,41 @@ static bool generic_connect(Bat &b, NimBLEClient *c, uint16_t svc_id, uint16_t r
 }
 
 static bool jbd_connect(Bat &b, NimBLEClient *c) {
+  // Berger LFP (App "Berger LFP", Name "11608…"/"BER11608…"): Dienst FFF0, Notify FFF2, Schreiben FFF1 (BETA)
+  std::string un = b.name;
+  for (auto &ch : un) ch = toupper((unsigned char)ch);
+  bool ber = un.rfind("11608", 0) == 0 || un.rfind("BER11608", 0) == 0;
+  if (ber && generic_connect(b, c, 0xFFF0, 0xFFF2, 0xFFF1, "JBD, Berger FFF0")) return true;
   if (generic_connect(b, c, 0xFF00, 0xFF01, 0xFF02, "JBD")) return true;
   if (generic_connect(b, c, 0xFFF0, 0xFFF1, 0xFFF2, "JBD, Variante FFF0")) return true;   // z. B. DH04
   if (generic_connect(b, c, 0xFFE0, 0xFFE1, 0xFFE1, "JBD, Variante FFE0")) return true;   // CS-BATTERIES u. a.
+  if (!ber && generic_connect(b, c, 0xFFF0, 0xFFF2, 0xFFF1, "JBD, Berger FFF0")) return true;   // umbenannt
   logf("%s: JBD-Dienst FF00/FFF0/FFE0 fehlt", b.name.c_str());
   return false;
 }
+
+#if BMS_BERGER_ON
+// Berger-Akku (App "Berger"): Dienst FFF0 mit FFF6 (Schreiben und Notify), sonst 6E40FFF0 (Schreiben 6E40FFF2,
+// Notify 6E40FFF1). Nur Protokollwissen aus der App, eigene Umsetzung. BETA, ungetestet.
+static bool berger_connect(Bat &b, NimBLEClient *c) {
+  if (generic_connect(b, c, 0xFFF0, 0xFFF6, 0xFFF6, "Berger FFF6")) return true;
+  NimBLERemoteService *svc = c->getService(NimBLEUUID("6e40fff0-b5a3-f393-e0a9-e50e24dcca9e"));
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID("6e40fff1-b5a3-f393-e0a9-e50e24dcca9e")) : nullptr;
+  NimBLERemoteCharacteristic *wr = svc ? svc->getCharacteristic(NimBLEUUID("6e40fff2-b5a3-f393-e0a9-e50e24dcca9e")) : nullptr;
+  if (!nt || !wr) {
+    logf("%s: Berger-Dienst FFF0/FFF6 bzw. 6E40FFF0 fehlt", b.name.c_str());
+    return false;
+  }
+  std::string mac = b.mac;
+  if (!nt->subscribe(true, [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true))
+    return false;
+  b.wr = wr;
+  b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();
+  b.next_poll = millis() + 300;
+  if (!b.has) logf("%s: verbunden (Berger, 6E40FFF0)", b.name.c_str());
+  return true;
+}
+#endif
 
 static bool jk_connect(Bat &b, NimBLEClient *c) {
   if (generic_connect(b, c, 0xFFE0, 0xFFE1, 0xFFE1, "JK02")) return true;
@@ -2502,6 +2544,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       model = BMS_LITIME;
     // JBD / Xiaoxiang: Dienst 0xFF00 oder typische Namen ("ISP_…" mit FF00 ist die CARAWATER-Pumpe, carawater.cpp)
     if (model == BMS_UNKNOWN && un.rfind("ISP_", 0) != 0 && (ff00 || un.rfind("JBD", 0) == 0 || un.find("XIAOXIANG") != std::string::npos ||
+                                 un.rfind("11608", 0) == 0 || un.rfind("BER11608", 0) == 0 ||
                                  ((un.rfind("SP", 0) == 0 || un.rfind("DP", 0) == 0) && un.size() > 2 &&
                                   isdigit((unsigned char)un[2]))))
       model = BMS_JBD;
@@ -2587,6 +2630,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_TRUMA_C69: on = BMS_TRUMA_COOLER_ON; break;
       case BMS_CFX: on = BMS_CFX_ON; break;
       case BMS_ENGEL: on = BMS_ENGEL_ON; break;
+      case BMS_BERGER: on = BMS_BERGER_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -2864,6 +2908,9 @@ void bms_connect_now() {
 #endif
 #if BMS_ENGEL_ON
     case BMS_ENGEL: good = engel_connect(copy, c); break;
+#endif
+#if BMS_BERGER_ON
+    case BMS_BERGER: good = berger_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -4961,6 +5008,47 @@ void bms_poll_now() {
         for (int k = 0; k < nc && 3 + 2 * k < (int)d.size(); k++)
           if (be16(2 + 2 * k)) cmv.push_back(be16(2 + 2 * k));
       }
+    }
+#endif
+#if BMS_BERGER_ON
+  } else if (model == BMS_BERGER) {
+    // Abfrage ":015150000EFE~" (wie die App alle ~1,5 s). Antwort ":0154…~", ab Zeichen 25 Hex-Text:
+    // 16 Zellen je 4 (mV) · Zustand 4 (F000 Ruhe, F001 laden, F002 entladen, sonst Alarm) · 4 frei · 4 Temperaturen
+    // je 2 (-40 °C) · 4 frei · Strom 8 (mA, Bit 31 = negativ) · 8 frei · Spannung 4 (mV) · 6 frei · Zyklen 4 · SoC 2 ·
+    // Nennkapazitaet 8 (mAh)
+    static const char REQ[] = ":015150000EFE~";
+    for (int attempt = 0; attempt < 2 && !ok; attempt++) {
+      if (!pq_ask(mac, wr, (const uint8_t *)REQ, sizeof(REQ) - 1, 8, 0, d, 2500)) continue;
+      if (dbglog_on()) log_w("BMS %s: Berger-Antwort %u Zeichen: %.200s", mac.c_str(), (unsigned)d.size(), d.c_str());
+      if (d.size() < 150) continue;
+      bool hex = true;
+      for (size_t k = 1; k < 149; k++) hex &= isxdigit((unsigned char)d[k]) != 0;
+      if (!hex) continue;
+      auto hx = [&](size_t o, size_t n) -> uint32_t { return (uint32_t)strtoul(d.substr(o, n).c_str(), nullptr, 16); };
+      for (int k = 0; k < 16; k++) {
+        uint32_t mv = hx(25 + 4 * k, 4);
+        if (mv > 1000 && mv < 5000) cmv.push_back((uint16_t)mv);
+      }
+      uint32_t st = hx(89, 4);
+      state = st == 0xF001 ? 1 : st == 0xF002 ? 2 : 0;
+      alarms = (st == 0xF000 || st == 0xF001 || st == 0xF002) ? 0 : st;
+      float ts = 0;
+      int tn = 0;
+      for (int k = 0; k < 4; k++) {
+        uint32_t t = hx(97 + 2 * k, 2);
+        if (t) {
+          ts += (int)t - 40;
+          tn++;
+        }
+      }
+      if (tn) temp = ts / tn;
+      uint32_t cur = hx(109, 8);
+      a = (cur & 0x7FFFFFFFu) / 1000.0f * ((cur & 0x80000000u) ? -1.0f : 1.0f);
+      v = hx(125, 4) / 1000.0f;
+      cyc = (int)hx(135, 4);
+      soc = (float)hx(139, 2);
+      cap = (int)lroundf(hx(141, 8) / 1000.0f);
+      ok = v > 5 && v < 70 && soc <= 100;
     }
 #endif
 #if BMS_HEATER_ON

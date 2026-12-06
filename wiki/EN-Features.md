@@ -24,6 +24,11 @@
 - ⛽ **Truma LevelControl** over Bluetooth – up to two gas bottles
 - 🛢️ **Mopeka** over Bluetooth – up to four gas and tank sensors
 - ⚖️ **Senso4s** *(beta)* – Basic/Plus gas cylinder scale over Bluetooth, level in % and kg
+- ⛽ **Gasolina** and **SkyRC PTS01 / Berger Smart Level Gas** *(beta, untested, from 0.2.31)* – ultrasonic gas
+  sensors over Bluetooth, set up like Mopeka
+- 📐 **SkyRC spirit level** and **Berger/HY leveling sensor**, **Berger/HY axle-load scale**, **SkyRC battery monitor**
+  *(beta, untested, from 0.2.31)* – under [More Bluetooth devices](EN-Sensor-More-Bluetooth); spirit level and
+  leveling sensor also as sensor for the [spirit level](EN-Spirit-Level)
 - ☀️ **Victron** over Bluetooth ("Instant Readout") – solar chargers, battery monitors, DC-DC chargers
 - ⚡ **Votronic** *(beta)* – battery computer/Smart Shunt, solar chargers, chargers and DC-DC chargers via Bluetooth (S-BC) or cable (Display Link)
 - 🔌 **RS485 and Modbus** *(beta)* – devices by cable instead of radio: your own satellites (relays, dimmers, sensors) are found automatically, plus Modbus relay boards from Waveshare (P4 and round panel)
@@ -32,7 +37,7 @@
   **iNet Box** (Bluetooth, *beta*)
 - ♨️ **Alde hydronic heating** (Compact 3020, 3030, 3030 Plus) via LIN bus
 - 🔋 **Batteries with Bluetooth BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(beta)*,
-  JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: state of charge, voltage, current, temperature,
+  JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer, Berger *(beta, from 0.2.31)*: state of charge, voltage, current, temperature,
   cells – read-only; pairing PIN or password from the manufacturer's app supported; plus **Liontron with EKOcast**
   *(beta)* and **batteries on the CAN bus** (Pylontech/SMA/Victron protocol, *beta*) and **on the RS485 cable** (JBD, Daly, JK, *beta*)
 - ⚡ **Power stations** over Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS (Fossibot, AFERIY, Sydpower): charge level, power, switch AC/DC output

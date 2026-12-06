@@ -15,9 +15,15 @@ so, wie das Panel sie berechnet** (Werte, Farben, Pegel), quer über den ganzen 
 - **Tailscale ist eingebaut** – die Tailscale-App wird nicht gebraucht, kein offener Port am Router.
 - Das Zugangspasswort des Panels gibst du einmal ein, die App merkt es sich (nur auf dem Handy).
 
-**Installieren und einrichten**
+> 🏪 **Noch nicht im App Store bzw. bei Google Play:** Das Veröffentlichen in den Stores kostet Geld (bei Apple
+> 99 € im Jahr). Wir sind mit einem Partner dabei, die Apps dorthin zu bringen. Bis dahin gibt es sie hier zum
+> Herunterladen.
+>
+> 🍏 **iPhone und iPad:** die App gibt es auch für Apple – siehe [iPhone und iPad](iPhone).
 
-1. [`release/soc-live.apk`](https://github.com/cyclemat/simple-open-camper/raw/main/release/soc-live.apk) aufs Handy laden und öffnen (Android 7 oder neuer, 64 Bit;
+**Installieren und einrichten** · alle Versionen und Quellcode: [soc-live-android](https://github.com/cyclemat/soc-live-android)
+
+1. [`soc-live.apk`](https://github.com/cyclemat/soc-live-android/releases/latest/download/soc-live.apk) aufs Handy laden und öffnen (Android 7 oder neuer, 64 Bit;
    „Installation aus unbekannten Quellen“ einmal erlauben).
 2. Hinweise lesen und bestätigen.
 3. **„Mit Tailscale anmelden“** – der Browser öffnet die Tailscale-Anmeldung, das Handy erscheint als **soc-live** in

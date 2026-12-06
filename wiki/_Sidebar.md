@@ -6,6 +6,7 @@
 
 **Start**
 - [Funktionen](Funktionen)
+- [Unterstützte Geräte](Unterstuetzte-Geraete)
 - [Panels und Voraussetzungen](Panels-und-Voraussetzungen)
 - [Board-Infos (Pinbelegung)](Board-Infos)
 - [Installation und Flashen](Installation)
@@ -43,6 +44,8 @@
     - [Truma LevelControl](Gas-Truma-LevelControl)
     - [Mopeka](Gas-Mopeka)
     - [Senso4s](Gas-Senso4s)
+    - [Gasolina](Gas-Gasolina)
+    - [SkyRC PTS01 (Berger Gas)](Gas-SkyRC-PTS01)
     - [Simarine STRx](Gas-Simarine)
     - [Garnet SeeLevel](Gas-SeeLevel)
   - Heizung:
@@ -73,6 +76,7 @@
   - [Bedienung und Geräteliste](Akkus)
   - Per Bluetooth:
     - [ANT](Akku-ANT)
+    - [Berger](Akku-Berger)
     - [CS-BATTERIES](Akku-CS-BATTERIES)
     - [Daly / Bulltron](Akku-Daly-Bulltron)
     - [Eco-Worthy](Akku-Eco-Worthy)
@@ -126,7 +130,7 @@
 **Bedienen und Fernzugriff**
 - [App „S.O.C. Live“ (Android)](App)
 - [Live-Ansicht](Live-Ansicht)
-- [iPhone (Home-Bildschirm)](iPhone)
+- [App für iPhone und iPad](iPhone)
 
 **Technik**
 - [Konfiguration (Module, Sprachen)](Konfiguration)

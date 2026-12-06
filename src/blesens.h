@@ -6,8 +6,13 @@
 //   Junctek KG-F/KH-F Batteriewaechter (Verbindung, BCD-Datenstrom)       – luizbonecao/ha-junctek-ble (MIT)
 //   LevelMate Pro Nivellier-Sensor (Verbindung, nur lesen)               – timsys512/home-assistant-levelmate (MIT)
 //   Xantrex Freedom X/XC Wechselrichter-Lader (Verbindung, ein/aus)      – sators/ha-xantrex-freedom-x, jameskorzekwa/ha-xantrex-freedom (MIT)
+//   SkyRC RVLevel/RVbalance Wasserwaage, SkyRC Batteriewaechter (BatterySense, BVM02 …; Verbindung, FFF2 lesen)
+//   HY Nivellier-Kreisel (RVLeveler, HY_EasyLevel) und Achslast-Waage (Berger Smart Scale; Verbindung, FFF3 Notify)
+//     – beide aus den Berger-Apps (nur Protokollwissen, Apps nicht frei lizenziert), seit 0.2.31
 // Ab Werk aus (keine Geraete). Einrichten: Weboberflaeche → Sensoren → „Weitere Bluetooth-Geräte“ → Suchen → Antippen.
-// Werte wie die Anschluesse eines Satelliten "BT-Geräte" (pt_ext.h). Hoechstens ein Geraet mit Verbindung gleichzeitig.
+// Werte wie die Anschluesse eines Satelliten "BT-Geräte" (pt_ext.h). Hoechstens ein Geraet mit Verbindung gleichzeitig –
+// mehrere kommen reihum dran (Batteriewaechter nur kurz zum Lesen, Wasserwaagen-Sensor bevorzugt).
+// Debug-Log an: Rohdaten der neuen, noch unklaren Geraete (SkyRC, HY) landen im Log.
 // Protokolle: docs/protokolle/blesens.md
 #pragma once
 #include <stdint.h>
@@ -26,8 +31,13 @@
 #define BLESENS_MAX 8
 
 enum BleSensType : uint8_t {
-  BS_NONE = 0, BS_GOVEE = 1, BS_INKBIRD = 2, BS_XIAOMI = 3, BS_BM2 = 4, BS_JUNCTEK = 5, BS_LEVELMATE = 6, BS_XANTREX = 7
+  BS_NONE = 0, BS_GOVEE = 1, BS_INKBIRD = 2, BS_XIAOMI = 3, BS_BM2 = 4, BS_JUNCTEK = 5, BS_LEVELMATE = 6, BS_XANTREX = 7,
+  BS_SKYRC_LEVEL = 8, BS_SKYRC_BATT = 9, BS_HY_LEVEL = 10, BS_HY_SCALE = 11,
+  BS_HY_TPMS = 12,   // nur Werbepaket, Rohwerte (Umrechnung unbekannt)
+  BS_LAST = BS_HY_TPMS
 };
+#define BLESENS_KEY_PREFIX "blesens:"
+static inline bool blesens_is_tilt_type(uint8_t t) { return t == BS_SKYRC_LEVEL || t == BS_HY_LEVEL; }
 
 struct BleSensView {
   std::string mac, name;
@@ -57,6 +67,8 @@ void blesens_scan_wanted(bool &passive, bool &active);
 bool blesens_want_connect();
 void blesens_connect_now();
 void blesens_ble_loop();
+// Wasserwaage (level.cpp): Neigung in Grad (vorn/hinten, seitlich) eines Nivellier-Sensors. false = kein aktueller Wert.
+bool blesens_tilt(const std::string &mac, float &front, float &side, int32_t *age_s);
 #else
 static inline void blesens_begin() {}
 static inline const char *blesens_type_name(uint8_t) { return ""; }
@@ -73,4 +85,5 @@ static inline void blesens_scan_wanted(bool &, bool &) {}
 static inline bool blesens_want_connect() { return false; }
 static inline void blesens_connect_now() {}
 static inline void blesens_ble_loop() {}
+static inline bool blesens_tilt(const std::string &, float &, float &, int32_t *) { return false; }
 #endif

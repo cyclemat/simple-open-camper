@@ -1,8 +1,39 @@
 # iPhone and iPad
 
-### 🍏 Live view as an "app" on the iPhone *(from 0.2.29, beta)*
+### 📲 App "S.O.C. Live" for iPhone and iPad *(beta)*
 
-There is no iPhone app in the App Store (yet). But the [live view](EN-Live-View) can be put on the home screen like an
+The panel on your iPhone and iPad – like the [Android app](EN-App): tiles exactly as the panel calculates them,
+tap to switch, long press opens the controls. **Tailscale is built in** (for use on the road, no Tailscale app needed).
+
+<p align="center"><a href="https://github.com/cyclemat/soc-live-ios/releases"><b>📲 Download the app (.ipa)</b></a> ·
+<a href="https://github.com/cyclemat/soc-live-ios/blob/main/docs/Guide-Xcode-EN.md"><b>📖 Guide</b></a> ·
+<a href="https://github.com/cyclemat/soc-live-ios"><b>💻 Source code</b></a></p>
+
+> 🏪 **Not in the App Store or on Google Play yet:** publishing in the stores costs money (Apple: 99 € a year).
+> We are working with a partner to get the apps there. Until then, you can download them here.
+
+- **Live view** of all pages and tiles, landscape like the panel or portrait to scroll; iPhone and iPad.
+- **Heater, Victron overview, spirit level** as full pages (firmware 0.2.29 or later).
+- Access password stored safely in the **keychain**, no cloud, no account, no ads.
+- **Keep screen on** and **full screen** – good for a permanently mounted iPad.
+- Open the **setup**: press the screen with two fingers for one second.
+
+**Install** (iOS 16 or newer):
+
+- **Without a Mac (easiest):** download the latest `SOCLive-….ipa` from [Releases](https://github.com/cyclemat/soc-live-ios/releases) and put it
+  on the iPhone with **Sideloadly** or **AltStore** (Windows or Mac) and your own free Apple ID –
+  see the [guide](https://github.com/cyclemat/soc-live-ios/blob/main/docs/Guide-Xcode-EN.md).
+- **With a Mac:** build it yourself with Xcode – [guide](https://github.com/cyclemat/soc-live-ios/blob/main/docs/Guide-Xcode-EN.md).
+- ⚠️ With a free Apple ID the app runs for **7 days**, then install it again (settings and password are kept).
+  AltStore can renew it automatically. Without this limit only via TestFlight or the App Store.
+
+Then enter the panel's address (on the panel under **Settings → Network**, in the panel Wi-Fi `192.168.4.1`),
+allow access to the local network and enter the access password. Questions and feedback welcome on
+[Discord](https://discord.gg/wvPvU5Mc6G).
+
+### 🍏 No app at all: live view on the home screen *(from 0.2.29, beta)*
+
+If you don't want to install anything: the [live view](EN-Live-View) can also be put on the home screen like an
 app – with its own icon, without the address bar, and full screen in landscape. No Mac and no Apple developer account
 needed.
 
@@ -29,19 +60,15 @@ needed.
 - Android works the same way (Chrome → menu → **"Add to Home screen"**), but there is also the real
   [app "S.O.C. Live"](EN-App) with built-in Tailscale.
 
-### 🌍 When away (Tailscale)
+### 🌍 Home screen when away (Tailscale)
+
+The app above has Tailscale built in. For the home-screen way:
 
 - Install the free **Tailscale** app from the App Store on the iPhone and log in with the same account as the panel
   (see [Tailscale](EN-Tailscale)) – or use a router with Tailscale in the camper.
 - In Safari open **`http://<name-in-tailnet>/live`** (or the 100.x address) and add it to the home screen as above.
   Easiest: a second icon, e.g. "S.O.C. away", next to the one for Wi-Fi.
 - Tailscale must be switched on on the iPhone (VPN icon at the top), otherwise the panel can't be reached when away.
-
-### 📱 What about a real iPhone app?
-
-An app like the Android one is in the works. The App Store needs an Apple developer account (99 € a year) and a Mac to
-build it. Without an account, anyone with a Mac can put the app on their own iPhone with Xcode (it then has to be
-re-installed every 7 days). Until then, the home-screen way above is the easiest solution.
 
 ---
 

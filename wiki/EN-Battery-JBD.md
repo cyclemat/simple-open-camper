@@ -6,6 +6,8 @@
 
 - Bluetooth service `FF00` or name "JBD…", "SP…"/"DP…" with digits, "xiaoxiang".
 - Variants with service `FFF0` (e.g. DH04) or `FFE0` are tried as well.
+- **Berger LFP** (name "11608…"/"BER11608…", from 0.2.31, beta): service `FFF0` with swapped channels –
+  see [Berger](EN-Battery-Berger).
 - Inside many batteries of other brands – also older [Liontron](EN-Battery-Liontron) and [CS-BATTERIES](EN-Battery-CS-BATTERIES).
 
 ## Setup

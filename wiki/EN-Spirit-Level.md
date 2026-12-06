@@ -22,7 +22,10 @@ Shows how unlevel the vehicle stands and **what to do**:
   Panels with at least 800 pixels width only (not round, not the Victron edition).
 
 **Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
-sensors; uses its accelerometer, data format 5).
+sensors; uses its accelerometer, data format 5). *From 0.2.31 (beta, untested):* a **SkyRC spirit level**
+(RVLevel/RVbalance) or a **Berger/HY leveling sensor** – add it under Sensors →
+[More Bluetooth devices](EN-Sensor-More-Bluetooth), then pick it here; the panel connects via Bluetooth and takes
+the tilt in degrees.
 
 **Where** the sensor sits does not matter – the vehicle is rigid, the tilt is the same everywhere. The centimetres come
 from the angle and the vehicle dimensions only. What matters is **which way round** it is mounted.

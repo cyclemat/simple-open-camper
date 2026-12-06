@@ -6,6 +6,8 @@
 
 - Bluetooth-Dienst `FF00` oder Name „JBD…“, „SP…“/„DP…“ mit Ziffern, „xiaoxiang“.
 - Varianten mit Dienst `FFF0` (z. B. DH04) bzw. `FFE0` werden ebenfalls versucht.
+- **Berger LFP** (Name „11608…“/„BER11608…“, ab 0.2.31, Beta): Dienst `FFF0` mit vertauschten Kanälen –
+  siehe [Berger](Akku-Berger).
 - Steckt in vielen Akkus anderer Marken – auch in älteren [Liontron](Akku-Liontron) und in [CS-BATTERIES](Akku-CS-BATTERIES).
 
 ## Einrichten

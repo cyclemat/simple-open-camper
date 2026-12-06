@@ -505,7 +505,7 @@ class ScanCB : public NimBLEScanCallbacks {
         }
         return;
       }
-      if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI())) return;
+      if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : std::string())) return;
       truma = mid == MANUFACTURER_ID;
     }
     if (!ble_proto_on(BLE_P_TRUMA)) return;

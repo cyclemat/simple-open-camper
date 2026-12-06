@@ -27,6 +27,9 @@ Zwei Möglichkeiten:
   (Wackeln, Wind) und schickt sie ans Panel.
 - **Ruuvi Tag** *(Beta, ungetestet)* – unter **Einstellungen → Sensoren** hinzufügen; die Wasserwaage nutzt seinen
   Beschleunigungssensor (Datenformat 5). Ohne Kabel.
+- **SkyRC-Wasserwaage** (RVLevel/RVbalance) oder **Berger/HY Nivellier-Kreisel** *(ab 0.2.31, Beta, ungetestet)* –
+  unter Sensoren → [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth) hinzufügen, dann hier als Sensor wählen.
+  Das Panel verbindet sich per Bluetooth und übernimmt die Neigung in Grad. Nullpunkt und Assistent wie beim Satelliten.
 
 ### MPU-6050 anschließen
 

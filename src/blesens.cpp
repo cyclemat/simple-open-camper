@@ -13,10 +13,18 @@
 #include "pt_ext.h"
 #include "sat_proto.h"
 #include "i18n/i18n.h"
+#include "dbglog.h"
+#include "level.h"
 
 namespace {
 
-const uint32_t LOST_ADV_MS = 300000, LOST_CONN_MS = 30000, SEARCH_MS = 60000;
+// Werte gelten so lange als aktuell; Geraete mit Verbindung kommen reihum dran, deshalb grosszuegig
+const uint32_t LOST_ADV_MS = 300000, LOST_CONN_MS = 300000, SEARCH_MS = 60000;
+const uint32_t SHORT_EVERY_MS = 120000;  // Kurzverbindung (Batteriewaechter): so oft lesen (selten: jeder Aufbau haelt den Scan an)
+const uint32_t SLICE_MS = 60000;         // Dauerverbindung: so lange, wenn ein anderes Geraet wartet
+const uint32_t SLICE_LEVEL_MS = 300000;  // ... beim Sensor der Wasserwaage
+const uint32_t SLICE_MIN_MS = 15000;     // mindestens so lange, bevor eine Kurzverbindung dazwischen darf
+const uint32_t TILT_FRESH_MS = 15000;    // Wasserwaage: so alt darf die Neigung sein
 // BM2: AES-128-CBC, IV 0 – Schluessel "leagend" FF FE "1882466"
 const uint8_t BM2_KEY[16] = {0x6c, 0x65, 0x61, 0x67, 0x65, 0x6e, 0x64, 0xff, 0xfe, 0x31, 0x38, 0x38, 0x32, 0x34, 0x36, 0x36};
 
@@ -36,6 +44,15 @@ struct Dev {
   bool has_key = false;
   // Werte (NAN = nicht gemeldet)
   float t = NAN, h = NAN, bat = NAN, volt = NAN, amp = NAN, pw = NAN, ah = NAN, mins = NAN, side = NAN, front = NAN;
+  float hgt[4] = {NAN, NAN, NAN, NAN};   // HY-Kreisel: Ausgleich je Ecke (cm)
+  float kg = NAN, wheel = NAN;           // HY-Waage
+  float raw[4] = {NAN, NAN, NAN, NAN};   // HY-Reifendruck: Rohwerte (Spannung, Druck, Temperatur, Beschleunigung)
+  // Reihum verbinden: naechste Kurzabfrage, Sperre nach Fehlern, letzte Runde
+  uint32_t due = 0, retry_at = 0, turn = 0;
+  uint8_t fails = 0;
+  // Debug-Log: letzte Rohdaten (nur bei eingeschaltetem Debug-Log gefuellt)
+  std::string raw_last;
+  uint32_t raw_ms = 0;
   int8_t dir = 0;          // Junctek: 1 laden, -1 entladen, 0 unbekannt
   // Xantrex
   float acin = NAN, acout = NAN, hz = NAN, loadw = NAN, loadpct = NAN, chg = NAN, dis = NAN, soc = NAN;
@@ -57,7 +74,6 @@ std::string s_conn_mac;
 volatile bool s_lost = false;
 bool s_up = false;
 uint32_t s_next_try = 0;
-uint8_t s_fails = 0;
 // Junctek-Datenstrom
 uint32_t s_jt_num = 0;
 bool s_jt_in = false;
@@ -65,6 +81,14 @@ bool s_jt_in = false;
 NimBLERemoteCharacteristic *s_xa1 = nullptr, *s_xa2 = nullptr, *s_xaset = nullptr;
 uint32_t s_xa_next = 0;
 int8_t s_xa_want = -1;
+// SkyRC: Echtzeitwerte lesen (FFF2). HY: Notify auf FFF3, jeder Bericht wird bestaetigt.
+NimBLERemoteCharacteristic *s_rd = nullptr, *s_hy = nullptr;
+uint32_t s_rd_next = 0;
+uint8_t s_hy_buf[64];
+size_t s_hy_n = 0;
+int16_t s_hy_ack = -1;
+uint32_t s_conn_since = 0;   // seit wann die aktuelle Verbindung steht
+bool s_short_done = false;   // Kurzverbindung hat gelesen
 
 std::string lower(std::string s) {
   for (auto &c : s) c = (char)tolower((unsigned char)c);
@@ -75,7 +99,27 @@ Dev *find(const std::string &mac) {
     if (d.mac == mac) return &d;
   return nullptr;
 }
-bool needs_conn(uint8_t t) { return t == BS_JUNCTEK || t == BS_LEVELMATE || t == BS_XANTREX; }
+bool needs_conn(uint8_t t) {
+  return t == BS_JUNCTEK || t == BS_LEVELMATE || t == BS_XANTREX || t == BS_SKYRC_LEVEL || t == BS_SKYRC_BATT ||
+         t == BS_HY_LEVEL || t == BS_HY_SCALE;
+}
+bool short_conn(uint8_t t) { return t == BS_SKYRC_BATT; }   // verbinden, lesen, trennen
+bool unclear(uint8_t t) { return t >= BS_SKYRC_LEVEL; }      // Protokoll nur aus der App – Rohdaten ins Debug-Log
+
+// Debug-Log (nur wenn eingeschaltet): Rohdaten, bei Aenderung hoechstens alle 2 s, sonst jede Minute
+void raw_log(Dev &d, const char *what, const uint8_t *p, size_t n) {
+  if (!dbglog_on() || !n) return;
+  uint32_t now = millis();
+  std::string cur((const char *)p, n);
+  if (d.raw_ms && (now - d.raw_ms < 2000 || (cur == d.raw_last && now - d.raw_ms < 60000))) return;
+  d.raw_last = cur;
+  d.raw_ms = now;
+  char hx[3 * 48 + 1];
+  size_t k = 0;
+  for (size_t i = 0; i < n && i < 48; i++) k += snprintf(hx + k, sizeof(hx) - k, "%02X ", p[i]);
+  log_w("BT-Geraet %s [%s] %s %s, %u Byte: %s", d.name.c_str(), d.mac.c_str(), blesens_type_name(d.type), what,
+        (unsigned)n, hx);
+}
 
 void save() {
   Preferences p;
@@ -102,6 +146,8 @@ void save() {
 // ---------------------------------------------------------------- Werbepakete
 float s16le(const uint8_t *p) { return (float)(int16_t)(p[0] | (p[1] << 8)); }
 float u16le(const uint8_t *p) { return (float)(uint16_t)(p[0] | (p[1] << 8)); }
+float s16be(const uint8_t *p) { return (float)(int16_t)((p[0] << 8) | p[1]); }
+float u16be(const uint8_t *p) { return (float)(uint16_t)((p[0] << 8) | p[1]); }
 
 // Govee: md = Hersteller-ID (2, LE) + Nutzdaten
 bool govee_parse(const std::string &name, const std::string &md, Dev &d) {
@@ -263,6 +309,19 @@ uint8_t detect(const NimBLEAdvertisedDevice *dev, const std::string &name) {
   if (inkbird_name(ln)) return BS_INKBIRD;
   std::string md = dev->haveManufacturerData() ? dev->getManufacturerData() : std::string();
   if (govee_hint(name, md)) return BS_GOVEE;
+  // HY (Berger Smart): Firmenkennung 0x02FC, Produkt 0x0101 Waage, 0x0102 Kreisel
+  if (md.size() >= 4 && (uint8_t)md[0] == 0xFC && (uint8_t)md[1] == 0x02) {
+    uint16_t pid = (uint8_t)md[2] | ((uint8_t)md[3] << 8);
+    if (pid == 0x0102) return BS_HY_LEVEL;
+    if (pid == 0x0101) return BS_HY_SCALE;
+    if (pid == 0x0301 && md.size() >= 23) return BS_HY_TPMS;
+  }
+  if (ln == "rvleveler" || ln.rfind("hy_easylevel", 0) == 0) return BS_HY_LEVEL;
+  if (ln.rfind("berger smart scale", 0) == 0 || ln.rfind("hy_pressure_dev", 0) == 0 || ln == "nb-d") return BS_HY_SCALE;
+  if (ln.rfind("rvlevel", 0) == 0 || ln.rfind("rvbalance", 0) == 0) return BS_SKYRC_LEVEL;
+  if (ln.rfind("batterysense", 0) == 0 || ln.rfind("batmonitor", 0) == 0 || ln.rfind("bvm02", 0) == 0 ||
+      ln.rfind("bvm48", 0) == 0 || ln.rfind("carcell", 0) == 0)
+    return BS_SKYRC_BATT;
   if (ln.find("battery monitor") != std::string::npos || ln == "bm2" || ln.rfind("bm2", 0) == 0) return BS_BM2;
   if (ln.rfind("btg", 0) == 0 || ln.find("junctek") != std::string::npos) return BS_JUNCTEK;
   if (dev->isAdvertisingService(NimBLEUUID((uint16_t)0xAA10)) || ln.find("levelmate") != std::string::npos) return BS_LEVELMATE;
@@ -291,6 +350,51 @@ void jt_apply(uint8_t tag, uint32_t v, Dev &d) {
   }
   s_ver++;
 }
+// HY: Rahmen AA 55 Befehl Laenge Daten Summe 0D (Summe = Bytes davor & 0xFF). Bericht = Befehl 01.
+void hy_frame(Dev &d, uint8_t cmd, const uint8_t *q, uint8_t n) {
+  if (cmd != 0x01) return;
+  uint8_t bars;
+  if (d.type == BS_HY_LEVEL && n >= 14) {
+    d.side = s16be(q) / 100.0f;
+    d.front = s16be(q + 2) / 100.0f;
+    for (int k = 0; k < 4; k++) d.hgt[k] = s16be(q + 4 + 2 * k) / 10.0f;
+    bars = q[12];
+    d.t = (float)(int8_t)q[13];
+  } else if (d.type == BS_HY_SCALE && n >= 7) {
+    bars = q[0];
+    d.wheel = q[2];
+    d.kg = u16be(q + 3);
+  } else {
+    return;
+  }
+  d.bat = bars <= 4 ? bars * 25.0f : 100.0f;   // 0..4 Balken, 5 laedt, 6 voll
+  s_hy_ack = cmd;
+  s_ver++;
+}
+void hy_parse(Dev &d) {
+  while (s_hy_n >= 6) {
+    size_t st = 0;
+    while (st + 1 < s_hy_n && !(s_hy_buf[st] == 0xAA && s_hy_buf[st + 1] == 0x55)) st++;
+    if (st) {
+      memmove(s_hy_buf, s_hy_buf + st, s_hy_n - st);
+      s_hy_n -= st;
+    }
+    if (s_hy_n < 6) return;
+    size_t len = s_hy_buf[3], tot = 4 + len + 2, used = 2;
+    if (tot <= sizeof(s_hy_buf)) {
+      if (s_hy_n < tot) return;   // Rest kommt im naechsten Paket
+      uint8_t sum = 0;
+      for (size_t k = 0; k < 4 + len; k++) sum += s_hy_buf[k];
+      if (sum == s_hy_buf[4 + len] && s_hy_buf[5 + len] == 0x0D) {
+        hy_frame(d, s_hy_buf[2], s_hy_buf + 4, (uint8_t)len);
+        used = tot;
+      }
+    }
+    memmove(s_hy_buf, s_hy_buf + used, s_hy_n - used);
+    s_hy_n -= used;
+  }
+}
+
 void on_notify(NimBLERemoteCharacteristic *ch, uint8_t *p, size_t n, bool) {
   Lock l;
   Dev *d = find(s_conn_mac);
@@ -319,6 +423,13 @@ void on_notify(NimBLERemoteCharacteristic *ch, uint8_t *p, size_t n, bool) {
     else if (n >= 2 && id == NimBLEUUID((uint16_t)0xAA14)) d->front = s16le(p) * 0.25f * 2.54f;
     else if (n >= 4 && id == NimBLEUUID((uint16_t)0xAA20)) memcpy(&d->t, p, 4);
     s_ver++;
+  } else if (d->type == BS_HY_LEVEL || d->type == BS_HY_SCALE) {
+    raw_log(*d, "FFF3", p, n);
+    for (size_t i = 0; i < n; i++) {
+      if (s_hy_n >= sizeof(s_hy_buf)) s_hy_n = 0;
+      s_hy_buf[s_hy_n++] = p[i];
+    }
+    hy_parse(*d);
   }
 }
 
@@ -331,6 +442,9 @@ void drop(uint32_t retry_ms) {
     s_up = false;
     s_xa1 = s_xa2 = s_xaset = nullptr;
     s_xa_want = -1;
+    s_rd = s_hy = nullptr;
+    s_hy_n = 0;
+    s_hy_ack = -1;
     s_next_try = millis() + retry_ms;
     s_ver++;
   }
@@ -421,6 +535,33 @@ std::vector<SatPoint> bs_points() {
         r.push_back(sw);
         break;
       }
+      case BS_SKYRC_LEVEL:
+      case BS_HY_LEVEL: {
+        add(SP_ANALOG, base, "Neigung seitlich", SC_NONE, "°", d.side);
+        add(SP_ANALOG, base + 1, "Neigung vorn/hinten", SC_NONE, "°", d.front);
+        add(SP_ANALOG, base + 2, "Batterie", SC_LEVEL, "%", d.bat);
+        if (d.type != BS_HY_LEVEL) break;
+        static const char *pos[4] = {"Ausgleich vorne links", "Ausgleich vorne rechts", "Ausgleich hinten links",
+                                     "Ausgleich hinten rechts"};
+        for (int k = 0; k < 4; k++) add(SP_ANALOG, base + 3 + k, pos[k], SC_NONE, "cm", d.hgt[k]);
+        add(SP_TEMP, s + 1, "Temperatur", SC_TEMP, "°C", d.t);
+        break;
+      }
+      case BS_SKYRC_BATT:
+        add(SP_ANALOG, base, "Spannung", SC_VOLTAGE, "V", d.volt);
+        add(SP_TEMP, s + 1, "Temperatur", SC_TEMP, "°C", d.t);
+        break;
+      case BS_HY_TPMS:   // Umrechnung unbekannt: Rohwerte, bis ein Mitschnitt sie klaert
+        add(SP_ANALOG, base, "Spannung (roh)", SC_NONE, "", d.raw[0]);
+        add(SP_ANALOG, base + 1, "Druck (roh)", SC_NONE, "", d.raw[1]);
+        add(SP_ANALOG, base + 2, "Temperatur (roh)", SC_NONE, "", d.raw[2]);
+        add(SP_ANALOG, base + 3, "Beschleunigung (roh)", SC_NONE, "", d.raw[3]);
+        break;
+      case BS_HY_SCALE:
+        add(SP_ANALOG, base, "Gewicht", SC_NONE, "kg", d.kg);
+        add(SP_ANALOG, base + 1, "Rad", SC_NONE, "", d.wheel);
+        add(SP_ANALOG, base + 2, "Batterie", SC_LEVEL, "%", d.bat);
+        break;
       case BS_LEVELMATE:
         add(SP_ANALOG, base, "Neigung seitlich", SC_NONE, "cm", d.side);
         add(SP_ANALOG, base + 1, "Neigung vorn/hinten", SC_NONE, "cm", d.front);
@@ -482,6 +623,11 @@ const char *blesens_type_name(uint8_t t) {
     case BS_JUNCTEK: return "Junctek KG-F/KH-F";
     case BS_LEVELMATE: return "LevelMate Pro";
     case BS_XANTREX: return "Xantrex Freedom X";
+    case BS_SKYRC_LEVEL: return "SkyRC Wasserwaage";
+    case BS_SKYRC_BATT: return "SkyRC Batteriewächter";
+    case BS_HY_LEVEL: return "Berger/HY Nivellier-Kreisel";
+    case BS_HY_SCALE: return "Berger/HY Achslast-Waage";
+    case BS_HY_TPMS: return "Berger/HY Reifendruck (roh)";
     default: return "?";
   }
 }
@@ -500,7 +646,7 @@ std::vector<BleSensView> blesens_list() {
     if (d.note) v.status = tr(d.note);
     else if (d.ms && millis() - d.ms < (conn ? LOST_CONN_MS : LOST_ADV_MS)) v.status = tr("Empfängt");
     else if (conn && s_client && s_conn_mac == d.mac) v.status = tr("Verbinde …");
-    else if (conn && !s_conn_mac.empty() && s_conn_mac != d.mac) v.status = tr("Wartet (nur eine Verbindung gleichzeitig)");
+    else if (conn && s_client && s_conn_mac != d.mac) v.status = tr("Wartet (nur eine Verbindung gleichzeitig, reihum)");
     else v.status = tr("Kein Empfang");
     r.push_back(v);
   }
@@ -522,7 +668,7 @@ bool blesens_add(const std::string &mac_in, uint8_t type, uint8_t addr_type, con
   std::string mac = lower(mac_in);
   {
     Lock l;
-    if (type < BS_GOVEE || type > BS_XANTREX || mac.size() != 17 || find(mac) || s_devs.size() >= BLESENS_MAX) return false;
+    if (type < BS_GOVEE || type > BS_LAST || mac.size() != 17 || find(mac) || s_devs.size() >= BLESENS_MAX) return false;
     Dev d;
     d.mac = mac;
     d.type = type;
@@ -605,7 +751,21 @@ bool blesens_on_adv(const NimBLEAdvertisedDevice *dev) {
           if (!sd.empty()) got = mi_parse(sd, mac, *d);
         }
         break;
-      default: return true;   // Geraete mit Verbindung: nur Adresse/RSSI
+      case BS_HY_TPMS: {   // Firmenkennung 0x02FC, Produkt 0x0301: [16..17] Spannung, [18..19] Druck, [20] Temperatur, [21..22] Beschl.
+        const uint8_t *q = (const uint8_t *)md.data();
+        raw_log(*d, "Werbung", q, md.size());
+        if (md.size() >= 23 && q[0] == 0xFC && q[1] == 0x02 && q[2] == 0x01 && q[3] == 0x03) {
+          d->raw[0] = u16be(q + 16);
+          d->raw[1] = u16be(q + 18);
+          d->raw[2] = q[20];
+          d->raw[3] = u16be(q + 21);
+          got = true;
+        }
+        break;
+      }
+      default:   // Geraete mit Verbindung: nur Adresse/RSSI (unklare: Werbepaket ins Debug-Log)
+        if (unclear(d->type) && !md.empty()) raw_log(*d, "Werbung", (const uint8_t *)md.data(), md.size());
+        return true;
     }
     if (got) {
       d->ms = millis();
@@ -645,29 +805,74 @@ void blesens_scan_wanted(bool &passive, bool &active) {
     if (d.type == BS_GOVEE) active = true;   // H5074/H5179 u. a. senden die Werte nur in der Scan-Antwort
 }
 
+// Naechstes Geraet fuer die (einzige) Verbindung: faellige Kurzabfragen zuerst, sonst das Geraet mit Dauerverbindung,
+// das am laengsten nicht dran war. Geraete nach Fehlern warten ihre Sperre ab.
+static Dev *pick_next(uint32_t now) {
+  Dev *best = nullptr;
+  for (auto &d : s_devs)
+    if (short_conn(d.type) && (int32_t)(now - d.due) >= 0 && (int32_t)(now - d.retry_at) >= 0 &&
+        (!best || (int32_t)(d.due - best->due) < 0))
+      best = &d;
+  if (best) return best;
+  for (auto &d : s_devs)
+    if (needs_conn(d.type) && !short_conn(d.type) && (int32_t)(now - d.retry_at) >= 0 &&
+        (!best || (int32_t)(d.turn - best->turn) < 0))
+      best = &d;
+  return best;
+}
+
+// Wartet ein anderes Geraet? 1 = faellige Kurzabfrage, 2 = anderes Geraet mit Dauerverbindung, 0 = keins
+static int others_waiting(uint32_t now, const std::string &cur) {
+  int w = 0;
+  for (auto &d : s_devs) {
+    if (d.mac == cur || !needs_conn(d.type) || (int32_t)(now - d.retry_at) < 0) continue;
+    if (short_conn(d.type)) {
+      if ((int32_t)(now - d.due) >= 0) return 1;
+    } else {
+      w = 2;
+    }
+  }
+  return w;
+}
+
+static bool is_level_src(const std::string &mac) {
+#if WITH_LEVEL
+  LevelCfg c = level_cfg();
+  return c.on && c.src == BLESENS_KEY_PREFIX + mac;
+#else
+  (void)mac;
+  return false;
+#endif
+}
+
+#ifndef CONFIG_BT_NIMBLE_MAX_CONNECTIONS
+#define CONFIG_BT_NIMBLE_MAX_CONNECTIONS 3
+#endif
+
 bool blesens_want_connect() {
   Lock l;
   if (s_client || (int32_t)(millis() - s_next_try) < 0) return false;
-  for (auto &d : s_devs)
-    if (needs_conn(d.type)) return true;
-  return false;
+  if (!pick_next(millis())) return false;
+  // Einen Platz frei lassen: Powerstations, Akkus (BMS) und Victron verbinden sich kurz zwischendurch
+  if ((int)NimBLEDevice::getConnectedClients().size() >= CONFIG_BT_NIMBLE_MAX_CONNECTIONS - 1) {
+    s_next_try = millis() + 10000;
+    return false;
+  }
+  return true;
 }
 
 void blesens_connect_now() {
   Dev d;
   {
     Lock l;
-    const Dev *f = nullptr;
-    for (auto &x : s_devs)
-      if (needs_conn(x.type)) {
-        f = &x;
-        break;
-      }
+    Dev *f = pick_next(millis());
     if (!f) return;
+    f->turn = millis();
     d = *f;
     s_conn_mac = d.mac;
     s_lost = false;
     s_jt_in = false;
+    s_short_done = false;
   }
   NimBLEClient *c = NimBLEDevice::createClient();
   c->setClientCallbacks(&s_ccb, false);
@@ -695,6 +900,25 @@ void blesens_connect_now() {
       s_xaset = e;
       s_xa_next = 0;
     }
+  } else if (d.type == BS_SKYRC_LEVEL || d.type == BS_SKYRC_BATT) {
+    NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xFFF0));
+    NimBLERemoteCharacteristic *ch = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0xFFF2)) : nullptr;
+    if (!ch) why = "Dienst FFF0 fehlt";
+    else {
+      Lock l;
+      s_rd = ch;
+      s_rd_next = 0;
+    }
+  } else if (d.type == BS_HY_LEVEL || d.type == BS_HY_SCALE) {
+    NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xFFF0));
+    NimBLERemoteCharacteristic *ch = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0xFFF3)) : nullptr;
+    if (!ch || !(ch->subscribe(true, on_notify, true) || ch->subscribe(false, on_notify, true))) why = "Dienst FFF0 fehlt";
+    else {
+      Lock l;
+      s_hy = ch;
+      s_hy_n = 0;
+      s_hy_ack = -1;
+    }
   } else {
     NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xAA10));
     int ok = 0;
@@ -705,22 +929,28 @@ void blesens_connect_now() {
     if (!ok) why = "Dienst AA10 fehlt";
   }
   if (why) {
-    uint8_t f;
     {
       Lock l;
-      f = s_fails < 8 ? ++s_fails : s_fails;
       Dev *x = find(d.mac);
-      if (x) x->note = why;
+      if (x) {
+        x->note = why;
+        if (x->fails < 8) x->fails++;
+        x->retry_at = millis() + x->fails * 15000UL;   // dieses Geraet sperren, die anderen sind sofort dran
+        if (short_conn(x->type)) x->due = x->retry_at;
+      }
     }
     log_i("BT-Geraet %s: %s", d.mac.c_str(), why);
-    drop(f * 15000UL);
+    drop(2000);
     return;
   }
   Lock l;
   s_up = true;
-  s_fails = 0;
+  s_conn_since = millis();
   Dev *x = find(d.mac);
-  if (x) x->note = nullptr;
+  if (x) {
+    x->note = nullptr;
+    x->fails = 0;
+  }
   s_ver++;
   log_i("BT-Geraet %s verbunden", d.mac.c_str());
 }
@@ -773,6 +1003,69 @@ static void xa_poll() {
   s_ver++;
 }
 
+// SkyRC: Echtzeitwerte lesen (Wasserwaage jede Sekunde, Batteriewaechter alle 5 s)
+static void rd_poll() {
+  NimBLERemoteCharacteristic *ch;
+  uint8_t type;
+  {
+    Lock l;
+    ch = s_rd;
+    Dev *d = find(s_conn_mac);
+    if (!ch || !d || (int32_t)(millis() - s_rd_next) < 0) return;
+    type = d->type;
+    s_rd_next = millis() + (type == BS_SKYRC_LEVEL ? 1000 : 5000);
+  }
+  std::string v = ch->readValue();
+  const uint8_t *p = (const uint8_t *)v.data();
+  Lock l;
+  Dev *d = find(s_conn_mac);
+  if (!d || d->type != type) return;
+  raw_log(*d, "FFF2", p, v.size());
+  if (type == BS_SKYRC_LEVEL && v.size() >= 7) {
+    // [0] 1 = bergauf, [1..2] Laengsneigung, [3] 1 = nach links, [4..5] Querneigung (je 1/100 Grad, App zeigt 1/10), [6] Akku %
+    float fr = (int)(u16be(p + 1) / 10) / 10.0f, sd = (int)(u16be(p + 4) / 10) / 10.0f;
+    d->front = p[0] == 1 ? fr : -fr;
+    d->side = p[3] == 1 ? -sd : sd;
+    d->bat = p[6] > 100 ? 100 : p[6];
+  } else if (type == BS_SKYRC_BATT && v.size() >= 3) {
+    d->volt = u16be(p) / 100.0f;   // [0..1] Spannung /100 V, [2] Temperatur (0x80 = keine), [3] 24-V-System
+    d->t = p[2] == 0x80 ? NAN : (float)(int8_t)p[2];
+    s_short_done = true;
+  } else {
+    return;
+  }
+  d->ms = millis();
+  s_ver++;
+}
+
+// HY: jeden Bericht bestaetigen (gleicher Befehl, Daten 00) – nicht aus dem Notify-Rueckruf heraus schreiben
+static void hy_ack() {
+  NimBLERemoteCharacteristic *ch;
+  int16_t cmd;
+  {
+    Lock l;
+    ch = s_hy;
+    cmd = s_hy_ack;
+    s_hy_ack = -1;
+  }
+  if (!ch || cmd < 0) return;
+  uint8_t f[7] = {0xAA, 0x55, (uint8_t)cmd, 0x01, 0x00, 0x00, 0x0D};
+  for (int k = 0; k < 5; k++) f[5] += f[k];
+  ch->writeValue(f, sizeof(f), !ch->canWriteNoResponse());
+}
+
+bool blesens_tilt(const std::string &mac_in, float &front, float &side, int32_t *age_s) {
+  std::string mac = lower(mac_in);
+  Lock l;
+  Dev *d = find(mac);
+  if (!d || !blesens_is_tilt_type(d->type) || !d->ms || millis() - d->ms > TILT_FRESH_MS) return false;
+  if (isnan(d->front) || isnan(d->side)) return false;
+  front = d->front;
+  side = d->side;
+  if (age_s) *age_s = (int32_t)((millis() - d->ms) / 1000);
+  return true;
+}
+
 void blesens_ble_loop() {
   bool lost, gone, up;
   {
@@ -786,7 +1079,39 @@ void blesens_ble_loop() {
     drop(gone ? 0 : 5000);
     return;
   }
-  if (up) xa_poll();
+  if (!up) return;
+  xa_poll();
+  rd_poll();
+  hy_ack();
+  // Reihum: Kurzverbindung nach dem Lesen trennen; Dauerverbindung abgeben, wenn ein anderes Geraet wartet
+  std::string mac;
+  uint8_t type = 0;
+  {
+    Lock l;
+    Dev *d = find(s_conn_mac);
+    if (!d) return;
+    mac = d->mac;
+    type = d->type;
+  }
+  bool lvl = !short_conn(type) && is_level_src(mac);   // ausserhalb der Sperre (level.cpp fragt blesens ab)
+  bool sw = false;
+  {
+    Lock l;
+    Dev *d = find(mac);
+    if (!d) return;
+    uint32_t now = millis(), held = now - s_conn_since;
+    if (short_conn(type)) {
+      if (s_short_done || held > 20000) {
+        d->due = now + SHORT_EVERY_MS;
+        sw = true;
+      }
+    } else {
+      int w = others_waiting(now, mac);
+      uint32_t slice = lvl ? SLICE_LEVEL_MS : SLICE_MS;   // Wasserwaagen-Sensor: auch Kurzabfragen warten
+      sw = (w == 1 && held > (lvl ? slice : SLICE_MIN_MS)) || (w == 2 && held > slice);
+    }
+  }
+  if (sw) drop(300);
 }
 
 #endif

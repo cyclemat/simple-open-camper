@@ -15,9 +15,14 @@ as the panel computes them** (values, colours, levels), landscape across the who
 - **Tailscale is built in** – no Tailscale app needed, no open port on the router.
 - You enter the panel's access password once; the app remembers it (only on the phone).
 
-**Install and set up**
+> 🏪 **Not in the App Store or on Google Play yet:** publishing in the stores costs money (Apple: 99 € a year).
+> We are working with a partner to get the apps there. Until then, you can download them here.
+>
+> 🍏 **iPhone and iPad:** the app is also available for Apple – see [iPhone and iPad](EN-iPhone).
 
-1. Download [`release/soc-live.apk`](https://github.com/cyclemat/simple-open-camper/raw/main/release/soc-live.apk) to the phone and open it (Android 7 or newer, 64-bit;
+**Install and set up** · all versions and source code: [soc-live-android](https://github.com/cyclemat/soc-live-android)
+
+1. Download [`soc-live.apk`](https://github.com/cyclemat/soc-live-android/releases/latest/download/soc-live.apk) to the phone and open it (Android 7 or newer, 64-bit;
    allow "install unknown apps" once).
 2. Read and accept the notes.
 3. **"Sign in with Tailscale"** – the browser opens the Tailscale sign-in, the phone shows up as **soc-live** in your

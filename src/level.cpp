@@ -6,6 +6,7 @@
 #include <math.h>
 #include <mutex>
 #include "bms.h"
+#include "blesens.h"
 #include "panelsat.h"
 #include "i18n/i18n.h"
 
@@ -117,6 +118,10 @@ std::vector<LevelSource> level_sources() {
   for (auto &b : bms_list())
     if (b.model == BMS_RUUVI) r.push_back({b.key, "Ruuvi " + b.name});
 #endif
+#if WITH_BLESENS
+  for (auto &d : blesens_list())
+    if (blesens_is_tilt_type(d.type)) r.push_back({BLESENS_KEY_PREFIX + d.mac, d.name + " (" + blesens_type_name(d.type) + ")"});
+#endif
   return r;
 }
 
@@ -145,6 +150,11 @@ static bool read_src(const LevelCfg &c, bool &is_vec, float *val, int32_t *age_s
     if (age_s) *age_s = b.age_s;
     is_vec = true;
     return true;
+  }
+#endif
+#if WITH_BLESENS
+  if (c.src.rfind(BLESENS_KEY_PREFIX, 0) == 0) {   // SkyRC-Wasserwaage, HY-Kreisel: Grad wie ein Satellit
+    return blesens_tilt(c.src.substr(strlen(BLESENS_KEY_PREFIX)), val[0], val[1], age_s);
   }
 #endif
   (void)age_s;

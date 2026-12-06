@@ -3,6 +3,47 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.31 – 2026-12-06
+
+**Neu**
+- ⛽ **Gasolina und SkyRC PTS01 (Berger Smart Level Gas)** *(Beta, ungetestet)*: zwei weitere Ultraschall-Sensoren
+  für Gasflaschen, eingerichtet wie Mopeka (Gas/Heizung → Mopeka → Suchen). Beide senden offen, das Panel hört nur
+  mit. Gasolina: Füllhöhe, Batterie, Signal. PTS01: Füllhöhe (mit Temperaturausgleich für Propan), Temperatur,
+  Batterie.
+- 📐 **SkyRC-Wasserwaage (RVLevel/RVbalance) und Berger/HY Nivellier-Kreisel (App „Berger Smart“)** *(Beta,
+  ungetestet)*: unter Sensoren → „Weitere Bluetooth-Geräte“ hinzufügen. Neigung längs/quer und Akku stehen unter
+  „BT-Geräte“, beim HY-Kreisel auch der Ausgleich je Ecke in cm und die Temperatur. Beide lassen sich als Sensor
+  der **Wasserwaage** wählen.
+- 🔋 **SkyRC-Batteriewächter** (BatterySense, BatMonitor, BVM02, BVM48, CarCell) *(Beta, ungetestet)*: Spannung
+  und Temperatur unter „Weitere Bluetooth-Geräte“.
+- ⚖️ **Berger/HY Achslast-Waage** (Berger Smart Scale) *(Beta, ungetestet)*: Gewicht des gewählten Rads, Rad-Nummer
+  und Akku unter „Weitere Bluetooth-Geräte“.
+- 🔋 **Berger-Akku mit ASCII-Protokoll** (App „Berger“) *(Beta, ungetestet)*: Ladezustand, Spannung, Strom,
+  Temperatur, Zyklen, Nennkapazität, Zellspannungen. Der Akku hat keinen festen Namen – unter Akkus suchen und bei
+  „Andere Bluetooth-Geräte in der Nähe“ als „Berger (ASCII)“ zuordnen.
+- 🛞 **Berger/HY Reifendruck** *(Beta, ungetestet, unklar)*: die Sensoren werden erkannt, das Panel zeigt aber nur
+  Rohwerte (Spannung, Druck, Temperatur, Beschleunigung), weil die Umrechnung noch nicht bekannt ist. Mit
+  eingeschaltetem Debug-Log landen die Rohdaten im Log.
+
+**Verbessert**
+- 🔗 **Weitere Bluetooth-Geräte reihum** *(Beta, ungetestet)*: Junctek, LevelMate, Xantrex, SkyRC und Berger/HY
+  brauchen eine Verbindung, das Panel hält aber nur eine gleichzeitig. Bisher blieb das erste Gerät dauerhaft dran
+  und die anderen kamen nie zum Zug. Jetzt wechselt es reihum (jedes Gerät etwa 1 Minute, der Sensor der
+  Wasserwaage 5 Minuten); der SkyRC-Batteriewächter wird alle 2 Minuten kurz gelesen. Ein Gerät, das nicht
+  antwortet, wird mit wachsendem Abstand erneut versucht.
+- 🔗 **Bluetooth-Platz für Powerstations und Akkus**: die weiteren Bluetooth-Geräte verbinden sich nur noch, wenn danach
+  noch ein Bluetooth-Platz frei bleibt. Powerstations, Akkus (BMS) und Victron-Bedienung kommen so weiter durch.
+- 🐞 **Debug-Log für unklare Geräte**: bei Gasolina, SkyRC PTS01, SkyRC-Geräten, Berger/HY und Berger (ASCII)
+  schreibt das Panel mit eingeschaltetem Debug-Log die Rohdaten mit (gedrosselt). Damit lassen sich die
+  Umrechnungen an echten Geräten prüfen.
+- 📲 **Android-App „S.O.C. Live“ im eigenen Repository**: Quellcode und Download liegen jetzt unter
+  [soc-live-android](https://github.com/cyclemat/soc-live-android) (Releases). `release/soc-live.apk` im Hauptprojekt entfällt; das Wiki
+  verlinkt die neue Adresse. Der Quellcode ist zum Ansehen und Selbstbauen da, eine eigene Veröffentlichung der App
+  ist laut Lizenz nicht erlaubt.
+- 🔋 **Berger LFP** (App „Berger LFP“, JBD-BMS) *(Beta, ungetestet)*: Namen „11608…“/„BER11608…“ werden als JBD
+  erkannt, die Variante mit Dienst FFF0 und vertauschten Kanälen (Schreiben FFF1, Notify FFF2) wird versucht.
+- 📄 Protokolle: `docs/protokolle/berger_skyrc_gasolina.md`.
+
 ## 0.2.30 – 2026-12-06
 
 **Neu**

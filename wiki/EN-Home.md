@@ -15,7 +15,8 @@ An on-board panel with a touch screen for motorhomes and caravans – everything
 the heating** (Truma, Alde, diesel heater), shows **batteries, Victron and GX devices** – optionally as a whole page
 like a Victron GX display –, reads **gas and tanks**, controls **fridges** and switches **lights and loads** – no Home
 Assistant in between. You build the layout in the browser editor served by the panel itself.
-All features in detail: [Features](EN-Features).
+All features in detail: [Features](EN-Features) · every device with manufacturer and link:
+[Supported devices](EN-Supported-Devices).
 
 > 💡 **How it started:** I run Home Assistant in my own caravan – but just for lights and a few readings, that
 > system draws too much power in the long run. I was looking for something more frugal. That is how the panel
@@ -41,6 +42,7 @@ All features in detail: [Features](EN-Features).
 
 ### Getting started
 - [Features](EN-Features)
+- [Supported devices and manufacturers](EN-Supported-Devices)
 - [Panels and requirements](EN-Panels-and-Requirements)
 - [Board info – pin assignment and connectors per board](EN-Board-Info)
 - [Installation and flashing](EN-Installation)
@@ -78,6 +80,8 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Truma LevelControl](EN-Gas-Truma-LevelControl)
     - [Mopeka](EN-Gas-Mopeka)
     - [Senso4s](EN-Gas-Senso4s)
+    - [Gasolina](EN-Gas-Gasolina)
+    - [SkyRC PTS01 (Berger gas)](EN-Gas-SkyRC-PTS01)
     - [Simarine STRx](EN-Gas-Simarine)
     - [Garnet SeeLevel](EN-Gas-SeeLevel)
   - Heating:
@@ -108,6 +112,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Operation and device list](EN-Batteries)
   - Via Bluetooth:
     - [ANT](EN-Battery-ANT)
+    - [Berger](EN-Battery-Berger)
     - [CS-BATTERIES](EN-Battery-CS-BATTERIES)
     - [Daly / Bulltron](EN-Battery-Daly-Bulltron)
     - [Eco-Worthy](EN-Battery-Eco-Worthy)
@@ -162,7 +167,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 ### Operation and remote access
 - [App "S.O.C. Live" (Android)](EN-App)
 - [Live view](EN-Live-View)
-- [iPhone (home screen)](EN-iPhone)
+- [App for iPhone and iPad](EN-iPhone)
 
 ### Technical
 - [Configuration (modules, languages)](EN-Configuration)

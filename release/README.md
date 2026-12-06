@@ -52,5 +52,5 @@ Gebaut aus Commit 51ed36f (2026-12-04 05:23 UTC).
 **Zigbee-Modul (ESP32-H2):** [zb_drivers.bin](zb_drivers.bin) (1565 KB) = Geraetetreiber allein,
 per USB nach `0x1F0000` – das Programm (`ota/zigbee-modul-h2.bin` nach `0x10000`) bleibt dabei unberuehrt.
 
-**Android-App „S.O.C. Live“:** [soc-live.apk](soc-live.apk) (7677 KB) – Live-Ansicht des Panels als App,
-Android 7 oder neuer, 64 Bit; Installation aus unbekannten Quellen erlauben.
+**Android-App „S.O.C. Live“:** eigenes Repository [soc-live-android](https://github.com/cyclemat/soc-live-android) – Download unter
+[Releases](https://github.com/cyclemat/soc-live-android/releases) (Android 7 oder neuer, 64 Bit; Installation aus unbekannten Quellen erlauben).

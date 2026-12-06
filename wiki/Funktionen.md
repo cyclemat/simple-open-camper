@@ -24,6 +24,11 @@
 - ⛽ **Truma LevelControl** per Bluetooth – bis zu vier Gasflaschen
 - 🛢️ **Mopeka** per Bluetooth – bis zu vier Gas- und Tanksensoren
 - ⚖️ **Senso4s** *(Beta)* – Gasflaschen-Waage Basic/Plus per Bluetooth, Füllstand in % und kg
+- ⛽ **Gasolina** und **SkyRC PTS01 / Berger Smart Level Gas** *(Beta, ungetestet, ab 0.2.31)* – Ultraschall-Gassensoren
+  per Bluetooth, eingerichtet wie Mopeka
+- 📐 **SkyRC-Wasserwaage** und **Berger/HY Nivellier-Kreisel**, **Berger/HY Achslast-Waage**, **SkyRC-Batteriewächter**
+  *(Beta, ungetestet, ab 0.2.31)* – unter [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth); Wasserwaage und
+  Kreisel auch als Sensor der [Wasserwaage](Wasserwaage)
 - ☀️ **Victron** per Bluetooth („Instant Readout“) – Solarregler, Batteriemonitor, Ladebooster
 - ⚡ **Votronic** *(Beta)* – Batteriecomputer/Smart Shunt, Solarregler, Ladegeräte und Ladebooster per Bluetooth (S-BC) oder Kabel (Display-Link)
 - 🔌 **RS485 und Modbus** *(Beta)* – Geräte per Kabel statt Funk: eigene Satelliten (Relais, Dimmer, Sensoren) werden von selbst gefunden, dazu Modbus-Relaisplatinen von Waveshare (P4 und rundes Panel)
@@ -32,7 +37,7 @@
   **iNet Box** (Bluetooth, *Beta*)
 - ♨️ **Alde-Warmwasserheizung** (Compact 3020, 3030, 3030 Plus) über den LIN-Bus
 - 🔋 **Akkus mit Bluetooth-BMS** – Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES *(Beta)*,
-  JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: Ladezustand, Spannung, Strom, Temperatur, Zellen –
+  JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer, Berger *(Beta, ab 0.2.31)*: Ladezustand, Spannung, Strom, Temperatur, Zellen –
   nur lesen; Kopplungs-PIN bzw. Passwort aus der Hersteller-App möglich; dazu **Liontron mit EKOcast** *(Beta)*,
   **Akkus am CAN-Bus** (Pylontech/SMA/Victron-Protokoll, *Beta*) und **am RS485-Kabel** (JBD, Daly, JK, *Beta*)
 - ⚡ **Power Stations** per Bluetooth – Bluetti, Allpowers, Anker SOLIX, EcoFlow, BrightEMS (Fossibot, AFERIY, Sydpower): Ladestand, Leistung, AC-/DC-Ausgang schalten

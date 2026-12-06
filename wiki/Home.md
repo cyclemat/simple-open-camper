@@ -14,7 +14,8 @@ Ein Bordpanel mit Touch-Bildschirm für Wohnmobil und Wohnwagen – alles Wichti
 Heizung** (Truma, Alde, Dieselheizung), zeigt **Akkus, Victron- und GX-Geräte** – auf Wunsch als ganze Seite wie ein
 Victron-GX-Display –, liest **Gas und Tanks**, regelt **Kühlboxen** und schaltet **Licht und Verbraucher** – ohne Home
 Assistant dazwischen. Das Layout baust du im Browser-Editor, den das Panel selbst ausliefert.
-Alle Funktionen im Einzelnen: [Funktionen](Funktionen).
+Alle Funktionen im Einzelnen: [Funktionen](Funktionen) · alle Geräte mit Hersteller und Anbindung:
+[Unterstützte Geräte](Unterstuetzte-Geraete).
 
 > 💡 **So fing es an:** Im Wohnwagen nutze ich selbst Home Assistant – aber für Licht und ein paar Werte braucht
 > das System auf Dauer zu viel Strom. Gesucht habe ich etwas Sparsameres. So entstand das Panel als
@@ -40,6 +41,7 @@ Reihenfolge der Reiter, danach die Regeln und das Anschließen der Sensoren.
 
 ### Start
 - [Funktionen](Funktionen)
+- [Unterstützte Geräte und Hersteller](Unterstuetzte-Geraete)
 - [Panels und Voraussetzungen](Panels-und-Voraussetzungen)
 - [Board-Infos – Pinbelegung und Anschlüsse je Board](Board-Infos)
 - [Installation und Flashen](Installation)
@@ -80,6 +82,8 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
     - [Truma LevelControl](Gas-Truma-LevelControl)
     - [Mopeka](Gas-Mopeka)
     - [Senso4s](Gas-Senso4s)
+    - [Gasolina](Gas-Gasolina)
+    - [SkyRC PTS01 (Berger Gas)](Gas-SkyRC-PTS01)
     - [Simarine STRx](Gas-Simarine)
     - [Garnet SeeLevel](Gas-SeeLevel)
   - Heizung:
@@ -113,6 +117,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
     - [CS-BATTERIES](Akku-CS-BATTERIES)
     - [Daly / Bulltron](Akku-Daly-Bulltron)
     - [Eco-Worthy](Akku-Eco-Worthy)
+    - [Berger](Akku-Berger)
     - [JBD / Xiaoxiang](Akku-JBD)
     - [JK-BMS](Akku-JK)
     - [LiTime / Redodo / PowerQueen](Akku-LiTime)
@@ -163,7 +168,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
 ### Bedienen und Fernzugriff
 - [App „S.O.C. Live“ (Android)](App)
 - [Live-Ansicht](Live-Ansicht)
-- [iPhone (Home-Bildschirm)](iPhone)
+- [App für iPhone und iPad](iPhone)
 
 ### Technik
 - [Konfiguration (Module, Sprachen)](Konfiguration)

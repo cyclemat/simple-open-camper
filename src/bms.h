@@ -129,6 +129,9 @@
 #endif
 // Engel MT35/MT45 (Kompressor-Kuehlbox, Bluetooth, ASCII-Hex-Rahmen): Soll, Akkuschutz. BETA, ungetestet.
 // docs/protokolle/engel_ble.md
+#ifndef BMS_BERGER_ON
+#define BMS_BERGER_ON 1        // Berger-Akku mit ASCII-Protokoll (App "Berger"), seit 0.2.31, BETA
+#endif
 #ifndef BMS_ENGEL_ON
 #define BMS_ENGEL_ON 1
 #endif
@@ -198,7 +201,8 @@ enum BmsModel : uint8_t {
   BMS_TRUMA_C44 = 38, // Truma Cooler C44 (eine Zone, Turbo)
   BMS_TRUMA_C69 = 39, // Truma Cooler C69 (zwei Zonen)
   BMS_CFX = 40,       // Dometic CFX3 / CFX5 (Kuehlbox, Dauerverbindung)
-  BMS_ENGEL = 41      // Engel MT35/MT45 (Kuehlbox, Dienst 0x1000)
+  BMS_ENGEL = 41,     // Engel MT35/MT45 (Kuehlbox, Dienst 0x1000)
+  BMS_BERGER = 42     // Berger-Akku, ASCII ":…~" (App "Berger"; nur von Hand zuzuordnen)
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

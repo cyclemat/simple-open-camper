@@ -27,6 +27,7 @@
 | Gerät | Anbindung | Zellen | Stand |
 |---|---|---|---|
 | [ANT](Akku-ANT) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
+| [Berger](Akku-Berger) (Apps „Berger“ und „Berger LFP“) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [CS-BATTERIES](Akku-CS-BATTERIES) | Bluetooth, Verbindung mit Anmeldung | ✓ | Beta, an keinem Akku getestet |
 | [Daly / Bulltron](Akku-Daly-Bulltron) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [Eco-Worthy](Akku-Eco-Worthy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |

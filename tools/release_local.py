@@ -260,10 +260,9 @@ def main():
     if zbd:
         L += ['', f'**Zigbee-Modul (ESP32-H2):** [zb_drivers.bin](zb_drivers.bin) ({kb(zbd)}) = Geraetetreiber allein,',
               'per USB nach `0x1F0000` – das Programm (`ota/zigbee-modul-h2.bin` nach `0x10000`) bleibt dabei unberuehrt.']
-    apk = os.path.join(REL, 'soc-live.apk')
-    if os.path.exists(apk):
-        L += ['', f'**Android-App „S.O.C. Live“:** [soc-live.apk](soc-live.apk) ({kb(apk)}) – Live-Ansicht des Panels als App,',
-              'Android 7 oder neuer, 64 Bit; Installation aus unbekannten Quellen erlauben.']
+    # Android-App: eigenes Repository (seit 0.2.31), nicht mehr in release/
+    L += ['', '**Android-App „S.O.C. Live“:** eigenes Repository [soc-live-android](https://github.com/cyclemat/soc-live-android) – Download unter',
+          '[Releases](https://github.com/cyclemat/soc-live-android/releases) (Android 7 oder neuer, 64 Bit; Installation aus unbekannten Quellen erlauben).']
     with open(os.path.join(REL, 'README.md'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(L) + '\n')
     shutil.rmtree(tmp, ignore_errors=True)
