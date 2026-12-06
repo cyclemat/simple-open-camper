@@ -38,4 +38,18 @@ void cpplus_set_heat(bool on, float target_c, uint8_t mode);   // mode: 0 Eco, 1
 void cpplus_set_water(TrumaWater w);
 void cpplus_set_vent(uint8_t level);                           // nur Combi direkt: Lueften Stufe 1..10, 0 = aus
 void cpplus_set_energy(TrumaEnergy e, uint16_t el_power);
+// (Zeitschaltung siehe unten)
 void cpplus_sync_clock();                                      // Uhrzeit des Panels an das CP Plus geben
+
+// Zeitschaltung des CP Plus (seit 0.2.28, Beta): einmal taeglich von Start bis Stopp mit eigenem Raum-/Boiler-Soll
+struct CpTimer {
+  bool known = false;      // schon vom CP Plus gemeldet
+  bool active = false;
+  uint16_t start_min = 0, stop_min = 0;   // Minuten seit Mitternacht
+  float room_c = NAN;      // NAN = Raumheizung aus
+  uint8_t mode = 0;        // 0 Eco, 1 Hoch, 2 Boost
+  TrumaWater water = TW_OFF;
+  bool busy = false;       // Befehl unterwegs
+};
+bool cpplus_timer_get(CpTimer &out);
+void cpplus_timer_set(const CpTimer &t);   // active = false schaltet nur aus

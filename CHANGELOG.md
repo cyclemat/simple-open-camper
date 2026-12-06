@@ -3,21 +3,127 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.28 – in Arbeit
+## 0.2.28 – 2026-12-06
 
 **Neu**
 - 💧 **Satellit: kontaktlose Füllstandssensoren XKC-Y25-NPN** *(Beta, an keinem Sensor getestet)*: Neuer Anschluss
   bei den Tanks. Anzahl Sensoren (1–8) wählen, jeder bekommt einen GPIO und einen Prozentwert (Vorschlag gleichmäßig
   verteilt, freie GPIOs werden vorbelegt). Am Panel erscheint ein Tank mit dem Wert des höchsten Sensors mit Wasser.
   Signal „Low bei Wasser“ (Standard) oder vertauscht.
+- 🏕️ **Hobby: Heizung, Boiler und Kühlschrank bedienen** *(Beta, an keiner Box getestet)*: Truma über die
+  HobbyConnect-Box bzw. das LSG als Heizungskachel (ein/aus, Soll, Boiler Eco/Heiß/Boost); alternativ die Heizung am
+  CI-BUS (Alde-artig: Gas, Elektro 1–3 kW, Boiler/Boost). Kühlschrank: Stufe 1–5 über den Regler, Energiequelle
+  Auto/Gas/12 V/230 V und Nachtmodus als Schalter. Dimmer `LIGHT_DIMn` stufenlos. Befehle nach lukx/esphome-fendt-caravan
+  (nur Protokollwissen).
+- ♨️ **Alde hinter dem Truma iNet X** *(Beta, an keiner Alde getestet)*: Das Panel erkennt eine Alde Compact
+  3020/3030 am iNet X (Gerät 0x0404) und zeigt die Alde-Bedienung – Soll, Boiler an/Boost, Gas an/aus, Elektro
+  1–3 kW, Außentemperatur. Protokollwissen aus darenshaw/truma-inet-x-to-alde-3020.
+- ❄️ **Truma-Klimaanlage (Aventa, Saphir) am CP Plus** *(Beta, an keiner Klimaanlage getestet)*: eigene Kachel
+  „Klima“ – ein/aus, Modus Lüften/Kühlen/Heizen/Auto, Soll 16–31 °C, Lüfter Niedrig/Mittel/Hoch/Nacht/Auto. Über dieselbe
+  LIN-Leitung wie die Heizung, das Boiler-Soll bleibt erhalten. Protokollwissen aus havanti/esphome-truma.
+- ⏲️ **CP Plus: Zeitschaltung** *(Beta)*: In der Weboberfläche (Gas/Heizung → CP Plus) die tägliche Zeitschaltung
+  einstellen – Start, Stopp, Raum-Soll, Stufe, Boiler.
+- ❄️ **Klima-Kachel** (Grundlage für weitere Klimaanlagen): Die Heizungskachel kann jetzt auch Klimaanlagen –
+  Schneeflocke, Modi, Lüfterstufen, ohne Boiler; am Panel (Fenster und Heizungsseite), in Weboberfläche/Live-Ansicht und
+  über Satelliten.
+- 🧊 **Truma Cooler C44 / C69** *(Beta, an keiner Box getestet)*: Kompressor-Kühlboxen von Truma per Bluetooth – Ein/Aus,
+  Innentemperatur, Soll −22 … +10 °C je Zone (C69: zwei Zonen). Erscheint als Kühlbox-Kachel. Weil der Bluetooth-Name
+  nicht sicher bekannt ist, lässt sich die Box in der Weboberfläche unter Kühlbox → „Andere Bluetooth-Geräte“ von Hand
+  zuordnen. Protokollwissen aus havanti/esphome-truma.
+- 🔥 **Combi D: Entkoken** *(Beta, an keiner Combi D getestet)*: Knopf im Heizungsfenster und in der Weboberfläche –
+  45 Minuten Diesel auf Stufe „Hoch“ bei 30 °C, danach aus (mit Bestätigung, jederzeit abbrechbar; nach einem
+  Neustart des Panels wird die Heizung ausgeschaltet).
+- ❄️ **Truma Aventa 2. Generation per Bluetooth (iNet X)** *(Beta, an keiner Aventa getestet)*: eigene Klima-Kachel –
+  ein/aus, Modus Auto/Kühlen/Heizen/Lüften, Soll 16–30 °C, Lüfter Auto/Niedrig/Mittel/Hoch/Nacht, Innentemperatur. Über
+  ein iNet-X-Bedienteil oder die eigene Bluetooth-Schnittstelle der Aventa (gleiche Kopplung wie beim iNet X).
+  Protokollwissen aus omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
+- ❄️ **Dometic FreshJet per Bluetooth** *(Beta, an keinem Gerät getestet)*: Dachklimaanlagen FJX/FJZ/1700 („SHE_…“) als
+  Klima-Kachel – ein/aus, Kühlen/Heizen/Lüften/Auto, Soll 16–31 °C, Lüfter Niedrig/Mittel/Hoch/Turbo/Auto,
+  Innentemperatur. Einrichten in der Weboberfläche (Gas/Heizung), Kopplung über + und − am Gerät. Neue Wiki-Seite
+  „Klimaanlage“. Protokollwissen aus prebsit/dometic-fjx7-ha, sjoram/esphome-dometic-ble, icodeforyou/ha-dometic-ddm (MIT).
+- 🧊 **Dometic CFX3 / CFX5** *(Beta, an keiner Box getestet)*: Kompressor-Kühlboxen von Dometic per Bluetooth (mit
+  Kopplung, Dauerverbindung) als Kühlbox-Kachel – Ein/Aus, Innentemperatur und Soll je Fach, Spannung. Protokollwissen
+  aus icodeforyou/ha-dometic-ddm und philippe-a11y/home-assistant-dometic-cfx (MIT).
+- 🔥 **Hcalory TB3 / HBU1S („MVP2“)** *(Beta, an keiner Heizung getestet)*: Dieselheizungen mit Dienst BD39 werden jetzt
+  verbunden – Ein/Aus, Temperatur-/Stufenbetrieb, Soll, Stufe, Spannung, Temperaturen; PIN ab Werk 0000. Protokollwissen
+  aus Justinwb86/hcalory-tb3-ble und Acropolis9064/hcalory-hbu1s-ble-control (MIT).
+- 🔥 **Autoterm Air 2D/4D (Planar) per Kabel** *(Beta, an keiner Heizung getestet)*: neue Wahl unter Gas/Heizung →
+  Heizung per Kabel (Panel und Satellit) – UART mit 5-V-Pegelwandler, wahlweise ohne Bedienteil oder mit
+  durchgeschleiftem Original-Bedienteil. Ein/Aus, Temperatur-/Leistungsbetrieb, Lüften, Leistungsstufe, Spannung.
+  Wiki-Seite mit Verkabelung. Protokollwissen aus timokovanen/esphome-autoterm (Apache-2.0).
+- 🚐 **Nordelettronica NE185/NE355 per RS485** *(Beta, an keinem Fahrzeug getestet)*: neuer RS485-Modus für den
+  Elektroblock italienischer Reisemobile (Bedienteil NE187/NE334/NE274) – Frisch- und Grauwasser, Aufbau- und
+  Starterbatterie, Landstrom, Licht innen/außen und Wasserpumpe als Werte unter „RS485“. Ab Werk nur mithören; mit
+  „Schalten erlauben“ auch Licht/Pumpe schalten. Wiki-Seite mit Verkabelung. Protokollwissen aus
+  Ehuntabi/nordelettronica-ne185-rs485 (CC0), class142/ne-rs485 und Smando87/ne274.
+- 🔥 **Webasto am W-Bus** *(Beta, an keiner Heizung getestet)*: Thermo Top, Air Top u. a. mit LIN-Transceiver unter
+  Gas/Heizung → Heizung per Kabel (Panel und Satellit) – Standheizen oder Lüften für eine einstellbare Laufzeit,
+  Aus, Zustand, Temperatur, Spannung, Heizleistung, Fehlerspeicher. Wiki-Seite mit Verkabelung. Protokollwissen aus
+  libwbus (BSD) und Moki38/webasto-wbus (MIT).
+- 🧊 **Engel-Kühlboxen MT35/MT45** *(Beta, an keiner Box getestet)*: per Bluetooth (Dienst 0x1000) – Ist- und
+  Soll-Temperatur, Kompressor, Spannung; Soll −20 … +10 °C einstellbar. Protokollwissen aus
+  IamSierraCharlie/ha-engel-fridge (MIT).
+- 💧 **CARAWATER-Wasserpumpe ISP 10/15/20** *(Beta, an keiner Pumpe getestet)*: per Bluetooth unter Fahrzeug – Pumpe
+  ein/aus, Druckstufe 1–3, Wasserdruck, Durchfluss, Wasser heute, Spannung, Strom, Temperatur als Werte „CARAWATER“
+  in der Geräteliste. Protokollwissen aus toms2k84/Blackforest-Vanlife-SmartCamper (MIT).
+- **Weitere Wertequellen** (intern, `pt_ext.h`): eigenständige Module erscheinen ohne Einzelanpassung wie die
+  Anschlüsse eines Satelliten in der Geräteliste (Werte, Schalter).
+- 📡 **IR-Satellit** *(Beta, an keinem Gerät getestet)*: ein Satellit mit IR-LEDs (über Transistor, in alle Richtungen)
+  ersetzt Infrarot-Fernbedienungen im ganzen Wohnwagen – neue Karte „IR-Sender“ in der Weboberfläche des Satelliten,
+  Geräte erscheinen am Panel als Kachel „Klima“. Wiki-Seite mit Bauteilen und Schaltplan.
+- 🌀 **MaxxFan Deluxe per IR** *(Beta)*: Ein/Aus, Abluft/Zuluft/Umluft (Deckel zu)/Auto mit Soll-Temperatur, Tempo
+  10–100 %. Protokollwissen aus brown-studios/esphome-maxxfan-protocol und mcgyver78/dbus-maxxfan (beide MIT).
+- 🎓 **IR-Tasten anlernen** *(Beta)*: mit einem IR-Empfänger (TSOP38238/VS1838B) am Satelliten bis zu 6 Tasten einer
+  beliebigen Fernbedienung aufnehmen – z. B. **Truma Saphir** ohne CP Plus, dessen Code nicht entschlüsselt ist. Am
+  Panel als Schalter (mit An- und Aus-Code) oder Taster; Codes kompakt im Satelliten gespeichert, Empfangspuffer nur
+  während des Anlernens.
+- 🚐 **Lippert OneControl** *(Beta, an keinem Gateway getestet)*: über das WLAN-Gateway (TCP 192.168.1.1:6969) unter
+  Fahrzeug – Lichter, Wasserpumpe, Boiler und Tankheizung schalten, Frisch-/Grau-/Schwarzwasser und Gastank in %, als
+  Werte „OneControl“ in der Geräteliste. Markise, Stützen, Slide-out und Generator werden bewusst nicht geschaltet.
+  Protokollwissen aus manos/HomeAssistant-Lippert-OneControl-Integration (MIT).
+- 🚐 **RV-C (Wohnmobil-CAN)** *(Beta, an keinem Fahrzeug getestet)*: am CAN-Bus (250 kbit/s) Batterien (Spannung,
+  Strom, Ladestand, Temperatur), Tanks, Raumtemperaturen und Dimmer-Lichter als Werte „RV-C“; Lichter schalten und
+  dimmen nur, wenn ausdrücklich erlaubt. Eigene Umsetzung nach der öffentlichen RV-C-Spezifikation.
+- **Weitere Wertequellen** können jetzt auch dimmen (intern, `pt_ext.h`).
+- 💧 **Garnet SeeLevel II 709-BT/BTP3/BTP7** *(Beta, an keinem Gerät getestet)*: Tanks, Temperaturen und Batterie
+  per Bluetooth mithören (keine Verbindung) unter Fahrzeug, als Werte „SeeLevel“. Protokollwissen aus
+  TechBlueprints/victron-seelevel-python (Apache-2.0).
+- 🧊 **Thetford-Kühlschrank am CI-Bus** *(Beta, an keinem Kühlschrank getestet, nur lesen)*: N3000/N4000/T2000 über
+  die Kabel-Schnittstelle (LIN 19200) – Energiequelle, Störung, Kühlstufe, D+, Netz- und Bordspannung als Werte
+  „Thetford“; hört mit, wenn schon ein Bordpanel abfragt. Nur Protokollwissen aus skrebber/thetford (GPL), eigener Code.
+- 📡 **Weitere Bluetooth-Geräte** *(Beta, an keinem Gerät getestet)* unter Sensoren: **Govee**- und
+  **Inkbird**-Thermometer, **Xiaomi** mit Original-Firmware (Bindkey), **BM2**-Batteriewächter, **Junctek KG-F/KH-F**
+  (Spannung, Strom, Leistung, Restkapazität), **LevelMate Pro** (Neigung) und **Xantrex Freedom X/XC**
+  (Wechselrichter-Lader, Werte und ein/aus) – suchen, antippen, Werte unter „BT-Geräte“. Protokollwissen aus govee-ble, inkbird-ble, xiaomi-ble, bmx-ble, ha-junctek-ble, home-assistant-levelmate
+  (MIT/Apache).
+- ☀️ **Solar-Laderegler und Wechselrichter am RS485** *(Beta, an keinem Gerät getestet)*: neuer Modus
+  „Solar/Wechselrichter“ für **EPEVER Tracer** (PV, Batterie, Last, Ladestand, Ertrag, Last-Ausgang schalten),
+  **EPEVER iPower** (Ausgang, Batterie, ein/aus) und **SRNE/SunGoldPower/PowMr** (Ladestand, PV, Netz, Ausgang, Zustand).
+- 🛰️ **Starlink lokal** *(Beta, an keiner Schüssel getestet)*: unter Fahrzeug – Download, Upload, Latenz,
+  Paketverlust, Hindernisse, Ausrichtung, Laufzeit, GPS, Online/Ausfallgrund und Warnungen als Werte „Starlink“;
+  Verstauen/Ausfahren nur, wenn erlaubt. Direkt per gRPC (HTTP/2) an 192.168.100.1, ohne Cloud. Feldnummern aus
+  ewilken/starlink-rs (MIT/Apache).
+- 📖 **Wiki: Geräte ohne Unterstützung** – Carbest VanVent, Renogy ONE, Mastervolt MasterBus, EcoFlow Wave 2/3, Schaudt
+  EBL und Redarc mit Grund (nur Cloud, kein Datenbus, Protokoll unbekannt) und dem, was stattdessen geht.
+- 🔥 **Weitere Heizungsquellen** (intern): neue gemeinsame Anbindung `heat_ext.h` – zusätzliche Heizungen bekommen
+  dieselbe Heizungskachel, Vollbildseite, Weboberfläche und Satelliten-Weiterleitung.
 
 **Behoben**
+- ♨️ **Alde an einem Satelliten:** Die Knöpfe „Gas“ und „Elektro“ im Heizungsfenster am Panel gingen immer an eine
+  Alde am Panel selbst statt an die Heizung am Satelliten (beim Durchsehen gefunden, nicht beobachtet).
+- 🔥 **Panel-Einstellungen → Heizung:** Heizungen an Satelliten standen dort fälschlich als „Truma iNet X (Bluetooth)“
+  (beim Durchsehen des Codes gefunden, nicht beobachtet); sie stehen jetzt nur noch bei den Satelliten.
 - 💧 **Satellit:** Die Belegung (Tanks, Fühler, Schalter, Eingänge …) wird jetzt als Blob gespeichert. Als Text durfte
   sie höchstens 4000 Byte lang sein – mit 16 Relais und langen Namen konnte das Speichern still scheitern (berechnet,
   nicht beobachtet). Alte
   Einstellungen werden übernommen; nach einem Zurückflashen auf eine ältere Version ist die Belegung neu einzurichten.
 
 **Verbessert**
+- 🔥 **CP Plus C3** *(Beta)*: Die Anmeldung als iNet Box klappt jetzt auch bei schlafendem Bedienteil („ja, ich habe
+  etwas“ bis zum Abholen, 20 s bis zum nächsten Versuch, Puffer immer 40 Byte, Kennungen wie die Original-Box). Die Uhr
+  wird am C3 nicht gestellt (nimmt sie nicht an). Nach havanti/esphome-truma.
+- 🔥 **Combi 6 H5.00.00:** Der einmalige Fehlwert 31,1 °C / 50 °C nach dem Aufwachen des Busses wird ausgeblendet,
+  0,0 °C bei Raum und Wasser gilt als „noch keine Daten“.
 - 🔋 **Liontron** *(Beta, an keinem Akku getestet)* (#9): Das Panel wertet jetzt auch Lade- und Entladefreigabe, die
   Schutzmeldungen (Zelle/Akku zu hoch oder zu tief, zu warm, zu kalt, Überstrom, Sperre – als Alarmcode) und das
   Skalierungsbit großer Akkus aus (Strom und Kapazität dann in 0,1 statt 0,01). Firmware-Stand, PIN-Status und

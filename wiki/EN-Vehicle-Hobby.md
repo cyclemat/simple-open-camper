@@ -16,6 +16,16 @@
 - The values show up in the editor like the ports of a satellite **"Hobby"**; the leisure battery additionally as a
   **battery monitor tile**. On the panel **"Kacheln anlegen"** creates all tiles at once. The **main switch** only
   works over the cable – careful if the panel itself is behind the main switch.
+- **Control heating, hot water and fridge** *(since 0.2.28, beta)*:
+  - **Heating tile** like Truma/Alde: heating on/off, target temperature, hot water Eco (40 °C) / Hot (60 °C) / Boost
+    (70 °C) for the **Truma**. If the vehicle has a heater on the CI-BUS instead (e.g. **Alde**), the tile controls
+    heating, target, hot water on/boost, gas on/off and electric 1–3 kW. The tile appears by itself as soon as the box
+    or LSG reports the heater; in the editor under the devices ("Heizung", vendor Hobby).
+  - **Fridge:** the slider of the **"Kühlschrank"** tile sets level 1–5 (20 % per level). Plus four switches
+    **"Kühlschrank Auto / Gas / 12 V / 230 V"** for the energy source (switching off = back to auto) and
+    **"Kühlschrank Nachtmodus"** (night mode).
+  - **Dimmers** (older box firmware with `LIGHT_DIM0…4`): stepless via the slider.
+  - The Truma and fridge commands were verified on real hardware by another project; the CI-BUS heater (Alde) was not.
 - `LIGHT_DUSCHE`/`LIGHT_WASCH` are swapped depending on the vehicle – just rename the tile. The serial command
   `hobby` lists all received values (unknown ones too) – please include it for other models.
 - Protocol: [`docs/protokolle/hobby_ble_cibus.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/hobby_ble_cibus.md) (German).

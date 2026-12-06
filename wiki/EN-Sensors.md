@@ -14,6 +14,7 @@
 |---|---|---|
 | [BTHome](EN-Sensor-BTHome) (Shelly BLU, Xiaomi with pvvx …) | Bluetooth, listen only | beta, untested |
 | [Ruuvi and SwitchBot](EN-Sensor-Ruuvi-SwitchBot) | Bluetooth, listen only | beta, untested |
+| [More Bluetooth devices](EN-Sensor-More-Bluetooth) (Govee, Inkbird, Xiaomi with bindkey, BM2, Junctek, LevelMate) | Bluetooth | beta, untested |
 | [Thetford iNDUS](EN-Sensor-Thetford-iNDUS) | Bluetooth, short connection | beta, untested |
 | [Simarine STRx tank sensors](EN-Gas-Simarine) | Bluetooth, listen only | STR1 tested, STR2/STR3 beta |
 

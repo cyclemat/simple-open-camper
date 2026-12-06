@@ -5,6 +5,7 @@
 #include "sat_proto.h"
 #include "hymer.h"
 #include "hobby.h"
+#include "pt_ext.h"   // weitere Wertequellen (CARAWATER, Starlink …)
 #include "votronic.h"
 #include "level.h"
 #include "audio.h"
@@ -1168,6 +1169,26 @@ static SatPoint hb_local(SatPoint p) {
   return p;
 }
 
+// ---------------------------------------------------------------- weitere Wertequellen (pt_ext.h)
+// Schluessel "satio:<sat>/<punkt>" – die Quelle wird am Gruppennamen erkannt.
+static const PtExt *px_of(const std::string &k, std::string *rest = nullptr) {
+  const size_t pl = strlen(SATIO_KEY_PREFIX);
+  if (k.rfind(SATIO_KEY_PREFIX, 0) != 0) return nullptr;
+  for (auto *e : pt_ext_all()) {
+    size_t n = strlen(e->sat);
+    if (k.size() > pl + n && k.compare(pl, n, e->sat) == 0 && k[pl + n] == '/') {
+      if (rest) *rest = k.substr(pl + n + 1);
+      return e;
+    }
+  }
+  return nullptr;
+}
+static SatPoint px_local(const PtExt *e, SatPoint p) {
+  p.sat = e->sat;
+  p.key = std::string(SATIO_KEY_PREFIX) + e->sat + "/" + p.id;
+  return p;
+}
+
 // ---------------------------------------------------------------- RS485: Modbus-Relaisplatinen (rs485.cpp)
 // Relais wie die Schalter eines Satelliten "RS485": Schluessel "satio:RS485/switch<n>".
 static const std::string &rs_prefix() {
@@ -1287,7 +1308,7 @@ std::vector<VictronInfo> panelsat_victron_list() {
 uint32_t panelsat_version() {
   return sat_version_raw() + (hy_on() ? hymer_version() * 131 : 0) + (gx_on() ? cerbo_version() * 977 : 0) +
          hobby_version() * 7919 + votronic_version() * 15485863u + level_version() * 7727 + audio_version() * 6007 + mqd_version() * 104729 + ha_link_version() * 1299709 +
-         rs485_version() * 611953 + dio_version() * 39916801u;
+         rs485_version() * 611953 + dio_version() * 39916801u + pt_ext_version() * 2750159u;
 }
 
 std::vector<SatPoint> panelsat_point_list() {
@@ -1301,10 +1322,20 @@ std::vector<SatPoint> panelsat_point_list() {
   for (auto &p : ha_link_points()) r.push_back(ha_local(p));
   for (auto &p : rs485_points()) r.push_back(rs_local(p));
   for (auto &p : dio_points()) r.push_back(p);
+  for (auto *e : pt_ext_all())
+    for (auto &p : e->points()) r.push_back(px_local(e, p));
   return r;
 }
 
 bool panelsat_point_get(const std::string &key, SatPoint &out) {
+  if (const PtExt *e = px_of(key)) {
+    for (auto &p : e->points())
+      if (px_local(e, p).key == key) {
+        out = px_local(e, p);
+        return true;
+      }
+    return false;
+  }
   if (dio_key(key)) {
     for (auto &p : dio_points())
       if (p.key == key) {
@@ -1365,7 +1396,21 @@ bool panelsat_point_get(const std::string &key, SatPoint &out) {
 }
 
 bool panelsat_dim(const std::string &key, int pct, std::string *err) {
-  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
+  if (hb_key(key)) {   // Hobby: Dimmer LIGHT_DIMn bzw. Kuehlschrank-Stufe
+    SatPointKind k;
+    uint8_t idx;
+    if (sat_point_parse(key.substr(hb_prefix().size()), k, idx) && k == SP_SWITCH && hobby_dim(idx, pct)) return true;
+    if (err) *err = tr("Hobby ist gerade nicht verbunden.");
+    return false;
+  }
+  {
+    std::string rest;
+    SatPointKind k;
+    uint8_t idx;
+    const PtExt *e = px_of(key, &rest);
+    if (e && e->dim && sat_point_parse(rest, k, idx) && k == SP_SWITCH) return e->dim(idx, pct, err);
+  }
+  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || gx_key(key) || hy_key(key) || px_of(key)) {
     if (err) *err = tr("Dieser Schalter ist nicht dimmbar.");
     return false;
   }
@@ -1373,7 +1418,7 @@ bool panelsat_dim(const std::string &key, int pct, std::string *err) {
 }
 
 bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::string *err) {
-  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key)) {
+  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key) || px_of(key)) {
     if (err) *err = tr("Dieses Licht kann das nicht.");
     return false;
   }
@@ -1409,6 +1454,14 @@ bool panelsat_ctl_get(const std::string &key, ControlView &v) {
 bool panelsat_switch(const std::string &key, bool on, std::string *err) {
   SatPointKind k;
   uint8_t idx;
+  {
+    std::string rest;
+    if (const PtExt *e = px_of(key, &rest)) {
+      if (e->sw && sat_point_parse(rest, k, idx) && k == SP_SWITCH) return e->sw(idx, on, err);
+      if (err) *err = tr("Schalter nicht gefunden.");
+      return false;
+    }
+  }
 #if BOARD_DIO
   if (dio_key(key)) {
     if (sat_point_parse(key.substr(dio_prefix().size()), k, idx) && k == SP_SWITCH && idx >= 1 && idx <= board_dio_count()) {
@@ -1458,6 +1511,7 @@ bool panelsat_switch(const std::string &key, bool on, std::string *err) {
 }
 
 std::string panelsat_via_text(const std::string &key) {
+  if (const PtExt *e = px_of(key)) return e->via;
   if (dio_key(key)) return tr("Klemme (Ein-/Ausgänge)");
   if (rs_key(key)) {
     SatPointKind k;
@@ -1499,6 +1553,9 @@ bool panelsat_heat_water(const std::string &key, TrumaWater w, std::string *err)
 }
 bool panelsat_heat_vent(const std::string &key, uint8_t level, std::string *err) {
   return panelsat_dev_cmd(key, "\"op\":\"vent\",\"v\":" + std::to_string((int)level), err);
+}
+bool panelsat_heat_fan(const std::string &key, uint8_t idx, std::string *err) {
+  return panelsat_dev_cmd(key, "\"op\":\"fan\",\"v\":" + std::to_string((int)idx), err);
 }
 bool panelsat_heat_energy(const std::string &key, TrumaEnergy e, uint16_t power_w, std::string *err) {
   return panelsat_dev_cmd(key, "\"op\":\"energy\",\"e\":" + std::to_string((int)e) + ",\"p\":" + std::to_string((int)power_w), err);

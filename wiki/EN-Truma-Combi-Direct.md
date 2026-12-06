@@ -100,6 +100,12 @@ e.g. CrowPanel P4: UART1 socket, RX GPIO 48, TX GPIO 47.
 - Tip: set a page in the editor to **"Whole page: heater"** – it additionally shows burner state, frost protection,
   230 V and the Combi's state.
 
+- **Decoking (Combi D only)** *(beta, untested)*: in the heater window (tap the tile) or in the web interface
+  **"Decoke (45 min)"** – after confirming, the Combi D runs **45 minutes on diesel at level "high" with 30 °C** and
+  then switches off. Against deposits in the burner after a lot of low-power operation. Cancel any time ("Cancel" or
+  heater off). If the panel restarts meanwhile, it switches the heater off afterwards. On the Combi D E the energy is
+  set to diesel only first. Open a window or roof vent if it gets too warm.
+
 **Good to know**
 - After switching off the panel keeps sending for 20 s (otherwise the Combi would start the boiler when shutting down).
 - If the panel is missing (power off, restart), the Combi gets no more commands – like with an unplugged CP Plus.

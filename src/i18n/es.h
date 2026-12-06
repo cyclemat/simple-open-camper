@@ -16,6 +16,70 @@
 {"Keine MP3-Dateien im Ordner /music der SD-Karte", "No hay archivos MP3 en la carpeta /music de la tarjeta SD"},  // src/audio.cpp:469
 {"Datei lässt sich nicht öffnen", "No se puede abrir el archivo"},  // src/audio.cpp:476
 {"Musik", "Música"},  // src/audio.cpp:610
+{"Autoterm Air (UART)", ""},  // src/autoterm.cpp:255
+{"Temperatur", "Temperatura"},  // src/autoterm.cpp:259
+{"Leistung", "Potencia"},  // src/autoterm.cpp:260
+{"Lüften", "Ventilar"},  // src/autoterm.cpp:261
+{"Keine Antwort der Heizung", ""},  // src/autoterm.cpp:285
+{"Aus", "Apagado"},  // src/autoterm.cpp:286
+{"Startet", "Arrancando"},  // src/autoterm.cpp:287
+{"Läuft", "En marcha"},  // src/autoterm.cpp:288
+{"Fährt herunter", ""},  // src/autoterm.cpp:289
+{"Test", ""},  // src/autoterm.cpp:290
+{"Lüftet", ""},  // src/autoterm.cpp:291
+{"Unbekannter Zustand", ""},  // src/autoterm.cpp:292
+{"Autoterm", ""},  // src/autoterm.cpp:331
+{"Alte Verschlüsselung (MiBeacon v2/v3) wird nicht unterstützt", ""},  // src/blesens.cpp:222
+{"Bindkey fehlt", ""},  // src/blesens.cpp:226
+{"Bindkey passt nicht", ""},  // src/blesens.cpp:248
+{"Luftfeuchte", "Humedad"},  // src/blesens.cpp:366
+{"Batterie", "Batería"},  // src/blesens.cpp:367
+{"Spannung", "Tensión"},  // src/blesens.cpp:370
+{"Ladestand", ""},  // src/blesens.cpp:371
+{"Strom", "Corriente"},  // src/blesens.cpp:376
+{"Restkapazität", "Capacidad restante"},  // src/blesens.cpp:378
+{"Ah", "Ah"},  // src/blesens.cpp:378
+{"Restzeit", "Tiempo restante"},  // src/blesens.cpp:379
+{"AC-Eingang", "Entrada AC"},  // src/blesens.cpp:384
+{"AC-Ausgang", "Salida AC"},  // src/blesens.cpp:385
+{"Last", "Carga"},  // src/blesens.cpp:386
+{"Auslastung", "Carga"},  // src/blesens.cpp:387
+{"Ladestrom", "Corriente de carga"},  // src/blesens.cpp:389
+{"Frequenz", ""},  // src/blesens.cpp:391
+{"Hz", "Hz"},  // src/blesens.cpp:391
+{"lädt nicht", ""},  // src/blesens.cpp:392
+{"Konstantstrom", ""},  // src/blesens.cpp:392
+{"Konstantspannung", ""},  // src/blesens.cpp:392
+{"Erhaltung", "Flotación"},  // src/blesens.cpp:392
+{"Ausgleich", ""},  // src/blesens.cpp:392
+{"Pause", "Pausa"},  // src/blesens.cpp:392
+{"Einschalten", "Encender"},  // src/blesens.cpp:395
+{"Bereitschaft", ""},  // src/blesens.cpp:396
+{"Netzbetrieb", ""},  // src/blesens.cpp:397
+{"Batteriebetrieb", ""},  // src/blesens.cpp:398
+{"Störung", ""},  // src/blesens.cpp:399
+{"Energiesparen", ""},  // src/blesens.cpp:400
+{"Wechselrichter", "Inversor"},  // src/blesens.cpp:409
+{"Neigung seitlich", ""},  // src/blesens.cpp:420
+{"Neigung vorn/hinten", ""},  // src/blesens.cpp:421
+{"Schalter nicht gefunden.", "Interruptor no encontrado."},  // src/blesens.cpp:433
+{"Xantrex ist gerade nicht verbunden.", ""},  // src/blesens.cpp:437
+{"Bluetooth", "Bluetooth"},  // src/blesens.cpp:443
+{"Govee", ""},  // src/blesens.cpp:473
+{"Inkbird", ""},  // src/blesens.cpp:474
+{"Xiaomi (MiBeacon)", ""},  // src/blesens.cpp:475
+{"BM2 Batteriewächter", ""},  // src/blesens.cpp:476
+{"Junctek KG-F/KH-F", ""},  // src/blesens.cpp:477
+{"LevelMate Pro", ""},  // src/blesens.cpp:478
+{"Xantrex Freedom X", ""},  // src/blesens.cpp:479
+{"Empfängt", ""},  // src/blesens.cpp:496
+{"Verbinde …", "Conectando …"},  // src/blesens.cpp:497
+{"Wartet (nur eine Verbindung gleichzeitig)", ""},  // src/blesens.cpp:498
+{"Kein Empfang", ""},  // src/blesens.cpp:499
+{"nicht erreichbar – App am Handy schließen", ""},  // src/blesens.cpp:675
+{"Dienst 1910 fehlt", ""},  // src/blesens.cpp:685
+{"Dienst AA10 fehlt", ""},  // src/blesens.cpp:700
+{"BT-Geräte", ""},  // src/blesens.h:25
 {"-Wunused-function", "-Wunused-function"},  // src/bms.cpp:4
 {"Super B", "Super B"},  // src/bms.cpp:24
 {"Power Quarry / Shentec", "Power Quarry / Shentec"},  // src/bms.cpp:26
@@ -48,248 +112,246 @@
 {"BTHome", "BTHome"},  // src/bms.cpp:54
 {"Dieselheizung", "Calefactor diésel"},  // src/bms.cpp:55
 {"Kühlbox", "Nevera portátil"},  // src/bms.cpp:56
-{"Thetford iNDUS", "Thetford iNDUS"},  // src/bms.cpp:57
-{"Liontron EKOcast", "Liontron EKOcast"},  // src/bms.cpp:58
-{"Akku am CAN-Bus", "Batería en bus CAN"},  // src/bms.cpp:59
-{"Akku an RS485", "Batería en RS485"},  // src/bms.cpp:60
-{"Akku", "Batería"},  // src/bms.cpp:61
-{"SuperB", "SuperB"},  // src/bms.cpp:136
-{"super b", "super b"},  // src/bms.cpp:137
-{"Warte …", "Esperando …"},  // src/bms.cpp:230
-{"Verbunden", "Conectado"},  // src/bms.cpp:455
-{"lesen ", "leer "},  // src/bms.cpp:527
-{"schreiben ", "escribir "},  // src/bms.cpp:528
-{"ohne-Antw ", "sin-resp "},  // src/bms.cpp:529
-{"notify ", "notify "},  // src/bms.cpp:530
-{"Super B Epsilon V2", "Super B Epsilon V2"},  // src/bms.cpp:568
-{"Super B ", "Super B "},  // src/bms.cpp:658
-{" – Schreiben abgelehnt", " – escritura rechazada"},  // src/bms.cpp:732
-{" – nichts empfangen", " – no se recibió nada"},  // src/bms.cpp:734
-{" – empfangen %u B:", " – recibido %u B:"},  // src/bms.cpp:736
-{"Anmeldung abgelehnt – dieser Akku wird noch nicht unterstuetzt", "Inicio de sesión rechazado – esta batería aún no es compatible"},  // src/bms.cpp:1007
-{" (MAC umgedreht)", " (MAC invertida)"},  // src/bms.cpp:1014
-{"Passwort abgelehnt – bitte neu eintragen", "Contraseña rechazada – introdúzcala de nuevo"},  // src/bms.cpp:1021
-{"Das Passwort muss 6 Zeichen haben", "La contraseña debe tener 6 caracteres"},  // src/bms.cpp:1025
-{"mit-Antw", "con-resp"},  // src/bms.cpp:1061
-{"JBD, Variante FFF0", "JBD, variante FFF0"},  // src/bms.cpp:1097
-{"JBD, Variante FFE0", "JBD, variante FFE0"},  // src/bms.cpp:1098
-{"Dieselheizung FFE0", "Calefactor diésel FFE0"},  // src/bms.cpp:1239
-{"Dieselheizung FFE0/FFE2", "Calefactor diésel FFE0/FFE2"},  // src/bms.cpp:1240
-{"Dieselheizung FFF0", "Calefactor diésel FFF0"},  // src/bms.cpp:1244
-{"Verbindung getrennt", "Conexión cerrada"},  // src/bms.cpp:1315
-{"Kopplung abgelehnt – braucht der Akku eine PIN?", "Emparejamiento rechazado – ¿necesita la batería un PIN?"},  // src/bms.cpp:1324
-{"Akku verlangt eine Kopplungs-PIN – bitte eintragen", "La batería pide un PIN de emparejamiento – introdúzcalo"},  // src/bms.cpp:1343
-{"vom Bluetooth-Stack abgelehnt", "rechazado por la pila Bluetooth"},  // src/bms.cpp:1353
-{"Unbekannte Protokollversion ", "Versión de protocolo desconocida "},  // src/bms.cpp:1547
-{"Unverschluesselt, obwohl ein Schluessel eingetragen ist – Paket verworfen", "Sin cifrar aunque hay una clave introducida – paquete descartado"},  // src/bms.cpp:1573
-{"Verschluesselt – Schluessel aus der Simarine-App (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave de la app Simarine (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:1579
-{"Warte auf Geraetedaten …", "Esperando datos del dispositivo …"},  // src/bms.cpp:1583
-{"Schluessel passt nicht", "La clave no coincide"},  // src/bms.cpp:1598
-{"Kein gueltiger Fuellstand", "Nivel de llenado no válido"},  // src/bms.cpp:1606
-{"Zelle zu hoch (Ausgleich)", ""},  // src/bms.cpp:1684
-{"Zelle zu tief", ""},  // src/bms.cpp:1684
-{"Akku zu hoch", ""},  // src/bms.cpp:1684
-{"Akku zu tief", ""},  // src/bms.cpp:1685
-{"zu warm", ""},  // src/bms.cpp:1685
-{"zu kalt", ""},  // src/bms.cpp:1685
-{"Ueberstrom Laden", ""},  // src/bms.cpp:1685
-{"Ueberstrom Entladen", ""},  // src/bms.cpp:1686
-{"0x%04X", "0x%04X"},  // src/bms.cpp:1693
-{"ab Werk", ""},  // src/bms.cpp:1707
-{" (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)", ""},  // src/bms.cpp:1710
-{"Gefunden: Akku am CAN-Bus%s%s", "Encontrada: batería en el bus CAN%s%s"},  // src/bms.cpp:1763
-{"Akku am CAN-Bus (", "Batería en el bus CAN ("},  // src/bms.cpp:1828
-{"CAN ist aus – für Akkus am CAN-Bus in den Einstellungen einschalten (Buchse „USB“ dann aus, Flashen über „UART“)", "CAN está apagado: actívalo en los ajustes para baterías en el bus CAN (toma «USB» apagada, flashear por «UART»)"},  // src/bms.cpp:1859
-{"CAN eingeschaltet (500 kbit/s, Panel antwortet wie ein Wechselrichter) – für Akkus am CAN-Bus", "CAN activado (500 kbit/s, el panel responde como un inversor) – para baterías en el bus CAN"},  // src/bms.cpp:1867
-{"CAN eingeschaltet (500 kbit/s, nur mithören) – für Akkus am CAN-Bus", "CAN activado (500 kbit/s, solo escucha) – para baterías en el bus CAN"},  // src/bms.cpp:1868
-{"CAN läuft mit %lu kbit/s – Akkus mit Pylontech-Protokoll senden mit 500 kbit/s", "CAN funciona a %lu kbit/s – las baterías con protocolo Pylontech envían a 500 kbit/s"},  // src/bms.cpp:1870
-{"Gefunden: %s", "Encontrado: %s"},  // src/bms.cpp:1905
-{"Akku an RS485 (", "Batería en RS485 ("},  // src/bms.cpp:1923
-{"Fenster offen", "Ventana abierta"},  // src/bms.cpp:2024
-{"Fenster zu", "Ventana cerrada"},  // src/bms.cpp:2024
-{"Tür offen", "Puerta abierta"},  // src/bms.cpp:2024
-{"Tür zu", "Puerta cerrada"},  // src/bms.cpp:2024
-{"Bewegung", "Movimiento"},  // src/bms.cpp:2028
-{"keine Bewegung", "sin movimiento"},  // src/bms.cpp:2028
-{"Nässe!", "¡Humedad!"},  // src/bms.cpp:2029
-{"Rauch!", "¡Humo!"},  // src/bms.cpp:2030
-{"CO!", "¡CO!"},  // src/bms.cpp:2031
-{"Gas!", "¡Gas!"},  // src/bms.cpp:2032
-{"Batterie schwach", "Batería baja"},  // src/bms.cpp:2033
-{"Manipulation", "Manipulación"},  // src/bms.cpp:2034
-{"Erschütterung", "Vibración"},  // src/bms.cpp:2035
-{"Taster: kurz", "Pulsador: corto"},  // src/bms.cpp:2037
-{"Taster: doppelt", "Pulsador: doble"},  // src/bms.cpp:2037
-{"Taster: dreifach", "Pulsador: triple"},  // src/bms.cpp:2037
-{"Taster: lang", "Pulsador: largo"},  // src/bms.cpp:2037
-{"Taster: sehr lang", "Pulsador: muy largo"},  // src/bms.cpp:2038
-{"Taster: lang doppelt", "Pulsador: largo doble"},  // src/bms.cpp:2038
-{"Taster: lang dreifach", "Pulsador: largo triple"},  // src/bms.cpp:2038
-{"Kein BTHome v2", "No es BTHome v2"},  // src/bms.cpp:2052
-{"Verschluesselt – Schluessel (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:2059
-{"Gefunden: %s \"%s\" %d dBm, %s%s%s", "Encontrado: %s \"%s\" %d dBm, %s%s%s"},  // src/bms.cpp:2420
-{" (Super-B-Dienst)", " (servicio Super B)"},  // src/bms.cpp:2421
-{" ASCII", " ASCII"},  // src/bms.cpp:2421
-{" binaer", " binario"},  // src/bms.cpp:2421
-{"Verbinde …", "Conectando …"},  // src/bms.cpp:2491
-{"nicht loeschbar", "no se puede borrar"},  // src/bms.cpp:2532
-{"Verbinde %s …%s", "Conectando %s …%s"},  // src/bms.cpp:2535
-{" (gekoppelt)", " (emparejado)"},  // src/bms.cpp:2535
-{"Nicht erreichbar – Akku in Reichweite? App geschlossen?", "No accesible – ¿batería al alcance? ¿App cerrada?"},  // src/bms.cpp:2546
-{" – PIN falsch?", " – ¿PIN incorrecto?"},  // src/bms.cpp:2574
-{"Kopplung abgelehnt – PIN pruefen", "Emparejamiento rechazado – compruebe el PIN"},  // src/bms.cpp:2576
-{"Kopplung fehlgeschlagen", "Error de emparejamiento"},  // src/bms.cpp:2576
-{"Verbunden, aber keine Werte – siehe Protokoll", "Conectado, pero sin valores – ver registro"},  // src/bms.cpp:2674
-{"Verbunden, warte auf Werte …", "Conectado, esperando valores …"},  // src/bms.cpp:2676
-{"Renogy ", "Renogy "},  // src/bms.cpp:2729
-{", Modell ", ", modelo "},  // src/bms.cpp:2755
-{"passwordA2409PW", ""},  // src/bms.cpp:2851
-{"Dieselheizung (V2.1) %s: %s", "Calefactor diésel (V2.1) %s: %s"},  // src/bms.cpp:3026
-{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", ""},  // src/bms.cpp:3040
-{"Status", "Estado"},  // src/bms.cpp:3052
-{"Dieselheizung (V2.1): %s, Modus %d, %d", ""},  // src/bms.cpp:3063
-{"Antwort", ""},  // src/bms.cpp:3064
-{"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Calefactor diésel (V2.1): sin respuesta a la orden"},  // src/bms.cpp:3065
-{"Dieselheizung (V2.1): ausschalten", ""},  // src/bms.cpp:3068
-{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", ""},  // src/bms.cpp:3076
-{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", ""},  // src/bms.cpp:3132
-{"Dieselheizung: %s", "Calefactor diésel: %s"},  // src/bms.cpp:3152
-{"Bitte an der Kühlbox die Settings-Taste drücken …", "Pulse la tecla Settings de la nevera …"},  // src/bms.cpp:3259
-{"Kuehlbox: gekoppelt (Bind %u)", "Nevera: emparejada (Bind %u)"},  // src/bms.cpp:3263
-{"Super B: Anfrage nicht gesendet", "Super B: petición no enviada"},  // src/bms.cpp:3375
-{"SuperSense: Init nicht bestaetigt", "SuperSense: inicialización no confirmada"},  // src/bms.cpp:3427
-{"Fuellstand: ", "Nivel: "},  // src/bms.cpp:3443
-{" Byte ", " byte "},  // src/bms.cpp:3443
-{"keine Verbindung", "sin conexión"},  // src/bms.cpp:3448
-{"Akku verlangt vermutlich ein Passwort (wie in der App) – bitte als PIN eintragen", "La batería probablemente pide una contraseña (como en la app) – introdúzcala como PIN"},  // src/bms.cpp:3486
-{"Bluetti ", "Bluetti "},  // src/bms.cpp:3885
-{"Low-Byte zuerst", ""},  // src/bms.cpp:4009
-{"High-Byte zuerst", ""},  // src/bms.cpp:4009
-{"Register %2u-%2u:", ""},  // src/bms.cpp:4016
-{"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "Falta el número de serie de EcoFlow – añádala de nuevo mediante la búsqueda"},  // src/bms.cpp:4106
-{"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "Falta el ID de usuario de EcoFlow – inicie sesión en el editor (Power Stations)"},  // src/bms.cpp:4107
-{"~11014642E00201FD35\r", "~11014642E00201FD35\r"},  // src/bms.cpp:4288
-{"Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)", "Esperando valores … (¿difusión activada en la app Simarine? ¿App desconectada?)"},  // src/bms.cpp:4596
-{"Warte auf Werte … (Liontron-App getrennt?)", "Esperando valores … (¿app de Liontron desconectada?)"},  // src/bms.cpp:4597
-{"Warte auf Werte … (CAN an, 500 kbit/s, Wechselrichter am Bus?)", "Esperando valores … (¿CAN activado, 500 kbit/s, inversor en el bus?)"},  // src/bms.cpp:4598
-{"Warte auf Werte … (RS485-Anschluss im Modus „Akku (BMS)“?)", "Esperando valores … (¿puerto RS485 en modo «Batería (BMS)»?)"},  // src/bms.cpp:4599
-{"Warte auf Werte …", "Esperando valores …"},  // src/bms.cpp:4600
-{"Keine Werte – Akku in Reichweite? Liontron-App getrennt?", "Sin valores – ¿batería al alcance? ¿App de Liontron desconectada?"},  // src/bms.cpp:4602
-{"Keine Werte vom CAN-Bus", "Sin valores del bus CAN"},  // src/bms.cpp:4603
-{"Keine Antwort über RS485 – Kabel, A/B vertauscht?", "Sin respuesta por RS485 – ¿cable, A/B invertidos?"},  // src/bms.cpp:4604
-{"Keine Werte – Sensor in Reichweite?", "Sin valores – ¿sensor al alcance?"},  // src/bms.cpp:4605
-{"Suche gestartet (60 s)", "Búsqueda iniciada (60 s)"},  // src/bms.cpp:4663
-{"Ungültige Adresse", "Dirección no válida"},  // src/bms.cpp:4692
-{"Dieses Gerät ist schon eingerichtet", "Este dispositivo ya está configurado"},  // src/bms.cpp:4694
-{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind", "No queda espacio – ya están configurados todos los dispositivos Bluetooth posibles"},  // src/bms.cpp:4697
-{"EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)", "Añada EcoFlow mediante «Buscar Power Stations» (se necesita el número de serie)"},  // src/bms.cpp:4712
-{"Eingerichtet: %s \"%s\"", "Configurado: %s \"%s\""},  // src/bms.cpp:4719
-{"E-Mail und Passwort eingeben", "Introduzca correo y contraseña"},  // src/bms.cpp:4760
-{"Anmeldung läuft schon", "El inicio de sesión ya está en curso"},  // src/bms.cpp:4761
-{"Melde an …", "Registrando …"},  // src/bms.cpp:4764
-{"Zu wenig Speicher für die Anmeldung", "Memoria insuficiente para iniciar sesión"},  // src/bms.cpp:4768
-{"EcoFlow ist in dieser Firmware nicht eingebaut", "EcoFlow no está incluido en este firmware"},  // src/bms.cpp:4775
-{"AC", "AC"},  // src/bms.cpp:4809
-{"DC", "DC"},  // src/bms.cpp:4809
-{"Stufe", "Nivel"},  // src/bms.cpp:4835
-{"Soll-°C", "°C obj."},  // src/bms.cpp:4835
-{"rein ", "entrada "},  // src/bms.cpp:4922
-{"raus ", "salida "},  // src/bms.cpp:4923
-{" ppm", " ppm"},  // src/bms.cpp:4929
-{"Fehler E", "Error E"},  // src/bms.cpp:4933
-{"an", "encendido"},  // src/bms.cpp:4934
-{"aus", "apagado"},  // src/bms.cpp:4934
-{"Stufe ", "Nivel "},  // src/bms.cpp:4935
-{"Soll ", "Objetivo "},  // src/bms.cpp:4945
-{"kein Tanksensor angeschlossen", "no hay sensor de depósito conectado"},  // src/bms.cpp:4956
-{" mV", " mV"},  // src/bms.cpp:4976
-{" (max)", " (máx)"},  // src/bms.cpp:4988
-{" (min)", " (mín)"},  // src/bms.cpp:4989
-{"Zelle ", "Celda "},  // src/bms.cpp:4990
-{"Wh", "Wh"},  // src/bms.cpp:5002
-{"Selbsttest", "Autotest"},  // src/bms.cpp:5005
-{"Zündung", "Encendido"},  // src/bms.cpp:5005
-{"läuft", "en marcha"},  // src/bms.cpp:5005
-{"kühlt ab", "enfriando"},  // src/bms.cpp:5005
-{"lüftet", "ventilando"},  // src/bms.cpp:5005
-{"Zustand", "Estado"},  // src/bms.cpp:5006
-{"Betrieb", "Funcionamiento"},  // src/bms.cpp:5007
-{"Solltemperatur", "Temperatura objetivo"},  // src/bms.cpp:5009
-{"Innenraum", "Interior"},  // src/bms.cpp:5010
-{"Brennkammer", "Cámara de combustión"},  // src/bms.cpp:5011
-{"Spannung", "Tensión"},  // src/bms.cpp:5012
-{"CO", "CO"},  // src/bms.cpp:5013
-{"Fehler", "Fallo"},  // src/bms.cpp:5014
-{" rechts", " derecha"},  // src/bms.cpp:5020
-{" links", " izquierda"},  // src/bms.cpp:5020
-{"Innen", "Interior"},  // src/bms.cpp:5021
-{"Soll", "Objetivo"},  // src/bms.cpp:5022
-{"Eco", "Eco"},  // src/bms.cpp:5024
-{"Max", "Máx"},  // src/bms.cpp:5024
-{"Temperatur", "Temperatura"},  // src/bms.cpp:5031
-{"Luftfeuchte", "Humedad"},  // src/bms.cpp:5032
-{"Luftdruck", "Presión atmosférica"},  // src/bms.cpp:5033
-{"hPa", "hPa"},  // src/bms.cpp:5033
-{"CO2", "CO2"},  // src/bms.cpp:5034
-{"Feinstaub PM2,5", "Partículas PM2,5"},  // src/bms.cpp:5035
-{"Batterie", "Batería"},  // src/bms.cpp:5036
-{"Tage", "días"},  // src/bms.cpp:5047
-{"Meldung", "Mensaje"},  // src/bms.cpp:5051
-{"keine", "ninguno"},  // src/bms.cpp:5051
-{"Kartusche Spülwasser", "Cartucho agua de descarga"},  // src/bms.cpp:5052
-{"Kartusche Grauwasser", "Cartucho aguas grises"},  // src/bms.cpp:5052
-{"Kartusche Schwarzwasser", "Cartucho aguas negras"},  // src/bms.cpp:5052
-{"nicht eingesetzt", "no colocado"},  // src/bms.cpp:5055
-{"Versorgung", "Alimentación"},  // src/bms.cpp:5056
-{"Tank 1", "Depósito 1"},  // src/bms.cpp:5061
-{"Tank 2", "Depósito 2"},  // src/bms.cpp:5061
-{"Tank 3", "Depósito 3"},  // src/bms.cpp:5061
-{"Tank 4", "Depósito 4"},  // src/bms.cpp:5061
-{"Frischwasser", "Agua limpia"},  // src/bms.cpp:5066
-{"Grauwasser", "Aguas grises"},  // src/bms.cpp:5066
-{"Schwarzwasser", "Aguas negras"},  // src/bms.cpp:5066
-{"Kraftstoff", "Combustible"},  // src/bms.cpp:5066
-{"Inhalt", "Contenido"},  // src/bms.cpp:5067
-{"Tankart", "Tipo de depósito"},  // src/bms.cpp:5068
-{"Funk", "Radio"},  // src/bms.cpp:5069
-{"offen", "abierto"},  // src/bms.cpp:5069
-{"verschluesselt", "cifrado"},  // src/bms.cpp:5069
-{"Tanks", "Depósitos"},  // src/bms.cpp:5072
-{"Solar", "Solar"},  // src/bms.cpp:5077
-{"Ladephase", "Fase de carga"},  // src/bms.cpp:5079
-{"Heute", "Hoy"},  // src/bms.cpp:5080
-{"Last", "Carga"},  // src/bms.cpp:5081
-{"Ladestrom", "Corriente de carga"},  // src/bms.cpp:5085
-{"Eingang", "Entrada"},  // src/bms.cpp:5087
-{"Leistung", "Potencia"},  // src/bms.cpp:5094
-{"Ausgang", "Salida"},  // src/bms.cpp:5095
-{"Hz", "Hz"},  // src/bms.cpp:5095
-{"Netz", "Red"},  // src/bms.cpp:5096
-{"Ladezustand", "Estado de carga"},  // src/bms.cpp:5099
-{"AC-Ausgang", "Salida AC"},  // src/bms.cpp:5107
-{"DC-Ausgang", "Salida DC"},  // src/bms.cpp:5108
-{"AC-Eingang", "Entrada AC"},  // src/bms.cpp:5109
-{"DC-Eingang", "Entrada DC"},  // src/bms.cpp:5110
-{"Restzeit", "Tiempo restante"},  // src/bms.cpp:5114
-{"Strom", "Corriente"},  // src/bms.cpp:5121
-{"Starter", "Arranque"},  // src/bms.cpp:5123
-{"lädt", "cargando"},  // src/bms.cpp:5139
-{"Zyklen", "Ciclos"},  // src/bms.cpp:5142
-{"Gesundheit", "Salud"},  // src/bms.cpp:5143
-{"Kapazität", "Capacidad"},  // src/bms.cpp:5146
-{" Ah", " Ah"},  // src/bms.cpp:5147
-{"Zellen", "Celdas"},  // src/bms.cpp:5149
-{"Ladegrenze", "Límite de carga"},  // src/bms.cpp:5150
-{"Entladegrenze", "Límite de descarga"},  // src/bms.cpp:5151
-{"0x%lX", "0x%lX"},  // src/bms.cpp:5154
-{"Alarmcode", "Código de alarma"},  // src/bms.cpp:5155
-{"Alarm", "Alarma"},  // src/bms.cpp:5165
-{"entlädt", "descargando"},  // src/bms.cpp:5165
-{"Ruhe", "reposo"},  // src/bms.cpp:5165
-{", niedrig", ", bajo"},  // src/bms.cpp:5166
-{", Laden aus", ", carga desactivada"},  // src/bms.cpp:5167
-{", Entladen aus", ", descarga desactivada"},  // src/bms.cpp:5168
-{"in Ordnung", "correcto"},  // src/bms.cpp:5170
+{"Truma Cooler C44", ""},  // src/bms.cpp:57
+{"Truma Cooler C69", ""},  // src/bms.cpp:58
+{"Dometic CFX", ""},  // src/bms.cpp:59
+{"Engel", ""},  // src/bms.cpp:60
+{"Thetford iNDUS", "Thetford iNDUS"},  // src/bms.cpp:61
+{"Liontron EKOcast", "Liontron EKOcast"},  // src/bms.cpp:62
+{"Akku am CAN-Bus", "Batería en bus CAN"},  // src/bms.cpp:63
+{"Akku an RS485", "Batería en RS485"},  // src/bms.cpp:64
+{"Akku", "Batería"},  // src/bms.cpp:65
+{"SuperB", "SuperB"},  // src/bms.cpp:144
+{"super b", "super b"},  // src/bms.cpp:145
+{"Warte …", "Esperando …"},  // src/bms.cpp:238
+{"Verbunden", "Conectado"},  // src/bms.cpp:469
+{"lesen ", "leer "},  // src/bms.cpp:541
+{"schreiben ", "escribir "},  // src/bms.cpp:542
+{"ohne-Antw ", "sin-resp "},  // src/bms.cpp:543
+{"notify ", "notify "},  // src/bms.cpp:544
+{"Super B Epsilon V2", "Super B Epsilon V2"},  // src/bms.cpp:582
+{"Super B ", "Super B "},  // src/bms.cpp:672
+{" – Schreiben abgelehnt", " – escritura rechazada"},  // src/bms.cpp:746
+{" – nichts empfangen", " – no se recibió nada"},  // src/bms.cpp:748
+{" – empfangen %u B:", " – recibido %u B:"},  // src/bms.cpp:750
+{"Anmeldung abgelehnt – dieser Akku wird noch nicht unterstuetzt", "Inicio de sesión rechazado – esta batería aún no es compatible"},  // src/bms.cpp:1021
+{" (MAC umgedreht)", " (MAC invertida)"},  // src/bms.cpp:1028
+{"Passwort abgelehnt – bitte neu eintragen", "Contraseña rechazada – introdúzcala de nuevo"},  // src/bms.cpp:1035
+{"Das Passwort muss 6 Zeichen haben", "La contraseña debe tener 6 caracteres"},  // src/bms.cpp:1039
+{"mit-Antw", "con-resp"},  // src/bms.cpp:1075
+{"JBD, Variante FFF0", "JBD, variante FFF0"},  // src/bms.cpp:1111
+{"JBD, Variante FFE0", "JBD, variante FFE0"},  // src/bms.cpp:1112
+{"Dieselheizung FFE0", "Calefactor diésel FFE0"},  // src/bms.cpp:1253
+{"Dieselheizung FFE0/FFE2", "Calefactor diésel FFE0/FFE2"},  // src/bms.cpp:1254
+{"Dieselheizung FFF0", "Calefactor diésel FFF0"},  // src/bms.cpp:1258
+{"Hcalory MVP2", ""},  // src/bms.cpp:1264
+{"Hcalory MVP2, BDF7", ""},  // src/bms.cpp:1265
+{"Verbindung getrennt", "Conexión cerrada"},  // src/bms.cpp:1500
+{"Kopplung abgelehnt – braucht der Akku eine PIN?", "Emparejamiento rechazado – ¿necesita la batería un PIN?"},  // src/bms.cpp:1509
+{"Akku verlangt eine Kopplungs-PIN – bitte eintragen", "La batería pide un PIN de emparejamiento – introdúzcalo"},  // src/bms.cpp:1528
+{"vom Bluetooth-Stack abgelehnt", "rechazado por la pila Bluetooth"},  // src/bms.cpp:1538
+{"Unbekannte Protokollversion ", "Versión de protocolo desconocida "},  // src/bms.cpp:1732
+{"Unverschluesselt, obwohl ein Schluessel eingetragen ist – Paket verworfen", "Sin cifrar aunque hay una clave introducida – paquete descartado"},  // src/bms.cpp:1758
+{"Verschluesselt – Schluessel aus der Simarine-App (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave de la app Simarine (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:1764
+{"Warte auf Geraetedaten …", "Esperando datos del dispositivo …"},  // src/bms.cpp:1768
+{"Schluessel passt nicht", "La clave no coincide"},  // src/bms.cpp:1783
+{"Kein gueltiger Fuellstand", "Nivel de llenado no válido"},  // src/bms.cpp:1791
+{"Zelle zu hoch (Ausgleich)", ""},  // src/bms.cpp:1869
+{"Zelle zu tief", ""},  // src/bms.cpp:1869
+{"Akku zu hoch", ""},  // src/bms.cpp:1869
+{"Akku zu tief", ""},  // src/bms.cpp:1870
+{"zu warm", ""},  // src/bms.cpp:1870
+{"zu kalt", ""},  // src/bms.cpp:1870
+{"Ueberstrom Laden", ""},  // src/bms.cpp:1870
+{"Ueberstrom Entladen", ""},  // src/bms.cpp:1871
+{"0x%04X", "0x%04X"},  // src/bms.cpp:1878
+{"ab Werk", ""},  // src/bms.cpp:1892
+{" (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)", ""},  // src/bms.cpp:1895
+{"Gefunden: Akku am CAN-Bus%s%s", "Encontrada: batería en el bus CAN%s%s"},  // src/bms.cpp:1948
+{"Akku am CAN-Bus (", "Batería en el bus CAN ("},  // src/bms.cpp:2013
+{"CAN ist aus – für Akkus am CAN-Bus in den Einstellungen einschalten (Buchse „USB“ dann aus, Flashen über „UART“)", "CAN está apagado: actívalo en los ajustes para baterías en el bus CAN (toma «USB» apagada, flashear por «UART»)"},  // src/bms.cpp:2044
+{"CAN eingeschaltet (500 kbit/s, Panel antwortet wie ein Wechselrichter) – für Akkus am CAN-Bus", "CAN activado (500 kbit/s, el panel responde como un inversor) – para baterías en el bus CAN"},  // src/bms.cpp:2052
+{"CAN eingeschaltet (500 kbit/s, nur mithören) – für Akkus am CAN-Bus", "CAN activado (500 kbit/s, solo escucha) – para baterías en el bus CAN"},  // src/bms.cpp:2053
+{"CAN läuft mit %lu kbit/s – Akkus mit Pylontech-Protokoll senden mit 500 kbit/s", "CAN funciona a %lu kbit/s – las baterías con protocolo Pylontech envían a 500 kbit/s"},  // src/bms.cpp:2055
+{"Gefunden: %s", "Encontrado: %s"},  // src/bms.cpp:2090
+{"Akku an RS485 (", "Batería en RS485 ("},  // src/bms.cpp:2108
+{"Fenster offen", "Ventana abierta"},  // src/bms.cpp:2209
+{"Fenster zu", "Ventana cerrada"},  // src/bms.cpp:2209
+{"Tür offen", "Puerta abierta"},  // src/bms.cpp:2209
+{"Tür zu", "Puerta cerrada"},  // src/bms.cpp:2209
+{"Bewegung", "Movimiento"},  // src/bms.cpp:2213
+{"keine Bewegung", "sin movimiento"},  // src/bms.cpp:2213
+{"Nässe!", "¡Humedad!"},  // src/bms.cpp:2214
+{"Rauch!", "¡Humo!"},  // src/bms.cpp:2215
+{"CO!", "¡CO!"},  // src/bms.cpp:2216
+{"Gas!", "¡Gas!"},  // src/bms.cpp:2217
+{"Batterie schwach", "Batería baja"},  // src/bms.cpp:2218
+{"Manipulation", "Manipulación"},  // src/bms.cpp:2219
+{"Erschütterung", "Vibración"},  // src/bms.cpp:2220
+{"Taster: kurz", "Pulsador: corto"},  // src/bms.cpp:2222
+{"Taster: doppelt", "Pulsador: doble"},  // src/bms.cpp:2222
+{"Taster: dreifach", "Pulsador: triple"},  // src/bms.cpp:2222
+{"Taster: lang", "Pulsador: largo"},  // src/bms.cpp:2222
+{"Taster: sehr lang", "Pulsador: muy largo"},  // src/bms.cpp:2223
+{"Taster: lang doppelt", "Pulsador: largo doble"},  // src/bms.cpp:2223
+{"Taster: lang dreifach", "Pulsador: largo triple"},  // src/bms.cpp:2223
+{"Kein BTHome v2", "No es BTHome v2"},  // src/bms.cpp:2237
+{"Verschluesselt – Schluessel (32 Zeichen) als PIN / Passwort eintragen", "Cifrado – introduzca la clave (32 caracteres) como PIN / contraseña"},  // src/bms.cpp:2244
+{"Gefunden: %s \"%s\" %d dBm, %s%s%s", "Encontrado: %s \"%s\" %d dBm, %s%s%s"},  // src/bms.cpp:2626
+{" (Super-B-Dienst)", " (servicio Super B)"},  // src/bms.cpp:2627
+{" ASCII", " ASCII"},  // src/bms.cpp:2627
+{" binaer", " binario"},  // src/bms.cpp:2627
+{"nicht loeschbar", "no se puede borrar"},  // src/bms.cpp:2738
+{"Verbinde %s …%s", "Conectando %s …%s"},  // src/bms.cpp:2741
+{" (gekoppelt)", " (emparejado)"},  // src/bms.cpp:2741
+{"Nicht erreichbar – Akku in Reichweite? App geschlossen?", "No accesible – ¿batería al alcance? ¿App cerrada?"},  // src/bms.cpp:2752
+{" – PIN falsch?", " – ¿PIN incorrecto?"},  // src/bms.cpp:2780
+{"Kopplung abgelehnt – PIN pruefen", "Emparejamiento rechazado – compruebe el PIN"},  // src/bms.cpp:2782
+{"Kopplung fehlgeschlagen", "Error de emparejamiento"},  // src/bms.cpp:2782
+{"Verbunden, aber keine Werte – siehe Protokoll", "Conectado, pero sin valores – ver registro"},  // src/bms.cpp:2894
+{"Verbunden, warte auf Werte …", "Conectado, esperando valores …"},  // src/bms.cpp:2896
+{"Renogy ", "Renogy "},  // src/bms.cpp:2949
+{", Modell ", ", modelo "},  // src/bms.cpp:2975
+{"passwordA2409PW", ""},  // src/bms.cpp:3071
+{"Dieselheizung (V2.1) %s: %s", "Calefactor diésel (V2.1) %s: %s"},  // src/bms.cpp:3246
+{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", ""},  // src/bms.cpp:3260
+{"Status", "Estado"},  // src/bms.cpp:3272
+{"Dieselheizung (V2.1): %s, Modus %d, %d", ""},  // src/bms.cpp:3283
+{"Antwort", ""},  // src/bms.cpp:3284
+{"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Calefactor diésel (V2.1): sin respuesta a la orden"},  // src/bms.cpp:3285
+{"Dieselheizung (V2.1): ausschalten", ""},  // src/bms.cpp:3288
+{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", ""},  // src/bms.cpp:3296
+{"Hcalory: keine Statusmeldung – PIN falsch (ab Werk 0000)? App getrennt?", ""},  // src/bms.cpp:3384
+{"Hcalory: Fehler %d aktiv – Einschalten gesperrt", ""},  // src/bms.cpp:3397
+{"Hcalory: Befehl gesendet", ""},  // src/bms.cpp:3413
+{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", ""},  // src/bms.cpp:3478
+{"Dieselheizung: %s", "Calefactor diésel: %s"},  // src/bms.cpp:3498
+{"Bitte an der Kühlbox die Settings-Taste drücken …", "Pulse la tecla Settings de la nevera …"},  // src/bms.cpp:3605
+{"Kuehlbox: gekoppelt (Bind %u)", "Nevera: emparejada (Bind %u)"},  // src/bms.cpp:3609
+{", Turbo", ""},  // src/bms.cpp:3926
+{"501C002300010096%02X%02X00%02X00%02X00%02X009BAD1B00ECFFE4FF\r", ""},  // src/bms.cpp:3991
+{"Super B: Anfrage nicht gesendet", "Super B: petición no enviada"},  // src/bms.cpp:4059
+{"SuperSense: Init nicht bestaetigt", "SuperSense: inicialización no confirmada"},  // src/bms.cpp:4111
+{"Fuellstand: ", "Nivel: "},  // src/bms.cpp:4127
+{" Byte ", " byte "},  // src/bms.cpp:4127
+{"keine Verbindung", "sin conexión"},  // src/bms.cpp:4132
+{"Akku verlangt vermutlich ein Passwort (wie in der App) – bitte als PIN eintragen", "La batería probablemente pide una contraseña (como en la app) – introdúzcala como PIN"},  // src/bms.cpp:4170
+{"Bluetti ", "Bluetti "},  // src/bms.cpp:4569
+{"Low-Byte zuerst", ""},  // src/bms.cpp:4693
+{"High-Byte zuerst", ""},  // src/bms.cpp:4693
+{"Register %2u-%2u:", ""},  // src/bms.cpp:4700
+{"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "Falta el número de serie de EcoFlow – añádala de nuevo mediante la búsqueda"},  // src/bms.cpp:4790
+{"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "Falta el ID de usuario de EcoFlow – inicie sesión en el editor (Power Stations)"},  // src/bms.cpp:4791
+{"~11014642E00201FD35\r", "~11014642E00201FD35\r"},  // src/bms.cpp:4985
+{"Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)", "Esperando valores … (¿difusión activada en la app Simarine? ¿App desconectada?)"},  // src/bms.cpp:5325
+{"Warte auf Werte … (Liontron-App getrennt?)", "Esperando valores … (¿app de Liontron desconectada?)"},  // src/bms.cpp:5326
+{"Warte auf Werte … (CAN an, 500 kbit/s, Wechselrichter am Bus?)", "Esperando valores … (¿CAN activado, 500 kbit/s, inversor en el bus?)"},  // src/bms.cpp:5327
+{"Warte auf Werte … (RS485-Anschluss im Modus „Akku (BMS)“?)", "Esperando valores … (¿puerto RS485 en modo «Batería (BMS)»?)"},  // src/bms.cpp:5328
+{"Warte auf Werte …", "Esperando valores …"},  // src/bms.cpp:5329
+{"Keine Werte – Akku in Reichweite? Liontron-App getrennt?", "Sin valores – ¿batería al alcance? ¿App de Liontron desconectada?"},  // src/bms.cpp:5331
+{"Keine Werte vom CAN-Bus", "Sin valores del bus CAN"},  // src/bms.cpp:5332
+{"Keine Antwort über RS485 – Kabel, A/B vertauscht?", "Sin respuesta por RS485 – ¿cable, A/B invertidos?"},  // src/bms.cpp:5333
+{"Keine Werte – Sensor in Reichweite?", "Sin valores – ¿sensor al alcance?"},  // src/bms.cpp:5334
+{"Suche gestartet (60 s)", "Búsqueda iniciada (60 s)"},  // src/bms.cpp:5392
+{"Ungültige Adresse", "Dirección no válida"},  // src/bms.cpp:5421
+{"Dieses Gerät ist schon eingerichtet", "Este dispositivo ya está configurado"},  // src/bms.cpp:5423
+{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind", "No queda espacio – ya están configurados todos los dispositivos Bluetooth posibles"},  // src/bms.cpp:5426
+{"EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)", "Añada EcoFlow mediante «Buscar Power Stations» (se necesita el número de serie)"},  // src/bms.cpp:5441
+{"Eingerichtet: %s \"%s\"", "Configurado: %s \"%s\""},  // src/bms.cpp:5448
+{"E-Mail und Passwort eingeben", "Introduzca correo y contraseña"},  // src/bms.cpp:5489
+{"Anmeldung läuft schon", "El inicio de sesión ya está en curso"},  // src/bms.cpp:5490
+{"Melde an …", "Registrando …"},  // src/bms.cpp:5493
+{"Zu wenig Speicher für die Anmeldung", "Memoria insuficiente para iniciar sesión"},  // src/bms.cpp:5497
+{"EcoFlow ist in dieser Firmware nicht eingebaut", "EcoFlow no está incluido en este firmware"},  // src/bms.cpp:5504
+{"AC", "AC"},  // src/bms.cpp:5538
+{"DC", "DC"},  // src/bms.cpp:5538
+{"Stufe", "Nivel"},  // src/bms.cpp:5564
+{"Soll-°C", "°C obj."},  // src/bms.cpp:5564
+{"rein ", "entrada "},  // src/bms.cpp:5654
+{"raus ", "salida "},  // src/bms.cpp:5655
+{" ppm", " ppm"},  // src/bms.cpp:5661
+{"Fehler E", "Error E"},  // src/bms.cpp:5665
+{"an", "encendido"},  // src/bms.cpp:5666
+{"aus", "apagado"},  // src/bms.cpp:5666
+{"Stufe ", "Nivel "},  // src/bms.cpp:5667
+{"Soll ", "Objetivo "},  // src/bms.cpp:5677
+{"kein Tanksensor angeschlossen", "no hay sensor de depósito conectado"},  // src/bms.cpp:5688
+{" mV", " mV"},  // src/bms.cpp:5708
+{" (max)", " (máx)"},  // src/bms.cpp:5720
+{" (min)", " (mín)"},  // src/bms.cpp:5721
+{"Zelle ", "Celda "},  // src/bms.cpp:5722
+{"Wh", "Wh"},  // src/bms.cpp:5734
+{"Selbsttest", "Autotest"},  // src/bms.cpp:5737
+{"Zündung", "Encendido"},  // src/bms.cpp:5737
+{"läuft", "en marcha"},  // src/bms.cpp:5737
+{"kühlt ab", "enfriando"},  // src/bms.cpp:5737
+{"lüftet", "ventilando"},  // src/bms.cpp:5737
+{"Zustand", "Estado"},  // src/bms.cpp:5738
+{"Betrieb", "Funcionamiento"},  // src/bms.cpp:5739
+{"Solltemperatur", "Temperatura objetivo"},  // src/bms.cpp:5741
+{"Innenraum", "Interior"},  // src/bms.cpp:5742
+{"Brennkammer", "Cámara de combustión"},  // src/bms.cpp:5743
+{"CO", "CO"},  // src/bms.cpp:5745
+{"Fehler", "Fallo"},  // src/bms.cpp:5746
+{" rechts", " derecha"},  // src/bms.cpp:5752
+{" links", " izquierda"},  // src/bms.cpp:5752
+{"Innen", "Interior"},  // src/bms.cpp:5753
+{"Soll", "Objetivo"},  // src/bms.cpp:5754
+{"Eco", "Eco"},  // src/bms.cpp:5756
+{"Max", "Máx"},  // src/bms.cpp:5756
+{"Luftdruck", "Presión atmosférica"},  // src/bms.cpp:5765
+{"hPa", "hPa"},  // src/bms.cpp:5765
+{"CO2", "CO2"},  // src/bms.cpp:5766
+{"Feinstaub PM2,5", "Partículas PM2,5"},  // src/bms.cpp:5767
+{"Tage", "días"},  // src/bms.cpp:5779
+{"Meldung", "Mensaje"},  // src/bms.cpp:5783
+{"keine", "ninguno"},  // src/bms.cpp:5783
+{"Kartusche Spülwasser", "Cartucho agua de descarga"},  // src/bms.cpp:5784
+{"Kartusche Grauwasser", "Cartucho aguas grises"},  // src/bms.cpp:5784
+{"Kartusche Schwarzwasser", "Cartucho aguas negras"},  // src/bms.cpp:5784
+{"nicht eingesetzt", "no colocado"},  // src/bms.cpp:5787
+{"Versorgung", "Alimentación"},  // src/bms.cpp:5788
+{"Tank 1", "Depósito 1"},  // src/bms.cpp:5793
+{"Tank 2", "Depósito 2"},  // src/bms.cpp:5793
+{"Tank 3", "Depósito 3"},  // src/bms.cpp:5793
+{"Tank 4", "Depósito 4"},  // src/bms.cpp:5793
+{"Frischwasser", "Agua limpia"},  // src/bms.cpp:5798
+{"Grauwasser", "Aguas grises"},  // src/bms.cpp:5798
+{"Schwarzwasser", "Aguas negras"},  // src/bms.cpp:5798
+{"Kraftstoff", "Combustible"},  // src/bms.cpp:5798
+{"Inhalt", "Contenido"},  // src/bms.cpp:5799
+{"Tankart", "Tipo de depósito"},  // src/bms.cpp:5800
+{"Funk", "Radio"},  // src/bms.cpp:5801
+{"offen", "abierto"},  // src/bms.cpp:5801
+{"verschluesselt", "cifrado"},  // src/bms.cpp:5801
+{"Tanks", "Depósitos"},  // src/bms.cpp:5804
+{"Solar", "Solar"},  // src/bms.cpp:5809
+{"Ladephase", "Fase de carga"},  // src/bms.cpp:5811
+{"Heute", "Hoy"},  // src/bms.cpp:5812
+{"Eingang", "Entrada"},  // src/bms.cpp:5819
+{"Ausgang", "Salida"},  // src/bms.cpp:5827
+{"Netz", "Red"},  // src/bms.cpp:5828
+{"Ladezustand", "Estado de carga"},  // src/bms.cpp:5831
+{"DC-Ausgang", "Salida DC"},  // src/bms.cpp:5840
+{"DC-Eingang", "Entrada DC"},  // src/bms.cpp:5842
+{"Starter", "Arranque"},  // src/bms.cpp:5855
+{"lädt", "cargando"},  // src/bms.cpp:5871
+{"Zyklen", "Ciclos"},  // src/bms.cpp:5874
+{"Gesundheit", "Salud"},  // src/bms.cpp:5875
+{"Kapazität", "Capacidad"},  // src/bms.cpp:5878
+{" Ah", " Ah"},  // src/bms.cpp:5879
+{"Zellen", "Celdas"},  // src/bms.cpp:5881
+{"Ladegrenze", "Límite de carga"},  // src/bms.cpp:5882
+{"Entladegrenze", "Límite de descarga"},  // src/bms.cpp:5883
+{"0x%lX", "0x%lX"},  // src/bms.cpp:5886
+{"Alarmcode", "Código de alarma"},  // src/bms.cpp:5887
+{"Alarm", "Alarma"},  // src/bms.cpp:5897
+{"entlädt", "descargando"},  // src/bms.cpp:5897
+{"Ruhe", "reposo"},  // src/bms.cpp:5897
+{", niedrig", ", bajo"},  // src/bms.cpp:5898
+{", Laden aus", ", carga desactivada"},  // src/bms.cpp:5899
+{", Entladen aus", ", descarga desactivada"},  // src/bms.cpp:5900
+{"in Ordnung", "correcto"},  // src/bms.cpp:5902
 {"Daly", "Daly"},  // src/bms_wire.cpp:9
 {"kein Touch erkannt", "no se detecta pantalla táctil"},  // src/board.cpp:29
 {" 0x%02X", " 0x%02X"},  // src/board.cpp:290
@@ -348,6 +410,21 @@
 {"kein Speicher für den CAN-Task", ""},  // src/can.cpp:183
 {"nicht verfügbar", "no disponible"},  // src/can.cpp:309
 {" RTR", ""},  // src/can.cpp:324
+{"Wasserpumpe", "Bomba de agua"},  // src/carawater.cpp:193
+{"Druckstufe %u", ""},  // src/carawater.cpp:196
+{"Wasserdruck", ""},  // src/carawater.cpp:199
+{"Durchfluss", ""},  // src/carawater.cpp:200
+{"Wasser heute", ""},  // src/carawater.cpp:201
+{"Pumpe Spannung", ""},  // src/carawater.cpp:202
+{"Pumpe Strom", ""},  // src/carawater.cpp:203
+{"Pumpe Temperatur", ""},  // src/carawater.cpp:204
+{"Pumpe läuft", ""},  // src/carawater.cpp:206
+{"CARAWATER ist gerade nicht verbunden.", ""},  // src/carawater.cpp:213
+{"CARAWATER (Bluetooth)", ""},  // src/carawater.cpp:229
+{"Suche Pumpe (Name „ISP_…“) – CARAWATER-App schließen, dann unten wählen", ""},  // src/carawater.cpp:252
+{"nicht erreichbar – in Reichweite? CARAWATER-App geschlossen?", ""},  // src/carawater.cpp:350
+{"Dienst FF00 fehlt – keine CARAWATER-Pumpe?", ""},  // src/carawater.cpp:355
+{"Befehl wurde nicht angenommen", ""},  // src/carawater.cpp:417
 {"Nicht eingerichtet", "Sin configurar"},  // src/cerbo.cpp:185
 {"Verbunden, warte auf Daten …", "Conectado, esperando datos …"},  // src/cerbo.cpp:544
 {"Getrennt, verbinde neu …", "Desconectado, reconectando …"},  // src/cerbo.cpp:555
@@ -361,7 +438,6 @@
 {"Verbunden, warte auf die Portal-ID des GX …", "Conectado, esperando el ID de portal del GX …"},  // src/cerbo.cpp:706
 {"Cerbo GX ", "Cerbo GX "},  // src/cerbo.cpp:765
 {"Ladegerät", "Cargador"},  // src/cerbo.cpp:823
-{"Wechselrichter", "Inversor"},  // src/cerbo.cpp:850
 {"DC-System", "Sistema CC"},  // src/cerbo.cpp:868
 {"Solarregler", "Regulador solar"},  // src/cerbo.cpp:891
 {"Lichtmaschinenregler", "Regulador de alternador"},  // src/cerbo.cpp:918
@@ -398,7 +474,6 @@
 {"Nur Laden", "Solo cargador"},  // src/cerbo.cpp:1344
 {"Nur Wechselrichter", "Solo inversor"},  // src/cerbo.cpp:1345
 {"Ein", "Encendido"},  // src/cerbo.cpp:1346
-{"Aus", "Apagado"},  // src/cerbo.cpp:1347
 {"Unbekannt", "Desconocido"},  // src/cerbo.cpp:1354
 {"Landstrom", "Toma de puerto"},  // src/cerbo.cpp:1357
 {"nicht verbunden", "no conectado"},  // src/cerbo.cpp:1358
@@ -420,6 +495,24 @@
 {"Datei lässt sich nicht löschen (die aktuelle bleibt, solange der Debug-Log läuft).", "No se puede borrar el archivo (el actual se mantiene mientras el registro de depuración esté activo)."},  // src/devsetup.cpp:213
 {"Nicht gefunden", "No encontrado"},  // src/devsetup.cpp:222
 {"Cookie", "Cookie"},  // src/devsetup.cpp:279
+{"getrennt (Grund %d)", "desconectado (motivo %d)"},  // src/freshjet.cpp:89
+{"Kühlen", ""},  // src/freshjet.cpp:159
+{"Heizen", ""},  // src/freshjet.cpp:159
+{"Auto", "Automático"},  // src/freshjet.cpp:159
+{"Niedrig", ""},  // src/freshjet.cpp:160
+{"Mittel", ""},  // src/freshjet.cpp:160
+{"Hoch", "Alto"},  // src/freshjet.cpp:160
+{"Turbo", ""},  // src/freshjet.cpp:160
+{"Dometic FreshJet", ""},  // src/freshjet.cpp:166
+{"Entfeuchten (am Gerät gewählt)", ""},  // src/freshjet.cpp:191
+{"Dometic", ""},  // src/freshjet.cpp:211
+{"Suche FreshJet … am Bedienteil + und − 3 s halten (Anzeige „BL“), dann unten wählen", ""},  // src/freshjet.cpp:242
+{"nicht erreichbar – in Reichweite? Dometic-App getrennt?", ""},  // src/freshjet.cpp:342
+{"Kopplung abgelehnt – am Bedienteil + und − 3 s halten (Anzeige „BL“)", ""},  // src/freshjet.cpp:344
+{"Dienst fehlt – kein FreshJet?", ""},  // src/freshjet.cpp:349
+{"setze %02X = %u", ""},  // src/freshjet.cpp:409
+{"Schreiben fehlgeschlagen", ""},  // src/freshjet.cpp:412
+{"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/freshjet.cpp:414
 {"Prüfe ", "Comprobando "},  // src/gx_find.cpp:218
 {"Gefunden: ", "Encontrado: "},  // src/gx_find.cpp:224
 {" (Portal-ID ", " (ID de portal "},  // src/gx_find.cpp:224
@@ -439,88 +532,95 @@
 {"Home Assistant ist nicht verbunden.", "Home Assistant no está conectado."},  // src/ha_link.cpp:615
 {"Home Assistant", "Home Assistant"},  // src/ha_link.cpp:635
 {"HA", "HA"},  // src/ha_link.h:26
-{"Deckenlicht", "Luz de techo"},  // src/hobby.cpp:45
-{"Wandlicht", "Luz de pared"},  // src/hobby.cpp:46
-{"Bettlicht links", "Luz de cama izquierda"},  // src/hobby.cpp:47
-{"Bettlicht rechts", "Luz de cama derecha"},  // src/hobby.cpp:48
-{"Licht Dusche", "Luz de ducha"},  // src/hobby.cpp:49
-{"Licht Waschraum", "Luz de lavabo"},  // src/hobby.cpp:50
-{"Ambientelicht 1", "Luz ambiente 1"},  // src/hobby.cpp:51
-{"Ambientelicht 2", "Luz ambiente 2"},  // src/hobby.cpp:52
-{"Ambientelicht 3", "Luz ambiente 3"},  // src/hobby.cpp:53
-{"Zusatzlicht links", "Luz adicional izquierda"},  // src/hobby.cpp:54
-{"Zusatzlicht Mitte", "Luz adicional centro"},  // src/hobby.cpp:55
-{"Zusatzlicht rechts", "Luz adicional derecha"},  // src/hobby.cpp:56
-{"Küchenlicht", "Luz de cocina"},  // src/hobby.cpp:57
-{"Außenlicht", "Luz exterior"},  // src/hobby.cpp:58
-{"Licht Therme", "Luz caldera"},  // src/hobby.cpp:59
-{"Fußbodenlicht", "Luz de suelo"},  // src/hobby.cpp:60
-{"Dimmer 0", "Regulador 0"},  // src/hobby.cpp:61
-{"Dimmer 1", "Regulador 1"},  // src/hobby.cpp:62
-{"Dimmer 2", "Regulador 2"},  // src/hobby.cpp:63
-{"Dimmer 3", "Regulador 3"},  // src/hobby.cpp:64
-{"Dimmer 4", "Regulador 4"},  // src/hobby.cpp:65
-{"Licht Klimaanlage", "Luz aire acondicionado"},  // src/hobby.cpp:66
-{"Fußbodenheizung", "Suelo radiante"},  // src/hobby.cpp:68
-{"Therme", "Caldera"},  // src/hobby.cpp:69
-{"Klimaanlage", "Aire acondicionado"},  // src/hobby.cpp:70
-{"Hauptschalter", "Interruptor principal"},  // src/hobby.cpp:71
-{"Zündung (D+)", "Encendido (D+)"},  // src/hobby.cpp:74
-{"Heizung", "Calefacción"},  // src/hobby.cpp:75
-{"Heizung elektrisch", "Calefacción eléctrica"},  // src/hobby.cpp:77
-{"Heizung Gas", "Calefacción gas"},  // src/hobby.cpp:78
-{"Truma Heizung", "Calefacción Truma"},  // src/hobby.cpp:79
-{"Truma Warmwasser", "Agua caliente Truma"},  // src/hobby.cpp:80
-{"Klimaanlage (Truma)", "Aire acondicionado (Truma)"},  // src/hobby.cpp:81
-{"Ultraheat", "Ultraheat"},  // src/hobby.cpp:82
-{"Innentemperatur", "Temperatura interior"},  // src/hobby.cpp:85
-{"Außentemperatur", "Temperatura exterior"},  // src/hobby.cpp:86
-{"Batterietemperatur", "Temperatura de batería"},  // src/hobby.cpp:87
-{"Heizung Soll", "Calefacción objetivo"},  // src/hobby.cpp:88
-{"Warmwasser Soll", "Agua caliente objetivo"},  // src/hobby.cpp:89
-{"Truma Raum Soll", "Truma habitáculo objetivo"},  // src/hobby.cpp:90
-{"Truma Wasser Soll", "Truma agua objetivo"},  // src/hobby.cpp:91
-{"Klima Soll", "Clima objetivo"},  // src/hobby.cpp:92
-{"Batterie Spannung", "Tensión de batería"},  // src/hobby.cpp:94
-{"Batterie Strom", "Corriente de batería"},  // src/hobby.cpp:95
-{"Batterie Ladezustand", "Estado de carga de batería"},  // src/hobby.cpp:96
-{"Batterie Restzeit", "Tiempo restante de batería"},  // src/hobby.cpp:97
-{"Bordspannung", "Tensión de a bordo"},  // src/hobby.cpp:98
-{"Ultraheat Leistung", "Potencia Ultraheat"},  // src/hobby.cpp:100
-{"Kühlschrank Stufe", "Nivel de nevera"},  // src/hobby.cpp:101
-{"TH_", "TH_"},  // src/hobby.cpp:109
-{"[hobby] %s", "[hobby] %s"},  // src/hobby.cpp:162
-{"Kabel: UART%d RX %d TX %d, 115200 Baud", "Cable: UART%d RX %d TX %d, 115200 baudios"},  // src/hobby.cpp:368
-{"Verbinde mit dem LSG …", "Conectando con la centralita …"},  // src/hobby.cpp:376
-{"Kabel: Variablenliste %s (%u Namen)", "Cable: lista de variables %s (%u nombres)"},  // src/hobby.cpp:399
-{"ohne !end", "sin !end"},  // src/hobby.cpp:399
-{"Keine Antwort vom LSG – Verkabelung (RS232-Wandler, RX/TX) prüfen", "Sin respuesta de la centralita – compruebe el cableado (convertidor RS232, RX/TX)"},  // src/hobby.cpp:401
-{"Keine Daten mehr vom LSG", "Ya no llegan datos de la centralita"},  // src/hobby.cpp:420
-{"Kabel -> %s (%s)", "Cable -> %s (%s)"},  // src/hobby.cpp:444
-{"Kabel: Nummer von %s unbekannt – Befehl verworfen", "Cable: número de %s desconocido – orden descartada"},  // src/hobby.cpp:447
-{"RX/TX-Pin und UART einstellen", "Configure el pin RX/TX y el UART"},  // src/hobby.cpp:474
-{"Box getrennt (Grund %d)", "Caja desconectada (motivo %d)"},  // src/hobby.cpp:486
-{"Keine Box gewählt", "Ninguna caja seleccionada"},  // src/hobby.cpp:599
-{"Suche Box …", "Buscando caja …"},  // src/hobby.cpp:601
-{"Hobby getrennt", "Hobby desconectado"},  // src/hobby.cpp:645
-{"Bordbatterie", "Batería de servicio"},  // src/hobby.cpp:692
-{"Hobby: nicht gestartet", "Hobby: no iniciado"},  // src/hobby.cpp:731
-{"Hobby: Bluetooth %s (Box %s) – %s", "Hobby: Bluetooth %s (caja %s) – %s"},  // src/hobby.cpp:735
-{"Hobby: Kabel %s (UART%d RX %d TX %d) – %s, %u Nummern aus !gvl", "Hobby: cable %s (UART%d RX %d TX %d) – %s, %u números de !gvl"},  // src/hobby.cpp:737
-{"  %-24s %s", "  %-24s %s"},  // src/hobby.cpp:739
-{"  $%d = %s (nicht ausgewertet)", "  $%d = %s (no evaluado)"},  // src/hobby.cpp:741
-{"Box %s: Dienst/Kanal fehlt", "Caja %s: falta servicio/canal"},  // src/hobby.cpp:825
-{"Box %s: Abo fehlgeschlagen", "Caja %s: suscripción fallida"},  // src/hobby.cpp:827
-{"Box antwortet nicht wie erwartet", "La caja no responde como se esperaba"},  // src/hobby.cpp:838
-{"Box nicht erreichbar – in Reichweite? App getrennt?", "Caja no accesible – ¿al alcance? ¿App desconectada?"},  // src/hobby.cpp:838
-{"Box %s: Verbindung fehlgeschlagen", "Caja %s: conexión fallida"},  // src/hobby.cpp:839
-{"Box %s verbunden", "Caja %s conectada"},  // src/hobby.cpp:851
-{"net-BT_ID-", "net-BT_ID-"},  // src/hobby.cpp:880
-{"net-BT_VARS", "net-BT_VARS"},  // src/hobby.cpp:883
-{"Box -> %s%s", "Caja -> %s%s"},  // src/hobby.cpp:895
-{" (fehlgeschlagen)", " (fallido)"},  // src/hobby.cpp:895
-{"Hobby", "Hobby"},  // src/hobby.h:23
-{"Wasserpumpe", "Bomba de agua"},  // src/hymer.cpp:26
+{"Deckenlicht", "Luz de techo"},  // src/hobby.cpp:48
+{"Wandlicht", "Luz de pared"},  // src/hobby.cpp:49
+{"Bettlicht links", "Luz de cama izquierda"},  // src/hobby.cpp:50
+{"Bettlicht rechts", "Luz de cama derecha"},  // src/hobby.cpp:51
+{"Licht Dusche", "Luz de ducha"},  // src/hobby.cpp:52
+{"Licht Waschraum", "Luz de lavabo"},  // src/hobby.cpp:53
+{"Ambientelicht 1", "Luz ambiente 1"},  // src/hobby.cpp:54
+{"Ambientelicht 2", "Luz ambiente 2"},  // src/hobby.cpp:55
+{"Ambientelicht 3", "Luz ambiente 3"},  // src/hobby.cpp:56
+{"Zusatzlicht links", "Luz adicional izquierda"},  // src/hobby.cpp:57
+{"Zusatzlicht Mitte", "Luz adicional centro"},  // src/hobby.cpp:58
+{"Zusatzlicht rechts", "Luz adicional derecha"},  // src/hobby.cpp:59
+{"Küchenlicht", "Luz de cocina"},  // src/hobby.cpp:60
+{"Außenlicht", "Luz exterior"},  // src/hobby.cpp:61
+{"Licht Therme", "Luz caldera"},  // src/hobby.cpp:62
+{"Fußbodenlicht", "Luz de suelo"},  // src/hobby.cpp:63
+{"Dimmer 0", "Regulador 0"},  // src/hobby.cpp:64
+{"Dimmer 1", "Regulador 1"},  // src/hobby.cpp:65
+{"Dimmer 2", "Regulador 2"},  // src/hobby.cpp:66
+{"Dimmer 3", "Regulador 3"},  // src/hobby.cpp:67
+{"Dimmer 4", "Regulador 4"},  // src/hobby.cpp:68
+{"Licht Klimaanlage", "Luz aire acondicionado"},  // src/hobby.cpp:69
+{"Fußbodenheizung", "Suelo radiante"},  // src/hobby.cpp:71
+{"Therme", "Caldera"},  // src/hobby.cpp:72
+{"Klimaanlage", "Aire acondicionado"},  // src/hobby.cpp:73
+{"Hauptschalter", "Interruptor principal"},  // src/hobby.cpp:74
+{"Zündung (D+)", "Encendido (D+)"},  // src/hobby.cpp:77
+{"Heizung", "Calefacción"},  // src/hobby.cpp:78
+{"Heizung elektrisch", "Calefacción eléctrica"},  // src/hobby.cpp:80
+{"Heizung Gas", "Calefacción gas"},  // src/hobby.cpp:81
+{"Truma Heizung", "Calefacción Truma"},  // src/hobby.cpp:82
+{"Truma Warmwasser", "Agua caliente Truma"},  // src/hobby.cpp:83
+{"Klimaanlage (Truma)", "Aire acondicionado (Truma)"},  // src/hobby.cpp:84
+{"Ultraheat", "Ultraheat"},  // src/hobby.cpp:85
+{"Innentemperatur", "Temperatura interior"},  // src/hobby.cpp:88
+{"Außentemperatur", "Temperatura exterior"},  // src/hobby.cpp:89
+{"Batterietemperatur", "Temperatura de batería"},  // src/hobby.cpp:90
+{"Heizung Soll", "Calefacción objetivo"},  // src/hobby.cpp:91
+{"Warmwasser Soll", "Agua caliente objetivo"},  // src/hobby.cpp:92
+{"Truma Raum Soll", "Truma habitáculo objetivo"},  // src/hobby.cpp:93
+{"Truma Wasser Soll", "Truma agua objetivo"},  // src/hobby.cpp:94
+{"Klima Soll", "Clima objetivo"},  // src/hobby.cpp:95
+{"Batterie Spannung", "Tensión de batería"},  // src/hobby.cpp:97
+{"Batterie Strom", "Corriente de batería"},  // src/hobby.cpp:98
+{"Batterie Ladezustand", "Estado de carga de batería"},  // src/hobby.cpp:99
+{"Batterie Restzeit", "Tiempo restante de batería"},  // src/hobby.cpp:100
+{"Bordspannung", "Tensión de a bordo"},  // src/hobby.cpp:101
+{"Ultraheat Leistung", "Potencia Ultraheat"},  // src/hobby.cpp:103
+{"Kühlschrank Stufe", "Nivel de nevera"},  // src/hobby.cpp:104
+{"Kühlschrank Auto", ""},  // src/hobby.cpp:111
+{"Kühlschrank Gas", ""},  // src/hobby.cpp:112
+{"Kühlschrank 12 V", ""},  // src/hobby.cpp:113
+{"Kühlschrank 230 V", ""},  // src/hobby.cpp:114
+{"Kühlschrank Nachtmodus", ""},  // src/hobby.cpp:115
+{"TH_", "TH_"},  // src/hobby.cpp:120
+{"[hobby] %s", "[hobby] %s"},  // src/hobby.cpp:173
+{"Kabel: UART%d RX %d TX %d, 115200 Baud", "Cable: UART%d RX %d TX %d, 115200 baudios"},  // src/hobby.cpp:400
+{"Verbinde mit dem LSG …", "Conectando con la centralita …"},  // src/hobby.cpp:408
+{"Kabel: Variablenliste %s (%u Namen)", "Cable: lista de variables %s (%u nombres)"},  // src/hobby.cpp:431
+{"ohne !end", "sin !end"},  // src/hobby.cpp:431
+{"Keine Antwort vom LSG – Verkabelung (RS232-Wandler, RX/TX) prüfen", "Sin respuesta de la centralita – compruebe el cableado (convertidor RS232, RX/TX)"},  // src/hobby.cpp:433
+{"Keine Daten mehr vom LSG", "Ya no llegan datos de la centralita"},  // src/hobby.cpp:452
+{"Kabel -> %s (%s)", "Cable -> %s (%s)"},  // src/hobby.cpp:476
+{"Kabel: Nummer von %s unbekannt – Befehl verworfen", "Cable: número de %s desconocido – orden descartada"},  // src/hobby.cpp:479
+{"RX/TX-Pin und UART einstellen", "Configure el pin RX/TX y el UART"},  // src/hobby.cpp:506
+{"Box getrennt (Grund %d)", "Caja desconectada (motivo %d)"},  // src/hobby.cpp:518
+{"Keine Box gewählt", "Ninguna caja seleccionada"},  // src/hobby.cpp:634
+{"Suche Box …", "Buscando caja …"},  // src/hobby.cpp:636
+{"Hobby getrennt", "Hobby desconectado"},  // src/hobby.cpp:687
+{"Bordbatterie", "Batería de servicio"},  // src/hobby.cpp:741
+{"Truma (Hobby)", ""},  // src/hobby.cpp:847
+{"Heizung (Hobby CI-BUS)", ""},  // src/hobby.cpp:855
+{"Hobby", "Hobby"},  // src/hobby.cpp:930
+{"BLE/CI-BUS", ""},  // src/hobby.cpp:930
+{"Hobby: nicht gestartet", "Hobby: no iniciado"},  // src/hobby.cpp:952
+{"Hobby: Bluetooth %s (Box %s) – %s", "Hobby: Bluetooth %s (caja %s) – %s"},  // src/hobby.cpp:956
+{"Hobby: Kabel %s (UART%d RX %d TX %d) – %s, %u Nummern aus !gvl", "Hobby: cable %s (UART%d RX %d TX %d) – %s, %u números de !gvl"},  // src/hobby.cpp:958
+{"  %-24s %s", "  %-24s %s"},  // src/hobby.cpp:960
+{"  $%d = %s (nicht ausgewertet)", "  $%d = %s (no evaluado)"},  // src/hobby.cpp:962
+{"Box %s: Dienst/Kanal fehlt", "Caja %s: falta servicio/canal"},  // src/hobby.cpp:1046
+{"Box %s: Abo fehlgeschlagen", "Caja %s: suscripción fallida"},  // src/hobby.cpp:1048
+{"Box antwortet nicht wie erwartet", "La caja no responde como se esperaba"},  // src/hobby.cpp:1059
+{"Box nicht erreichbar – in Reichweite? App getrennt?", "Caja no accesible – ¿al alcance? ¿App desconectada?"},  // src/hobby.cpp:1059
+{"Box %s: Verbindung fehlgeschlagen", "Caja %s: conexión fallida"},  // src/hobby.cpp:1060
+{"Box %s verbunden", "Caja %s conectada"},  // src/hobby.cpp:1072
+{"net-BT_ID-", "net-BT_ID-"},  // src/hobby.cpp:1101
+{"net-BT_VARS", "net-BT_VARS"},  // src/hobby.cpp:1104
+{"Box -> %s%s", "Caja -> %s%s"},  // src/hobby.cpp:1117
+{" (fehlgeschlagen)", " (fallido)"},  // src/hobby.cpp:1117
 {"Batteriestrom", "Corriente de batería"},  // src/hymer.cpp:28
 {"Starterbatterie", "Batería de arranque"},  // src/hymer.cpp:29
 {"Batterie Ladestand", "Nivel de carga de batería"},  // src/hymer.cpp:30
@@ -671,27 +771,59 @@
 {"Hinten links", "Trasera izquierda"},  // src/level.cpp:347
 {" – Keile zu klein", " – cuñas demasiado bajas"},  // src/level.cpp:351
 {" auffahren", " sobre las cuñas"},  // src/level.cpp:351
-{"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/lin_heat.cpp:106
-{"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Esta interfaz o estos pines ya los usa RS485"},  // src/lin_heat.cpp:113
-{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/lin_heat.cpp:118
-{"Schnittstelle, RX- und TX-Pin einstellen", "Configure el puerto y los pines RX y TX"},  // src/lin_heat.cpp:126
-{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/lin_heat.cpp:129
-{"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Bus rojo: elige una interfaz propia y un pin RX libre"},  // src/lin_heat.cpp:136
-{"Die Schnittstelle ließ sich nicht einrichten", "No se pudo configurar la interfaz"},  // src/lin_heat.cpp:162
-{"MQTT ", "MQTT "},  // src/main.cpp:117
-{" · Cerbo ", " · Cerbo "},  // src/main.cpp:118
-{" · Hobby ", " · Hobby "},  // src/main.cpp:120
-{" · Votronic ", " · Votronic "},  // src/main.cpp:123
-{" · Hymer ", " · Hymer "},  // src/main.cpp:126
-{" · Zigbee-Modul ", " · Módulo Zigbee "},  // src/main.cpp:129
-{" · Panel-WLAN ", " · WiFi del panel "},  // src/main.cpp:133
-{" Teilnehmer", " participantes"},  // src/main.cpp:133
-{" · Sockets ", ""},  // src/main.cpp:137
-{" (TCP ", ""},  // src/main.cpp:137
-{", UDP ", ""},  // src/main.cpp:138
-{"Sockets fast voll (", ""},  // src/main.cpp:152
-{"nach 10 s", "tras 10 s"},  // src/main.cpp:277
-{"nach 60 s", "tras 60 s"},  // src/main.cpp:278
+{"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/lin_heat.cpp:115
+{"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Esta interfaz o estos pines ya los usa RS485"},  // src/lin_heat.cpp:122
+{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/lin_heat.cpp:127
+{"Schnittstelle, RX- und TX-Pin einstellen", "Configure el puerto y los pines RX y TX"},  // src/lin_heat.cpp:137
+{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/lin_heat.cpp:140
+{"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Bus rojo: elige una interfaz propia y un pin RX libre"},  // src/lin_heat.cpp:147
+{"Bedienteil: eigene Schnittstelle und zwei freie Pins wählen", ""},  // src/lin_heat.cpp:156
+{"Die Schnittstelle ließ sich nicht einrichten", "No se pudo configurar la interfaz"},  // src/lin_heat.cpp:188
+{"Küche Deckenlicht", ""},  // src/lippert.cpp:60
+{"Küche Wandlicht", ""},  // src/lippert.cpp:60
+{"Wohnraum Deckenlicht", ""},  // src/lippert.cpp:60
+{"Eingangslicht", ""},  // src/lippert.cpp:61
+{"Markisenlicht", ""},  // src/lippert.cpp:61
+{"Schlafraum Licht", ""},  // src/lippert.cpp:62
+{"Wohnraum Licht", ""},  // src/lippert.cpp:62
+{"Küche Licht", ""},  // src/lippert.cpp:62
+{"Bett Deckenlicht", ""},  // src/lippert.cpp:63
+{"Umfeldlicht", ""},  // src/lippert.cpp:63
+{"Boiler Gas", ""},  // src/lippert.cpp:63
+{"Boiler Elektro", ""},  // src/lippert.cpp:64
+{"Tankheizung", ""},  // src/lippert.cpp:64
+{"Gastank", ""},  // src/lippert.cpp:66
+{"Generator-Tank", ""},  // src/lippert.cpp:66
+{"Markise", ""},  // src/lippert.cpp:67
+{"Stützen", ""},  // src/lippert.cpp:67
+{"Nivellierung", ""},  // src/lippert.cpp:68
+{"Stütze vorn", ""},  // src/lippert.cpp:68
+{"Stütze hinten", ""},  // src/lippert.cpp:68
+{"Dachhaube", ""},  // src/lippert.cpp:69
+{"Slide-out", ""},  // src/lippert.cpp:69
+{"Kein WLAN – Panel mit dem WLAN des OneControl-Gateways verbinden", ""},  // src/lippert.cpp:227
+{"Gateway nicht erreichbar:", ""},  // src/lippert.cpp:231
+{"Gateway hat die Anmeldung nicht beantwortet", ""},  // src/lippert.cpp:254
+{"Gateway erreichbar, aber noch keine Geräte gemeldet", ""},  // src/lippert.cpp:306
+{"Tank %u", ""},  // src/lippert.cpp:340
+{"Relais %u", ""},  // src/lippert.cpp:347
+{"OneControl ist gerade nicht verbunden.", ""},  // src/lippert.cpp:371
+{"OneControl (WLAN)", ""},  // src/lippert.cpp:378
+{"OneControl", ""},  // src/lippert.h:20
+{"MQTT ", "MQTT "},  // src/main.cpp:124
+{" · Cerbo ", " · Cerbo "},  // src/main.cpp:125
+{" · Hobby ", " · Hobby "},  // src/main.cpp:127
+{" · Votronic ", " · Votronic "},  // src/main.cpp:130
+{" · Hymer ", " · Hymer "},  // src/main.cpp:133
+{" · Zigbee-Modul ", " · Módulo Zigbee "},  // src/main.cpp:136
+{" · Panel-WLAN ", " · WiFi del panel "},  // src/main.cpp:140
+{" Teilnehmer", " participantes"},  // src/main.cpp:140
+{" · Sockets ", ""},  // src/main.cpp:144
+{" (TCP ", ""},  // src/main.cpp:144
+{", UDP ", ""},  // src/main.cpp:145
+{"Sockets fast voll (", ""},  // src/main.cpp:159
+{"nach 10 s", "tras 10 s"},  // src/main.cpp:291
+{"nach 60 s", "tras 60 s"},  // src/main.cpp:292
 {"11 kg (Europa)", "11 kg (Europa)"},  // src/mopeka.cpp:34
 {"6 kg (Europa)", "6 kg (Europa)"},  // src/mopeka.cpp:35
 {"14 kg (Europa)", "14 kg (Europa)"},  // src/mopeka.cpp:36
@@ -768,45 +900,44 @@
 {"ntfy: %s, Server %s, Kanal %s, Schluessel %s, Sperre %d min, Nachtruhe %s %s-%s", ""},  // src/notify.cpp:301
 {"  gesendet %u, Fehler %u, verworfen %u, Warteschlange %u, Sender %s", ""},  // src/notify.cpp:305
 {"  zuletzt vor %u s: %s%s%s", ""},  // src/notify.cpp:308
-{"Tank %d", "Depósito %d"},  // src/panelsat.cpp:171
-{"Temperatur %d", "Temperatura %d"},  // src/panelsat.cpp:172
-{"Analog %d", "Analógico %d"},  // src/panelsat.cpp:173
-{"Neigung längs", "Inclinación longitudinal"},  // src/panelsat.cpp:174
-{"Neigung quer", "Inclinación transversal"},  // src/panelsat.cpp:174
-{"Eingang %d", "Entrada %d"},  // src/panelsat.cpp:175
-{"Schalter %d", "Interruptor %d"},  // src/panelsat.cpp:176
-{"Sensor", "Sensor"},  // src/panelsat.cpp:177
-{"Satellit", "Satélite"},  // src/panelsat.cpp:495
-{"UDP", "UDP"},  // src/panelsat.cpp:651
-{", UDP", ", UDP"},  // src/panelsat.cpp:651
-{"Bluetooth", "Bluetooth"},  // src/panelsat.cpp:652
-{", Bluetooth", ", Bluetooth"},  // src/panelsat.cpp:652
-{", RS485", ""},  // src/panelsat.cpp:653
-{"Schalter nicht gefunden.", "Interruptor no encontrado."},  // src/panelsat.cpp:744
-{"Satellit unbekannt.", "Satélite desconocido."},  // src/panelsat.cpp:749
-{"Dieser Schalter ist nicht dimmbar.", "Este interruptor no es regulable."},  // src/panelsat.cpp:753
-{"Der Satellit ist gerade nicht erreichbar.", "El satélite no está accesible en este momento."},  // src/panelsat.cpp:779
-{"Senden fehlgeschlagen.", "Error al enviar."},  // src/panelsat.cpp:797
-{"Dieses Licht kann das nicht.", "Esta luz no puede hacer eso."},  // src/panelsat.cpp:832
-{"Gerät nicht gefunden.", "Dispositivo no encontrado."},  // src/panelsat.cpp:968
-{"Befehl zu lang.", "Orden demasiado larga."},  // src/panelsat.cpp:989
-{"GX", "GX"},  // src/panelsat.cpp:1120
-{"Klemme", ""},  // src/panelsat.cpp:1187
-{" DI", ""},  // src/panelsat.cpp:1224
-{"nicht lesbar", "no legible"},  // src/panelsat.cpp:1231
-{" DO", ""},  // src/panelsat.cpp:1241
-{"Warm-/Kaltweiß", "Blanco cálido/frío"},  // src/panelsat.cpp:1390
-{"RGB", ""},  // src/panelsat.cpp:1390
-{"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby no está conectado ahora (interruptor principal solo por cable)."},  // src/panelsat.cpp:1440
-{"Der GX ist nicht verbunden oder das Relais steht nicht auf „manuell“.", "El GX no está conectado o el relé no está en «manual»."},  // src/panelsat.cpp:1446
-{"Hymer ist gerade nicht verbunden.", "Hymer no está conectado ahora."},  // src/panelsat.cpp:1453
-{"Klemme (Ein-/Ausgänge)", "Bornes (entradas/salidas)"},  // src/panelsat.cpp:1461
-{" (RS485)", ""},  // src/panelsat.cpp:1467
-{" (HA)", " (HA)"},  // src/panelsat.cpp:1474
-{" (MQTT)", " (MQTT)"},  // src/panelsat.cpp:1481
-{"Victron GX (MQTT)", "Victron GX (MQTT)"},  // src/panelsat.cpp:1483
-{"Hymer Connect (Bluetooth)", "Hymer Connect (Bluetooth)"},  // src/panelsat.cpp:1484
-{"Hobby (Bluetooth/CI-BUS)", "Hobby (Bluetooth/CI-BUS)"},  // src/panelsat.cpp:1485
+{"Tank %d", "Depósito %d"},  // src/panelsat.cpp:172
+{"Temperatur %d", "Temperatura %d"},  // src/panelsat.cpp:173
+{"Analog %d", "Analógico %d"},  // src/panelsat.cpp:174
+{"Neigung längs", "Inclinación longitudinal"},  // src/panelsat.cpp:175
+{"Neigung quer", "Inclinación transversal"},  // src/panelsat.cpp:175
+{"Eingang %d", "Entrada %d"},  // src/panelsat.cpp:176
+{"Schalter %d", "Interruptor %d"},  // src/panelsat.cpp:177
+{"Sensor", "Sensor"},  // src/panelsat.cpp:178
+{"Satellit", "Satélite"},  // src/panelsat.cpp:496
+{"UDP", "UDP"},  // src/panelsat.cpp:652
+{", UDP", ", UDP"},  // src/panelsat.cpp:652
+{", Bluetooth", ", Bluetooth"},  // src/panelsat.cpp:653
+{", RS485", ""},  // src/panelsat.cpp:654
+{"Satellit unbekannt.", "Satélite desconocido."},  // src/panelsat.cpp:750
+{"Dieser Schalter ist nicht dimmbar.", "Este interruptor no es regulable."},  // src/panelsat.cpp:754
+{"Der Satellit ist gerade nicht erreichbar.", "El satélite no está accesible en este momento."},  // src/panelsat.cpp:780
+{"Senden fehlgeschlagen.", "Error al enviar."},  // src/panelsat.cpp:798
+{"Dieses Licht kann das nicht.", "Esta luz no puede hacer eso."},  // src/panelsat.cpp:833
+{"Gerät nicht gefunden.", "Dispositivo no encontrado."},  // src/panelsat.cpp:969
+{"Befehl zu lang.", "Orden demasiado larga."},  // src/panelsat.cpp:990
+{"GX", "GX"},  // src/panelsat.cpp:1121
+{"Klemme", ""},  // src/panelsat.cpp:1208
+{" DI", ""},  // src/panelsat.cpp:1245
+{"nicht lesbar", "no legible"},  // src/panelsat.cpp:1252
+{" DO", ""},  // src/panelsat.cpp:1262
+{"Hobby ist gerade nicht verbunden.", ""},  // src/panelsat.cpp:1403
+{"Warm-/Kaltweiß", "Blanco cálido/frío"},  // src/panelsat.cpp:1435
+{"RGB", ""},  // src/panelsat.cpp:1435
+{"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby no está conectado ahora (interruptor principal solo por cable)."},  // src/panelsat.cpp:1493
+{"Der GX ist nicht verbunden oder das Relais steht nicht auf „manuell“.", "El GX no está conectado o el relé no está en «manual»."},  // src/panelsat.cpp:1499
+{"Hymer ist gerade nicht verbunden.", "Hymer no está conectado ahora."},  // src/panelsat.cpp:1506
+{"Klemme (Ein-/Ausgänge)", "Bornes (entradas/salidas)"},  // src/panelsat.cpp:1515
+{" (RS485)", ""},  // src/panelsat.cpp:1521
+{" (HA)", " (HA)"},  // src/panelsat.cpp:1528
+{" (MQTT)", " (MQTT)"},  // src/panelsat.cpp:1535
+{"Victron GX (MQTT)", "Victron GX (MQTT)"},  // src/panelsat.cpp:1537
+{"Hymer Connect (Bluetooth)", "Hymer Connect (Bluetooth)"},  // src/panelsat.cpp:1538
+{"Hobby (Bluetooth/CI-BUS)", "Hobby (Bluetooth/CI-BUS)"},  // src/panelsat.cpp:1539
 {"WLAN ist am Panel aus – Satelliten lassen sich nur mit WLAN einrichten.", "El WiFi del panel está apagado – los satélites solo se pueden configurar con WiFi."},  // src/panelsat_pair.cpp:117
 {"Am Panel ist noch kein Camp-WLAN eingerichtet.", "En el panel aún no hay WiFi de camping configurado."},  // src/panelsat_pair.cpp:119
 {"Es wird gerade schon ein Satellit eingerichtet.", "Ya se está configurando un satélite."},  // src/panelsat_pair.cpp:149
@@ -829,43 +960,90 @@
 {"Akkubetrieb", "con batería"},  // src/power.cpp:62
 {"wird ermittelt …", "detectando …"},  // src/power.cpp:63
 {"[rs485] %s", ""},  // src/rs485.cpp:85
-{"neuer Satellit: %s", ""},  // src/rs485.cpp:228
-{"antwortet nicht mehr", ""},  // src/rs485.cpp:303
-{"Bus %d Satelliten: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:318
-{"Suche Satelliten …", "Buscando satélites …"},  // src/rs485.cpp:378
-{"%d von %d Satelliten verbunden", "%d de %d satélites conectados"},  // src/rs485.cpp:381
-{"V%d.%02d", ""},  // src/rs485.cpp:501
-{"Relaisplatine %d", "Placa de relés %d"},  // src/rs485.cpp:525
-{"neue Relaisplatine: Adresse %d, %d Kanaele", ""},  // src/rs485.cpp:535
-{"Gestörte Antwort auf Adresse 1 – bitte nur EIN neues Gerät anstecken", "Respuesta dañada en la dirección 1: conecte solo UN dispositivo nuevo"},  // src/rs485.cpp:542
-{"Neues Gerät gefunden, aber alle Plätze sind belegt", "Dispositivo nuevo encontrado, pero no quedan plazas libres"},  // src/rs485.cpp:555
-{"Neues Gerät gefunden, die Adresse ließ sich aber nicht umstellen", "Dispositivo nuevo encontrado, pero no se pudo cambiar su dirección"},  // src/rs485.cpp:569
-{"Bus %d Modbus: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:581
-{"Warte auf eine neue Relaisplatine (Adresse 1) …", "Esperando una placa de relés nueva (dirección 1) …"},  // src/rs485.cpp:663
-{"%d von %d Geräten verbunden", "%d de %d dispositivos conectados"},  // src/rs485.cpp:666
-{"Bus %d Akku: UART%d RX %d TX %d DE %d, %s", "Bus %d batería: UART%d RX %d TX %d DE %d, %s"},  // src/rs485.cpp:796
-{"feste Baudrate", "velocidad fija"},  // src/rs485.cpp:797
-{"Baudrate je Protokoll", "velocidad según protocolo"},  // src/rs485.cpp:797
-{"Suche Akku (JBD, Daly, JK) …", "Buscando batería (JBD, Daly, JK) …"},  // src/rs485.cpp:804
-{"Bus %d: %s-Akku gefunden (%lu Baud), %.2f V, %d %%", "Bus %d: batería %s encontrada (%lu baudios), %.2f V, %d %%"},  // src/rs485.cpp:817
-{"Kein Akku gefunden (JBD, Daly, JK probiert) – Kabel, A/B vertauscht, Baudrate?", "No se encontró batería (probado JBD, Daly, JK) – ¿cable, A/B invertidos, velocidad?"},  // src/rs485.cpp:823
-{"Bus %d: %s-Akku antwortet nicht mehr", "Bus %d: la batería %s ya no responde"},  // src/rs485.cpp:833
-{"%s-Akku: Antwort fehlt (%d×)", "Batería %s: sin respuesta (%d×)"},  // src/rs485.cpp:838
-{"%s-Akku verbunden", "Batería %s conectada"},  // src/rs485.cpp:838
-{"Zu wenig Speicher", "Memoria insuficiente"},  // src/rs485.cpp:843
-{"Dieser Modus läuft schon am anderen Anschluss", "Este modo ya funciona en el otro puerto"},  // src/rs485.cpp:877
-{"Diese Schnittstelle nutzt schon der andere Anschluss", "Esta interfaz ya la usa el otro puerto"},  // src/rs485.cpp:881
-{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "Esta interfaz o estos pines ya los usa la calefacción (LIN)"},  // src/rs485.cpp:890
-{"Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten", "Las baterías por cable RS485 no están incluidas en este firmware"},  // src/rs485.cpp:906
-{"Satelliten sind in dieser Firmware nicht enthalten", "Los satélites no están incluidos en este firmware"},  // src/rs485.cpp:914
-{"RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s", ""},  // src/rs485.cpp:983
-{"Modbus", ""},  // src/rs485.cpp:984
-{"Satelliten", "Satélites"},  // src/rs485.cpp:984
-{"  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu", ""},  // src/rs485.cpp:986
-{"  Satellit %s: %s, zuletzt vor %ld s, Aussetzer %u", ""},  // src/rs485.cpp:991
-{"  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx", ""},  // src/rs485.cpp:995
-{"  Wandler-Echo: %s", ""},  // src/rs485.cpp:997
-{"Die Relaisplatine ist gerade nicht erreichbar.", "La placa de relés no está accesible en este momento."},  // src/rs485.cpp:1141
+{"neuer Satellit: %s", ""},  // src/rs485.cpp:230
+{"antwortet nicht mehr", ""},  // src/rs485.cpp:305
+{"Bus %d Satelliten: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:320
+{"Suche Satelliten …", "Buscando satélites …"},  // src/rs485.cpp:380
+{"%d von %d Satelliten verbunden", "%d de %d satélites conectados"},  // src/rs485.cpp:383
+{"V%d.%02d", ""},  // src/rs485.cpp:503
+{"Relaisplatine %d", "Placa de relés %d"},  // src/rs485.cpp:527
+{"neue Relaisplatine: Adresse %d, %d Kanaele", ""},  // src/rs485.cpp:537
+{"Gestörte Antwort auf Adresse 1 – bitte nur EIN neues Gerät anstecken", "Respuesta dañada en la dirección 1: conecte solo UN dispositivo nuevo"},  // src/rs485.cpp:544
+{"Neues Gerät gefunden, aber alle Plätze sind belegt", "Dispositivo nuevo encontrado, pero no quedan plazas libres"},  // src/rs485.cpp:557
+{"Neues Gerät gefunden, die Adresse ließ sich aber nicht umstellen", "Dispositivo nuevo encontrado, pero no se pudo cambiar su dirección"},  // src/rs485.cpp:571
+{"Bus %d Modbus: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:583
+{"Warte auf eine neue Relaisplatine (Adresse 1) …", "Esperando una placa de relés nueva (dirección 1) …"},  // src/rs485.cpp:665
+{"%d von %d Geräten verbunden", "%d de %d dispositivos conectados"},  // src/rs485.cpp:668
+{"Bus %d Akku: UART%d RX %d TX %d DE %d, %s", "Bus %d batería: UART%d RX %d TX %d DE %d, %s"},  // src/rs485.cpp:798
+{"feste Baudrate", "velocidad fija"},  // src/rs485.cpp:799
+{"Baudrate je Protokoll", "velocidad según protocolo"},  // src/rs485.cpp:799
+{"Suche Akku (JBD, Daly, JK) …", "Buscando batería (JBD, Daly, JK) …"},  // src/rs485.cpp:806
+{"Bus %d: %s-Akku gefunden (%lu Baud), %.2f V, %d %%", "Bus %d: batería %s encontrada (%lu baudios), %.2f V, %d %%"},  // src/rs485.cpp:819
+{"Kein Akku gefunden (JBD, Daly, JK probiert) – Kabel, A/B vertauscht, Baudrate?", "No se encontró batería (probado JBD, Daly, JK) – ¿cable, A/B invertidos, velocidad?"},  // src/rs485.cpp:825
+{"Bus %d: %s-Akku antwortet nicht mehr", "Bus %d: la batería %s ya no responde"},  // src/rs485.cpp:835
+{"%s-Akku: Antwort fehlt (%d×)", "Batería %s: sin respuesta (%d×)"},  // src/rs485.cpp:840
+{"%s-Akku verbunden", "Batería %s conectada"},  // src/rs485.cpp:840
+{"Zu wenig Speicher", "Memoria insuficiente"},  // src/rs485.cpp:845
+{"Bus %d Nordelettronica: UART%d RX %d TX %d DE %d%s", ""},  // src/rs485.cpp:915
+{", Senden erlaubt", ""},  // src/rs485.cpp:916
+{", nur mithoeren", ""},  // src/rs485.cpp:916
+{"Nordelettronica: keine Daten – A/B tauschen, Bedienteil eingeschaltet?", ""},  // src/rs485.cpp:1000
+{"Nordelettronica verbunden (Panel fragt selbst ab)", ""},  // src/rs485.cpp:1001
+{"Nordelettronica verbunden (hört mit)", ""},  // src/rs485.cpp:1002
+{"Bus %d Solar (%u) Adresse %u: UART%d RX %d TX %d", ""},  // src/rs485.cpp:1089
+{"Bus %d Solar: Ausgang %s %s", ""},  // src/rs485.cpp:1102
+{"Gerät antwortet", ""},  // src/rs485.cpp:1186
+{"Keine Antwort – Adresse, Baudrate und A/B prüfen", ""},  // src/rs485.cpp:1186
+{"Dieser Modus läuft schon am anderen Anschluss", "Este modo ya funciona en el otro puerto"},  // src/rs485.cpp:1224
+{"Diese Schnittstelle nutzt schon der andere Anschluss", "Esta interfaz ya la usa el otro puerto"},  // src/rs485.cpp:1228
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "Esta interfaz o estos pines ya los usa la calefacción (LIN)"},  // src/rs485.cpp:1237
+{"Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten", "Las baterías por cable RS485 no están incluidas en este firmware"},  // src/rs485.cpp:1253
+{"Satelliten sind in dieser Firmware nicht enthalten", "Los satélites no están incluidos en este firmware"},  // src/rs485.cpp:1265
+{"RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s", ""},  // src/rs485.cpp:1334
+{"Modbus", ""},  // src/rs485.cpp:1335
+{"Nordelettronica", ""},  // src/rs485.cpp:1335
+{"Satelliten", "Satélites"},  // src/rs485.cpp:1335
+{"  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu", ""},  // src/rs485.cpp:1337
+{"  Satellit %s: %s, zuletzt vor %ld s, Aussetzer %u", ""},  // src/rs485.cpp:1342
+{"  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx", ""},  // src/rs485.cpp:1346
+{"  Wandler-Echo: %s", ""},  // src/rs485.cpp:1348
+{"Aufbaubatterie", ""},  // src/rs485.cpp:1470
+{"Licht innen", ""},  // src/rs485.cpp:1473
+{"Licht außen", ""},  // src/rs485.cpp:1473
+{"PV Spannung", ""},  // src/rs485.cpp:1499
+{"PV Strom", ""},  // src/rs485.cpp:1500
+{"PV Leistung", ""},  // src/rs485.cpp:1501
+{"Batterie Leistung", ""},  // src/rs485.cpp:1504
+{"Ladeleistung", ""},  // src/rs485.cpp:1504
+{"Last Spannung", ""},  // src/rs485.cpp:1506
+{"Last Strom", ""},  // src/rs485.cpp:1507
+{"Last Leistung", ""},  // src/rs485.cpp:1508
+{"Ertrag heute", "Rendimiento hoy"},  // src/rs485.cpp:1509
+{"kWh", "kWh"},  // src/rs485.cpp:1509
+{"Ausgang Spannung", "Tensión de salida"},  // src/rs485.cpp:1510
+{"Ausgang Strom", "Corriente de salida"},  // src/rs485.cpp:1511
+{"Ausgang Leistung", ""},  // src/rs485.cpp:1512
+{"Batterie Temperatur", ""},  // src/rs485.cpp:1516
+{"Gerät Temperatur", ""},  // src/rs485.cpp:1517
+{"Kühlkörper Temperatur", ""},  // src/rs485.cpp:1518
+{"Erhaltungsladung", ""},  // src/rs485.cpp:1522
+{"Hauptladung", ""},  // src/rs485.cpp:1522
+{"Ausgleichsladung", "Ecualización"},  // src/rs485.cpp:1522
+{"Startverzögerung", ""},  // src/rs485.cpp:1527
+{"Wartet", ""},  // src/rs485.cpp:1527
+{"Sanftanlauf", ""},  // src/rs485.cpp:1527
+{"Wechselrichterbetrieb", ""},  // src/rs485.cpp:1527
+{"Wechsel auf Netz", ""},  // src/rs485.cpp:1528
+{"Wechsel auf Wechselrichter", ""},  // src/rs485.cpp:1528
+{"Batterie wird aktiviert", ""},  // src/rs485.cpp:1528
+{"Aus (Benutzer)", ""},  // src/rs485.cpp:1528
+{"Laderegler lädt", ""},  // src/rs485.cpp:1532
+{"Wechselrichter läuft", ""},  // src/rs485.cpp:1532
+{"Last-Ausgang", ""},  // src/rs485.cpp:1535
+{"Schalten ist nicht erlaubt.", ""},  // src/rs485.cpp:1568
+{"Nordelettronica: keine Verbindung.", ""},  // src/rs485.cpp:1579
+{"Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).", ""},  // src/rs485.cpp:1583
+{"Die Relaisplatine ist gerade nicht erreichbar.", "La placa de relés no está accesible en este momento."},  // src/rs485.cpp:1602
 {"Gerät fehlt: ", "Falta el dispositivo: "},  // src/rules.cpp:331
 {"Gerät lässt sich nicht schalten", "El dispositivo no se puede conmutar"},  // src/rules.cpp:338
 {"Gerät ist nicht dimmbar", "El dispositivo no es regulable"},  // src/rules.cpp:355
@@ -892,6 +1070,20 @@
 {"  [%u] %s", "  [%u] %s"},  // src/rules.cpp:640
 {"Letzte Ereignisse:", "Últimos eventos:"},  // src/rules.cpp:642
 {"Regeln sind in dieser Firmware nicht eingebaut", "Las reglas no están incluidas en este firmware"},  // src/rules.cpp:664
+{"Frischwasser 2", ""},  // src/rvc.cpp:117
+{"Schwarzwasser 2", ""},  // src/rvc.cpp:118
+{"Grauwasser 2", ""},  // src/rvc.cpp:119
+{"Gastank 2", ""},  // src/rvc.cpp:120
+{"Batterie %u Spannung", ""},  // src/rvc.cpp:151
+{"Batterie %u Strom", ""},  // src/rvc.cpp:153
+{"Batterie %u Ladestand", ""},  // src/rvc.cpp:156
+{"Batterie %u Temperatur", ""},  // src/rvc.cpp:160
+{"Raumtemperatur %u", ""},  // src/rvc.cpp:175
+{"Licht %u", ""},  // src/rvc.cpp:180
+{"Schalten über RV-C ist nicht erlaubt (Einstellungen → CAN-Bus).", ""},  // src/rvc.cpp:198
+{"CAN sendet nicht (aus oder nur mithören).", ""},  // src/rvc.cpp:208
+{"RV-C (CAN)", ""},  // src/rvc.cpp:219
+{"RV-C", ""},  // src/rvc.h:15
 {"SOC-SAT-PAIR-ENC", "SOC-SAT-PAIR-ENC"},  // src/sat_pair_crypto.h:82
 {"SOC-SAT-PAIR-MAC", "SOC-SAT-PAIR-MAC"},  // src/sat_pair_crypto.h:83
 {"nicht geprüft", "sin comprobar"},  // src/sdcard.cpp:25
@@ -900,6 +1092,21 @@
 {"keine Karte eingesteckt", "no hay tarjeta"},  // src/sdcard.cpp:53
 {"keine SD-Karte am Gerät", "no hay tarjeta SD en el dispositivo"},  // src/sdcard.cpp:88
 {"SPI-Bus nicht verfügbar", "Bus SPI no disponible"},  // src/sdcard.cpp:101
+{"Kurzschluss", ""},  // src/seelevel.cpp:58
+{"Sensor antwortet nicht", ""},  // src/seelevel.cpp:59
+{"Prüfsumme falsch", ""},  // src/seelevel.cpp:60
+{"Tank abgeschaltet", ""},  // src/seelevel.cpp:61
+{"Tank startet", ""},  // src/seelevel.cpp:62
+{"Sensorfehler", ""},  // src/seelevel.cpp:63
+{"Küchenwasser", ""},  // src/seelevel.cpp:75
+{"Küchenwasser 2", ""},  // src/seelevel.cpp:76
+{"Chemie", ""},  // src/seelevel.cpp:77
+{"Chemie 2", ""},  // src/seelevel.cpp:78
+{"Grauwasser 3", ""},  // src/seelevel.cpp:85
+{"Temperatur %u", ""},  // src/seelevel.cpp:136
+{"SeeLevel (Bluetooth)", ""},  // src/seelevel.cpp:156
+{"Suche SeeLevel …", ""},  // src/seelevel.cpp:182
+{"SeeLevel", ""},  // src/seelevel.h:17
 {"SOC-Panel-%04X", "SOC-Panel-%04X"},  // src/settings.cpp:112
 {"Gen2+", "Gen2+"},  // src/shelly.cpp:527
 {"Gen1", "Gen1"},  // src/shelly.cpp:527
@@ -934,6 +1141,48 @@
 {"MQTT verbinden …", "Conectando MQTT …"},  // src/splash.cpp:137
 {"Geräte laden …", "Cargando dispositivos …"},  // src/splash.cpp:137
 {"Bereit", "Listo"},  // src/splash.cpp:254
+{"Kein WLAN – Panel mit dem Starlink-WLAN verbinden", ""},  // src/starlink.cpp:192
+{"Schüssel nicht erreichbar:", ""},  // src/starlink.cpp:196
+{"PRI * HTTP/2.0\r", ""},  // src/starlink.cpp:200
+{"SM\r", ""},  // src/starlink.cpp:200
+{"Schüssel antwortet nicht (gRPC)", ""},  // src/starlink.cpp:267
+{"Antwort unvollständig", ""},  // src/starlink.cpp:272
+{"Keine Statusdaten in der Antwort", ""},  // src/starlink.cpp:305
+{"Überhitzt – abgeschaltet", ""},  // src/starlink.cpp:357
+{"kein Zeitplan", ""},  // src/starlink.cpp:358
+{"keine Satelliten", ""},  // src/starlink.cpp:359
+{"Hindernis", ""},  // src/starlink.cpp:360
+{"kein Empfang", "sin recepción"},  // src/starlink.cpp:361
+{"keine Pings", ""},  // src/starlink.cpp:362
+{"Motor bewegt sich", ""},  // src/starlink.cpp:363
+{"Kabeltest", ""},  // src/starlink.cpp:364
+{"Ruhezustand", "Reposo"},  // src/starlink.cpp:365
+{"sucht Himmel", ""},  // src/starlink.cpp:366
+{"Funk gesperrt", ""},  // src/starlink.cpp:367
+{"Download", ""},  // src/starlink.cpp:393
+{"Upload", ""},  // src/starlink.cpp:394
+{"Latenz", ""},  // src/starlink.cpp:395
+{"Paketverlust", ""},  // src/starlink.cpp:396
+{"Hindernisse", ""},  // src/starlink.cpp:397
+{"Azimut", ""},  // src/starlink.cpp:398
+{"Neigung", ""},  // src/starlink.cpp:399
+{"Laufzeit", "Tiempo activo"},  // src/starlink.cpp:400
+{"GPS-Satelliten", ""},  // src/starlink.cpp:401
+{"Ethernet", ""},  // src/starlink.cpp:402
+{"Starlink online", ""},  // src/starlink.cpp:404
+{"Hindernis jetzt", ""},  // src/starlink.cpp:406
+{"Starlink Warnung", ""},  // src/starlink.cpp:408
+{"Motor klemmt", ""},  // src/starlink.cpp:410
+{"Überhitzt", ""},  // src/starlink.cpp:410
+{"Gedrosselt (Hitze)", ""},  // src/starlink.cpp:410
+{"Unerwarteter Ort", ""},  // src/starlink.cpp:410
+{"Mast nicht senkrecht", ""},  // src/starlink.cpp:411
+{"Ethernet langsam", ""},  // src/starlink.cpp:411
+{"Warnung", "Advertencia"},  // src/starlink.cpp:415
+{"Starlink verstaut", ""},  // src/starlink.cpp:417
+{"Verstauen ist nicht erlaubt (Einstellungen → Fahrzeug).", ""},  // src/starlink.cpp:424
+{"Starlink (WLAN)", ""},  // src/starlink.cpp:431
+{"Starlink", ""},  // src/starlink.h:18
 {"wartet auf WLAN", "esperando WiFi"},  // src/tailscale.cpp:63
 {"verbindet …", "conectando …"},  // src/tailscale.cpp:64
 {"meldet sich an …", "iniciando sesión …"},  // src/tailscale.cpp:65
@@ -943,6 +1192,27 @@
 {"startet …", "iniciando …"},  // src/tailscale.cpp:192
 {"Tailscale ", "Tailscale "},  // src/tailscale.cpp:232
 {" Geräte)", " dispositivos)"},  // src/tailscale.cpp:232
+{"Gas", "Gas"},  // src/thetford.cpp:168
+{"Störung Gas", ""},  // src/thetford.cpp:176
+{"Störung 12-V-Heizung", ""},  // src/thetford.cpp:177
+{"Störung 12 V", ""},  // src/thetford.cpp:178
+{"Störung D+", ""},  // src/thetford.cpp:179
+{"Störung 230-V-Heizung", ""},  // src/thetford.cpp:180
+{"Störung Steuerung", ""},  // src/thetford.cpp:181
+{"Störung 230 V", ""},  // src/thetford.cpp:182
+{"Keine Energiequelle", ""},  // src/thetford.cpp:183
+{"Störung Temperaturfühler", ""},  // src/thetford.cpp:184
+{"Kein Kühlschrank am Bus", ""},  // src/thetford.cpp:207
+{"Energie:", ""},  // src/thetford.cpp:214
+{"Nacht", ""},  // src/thetford.cpp:215
+{"Kühlschrank Störung", ""},  // src/thetford.cpp:220
+{"D+ (Motor läuft)", ""},  // src/thetford.cpp:223
+{"Kühlstufe", ""},  // src/thetford.cpp:225
+{"Gefrierfach-Stufe", ""},  // src/thetford.cpp:226
+{"Kühlschrank Netzspannung", ""},  // src/thetford.cpp:227
+{"Kühlschrank Bordspannung", ""},  // src/thetford.cpp:228
+{"Thetford (CI-Bus)", ""},  // src/thetford.cpp:232
+{"Thetford", ""},  // src/thetford.h:20
 {"Kein Empfang – Sensor schlaeft (Rad steht) oder ausser Reichweite", "Sin recepción – el sensor duerme (rueda parada) o fuera de alcance"},  // src/tpms.cpp:213
 {"Reifendruck nicht gestartet", "Presión de neumáticos no iniciada"},  // src/tpms.cpp:245
 {"Es sind höchstens sechs Reifensensoren möglich", "Como máximo se permiten seis sensores de neumáticos"},  // src/tpms.cpp:248
@@ -950,52 +1220,52 @@
 {"vorne rechts", "delantera derecha"},  // src/tpms.cpp:299
 {"hinten links", "trasera izquierda"},  // src/tpms.cpp:300
 {"hinten rechts", "trasera derecha"},  // src/tpms.cpp:301
-{"Warte auf erste Messung …", "Esperando la primera medición …"},  // src/truma.cpp:59
-{"Verbindung fehlgeschlagen – ist die App verbunden?", "Conexión fallida – ¿está conectada la app?"},  // src/truma.cpp:240
-{"Unbekanntes Gerät (Dienst fehlt)", "Dispositivo desconocido (falta el servicio)"},  // src/truma.cpp:247
-{"Passwort nicht lesbar", "Contraseña ilegible"},  // src/truma.cpp:251
-{"Messung läuft …", "Midiendo …"},  // src/truma.cpp:256
-{"Unplausibler Messwert", "Medición no plausible"},  // src/truma.cpp:271
-{"Kein Messwert erhalten", "No se recibió ninguna medición"},  // src/truma.cpp:273
-{"Apple", "Apple"},  // src/truma.cpp:363
-{"Microsoft", "Microsoft"},  // src/truma.cpp:364
-{"Samsung", "Samsung"},  // src/truma.cpp:365
-{"Google", "Google"},  // src/truma.cpp:366
-{"Victron", "Victron"},  // src/truma.cpp:367
-{"Nordic", "Nordic"},  // src/truma.cpp:368
-{"Garmin", "Garmin"},  // src/truma.cpp:369
-{"Huami", "Huami"},  // src/truma.cpp:370
-{"===== Bluetooth in Reichweite (%lu s, aktive Suche) =====", "===== Bluetooth al alcance (%lu s, búsqueda activa) ====="},  // src/truma.cpp:378
-{" – Liste voll", " – lista llena"},  // src/truma.cpp:380
-{"Nach Hersteller:", "Por fabricante:"},  // src/truma.cpp:391
-{" %s %d,", " %s %d,"},  // src/truma.cpp:394
-{" 0x%04X %d,", " 0x%04X %d,"},  // src/truma.cpp:395
-{"Staerkste Sender:", "Emisores más fuertes:"},  // src/truma.cpp:397
-{"  %s %4d dBm %5lu Pakete  %-9s %s", "  %s %4d dBm %5lu paquetes  %-9s %s"},  // src/truma.cpp:403
-{"BT aus", ""},  // src/truma.cpp:415
-{"BT ", ""},  // src/truma.cpp:417
-{"Suche steht", ""},  // src/truma.cpp:417
-{"sucht aktiv", ""},  // src/truma.cpp:417
-{" (Whitelist ", ""},  // src/truma.cpp:418
-{" (sparsam)", ""},  // src/truma.cpp:419
-{" (Whitelist abgeschaltet: nichts empfangen)", ""},  // src/truma.cpp:420
-{" Pakete/min (Victron ", ""},  // src/truma.cpp:423
-{", verbunden ", ""},  // src/truma.cpp:429
-{"Kein Speicher fuer die Zaehlung", "Sin memoria para el recuento"},  // src/truma.cpp:438
-{"SOC-Panel", "SOC-Panel"},  // src/truma.cpp:532
-{"Nicht gefunden – außer Reichweite?", "No encontrado – ¿fuera de alcance?"},  // src/truma.cpp:775
-{"Bluetooth aus", ""},  // src/truma.cpp:932
-{"kein Scan", ""},  // src/truma.cpp:934
-{"aktive Suche (90 %%)", ""},  // src/truma.cpp:937
-{"Whitelist", ""},  // src/truma.cpp:948
-{"offen (mehr als 12 Geraete)", ""},  // src/truma.cpp:949
-{"offen (Lernfenster)", ""},  // src/truma.cpp:950
-{"offen (keine eingerichteten Geraete)", ""},  // src/truma.cpp:951
-{"offen (Suche/Kopplung oder nichts gesehen)", ""},  // src/truma.cpp:952
-{"passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", ""},  // src/truma.cpp:953
-{" (Web/App in Benutzung)", ""},  // src/truma.cpp:954
-{"Es sind höchstens vier Gasflaschen möglich", "Se admiten como máximo cuatro bombonas de gas"},  // src/truma.cpp:1046
-{"Gasflasche ", "Bombona de gas"},  // src/truma.cpp:1050
+{"Warte auf erste Messung …", "Esperando la primera medición …"},  // src/truma.cpp:63
+{"Verbindung fehlgeschlagen – ist die App verbunden?", "Conexión fallida – ¿está conectada la app?"},  // src/truma.cpp:244
+{"Unbekanntes Gerät (Dienst fehlt)", "Dispositivo desconocido (falta el servicio)"},  // src/truma.cpp:251
+{"Passwort nicht lesbar", "Contraseña ilegible"},  // src/truma.cpp:255
+{"Messung läuft …", "Midiendo …"},  // src/truma.cpp:260
+{"Unplausibler Messwert", "Medición no plausible"},  // src/truma.cpp:275
+{"Kein Messwert erhalten", "No se recibió ninguna medición"},  // src/truma.cpp:277
+{"Apple", "Apple"},  // src/truma.cpp:367
+{"Microsoft", "Microsoft"},  // src/truma.cpp:368
+{"Samsung", "Samsung"},  // src/truma.cpp:369
+{"Google", "Google"},  // src/truma.cpp:370
+{"Victron", "Victron"},  // src/truma.cpp:371
+{"Nordic", "Nordic"},  // src/truma.cpp:372
+{"Garmin", "Garmin"},  // src/truma.cpp:373
+{"Huami", "Huami"},  // src/truma.cpp:374
+{"===== Bluetooth in Reichweite (%lu s, aktive Suche) =====", "===== Bluetooth al alcance (%lu s, búsqueda activa) ====="},  // src/truma.cpp:382
+{" – Liste voll", " – lista llena"},  // src/truma.cpp:384
+{"Nach Hersteller:", "Por fabricante:"},  // src/truma.cpp:395
+{" %s %d,", " %s %d,"},  // src/truma.cpp:398
+{" 0x%04X %d,", " 0x%04X %d,"},  // src/truma.cpp:399
+{"Staerkste Sender:", "Emisores más fuertes:"},  // src/truma.cpp:401
+{"  %s %4d dBm %5lu Pakete  %-9s %s", "  %s %4d dBm %5lu paquetes  %-9s %s"},  // src/truma.cpp:407
+{"BT aus", ""},  // src/truma.cpp:419
+{"BT ", ""},  // src/truma.cpp:421
+{"Suche steht", ""},  // src/truma.cpp:421
+{"sucht aktiv", ""},  // src/truma.cpp:421
+{" (Whitelist ", ""},  // src/truma.cpp:422
+{" (sparsam)", ""},  // src/truma.cpp:423
+{" (Whitelist abgeschaltet: nichts empfangen)", ""},  // src/truma.cpp:424
+{" Pakete/min (Victron ", ""},  // src/truma.cpp:427
+{", verbunden ", ""},  // src/truma.cpp:433
+{"Kein Speicher fuer die Zaehlung", "Sin memoria para el recuento"},  // src/truma.cpp:442
+{"SOC-Panel", "SOC-Panel"},  // src/truma.cpp:540
+{"Nicht gefunden – außer Reichweite?", "No encontrado – ¿fuera de alcance?"},  // src/truma.cpp:784
+{"Bluetooth aus", ""},  // src/truma.cpp:975
+{"kein Scan", ""},  // src/truma.cpp:977
+{"aktive Suche (90 %%)", ""},  // src/truma.cpp:980
+{"Whitelist", ""},  // src/truma.cpp:991
+{"offen (mehr als 12 Geraete)", ""},  // src/truma.cpp:992
+{"offen (Lernfenster)", ""},  // src/truma.cpp:993
+{"offen (keine eingerichteten Geraete)", ""},  // src/truma.cpp:994
+{"offen (Suche/Kopplung oder nichts gesehen)", ""},  // src/truma.cpp:995
+{"passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", ""},  // src/truma.cpp:996
+{" (Web/App in Benutzung)", ""},  // src/truma.cpp:997
+{"Es sind höchstens vier Gasflaschen möglich", "Se admiten como máximo cuatro bombonas de gas"},  // src/truma.cpp:1089
+{"Gasflasche ", "Bombona de gas"},  // src/truma.cpp:1093
 {"Keine Antwort von der Combi (LIN)", "Sin respuesta de la Combi (LIN)"},  // src/truma_combi.cpp:349
 {"Am LIN-Bus sendet schon ein Bedienteil (CP Plus?) – bitte abstecken", "Ya hay un panel de control emitiendo en el bus LIN (¿CP Plus?) – desconéctelo"},  // src/truma_combi.cpp:613
 {"Störung auf dem LIN-Bus – ist noch ein CP Plus angeschlossen?", "Fallo en el bus LIN – ¿sigue conectado un CP Plus?"},  // src/truma_combi.cpp:625
@@ -1007,21 +1277,23 @@
 {"Truma Combi D (direkt)", "Truma Combi D (directo)"},  // src/truma_combi.cpp:716
 {"Truma Combi E (direkt)", "Truma Combi E (directo)"},  // src/truma_combi.cpp:717
 {"Truma Combi (direkt)", "Truma Combi (directo)"},  // src/truma_combi.cpp:717
-{"Hoch", "Alto"},  // src/truma_combi.cpp:719
-{"Lüften", "Ventilar"},  // src/truma_combi.cpp:720
 {"DA", "DA"},  // src/truma_combi.cpp:755
 {"Warte auf die Combi …", "Esperando a la Combi …"},  // src/truma_combi.cpp:761
 {"Störung wird zurückgesetzt …", "Restableciendo la avería …"},  // src/truma_combi.cpp:762
 {"Störung, Code %d", "Avería, código %d"},  // src/truma_combi.cpp:764
 {"Warnung, Code %d", "Aviso, código %d"},  // src/truma_combi.cpp:764
 {"Störung – in der Weboberfläche zurücksetzen", "Avería – restablézcala en la interfaz web"},  // src/truma_combi.cpp:769
-{"CP Plus hat den Befehl abgelehnt (Code %u)", "El CP Plus rechazó la orden (código %u)"},  // src/truma_cpplus.cpp:235
-{"Keine Rückmeldung vom CP Plus", "Sin respuesta del CP Plus"},  // src/truma_cpplus.cpp:366
-{"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:515
-{"Boost", "Boost"},  // src/truma_cpplus.cpp:518
-{"Keine Verbindung zum CP Plus (LIN)", "Sin conexión con el CP Plus (LIN)"},  // src/truma_cpplus.cpp:553
-{"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "Esperando registro – ejecute «PR SET» > Init en el CP Plus"},  // src/truma_cpplus.cpp:554
-{"Warte auf Status …", "Esperando estado …"},  // src/truma_cpplus.cpp:555
+{"CP Plus hat den Befehl abgelehnt (Code %u)", "El CP Plus rechazó la orden (código %u)"},  // src/truma_cpplus.cpp:289
+{"Keine Rückmeldung vom CP Plus", "Sin respuesta del CP Plus"},  // src/truma_cpplus.cpp:453
+{"Truma Klima (CP Plus)", ""},  // src/truma_cpplus.cpp:546
+{"Warte auf Status der Klimaanlage …", ""},  // src/truma_cpplus.cpp:567
+{"Truma", ""},  // src/truma_cpplus.cpp:615
+{"LIN", ""},  // src/truma_cpplus.cpp:615
+{"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:695
+{"Boost", "Boost"},  // src/truma_cpplus.cpp:698
+{"Keine Verbindung zum CP Plus (LIN)", "Sin conexión con el CP Plus (LIN)"},  // src/truma_cpplus.cpp:733
+{"Warte auf Anmeldung – am CP Plus „PR SET“ > Init ausführen", "Esperando registro – ejecute «PR SET» > Init en el CP Plus"},  // src/truma_cpplus.cpp:734
+{"Warte auf Status …", "Esperando estado …"},  // src/truma_cpplus.cpp:735
 {"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:183
 {"Box antwortet nicht – trenne", "La caja no responde – desconectando"},  // src/truma_inetbox.cpp:264
 {"iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u", ""},  // src/truma_inetbox.cpp:350
@@ -1041,7 +1313,6 @@
 {"Bei Bedarf – getrennt bis zur nächsten Abfrage", "Bajo demanda – desconectado hasta la próxima consulta"},  // src/truma_inetbox.cpp:493
 {"Box verbunden – kopple …", "Caja conectada – emparejando …"},  // src/truma_inetbox.cpp:509
 {"Box verbunden – verschlüssele …", "Caja conectada – cifrando …"},  // src/truma_inetbox.cpp:509
-{"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/truma_inetbox.cpp:521
 {"iNet Box: %s", ""},  // src/truma_inetbox.cpp:550
 {"lese alle Werte der Box ...", ""},  // src/truma_inetbox.cpp:550
 {"nicht verbunden - Liste kommt, sobald die Box verbunden ist", ""},  // src/truma_inetbox.cpp:550
@@ -1051,16 +1322,21 @@
 {"Warnung %s", "Aviso %s"},  // src/truma_inetbox.cpp:606
 {"Störung %s", "Avería %s"},  // src/truma_inetbox.cpp:606
 {"Kopplung läuft – Bluetooth-Taste an der iNet Box drücken", "Emparejando – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:609
-{"Lese Werte …", "Leyendo valores …"},  // src/truma_inetx.cpp:545
-{"Anmeldung am Bedienteil fehlgeschlagen", "Falló el registro en el panel de control"},  // src/truma_inetx.cpp:590
-{"Getrennt", "Desconectado"},  // src/truma_inetx.cpp:672
-{"Kopplung abgelehnt – am iNet X „Gerät hinzufügen“ öffnen", "Emparejamiento rechazado – abra «Añadir dispositivo» en el iNet X"},  // src/truma_inetx.cpp:714
-{"Abonnieren abgelehnt – neu koppeln?", "Suscripción rechazada – ¿volver a emparejar?"},  // src/truma_inetx.cpp:722
-{"Suche Bedienteil …", "Buscando el panel de control …"},  // src/truma_inetx.cpp:757
-{"Truma iNet X", "Truma iNet X"},  // src/truma_inetx.cpp:774
-{"Komfort", "Confort"},  // src/truma_inetx.cpp:775
-{"Schnell", "Rápido"},  // src/truma_inetx.cpp:776
-{"Kopplung läuft – am iNet X „Gerät hinzufügen“ wählen", "Emparejando – elija «Añadir dispositivo» en el iNet X"},  // src/truma_inetx.cpp:808
+{"AirCooling", ""},  // src/truma_inetx.cpp:86
+{"AirDehumid", ""},  // src/truma_inetx.cpp:86
+{"Lese Werte …", "Leyendo valores …"},  // src/truma_inetx.cpp:575
+{"Anmeldung am Bedienteil fehlgeschlagen", "Falló el registro en el panel de control"},  // src/truma_inetx.cpp:620
+{"Getrennt", "Desconectado"},  // src/truma_inetx.cpp:702
+{"Kopplung abgelehnt – am iNet X „Gerät hinzufügen“ öffnen", "Emparejamiento rechazado – abra «Añadir dispositivo» en el iNet X"},  // src/truma_inetx.cpp:744
+{"Abonnieren abgelehnt – neu koppeln?", "Suscripción rechazada – ¿volver a emparejar?"},  // src/truma_inetx.cpp:752
+{"Suche Bedienteil …", "Buscando el panel de control …"},  // src/truma_inetx.cpp:787
+{"Truma iNet X", "Truma iNet X"},  // src/truma_inetx.cpp:822
+{"Komfort", "Confort"},  // src/truma_inetx.cpp:823
+{"Schnell", "Rápido"},  // src/truma_inetx.cpp:824
+{"Kopplung läuft – am iNet X „Gerät hinzufügen“ wählen", "Emparejando – elija «Añadir dispositivo» en el iNet X"},  // src/truma_inetx.cpp:856
+{"Alde (iNet X)", ""},  // src/truma_inetx.cpp:859
+{"Truma Aventa (iNet X)", ""},  // src/truma_inetx.cpp:923
+{"iNet X", ""},  // src/truma_inetx.cpp:982
 {"Dieses Gerät hat noch die alte Speicheraufteilung – einmal per USB neu aufspielen.", "Este dispositivo aún tiene la distribución de memoria antigua – vuelva a flashearlo una vez por USB."},  // src/updater_link.cpp:25
 {"Kein Updater vorhanden – einmal per USB aufspielen (Umgebung …-updater).", "No hay actualizador – flashéelo una vez por USB (entorno …-updater)."},  // src/updater_link.cpp:26
 {"Der Updater lässt sich nicht starten.", "No se puede iniciar el actualizador."},  // src/updater_link.cpp:33
@@ -1096,14 +1372,11 @@
 {"Sparbetrieb", "Bajo consumo"},  // src/victron.cpp:691
 {"Bulk", "Bulk"},  // src/victron.cpp:693
 {"Absorption", "Absorción"},  // src/victron.cpp:694
-{"Erhaltung", "Flotación"},  // src/victron.cpp:695
 {"Lagerung", "Almacenamiento"},  // src/victron.cpp:696
-{"Ausgleichsladung", "Ecualización"},  // src/victron.cpp:697
 {"Durchleitung", "Paso directo"},  // src/victron.cpp:698
 {"Wechselrichter an", "Invirtiendo"},  // src/victron.cpp:699
 {"Power Assist", "Power Assist"},  // src/victron.cpp:700
 {"Netzteil", "Fuente de alimentación"},  // src/victron.cpp:701
-{"Startet", "Arrancando"},  // src/victron.cpp:702
 {"Wiederholte Absorption", "Absorción repetida"},  // src/victron.cpp:703
 {"Auto-Ausgleich", "Ecualización automática"},  // src/victron.cpp:704
 {"BatterySafe", "BatterySafe"},  // src/victron.cpp:705
@@ -1115,7 +1388,6 @@
 {"[victron-ctl] %s", "[victron-ctl] %s"},  // src/victron_ctl.cpp:70
 {"rx %s: %s", ""},  // src/victron_ctl.cpp:105
 {"Geraet verlangt PIN – gebe sie ein (%s)", "El aparato pide el PIN – introduciéndolo (%s)"},  // src/victron_ctl.cpp:118
-{"getrennt (Grund %d)", "desconectado (motivo %d)"},  // src/victron_ctl.cpp:121
 {"Wird geschaltet …", "Conmutando …"},  // src/victron_ctl.cpp:258
 {"Wird eingestellt …", "Ajustando …"},  // src/victron_ctl.cpp:272
 {"Victron-Steuerung: %u Auftraege offen", "Control Victron: %u tareas pendientes"},  // src/victron_ctl.cpp:312
@@ -1159,8 +1431,6 @@
 {"Kopplung %s (authentifiziert %d, gespeichert %d)", "Emparejamiento %s (autenticado %d, guardado %d)"},  // src/votronic.cpp:452
 {"Kein S-BC gewählt", "Ningún S-BC elegido"},  // src/votronic.cpp:541
 {"Suche S-BC …", "Buscando S-BC …"},  // src/votronic.cpp:543
-{"Restkapazität", "Capacidad restante"},  // src/votronic.cpp:596
-{"Ah", "Ah"},  // src/votronic.cpp:596
 {"Nennkapazität", "Capacidad nominal"},  // src/votronic.cpp:597
 {"PV-Leistung", "Potencia FV"},  // src/votronic.cpp:601
 {"PV-Spannung", "Tensión FV"},  // src/votronic.cpp:602
@@ -1170,10 +1440,8 @@
 {"Reglertemperatur", "Temperatura del regulador"},  // src/votronic.cpp:607
 {"Geladen (seit Zurücksetzen)", "Cargado (desde el reinicio)"},  // src/votronic.cpp:608
 {"Energie (seit Zurücksetzen)", "Energía (desde el reinicio)"},  // src/votronic.cpp:609
-{"kWh", "kWh"},  // src/votronic.cpp:609
 {"Lademodus", "Modo de carga"},  // src/votronic.cpp:610
 {"Batterie 2", "Batería 2"},  // src/votronic.cpp:614
-{"Auslastung", "Carga"},  // src/votronic.cpp:617
 {"%s, vor %lu s", "%s, hace %lu s"},  // src/votronic.cpp:626
 {"Kabel", "Cable"},  // src/votronic.cpp:626
 {"Empfang", "Recepción"},  // src/votronic.cpp:627
@@ -1189,6 +1457,24 @@
 {"S-BC antwortet nicht wie erwartet", "El S-BC no responde como se esperaba"},  // src/votronic.cpp:771
 {"S-BC %s: Verbindung fehlgeschlagen", "S-BC %s: conexión fallida"},  // src/votronic.cpp:772
 {"S-BC %s verbunden", "S-BC %s conectado"},  // src/votronic.cpp:780
+{"Nachlauf", ""},  // src/wbus.cpp:105
+{"Abschalten", ""},  // src/wbus.cpp:106
+{"Brennt (Teillast)", ""},  // src/wbus.cpp:108
+{"Brennt (Volllast)", ""},  // src/wbus.cpp:109
+{"Brennstoff-Förderung", ""},  // src/wbus.cpp:110
+{"Gebläse-Anlauf", ""},  // src/wbus.cpp:111
+{"Glühstift", ""},  // src/wbus.cpp:112
+{"Verriegelt", ""},  // src/wbus.cpp:113
+{"Initialisierung", ""},  // src/wbus.cpp:114
+{"Abkühlen", ""},  // src/wbus.cpp:115
+{"Webasto (W-Bus)", ""},  // src/wbus.cpp:212
+{"Zustand %02X", ""},  // src/wbus.cpp:242
+{" · noch ", ""},  // src/wbus.cpp:249
+{" min", ""},  // src/wbus.cpp:249
+{" · Fehlerspeicher: %u (zuletzt %02X)", ""},  // src/wbus.cpp:253
+{"Webasto", ""},  // src/wbus.cpp:266
+{"W-BUS", ""},  // src/wbus.cpp:266
+{"Zustand %02X, Flags %02X, Fehler %u (erster %02X)", ""},  // src/wbus.cpp:338
 {"WLED ", "WLED "},  // src/wled.cpp:188
 {"Noch keine Geräteliste empfangen", "Aún no se ha recibido la lista de dispositivos"},  // src/z2m.cpp:78
 {"Geräteliste empfangen (%u KB), wird ausgewertet …", "Lista de dispositivos recibida (%u KB), procesando …"},  // src/z2m.cpp:211
@@ -1316,7 +1602,6 @@
 {"Dateneinheiten", "Unidades de datos"},  // src/gxmenu/gx_menu_data.h:109
 {"Minimale und maximale Messbereiche", "Rangos mínimo y máximo de los indicadores"},  // src/gxmenu/gx_menu_data.h:110
 {"UI-Animationen", "Animaciones de la interfaz de usuario"},  // src/gxmenu/gx_menu_data.h:111
-{"Auto", "Automático"},  // src/gxmenu/gx_menu_data.h:112
 {"Tankdetails", "Datos del depósito"},  // src/gxmenu/gx_menu_data.h:113
 {"Temperaturen anzeigen", "Mostrar temperaturas"},  // src/gxmenu/gx_menu_data.h:115
 {"GPS", "GPS"},  // src/gxmenu/gx_menu_data.h:116
@@ -1474,7 +1759,6 @@
 {"Keine Meldungen.", "Sin notificaciones."},  // src/ui/ui_gxov.cpp:1084
 {"Kein Cerbo GX eingerichtet.", "No hay ningún Cerbo GX configurado."},  // src/ui/ui_gxov.cpp:1084
 {"Keine aktiven Meldungen.", "Sin notificaciones activas."},  // src/ui/ui_gxov.cpp:1085
-{"Warnung", "Advertencia"},  // src/ui/ui_gxov.cpp:1096
 {"Info", "Info"},  // src/ui/ui_gxov.cpp:1096
 {"besteht noch", "sigue activa"},  // src/ui/ui_gxov.cpp:1115
 {"Quittieren", "Confirmar"},  // src/ui/ui_gxov.cpp:1119
@@ -1497,72 +1781,86 @@
 {"Zurück", "Atrás"},  // src/ui/ui_gxov.cpp:2103
 {"Drehen = blättern · Drücken = ändern", ""},  // src/ui/ui_gxov.cpp:2291
 {"Oben/unten tippen = blättern", ""},  // src/ui/ui_gxov.cpp:2291
-{"Heiß", "Caliente"},  // src/ui/ui_heat.cpp:57
-{"Heizung aus", "Calefacción apagada"},  // src/ui/ui_heat.cpp:73
-{"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:74
-{"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:75
-{"Lüften Stufe %d", "Ventilación nivel %d"},  // src/ui/ui_heat.cpp:121
-{"Was tun", "Qué hacer"},  // src/ui/ui_heat.cpp:175
-{"Für die Werkstatt", "Para el taller"},  // src/ui/ui_heat.cpp:179
-{"Quelle: %s auf der SD-Karte", "Fuente: %s en la tarjeta SD"},  // src/ui/ui_heat.cpp:183
-{"Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung.", "%s en la tarjeta SD aún no tiene descripción para este número."},  // src/ui/ui_heat.cpp:187
-{"Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“.", "tools/truma_fehlertexte.py crea el archivo completo – ver wiki «Truma error texts»."},  // src/ui/ui_heat.cpp:189
-{"Diese Nummer steht nicht in %s auf der SD-Karte.", "Este número no está en %s de la tarjeta SD."},  // src/ui/ui_heat.cpp:193
-{"Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "Sin tarjeta SD – los textos de error están en un archivo de la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:197
-{"Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No hay archivo de textos de error en la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:202
-{"Suche auf der SD-Karte …", "Buscando en la tarjeta SD …"},  // src/ui/ui_heat.cpp:257
-{"Suche konnte nicht gestartet werden.", "No se pudo iniciar la búsqueda."},  // src/ui/ui_heat.cpp:261
-{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:299
-{"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:415
-{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:419
-{"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:419
-{"Gas", "Gas"},  // src/ui/ui_heat.cpp:425
-{"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:428
-{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:429
-{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:429
-{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:429
-{"Energie", "Energía"},  // src/ui/ui_heat.cpp:435
-{"Mix 900 W", "Mixto 900 W"},  // src/ui/ui_heat.cpp:438
-{"Mix 1800 W", "Mixto 1800 W"},  // src/ui/ui_heat.cpp:438
-{"Elektro 900 W", "Eléctrico 900 W"},  // src/ui/ui_heat.cpp:438
-{"Elektro 1800 W", "Eléctrico 1800 W"},  // src/ui/ui_heat.cpp:438
-{"Elektro aus", "Eléctrico apagado"},  // src/ui/ui_heat.cpp:443
-{"Innen ", "Interior"},  // src/ui/ui_heat.cpp:458
-{"   ·   Außen ", "   ·   Exterior"},  // src/ui/ui_heat.cpp:459
-{"   ·   Wasser ", "   ·   Agua"},  // src/ui/ui_heat.cpp:460
-{"   ·   Glykol ", "   ·   Glicol"},  // src/ui/ui_heat.cpp:461
-{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:464
-{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp:490
-{"Was bedeutet das?", "¿Qué significa esto?"},  // src/ui/ui_heat.cpp:548
-{"Zum Zurücksetzen lange drücken.", "Mantenga pulsado para restablecer."},  // src/ui/ui_heatpage.cpp:113
-{"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Restableciendo la avería – la Combi se apaga brevemente."},  // src/ui/ui_heatpage.cpp:118
-{"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No hay calefacción activada – configúrela en la interfaz web en Gas/Calefacción."},  // src/ui/ui_heatpage.cpp:239
-{"Combi bereit", "Combi lista"},  // src/ui/ui_heatpage.cpp:307
-{"Combi an", "Combi encendida"},  // src/ui/ui_heatpage.cpp:308
-{"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:309
-{"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:310
-{"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:311
-{"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:352
-{"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:352
-{"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:352
-{"Elektro 1800", "Eléctrico 1800"},  // src/ui/ui_heatpage.cpp:352
-{"Gas und Elektro: im Heizungsfenster", "Gas y eléctrico: en la ventana de calefacción"},  // src/ui/ui_heatpage.cpp:359
-{"Energieart nicht wählbar", "Tipo de energía no seleccionable"},  // src/ui/ui_heatpage.cpp:359
-{"Energie unbekannt", "Energía desconocida"},  // src/ui/ui_heatpage.cpp:365
-{"Nicht eingeschaltet", "No activado"},  // src/ui/ui_heatpage.cpp:375
-{"Boiler ", "Calentador "},  // src/ui/ui_heatpage.cpp:398
-{"  ·  Boost noch %d min", "  ·  boost %d min restantes"},  // src/ui/ui_heatpage.cpp:401
-{"230 V vorhanden", "230 V presente"},  // src/ui/ui_heatpage.cpp:408
-{"kein 230 V", "sin 230 V"},  // src/ui/ui_heatpage.cpp:408
-{"Raumheizung läuft", "Calefacción en marcha"},  // src/ui/ui_heatpage.cpp:438
-{"Raumheizung ruht", "Calefacción en reposo"},  // src/ui/ui_heatpage.cpp:438
-{"Boiler heizt", "Calentador calentando"},  // src/ui/ui_heatpage.cpp:439
-{"Boiler ruht", "Calentador en reposo"},  // src/ui/ui_heatpage.cpp:439
-{"Frostschutz OK", "Protección antiheladas OK"},  // src/ui/ui_heatpage.cpp:440
-{"Frostschutz prüfen", "Comprobar protección antiheladas"},  // src/ui/ui_heatpage.cpp:440
-{"Heizt gerade", "Calentando"},  // src/ui/ui_heatpage.cpp:444
-{"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:444
-{"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:452
+{"Heiß", "Caliente"},  // src/ui/ui_heat.cpp:64
+{"Klima", ""},  // src/ui/ui_heat.cpp:73
+{"Klima aus", ""},  // src/ui/ui_heat.cpp:81
+{"Heizung aus", "Calefacción apagada"},  // src/ui/ui_heat.cpp:81
+{"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:83
+{"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:87
+{"  ·  Lüfter ", ""},  // src/ui/ui_heat.cpp:88
+{"Lüften Stufe %d", "Ventilación nivel %d"},  // src/ui/ui_heat.cpp:144
+{"nach Neustart abgebrochen", ""},  // src/ui/ui_heat.cpp:223
+{"Entkoken nicht möglich – Heizung nicht erreichbar.", ""},  // src/ui/ui_heat.cpp:239
+{"Entkoken fertig – Heizung aus.", ""},  // src/ui/ui_heat.cpp:277
+{"Was tun", "Qué hacer"},  // src/ui/ui_heat.cpp:351
+{"Für die Werkstatt", "Para el taller"},  // src/ui/ui_heat.cpp:355
+{"Quelle: %s auf der SD-Karte", "Fuente: %s en la tarjeta SD"},  // src/ui/ui_heat.cpp:359
+{"Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung.", "%s en la tarjeta SD aún no tiene descripción para este número."},  // src/ui/ui_heat.cpp:363
+{"Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“.", "tools/truma_fehlertexte.py crea el archivo completo – ver wiki «Truma error texts»."},  // src/ui/ui_heat.cpp:365
+{"Diese Nummer steht nicht in %s auf der SD-Karte.", "Este número no está en %s de la tarjeta SD."},  // src/ui/ui_heat.cpp:369
+{"Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "Sin tarjeta SD – los textos de error están en un archivo de la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:373
+{"Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No hay archivo de textos de error en la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:378
+{"Suche auf der SD-Karte …", "Buscando en la tarjeta SD …"},  // src/ui/ui_heat.cpp:433
+{"Suche konnte nicht gestartet werden.", "No se pudo iniciar la búsqueda."},  // src/ui/ui_heat.cpp:437
+{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:465
+{"Entkoken starten?", ""},  // src/ui/ui_heat.cpp:567
+{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", ""},  // src/ui/ui_heat.cpp:568
+{"Starten", ""},  // src/ui/ui_heat.cpp:570
+{"Lüfter", ""},  // src/ui/ui_heat.cpp:607
+{"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:613
+{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:617
+{"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:617
+{"Entkoken", ""},  // src/ui/ui_heat.cpp:623
+{"Läuft – noch %d min", ""},  // src/ui/ui_heat.cpp:627
+{"45 min starten", ""},  // src/ui/ui_heat.cpp:631
+{"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:640
+{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:641
+{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:641
+{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:641
+{"Energie", "Energía"},  // src/ui/ui_heat.cpp:647
+{"Mix 900 W", "Mixto 900 W"},  // src/ui/ui_heat.cpp:650
+{"Mix 1800 W", "Mixto 1800 W"},  // src/ui/ui_heat.cpp:650
+{"Elektro 900 W", "Eléctrico 900 W"},  // src/ui/ui_heat.cpp:650
+{"Elektro 1800 W", "Eléctrico 1800 W"},  // src/ui/ui_heat.cpp:650
+{"Elektro aus", "Eléctrico apagado"},  // src/ui/ui_heat.cpp:655
+{"Innen ", "Interior"},  // src/ui/ui_heat.cpp:670
+{"   ·   Außen ", "   ·   Exterior"},  // src/ui/ui_heat.cpp:671
+{"   ·   Wasser ", "   ·   Agua"},  // src/ui/ui_heat.cpp:672
+{"   ·   Glykol ", "   ·   Glicol"},  // src/ui/ui_heat.cpp:673
+{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:676
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp:702
+{"Was bedeutet das?", "¿Qué significa esto?"},  // src/ui/ui_heat.cpp:760
+{"Zum Zurücksetzen lange drücken.", "Mantenga pulsado para restablecer."},  // src/ui/ui_heatpage.cpp:118
+{"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Restableciendo la avería – la Combi se apaga brevemente."},  // src/ui/ui_heatpage.cpp:123
+{"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No hay calefacción activada – configúrela en la interfaz web en Gas/Calefacción."},  // src/ui/ui_heatpage.cpp:244
+{"Combi bereit", "Combi lista"},  // src/ui/ui_heatpage.cpp:324
+{"Combi an", "Combi encendida"},  // src/ui/ui_heatpage.cpp:325
+{"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:326
+{"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:327
+{"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:328
+{"Keine Lüfterwahl", ""},  // src/ui/ui_heatpage.cpp:359
+{"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:374
+{"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:374
+{"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:374
+{"Elektro 1800", "Eléctrico 1800"},  // src/ui/ui_heatpage.cpp:374
+{"Gas und Elektro: im Heizungsfenster", "Gas y eléctrico: en la ventana de calefacción"},  // src/ui/ui_heatpage.cpp:381
+{"Energieart nicht wählbar", "Tipo de energía no seleccionable"},  // src/ui/ui_heatpage.cpp:381
+{"Energie unbekannt", "Energía desconocida"},  // src/ui/ui_heatpage.cpp:387
+{"Nicht eingeschaltet", "No activado"},  // src/ui/ui_heatpage.cpp:397
+{"Boiler ", "Calentador "},  // src/ui/ui_heatpage.cpp:421
+{"Lüfterstufe", ""},  // src/ui/ui_heatpage.cpp:424
+{"  ·  Boost noch %d min", "  ·  boost %d min restantes"},  // src/ui/ui_heatpage.cpp:428
+{"230 V vorhanden", "230 V presente"},  // src/ui/ui_heatpage.cpp:435
+{"kein 230 V", "sin 230 V"},  // src/ui/ui_heatpage.cpp:435
+{"Raumheizung läuft", "Calefacción en marcha"},  // src/ui/ui_heatpage.cpp:465
+{"Raumheizung ruht", "Calefacción en reposo"},  // src/ui/ui_heatpage.cpp:465
+{"Boiler heizt", "Calentador calentando"},  // src/ui/ui_heatpage.cpp:466
+{"Boiler ruht", "Calentador en reposo"},  // src/ui/ui_heatpage.cpp:466
+{"Frostschutz OK", "Protección antiheladas OK"},  // src/ui/ui_heatpage.cpp:467
+{"Frostschutz prüfen", "Comprobar protección antiheladas"},  // src/ui/ui_heatpage.cpp:467
+{"Heizt gerade", "Calentando"},  // src/ui/ui_heatpage.cpp:471
+{"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:471
+{"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:479
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
 {"Zigbee-Modul nicht verbunden", "Módulo Zigbee no conectado"},  // src/ui/ui_main.cpp:40
 {"Unbekanntes Gerät", "Dispositivo desconocido"},  // src/ui/ui_main.cpp:109
@@ -1571,64 +1869,63 @@
 {"misst …", "midiendo …"},  // src/ui/ui_main.cpp:210
 {"nicht eingerichtet", "sin configurar"},  // src/ui/ui_main.cpp:224
 {"in der Firmware ausgeschaltet", "desactivado en el firmware"},  // src/ui/ui_main.cpp:256
-{"Sonden %d/%d", "Sondas %d/%d"},  // src/ui/ui_main.cpp:299
-{"Sonden unplausibel", "Sondas incoherentes"},  // src/ui/ui_main.cpp:301
-{"Der Satellit meldet diesen Anschluss gerade nicht.", "El satélite no informa de esta conexión en este momento."},  // src/ui/ui_main.cpp:403
-{"Keine Verbindung zum MQTT-Broker.", "Sin conexión con el bróker MQTT."},  // src/ui/ui_main.cpp:560
-{"Noch keine Geräte – zuerst Victron, Cerbo GX, Gas oder Akkus einrichten.", "Aún no hay dispositivos – configure primero Victron, Cerbo GX, gas o baterías."},  // src/ui/ui_main.cpp:859
-{"Noch keine Verbindung zum MQTT-Broker.", "Aún sin conexión con el bróker MQTT."},  // src/ui/ui_main.cpp:861
-{"Geräte wurden verteilt. Feinschliff im Browser-Editor.", "Dispositivos distribuidos. Ajuste fino en el editor del navegador."},  // src/ui/ui_main.cpp:866
-{"Willkommen", "Bienvenido"},  // src/ui/ui_main.cpp:889
-{"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Conecte el panel a su WiFi (donde también está el Cerbo GX). Los dispositivos Victron, las botellas de gas y las baterías por Bluetooth funcionan también sin WiFi."},  // src/ui/ui_main.cpp:891
-{"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Conecte el panel a su Wi-Fi de casa – o deje que abra su propio Wi-Fi para su hub Zigbee en modo router."},  // src/ui/ui_main.cpp:894
-{"Kein MQTT-Broker eingerichtet", "No hay broker MQTT configurado"},  // src/ui/ui_main.cpp:900
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes → MQTT introduzca la dirección, active el broker integrado o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:903
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes → MQTT introduzca la dirección o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:906
-{"Panel-WLAN ist bereit", "El Wi-Fi del panel está listo"},  // src/ui/ui_main.cpp:913
-{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Conecte el SMHUB Nano en su menú Wi-Fi a «%s», contraseña %s. El panel encuentra el bróker MQTT por sí solo. Estado: %s"},  // src/ui/ui_main.cpp:915
-{"Noch keine Geräte auf dem Panel", "Aún no hay dispositivos en el panel"},  // src/ui/ui_main.cpp:922
-{"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Configure dispositivos Victron, el Cerbo GX, botellas de gas o baterías – en cuanto den valores, sus mosaicos aparecen solos. La disposición se hace en el editor del navegador."},  // src/ui/ui_main.cpp:925
-{"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Ordénelos en el navegador: http://%s/ – o deje que todas las luces e interruptores se distribuyan automáticamente."},  // src/ui/ui_main.cpp:928
-{"Diese Seite ist leer", "Esta página está vacía"},  // src/ui/ui_main.cpp:935
-{"Zieh im Editor unter http://%s/ Geräte auf diese Seite.", "Arrastre dispositivos a esta página en el editor en http://%s/."},  // src/ui/ui_main.cpp:936
-{"Netzwerk einrichten", "Configurar red"},  // src/ui/ui_main.cpp:952
-{"MQTT einrichten", "Configurar MQTT"},  // src/ui/ui_main.cpp:954
-{"Akkus", "Baterías"},  // src/ui/ui_main.cpp:959
-{"Automatisch anordnen", "Ordenar automáticamente"},  // src/ui/ui_main.cpp:961
-{"Adresse anzeigen", "Mostrar dirección"},  // src/ui/ui_main.cpp:962
-{"Füllstand", "Nivel"},  // src/ui/ui_main.cpp:1027
-{"Sensor-Batterie", "Batería del sensor"},  // src/ui/ui_main.cpp:1036
-{"%d von 3", "%d de 3"},  // src/ui/ui_main.cpp:1037
-{"Verbindung", "Conexión"},  // src/ui/ui_main.cpp:1052
-{"Modell", "Modelo"},  // src/ui/ui_main.cpp:1061
-{"WLAN: ", "WiFi: "},  // src/ui/ui_main.cpp:1165
-{"Passwort: ", "Contraseña: "},  // src/ui/ui_main.cpp:1165
-{"Einrichten im Browser:", "Configurar en el navegador:"},  // src/ui/ui_main.cpp:1172
-{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1179
-{"MQTT verbunden", "MQTT conectado"},  // src/ui/ui_main.cpp:1183
-{"MQTT nicht verbunden", "MQTT no conectado"},  // src/ui/ui_main.cpp:1183
-{"MQTT aus", "MQTT apagado"},  // src/ui/ui_main.cpp:1183
-{"  ·  raus ", "  ·  salida "},  // src/ui/ui_main.cpp:1304
-{"Ladestrom (max.)", "Corriente de carga (máx.)"},  // src/ui/ui_main.cpp:1316
-{"Netzstrom-Begrenzung", "Límite de corriente de red"},  // src/ui/ui_main.cpp:1316
-{"Schalter", "Interruptor"},  // src/ui/ui_main.cpp:1316
-{"Einschalten", "Encender"},  // src/ui/ui_main.cpp:1322
-{"Ausschalten", "Apagar"},  // src/ui/ui_main.cpp:1322
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1330
-{"Fehler – nur Ausschalten", "Error – solo apagar"},  // src/ui/ui_main.cpp:1334
-{"Soll rechts (antippen: links)", "Objetivo derecha (tocar: izquierda)"},  // src/ui/ui_main.cpp:1335
-{"Soll links (antippen: rechts)", "Objetivo izquierda (tocar: derecha)"},  // src/ui/ui_main.cpp:1335
-{"innen ", "dentro "},  // src/ui/ui_main.cpp:1338
-{"jetzt ", "ahora "},  // src/ui/ui_main.cpp:1339
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "La calefacción informa de un error – solo se puede apagar."},  // src/ui/ui_main.cpp:1359
-{"Das ging nicht.", "No funcionó."},  // src/ui/ui_main.cpp:1394
-{"Geste %s, Datenseiten %d, Seite %d", "Gesto %s, páginas de datos %d, página %d"},  // src/ui/ui_main.cpp:1701
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Sin Wi-Fi: %s  –  toque para elegir una red"},  // src/ui/ui_main.cpp:1908
-{"Kein Schalter.", "No es un interruptor."},  // src/ui/ui_main.cpp:2137
-{"Nur Anzeige.", "Solo visualización."},  // src/ui/ui_main.cpp:2145
-{"Neues Zigbee-Gerät – Kachel angelegt.", "Nuevo dispositivo Zigbee – mosaico creado."},  // src/ui/ui_main.cpp:2433
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nuevos dispositivos Zigbee – mosaicos creados."},  // src/ui/ui_main.cpp:2433
-{"Dieses Gerät ist gerade nicht verfügbar.", "Este dispositivo no está disponible ahora."},  // src/ui/ui_main.cpp:2566
+{"Sonden %d/%d", "Sondas %d/%d"},  // src/ui/ui_main.cpp:300
+{"Sonden unplausibel", "Sondas incoherentes"},  // src/ui/ui_main.cpp:302
+{"Der Satellit meldet diesen Anschluss gerade nicht.", "El satélite no informa de esta conexión en este momento."},  // src/ui/ui_main.cpp:404
+{"Keine Verbindung zum MQTT-Broker.", "Sin conexión con el bróker MQTT."},  // src/ui/ui_main.cpp:561
+{"Noch keine Geräte – zuerst Victron, Cerbo GX, Gas oder Akkus einrichten.", "Aún no hay dispositivos – configure primero Victron, Cerbo GX, gas o baterías."},  // src/ui/ui_main.cpp:860
+{"Noch keine Verbindung zum MQTT-Broker.", "Aún sin conexión con el bróker MQTT."},  // src/ui/ui_main.cpp:862
+{"Geräte wurden verteilt. Feinschliff im Browser-Editor.", "Dispositivos distribuidos. Ajuste fino en el editor del navegador."},  // src/ui/ui_main.cpp:867
+{"Willkommen", "Bienvenido"},  // src/ui/ui_main.cpp:890
+{"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Conecte el panel a su WiFi (donde también está el Cerbo GX). Los dispositivos Victron, las botellas de gas y las baterías por Bluetooth funcionan también sin WiFi."},  // src/ui/ui_main.cpp:892
+{"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Conecte el panel a su Wi-Fi de casa – o deje que abra su propio Wi-Fi para su hub Zigbee en modo router."},  // src/ui/ui_main.cpp:895
+{"Kein MQTT-Broker eingerichtet", "No hay broker MQTT configurado"},  // src/ui/ui_main.cpp:901
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes → MQTT introduzca la dirección, active el broker integrado o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:904
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes → MQTT introduzca la dirección o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:907
+{"Panel-WLAN ist bereit", "El Wi-Fi del panel está listo"},  // src/ui/ui_main.cpp:914
+{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Conecte el SMHUB Nano en su menú Wi-Fi a «%s», contraseña %s. El panel encuentra el bróker MQTT por sí solo. Estado: %s"},  // src/ui/ui_main.cpp:916
+{"Noch keine Geräte auf dem Panel", "Aún no hay dispositivos en el panel"},  // src/ui/ui_main.cpp:923
+{"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Configure dispositivos Victron, el Cerbo GX, botellas de gas o baterías – en cuanto den valores, sus mosaicos aparecen solos. La disposición se hace en el editor del navegador."},  // src/ui/ui_main.cpp:926
+{"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Ordénelos en el navegador: http://%s/ – o deje que todas las luces e interruptores se distribuyan automáticamente."},  // src/ui/ui_main.cpp:929
+{"Diese Seite ist leer", "Esta página está vacía"},  // src/ui/ui_main.cpp:936
+{"Zieh im Editor unter http://%s/ Geräte auf diese Seite.", "Arrastre dispositivos a esta página en el editor en http://%s/."},  // src/ui/ui_main.cpp:937
+{"Netzwerk einrichten", "Configurar red"},  // src/ui/ui_main.cpp:953
+{"MQTT einrichten", "Configurar MQTT"},  // src/ui/ui_main.cpp:955
+{"Akkus", "Baterías"},  // src/ui/ui_main.cpp:960
+{"Automatisch anordnen", "Ordenar automáticamente"},  // src/ui/ui_main.cpp:962
+{"Adresse anzeigen", "Mostrar dirección"},  // src/ui/ui_main.cpp:963
+{"Füllstand", "Nivel"},  // src/ui/ui_main.cpp:1028
+{"Sensor-Batterie", "Batería del sensor"},  // src/ui/ui_main.cpp:1037
+{"%d von 3", "%d de 3"},  // src/ui/ui_main.cpp:1038
+{"Verbindung", "Conexión"},  // src/ui/ui_main.cpp:1053
+{"Modell", "Modelo"},  // src/ui/ui_main.cpp:1062
+{"WLAN: ", "WiFi: "},  // src/ui/ui_main.cpp:1166
+{"Passwort: ", "Contraseña: "},  // src/ui/ui_main.cpp:1166
+{"Einrichten im Browser:", "Configurar en el navegador:"},  // src/ui/ui_main.cpp:1173
+{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1180
+{"MQTT verbunden", "MQTT conectado"},  // src/ui/ui_main.cpp:1184
+{"MQTT nicht verbunden", "MQTT no conectado"},  // src/ui/ui_main.cpp:1184
+{"MQTT aus", "MQTT apagado"},  // src/ui/ui_main.cpp:1184
+{"  ·  raus ", "  ·  salida "},  // src/ui/ui_main.cpp:1305
+{"Ladestrom (max.)", "Corriente de carga (máx.)"},  // src/ui/ui_main.cpp:1317
+{"Netzstrom-Begrenzung", "Límite de corriente de red"},  // src/ui/ui_main.cpp:1317
+{"Schalter", "Interruptor"},  // src/ui/ui_main.cpp:1317
+{"Ausschalten", "Apagar"},  // src/ui/ui_main.cpp:1323
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1331
+{"Fehler – nur Ausschalten", "Error – solo apagar"},  // src/ui/ui_main.cpp:1335
+{"Soll rechts (antippen: links)", "Objetivo derecha (tocar: izquierda)"},  // src/ui/ui_main.cpp:1336
+{"Soll links (antippen: rechts)", "Objetivo izquierda (tocar: derecha)"},  // src/ui/ui_main.cpp:1336
+{"innen ", "dentro "},  // src/ui/ui_main.cpp:1339
+{"jetzt ", "ahora "},  // src/ui/ui_main.cpp:1340
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "La calefacción informa de un error – solo se puede apagar."},  // src/ui/ui_main.cpp:1360
+{"Das ging nicht.", "No funcionó."},  // src/ui/ui_main.cpp:1395
+{"Geste %s, Datenseiten %d, Seite %d", "Gesto %s, páginas de datos %d, página %d"},  // src/ui/ui_main.cpp:1702
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Sin Wi-Fi: %s  –  toque para elegir una red"},  // src/ui/ui_main.cpp:1909
+{"Kein Schalter.", "No es un interruptor."},  // src/ui/ui_main.cpp:2138
+{"Nur Anzeige.", "Solo visualización."},  // src/ui/ui_main.cpp:2146
+{"Neues Zigbee-Gerät – Kachel angelegt.", "Nuevo dispositivo Zigbee – mosaico creado."},  // src/ui/ui_main.cpp:2434
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nuevos dispositivos Zigbee – mosaicos creados."},  // src/ui/ui_main.cpp:2434
+{"Dieses Gerät ist gerade nicht verfügbar.", "Este dispositivo no está disponible ahora."},  // src/ui/ui_main.cpp:2568
 {"Sonntag", "Domingo"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Lunes"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Martes"},  // src/ui/ui_saver.cpp:33
@@ -1653,551 +1950,548 @@
 {"Tippen zum Starten", "Toque para empezar"},  // src/ui/ui_saver.cpp:340
 {"Links gewinnt!", "¡Gana la izquierda!"},  // src/ui/ui_saver.cpp:402
 {"Rechts gewinnt!", "¡Gana la derecha!"},  // src/ui/ui_saver.cpp:402
-{"Verbinde mit ", "Conectar con"},  // src/ui/ui_settings.cpp:138
-{"Passwort für ", "Contraseña de"},  // src/ui/ui_settings.cpp:143
-{"WLAN-Passwort eingeben. Mit dem Auge-Symbol wird es sichtbar.", "Introduzca la contraseña Wi-Fi. El icono del ojo la hace visible."},  // src/ui/ui_settings.cpp:144
-{"Die Suche hat nicht geklappt. Bitte noch einmal auf „Netzwerke suchen“ tippen.", "La búsqueda no funcionó. Toque de nuevo «Buscar redes»."},  // src/ui/ui_settings.cpp:164
-{"Keine Netze gefunden. Das Panel unterstützt nur 2,4 GHz.", "No se encontraron redes. El panel solo admite 2,4 GHz."},  // src/ui/ui_settings.cpp:165
-{"Suche nach Netzen …", "Buscando redes …"},  // src/ui/ui_settings.cpp:193
-{"Netzname (SSID)", "Nombre de red (SSID)"},  // src/ui/ui_settings.cpp:199
-{"Name des verborgenen Netzes, genau wie im Router eingetragen.", "Nombre de la red oculta, exactamente como en el router."},  // src/ui/ui_settings.cpp:200
-{"Panel startet neu …", "El panel se reinicia …"},  // src/ui/ui_settings.cpp:215
-{"Netzwerk", "Red"},  // src/ui/ui_settings.cpp:219
-{"Router", "Router"},  // src/ui/ui_settings.cpp:219
-{"Kombi", "Combinado"},  // src/ui/ui_settings.cpp:219
-{"WLAN aus", "WiFi apagado"},  // src/ui/ui_settings.cpp:219
-{"Das Panel hängt im WLAN – z. B. dort, wo auch der Cerbo GX ist.", "El panel está en el WiFi – p. ej. donde también está el Cerbo GX."},  // src/ui/ui_settings.cpp:221
-{"Das Panel öffnet ein eigenes WLAN – Editor per Handy, kein Heimnetz nötig.", "El panel abre su propio WiFi – editor desde el móvil, sin red doméstica."},  // src/ui/ui_settings.cpp:222
-{"Eigenes WLAN plus Camp-WLAN mit Internet-Weiterleitung.", "WiFi propio más WiFi de camping con reenvío a Internet."},  // src/ui/ui_settings.cpp:223
-{"Kein WLAN: mehr Speicher, Bluetooth läuft ungestört. Kein Cerbo, kein Editor.", "Sin WiFi: más memoria, el Bluetooth funciona sin interferencias. Sin Cerbo, sin editor."},  // src/ui/ui_settings.cpp:224
-{"Panel und Hub hängen beide im Camp-WLAN.", "El panel y el hub están en el Wi-Fi de casa."},  // src/ui/ui_settings.cpp:226
-{"Panel öffnet ein eigenes WLAN für den Hub. Kein Heimnetz nötig.", "El panel abre su propio Wi-Fi para el hub. No se necesita red doméstica."},  // src/ui/ui_settings.cpp:227
-{"Eigenes WLAN für den Hub plus Camp-WLAN mit Internet-Weiterleitung.", "Wi-Fi propio para el hub más Wi-Fi de casa con reenvío a internet."},  // src/ui/ui_settings.cpp:228
-{"Kein WLAN: mehr Speicher, Bluetooth läuft ungestört. Kein MQTT, kein Editor.", "Sin WiFi: más memoria, el Bluetooth funciona sin interferencias. Sin MQTT, sin editor."},  // src/ui/ui_settings.cpp:229
-{"Das Panel wechselt in den %s-Modus und startet dafür neu.", "El panel cambia al modo %s y se reinicia."},  // src/ui/ui_settings.cpp:238
-{"Betriebsart wechseln?", "¿Cambiar modo de funcionamiento?"},  // src/ui/ui_settings.cpp:239
-{"Wechseln und neu starten", "Cambiar y reiniciar"},  // src/ui/ui_settings.cpp:239
-{"Name des Panel-WLANs", "Nombre del Wi-Fi del panel"},  // src/ui/ui_settings.cpp:251
-{"Unter diesem Namen findest du das Panel im WLAN. Änderung gilt nach einem Neustart.", "Con este nombre encontrará el panel en el WiFi. El cambio se aplica tras un reinicio."},  // src/ui/ui_settings.cpp:253
-{"Unter diesem Namen findet der Hub das Panel. Änderung gilt nach einem Neustart.", "Con este nombre el hub encuentra el panel. El cambio se aplica tras reiniciar."},  // src/ui/ui_settings.cpp:255
-{"Passwort des Panel-WLANs", "Contraseña del Wi-Fi del panel"},  // src/ui/ui_settings.cpp:260
-{"8 bis 63 Zeichen. Änderung gilt nach einem Neustart.", "De 8 a 63 caracteres. El cambio se aplica tras un reinicio."},  // src/ui/ui_settings.cpp:262
-{"8 bis 63 Zeichen. Änderung gilt nach einem Neustart – der Hub muss dann neu verbunden werden.", "De 8 a 63 caracteres. El cambio se aplica tras reiniciar – el hub debe volver a conectarse."},  // src/ui/ui_settings.cpp:264
-{"Funkkanal (1–13)", "Canal de radio (1–13)"},  // src/ui/ui_settings.cpp:269
-{"Funkkanal des Panel-WLANs (1–13).", "Canal de radio del WiFi del panel (1–13)."},  // src/ui/ui_settings.cpp:271
-{"Möglichst weit weg vom Zigbee-Kanal: bei Zigbee 11 eignet sich WLAN 13, bei Zigbee 25 WLAN 1.", "Lo más lejos posible del canal Zigbee: con Zigbee 11 conviene Wi-Fi 13, con Zigbee 25 Wi-Fi 1."},  // src/ui/ui_settings.cpp:273
-{"Das Passwort braucht mindestens 8 Zeichen.", "La contraseña necesita al menos 8 caracteres."},  // src/ui/ui_settings.cpp:288
-{"Bitte einen Kanal zwischen 1 und 13 wählen.", "Elija un canal entre 1 y 13."},  // src/ui/ui_settings.cpp:295
-{"Zugangspasswort zurücksetzen?", "¿Restablecer la contraseña de acceso?"},  // src/ui/ui_settings.cpp:316
-{"Das Passwort für Editor und Weboberfläche ist danach wieder „panelsat“. Beim nächsten Öffnen im Browser muss ein neues festgelegt werden. Angemeldete Browser werden abgemeldet.", "La contraseña del editor y la interfaz web vuelve a ser «panelsat». Al abrirla de nuevo en el navegador hay que fijar una nueva. Los navegadores conectados se desconectan."},  // src/ui/ui_settings.cpp:317
-{"Zurücksetzen", "Restablecer"},  // src/ui/ui_settings.cpp:319
-{"Zurückgesetzt – im Browser ein neues Passwort festlegen.", "Restablecida – fije una nueva contraseña en el navegador."},  // src/ui/ui_settings.cpp:321
-{"Aus (WLAN ausgeschaltet)", "Apagado (WiFi desactivado)"},  // src/ui/ui_settings.cpp:331
-{"Aus – zum Bearbeiten freigeben", "Apagado – habilitar para editar"},  // src/ui/ui_settings.cpp:332
-{"Läuft", "En marcha"},  // src/ui/ui_settings.cpp:334
-{"Läuft, aus in %lu min ohne Zugriff", "En marcha, se apaga en %lu min sin acceso"},  // src/ui/ui_settings.cpp:336
-{"Webinterface (Editor)", "Interfaz web (editor)"},  // src/ui/ui_settings.cpp:343
-{"Webinterface", "Interfaz web"},  // src/ui/ui_settings.cpp:344
-{"Immer an", "Siempre activa"},  // src/ui/ui_settings.cpp:344
-{"Nur bei Bedarf", "Solo cuando se necesite"},  // src/ui/ui_settings.cpp:344
-{"Zugangspasswort", "Contraseña de acceso"},  // src/ui/ui_settings.cpp:348
-{"festgelegt – antippen zum Zurücksetzen", "establecida – tocar para restablecer"},  // src/ui/ui_settings.cpp:348
-{"noch nicht festgelegt (beim ersten Öffnen im Browser)", "aún no establecida (al abrirla por primera vez en el navegador)"},  // src/ui/ui_settings.cpp:348
-{"Webinterface beenden", "Cerrar interfaz web"},  // src/ui/ui_settings.cpp:352
-{"Webinterface freigeben", "Habilitar interfaz web"},  // src/ui/ui_settings.cpp:352
-{"„Nur bei Bedarf“ spart internen Speicher: Der Editor ist erst nach „freigeben“ erreichbar und schaltet sich nach 15 Minuten ohne Zugriff wieder ab.", "«Solo cuando se necesite» ahorra memoria interna: el editor solo es accesible tras «habilitar» y se apaga tras 15 minutos sin acceso."},  // src/ui/ui_settings.cpp:356
-{"Tailscale (Beta)", "Tailscale (beta)"},  // src/ui/ui_settings.cpp:363
-{"Adresse im Tailnet", "Dirección en el tailnet"},  // src/ui/ui_settings.cpp:365
-{"Neue Betriebsart ist gespeichert und gilt nach dem Neustart.", "El nuevo modo está guardado y se aplica tras el reinicio."},  // src/ui/ui_settings.cpp:401
-{"Panel-WLAN", "Wi-Fi del panel"},  // src/ui/ui_settings.cpp:405
-{" (folgt dem Camp-WLAN)", " (sigue al Wi-Fi de casa)"},  // src/ui/ui_settings.cpp:409
-{"Name", "Nombre"},  // src/ui/ui_settings.cpp:410
-{"Passwort", "Contraseña"},  // src/ui/ui_settings.cpp:411
-{"Kanal", "Canal"},  // src/ui/ui_settings.cpp:412
-{"Mit dem Handy dieses WLAN wählen – der Editor ist dann unter http://192.168.4.1/ erreichbar.", "Elija este WiFi con el móvil – el editor estará en http://192.168.4.1/."},  // src/ui/ui_settings.cpp:414
-{"Am SMHUB Nano unter Einstellungen > WLAN dieses Netz wählen (2,4 GHz). Der Editor ist dann unter http://192.168.4.1/ erreichbar, wenn dein Handy ebenfalls verbunden ist.", "En el SMHUB Nano elija esta red en Ajustes > Wi-Fi (2,4 GHz). El editor estará en http://192.168.4.1/ si su móvil también está conectado."},  // src/ui/ui_settings.cpp:418
-{"Camp-WLAN", "Wi-Fi de casa"},  // src/ui/ui_settings.cpp:426
-{"Netzwerke suchen", "Buscar redes"},  // src/ui/ui_settings.cpp:436
-{"Verborgenes Netz", "Red oculta"},  // src/ui/ui_settings.cpp:437
-{"nicht gesetzt", "sin definir"},  // src/ui/ui_settings.cpp:452
-{"IP-Adresse oder Hostname des Brokers, z. B. 192.168.1.10 oder homeassistant.local", "Dirección IP o nombre del bróker, p. ej. 192.168.1.10 o homeassistant.local"},  // src/ui/ui_settings.cpp:466
-{"Standard ist 1883.", "El valor por defecto es 1883."},  // src/ui/ui_settings.cpp:470
-{"Leer lassen, wenn der Broker ohne Anmeldung arbeitet.", "Dejar vacío si el bróker funciona sin inicio de sesión."},  // src/ui/ui_settings.cpp:476
-{"Wie in Zigbee2MQTT unter mqtt.base_topic – meistens zigbee2mqtt.", "Como en Zigbee2MQTT en mqtt.base_topic – normalmente zigbee2mqtt."},  // src/ui/ui_settings.cpp:486
-{"Gespeichert – verbinde mit dem Broker …", "Guardado – conectando con el bróker …"},  // src/ui/ui_settings.cpp:516
-{"Eingebauter Broker an (Port 1883).", "Broker integrado activado (puerto 1883)."},  // src/ui/ui_settings.cpp:529
-{"Eingebauter Broker aus.", "Broker integrado desactivado."},  // src/ui/ui_settings.cpp:529
-{"Geräte aus MQTT-Discovery werden gesucht.", "Buscando dispositivos de MQTT Discovery."},  // src/ui/ui_settings.cpp:552
-{"MQTT-Discovery ist aus.", "MQTT Discovery está desactivado."},  // src/ui/ui_settings.cpp:552
-{"ESPHome, Tasmota & Co.", "ESPHome, Tasmota y otros"},  // src/ui/ui_settings.cpp:555
-{"Geräte aus MQTT-Discovery anzeigen", "Mostrar dispositivos de MQTT Discovery"},  // src/ui/ui_settings.cpp:559
-{"Geräte, die sich am Broker per Home-Assistant-Discovery melden (ESPHome mit „mqtt:“, Tasmota …), erscheinen wie Satelliten in der Geräteliste – eigene Gruppe je Gerät.", "Los dispositivos que se anuncian en el broker con Home Assistant Discovery (ESPHome con «mqtt:», Tasmota …) aparecen como satélites en la lista de dispositivos – un grupo por dispositivo."},  // src/ui/ui_settings.cpp:567
-{" Gefunden: %u Werte von %u Geräten.", " Encontrados: %u valores de %u dispositivos."},  // src/ui/ui_settings.cpp:572
-{"Shelly (MQTT)", "Shelly (MQTT)"},  // src/ui/ui_settings.cpp:585
-{"Shelly-Schalter und -Dimmer über einen MQTT-Broker. In der Shelly-App bzw. Weboberfläche MQTT einschalten und denselben Broker eintragen – die Shellys erscheinen dann als Geräte.", "Interruptores y reguladores Shelly mediante un broker MQTT. Active MQTT en la app o interfaz web de Shelly e introduzca el mismo broker – los Shellys aparecen entonces como dispositivos."},  // src/ui/ui_settings.cpp:585
-{"MQTT-Broker", "Bróker MQTT"},  // src/ui/ui_settings.cpp:588
-{"Derselbe Broker, den auch Zigbee2MQTT benutzt – beim SMHUB Nano der eingebaute Mosquitto. Dort unter MQTT „Allow External“ einschalten, damit das Panel sich verbinden darf.", "El mismo bróker que usa Zigbee2MQTT – en el SMHUB Nano el Mosquitto integrado. Active allí «Allow External» en MQTT para que el panel pueda conectarse."},  // src/ui/ui_settings.cpp:588
-{"MQTT verwenden", "Usar MQTT"},  // src/ui/ui_settings.cpp:596
-{"Eingebauter Broker (dieses Panel)", "Broker integrado (este panel)"},  // src/ui/ui_settings.cpp:610
-{"Shellys mit diesem Panel verbinden: Server %s, Port 1883%s.", "Conecte los Shellys a este panel: servidor %s, puerto 1883%s."},  // src/ui/ui_settings.cpp:622
-{", Benutzer und Passwort wie im Editor", ", usuario y contraseña como en el editor"},  // src/ui/ui_settings.cpp:623
-{"Geräte mit diesem Panel verbinden: Server %s, Port 1883%s.", "Conecte los dispositivos a este panel: servidor %s, puerto 1883%s."},  // src/ui/ui_settings.cpp:625
-{"MQTT ist aus: keine Shellys. Victron, Cerbo GX, Gas und Akkus laufen weiter.", "MQTT está apagado: sin Shellys. Victron, Cerbo GX, gas y baterías siguen funcionando."},  // src/ui/ui_settings.cpp:639
-{"MQTT ist aus: keine Zigbee-Geräte, kein Cerbo über den Broker. Bluetooth-Geräte und Satelliten per UDP/Bluetooth laufen weiter. Spart Speicher und Funkzeit.", "MQTT está apagado: sin dispositivos Zigbee, sin Cerbo por el broker. Los dispositivos Bluetooth y los satélites por UDP/Bluetooth siguen funcionando. Ahorra memoria y tiempo de radio."},  // src/ui/ui_settings.cpp:643
-{"Broker im Panel-WLAN automatisch finden", "Buscar bróker en el Wi-Fi del panel automáticamente"},  // src/ui/ui_settings.cpp:655
-{"Speichern und verbinden", "Guardar y conectar"},  // src/ui/ui_settings.cpp:671
-{"Display aus", "Pantalla apagada"},  // src/ui/ui_settings.cpp:697
-{"Gerätename im Netzwerk", "Nombre del dispositivo en la red"},  // src/ui/ui_settings.cpp:724
-{"Erreichbar als <name>.local. Erlaubt sind a–z, 0–9 und Bindestrich. Gilt nach einem Neustart.", "Accesible como <name>.local. Se permiten a–z, 0–9 y guion. Se aplica tras reiniciar."},  // src/ui/ui_settings.cpp:725
-{"Wird nach dem nächsten Neustart übernommen.", "Se aplicará tras el próximo reinicio."},  // src/ui/ui_settings.cpp:739
-{"Das Dashboard bleibt gedimmt sichtbar. Ein LCD kann bei dauerhaft gleichem Bild einen Abdruck behalten.", "El panel sigue visible atenuado. Una pantalla LCD puede quedar marcada si la imagen no cambia nunca."},  // src/ui/ui_settings.cpp:768
-{"Bild schwarz, Beleuchtung aus. Schont das Display am meisten.", "Imagen negra, retroiluminación apagada. Lo que más protege la pantalla."},  // src/ui/ui_settings.cpp:769
-{"Uhrzeit und Datum, gedimmt. Die Uhr springt jede Minute an eine neue Stelle.", "Hora y fecha, atenuadas. El reloj salta a otra posición cada minuto."},  // src/ui/ui_settings.cpp:770
-{"Ein Abzeichen mit Uhrzeit hüpft über den Bildschirm und wechselt an jedem Rand die Farbe. Ein eigenes Logo lädst du im Browser-Editor hoch.", "Una insignia con la hora rebota por la pantalla y cambia de color en cada borde. Su propio logo se sube en el editor del navegador."},  // src/ui/ui_settings.cpp:771
-{"Zwei Schläger spielen von selbst Ball gegeneinander, oben steht der Punktestand.", "Dos palas juegan solas a la pelota, arriba se ve el marcador."},  // src/ui/ui_settings.cpp:773
-{"nicht gestellt", "sin ajustar"},  // src/ui/ui_settings.cpp:814
-{"Diesen Tag gibt es in dem Monat nicht.", "Ese día no existe en ese mes."},  // src/ui/ui_settings.cpp:861
-{"Uhrzeit gestellt.", "Hora ajustada."},  // src/ui/ui_settings.cpp:866
-{"Datum und Uhrzeit", "Fecha y hora"},  // src/ui/ui_settings.cpp:894
-{"Jan.", "ene."},  // src/ui/ui_settings.cpp:912
-{"Feb.", "feb."},  // src/ui/ui_settings.cpp:912
-{"Aug.", "ago."},  // src/ui/ui_settings.cpp:912
-{"Sep.", "sep."},  // src/ui/ui_settings.cpp:912
-{"Okt.", "oct."},  // src/ui/ui_settings.cpp:912
-{"Nov.", "nov."},  // src/ui/ui_settings.cpp:912
-{"Dez.", "dic."},  // src/ui/ui_settings.cpp:912
-{"Anzeige", "Pantalla"},  // src/ui/ui_settings.cpp:931
-{"Ruhezustand", "Reposo"},  // src/ui/ui_settings.cpp:937
-{"Starten nach", "Empezar tras"},  // src/ui/ui_settings.cpp:941
-{"30 Sekunden", "30 segundos"},  // src/ui/ui_settings.cpp:941
-{"1 Minute", "1 minuto"},  // src/ui/ui_settings.cpp:941
-{"2 Minuten", "2 minutos"},  // src/ui/ui_settings.cpp:941
-{"5 Minuten", "5 minutos"},  // src/ui/ui_settings.cpp:941
-{"10 Minuten", "10 minutos"},  // src/ui/ui_settings.cpp:941
-{"30 Minuten", "30 minutos"},  // src/ui/ui_settings.cpp:941
-{"Abdunkeln", "Atenuar"},  // src/ui/ui_settings.cpp:945
-{"Dunkle Uhr", "Reloj oscuro"},  // src/ui/ui_settings.cpp:945
-{"Hüpfendes Logo", "Logo rebotando"},  // src/ui/ui_settings.cpp:945
-{"Ball-Duell", "Duelo de pelota"},  // src/ui/ui_settings.cpp:945
-{"Helligkeit im Ruhezustand", "Brillo en reposo"},  // src/ui/ui_settings.cpp:951
-{"Helligkeit von Uhr und Logo", "Brillo del reloj y del logo"},  // src/ui/ui_settings.cpp:951
-{"Eigenes Logo beim Abprallen umfärben", "Cambiar el color del logo propio al rebotar"},  // src/ui/ui_settings.cpp:959
-{"Vorschau", "Vista previa"},  // src/ui/ui_settings.cpp:969
-{"Uhrzeit", "Hora"},  // src/ui/ui_settings.cpp:971
-{"Mit Internet stellt sich die Uhr selbst. Ohne Internet hier von Hand stellen – der Uhrenchip der Platine behält die Zeit auch ohne Strom.", "Con internet el reloj se ajusta solo. Sin internet, ajústelo aquí a mano – el reloj RTC de la placa conserva la hora sin corriente."},  // src/ui/ui_settings.cpp:976
-{"Mit Internet stellt sich die Uhr selbst, ebenso beim Öffnen des Editors im Browser. Ohne beides hier von Hand stellen. Ohne Uhrenchip geht die Zeit nach einem Stromausfall verloren.", "Con internet el reloj se ajusta solo, también al abrir el editor en el navegador. Si no hay ninguno de los dos, ajústelo aquí a mano. Sin reloj RTC la hora se pierde tras un corte de corriente."},  // src/ui/ui_settings.cpp:978
-{"Netzwerkname", "Nombre de red"},  // src/ui/ui_settings.cpp:984
-{"Gerät umbenennen", "Renombrar dispositivo"},  // src/ui/ui_settings.cpp:995
-{"Name in Zigbee2MQTT: ", "Nombre en Zigbee2MQTT:"},  // src/ui/ui_settings.cpp:997
-{". Der Name gilt nur für dieses Panel.", ". El nombre solo es válido para este panel."},  // src/ui/ui_settings.cpp:997
-{"Shelly ", "Shelly "},  // src/ui/ui_settings.cpp:1002
-{"). Der Name gilt nur für dieses Panel.", "). El nombre solo vale para este panel."},  // src/ui/ui_settings.cpp:1002
-{"Shelly per Bluetooth ", "Shelly por Bluetooth "},  // src/ui/ui_settings.cpp:1005
-{"WLED „", "WLED «"},  // src/ui/ui_settings.cpp:1008
-{"Licht am Satelliten: ", "Luz en el satélite: "},  // src/ui/ui_settings.cpp:1013
-{"Zigbee-Gerät ", "Dispositivo Zigbee "},  // src/ui/ui_settings.cpp:1019
-{"Noch keine Geräte mit Werten.", "Aún no hay dispositivos con valores."},  // src/ui/ui_settings.cpp:1048
-{"Noch keine Geräte von Zigbee2MQTT empfangen.", "Aún no se han recibido dispositivos de Zigbee2MQTT."},  // src/ui/ui_settings.cpp:1050
-{"Fehlende Geräte wurden ergänzt.", "Se añadieron los dispositivos que faltaban."},  // src/ui/ui_settings.cpp:1055
-{"Alles neu anordnen?", "¿Reordenar todo?"},  // src/ui/ui_settings.cpp:1059
-{"Alle Kacheln werden neu verteilt. Eigene Positionen und Größen gehen dabei verloren, Namen bleiben erhalten.", "Todos los mosaicos se redistribuyen. Se pierden las posiciones y tamaños propios, los nombres se mantienen."},  // src/ui/ui_settings.cpp:1060
-{"Neu anordnen", "Reordenar"},  // src/ui/ui_settings.cpp:1061
-{"Kacheln wurden neu verteilt.", "Mosaicos redistribuidos."},  // src/ui/ui_settings.cpp:1064
-{"Tippe auf ein Gerät, um seinen Namen zu ändern. Anordnen, Icons und Größen gehen bequemer im Browser-Editor.", "Toque un dispositivo para cambiar su nombre. Ordenar, iconos y tamaños es más cómodo en el editor del navegador."},  // src/ui/ui_settings.cpp:1071
-{"Fehlende ergänzen", "Añadir los que faltan"},  // src/ui/ui_settings.cpp:1073
-{"Alles neu anordnen", "Reordenar todo"},  // src/ui/ui_settings.cpp:1074
-{"Noch keine Shellys gefunden.", "Aún no se han encontrado Shellys."},  // src/ui/ui_settings.cpp:1082
-{"Shellys: unter „Shelly (MQTT)“ einschalten.", "Shellys: activar en «Shelly (MQTT)»."},  // src/ui/ui_settings.cpp:1083
-{"Dieser Sensor ist schon eingerichtet.", "Este sensor ya está configurado."},  // src/ui/ui_settings.cpp:1138
-{"Name der Gasflasche", "Nombre de la bombona"},  // src/ui/ui_settings.cpp:1142
-{"Bluetooth-Adresse ", "Dirección Bluetooth"},  // src/ui/ui_settings.cpp:1143
-{". Zum Beispiel „Flasche links“ oder „Reserve“.", ". Por ejemplo «Bombona izquierda» o «Reserva»."},  // src/ui/ui_settings.cpp:1143
-{"Eingerichtet. Die erste Messung folgt, sobald sich der Sensor meldet.", "Configurado. La primera medición llega en cuanto el sensor informe."},  // src/ui/ui_settings.cpp:1148
-{"Es sind schon vier Gasflaschen eingerichtet.", "Ya hay cuatro bombonas configuradas."},  // src/ui/ui_settings.cpp:1157
-{"Suche läuft. Der Sensor sendet nur alle paar Minuten – bitte etwas Geduld.", "Buscando. El sensor solo emite cada pocos minutos – tenga paciencia."},  // src/ui/ui_settings.cpp:1161
-{"Messung angefordert.", "Medición solicitada."},  // src/ui/ui_settings.cpp:1166
-{"Name des Tanks", "Nombre del depósito"},  // src/ui/ui_settings.cpp:1192
-{". Den Flaschentyp wählst du danach in der Detailansicht.", ". El tipo de bombona se elige después en la vista de detalle."},  // src/ui/ui_settings.cpp:1193
-{"Tank ", "Depósito"},  // src/ui/ui_settings.cpp:1194
-{"Eingerichtet. Antippen, um den Flaschentyp zu wählen (vorgegeben: 11 kg).", "Configurado. Toque para elegir el tipo de bombona (por defecto: 11 kg)."},  // src/ui/ui_settings.cpp:1201
-{"Es sind schon vier Mopeka-Sensoren eingerichtet.", "Ya hay cuatro sensores Mopeka configurados."},  // src/ui/ui_settings.cpp:1211
-{"Suche läuft. Am Sensor kurz die Sync-Taste drücken, dann ist er leicht zu erkennen.", "Buscando. Pulse brevemente el botón de sincronización del sensor para reconocerlo fácilmente."},  // src/ui/ui_settings.cpp:1215
-{"Pro Check, Pro Plus, Pro Universal, H2O, TD40 und die älteren Standard-Sensoren. Sie senden ihre Werte laufend – das Panel hört nur mit, die Mopeka-App bleibt nutzbar.", "Pro Check, Pro Plus, Pro Universal, H2O, TD40 y los antiguos sensores Standard. Envían sus valores continuamente – el panel solo escucha, la app de Mopeka sigue funcionando."},  // src/ui/ui_settings.cpp:1248
-{"Noch kein Mopeka-Sensor eingerichtet.", "Aún no hay ningún sensor Mopeka configurado."},  // src/ui/ui_settings.cpp:1255
-{"Suche läuft …", "Buscando …"},  // src/ui/ui_settings.cpp:1263
-{"Mopeka suchen", "Buscar Mopeka"},  // src/ui/ui_settings.cpp:1263
-{"Gefundene Mopeka-Sensoren (Suche läuft …)", "Sensores Mopeka encontrados (buscando …)"},  // src/ui/ui_settings.cpp:1267
-{"Gefundene Mopeka-Sensoren", "Sensores Mopeka encontrados"},  // src/ui/ui_settings.cpp:1267
-{"Noch nichts gefunden. Sync-Taste am Sensor drücken.", "Nada encontrado todavía. Pulse el botón de sincronización del sensor."},  // src/ui/ui_settings.cpp:1269
-{"Taste gedrückt, ", "botón pulsado,"},  // src/ui/ui_settings.cpp:1274
-{"eingerichtet, ", "configurado,"},  // src/ui/ui_settings.cpp:1274
-{"Jetzt am Bedienteil im Fahrzeug „CONNECTION“ drücken – du hast 3 Minuten.", "Pulse ahora «CONNECTION» en la unidad de control del vehículo – tiene 3 minutos."},  // src/ui/ui_settings.cpp:1293
-{"Kopplung lösen?", "¿Desemparejar?"},  // src/ui/ui_settings.cpp:1296
-{"Das Panel trennt sich von der Hymer-SCU. Zum erneuten Verbinden musst du neu koppeln.", "El panel se desconecta de la SCU de Hymer. Para volver a conectar hay que emparejar de nuevo."},  // src/ui/ui_settings.cpp:1296
-{"Lösen", "Desemparejar"},  // src/ui/ui_settings.cpp:1296
-{"Jetzt am iNet X „Gerät hinzufügen“ öffnen – du hast 3 Minuten.", "Abra ahora «Añadir dispositivo» en el iNet X – tiene 3 minutos."},  // src/ui/ui_settings.cpp:1307
-{"Das Panel trennt sich vom iNet X. Zum erneuten Verbinden musst du neu koppeln.", "El panel se desconecta del iNet X. Para volver a conectar hay que emparejar de nuevo."},  // src/ui/ui_settings.cpp:1310
-{"Jetzt die Bluetooth-Taste an der iNet Box drücken – du hast 3 Minuten.", "Pulsa ahora el botón Bluetooth de la iNet Box – tienes 3 minutos."},  // src/ui/ui_settings.cpp:1315
-{"Das Panel trennt sich von der iNet Box. Zum erneuten Verbinden musst du neu koppeln.", "El panel se desconecta de la iNet Box. Para volver a conectar hay que emparejar de nuevo."},  // src/ui/ui_settings.cpp:1318
-{"Die Uhrzeit geht beim nächsten Abruf ans CP Plus.", "La hora se envía al CP Plus en su próxima consulta."},  // src/ui/ui_settings.cpp:1323
-{"Das Panel kennt die Uhrzeit noch nicht.", "El panel aún no conoce la hora."},  // src/ui/ui_settings.cpp:1323
-{"Truma CP Plus (LIN-Bus)", "Truma CP Plus (bus LIN)"},  // src/ui/ui_settings.cpp:1337
-{" (LIN-Bus)", " (bus LIN)"},  // src/ui/ui_settings.cpp:1337
-{"Truma iNet Box (Bluetooth)", "Truma iNet Box (Bluetooth)"},  // src/ui/ui_settings.cpp:1338
-{"Truma iNet X (Bluetooth)", "Truma iNet X (Bluetooth)"},  // src/ui/ui_settings.cpp:1338
-{"Uhr ans CP Plus", "Hora al CP Plus"},  // src/ui/ui_settings.cpp:1343
-{"Kopplung läuft …", "Emparejando …"},  // src/ui/ui_settings.cpp:1345
-{"iNet X neu koppeln", "Volver a emparejar iNet X"},  // src/ui/ui_settings.cpp:1346
-{"iNet X koppeln", "Emparejar iNet X"},  // src/ui/ui_settings.cpp:1346
-{"Kopplung lösen", "Desemparejar"},  // src/ui/ui_settings.cpp:1347
-{"iNet Box neu koppeln", "Volver a emparejar iNet Box"},  // src/ui/ui_settings.cpp:1351
-{"iNet Box koppeln", "Emparejar iNet Box"},  // src/ui/ui_settings.cpp:1351
-{"CP Plus: Nach dem Anschließen am CP Plus einmal „PR SET“ > Init ausführen, damit es das Panel als iNet Box anmeldet. ", "CP Plus: tras conectarlo, ejecute una vez «PR SET» > Init en el CP Plus para que registre el panel como iNet Box."},  // src/ui/ui_settings.cpp:1356
-{"Alde: LIN-Leitung an die gelbe RJ12-Buchse (Pin 4, Masse Pin 2). Modell, Pins und Baudrate in der Weboberfläche unter Gas/Heizung. ", "Alde: cable LIN a la toma RJ12 amarilla (pin 4, masa pin 2). Modelo, pines y velocidad en la interfaz web en Gas/Calefacción. "},  // src/ui/ui_settings.cpp:1357
-{"iNet X: Erst hier „Koppeln“ tippen, dann am Bedienteil „Gerät hinzufügen“ öffnen. Das iNet X merkt sich höchstens vier Geräte.", "iNet X: toque primero aquí «Emparejar» y luego abra «Añadir dispositivo» en el panel de control. El iNet X recuerda como máximo cuatro dispositivos."},  // src/ui/ui_settings.cpp:1358
-{" iNet Box: Erst hier „Koppeln“ tippen, dann die Bluetooth-Taste an der Box drücken. Die Box hält nur eine Verbindung – Bluetooth am Handy mit der Truma-App ausschalten.", " iNet Box: Primero toca «Emparejar» aquí y luego pulsa el botón Bluetooth de la caja. La caja solo mantiene una conexión – desactiva el Bluetooth de los móviles con la app de Truma."},  // src/ui/ui_settings.cpp:1360
-{"%s · %u Gerät(e) · %s", "%s · %u dispositivo(s) · %s"},  // src/ui/ui_settings.cpp:1459
-{"online", "en línea"},  // src/ui/ui_settings.cpp:1459
-{"Weboberfläche: http://", "Interfaz web: http://"},  // src/ui/ui_settings.cpp:1482
-{"Per Bluetooth verbunden (ohne IP). Seine Weboberfläche: WLAN „SOC-Satellite-…“, dann 4.3.2.1.", "Conectado por Bluetooth (sin IP). Su interfaz web: WiFi «SOC-Satellite-…», luego 4.3.2.1."},  // src/ui/ui_settings.cpp:1483
-{"Keine IP gemeldet – Weboberfläche über sein eigenes WLAN „SOC-Satellite-…“.", "No se ha comunicado IP – interfaz web por su propio WiFi «SOC-Satellite-…»."},  // src/ui/ui_settings.cpp:1484
-{"Entfernen nimmt ihn aus der Liste, seine Kacheln bleiben leer. Sendet er weiter, taucht er wieder auf – dann am Satelliten die Sendewege abschalten oder ein anderes Bluetooth-Passwort setzen.", "Quitar lo elimina de la lista, sus mosaicos quedan vacíos. Si sigue enviando, vuelve a aparecer – entonces desactive en el satélite las vías de envío o ponga otra contraseña Bluetooth."},  // src/ui/ui_settings.cpp:1485
-{"%s · %u Kachel(n)%s%s", "%s · %u mosaico(s)%s%s"},  // src/ui/ui_settings.cpp:1527
-{"verbunden", "conectado"},  // src/ui/ui_settings.cpp:1527
-{"Noch keine IP gemeldet.", "Aún no se ha comunicado IP."},  // src/ui/ui_settings.cpp:1537
-{"Welche Kacheln es zeigt: im Editor dieses Panels (Reiter Zusatzdisplays) oder in seiner eigenen Weboberfläche. Entfernen nimmt es aus der Liste – solange es läuft, meldet es sich wieder an.", "Qué mosaicos muestra: en el editor de este panel (pestaña Pantallas adicionales) o en su propia interfaz web. Quitar lo elimina de la lista – mientras funcione, se vuelve a registrar."},  // src/ui/ui_settings.cpp:1538
-{"Bluetooth-Passwort der Satelliten", "Contraseña Bluetooth de los satélites"},  // src/ui/ui_settings.cpp:1549
-{"Gilt für alle Satelliten. Am Satelliten dasselbe Passwort in seiner Weboberfläche eintragen – nur dann nimmt das Panel ihn per Bluetooth auf.", "Vale para todos los satélites. Introduce la misma contraseña en la interfaz web del satélite – solo así el panel lo acepta por Bluetooth."},  // src/ui/ui_settings.cpp:1550
-{"Passwort gespeichert.", "Contraseña guardada."},  // src/ui/ui_settings.cpp:1556
-{"Satelliten brauchen WLAN – am Panel ist „WLAN aus“ eingestellt.", "Los satélites necesitan WiFi – en el panel está ajustado «WiFi apagado»."},  // src/ui/ui_settings.cpp:1564
-{"Suche läuft – noch %u:%02u. Am Satelliten die BOOT-Taste 3 s halten (oder 3× schnell aus/ein).", "Búsqueda en curso – quedan %u:%02u. En el satélite mantenga la tecla BOOT 3 s (o apague/encienda 3× rápido)."},  // src/ui/ui_settings.cpp:1574
-{"Eigene ESP32 mit Sensoren und Relais im Fahrzeug. Sie senden per UDP im WLAN direkt ans Panel (oder über einen MQTT-Broker) – ihre Geräte erscheinen hier und im Editor wie eigene.", "ESP32 propios con sensores y relés en el vehículo. Envían por UDP en el WiFi directamente al panel (o mediante un broker MQTT) – sus dispositivos aparecen aquí y en el editor como propios."},  // src/ui/ui_settings.cpp:1583
-{"Satelliten-Passwort", "Contraseña de satélites"},  // src/ui/ui_settings.cpp:1590
-{"Noch kein Satellit gehört.", "Aún no se ha detectado ningún satélite."},  // src/ui/ui_settings.cpp:1591
-{"Zusatzdisplays", "Pantallas adicionales"},  // src/ui/ui_settings.cpp:1599
-{"Neuen Satelliten hinzufügen", "Añadir nuevo satélite"},  // src/ui/ui_settings.cpp:1614
-{"%d dBm · antippen zum Einrichten", "%d dBm · tocar para configurar"},  // src/ui/ui_settings.cpp:1620
-{"Stand", "Estado"},  // src/ui/ui_settings.cpp:1625
-{"Suche", "Buscar"},  // src/ui/ui_settings.cpp:1625
-{"Am Panel ist „WLAN aus“ eingestellt – Satelliten brauchen WLAN.", "En el panel está ajustado «WiFi apagado» – los satélites necesitan WiFi."},  // src/ui/ui_settings.cpp:1628
-{"Der Sensor erlaubt nur eine Verbindung gleichzeitig: Ist gerade die Truma-App oder der Victron GX verbunden, misst das Panel beim nächsten Durchgang.", "El sensor solo admite una conexión a la vez: si la app Truma o el Victron GX están conectados, el panel mide en la siguiente pasada."},  // src/ui/ui_settings.cpp:1657
-{"Der Sensor erlaubt nur eine Verbindung gleichzeitig: Ist gerade die Truma-App, Home Assistant oder der Victron GX verbunden, misst das Panel beim nächsten Durchgang.", "El sensor solo permite una conexión a la vez: si la app de Truma, Home Assistant o el Victron GX están conectados, el panel mide en la siguiente ronda."},  // src/ui/ui_settings.cpp:1660
-{"Noch keine Gasflasche eingerichtet.", "Aún no hay ninguna bombona configurada."},  // src/ui/ui_settings.cpp:1668
-{"Truma suchen", "Buscar Truma"},  // src/ui/ui_settings.cpp:1676
-{"Alle jetzt messen", "Medir todo ahora"},  // src/ui/ui_settings.cpp:1677
-{"Gefundene Sensoren (Suche läuft …)", "Sensores encontrados (buscando …)"},  // src/ui/ui_settings.cpp:1681
-{"Gefundene Sensoren", "Sensores encontrados"},  // src/ui/ui_settings.cpp:1681
-{"Noch nichts gefunden. Der Sensor muss in Reichweite sein.", "Nada encontrado todavía. El sensor debe estar al alcance."},  // src/ui/ui_settings.cpp:1683
-{"LevelControl ", "LevelControl "},  // src/ui/ui_settings.cpp:1689
-{"Messen", "Medición"},  // src/ui/ui_settings.cpp:1693
-{"Abfrage alle", "Consultar cada"},  // src/ui/ui_settings.cpp:1697
-{"15 Minuten", "15 minutos"},  // src/ui/ui_settings.cpp:1697
-{"60 Minuten", "60 minutos"},  // src/ui/ui_settings.cpp:1697
-{"Häufigeres Messen kostet die Batterie des Sensors mehr.", "Medir con más frecuencia gasta más la batería del sensor."},  // src/ui/ui_settings.cpp:1698
-{"Hymer Connect", "Hymer Connect"},  // src/ui/ui_settings.cpp:1722
-{"Licht, Batterie, Tanks und Schalter direkt von der SCU im Fahrzeug (Hymer, Bürstner, Dethleffs, Eriba, LMC …) – per Bluetooth, ohne Cloud.", "Luz, batería, depósitos e interruptores directamente de la SCU del vehículo (Hymer, Bürstner, Dethleffs, Eriba, LMC …) – por Bluetooth, sin nube."},  // src/ui/ui_settings.cpp:1722
-{"SCU im Fahrzeug suchen und verbinden", "Buscar y conectar la SCU del vehículo"},  // src/ui/ui_settings.cpp:1724
-{"SCU (Bluetooth)", "SCU (Bluetooth)"},  // src/ui/ui_settings.cpp:1728
-{"Neu koppeln", "Emparejar de nuevo"},  // src/ui/ui_settings.cpp:1731
-{"Hymer koppeln", "Emparejar Hymer"},  // src/ui/ui_settings.cpp:1731
-{"Erst hier „Hymer koppeln“ tippen, dann am Bedienteil im Fahrzeug „CONNECTION“ drücken (3 Minuten Zeit). Die Werte stehen danach im Editor wie die eines Satelliten namens „Hymer“ und lassen sich aufs Panel ziehen.", "Primero toque aquí «Emparejar Hymer», luego pulse «CONNECTION» en la unidad de control del vehículo (3 minutos). Los valores aparecerán en el editor como los de un satélite llamado «Hymer» y se pueden arrastrar al panel."},  // src/ui/ui_settings.cpp:1734
-{"Gefundene Geräte", "Dispositivos encontrados"},  // src/ui/ui_settings.cpp:1744
-{"Suche läuft … Die SCU muss in Reichweite und eingeschaltet sein.", "Búsqueda en curso … La SCU debe estar al alcance y encendida."},  // src/ui/ui_settings.cpp:1747
-{" · Hymer", " · Hymer"},  // src/ui/ui_settings.cpp:1752
-{"Gerät antippen, dann am Bedienteil „CONNECTION“ drücken.", "Toque el dispositivo y luego pulse «CONNECTION» en la unidad de control."},  // src/ui/ui_settings.cpp:1757
-{"Schalter und Lichter: Zeile antippen zum Umschalten.", "Interruptores y luces: toque la línea para conmutar."},  // src/ui/ui_settings.cpp:1772
-{"Box gewählt – verbinde …", "Caja elegida – conectando …"},  // src/ui/ui_settings.cpp:1880
-{"Andere Box wählen", "Elegir otra caja"},  // src/ui/ui_settings.cpp:1884
-{"Die gemerkte HobbyConnect-Box vergessen und neu suchen?", "¿Olvidar la caja HobbyConnect guardada y buscar de nuevo?"},  // src/ui/ui_settings.cpp:1884
-{"Vergessen", "Olvidar"},  // src/ui/ui_settings.cpp:1884
-{"RX-Pin (GPIO)", "Pin RX (GPIO)"},  // src/ui/ui_settings.cpp:1899
-{"TX-Pin (GPIO)", "Pin TX (GPIO)"},  // src/ui/ui_settings.cpp:1899
-{"GPIO, an dem die Sendeleitung des RS232-Wandlers (TXD) hängt; leer = keiner", "GPIO al que está conectada la línea de emisión del convertidor RS232 (TXD); vacío = ninguno"},  // src/ui/ui_settings.cpp:1900
-{"GPIO zur Empfangsleitung des RS232-Wandlers (RXD); leer = keiner", "GPIO de la línea de recepción del convertidor RS232 (RXD); vacío = ninguno"},  // src/ui/ui_settings.cpp:1901
-{"Gerade nicht schaltbar (nicht verbunden; Hauptschalter nur über das Kabel).", "No se puede conmutar ahora (no conectado; interruptor principal solo por cable)."},  // src/ui/ui_settings.cpp:1920
-{"Noch keine Werte – erst verbinden.", "Aún no hay valores – conecte primero."},  // src/ui/ui_settings.cpp:1940
-{"Kacheln angelegt (vorhandene bleiben).", "Mosaicos creados (los existentes se mantienen)."},  // src/ui/ui_settings.cpp:1944
-{"Wohnwagen und Reisemobile von Hobby: Licht, Bordbatterie, Wasser, Heizung, Kühlschrank und Klima – per Bluetooth über die HobbyConnect-Box oder per Kabel direkt am Steuergerät (LSG, CI-BUS).", "Caravanas y autocaravanas Hobby: luz, batería de servicio, agua, calefacción, nevera y clima – por Bluetooth mediante la caja HobbyConnect o por cable directamente en la centralita (LSG, CI-BUS)."},  // src/ui/ui_settings.cpp:1952
-{"HobbyConnect-Box", "Caja HobbyConnect"},  // src/ui/ui_settings.cpp:1954
-{"Box im Fahrzeug per Bluetooth verbinden", "Conectar la caja del vehículo por Bluetooth"},  // src/ui/ui_settings.cpp:1954
-{"Box (Bluetooth)", "Caja (Bluetooth)"},  // src/ui/ui_settings.cpp:1957
-{"Adresse", "Dirección"},  // src/ui/ui_settings.cpp:1959
-{"Suche läuft … Die Box muss eingeschaltet und in Reichweite sein; die Hobby-App auf dem Handy vorher trennen.", "Búsqueda en curso … La caja debe estar encendida y al alcance; desconecte antes la app Hobby del móvil."},  // src/ui/ui_settings.cpp:1964
-{"HobbyConnect", "HobbyConnect"},  // src/ui/ui_settings.cpp:1974
-{"CI-BUS am LSG (Kabel)", "CI-BUS en la centralita (cable)"},  // src/ui/ui_settings.cpp:1980
-{"Ersetzt die Box: RS232-Wandler an einer seriellen Schnittstelle", "Sustituye la caja: convertidor RS232 en una interfaz serie"},  // src/ui/ui_settings.cpp:1980
-{"UART%d", "UART%d"},  // src/ui/ui_settings.cpp:1985
-{"Schnittstelle", "Interfaz"},  // src/ui/ui_settings.cpp:1986
-{"GPIO ", "GPIO "},  // src/ui/ui_settings.cpp:1987
-{"RX-Pin", "Pin RX"},  // src/ui/ui_settings.cpp:1989
-{"TX-Pin", "Pin TX"},  // src/ui/ui_settings.cpp:1990
-{"Das LSG spricht RS232 (±12 V): nur über einen RS232-TTL-Wandler (z. B. MAX3232, 3,3 V) anschließen, 115200 Baud. Waveshare 7\": UART-Stiftleiste (GPIO 15/16). Die Nummern der Werte holt das Panel selbst vom LSG.", "La centralita habla RS232 (±12 V): conéctela solo mediante un convertidor RS232-TTL (p. ej. MAX3232, 3,3 V), 115200 baudios. Waveshare 7\": regleta UART (GPIO 15/16). Los números de los valores los obtiene el panel de la centralita."},  // src/ui/ui_settings.cpp:1992
-{"Achtung: UART%d benutzt das Zigbee-Modul – bitte eine andere wählen.", "Atención: UART%d lo usa el módulo Zigbee – elija otro."},  // src/ui/ui_settings.cpp:2001
-{"Kacheln anlegen", "Crear mosaicos"},  // src/ui/ui_settings.cpp:2017
-{"Schalter und Lichter: Zeile antippen. Im Editor stehen die Werte in der Geräteliste unter „Hobby“, die Bordbatterie als Batteriewächter.", "Interruptores y luces: toque la línea. En el editor los valores están en la lista de dispositivos bajo «Hobby», la batería de servicio como monitor de batería."},  // src/ui/ui_settings.cpp:2018
-{"S-BC gewählt – verbinde und kopple …", "S-BC elegido – conectando y emparejando …"},  // src/ui/ui_settings.cpp:2122
-{"Anderen S-BC wählen", "Elegir otro S-BC"},  // src/ui/ui_settings.cpp:2126
-{"Den gemerkten Bluetooth Connector vergessen und neu suchen?", "¿Olvidar el Bluetooth Connector guardado y buscar de nuevo?"},  // src/ui/ui_settings.cpp:2126
-{"Adresse des S-BC", "Dirección del S-BC"},  // src/ui/ui_settings.cpp:2132
-{"Bluetooth-Adresse, z. B. aa:bb:cc:dd:ee:ff – wenn die Suche den S-BC nicht findet", "Dirección Bluetooth, p. ej. aa:bb:cc:dd:ee:ff – si la búsqueda no encuentra el S-BC"},  // src/ui/ui_settings.cpp:2133
-{"Adresse im Format aa:bb:cc:dd:ee:ff eingeben.", "Introduzca la dirección en el formato aa:bb:cc:dd:ee:ff."},  // src/ui/ui_settings.cpp:2140
-{"Kopplungs-PIN", "PIN de emparejamiento"},  // src/ui/ui_settings.cpp:2153
-{"PIN des S-BC (ab Werk 173928); leer = Standard", "PIN del S-BC (de fábrica 173928); vacío = estándar"},  // src/ui/ui_settings.cpp:2154
-{"GPIO, an dem die Sendeleitung (TXD, RJ11 Pin 1) des Votronic-Geräts hängt; leer = keiner", "GPIO al que va la línea de envío (TXD, RJ11 pin 1) del aparato Votronic; vacío = ninguno"},  // src/ui/ui_settings.cpp:2173
-{"Batteriecomputer und Smart Shunt, Solarregler (SR/MPP), Ladegeräte (VBCS, VAC) und Ladebooster (VCC) von Votronic – per Bluetooth über den Bluetooth Connector S-BC oder per Kabel an der Display-Buchse eines Geräts. Nur Anzeige, das Panel stellt an den Geräten nichts ein. Noch nicht an echten Geräten getestet.", "Ordenador de batería y Smart Shunt, reguladores solares (SR/MPP), cargadores (VBCS, VAC) y cargadores DC-DC (VCC) de Votronic – por Bluetooth mediante el Bluetooth Connector S-BC o por cable en la toma de display de un aparato. Solo lectura, el panel no ajusta nada en los aparatos. Aún no probado con aparatos reales."},  // src/ui/ui_settings.cpp:2206
-{"Bluetooth Connector S-BC", "Bluetooth Connector S-BC"},  // src/ui/ui_settings.cpp:2209
-{"Batteriecomputer und Solarregler per Bluetooth", "Ordenador de batería y regulador solar por Bluetooth"},  // src/ui/ui_settings.cpp:2209
-{"von Hand eingeben", "introducir a mano"},  // src/ui/ui_settings.cpp:2218
-{"Suche läuft … Der S-BC muss Strom haben und in Reichweite sein; die Votronic-App auf dem Handy vorher trennen.", "Búsqueda en curso … El S-BC debe tener corriente y estar al alcance; desconecte antes la app Votronic del móvil."},  // src/ui/ui_settings.cpp:2223
-{"Erstes Koppeln: am S-BC die Taste kurz drücken, dann verbindet sich das Panel – leuchten beide LEDs, hat es geklappt. Die PIN ist ab Werk 173928.", "Primer emparejamiento: pulse brevemente la tecla del S-BC, luego el panel se conecta – si se encienden ambos LED, ha funcionado. El PIN de fábrica es 173928."},  // src/ui/ui_settings.cpp:2235
-{"Display-Link (Kabel)", "Display-Link (cable)"},  // src/ui/ui_settings.cpp:2238
-{"Display-Buchse eines Votronic-Geräts an einer seriellen Schnittstelle", "Toma de display de un aparato Votronic en una interfaz serie"},  // src/ui/ui_settings.cpp:2238
-{"Westernstecker RJ11 (6-polig): Pin 1 TXD an den RX-Pin, Pin 6 GND an GND. Pin 3 frei lassen, Pin 2 (VBAT+) nicht zur Versorgung nutzen. 1000 Baud, nur Empfang. Pegel vorher messen – über 3,3 V einen Spannungsteiler davor.", "Conector RJ11 (6 polos): pin 1 TXD al pin RX, pin 6 GND a GND. Deje libre el pin 3, no use el pin 2 (VBAT+) para alimentar. 1000 baudios, solo recepción. Mida antes el nivel – por encima de 3,3 V ponga un divisor de tensión."},  // src/ui/ui_settings.cpp:2247
-{"Achtung: diese Schnittstelle benutzt schon Hobby (CI-BUS).", "Atención: esta interfaz ya la usa Hobby (CI-BUS)."},  // src/ui/ui_settings.cpp:2260
-{"Im Editor stehen die Geräte in der Geräteliste wie Victron-Geräte (Batteriewächter, Solarregler …).", "En el editor los aparatos aparecen en la lista de dispositivos como los de Victron (monitor de batería, regulador solar …)."},  // src/ui/ui_settings.cpp:2280
-{"nicht gestartet", "no iniciado"},  // src/ui/ui_settings.cpp:2308
-{"nicht gefunden – Modul gesteckt und aufgespielt?", "no encontrado – ¿módulo insertado y flasheado?"},  // src/ui/ui_settings.cpp:2309
-{" · Firmware ", " · Firmware "},  // src/ui/ui_settings.cpp:2310
-{"wird gebildet …", "formándose …"},  // src/ui/ui_settings.cpp:2314
-{"PAN 0x%04X · %s %d", "PAN 0x%04X · %s %d"},  // src/ui/ui_settings.cpp:2316
-{"geschlossen", "cerrado"},  // src/ui/ui_settings.cpp:2320
-{"offen, noch %d s", "abierto, quedan %d s"},  // src/ui/ui_settings.cpp:2322
-{"Noch keine Meldungen.", "Aún no hay mensajes."},  // src/ui/ui_settings.cpp:2330
-{"wird abgefragt …", "consultando …"},  // src/ui/ui_settings.cpp:2333
-{"noch keine Werte", "aún no hay valores"},  // src/ui/ui_settings.cpp:2334
-{"Ausgeschaltet – wirkt nach dem nächsten Neustart des Panels.", "Desactivado – surte efecto tras el próximo reinicio del panel."},  // src/ui/ui_settings.cpp:2343
-{"Anlernen beendet.", "Emparejamiento finalizado."},  // src/ui/ui_settings.cpp:2349
-{"Anlernen 3 Minuten offen – jetzt das Gerät in den Kopplungsmodus bringen.", "Emparejamiento abierto 3 minutos – ponga ahora el dispositivo en modo de emparejamiento."},  // src/ui/ui_settings.cpp:2352
-{"' && json.back() == '", "' && json.back() == '"},  // src/ui/ui_settings.cpp:2374
-{"Änderungen verwerfen?", "¿Descartar los cambios?"},  // src/ui/ui_settings.cpp:2405
-{"Die geänderten Einstellungen wurden noch nicht gespeichert.", "Los ajustes modificados aún no se han guardado."},  // src/ui/ui_settings.cpp:2405
-{"Verwerfen", "Descartar"},  // src/ui/ui_settings.cpp:2405
-{"Zigbee-Modul nicht verbunden.", "Módulo Zigbee no conectado."},  // src/ui/ui_settings.cpp:2421
-{"Gesendet – das Gerät übernimmt die Einstellungen.", "Enviado – el dispositivo aplica los ajustes."},  // src/ui/ui_settings.cpp:2425
-{"Name des Geräts", "Nombre del dispositivo"},  // src/ui/ui_settings.cpp:2439
-{"z. B. „Bewegung Flur“ oder „Taster Bett“. Leer lassen = Modellname.", "p. ej. «Movimiento pasillo» o «Pulsador cama». Vacío = nombre del modelo."},  // src/ui/ui_settings.cpp:2440
-{"Das Gerät ", "El dispositivo "},  // src/ui/ui_settings.cpp:2451
-{" wird abgemeldet und vergessen. Zum erneuten Verwenden neu anlernen.", " se da de baja y se olvida. Para volver a usarlo, emparéjelo de nuevo."},  // src/ui/ui_settings.cpp:2451
-{"Gerät entfernen?", "¿Quitar dispositivo?"},  // src/ui/ui_settings.cpp:2452
-{"Gerät entfernt.", "Dispositivo eliminado."},  // src/ui/ui_settings.cpp:2455
-{"Wert von %g bis %g%s%s", "Valor de %g a %g%s%s"},  // src/ui/ui_settings.cpp:2473
-{"Wert außerhalb des erlaubten Bereichs.", "Valor fuera del rango permitido."},  // src/ui/ui_settings.cpp:2484
-{"Zurück zur Liste", "Volver a la lista"},  // src/ui/ui_settings.cpp:2522
-{"Aktuelle Werte", "Valores actuales"},  // src/ui/ui_settings.cpp:2529
-{"Noch keine Werte – das Gerät meldet sich bei der nächsten Änderung.", "Aún no hay valores – el dispositivo informa en el próximo cambio."},  // src/ui/ui_settings.cpp:2532
-{"Werden vom Funkmodul geladen …", "Cargando desde el módulo de radio …"},  // src/ui/ui_settings.cpp:2541
-{"Dieses Gerät hat keine Einstellungen.", "Este dispositivo no tiene ajustes."},  // src/ui/ui_settings.cpp:2543
-{"Mit * markiert: geändert, noch nicht gespeichert.", "Marcado con *: cambiado, aún sin guardar."},  // src/ui/ui_settings.cpp:2565
-{"Speichern", "Guardar"},  // src/ui/ui_settings.cpp:2570
-{"Gerät entfernen", "Eliminar dispositivo"},  // src/ui/ui_settings.cpp:2572
-{"Zigbee-Netz neu bilden?", "¿Formar de nuevo la red Zigbee?"},  // src/ui/ui_settings.cpp:2575
-{"Alle Geräte verlieren die Verbindung und müssen neu angelernt werden. Nur bei Störungen nötig.", "Todos los dispositivos pierden la conexión y hay que emparejarlos de nuevo. Solo necesario en caso de fallos."},  // src/ui/ui_settings.cpp:2576
-{"Neu bilden", "Formar de nuevo"},  // src/ui/ui_settings.cpp:2576
-{"Netz wird neu gebildet …", "Formando la red de nuevo …"},  // src/ui/ui_settings.cpp:2579
-{"Zigbee", "Zigbee"},  // src/ui/ui_settings.cpp:2594
-{"Zigbee-Geräte (Lampen, Steckdosen, Sensoren) direkt am Panel – über das Funkmodul ESP32-H2 im Steckplatz auf der Rückseite, ohne Zigbee2MQTT und ohne Broker.", "Dispositivos Zigbee (lámparas, enchufes, sensores) directamente en el panel – mediante el módulo de radio ESP32-H2 en la ranura trasera, sin Zigbee2MQTT y sin broker."},  // src/ui/ui_settings.cpp:2594
-{"Zigbee-Modul", "Módulo Zigbee"},  // src/ui/ui_settings.cpp:2603
-{"Funkmodul im Steckplatz verwenden", "Usar el módulo de radio de la ranura"},  // src/ui/ui_settings.cpp:2604
-{"Funkmodul", "Módulo de radio"},  // src/ui/ui_settings.cpp:2614
-{"Modul", "Módulo"},  // src/ui/ui_settings.cpp:2616
-{"Zigbee-Netz", "Red Zigbee"},  // src/ui/ui_settings.cpp:2617
-{"Anlernen", "Emparejar"},  // src/ui/ui_settings.cpp:2618
-{"Anlernen beenden", "Finalizar emparejamiento"},  // src/ui/ui_settings.cpp:2621
-{"Gerät anlernen", "Emparejar dispositivo"},  // src/ui/ui_settings.cpp:2621
-{"„Gerät anlernen“ öffnet das Netz für 3 Minuten. Dann das Gerät in den Kopplungsmodus bringen (meist Taste lange drücken oder Lampe mehrmals aus- und einschalten). Das Modul fragt neue Geräte selbst ab und richtet die Meldungen ein.", "«Emparejar dispositivo» abre la red durante 3 minutos. Luego ponga el dispositivo en modo de emparejamiento (normalmente mantener pulsada la tecla o apagar y encender la lámpara varias veces). El módulo consulta los dispositivos nuevos y configura los avisos."},  // src/ui/ui_settings.cpp:2624
-{"Noch keine Geräte angelernt.", "Aún no hay dispositivos emparejados."},  // src/ui/ui_settings.cpp:2634
-{"Ohne Funkmodul keine Geräte.", "Sin módulo de radio no hay dispositivos."},  // src/ui/ui_settings.cpp:2634
-{"Gerät antippen: Werte, Einstellungen, Name, Entfernen.", "Toque un dispositivo: valores, ajustes, nombre, eliminar."},  // src/ui/ui_settings.cpp:2645
-{"Meldungen des Moduls", "Mensajes del módulo"},  // src/ui/ui_settings.cpp:2650
-{"Netz neu bilden", "Formar de nuevo la red"},  // src/ui/ui_settings.cpp:2656
-{"Füllstand per Bluetooth. Wähle, welche Geräte das Panel auswerten soll – was aus ist, wird nicht gesucht und belastet Funk und WLAN nicht.", "Nivel de llenado por Bluetooth. Elija qué dispositivos debe evaluar el panel – lo que está apagado no se busca y no carga la radio ni el WiFi."},  // src/ui/ui_settings.cpp:2700
-{"Gas und Heizung", "Gas y calefacción"},  // src/ui/ui_settings.cpp:2703
-{"Füllstand und Heizung per Bluetooth. Wähle, welche Geräte das Panel auswerten soll – was aus ist, wird nicht gesucht und belastet Funk und WLAN nicht.", "Niveles y calefacción por Bluetooth. Elija qué dispositivos debe leer el panel – los desactivados no se buscan y no cargan la radio ni el Wi-Fi."},  // src/ui/ui_settings.cpp:2703
-{"Gasflaschen, bis zu vier", "Bombonas de gas, hasta cuatro"},  // src/ui/ui_settings.cpp:2706
-{"Gas- und Tanksensoren, bis zu vier", "Sensores de gas y depósito, hasta cuatro"},  // src/ui/ui_settings.cpp:2707
-{"Heizung, Boiler und Klima über das Bedienteil", "Calefacción, calentador y climatización mediante el panel de control"},  // src/ui/ui_settings.cpp:2708
-{"Heizung und Boiler über die klassische iNet Box (Beta)", "Calefacción y agua caliente con la iNet Box clásica (beta)"},  // src/ui/ui_settings.cpp:2709
-{"Kachel anlegen?", "¿Crear mosaico?"},  // src/ui/ui_settings.cpp:2748
-{"Soll „", "¿Debe «"},  // src/ui/ui_settings.cpp:2748
-{"“ als Kachel auf den Hauptbildschirm?", "» ir como mosaico a la pantalla principal?"},  // src/ui/ui_settings.cpp:2748
-{"Kachel anlegen", "Crear mosaico"},  // src/ui/ui_settings.cpp:2749
-{"Kachel angelegt. Position und Größe änderst du im Editor.", "Mosaico creado. La posición y el tamaño se cambian en el editor."},  // src/ui/ui_settings.cpp:2754
-{"Dieses Gerät ist schon eingerichtet.", "Este dispositivo ya está configurado."},  // src/ui/ui_settings.cpp:2796
-{"Schlüssel für ", "Clave para"},  // src/ui/ui_settings.cpp:2800
-{"32 Zeichen aus VictronConnect: Einstellungen > Produktinfo > Instant Readout > Details anzeigen.", "32 caracteres de VictronConnect: Ajustes > Información del producto > Instant Readout > Mostrar detalles."},  // src/ui/ui_settings.cpp:2801
-{"Eingerichtet. Die Werte erscheinen in wenigen Sekunden.", "Configurado. Los valores aparecen en pocos segundos."},  // src/ui/ui_settings.cpp:2805
-{"Es sind schon sechs Victron-Geräte eingerichtet.", "Ya hay seis dispositivos Victron configurados."},  // src/ui/ui_settings.cpp:2815
-{"Suche läuft. Victron-Geräte erscheinen meist nach wenigen Sekunden.", "Buscando. Los dispositivos Victron suelen aparecer en pocos segundos."},  // src/ui/ui_settings.cpp:2819
-{"Super B verlangt beim Koppeln eine PIN – sie steht auf dem Akku bzw. in der Anleitung.", "Super B pide un PIN al emparejar – está en la batería o en el manual."},  // src/ui/ui_settings.cpp:2866
-{"Nur nötig, wenn der Akku beim Koppeln eine PIN verlangt (steht auf dem Akku bzw. in der Anleitung). Meist leer lassen. Später änderbar: Akku antippen > PIN.", "Solo necesario si la batería pide un PIN al emparejar (está en la batería o en el manual). Normalmente déjelo vacío. Se puede cambiar después: tocar la batería > PIN."},  // src/ui/ui_settings.cpp:2867
-{"Eingerichtet – das Panel verbindet sich gleich.", "Configurado – el panel se conecta en seguida."},  // src/ui/ui_settings.cpp:2874
-{"Eingerichtet – das Panel koppelt gleich mit PIN.", "Configurado – el panel se empareja en seguida con PIN."},  // src/ui/ui_settings.cpp:2875
-{"Name der Power Station", "Nombre de la Power Station"},  // src/ui/ui_settings.cpp:2892
-{"Name des Sensors", "Nombre del sensor"},  // src/ui/ui_settings.cpp:2892
-{"Name des Akkus", "Nombre de la batería"},  // src/ui/ui_settings.cpp:2893
-{"Zum Beispiel „Kühlschrank“ oder „Frischwasser“.", "Por ejemplo «Nevera» o «Agua limpia»."},  // src/ui/ui_settings.cpp:2894
-{"Zum Beispiel „Standheizung“. Die App des Herstellers vorher schließen – das Gerät spricht nur mit einem Gerät.", "Por ejemplo «Calefactor estacionario». Cierre antes la app del fabricante – el dispositivo solo habla con un aparato."},  // src/ui/ui_settings.cpp:2895
-{"Zum Beispiel „Kühlbox“. Die App des Herstellers vorher schließen – das Gerät spricht nur mit einem Gerät.", "Por ejemplo «Nevera». Cierre antes la app del fabricante – el aparato solo habla con un dispositivo."},  // src/ui/ui_settings.cpp:2896
-{"Zum Beispiel „Bordbatterie“. Die App des Herstellers vorher schließen – der Akku spricht nur mit einem Gerät.", "Por ejemplo «Batería de servicio». Cierre antes la app del fabricante – la batería solo habla con un aparato."},  // src/ui/ui_settings.cpp:2897
-{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind.", "No queda espacio – ya están configurados todos los dispositivos Bluetooth posibles."},  // src/ui/ui_settings.cpp:2918
-{"Suche läuft (1 Minute). Die App des Herstellers vorher schließen.", "Búsqueda en curso (1 minuto). Cierre antes la app del fabricante."},  // src/ui/ui_settings.cpp:2922
-{"EcoFlow-Benutzer-ID", "ID de usuario de EcoFlow"},  // src/ui/ui_settings.cpp:2927
-{"Die Benutzer-ID des EcoFlow-Kontos, an das die Power Station gebunden ist. Bequemer: im Editor unter „Power Stations“ mit E-Mail und Passwort anmelden – dann wird sie automatisch eingetragen. Leer = löschen.", "El ID de usuario de la cuenta EcoFlow a la que está vinculada la Power Station. Más cómodo: inicie sesión en el editor en «Power Stations» con correo y contraseña – se introduce automáticamente. Vacío = borrar."},  // src/ui/ui_settings.cpp:2928
-{"Benutzer-ID gelöscht.", "ID de usuario borrado."},  // src/ui/ui_settings.cpp:2934
-{"Benutzer-ID gespeichert.", "ID de usuario guardado."},  // src/ui/ui_settings.cpp:2934
-{"Power Stations", "Power Stations"},  // src/ui/ui_settings.cpp:2945
-{"Bluetti, Allpowers, Anker SOLIX, EcoFlow und BrightEMS (Fossibot, AFERIY) per Bluetooth – ungetestet. Die App des Herstellers vorher schließen; Anker: beim ersten Verbinden ggf. die Taste an der Power Station drücken. Antippen zeigt alle Werte; dort lassen sich AC- und DC-Ausgang ein- und ausschalten.", "Bluetti, Allpowers, Anker SOLIX, EcoFlow y BrightEMS (Fossibot, AFERIY) por Bluetooth – sin probar. Cierre antes la app del fabricante; Anker: al conectar por primera vez quizá haya que pulsar la tecla de la Power Station. Tocar muestra todos los valores; allí se pueden encender y apagar las salidas AC y DC."},  // src/ui/ui_settings.cpp:2945
-{"Sensoren", "Sensores"},  // src/ui/ui_settings.cpp:2950
-{"Bluetooth-Sensoren – ungetestet: Ruuvi, SwitchBot (Meter, Meter Plus, Outdoor), BTHome (Shelly BLU, Xiaomi mit pvvx-Firmware …), Simarine STRx und SuperSense-Tankmodul. Sie senden nur, das Panel hört zu. Verschlüsselte BTHome- und Simarine-Sensoren brauchen den Schlüssel (32 Zeichen) als PIN.", "Sensores Bluetooth – sin probar: Ruuvi, SwitchBot (Meter, Meter Plus, Outdoor), BTHome (Shelly BLU, Xiaomi con firmware pvvx …), Simarine STRx y módulo de depósito SuperSense. Solo emiten, el panel escucha. Los sensores BTHome y Simarine cifrados necesitan la clave (32 caracteres) como PIN."},  // src/ui/ui_settings.cpp:2950
-{"Kompressor-Kühlboxen und -Kühlschränke mit Bluetooth – ungetestet: Alpicool, IceCube/Plug-in Festivals, Bodega, Brass Monkey. Bedienen im Fenster der Kachel. Die App des Herstellers vorher schließen.", "Neveras y frigoríficos de compresor con Bluetooth – sin probar: Alpicool, IceCube/Plug-in Festivals, Bodega, Brass Monkey. Manejo en la ventana del mosaico. Cierre antes la app del fabricante."},  // src/ui/ui_settings.cpp:2956
-{"Akkus (BMS)", "Baterías (BMS)"},  // src/ui/ui_settings.cpp:2959
-{"Akkus mit eigenem Bluetooth-BMS. Die App des Herstellers vorher schließen – der Akku spricht nur mit einem Gerät. Das Panel liest nur Werte und schaltet am Akku nichts.", "Baterías con BMS Bluetooth propio. Cierre antes la app del fabricante – la batería solo habla con un aparato. El panel solo lee valores y no conmuta nada en la batería."},  // src/ui/ui_settings.cpp:2959
-{"China-Dieselheizungen (Vevor, Hcalory, HeaterCC/AirHeater, Booyood/Nordkapp) – ungetestet. Bedienen im Fenster der Kachel.", "Calefactores diésel chinos (Vevor, Hcalory, HeaterCC/AirHeater, Booyood/Nordkapp) – sin probar. Manejo en la ventana del mosaico."},  // src/ui/ui_settings.cpp:2962
-{"Akkus auswerten", "Evaluar baterías"},  // src/ui/ui_settings.cpp:2967
-{"Bluetooth-Geräte auswerten", "Evaluar dispositivos Bluetooth"},  // src/ui/ui_settings.cpp:2967
-{"Super B, Power Quarry, Daly, JBD, JK, LiTime, Renogy (auch Laderegler, DC-DC-Lader, Wechselrichter, Shunt), Eco-Worthy, ANT, Vatrer – nur lesen", "Super B, Power Quarry, Daly, JBD, JK, LiTime, Renogy (también reguladores de carga, cargadores DC-DC, inversores, shunt), Eco-Worthy, ANT, Vatrer – solo lectura"},  // src/ui/ui_settings.cpp:2968
-{"Ein Schalter für Akkus, Power Stations, Sensoren, Heizung und Kühlbox", "Un interruptor para baterías, Power Stations, sensores, calefacción y nevera"},  // src/ui/ui_settings.cpp:2970
-{"Noch keine Power Station eingerichtet.", "Aún no hay ninguna Power Station configurada."},  // src/ui/ui_settings.cpp:2990
-{"Noch kein Sensor eingerichtet.", "Aún no hay ningún sensor configurado."},  // src/ui/ui_settings.cpp:2990
-{"Noch keine Heizung eingerichtet.", "Aún no hay calefactor configurado."},  // src/ui/ui_settings.cpp:2991
-{"Noch keine Kühlbox eingerichtet.", "Aún no hay nevera configurada."},  // src/ui/ui_settings.cpp:2991
-{"Noch kein Akku eingerichtet.", "Aún no hay ninguna batería configurada."},  // src/ui/ui_settings.cpp:2992
-{"gespeichert ", "guardado "},  // src/ui/ui_settings.cpp:2996
-{"nicht eingetragen", "no introducido"},  // src/ui/ui_settings.cpp:2996
-{"Power Stations suchen", "Buscar Power Stations"},  // src/ui/ui_settings.cpp:3002
-{"Sensoren suchen", "Buscar sensores"},  // src/ui/ui_settings.cpp:3002
-{"Heizung suchen", "Buscar calefactor"},  // src/ui/ui_settings.cpp:3003
-{"Kühlbox suchen", "Buscar nevera"},  // src/ui/ui_settings.cpp:3003
-{"Akkus suchen", "Buscar baterías"},  // src/ui/ui_settings.cpp:3003
-{"Gefunden (Suche läuft …)", "Encontrado (búsqueda en curso …)"},  // src/ui/ui_settings.cpp:3009
-{"Gefunden", "Encontrado"},  // src/ui/ui_settings.cpp:3009
-{"Noch nichts gefunden. Power Station eingeschaltet, Bluetooth an, in der Nähe?", "Aún no se ha encontrado nada. ¿Power Station encendida, Bluetooth activado, cerca?"},  // src/ui/ui_settings.cpp:3012
-{"Noch nichts gefunden. Sensor in der Nähe? Manche senden nur alle paar Sekunden.", "Aún no se ha encontrado nada. ¿Sensor cerca? Algunos solo emiten cada pocos segundos."},  // src/ui/ui_settings.cpp:3013
-{"Noch nichts gefunden. Gerät eingeschaltet und in der Nähe? App des Herstellers geschlossen?", "Aún no se ha encontrado nada. ¿Dispositivo encendido y cerca? ¿App del fabricante cerrada?"},  // src/ui/ui_settings.cpp:3014
-{"Noch nichts gefunden. Akku eingeschaltet und in der Nähe?", "Aún no se ha encontrado nada. ¿Batería encendida y cerca?"},  // src/ui/ui_settings.cpp:3015
-{"CAN-Bus", "Bus CAN"},  // src/ui/ui_settings.cpp:3020
-{"Suche den Cerbo GX im Netz … (bis etwa 20 Sekunden)", "Buscando el Cerbo GX en la red … (hasta unos 20 segundos)"},  // src/ui/ui_settings.cpp:3036
-{"Suche läuft schon.", "La búsqueda ya está en curso."},  // src/ui/ui_settings.cpp:3037
-{"Adresse des Cerbo GX", "Dirección del Cerbo GX"},  // src/ui/ui_settings.cpp:3042
-{"IP-Adresse oder Name, z. B. 192.168.1.50. Leer = Cerbo GX aus. Am GX: Einstellungen > Dienste > MQTT einschalten.", "Dirección IP o nombre, p. ej. 192.168.1.50. Vacío = Cerbo GX desactivado. En el GX: Ajustes > Servicios > activar MQTT."},  // src/ui/ui_settings.cpp:3043
-{"Cerbo GX ausgeschaltet.", "Cerbo GX desactivado."},  // src/ui/ui_settings.cpp:3052
-{"Gespeichert, verbinde …", "Guardado, conectando …"},  // src/ui/ui_settings.cpp:3052
-{"Passwort des Cerbo GX", "Contraseña del Cerbo GX"},  // src/ui/ui_settings.cpp:3060
-{"Nur nötig, wenn am GX ein Passwort für das lokale Netz gesetzt ist. Leer = kein Passwort.", "Solo es necesario si el GX tiene una contraseña para la red local. Vacío = sin contraseña."},  // src/ui/ui_settings.cpp:3061
-{"Gespeichert, verbinde neu …", "Guardado, reconectando …"},  // src/ui/ui_settings.cpp:3068
-{"Cerbo GX (MQTT)", "Cerbo GX (MQTT)"},  // src/ui/ui_settings.cpp:3081
-{"im Netz suchen und eintragen", "buscar en la red e introducir"},  // src/ui/ui_settings.cpp:3086
-{"Automatisch suchen", "Buscar automáticamente"},  // src/ui/ui_settings.cpp:3087
-{"Solar, Netz, Ladegerät, Batterie und DC-System vom Cerbo GX (Venus OS). Am GX unter Einstellungen > Dienste > MQTT einschalten, dann „Automatisch suchen“ oder die IP-Adresse von Hand eintragen. Die Kacheln setzt du danach im Editor.", "Solar, red, cargador, batería y sistema DC del Cerbo GX (Venus OS). En el GX active Ajustes > Servicios > MQTT, luego «Buscar automáticamente» o introduzca la IP a mano. Los mosaicos se colocan después en el editor."},  // src/ui/ui_settings.cpp:3097
-{"SmartSolar, SmartShunt, BMV und Orion per Bluetooth („Instant Readout“). Das Panel hört nur mit – VictronConnect und ein GX bleiben ungestört. Pro Gerät brauchst du den Schlüssel aus VictronConnect: Einstellungen > Produktinfo > Instant Readout > Details anzeigen.", "SmartSolar, SmartShunt, BMV y Orion por Bluetooth («Instant Readout»). El panel solo escucha – VictronConnect y un GX no se ven afectados. Para cada dispositivo necesita la clave de VictronConnect: Ajustes > Información del producto > Instant Readout > Mostrar detalles."},  // src/ui/ui_settings.cpp:3109
-{"Bluetooth (Instant Readout)", "Bluetooth (Instant Readout)"},  // src/ui/ui_settings.cpp:3114
-{"Victron auswerten", "Leer Victron"},  // src/ui/ui_settings.cpp:3116
-{"Aus = das Panel sucht und lauscht nicht nach Victron-Geräten", "Apagado = el panel no busca ni escucha dispositivos Victron"},  // src/ui/ui_settings.cpp:3116
-{"Noch kein Victron-Gerät eingerichtet.", "Aún no hay ningún dispositivo Victron configurado."},  // src/ui/ui_settings.cpp:3124
-{"Geräte suchen", "Buscar dispositivos"},  // src/ui/ui_settings.cpp:3129
-{"Gefundene Geräte (Suche läuft …)", "Dispositivos encontrados (buscando …)"},  // src/ui/ui_settings.cpp:3133
-{"Noch nichts gefunden. Ist Bluetooth am Gerät eingeschaltet?", "Nada encontrado todavía. ¿Está activado el Bluetooth en el dispositivo?"},  // src/ui/ui_settings.cpp:3135
-{"IP-Adresse", "Dirección IP"},  // src/ui/ui_settings.cpp:3192
-{"WLAN-Signal", "Señal Wi-Fi"},  // src/ui/ui_settings.cpp:3192
-{"Geräteliste", "Lista de dispositivos"},  // src/ui/ui_settings.cpp:3192
-{"Touch", "Táctil"},  // src/ui/ui_settings.cpp:3193
-{"Freier Speicher", "Memoria libre"},  // src/ui/ui_settings.cpp:3193
-{"Laufzeit", "Tiempo activo"},  // src/ui/ui_settings.cpp:3193
-{"Aus – zum Einschalten antippen. Ab Werk aus.", "Apagado – tocar para encender. Apagado de fábrica."},  // src/ui/ui_settings.cpp:3200
-{"Schreibt auf die SD-Karte: ", "Escribe en la tarjeta SD: "},  // src/ui/ui_settings.cpp:3201
-{"An – SD-Karte wird eingebunden …", "Encendido – montando la tarjeta SD …"},  // src/ui/ui_settings.cpp:3202
-{"An – keine SD-Karte, nur die letzten 64 KB im Arbeitsspeicher (im Editor unter Info ansehen).", "Encendido – sin tarjeta SD, solo los últimos 64 KB en la memoria de trabajo (ver en el editor en Info)."},  // src/ui/ui_settings.cpp:3203
-{"Debug-Log läuft – alle Meldungen werden mitgeschrieben.", "Registro de depuración activo – se registran todos los mensajes."},  // src/ui/ui_settings.cpp:3209
-{"Debug-Log ist aus.", "El registro de depuración está apagado."},  // src/ui/ui_settings.cpp:3209
-{"aus (einschalten im Editor unter Netzwerk)", "apagado (activar en el editor en Red)"},  // src/ui/ui_settings.cpp:3218
-{" – passend wäre ", ""},  // src/ui/ui_settings.cpp:3228
-{" (passend)", ""},  // src/ui/ui_settings.cpp:3228
-{" – Update läuft …", ""},  // src/ui/ui_settings.cpp:3229
-{"oder http://%s.local/", "o http://%s.local/"},  // src/ui/ui_settings.cpp:3239
-{" (Bridge offline)", " (Bridge offline)"},  // src/ui/ui_settings.cpp:3247
-{"Zustände werden neu abgefragt.", "Se vuelven a consultar los estados."},  // src/ui/ui_settings.cpp:3268
-{"Panel neu starten?", "¿Reiniciar el panel?"},  // src/ui/ui_settings.cpp:3272
-{"Das dauert etwa zehn Sekunden.", "Tarda unos diez segundos."},  // src/ui/ui_settings.cpp:3272
-{"Neu starten", "Reiniciar"},  // src/ui/ui_settings.cpp:3272
-{"Funkmodul-Update läuft – bitte warten, das Panel startet danach neu.", ""},  // src/ui/ui_settings.cpp:3283
-{"Funkmodul aktualisieren?", ""},  // src/ui/ui_settings.cpp:3286
-{"Lädt die passende Firmware aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.", ""},  // src/ui/ui_settings.cpp:3287
-{"Aktualisieren", ""},  // src/ui/ui_settings.cpp:3288
-{"Funkmodul aus SD-Datei aktualisieren?", ""},  // src/ui/ui_settings.cpp:3291
-{"Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.", ""},  // src/ui/ui_settings.cpp:3291
-{"Layout-Editor im Browser", "Editor de diseño en el navegador"},  // src/ui/ui_settings.cpp:3304
-{"Zustände neu abfragen", "Volver a consultar estados"},  // src/ui/ui_settings.cpp:3313
-{"Funkmodul (ESP32-C6)", ""},  // src/ui/ui_settings.cpp:3316
-{"Firmware im Funkchip", ""},  // src/ui/ui_settings.cpp:3319
-{"Funkmodul aktualisieren", ""},  // src/ui/ui_settings.cpp:3323
-{"Aus SD-Datei c6.bin", ""},  // src/ui/ui_settings.cpp:3324
-{"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, lädt das Panel die richtige aus dem Internet und schreibt sie selbst – nur auf Knopfdruck, danach Neustart.", ""},  // src/ui/ui_settings.cpp:3326
-{"Fehlersuche (Debug-Log)", "Diagnóstico (registro de depuración)"},  // src/ui/ui_settings.cpp:3334
-{"Debug-Log auf die SD-Karte schreiben", "Escribir el registro de depuración en la tarjeta SD"},  // src/ui/ui_settings.cpp:3339
-{"Alle Meldungen mit Uhrzeit, alle 60 s Speicher, WLAN und Verbindungen. Dateien je bis 1 MB, die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen → Info.", "Todos los mensajes con hora, cada 60 s memoria, WiFi y conexiones. Archivos de hasta 1 MB cada uno, los 10 últimos. Ver y descargar en el editor en Ajustes → Info."},  // src/ui/ui_settings.cpp:3350
-{"Projekt auf GitHub", "Proyecto en GitHub"},  // src/ui/ui_settings.cpp:3363
-{"Unterstütze das Projekt", "Apoya el proyecto"},  // src/ui/ui_settings.cpp:3364
-{"Gefällt dir das Panel? Über eine kleine Spende freue ich mich:", "¿Te gusta el panel? Me alegraría una pequeña donación:"},  // src/ui/ui_settings.cpp:3371
-{"Suche läuft (2 Minuten). Bluetooth muss am Shelly an sein (Shelly-App > Einstellungen > Bluetooth).", "Búsqueda en curso (2 minutos). El Bluetooth debe estar activado en el Shelly (app Shelly > Ajustes > Bluetooth)."},  // src/ui/ui_settings.cpp:3400
-{"Noch keine Kanäle – die erste Verbindung zum Shelly steht noch aus.", "Aún no hay canales – falta la primera conexión con el Shelly."},  // src/ui/ui_settings.cpp:3409
-{"Kacheln angelegt.", "Mosaicos creados."},  // src/ui/ui_settings.cpp:3413
-{"Passwort des Shelly", "Contraseña del Shelly"},  // src/ui/ui_settings.cpp:3427
-{"Nur nötig, wenn am Shelly ein Passwort gesetzt ist (Shelly-App > Einstellungen > Authentifizierung). Meist leer lassen. Später änderbar: Shelly antippen.", "Solo necesario si el Shelly tiene contraseña (app Shelly > Ajustes > Autenticación). Normalmente déjelo vacío. Se puede cambiar después: tocar el Shelly."},  // src/ui/ui_settings.cpp:3428
-{"Eingerichtet – das Panel verbindet sich gleich. Danach „Kacheln anlegen“.", "Configurado – el panel se conecta en seguida. Después «Crear mosaicos»."},  // src/ui/ui_settings.cpp:3434
-{"Dieser Shelly ist schon eingerichtet.", "Este Shelly ya está configurado."},  // src/ui/ui_settings.cpp:3445
-{"Name des Shelly", "Nombre del Shelly"},  // src/ui/ui_settings.cpp:3449
-{"Zum Beispiel „Außenlicht“ oder „Wasserpumpe“.", "Por ejemplo «Luz exterior» o «Bomba de agua»."},  // src/ui/ui_settings.cpp:3450
-{"Shelly umbenennen", "Renombrar Shelly"},  // src/ui/ui_settings.cpp:3463
-{"Diesen Shelly entfernen", "Eliminar este Shelly"},  // src/ui/ui_settings.cpp:3466
-{"Entfernt.", "Eliminado."},  // src/ui/ui_settings.cpp:3470
-{"Wie in der Shelly-App unter Authentifizierung. Leer = kein Passwort.", "Como en la app Shelly en Autenticación. Vacío = sin contraseña."},  // src/ui/ui_settings.cpp:3482
-{"Gespeichert – das Panel meldet sich gleich neu an.", "Guardado – el panel vuelve a iniciar sesión en seguida."},  // src/ui/ui_settings.cpp:3487
-{"noch nicht verbunden", "aún no conectado"},  // src/ui/ui_settings.cpp:3494
-{" %.0f W", " %.0f W"},  // src/ui/ui_settings.cpp:3503
-{"keine Kanäle", "sin canales"},  // src/ui/ui_settings.cpp:3507
-{"Shelly per Bluetooth (Beta)", "Shelly por Bluetooth (Beta)"},  // src/ui/ui_settings.cpp:3511
-{"Shelly Gen2, Gen3 und Gen4 (Plus, Pro, Mini …) ohne WLAN schalten – das Panel verbindet sich kurz per Bluetooth (Stand alle 30 s, Schalten sofort, dauert 1–2 s). Gen1 hat kein Bluetooth: dafür Shelly über MQTT.", "Conmutar Shelly Gen2, Gen3 y Gen4 (Plus, Pro, Mini …) sin WiFi – el panel se conecta brevemente por Bluetooth (estado cada 30 s, conmutación inmediata, tarda 1–2 s). Gen1 no tiene Bluetooth: para ellos, Shelly por MQTT."},  // src/ui/ui_settings.cpp:3512
-{"Shellys per Bluetooth", "Shellys por Bluetooth"},  // src/ui/ui_settings.cpp:3518
-{"Shellys suchen", "Buscar Shellys"},  // src/ui/ui_settings.cpp:3530
-{"Eingerichtet", "Configurado"},  // src/ui/ui_settings.cpp:3534
-{"gesetzt – antippen zum Ändern", "establecida – tocar para cambiar"},  // src/ui/ui_settings.cpp:3541
-{"VERLANGT – antippen zum Eintragen", "REQUERIDA – tocar para introducir"},  // src/ui/ui_settings.cpp:3541
-{"Gefundene Shellys (Suche läuft)", "Shellys encontrados (búsqueda en curso)"},  // src/ui/ui_settings.cpp:3547
-{"Gefundene Shellys", "Shellys encontrados"},  // src/ui/ui_settings.cpp:3547
-{"Noch keiner gefunden … Shelly in der Nähe und Bluetooth an?", "Aún no se ha encontrado ninguno … ¿Shelly cerca y Bluetooth activado?"},  // src/ui/ui_settings.cpp:3549
-{" · schon eingerichtet", " · ya configurado"},  // src/ui/ui_settings.cpp:3553
-{"Sicherung läuft …", "Copia de seguridad en curso …"},  // src/ui/ui_settings.cpp:3595
-{"Sicherung liegt auf der SD-Karte.", "La copia de seguridad está en la tarjeta SD."},  // src/ui/ui_settings.cpp:3598
-{"Diese Sicherung ist unvollständig.", "Esta copia de seguridad está incompleta."},  // src/ui/ui_settings.cpp:3608
-{"Layout, Einstellungen und Hintergründe werden durch den Stand vom ", "El diseño, los ajustes y los fondos se sustituyen por el estado del"},  // src/ui/ui_settings.cpp:3612
-{" ersetzt. Danach startet das Panel neu.", ". Después el panel se reinicia."},  // src/ui/ui_settings.cpp:3613
-{"Sicherung einspielen?", "¿Restaurar copia de seguridad?"},  // src/ui/ui_settings.cpp:3614
-{"Einspielen", "Restaurar"},  // src/ui/ui_settings.cpp:3614
-{"Sicherung wird eingespielt …", "Restaurando copia de seguridad …"},  // src/ui/ui_settings.cpp:3615
-{"Die Sicherung vom ", "La copia de seguridad del"},  // src/ui/ui_settings.cpp:3632
-{" wird von der SD-Karte entfernt.", " se borrará de la tarjeta SD."},  // src/ui/ui_settings.cpp:3632
-{"Sicherung löschen?", "¿Borrar copia de seguridad?"},  // src/ui/ui_settings.cpp:3633
-{"Löschen", "Borrar"},  // src/ui/ui_settings.cpp:3633
-{"Sicherung", "Copia de seguridad"},  // src/ui/ui_settings.cpp:3641
-{"Sichert Layout, Namen, alle Einstellungen, Gasflaschen, Victron-Geräte, Logo und Hintergründe auf die microSD-Karte. Achtung: WLAN- und MQTT-Passwörter stehen dort lesbar.", "Guarda el diseño, los nombres, todos los ajustes, las bombonas, los dispositivos Victron, el logo y los fondos en la tarjeta microSD. Atención: las contraseñas de Wi-Fi y MQTT quedan legibles allí."},  // src/ui/ui_settings.cpp:3642
-{"SD-Karte", "Tarjeta SD"},  // src/ui/ui_settings.cpp:3646
-{"Karte (FAT32 oder exFAT) einstecken und das Panel neu starten.", "Inserte una tarjeta (FAT32 o exFAT) y reinicie el panel."},  // src/ui/ui_settings.cpp:3647
-{" frei von ", " libres de"},  // src/ui/ui_settings.cpp:3653
-{"Jetzt sichern", "Hacer copia ahora"},  // src/ui/ui_settings.cpp:3656
-{"Tippen zum Einspielen", "Toque para restaurar"},  // src/ui/ui_settings.cpp:3658
-{"Noch keine Sicherung auf der Karte.", "Aún no hay ninguna copia en la tarjeta."},  // src/ui/ui_settings.cpp:3662
-{"%d Hintergrund", "%d fondo"},  // src/ui/ui_settings.cpp:3668
-{"%d Hintergründe", "%d fondos"},  // src/ui/ui_settings.cpp:3668
-{"unvollständig", "incompleta"},  // src/ui/ui_settings.cpp:3669
-{"Regel „%s“ ausgeführt", "Regla «%s» ejecutada"},  // src/ui/ui_settings.cpp:3691
-{"Regeln", "Reglas"},  // src/ui/ui_settings.cpp:3697
-{"Automatisch schalten: wenn etwas passiert (Taster, Bewegungsmelder, Gerät, Uhrzeit), und falls eine Bedingung stimmt, dann Aktionen ausführen. Angelegt und bearbeitet werden Regeln im Web-Editor (Einstellungen > Regeln) mit Bausteinen.", "Conmutar automáticamente: cuando ocurre algo (pulsador, detector de movimiento, dispositivo, hora) y se cumple una condición, se ejecutan acciones. Las reglas se crean y editan con bloques en el editor web (Ajustes > Reglas)."},  // src/ui/ui_settings.cpp:3697
-{"Noch keine Regel angelegt.", "Aún no hay ninguna regla."},  // src/ui/ui_settings.cpp:3701
-{"Pfeil: Regel sofort ausführen (ohne Auslöser und Bedingung). Schalter: Regel an/aus.", "Flecha: ejecutar la regla ahora (sin disparador ni condición). Interruptor: regla activada/desactivada."},  // src/ui/ui_settings.cpp:3728
-{"Fahrzeug", "Vehículo"},  // src/ui/ui_settings.cpp:3753
-{"Shelly (BT)", "Shelly (BT)"},  // src/ui/ui_settings.cpp:3753
-{"IP-Adresse ", "Dirección IP"},  // src/ui/ui_settings.cpp:3922
-{"Panel-WLAN 192.168.4.1", "Wi-Fi del panel 192.168.4.1"},  // src/ui/ui_settings.cpp:3923
+{"Verbinde mit ", "Conectar con"},  // src/ui/ui_settings.cpp:139
+{"Passwort für ", "Contraseña de"},  // src/ui/ui_settings.cpp:144
+{"WLAN-Passwort eingeben. Mit dem Auge-Symbol wird es sichtbar.", "Introduzca la contraseña Wi-Fi. El icono del ojo la hace visible."},  // src/ui/ui_settings.cpp:145
+{"Die Suche hat nicht geklappt. Bitte noch einmal auf „Netzwerke suchen“ tippen.", "La búsqueda no funcionó. Toque de nuevo «Buscar redes»."},  // src/ui/ui_settings.cpp:165
+{"Keine Netze gefunden. Das Panel unterstützt nur 2,4 GHz.", "No se encontraron redes. El panel solo admite 2,4 GHz."},  // src/ui/ui_settings.cpp:166
+{"Suche nach Netzen …", "Buscando redes …"},  // src/ui/ui_settings.cpp:194
+{"Netzname (SSID)", "Nombre de red (SSID)"},  // src/ui/ui_settings.cpp:200
+{"Name des verborgenen Netzes, genau wie im Router eingetragen.", "Nombre de la red oculta, exactamente como en el router."},  // src/ui/ui_settings.cpp:201
+{"Panel startet neu …", "El panel se reinicia …"},  // src/ui/ui_settings.cpp:216
+{"Netzwerk", "Red"},  // src/ui/ui_settings.cpp:220
+{"Router", "Router"},  // src/ui/ui_settings.cpp:220
+{"Kombi", "Combinado"},  // src/ui/ui_settings.cpp:220
+{"WLAN aus", "WiFi apagado"},  // src/ui/ui_settings.cpp:220
+{"Das Panel hängt im WLAN – z. B. dort, wo auch der Cerbo GX ist.", "El panel está en el WiFi – p. ej. donde también está el Cerbo GX."},  // src/ui/ui_settings.cpp:222
+{"Das Panel öffnet ein eigenes WLAN – Editor per Handy, kein Heimnetz nötig.", "El panel abre su propio WiFi – editor desde el móvil, sin red doméstica."},  // src/ui/ui_settings.cpp:223
+{"Eigenes WLAN plus Camp-WLAN mit Internet-Weiterleitung.", "WiFi propio más WiFi de camping con reenvío a Internet."},  // src/ui/ui_settings.cpp:224
+{"Kein WLAN: mehr Speicher, Bluetooth läuft ungestört. Kein Cerbo, kein Editor.", "Sin WiFi: más memoria, el Bluetooth funciona sin interferencias. Sin Cerbo, sin editor."},  // src/ui/ui_settings.cpp:225
+{"Panel und Hub hängen beide im Camp-WLAN.", "El panel y el hub están en el Wi-Fi de casa."},  // src/ui/ui_settings.cpp:227
+{"Panel öffnet ein eigenes WLAN für den Hub. Kein Heimnetz nötig.", "El panel abre su propio Wi-Fi para el hub. No se necesita red doméstica."},  // src/ui/ui_settings.cpp:228
+{"Eigenes WLAN für den Hub plus Camp-WLAN mit Internet-Weiterleitung.", "Wi-Fi propio para el hub más Wi-Fi de casa con reenvío a internet."},  // src/ui/ui_settings.cpp:229
+{"Kein WLAN: mehr Speicher, Bluetooth läuft ungestört. Kein MQTT, kein Editor.", "Sin WiFi: más memoria, el Bluetooth funciona sin interferencias. Sin MQTT, sin editor."},  // src/ui/ui_settings.cpp:230
+{"Das Panel wechselt in den %s-Modus und startet dafür neu.", "El panel cambia al modo %s y se reinicia."},  // src/ui/ui_settings.cpp:239
+{"Betriebsart wechseln?", "¿Cambiar modo de funcionamiento?"},  // src/ui/ui_settings.cpp:240
+{"Wechseln und neu starten", "Cambiar y reiniciar"},  // src/ui/ui_settings.cpp:240
+{"Name des Panel-WLANs", "Nombre del Wi-Fi del panel"},  // src/ui/ui_settings.cpp:252
+{"Unter diesem Namen findest du das Panel im WLAN. Änderung gilt nach einem Neustart.", "Con este nombre encontrará el panel en el WiFi. El cambio se aplica tras un reinicio."},  // src/ui/ui_settings.cpp:254
+{"Unter diesem Namen findet der Hub das Panel. Änderung gilt nach einem Neustart.", "Con este nombre el hub encuentra el panel. El cambio se aplica tras reiniciar."},  // src/ui/ui_settings.cpp:256
+{"Passwort des Panel-WLANs", "Contraseña del Wi-Fi del panel"},  // src/ui/ui_settings.cpp:261
+{"8 bis 63 Zeichen. Änderung gilt nach einem Neustart.", "De 8 a 63 caracteres. El cambio se aplica tras un reinicio."},  // src/ui/ui_settings.cpp:263
+{"8 bis 63 Zeichen. Änderung gilt nach einem Neustart – der Hub muss dann neu verbunden werden.", "De 8 a 63 caracteres. El cambio se aplica tras reiniciar – el hub debe volver a conectarse."},  // src/ui/ui_settings.cpp:265
+{"Funkkanal (1–13)", "Canal de radio (1–13)"},  // src/ui/ui_settings.cpp:270
+{"Funkkanal des Panel-WLANs (1–13).", "Canal de radio del WiFi del panel (1–13)."},  // src/ui/ui_settings.cpp:272
+{"Möglichst weit weg vom Zigbee-Kanal: bei Zigbee 11 eignet sich WLAN 13, bei Zigbee 25 WLAN 1.", "Lo más lejos posible del canal Zigbee: con Zigbee 11 conviene Wi-Fi 13, con Zigbee 25 Wi-Fi 1."},  // src/ui/ui_settings.cpp:274
+{"Das Passwort braucht mindestens 8 Zeichen.", "La contraseña necesita al menos 8 caracteres."},  // src/ui/ui_settings.cpp:289
+{"Bitte einen Kanal zwischen 1 und 13 wählen.", "Elija un canal entre 1 y 13."},  // src/ui/ui_settings.cpp:296
+{"Zugangspasswort zurücksetzen?", "¿Restablecer la contraseña de acceso?"},  // src/ui/ui_settings.cpp:317
+{"Das Passwort für Editor und Weboberfläche ist danach wieder „panelsat“. Beim nächsten Öffnen im Browser muss ein neues festgelegt werden. Angemeldete Browser werden abgemeldet.", "La contraseña del editor y la interfaz web vuelve a ser «panelsat». Al abrirla de nuevo en el navegador hay que fijar una nueva. Los navegadores conectados se desconectan."},  // src/ui/ui_settings.cpp:318
+{"Zurücksetzen", "Restablecer"},  // src/ui/ui_settings.cpp:320
+{"Zurückgesetzt – im Browser ein neues Passwort festlegen.", "Restablecida – fije una nueva contraseña en el navegador."},  // src/ui/ui_settings.cpp:322
+{"Aus (WLAN ausgeschaltet)", "Apagado (WiFi desactivado)"},  // src/ui/ui_settings.cpp:332
+{"Aus – zum Bearbeiten freigeben", "Apagado – habilitar para editar"},  // src/ui/ui_settings.cpp:333
+{"Läuft, aus in %lu min ohne Zugriff", "En marcha, se apaga en %lu min sin acceso"},  // src/ui/ui_settings.cpp:337
+{"Webinterface (Editor)", "Interfaz web (editor)"},  // src/ui/ui_settings.cpp:344
+{"Webinterface", "Interfaz web"},  // src/ui/ui_settings.cpp:345
+{"Immer an", "Siempre activa"},  // src/ui/ui_settings.cpp:345
+{"Nur bei Bedarf", "Solo cuando se necesite"},  // src/ui/ui_settings.cpp:345
+{"Zugangspasswort", "Contraseña de acceso"},  // src/ui/ui_settings.cpp:349
+{"festgelegt – antippen zum Zurücksetzen", "establecida – tocar para restablecer"},  // src/ui/ui_settings.cpp:349
+{"noch nicht festgelegt (beim ersten Öffnen im Browser)", "aún no establecida (al abrirla por primera vez en el navegador)"},  // src/ui/ui_settings.cpp:349
+{"Webinterface beenden", "Cerrar interfaz web"},  // src/ui/ui_settings.cpp:353
+{"Webinterface freigeben", "Habilitar interfaz web"},  // src/ui/ui_settings.cpp:353
+{"„Nur bei Bedarf“ spart internen Speicher: Der Editor ist erst nach „freigeben“ erreichbar und schaltet sich nach 15 Minuten ohne Zugriff wieder ab.", "«Solo cuando se necesite» ahorra memoria interna: el editor solo es accesible tras «habilitar» y se apaga tras 15 minutos sin acceso."},  // src/ui/ui_settings.cpp:357
+{"Tailscale (Beta)", "Tailscale (beta)"},  // src/ui/ui_settings.cpp:364
+{"Adresse im Tailnet", "Dirección en el tailnet"},  // src/ui/ui_settings.cpp:366
+{"Neue Betriebsart ist gespeichert und gilt nach dem Neustart.", "El nuevo modo está guardado y se aplica tras el reinicio."},  // src/ui/ui_settings.cpp:402
+{"Panel-WLAN", "Wi-Fi del panel"},  // src/ui/ui_settings.cpp:406
+{" (folgt dem Camp-WLAN)", " (sigue al Wi-Fi de casa)"},  // src/ui/ui_settings.cpp:410
+{"Name", "Nombre"},  // src/ui/ui_settings.cpp:411
+{"Passwort", "Contraseña"},  // src/ui/ui_settings.cpp:412
+{"Kanal", "Canal"},  // src/ui/ui_settings.cpp:413
+{"Mit dem Handy dieses WLAN wählen – der Editor ist dann unter http://192.168.4.1/ erreichbar.", "Elija este WiFi con el móvil – el editor estará en http://192.168.4.1/."},  // src/ui/ui_settings.cpp:415
+{"Am SMHUB Nano unter Einstellungen > WLAN dieses Netz wählen (2,4 GHz). Der Editor ist dann unter http://192.168.4.1/ erreichbar, wenn dein Handy ebenfalls verbunden ist.", "En el SMHUB Nano elija esta red en Ajustes > Wi-Fi (2,4 GHz). El editor estará en http://192.168.4.1/ si su móvil también está conectado."},  // src/ui/ui_settings.cpp:419
+{"Camp-WLAN", "Wi-Fi de casa"},  // src/ui/ui_settings.cpp:427
+{"Netzwerke suchen", "Buscar redes"},  // src/ui/ui_settings.cpp:437
+{"Verborgenes Netz", "Red oculta"},  // src/ui/ui_settings.cpp:438
+{"nicht gesetzt", "sin definir"},  // src/ui/ui_settings.cpp:453
+{"IP-Adresse oder Hostname des Brokers, z. B. 192.168.1.10 oder homeassistant.local", "Dirección IP o nombre del bróker, p. ej. 192.168.1.10 o homeassistant.local"},  // src/ui/ui_settings.cpp:467
+{"Standard ist 1883.", "El valor por defecto es 1883."},  // src/ui/ui_settings.cpp:471
+{"Leer lassen, wenn der Broker ohne Anmeldung arbeitet.", "Dejar vacío si el bróker funciona sin inicio de sesión."},  // src/ui/ui_settings.cpp:477
+{"Wie in Zigbee2MQTT unter mqtt.base_topic – meistens zigbee2mqtt.", "Como en Zigbee2MQTT en mqtt.base_topic – normalmente zigbee2mqtt."},  // src/ui/ui_settings.cpp:487
+{"Gespeichert – verbinde mit dem Broker …", "Guardado – conectando con el bróker …"},  // src/ui/ui_settings.cpp:517
+{"Eingebauter Broker an (Port 1883).", "Broker integrado activado (puerto 1883)."},  // src/ui/ui_settings.cpp:530
+{"Eingebauter Broker aus.", "Broker integrado desactivado."},  // src/ui/ui_settings.cpp:530
+{"Geräte aus MQTT-Discovery werden gesucht.", "Buscando dispositivos de MQTT Discovery."},  // src/ui/ui_settings.cpp:553
+{"MQTT-Discovery ist aus.", "MQTT Discovery está desactivado."},  // src/ui/ui_settings.cpp:553
+{"ESPHome, Tasmota & Co.", "ESPHome, Tasmota y otros"},  // src/ui/ui_settings.cpp:556
+{"Geräte aus MQTT-Discovery anzeigen", "Mostrar dispositivos de MQTT Discovery"},  // src/ui/ui_settings.cpp:560
+{"Geräte, die sich am Broker per Home-Assistant-Discovery melden (ESPHome mit „mqtt:“, Tasmota …), erscheinen wie Satelliten in der Geräteliste – eigene Gruppe je Gerät.", "Los dispositivos que se anuncian en el broker con Home Assistant Discovery (ESPHome con «mqtt:», Tasmota …) aparecen como satélites en la lista de dispositivos – un grupo por dispositivo."},  // src/ui/ui_settings.cpp:568
+{" Gefunden: %u Werte von %u Geräten.", " Encontrados: %u valores de %u dispositivos."},  // src/ui/ui_settings.cpp:573
+{"Shelly (MQTT)", "Shelly (MQTT)"},  // src/ui/ui_settings.cpp:586
+{"Shelly-Schalter und -Dimmer über einen MQTT-Broker. In der Shelly-App bzw. Weboberfläche MQTT einschalten und denselben Broker eintragen – die Shellys erscheinen dann als Geräte.", "Interruptores y reguladores Shelly mediante un broker MQTT. Active MQTT en la app o interfaz web de Shelly e introduzca el mismo broker – los Shellys aparecen entonces como dispositivos."},  // src/ui/ui_settings.cpp:586
+{"MQTT-Broker", "Bróker MQTT"},  // src/ui/ui_settings.cpp:589
+{"Derselbe Broker, den auch Zigbee2MQTT benutzt – beim SMHUB Nano der eingebaute Mosquitto. Dort unter MQTT „Allow External“ einschalten, damit das Panel sich verbinden darf.", "El mismo bróker que usa Zigbee2MQTT – en el SMHUB Nano el Mosquitto integrado. Active allí «Allow External» en MQTT para que el panel pueda conectarse."},  // src/ui/ui_settings.cpp:589
+{"MQTT verwenden", "Usar MQTT"},  // src/ui/ui_settings.cpp:597
+{"Eingebauter Broker (dieses Panel)", "Broker integrado (este panel)"},  // src/ui/ui_settings.cpp:611
+{"Shellys mit diesem Panel verbinden: Server %s, Port 1883%s.", "Conecte los Shellys a este panel: servidor %s, puerto 1883%s."},  // src/ui/ui_settings.cpp:623
+{", Benutzer und Passwort wie im Editor", ", usuario y contraseña como en el editor"},  // src/ui/ui_settings.cpp:624
+{"Geräte mit diesem Panel verbinden: Server %s, Port 1883%s.", "Conecte los dispositivos a este panel: servidor %s, puerto 1883%s."},  // src/ui/ui_settings.cpp:626
+{"MQTT ist aus: keine Shellys. Victron, Cerbo GX, Gas und Akkus laufen weiter.", "MQTT está apagado: sin Shellys. Victron, Cerbo GX, gas y baterías siguen funcionando."},  // src/ui/ui_settings.cpp:640
+{"MQTT ist aus: keine Zigbee-Geräte, kein Cerbo über den Broker. Bluetooth-Geräte und Satelliten per UDP/Bluetooth laufen weiter. Spart Speicher und Funkzeit.", "MQTT está apagado: sin dispositivos Zigbee, sin Cerbo por el broker. Los dispositivos Bluetooth y los satélites por UDP/Bluetooth siguen funcionando. Ahorra memoria y tiempo de radio."},  // src/ui/ui_settings.cpp:644
+{"Broker im Panel-WLAN automatisch finden", "Buscar bróker en el Wi-Fi del panel automáticamente"},  // src/ui/ui_settings.cpp:656
+{"Speichern und verbinden", "Guardar y conectar"},  // src/ui/ui_settings.cpp:672
+{"Display aus", "Pantalla apagada"},  // src/ui/ui_settings.cpp:698
+{"Gerätename im Netzwerk", "Nombre del dispositivo en la red"},  // src/ui/ui_settings.cpp:725
+{"Erreichbar als <name>.local. Erlaubt sind a–z, 0–9 und Bindestrich. Gilt nach einem Neustart.", "Accesible como <name>.local. Se permiten a–z, 0–9 y guion. Se aplica tras reiniciar."},  // src/ui/ui_settings.cpp:726
+{"Wird nach dem nächsten Neustart übernommen.", "Se aplicará tras el próximo reinicio."},  // src/ui/ui_settings.cpp:740
+{"Das Dashboard bleibt gedimmt sichtbar. Ein LCD kann bei dauerhaft gleichem Bild einen Abdruck behalten.", "El panel sigue visible atenuado. Una pantalla LCD puede quedar marcada si la imagen no cambia nunca."},  // src/ui/ui_settings.cpp:769
+{"Bild schwarz, Beleuchtung aus. Schont das Display am meisten.", "Imagen negra, retroiluminación apagada. Lo que más protege la pantalla."},  // src/ui/ui_settings.cpp:770
+{"Uhrzeit und Datum, gedimmt. Die Uhr springt jede Minute an eine neue Stelle.", "Hora y fecha, atenuadas. El reloj salta a otra posición cada minuto."},  // src/ui/ui_settings.cpp:771
+{"Ein Abzeichen mit Uhrzeit hüpft über den Bildschirm und wechselt an jedem Rand die Farbe. Ein eigenes Logo lädst du im Browser-Editor hoch.", "Una insignia con la hora rebota por la pantalla y cambia de color en cada borde. Su propio logo se sube en el editor del navegador."},  // src/ui/ui_settings.cpp:772
+{"Zwei Schläger spielen von selbst Ball gegeneinander, oben steht der Punktestand.", "Dos palas juegan solas a la pelota, arriba se ve el marcador."},  // src/ui/ui_settings.cpp:774
+{"nicht gestellt", "sin ajustar"},  // src/ui/ui_settings.cpp:815
+{"Diesen Tag gibt es in dem Monat nicht.", "Ese día no existe en ese mes."},  // src/ui/ui_settings.cpp:862
+{"Uhrzeit gestellt.", "Hora ajustada."},  // src/ui/ui_settings.cpp:867
+{"Datum und Uhrzeit", "Fecha y hora"},  // src/ui/ui_settings.cpp:895
+{"Jan.", "ene."},  // src/ui/ui_settings.cpp:913
+{"Feb.", "feb."},  // src/ui/ui_settings.cpp:913
+{"Aug.", "ago."},  // src/ui/ui_settings.cpp:913
+{"Sep.", "sep."},  // src/ui/ui_settings.cpp:913
+{"Okt.", "oct."},  // src/ui/ui_settings.cpp:913
+{"Nov.", "nov."},  // src/ui/ui_settings.cpp:913
+{"Dez.", "dic."},  // src/ui/ui_settings.cpp:913
+{"Anzeige", "Pantalla"},  // src/ui/ui_settings.cpp:932
+{"Starten nach", "Empezar tras"},  // src/ui/ui_settings.cpp:942
+{"30 Sekunden", "30 segundos"},  // src/ui/ui_settings.cpp:942
+{"1 Minute", "1 minuto"},  // src/ui/ui_settings.cpp:942
+{"2 Minuten", "2 minutos"},  // src/ui/ui_settings.cpp:942
+{"5 Minuten", "5 minutos"},  // src/ui/ui_settings.cpp:942
+{"10 Minuten", "10 minutos"},  // src/ui/ui_settings.cpp:942
+{"30 Minuten", "30 minutos"},  // src/ui/ui_settings.cpp:942
+{"Abdunkeln", "Atenuar"},  // src/ui/ui_settings.cpp:946
+{"Dunkle Uhr", "Reloj oscuro"},  // src/ui/ui_settings.cpp:946
+{"Hüpfendes Logo", "Logo rebotando"},  // src/ui/ui_settings.cpp:946
+{"Ball-Duell", "Duelo de pelota"},  // src/ui/ui_settings.cpp:946
+{"Helligkeit im Ruhezustand", "Brillo en reposo"},  // src/ui/ui_settings.cpp:952
+{"Helligkeit von Uhr und Logo", "Brillo del reloj y del logo"},  // src/ui/ui_settings.cpp:952
+{"Eigenes Logo beim Abprallen umfärben", "Cambiar el color del logo propio al rebotar"},  // src/ui/ui_settings.cpp:960
+{"Vorschau", "Vista previa"},  // src/ui/ui_settings.cpp:970
+{"Uhrzeit", "Hora"},  // src/ui/ui_settings.cpp:972
+{"Mit Internet stellt sich die Uhr selbst. Ohne Internet hier von Hand stellen – der Uhrenchip der Platine behält die Zeit auch ohne Strom.", "Con internet el reloj se ajusta solo. Sin internet, ajústelo aquí a mano – el reloj RTC de la placa conserva la hora sin corriente."},  // src/ui/ui_settings.cpp:977
+{"Mit Internet stellt sich die Uhr selbst, ebenso beim Öffnen des Editors im Browser. Ohne beides hier von Hand stellen. Ohne Uhrenchip geht die Zeit nach einem Stromausfall verloren.", "Con internet el reloj se ajusta solo, también al abrir el editor en el navegador. Si no hay ninguno de los dos, ajústelo aquí a mano. Sin reloj RTC la hora se pierde tras un corte de corriente."},  // src/ui/ui_settings.cpp:979
+{"Netzwerkname", "Nombre de red"},  // src/ui/ui_settings.cpp:985
+{"Gerät umbenennen", "Renombrar dispositivo"},  // src/ui/ui_settings.cpp:996
+{"Name in Zigbee2MQTT: ", "Nombre en Zigbee2MQTT:"},  // src/ui/ui_settings.cpp:998
+{". Der Name gilt nur für dieses Panel.", ". El nombre solo es válido para este panel."},  // src/ui/ui_settings.cpp:998
+{"Shelly ", "Shelly "},  // src/ui/ui_settings.cpp:1003
+{"). Der Name gilt nur für dieses Panel.", "). El nombre solo vale para este panel."},  // src/ui/ui_settings.cpp:1003
+{"Shelly per Bluetooth ", "Shelly por Bluetooth "},  // src/ui/ui_settings.cpp:1006
+{"WLED „", "WLED «"},  // src/ui/ui_settings.cpp:1009
+{"Licht am Satelliten: ", "Luz en el satélite: "},  // src/ui/ui_settings.cpp:1014
+{"Zigbee-Gerät ", "Dispositivo Zigbee "},  // src/ui/ui_settings.cpp:1020
+{"Noch keine Geräte mit Werten.", "Aún no hay dispositivos con valores."},  // src/ui/ui_settings.cpp:1049
+{"Noch keine Geräte von Zigbee2MQTT empfangen.", "Aún no se han recibido dispositivos de Zigbee2MQTT."},  // src/ui/ui_settings.cpp:1051
+{"Fehlende Geräte wurden ergänzt.", "Se añadieron los dispositivos que faltaban."},  // src/ui/ui_settings.cpp:1056
+{"Alles neu anordnen?", "¿Reordenar todo?"},  // src/ui/ui_settings.cpp:1060
+{"Alle Kacheln werden neu verteilt. Eigene Positionen und Größen gehen dabei verloren, Namen bleiben erhalten.", "Todos los mosaicos se redistribuyen. Se pierden las posiciones y tamaños propios, los nombres se mantienen."},  // src/ui/ui_settings.cpp:1061
+{"Neu anordnen", "Reordenar"},  // src/ui/ui_settings.cpp:1062
+{"Kacheln wurden neu verteilt.", "Mosaicos redistribuidos."},  // src/ui/ui_settings.cpp:1065
+{"Tippe auf ein Gerät, um seinen Namen zu ändern. Anordnen, Icons und Größen gehen bequemer im Browser-Editor.", "Toque un dispositivo para cambiar su nombre. Ordenar, iconos y tamaños es más cómodo en el editor del navegador."},  // src/ui/ui_settings.cpp:1072
+{"Fehlende ergänzen", "Añadir los que faltan"},  // src/ui/ui_settings.cpp:1074
+{"Alles neu anordnen", "Reordenar todo"},  // src/ui/ui_settings.cpp:1075
+{"Noch keine Shellys gefunden.", "Aún no se han encontrado Shellys."},  // src/ui/ui_settings.cpp:1083
+{"Shellys: unter „Shelly (MQTT)“ einschalten.", "Shellys: activar en «Shelly (MQTT)»."},  // src/ui/ui_settings.cpp:1084
+{"Dieser Sensor ist schon eingerichtet.", "Este sensor ya está configurado."},  // src/ui/ui_settings.cpp:1139
+{"Name der Gasflasche", "Nombre de la bombona"},  // src/ui/ui_settings.cpp:1143
+{"Bluetooth-Adresse ", "Dirección Bluetooth"},  // src/ui/ui_settings.cpp:1144
+{". Zum Beispiel „Flasche links“ oder „Reserve“.", ". Por ejemplo «Bombona izquierda» o «Reserva»."},  // src/ui/ui_settings.cpp:1144
+{"Eingerichtet. Die erste Messung folgt, sobald sich der Sensor meldet.", "Configurado. La primera medición llega en cuanto el sensor informe."},  // src/ui/ui_settings.cpp:1149
+{"Es sind schon vier Gasflaschen eingerichtet.", "Ya hay cuatro bombonas configuradas."},  // src/ui/ui_settings.cpp:1158
+{"Suche läuft. Der Sensor sendet nur alle paar Minuten – bitte etwas Geduld.", "Buscando. El sensor solo emite cada pocos minutos – tenga paciencia."},  // src/ui/ui_settings.cpp:1162
+{"Messung angefordert.", "Medición solicitada."},  // src/ui/ui_settings.cpp:1167
+{"Name des Tanks", "Nombre del depósito"},  // src/ui/ui_settings.cpp:1193
+{". Den Flaschentyp wählst du danach in der Detailansicht.", ". El tipo de bombona se elige después en la vista de detalle."},  // src/ui/ui_settings.cpp:1194
+{"Tank ", "Depósito"},  // src/ui/ui_settings.cpp:1195
+{"Eingerichtet. Antippen, um den Flaschentyp zu wählen (vorgegeben: 11 kg).", "Configurado. Toque para elegir el tipo de bombona (por defecto: 11 kg)."},  // src/ui/ui_settings.cpp:1202
+{"Es sind schon vier Mopeka-Sensoren eingerichtet.", "Ya hay cuatro sensores Mopeka configurados."},  // src/ui/ui_settings.cpp:1212
+{"Suche läuft. Am Sensor kurz die Sync-Taste drücken, dann ist er leicht zu erkennen.", "Buscando. Pulse brevemente el botón de sincronización del sensor para reconocerlo fácilmente."},  // src/ui/ui_settings.cpp:1216
+{"Pro Check, Pro Plus, Pro Universal, H2O, TD40 und die älteren Standard-Sensoren. Sie senden ihre Werte laufend – das Panel hört nur mit, die Mopeka-App bleibt nutzbar.", "Pro Check, Pro Plus, Pro Universal, H2O, TD40 y los antiguos sensores Standard. Envían sus valores continuamente – el panel solo escucha, la app de Mopeka sigue funcionando."},  // src/ui/ui_settings.cpp:1249
+{"Noch kein Mopeka-Sensor eingerichtet.", "Aún no hay ningún sensor Mopeka configurado."},  // src/ui/ui_settings.cpp:1256
+{"Suche läuft …", "Buscando …"},  // src/ui/ui_settings.cpp:1264
+{"Mopeka suchen", "Buscar Mopeka"},  // src/ui/ui_settings.cpp:1264
+{"Gefundene Mopeka-Sensoren (Suche läuft …)", "Sensores Mopeka encontrados (buscando …)"},  // src/ui/ui_settings.cpp:1268
+{"Gefundene Mopeka-Sensoren", "Sensores Mopeka encontrados"},  // src/ui/ui_settings.cpp:1268
+{"Noch nichts gefunden. Sync-Taste am Sensor drücken.", "Nada encontrado todavía. Pulse el botón de sincronización del sensor."},  // src/ui/ui_settings.cpp:1270
+{"Taste gedrückt, ", "botón pulsado,"},  // src/ui/ui_settings.cpp:1275
+{"eingerichtet, ", "configurado,"},  // src/ui/ui_settings.cpp:1275
+{"Jetzt am Bedienteil im Fahrzeug „CONNECTION“ drücken – du hast 3 Minuten.", "Pulse ahora «CONNECTION» en la unidad de control del vehículo – tiene 3 minutos."},  // src/ui/ui_settings.cpp:1294
+{"Kopplung lösen?", "¿Desemparejar?"},  // src/ui/ui_settings.cpp:1297
+{"Das Panel trennt sich von der Hymer-SCU. Zum erneuten Verbinden musst du neu koppeln.", "El panel se desconecta de la SCU de Hymer. Para volver a conectar hay que emparejar de nuevo."},  // src/ui/ui_settings.cpp:1297
+{"Lösen", "Desemparejar"},  // src/ui/ui_settings.cpp:1297
+{"Jetzt am iNet X „Gerät hinzufügen“ öffnen – du hast 3 Minuten.", "Abra ahora «Añadir dispositivo» en el iNet X – tiene 3 minutos."},  // src/ui/ui_settings.cpp:1308
+{"Das Panel trennt sich vom iNet X. Zum erneuten Verbinden musst du neu koppeln.", "El panel se desconecta del iNet X. Para volver a conectar hay que emparejar de nuevo."},  // src/ui/ui_settings.cpp:1311
+{"Jetzt die Bluetooth-Taste an der iNet Box drücken – du hast 3 Minuten.", "Pulsa ahora el botón Bluetooth de la iNet Box – tienes 3 minutos."},  // src/ui/ui_settings.cpp:1316
+{"Das Panel trennt sich von der iNet Box. Zum erneuten Verbinden musst du neu koppeln.", "El panel se desconecta de la iNet Box. Para volver a conectar hay que emparejar de nuevo."},  // src/ui/ui_settings.cpp:1319
+{"Die Uhrzeit geht beim nächsten Abruf ans CP Plus.", "La hora se envía al CP Plus en su próxima consulta."},  // src/ui/ui_settings.cpp:1324
+{"Das Panel kennt die Uhrzeit noch nicht.", "El panel aún no conoce la hora."},  // src/ui/ui_settings.cpp:1324
+{"Truma CP Plus (LIN-Bus)", "Truma CP Plus (bus LIN)"},  // src/ui/ui_settings.cpp:1345
+{" (LIN-Bus)", " (bus LIN)"},  // src/ui/ui_settings.cpp:1345
+{"Truma iNet Box (Bluetooth)", "Truma iNet Box (Bluetooth)"},  // src/ui/ui_settings.cpp:1346
+{"Truma iNet X (Bluetooth)", "Truma iNet X (Bluetooth)"},  // src/ui/ui_settings.cpp:1346
+{"Uhr ans CP Plus", "Hora al CP Plus"},  // src/ui/ui_settings.cpp:1351
+{"Kopplung läuft …", "Emparejando …"},  // src/ui/ui_settings.cpp:1353
+{"iNet X neu koppeln", "Volver a emparejar iNet X"},  // src/ui/ui_settings.cpp:1354
+{"iNet X koppeln", "Emparejar iNet X"},  // src/ui/ui_settings.cpp:1354
+{"Kopplung lösen", "Desemparejar"},  // src/ui/ui_settings.cpp:1355
+{"iNet Box neu koppeln", "Volver a emparejar iNet Box"},  // src/ui/ui_settings.cpp:1359
+{"iNet Box koppeln", "Emparejar iNet Box"},  // src/ui/ui_settings.cpp:1359
+{"CP Plus: Nach dem Anschließen am CP Plus einmal „PR SET“ > Init ausführen, damit es das Panel als iNet Box anmeldet. ", "CP Plus: tras conectarlo, ejecute una vez «PR SET» > Init en el CP Plus para que registre el panel como iNet Box."},  // src/ui/ui_settings.cpp:1364
+{"Alde: LIN-Leitung an die gelbe RJ12-Buchse (Pin 4, Masse Pin 2). Modell, Pins und Baudrate in der Weboberfläche unter Gas/Heizung. ", "Alde: cable LIN a la toma RJ12 amarilla (pin 4, masa pin 2). Modelo, pines y velocidad en la interfaz web en Gas/Calefacción. "},  // src/ui/ui_settings.cpp:1365
+{"iNet X: Erst hier „Koppeln“ tippen, dann am Bedienteil „Gerät hinzufügen“ öffnen. Das iNet X merkt sich höchstens vier Geräte.", "iNet X: toque primero aquí «Emparejar» y luego abra «Añadir dispositivo» en el panel de control. El iNet X recuerda como máximo cuatro dispositivos."},  // src/ui/ui_settings.cpp:1366
+{" iNet Box: Erst hier „Koppeln“ tippen, dann die Bluetooth-Taste an der Box drücken. Die Box hält nur eine Verbindung – Bluetooth am Handy mit der Truma-App ausschalten.", " iNet Box: Primero toca «Emparejar» aquí y luego pulsa el botón Bluetooth de la caja. La caja solo mantiene una conexión – desactiva el Bluetooth de los móviles con la app de Truma."},  // src/ui/ui_settings.cpp:1368
+{"%s · %u Gerät(e) · %s", "%s · %u dispositivo(s) · %s"},  // src/ui/ui_settings.cpp:1467
+{"online", "en línea"},  // src/ui/ui_settings.cpp:1467
+{"Weboberfläche: http://", "Interfaz web: http://"},  // src/ui/ui_settings.cpp:1490
+{"Per Bluetooth verbunden (ohne IP). Seine Weboberfläche: WLAN „SOC-Satellite-…“, dann 4.3.2.1.", "Conectado por Bluetooth (sin IP). Su interfaz web: WiFi «SOC-Satellite-…», luego 4.3.2.1."},  // src/ui/ui_settings.cpp:1491
+{"Keine IP gemeldet – Weboberfläche über sein eigenes WLAN „SOC-Satellite-…“.", "No se ha comunicado IP – interfaz web por su propio WiFi «SOC-Satellite-…»."},  // src/ui/ui_settings.cpp:1492
+{"Entfernen nimmt ihn aus der Liste, seine Kacheln bleiben leer. Sendet er weiter, taucht er wieder auf – dann am Satelliten die Sendewege abschalten oder ein anderes Bluetooth-Passwort setzen.", "Quitar lo elimina de la lista, sus mosaicos quedan vacíos. Si sigue enviando, vuelve a aparecer – entonces desactive en el satélite las vías de envío o ponga otra contraseña Bluetooth."},  // src/ui/ui_settings.cpp:1493
+{"%s · %u Kachel(n)%s%s", "%s · %u mosaico(s)%s%s"},  // src/ui/ui_settings.cpp:1535
+{"verbunden", "conectado"},  // src/ui/ui_settings.cpp:1535
+{"Noch keine IP gemeldet.", "Aún no se ha comunicado IP."},  // src/ui/ui_settings.cpp:1545
+{"Welche Kacheln es zeigt: im Editor dieses Panels (Reiter Zusatzdisplays) oder in seiner eigenen Weboberfläche. Entfernen nimmt es aus der Liste – solange es läuft, meldet es sich wieder an.", "Qué mosaicos muestra: en el editor de este panel (pestaña Pantallas adicionales) o en su propia interfaz web. Quitar lo elimina de la lista – mientras funcione, se vuelve a registrar."},  // src/ui/ui_settings.cpp:1546
+{"Bluetooth-Passwort der Satelliten", "Contraseña Bluetooth de los satélites"},  // src/ui/ui_settings.cpp:1557
+{"Gilt für alle Satelliten. Am Satelliten dasselbe Passwort in seiner Weboberfläche eintragen – nur dann nimmt das Panel ihn per Bluetooth auf.", "Vale para todos los satélites. Introduce la misma contraseña en la interfaz web del satélite – solo así el panel lo acepta por Bluetooth."},  // src/ui/ui_settings.cpp:1558
+{"Passwort gespeichert.", "Contraseña guardada."},  // src/ui/ui_settings.cpp:1564
+{"Satelliten brauchen WLAN – am Panel ist „WLAN aus“ eingestellt.", "Los satélites necesitan WiFi – en el panel está ajustado «WiFi apagado»."},  // src/ui/ui_settings.cpp:1572
+{"Suche läuft – noch %u:%02u. Am Satelliten die BOOT-Taste 3 s halten (oder 3× schnell aus/ein).", "Búsqueda en curso – quedan %u:%02u. En el satélite mantenga la tecla BOOT 3 s (o apague/encienda 3× rápido)."},  // src/ui/ui_settings.cpp:1582
+{"Eigene ESP32 mit Sensoren und Relais im Fahrzeug. Sie senden per UDP im WLAN direkt ans Panel (oder über einen MQTT-Broker) – ihre Geräte erscheinen hier und im Editor wie eigene.", "ESP32 propios con sensores y relés en el vehículo. Envían por UDP en el WiFi directamente al panel (o mediante un broker MQTT) – sus dispositivos aparecen aquí y en el editor como propios."},  // src/ui/ui_settings.cpp:1591
+{"Satelliten-Passwort", "Contraseña de satélites"},  // src/ui/ui_settings.cpp:1598
+{"Noch kein Satellit gehört.", "Aún no se ha detectado ningún satélite."},  // src/ui/ui_settings.cpp:1599
+{"Zusatzdisplays", "Pantallas adicionales"},  // src/ui/ui_settings.cpp:1607
+{"Neuen Satelliten hinzufügen", "Añadir nuevo satélite"},  // src/ui/ui_settings.cpp:1622
+{"%d dBm · antippen zum Einrichten", "%d dBm · tocar para configurar"},  // src/ui/ui_settings.cpp:1628
+{"Stand", "Estado"},  // src/ui/ui_settings.cpp:1633
+{"Suche", "Buscar"},  // src/ui/ui_settings.cpp:1633
+{"Am Panel ist „WLAN aus“ eingestellt – Satelliten brauchen WLAN.", "En el panel está ajustado «WiFi apagado» – los satélites necesitan WiFi."},  // src/ui/ui_settings.cpp:1636
+{"Der Sensor erlaubt nur eine Verbindung gleichzeitig: Ist gerade die Truma-App oder der Victron GX verbunden, misst das Panel beim nächsten Durchgang.", "El sensor solo admite una conexión a la vez: si la app Truma o el Victron GX están conectados, el panel mide en la siguiente pasada."},  // src/ui/ui_settings.cpp:1665
+{"Der Sensor erlaubt nur eine Verbindung gleichzeitig: Ist gerade die Truma-App, Home Assistant oder der Victron GX verbunden, misst das Panel beim nächsten Durchgang.", "El sensor solo permite una conexión a la vez: si la app de Truma, Home Assistant o el Victron GX están conectados, el panel mide en la siguiente ronda."},  // src/ui/ui_settings.cpp:1668
+{"Noch keine Gasflasche eingerichtet.", "Aún no hay ninguna bombona configurada."},  // src/ui/ui_settings.cpp:1676
+{"Truma suchen", "Buscar Truma"},  // src/ui/ui_settings.cpp:1684
+{"Alle jetzt messen", "Medir todo ahora"},  // src/ui/ui_settings.cpp:1685
+{"Gefundene Sensoren (Suche läuft …)", "Sensores encontrados (buscando …)"},  // src/ui/ui_settings.cpp:1689
+{"Gefundene Sensoren", "Sensores encontrados"},  // src/ui/ui_settings.cpp:1689
+{"Noch nichts gefunden. Der Sensor muss in Reichweite sein.", "Nada encontrado todavía. El sensor debe estar al alcance."},  // src/ui/ui_settings.cpp:1691
+{"LevelControl ", "LevelControl "},  // src/ui/ui_settings.cpp:1697
+{"Messen", "Medición"},  // src/ui/ui_settings.cpp:1701
+{"Abfrage alle", "Consultar cada"},  // src/ui/ui_settings.cpp:1705
+{"15 Minuten", "15 minutos"},  // src/ui/ui_settings.cpp:1705
+{"60 Minuten", "60 minutos"},  // src/ui/ui_settings.cpp:1705
+{"Häufigeres Messen kostet die Batterie des Sensors mehr.", "Medir con más frecuencia gasta más la batería del sensor."},  // src/ui/ui_settings.cpp:1706
+{"Hymer Connect", "Hymer Connect"},  // src/ui/ui_settings.cpp:1730
+{"Licht, Batterie, Tanks und Schalter direkt von der SCU im Fahrzeug (Hymer, Bürstner, Dethleffs, Eriba, LMC …) – per Bluetooth, ohne Cloud.", "Luz, batería, depósitos e interruptores directamente de la SCU del vehículo (Hymer, Bürstner, Dethleffs, Eriba, LMC …) – por Bluetooth, sin nube."},  // src/ui/ui_settings.cpp:1730
+{"SCU im Fahrzeug suchen und verbinden", "Buscar y conectar la SCU del vehículo"},  // src/ui/ui_settings.cpp:1732
+{"SCU (Bluetooth)", "SCU (Bluetooth)"},  // src/ui/ui_settings.cpp:1736
+{"Neu koppeln", "Emparejar de nuevo"},  // src/ui/ui_settings.cpp:1739
+{"Hymer koppeln", "Emparejar Hymer"},  // src/ui/ui_settings.cpp:1739
+{"Erst hier „Hymer koppeln“ tippen, dann am Bedienteil im Fahrzeug „CONNECTION“ drücken (3 Minuten Zeit). Die Werte stehen danach im Editor wie die eines Satelliten namens „Hymer“ und lassen sich aufs Panel ziehen.", "Primero toque aquí «Emparejar Hymer», luego pulse «CONNECTION» en la unidad de control del vehículo (3 minutos). Los valores aparecerán en el editor como los de un satélite llamado «Hymer» y se pueden arrastrar al panel."},  // src/ui/ui_settings.cpp:1742
+{"Gefundene Geräte", "Dispositivos encontrados"},  // src/ui/ui_settings.cpp:1752
+{"Suche läuft … Die SCU muss in Reichweite und eingeschaltet sein.", "Búsqueda en curso … La SCU debe estar al alcance y encendida."},  // src/ui/ui_settings.cpp:1755
+{" · Hymer", " · Hymer"},  // src/ui/ui_settings.cpp:1760
+{"Gerät antippen, dann am Bedienteil „CONNECTION“ drücken.", "Toque el dispositivo y luego pulse «CONNECTION» en la unidad de control."},  // src/ui/ui_settings.cpp:1765
+{"Schalter und Lichter: Zeile antippen zum Umschalten.", "Interruptores y luces: toque la línea para conmutar."},  // src/ui/ui_settings.cpp:1780
+{"Box gewählt – verbinde …", "Caja elegida – conectando …"},  // src/ui/ui_settings.cpp:1888
+{"Andere Box wählen", "Elegir otra caja"},  // src/ui/ui_settings.cpp:1892
+{"Die gemerkte HobbyConnect-Box vergessen und neu suchen?", "¿Olvidar la caja HobbyConnect guardada y buscar de nuevo?"},  // src/ui/ui_settings.cpp:1892
+{"Vergessen", "Olvidar"},  // src/ui/ui_settings.cpp:1892
+{"RX-Pin (GPIO)", "Pin RX (GPIO)"},  // src/ui/ui_settings.cpp:1907
+{"TX-Pin (GPIO)", "Pin TX (GPIO)"},  // src/ui/ui_settings.cpp:1907
+{"GPIO, an dem die Sendeleitung des RS232-Wandlers (TXD) hängt; leer = keiner", "GPIO al que está conectada la línea de emisión del convertidor RS232 (TXD); vacío = ninguno"},  // src/ui/ui_settings.cpp:1908
+{"GPIO zur Empfangsleitung des RS232-Wandlers (RXD); leer = keiner", "GPIO de la línea de recepción del convertidor RS232 (RXD); vacío = ninguno"},  // src/ui/ui_settings.cpp:1909
+{"Gerade nicht schaltbar (nicht verbunden; Hauptschalter nur über das Kabel).", "No se puede conmutar ahora (no conectado; interruptor principal solo por cable)."},  // src/ui/ui_settings.cpp:1928
+{"Noch keine Werte – erst verbinden.", "Aún no hay valores – conecte primero."},  // src/ui/ui_settings.cpp:1948
+{"Kacheln angelegt (vorhandene bleiben).", "Mosaicos creados (los existentes se mantienen)."},  // src/ui/ui_settings.cpp:1952
+{"Wohnwagen und Reisemobile von Hobby: Licht, Bordbatterie, Wasser, Heizung, Kühlschrank und Klima – per Bluetooth über die HobbyConnect-Box oder per Kabel direkt am Steuergerät (LSG, CI-BUS).", "Caravanas y autocaravanas Hobby: luz, batería de servicio, agua, calefacción, nevera y clima – por Bluetooth mediante la caja HobbyConnect o por cable directamente en la centralita (LSG, CI-BUS)."},  // src/ui/ui_settings.cpp:1960
+{"HobbyConnect-Box", "Caja HobbyConnect"},  // src/ui/ui_settings.cpp:1962
+{"Box im Fahrzeug per Bluetooth verbinden", "Conectar la caja del vehículo por Bluetooth"},  // src/ui/ui_settings.cpp:1962
+{"Box (Bluetooth)", "Caja (Bluetooth)"},  // src/ui/ui_settings.cpp:1965
+{"Adresse", "Dirección"},  // src/ui/ui_settings.cpp:1967
+{"Suche läuft … Die Box muss eingeschaltet und in Reichweite sein; die Hobby-App auf dem Handy vorher trennen.", "Búsqueda en curso … La caja debe estar encendida y al alcance; desconecte antes la app Hobby del móvil."},  // src/ui/ui_settings.cpp:1972
+{"HobbyConnect", "HobbyConnect"},  // src/ui/ui_settings.cpp:1982
+{"CI-BUS am LSG (Kabel)", "CI-BUS en la centralita (cable)"},  // src/ui/ui_settings.cpp:1988
+{"Ersetzt die Box: RS232-Wandler an einer seriellen Schnittstelle", "Sustituye la caja: convertidor RS232 en una interfaz serie"},  // src/ui/ui_settings.cpp:1988
+{"UART%d", "UART%d"},  // src/ui/ui_settings.cpp:1993
+{"Schnittstelle", "Interfaz"},  // src/ui/ui_settings.cpp:1994
+{"GPIO ", "GPIO "},  // src/ui/ui_settings.cpp:1995
+{"RX-Pin", "Pin RX"},  // src/ui/ui_settings.cpp:1997
+{"TX-Pin", "Pin TX"},  // src/ui/ui_settings.cpp:1998
+{"Das LSG spricht RS232 (±12 V): nur über einen RS232-TTL-Wandler (z. B. MAX3232, 3,3 V) anschließen, 115200 Baud. Waveshare 7\": UART-Stiftleiste (GPIO 15/16). Die Nummern der Werte holt das Panel selbst vom LSG.", "La centralita habla RS232 (±12 V): conéctela solo mediante un convertidor RS232-TTL (p. ej. MAX3232, 3,3 V), 115200 baudios. Waveshare 7\": regleta UART (GPIO 15/16). Los números de los valores los obtiene el panel de la centralita."},  // src/ui/ui_settings.cpp:2000
+{"Achtung: UART%d benutzt das Zigbee-Modul – bitte eine andere wählen.", "Atención: UART%d lo usa el módulo Zigbee – elija otro."},  // src/ui/ui_settings.cpp:2009
+{"Kacheln anlegen", "Crear mosaicos"},  // src/ui/ui_settings.cpp:2025
+{"Schalter und Lichter: Zeile antippen. Im Editor stehen die Werte in der Geräteliste unter „Hobby“, die Bordbatterie als Batteriewächter.", "Interruptores y luces: toque la línea. En el editor los valores están en la lista de dispositivos bajo «Hobby», la batería de servicio como monitor de batería."},  // src/ui/ui_settings.cpp:2026
+{"S-BC gewählt – verbinde und kopple …", "S-BC elegido – conectando y emparejando …"},  // src/ui/ui_settings.cpp:2130
+{"Anderen S-BC wählen", "Elegir otro S-BC"},  // src/ui/ui_settings.cpp:2134
+{"Den gemerkten Bluetooth Connector vergessen und neu suchen?", "¿Olvidar el Bluetooth Connector guardado y buscar de nuevo?"},  // src/ui/ui_settings.cpp:2134
+{"Adresse des S-BC", "Dirección del S-BC"},  // src/ui/ui_settings.cpp:2140
+{"Bluetooth-Adresse, z. B. aa:bb:cc:dd:ee:ff – wenn die Suche den S-BC nicht findet", "Dirección Bluetooth, p. ej. aa:bb:cc:dd:ee:ff – si la búsqueda no encuentra el S-BC"},  // src/ui/ui_settings.cpp:2141
+{"Adresse im Format aa:bb:cc:dd:ee:ff eingeben.", "Introduzca la dirección en el formato aa:bb:cc:dd:ee:ff."},  // src/ui/ui_settings.cpp:2148
+{"Kopplungs-PIN", "PIN de emparejamiento"},  // src/ui/ui_settings.cpp:2161
+{"PIN des S-BC (ab Werk 173928); leer = Standard", "PIN del S-BC (de fábrica 173928); vacío = estándar"},  // src/ui/ui_settings.cpp:2162
+{"GPIO, an dem die Sendeleitung (TXD, RJ11 Pin 1) des Votronic-Geräts hängt; leer = keiner", "GPIO al que va la línea de envío (TXD, RJ11 pin 1) del aparato Votronic; vacío = ninguno"},  // src/ui/ui_settings.cpp:2181
+{"Batteriecomputer und Smart Shunt, Solarregler (SR/MPP), Ladegeräte (VBCS, VAC) und Ladebooster (VCC) von Votronic – per Bluetooth über den Bluetooth Connector S-BC oder per Kabel an der Display-Buchse eines Geräts. Nur Anzeige, das Panel stellt an den Geräten nichts ein. Noch nicht an echten Geräten getestet.", "Ordenador de batería y Smart Shunt, reguladores solares (SR/MPP), cargadores (VBCS, VAC) y cargadores DC-DC (VCC) de Votronic – por Bluetooth mediante el Bluetooth Connector S-BC o por cable en la toma de display de un aparato. Solo lectura, el panel no ajusta nada en los aparatos. Aún no probado con aparatos reales."},  // src/ui/ui_settings.cpp:2214
+{"Bluetooth Connector S-BC", "Bluetooth Connector S-BC"},  // src/ui/ui_settings.cpp:2217
+{"Batteriecomputer und Solarregler per Bluetooth", "Ordenador de batería y regulador solar por Bluetooth"},  // src/ui/ui_settings.cpp:2217
+{"von Hand eingeben", "introducir a mano"},  // src/ui/ui_settings.cpp:2226
+{"Suche läuft … Der S-BC muss Strom haben und in Reichweite sein; die Votronic-App auf dem Handy vorher trennen.", "Búsqueda en curso … El S-BC debe tener corriente y estar al alcance; desconecte antes la app Votronic del móvil."},  // src/ui/ui_settings.cpp:2231
+{"Erstes Koppeln: am S-BC die Taste kurz drücken, dann verbindet sich das Panel – leuchten beide LEDs, hat es geklappt. Die PIN ist ab Werk 173928.", "Primer emparejamiento: pulse brevemente la tecla del S-BC, luego el panel se conecta – si se encienden ambos LED, ha funcionado. El PIN de fábrica es 173928."},  // src/ui/ui_settings.cpp:2243
+{"Display-Link (Kabel)", "Display-Link (cable)"},  // src/ui/ui_settings.cpp:2246
+{"Display-Buchse eines Votronic-Geräts an einer seriellen Schnittstelle", "Toma de display de un aparato Votronic en una interfaz serie"},  // src/ui/ui_settings.cpp:2246
+{"Westernstecker RJ11 (6-polig): Pin 1 TXD an den RX-Pin, Pin 6 GND an GND. Pin 3 frei lassen, Pin 2 (VBAT+) nicht zur Versorgung nutzen. 1000 Baud, nur Empfang. Pegel vorher messen – über 3,3 V einen Spannungsteiler davor.", "Conector RJ11 (6 polos): pin 1 TXD al pin RX, pin 6 GND a GND. Deje libre el pin 3, no use el pin 2 (VBAT+) para alimentar. 1000 baudios, solo recepción. Mida antes el nivel – por encima de 3,3 V ponga un divisor de tensión."},  // src/ui/ui_settings.cpp:2255
+{"Achtung: diese Schnittstelle benutzt schon Hobby (CI-BUS).", "Atención: esta interfaz ya la usa Hobby (CI-BUS)."},  // src/ui/ui_settings.cpp:2268
+{"Im Editor stehen die Geräte in der Geräteliste wie Victron-Geräte (Batteriewächter, Solarregler …).", "En el editor los aparatos aparecen en la lista de dispositivos como los de Victron (monitor de batería, regulador solar …)."},  // src/ui/ui_settings.cpp:2288
+{"nicht gestartet", "no iniciado"},  // src/ui/ui_settings.cpp:2316
+{"nicht gefunden – Modul gesteckt und aufgespielt?", "no encontrado – ¿módulo insertado y flasheado?"},  // src/ui/ui_settings.cpp:2317
+{" · Firmware ", " · Firmware "},  // src/ui/ui_settings.cpp:2318
+{"wird gebildet …", "formándose …"},  // src/ui/ui_settings.cpp:2322
+{"PAN 0x%04X · %s %d", "PAN 0x%04X · %s %d"},  // src/ui/ui_settings.cpp:2324
+{"geschlossen", "cerrado"},  // src/ui/ui_settings.cpp:2328
+{"offen, noch %d s", "abierto, quedan %d s"},  // src/ui/ui_settings.cpp:2330
+{"Noch keine Meldungen.", "Aún no hay mensajes."},  // src/ui/ui_settings.cpp:2338
+{"wird abgefragt …", "consultando …"},  // src/ui/ui_settings.cpp:2341
+{"noch keine Werte", "aún no hay valores"},  // src/ui/ui_settings.cpp:2342
+{"Ausgeschaltet – wirkt nach dem nächsten Neustart des Panels.", "Desactivado – surte efecto tras el próximo reinicio del panel."},  // src/ui/ui_settings.cpp:2351
+{"Anlernen beendet.", "Emparejamiento finalizado."},  // src/ui/ui_settings.cpp:2357
+{"Anlernen 3 Minuten offen – jetzt das Gerät in den Kopplungsmodus bringen.", "Emparejamiento abierto 3 minutos – ponga ahora el dispositivo en modo de emparejamiento."},  // src/ui/ui_settings.cpp:2360
+{"' && json.back() == '", "' && json.back() == '"},  // src/ui/ui_settings.cpp:2382
+{"Änderungen verwerfen?", "¿Descartar los cambios?"},  // src/ui/ui_settings.cpp:2413
+{"Die geänderten Einstellungen wurden noch nicht gespeichert.", "Los ajustes modificados aún no se han guardado."},  // src/ui/ui_settings.cpp:2413
+{"Verwerfen", "Descartar"},  // src/ui/ui_settings.cpp:2413
+{"Zigbee-Modul nicht verbunden.", "Módulo Zigbee no conectado."},  // src/ui/ui_settings.cpp:2429
+{"Gesendet – das Gerät übernimmt die Einstellungen.", "Enviado – el dispositivo aplica los ajustes."},  // src/ui/ui_settings.cpp:2433
+{"Name des Geräts", "Nombre del dispositivo"},  // src/ui/ui_settings.cpp:2447
+{"z. B. „Bewegung Flur“ oder „Taster Bett“. Leer lassen = Modellname.", "p. ej. «Movimiento pasillo» o «Pulsador cama». Vacío = nombre del modelo."},  // src/ui/ui_settings.cpp:2448
+{"Das Gerät ", "El dispositivo "},  // src/ui/ui_settings.cpp:2459
+{" wird abgemeldet und vergessen. Zum erneuten Verwenden neu anlernen.", " se da de baja y se olvida. Para volver a usarlo, emparéjelo de nuevo."},  // src/ui/ui_settings.cpp:2459
+{"Gerät entfernen?", "¿Quitar dispositivo?"},  // src/ui/ui_settings.cpp:2460
+{"Gerät entfernt.", "Dispositivo eliminado."},  // src/ui/ui_settings.cpp:2463
+{"Wert von %g bis %g%s%s", "Valor de %g a %g%s%s"},  // src/ui/ui_settings.cpp:2481
+{"Wert außerhalb des erlaubten Bereichs.", "Valor fuera del rango permitido."},  // src/ui/ui_settings.cpp:2492
+{"Zurück zur Liste", "Volver a la lista"},  // src/ui/ui_settings.cpp:2530
+{"Aktuelle Werte", "Valores actuales"},  // src/ui/ui_settings.cpp:2537
+{"Noch keine Werte – das Gerät meldet sich bei der nächsten Änderung.", "Aún no hay valores – el dispositivo informa en el próximo cambio."},  // src/ui/ui_settings.cpp:2540
+{"Werden vom Funkmodul geladen …", "Cargando desde el módulo de radio …"},  // src/ui/ui_settings.cpp:2549
+{"Dieses Gerät hat keine Einstellungen.", "Este dispositivo no tiene ajustes."},  // src/ui/ui_settings.cpp:2551
+{"Mit * markiert: geändert, noch nicht gespeichert.", "Marcado con *: cambiado, aún sin guardar."},  // src/ui/ui_settings.cpp:2573
+{"Speichern", "Guardar"},  // src/ui/ui_settings.cpp:2578
+{"Gerät entfernen", "Eliminar dispositivo"},  // src/ui/ui_settings.cpp:2580
+{"Zigbee-Netz neu bilden?", "¿Formar de nuevo la red Zigbee?"},  // src/ui/ui_settings.cpp:2583
+{"Alle Geräte verlieren die Verbindung und müssen neu angelernt werden. Nur bei Störungen nötig.", "Todos los dispositivos pierden la conexión y hay que emparejarlos de nuevo. Solo necesario en caso de fallos."},  // src/ui/ui_settings.cpp:2584
+{"Neu bilden", "Formar de nuevo"},  // src/ui/ui_settings.cpp:2584
+{"Netz wird neu gebildet …", "Formando la red de nuevo …"},  // src/ui/ui_settings.cpp:2587
+{"Zigbee", "Zigbee"},  // src/ui/ui_settings.cpp:2602
+{"Zigbee-Geräte (Lampen, Steckdosen, Sensoren) direkt am Panel – über das Funkmodul ESP32-H2 im Steckplatz auf der Rückseite, ohne Zigbee2MQTT und ohne Broker.", "Dispositivos Zigbee (lámparas, enchufes, sensores) directamente en el panel – mediante el módulo de radio ESP32-H2 en la ranura trasera, sin Zigbee2MQTT y sin broker."},  // src/ui/ui_settings.cpp:2602
+{"Zigbee-Modul", "Módulo Zigbee"},  // src/ui/ui_settings.cpp:2611
+{"Funkmodul im Steckplatz verwenden", "Usar el módulo de radio de la ranura"},  // src/ui/ui_settings.cpp:2612
+{"Funkmodul", "Módulo de radio"},  // src/ui/ui_settings.cpp:2622
+{"Modul", "Módulo"},  // src/ui/ui_settings.cpp:2624
+{"Zigbee-Netz", "Red Zigbee"},  // src/ui/ui_settings.cpp:2625
+{"Anlernen", "Emparejar"},  // src/ui/ui_settings.cpp:2626
+{"Anlernen beenden", "Finalizar emparejamiento"},  // src/ui/ui_settings.cpp:2629
+{"Gerät anlernen", "Emparejar dispositivo"},  // src/ui/ui_settings.cpp:2629
+{"„Gerät anlernen“ öffnet das Netz für 3 Minuten. Dann das Gerät in den Kopplungsmodus bringen (meist Taste lange drücken oder Lampe mehrmals aus- und einschalten). Das Modul fragt neue Geräte selbst ab und richtet die Meldungen ein.", "«Emparejar dispositivo» abre la red durante 3 minutos. Luego ponga el dispositivo en modo de emparejamiento (normalmente mantener pulsada la tecla o apagar y encender la lámpara varias veces). El módulo consulta los dispositivos nuevos y configura los avisos."},  // src/ui/ui_settings.cpp:2632
+{"Noch keine Geräte angelernt.", "Aún no hay dispositivos emparejados."},  // src/ui/ui_settings.cpp:2642
+{"Ohne Funkmodul keine Geräte.", "Sin módulo de radio no hay dispositivos."},  // src/ui/ui_settings.cpp:2642
+{"Gerät antippen: Werte, Einstellungen, Name, Entfernen.", "Toque un dispositivo: valores, ajustes, nombre, eliminar."},  // src/ui/ui_settings.cpp:2653
+{"Meldungen des Moduls", "Mensajes del módulo"},  // src/ui/ui_settings.cpp:2658
+{"Netz neu bilden", "Formar de nuevo la red"},  // src/ui/ui_settings.cpp:2664
+{"Füllstand per Bluetooth. Wähle, welche Geräte das Panel auswerten soll – was aus ist, wird nicht gesucht und belastet Funk und WLAN nicht.", "Nivel de llenado por Bluetooth. Elija qué dispositivos debe evaluar el panel – lo que está apagado no se busca y no carga la radio ni el WiFi."},  // src/ui/ui_settings.cpp:2708
+{"Gas und Heizung", "Gas y calefacción"},  // src/ui/ui_settings.cpp:2711
+{"Füllstand und Heizung per Bluetooth. Wähle, welche Geräte das Panel auswerten soll – was aus ist, wird nicht gesucht und belastet Funk und WLAN nicht.", "Niveles y calefacción por Bluetooth. Elija qué dispositivos debe leer el panel – los desactivados no se buscan y no cargan la radio ni el Wi-Fi."},  // src/ui/ui_settings.cpp:2711
+{"Gasflaschen, bis zu vier", "Bombonas de gas, hasta cuatro"},  // src/ui/ui_settings.cpp:2714
+{"Gas- und Tanksensoren, bis zu vier", "Sensores de gas y depósito, hasta cuatro"},  // src/ui/ui_settings.cpp:2715
+{"Heizung, Boiler und Klima über das Bedienteil", "Calefacción, calentador y climatización mediante el panel de control"},  // src/ui/ui_settings.cpp:2716
+{"Heizung und Boiler über die klassische iNet Box (Beta)", "Calefacción y agua caliente con la iNet Box clásica (beta)"},  // src/ui/ui_settings.cpp:2717
+{"Kachel anlegen?", "¿Crear mosaico?"},  // src/ui/ui_settings.cpp:2756
+{"Soll „", "¿Debe «"},  // src/ui/ui_settings.cpp:2756
+{"“ als Kachel auf den Hauptbildschirm?", "» ir como mosaico a la pantalla principal?"},  // src/ui/ui_settings.cpp:2756
+{"Kachel anlegen", "Crear mosaico"},  // src/ui/ui_settings.cpp:2757
+{"Kachel angelegt. Position und Größe änderst du im Editor.", "Mosaico creado. La posición y el tamaño se cambian en el editor."},  // src/ui/ui_settings.cpp:2762
+{"Dieses Gerät ist schon eingerichtet.", "Este dispositivo ya está configurado."},  // src/ui/ui_settings.cpp:2804
+{"Schlüssel für ", "Clave para"},  // src/ui/ui_settings.cpp:2808
+{"32 Zeichen aus VictronConnect: Einstellungen > Produktinfo > Instant Readout > Details anzeigen.", "32 caracteres de VictronConnect: Ajustes > Información del producto > Instant Readout > Mostrar detalles."},  // src/ui/ui_settings.cpp:2809
+{"Eingerichtet. Die Werte erscheinen in wenigen Sekunden.", "Configurado. Los valores aparecen en pocos segundos."},  // src/ui/ui_settings.cpp:2813
+{"Es sind schon sechs Victron-Geräte eingerichtet.", "Ya hay seis dispositivos Victron configurados."},  // src/ui/ui_settings.cpp:2823
+{"Suche läuft. Victron-Geräte erscheinen meist nach wenigen Sekunden.", "Buscando. Los dispositivos Victron suelen aparecer en pocos segundos."},  // src/ui/ui_settings.cpp:2827
+{"Super B verlangt beim Koppeln eine PIN – sie steht auf dem Akku bzw. in der Anleitung.", "Super B pide un PIN al emparejar – está en la batería o en el manual."},  // src/ui/ui_settings.cpp:2874
+{"Nur nötig, wenn der Akku beim Koppeln eine PIN verlangt (steht auf dem Akku bzw. in der Anleitung). Meist leer lassen. Später änderbar: Akku antippen > PIN.", "Solo necesario si la batería pide un PIN al emparejar (está en la batería o en el manual). Normalmente déjelo vacío. Se puede cambiar después: tocar la batería > PIN."},  // src/ui/ui_settings.cpp:2875
+{"Eingerichtet – das Panel verbindet sich gleich.", "Configurado – el panel se conecta en seguida."},  // src/ui/ui_settings.cpp:2882
+{"Eingerichtet – das Panel koppelt gleich mit PIN.", "Configurado – el panel se empareja en seguida con PIN."},  // src/ui/ui_settings.cpp:2883
+{"Name der Power Station", "Nombre de la Power Station"},  // src/ui/ui_settings.cpp:2900
+{"Name des Sensors", "Nombre del sensor"},  // src/ui/ui_settings.cpp:2900
+{"Name des Akkus", "Nombre de la batería"},  // src/ui/ui_settings.cpp:2901
+{"Zum Beispiel „Kühlschrank“ oder „Frischwasser“.", "Por ejemplo «Nevera» o «Agua limpia»."},  // src/ui/ui_settings.cpp:2902
+{"Zum Beispiel „Standheizung“. Die App des Herstellers vorher schließen – das Gerät spricht nur mit einem Gerät.", "Por ejemplo «Calefactor estacionario». Cierre antes la app del fabricante – el dispositivo solo habla con un aparato."},  // src/ui/ui_settings.cpp:2903
+{"Zum Beispiel „Kühlbox“. Die App des Herstellers vorher schließen – das Gerät spricht nur mit einem Gerät.", "Por ejemplo «Nevera». Cierre antes la app del fabricante – el aparato solo habla con un dispositivo."},  // src/ui/ui_settings.cpp:2904
+{"Zum Beispiel „Bordbatterie“. Die App des Herstellers vorher schließen – der Akku spricht nur mit einem Gerät.", "Por ejemplo «Batería de servicio». Cierre antes la app del fabricante – la batería solo habla con un aparato."},  // src/ui/ui_settings.cpp:2905
+{"Kein Platz mehr – es sind schon so viele Bluetooth-Geräte eingerichtet, wie möglich sind.", "No queda espacio – ya están configurados todos los dispositivos Bluetooth posibles."},  // src/ui/ui_settings.cpp:2926
+{"Suche läuft (1 Minute). Die App des Herstellers vorher schließen.", "Búsqueda en curso (1 minuto). Cierre antes la app del fabricante."},  // src/ui/ui_settings.cpp:2930
+{"EcoFlow-Benutzer-ID", "ID de usuario de EcoFlow"},  // src/ui/ui_settings.cpp:2935
+{"Die Benutzer-ID des EcoFlow-Kontos, an das die Power Station gebunden ist. Bequemer: im Editor unter „Power Stations“ mit E-Mail und Passwort anmelden – dann wird sie automatisch eingetragen. Leer = löschen.", "El ID de usuario de la cuenta EcoFlow a la que está vinculada la Power Station. Más cómodo: inicie sesión en el editor en «Power Stations» con correo y contraseña – se introduce automáticamente. Vacío = borrar."},  // src/ui/ui_settings.cpp:2936
+{"Benutzer-ID gelöscht.", "ID de usuario borrado."},  // src/ui/ui_settings.cpp:2942
+{"Benutzer-ID gespeichert.", "ID de usuario guardado."},  // src/ui/ui_settings.cpp:2942
+{"Power Stations", "Power Stations"},  // src/ui/ui_settings.cpp:2953
+{"Bluetti, Allpowers, Anker SOLIX, EcoFlow und BrightEMS (Fossibot, AFERIY) per Bluetooth – ungetestet. Die App des Herstellers vorher schließen; Anker: beim ersten Verbinden ggf. die Taste an der Power Station drücken. Antippen zeigt alle Werte; dort lassen sich AC- und DC-Ausgang ein- und ausschalten.", "Bluetti, Allpowers, Anker SOLIX, EcoFlow y BrightEMS (Fossibot, AFERIY) por Bluetooth – sin probar. Cierre antes la app del fabricante; Anker: al conectar por primera vez quizá haya que pulsar la tecla de la Power Station. Tocar muestra todos los valores; allí se pueden encender y apagar las salidas AC y DC."},  // src/ui/ui_settings.cpp:2953
+{"Sensoren", "Sensores"},  // src/ui/ui_settings.cpp:2958
+{"Bluetooth-Sensoren – ungetestet: Ruuvi, SwitchBot (Meter, Meter Plus, Outdoor), BTHome (Shelly BLU, Xiaomi mit pvvx-Firmware …), Simarine STRx und SuperSense-Tankmodul. Sie senden nur, das Panel hört zu. Verschlüsselte BTHome- und Simarine-Sensoren brauchen den Schlüssel (32 Zeichen) als PIN.", "Sensores Bluetooth – sin probar: Ruuvi, SwitchBot (Meter, Meter Plus, Outdoor), BTHome (Shelly BLU, Xiaomi con firmware pvvx …), Simarine STRx y módulo de depósito SuperSense. Solo emiten, el panel escucha. Los sensores BTHome y Simarine cifrados necesitan la clave (32 caracteres) como PIN."},  // src/ui/ui_settings.cpp:2958
+{"Kompressor-Kühlboxen und -Kühlschränke mit Bluetooth – ungetestet: Alpicool, IceCube/Plug-in Festivals, Bodega, Brass Monkey. Bedienen im Fenster der Kachel. Die App des Herstellers vorher schließen.", "Neveras y frigoríficos de compresor con Bluetooth – sin probar: Alpicool, IceCube/Plug-in Festivals, Bodega, Brass Monkey. Manejo en la ventana del mosaico. Cierre antes la app del fabricante."},  // src/ui/ui_settings.cpp:2964
+{"Akkus (BMS)", "Baterías (BMS)"},  // src/ui/ui_settings.cpp:2967
+{"Akkus mit eigenem Bluetooth-BMS. Die App des Herstellers vorher schließen – der Akku spricht nur mit einem Gerät. Das Panel liest nur Werte und schaltet am Akku nichts.", "Baterías con BMS Bluetooth propio. Cierre antes la app del fabricante – la batería solo habla con un aparato. El panel solo lee valores y no conmuta nada en la batería."},  // src/ui/ui_settings.cpp:2967
+{"China-Dieselheizungen (Vevor, Hcalory, HeaterCC/AirHeater, Booyood/Nordkapp) – ungetestet. Bedienen im Fenster der Kachel.", "Calefactores diésel chinos (Vevor, Hcalory, HeaterCC/AirHeater, Booyood/Nordkapp) – sin probar. Manejo en la ventana del mosaico."},  // src/ui/ui_settings.cpp:2970
+{"Akkus auswerten", "Evaluar baterías"},  // src/ui/ui_settings.cpp:2975
+{"Bluetooth-Geräte auswerten", "Evaluar dispositivos Bluetooth"},  // src/ui/ui_settings.cpp:2975
+{"Super B, Power Quarry, Daly, JBD, JK, LiTime, Renogy (auch Laderegler, DC-DC-Lader, Wechselrichter, Shunt), Eco-Worthy, ANT, Vatrer – nur lesen", "Super B, Power Quarry, Daly, JBD, JK, LiTime, Renogy (también reguladores de carga, cargadores DC-DC, inversores, shunt), Eco-Worthy, ANT, Vatrer – solo lectura"},  // src/ui/ui_settings.cpp:2976
+{"Ein Schalter für Akkus, Power Stations, Sensoren, Heizung und Kühlbox", "Un interruptor para baterías, Power Stations, sensores, calefacción y nevera"},  // src/ui/ui_settings.cpp:2978
+{"Noch keine Power Station eingerichtet.", "Aún no hay ninguna Power Station configurada."},  // src/ui/ui_settings.cpp:2998
+{"Noch kein Sensor eingerichtet.", "Aún no hay ningún sensor configurado."},  // src/ui/ui_settings.cpp:2998
+{"Noch keine Heizung eingerichtet.", "Aún no hay calefactor configurado."},  // src/ui/ui_settings.cpp:2999
+{"Noch keine Kühlbox eingerichtet.", "Aún no hay nevera configurada."},  // src/ui/ui_settings.cpp:2999
+{"Noch kein Akku eingerichtet.", "Aún no hay ninguna batería configurada."},  // src/ui/ui_settings.cpp:3000
+{"gespeichert ", "guardado "},  // src/ui/ui_settings.cpp:3004
+{"nicht eingetragen", "no introducido"},  // src/ui/ui_settings.cpp:3004
+{"Power Stations suchen", "Buscar Power Stations"},  // src/ui/ui_settings.cpp:3010
+{"Sensoren suchen", "Buscar sensores"},  // src/ui/ui_settings.cpp:3010
+{"Heizung suchen", "Buscar calefactor"},  // src/ui/ui_settings.cpp:3011
+{"Kühlbox suchen", "Buscar nevera"},  // src/ui/ui_settings.cpp:3011
+{"Akkus suchen", "Buscar baterías"},  // src/ui/ui_settings.cpp:3011
+{"Gefunden (Suche läuft …)", "Encontrado (búsqueda en curso …)"},  // src/ui/ui_settings.cpp:3017
+{"Gefunden", "Encontrado"},  // src/ui/ui_settings.cpp:3017
+{"Noch nichts gefunden. Power Station eingeschaltet, Bluetooth an, in der Nähe?", "Aún no se ha encontrado nada. ¿Power Station encendida, Bluetooth activado, cerca?"},  // src/ui/ui_settings.cpp:3020
+{"Noch nichts gefunden. Sensor in der Nähe? Manche senden nur alle paar Sekunden.", "Aún no se ha encontrado nada. ¿Sensor cerca? Algunos solo emiten cada pocos segundos."},  // src/ui/ui_settings.cpp:3021
+{"Noch nichts gefunden. Gerät eingeschaltet und in der Nähe? App des Herstellers geschlossen?", "Aún no se ha encontrado nada. ¿Dispositivo encendido y cerca? ¿App del fabricante cerrada?"},  // src/ui/ui_settings.cpp:3022
+{"Noch nichts gefunden. Akku eingeschaltet und in der Nähe?", "Aún no se ha encontrado nada. ¿Batería encendida y cerca?"},  // src/ui/ui_settings.cpp:3023
+{"CAN-Bus", "Bus CAN"},  // src/ui/ui_settings.cpp:3028
+{"Suche den Cerbo GX im Netz … (bis etwa 20 Sekunden)", "Buscando el Cerbo GX en la red … (hasta unos 20 segundos)"},  // src/ui/ui_settings.cpp:3044
+{"Suche läuft schon.", "La búsqueda ya está en curso."},  // src/ui/ui_settings.cpp:3045
+{"Adresse des Cerbo GX", "Dirección del Cerbo GX"},  // src/ui/ui_settings.cpp:3050
+{"IP-Adresse oder Name, z. B. 192.168.1.50. Leer = Cerbo GX aus. Am GX: Einstellungen > Dienste > MQTT einschalten.", "Dirección IP o nombre, p. ej. 192.168.1.50. Vacío = Cerbo GX desactivado. En el GX: Ajustes > Servicios > activar MQTT."},  // src/ui/ui_settings.cpp:3051
+{"Cerbo GX ausgeschaltet.", "Cerbo GX desactivado."},  // src/ui/ui_settings.cpp:3060
+{"Gespeichert, verbinde …", "Guardado, conectando …"},  // src/ui/ui_settings.cpp:3060
+{"Passwort des Cerbo GX", "Contraseña del Cerbo GX"},  // src/ui/ui_settings.cpp:3068
+{"Nur nötig, wenn am GX ein Passwort für das lokale Netz gesetzt ist. Leer = kein Passwort.", "Solo es necesario si el GX tiene una contraseña para la red local. Vacío = sin contraseña."},  // src/ui/ui_settings.cpp:3069
+{"Gespeichert, verbinde neu …", "Guardado, reconectando …"},  // src/ui/ui_settings.cpp:3076
+{"Cerbo GX (MQTT)", "Cerbo GX (MQTT)"},  // src/ui/ui_settings.cpp:3089
+{"im Netz suchen und eintragen", "buscar en la red e introducir"},  // src/ui/ui_settings.cpp:3094
+{"Automatisch suchen", "Buscar automáticamente"},  // src/ui/ui_settings.cpp:3095
+{"Solar, Netz, Ladegerät, Batterie und DC-System vom Cerbo GX (Venus OS). Am GX unter Einstellungen > Dienste > MQTT einschalten, dann „Automatisch suchen“ oder die IP-Adresse von Hand eintragen. Die Kacheln setzt du danach im Editor.", "Solar, red, cargador, batería y sistema DC del Cerbo GX (Venus OS). En el GX active Ajustes > Servicios > MQTT, luego «Buscar automáticamente» o introduzca la IP a mano. Los mosaicos se colocan después en el editor."},  // src/ui/ui_settings.cpp:3105
+{"SmartSolar, SmartShunt, BMV und Orion per Bluetooth („Instant Readout“). Das Panel hört nur mit – VictronConnect und ein GX bleiben ungestört. Pro Gerät brauchst du den Schlüssel aus VictronConnect: Einstellungen > Produktinfo > Instant Readout > Details anzeigen.", "SmartSolar, SmartShunt, BMV y Orion por Bluetooth («Instant Readout»). El panel solo escucha – VictronConnect y un GX no se ven afectados. Para cada dispositivo necesita la clave de VictronConnect: Ajustes > Información del producto > Instant Readout > Mostrar detalles."},  // src/ui/ui_settings.cpp:3117
+{"Bluetooth (Instant Readout)", "Bluetooth (Instant Readout)"},  // src/ui/ui_settings.cpp:3122
+{"Victron auswerten", "Leer Victron"},  // src/ui/ui_settings.cpp:3124
+{"Aus = das Panel sucht und lauscht nicht nach Victron-Geräten", "Apagado = el panel no busca ni escucha dispositivos Victron"},  // src/ui/ui_settings.cpp:3124
+{"Noch kein Victron-Gerät eingerichtet.", "Aún no hay ningún dispositivo Victron configurado."},  // src/ui/ui_settings.cpp:3132
+{"Geräte suchen", "Buscar dispositivos"},  // src/ui/ui_settings.cpp:3137
+{"Gefundene Geräte (Suche läuft …)", "Dispositivos encontrados (buscando …)"},  // src/ui/ui_settings.cpp:3141
+{"Noch nichts gefunden. Ist Bluetooth am Gerät eingeschaltet?", "Nada encontrado todavía. ¿Está activado el Bluetooth en el dispositivo?"},  // src/ui/ui_settings.cpp:3143
+{"IP-Adresse", "Dirección IP"},  // src/ui/ui_settings.cpp:3200
+{"WLAN-Signal", "Señal Wi-Fi"},  // src/ui/ui_settings.cpp:3200
+{"Geräteliste", "Lista de dispositivos"},  // src/ui/ui_settings.cpp:3200
+{"Touch", "Táctil"},  // src/ui/ui_settings.cpp:3201
+{"Freier Speicher", "Memoria libre"},  // src/ui/ui_settings.cpp:3201
+{"Aus – zum Einschalten antippen. Ab Werk aus.", "Apagado – tocar para encender. Apagado de fábrica."},  // src/ui/ui_settings.cpp:3208
+{"Schreibt auf die SD-Karte: ", "Escribe en la tarjeta SD: "},  // src/ui/ui_settings.cpp:3209
+{"An – SD-Karte wird eingebunden …", "Encendido – montando la tarjeta SD …"},  // src/ui/ui_settings.cpp:3210
+{"An – keine SD-Karte, nur die letzten 64 KB im Arbeitsspeicher (im Editor unter Info ansehen).", "Encendido – sin tarjeta SD, solo los últimos 64 KB en la memoria de trabajo (ver en el editor en Info)."},  // src/ui/ui_settings.cpp:3211
+{"Debug-Log läuft – alle Meldungen werden mitgeschrieben.", "Registro de depuración activo – se registran todos los mensajes."},  // src/ui/ui_settings.cpp:3217
+{"Debug-Log ist aus.", "El registro de depuración está apagado."},  // src/ui/ui_settings.cpp:3217
+{"aus (einschalten im Editor unter Netzwerk)", "apagado (activar en el editor en Red)"},  // src/ui/ui_settings.cpp:3226
+{" – passend wäre ", ""},  // src/ui/ui_settings.cpp:3236
+{" (passend)", ""},  // src/ui/ui_settings.cpp:3236
+{" – Update läuft …", ""},  // src/ui/ui_settings.cpp:3237
+{"oder http://%s.local/", "o http://%s.local/"},  // src/ui/ui_settings.cpp:3247
+{" (Bridge offline)", " (Bridge offline)"},  // src/ui/ui_settings.cpp:3255
+{"Zustände werden neu abgefragt.", "Se vuelven a consultar los estados."},  // src/ui/ui_settings.cpp:3276
+{"Panel neu starten?", "¿Reiniciar el panel?"},  // src/ui/ui_settings.cpp:3280
+{"Das dauert etwa zehn Sekunden.", "Tarda unos diez segundos."},  // src/ui/ui_settings.cpp:3280
+{"Neu starten", "Reiniciar"},  // src/ui/ui_settings.cpp:3280
+{"Funkmodul-Update läuft – bitte warten, das Panel startet danach neu.", ""},  // src/ui/ui_settings.cpp:3291
+{"Funkmodul aktualisieren?", ""},  // src/ui/ui_settings.cpp:3294
+{"Lädt die passende Firmware aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.", ""},  // src/ui/ui_settings.cpp:3295
+{"Aktualisieren", ""},  // src/ui/ui_settings.cpp:3296
+{"Funkmodul aus SD-Datei aktualisieren?", ""},  // src/ui/ui_settings.cpp:3299
+{"Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.", ""},  // src/ui/ui_settings.cpp:3299
+{"Layout-Editor im Browser", "Editor de diseño en el navegador"},  // src/ui/ui_settings.cpp:3312
+{"Zustände neu abfragen", "Volver a consultar estados"},  // src/ui/ui_settings.cpp:3321
+{"Funkmodul (ESP32-C6)", ""},  // src/ui/ui_settings.cpp:3324
+{"Firmware im Funkchip", ""},  // src/ui/ui_settings.cpp:3327
+{"Funkmodul aktualisieren", ""},  // src/ui/ui_settings.cpp:3331
+{"Aus SD-Datei c6.bin", ""},  // src/ui/ui_settings.cpp:3332
+{"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, lädt das Panel die richtige aus dem Internet und schreibt sie selbst – nur auf Knopfdruck, danach Neustart.", ""},  // src/ui/ui_settings.cpp:3334
+{"Fehlersuche (Debug-Log)", "Diagnóstico (registro de depuración)"},  // src/ui/ui_settings.cpp:3342
+{"Debug-Log auf die SD-Karte schreiben", "Escribir el registro de depuración en la tarjeta SD"},  // src/ui/ui_settings.cpp:3347
+{"Alle Meldungen mit Uhrzeit, alle 60 s Speicher, WLAN und Verbindungen. Dateien je bis 1 MB, die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen → Info.", "Todos los mensajes con hora, cada 60 s memoria, WiFi y conexiones. Archivos de hasta 1 MB cada uno, los 10 últimos. Ver y descargar en el editor en Ajustes → Info."},  // src/ui/ui_settings.cpp:3358
+{"Projekt auf GitHub", "Proyecto en GitHub"},  // src/ui/ui_settings.cpp:3371
+{"Unterstütze das Projekt", "Apoya el proyecto"},  // src/ui/ui_settings.cpp:3372
+{"Gefällt dir das Panel? Über eine kleine Spende freue ich mich:", "¿Te gusta el panel? Me alegraría una pequeña donación:"},  // src/ui/ui_settings.cpp:3379
+{"Suche läuft (2 Minuten). Bluetooth muss am Shelly an sein (Shelly-App > Einstellungen > Bluetooth).", "Búsqueda en curso (2 minutos). El Bluetooth debe estar activado en el Shelly (app Shelly > Ajustes > Bluetooth)."},  // src/ui/ui_settings.cpp:3408
+{"Noch keine Kanäle – die erste Verbindung zum Shelly steht noch aus.", "Aún no hay canales – falta la primera conexión con el Shelly."},  // src/ui/ui_settings.cpp:3417
+{"Kacheln angelegt.", "Mosaicos creados."},  // src/ui/ui_settings.cpp:3421
+{"Passwort des Shelly", "Contraseña del Shelly"},  // src/ui/ui_settings.cpp:3435
+{"Nur nötig, wenn am Shelly ein Passwort gesetzt ist (Shelly-App > Einstellungen > Authentifizierung). Meist leer lassen. Später änderbar: Shelly antippen.", "Solo necesario si el Shelly tiene contraseña (app Shelly > Ajustes > Autenticación). Normalmente déjelo vacío. Se puede cambiar después: tocar el Shelly."},  // src/ui/ui_settings.cpp:3436
+{"Eingerichtet – das Panel verbindet sich gleich. Danach „Kacheln anlegen“.", "Configurado – el panel se conecta en seguida. Después «Crear mosaicos»."},  // src/ui/ui_settings.cpp:3442
+{"Dieser Shelly ist schon eingerichtet.", "Este Shelly ya está configurado."},  // src/ui/ui_settings.cpp:3453
+{"Name des Shelly", "Nombre del Shelly"},  // src/ui/ui_settings.cpp:3457
+{"Zum Beispiel „Außenlicht“ oder „Wasserpumpe“.", "Por ejemplo «Luz exterior» o «Bomba de agua»."},  // src/ui/ui_settings.cpp:3458
+{"Shelly umbenennen", "Renombrar Shelly"},  // src/ui/ui_settings.cpp:3471
+{"Diesen Shelly entfernen", "Eliminar este Shelly"},  // src/ui/ui_settings.cpp:3474
+{"Entfernt.", "Eliminado."},  // src/ui/ui_settings.cpp:3478
+{"Wie in der Shelly-App unter Authentifizierung. Leer = kein Passwort.", "Como en la app Shelly en Autenticación. Vacío = sin contraseña."},  // src/ui/ui_settings.cpp:3490
+{"Gespeichert – das Panel meldet sich gleich neu an.", "Guardado – el panel vuelve a iniciar sesión en seguida."},  // src/ui/ui_settings.cpp:3495
+{"noch nicht verbunden", "aún no conectado"},  // src/ui/ui_settings.cpp:3502
+{" %.0f W", " %.0f W"},  // src/ui/ui_settings.cpp:3511
+{"keine Kanäle", "sin canales"},  // src/ui/ui_settings.cpp:3515
+{"Shelly per Bluetooth (Beta)", "Shelly por Bluetooth (Beta)"},  // src/ui/ui_settings.cpp:3519
+{"Shelly Gen2, Gen3 und Gen4 (Plus, Pro, Mini …) ohne WLAN schalten – das Panel verbindet sich kurz per Bluetooth (Stand alle 30 s, Schalten sofort, dauert 1–2 s). Gen1 hat kein Bluetooth: dafür Shelly über MQTT.", "Conmutar Shelly Gen2, Gen3 y Gen4 (Plus, Pro, Mini …) sin WiFi – el panel se conecta brevemente por Bluetooth (estado cada 30 s, conmutación inmediata, tarda 1–2 s). Gen1 no tiene Bluetooth: para ellos, Shelly por MQTT."},  // src/ui/ui_settings.cpp:3520
+{"Shellys per Bluetooth", "Shellys por Bluetooth"},  // src/ui/ui_settings.cpp:3526
+{"Shellys suchen", "Buscar Shellys"},  // src/ui/ui_settings.cpp:3538
+{"Eingerichtet", "Configurado"},  // src/ui/ui_settings.cpp:3542
+{"gesetzt – antippen zum Ändern", "establecida – tocar para cambiar"},  // src/ui/ui_settings.cpp:3549
+{"VERLANGT – antippen zum Eintragen", "REQUERIDA – tocar para introducir"},  // src/ui/ui_settings.cpp:3549
+{"Gefundene Shellys (Suche läuft)", "Shellys encontrados (búsqueda en curso)"},  // src/ui/ui_settings.cpp:3555
+{"Gefundene Shellys", "Shellys encontrados"},  // src/ui/ui_settings.cpp:3555
+{"Noch keiner gefunden … Shelly in der Nähe und Bluetooth an?", "Aún no se ha encontrado ninguno … ¿Shelly cerca y Bluetooth activado?"},  // src/ui/ui_settings.cpp:3557
+{" · schon eingerichtet", " · ya configurado"},  // src/ui/ui_settings.cpp:3561
+{"Sicherung läuft …", "Copia de seguridad en curso …"},  // src/ui/ui_settings.cpp:3603
+{"Sicherung liegt auf der SD-Karte.", "La copia de seguridad está en la tarjeta SD."},  // src/ui/ui_settings.cpp:3606
+{"Diese Sicherung ist unvollständig.", "Esta copia de seguridad está incompleta."},  // src/ui/ui_settings.cpp:3616
+{"Layout, Einstellungen und Hintergründe werden durch den Stand vom ", "El diseño, los ajustes y los fondos se sustituyen por el estado del"},  // src/ui/ui_settings.cpp:3620
+{" ersetzt. Danach startet das Panel neu.", ". Después el panel se reinicia."},  // src/ui/ui_settings.cpp:3621
+{"Sicherung einspielen?", "¿Restaurar copia de seguridad?"},  // src/ui/ui_settings.cpp:3622
+{"Einspielen", "Restaurar"},  // src/ui/ui_settings.cpp:3622
+{"Sicherung wird eingespielt …", "Restaurando copia de seguridad …"},  // src/ui/ui_settings.cpp:3623
+{"Die Sicherung vom ", "La copia de seguridad del"},  // src/ui/ui_settings.cpp:3640
+{" wird von der SD-Karte entfernt.", " se borrará de la tarjeta SD."},  // src/ui/ui_settings.cpp:3640
+{"Sicherung löschen?", "¿Borrar copia de seguridad?"},  // src/ui/ui_settings.cpp:3641
+{"Löschen", "Borrar"},  // src/ui/ui_settings.cpp:3641
+{"Sicherung", "Copia de seguridad"},  // src/ui/ui_settings.cpp:3649
+{"Sichert Layout, Namen, alle Einstellungen, Gasflaschen, Victron-Geräte, Logo und Hintergründe auf die microSD-Karte. Achtung: WLAN- und MQTT-Passwörter stehen dort lesbar.", "Guarda el diseño, los nombres, todos los ajustes, las bombonas, los dispositivos Victron, el logo y los fondos en la tarjeta microSD. Atención: las contraseñas de Wi-Fi y MQTT quedan legibles allí."},  // src/ui/ui_settings.cpp:3650
+{"SD-Karte", "Tarjeta SD"},  // src/ui/ui_settings.cpp:3654
+{"Karte (FAT32 oder exFAT) einstecken und das Panel neu starten.", "Inserte una tarjeta (FAT32 o exFAT) y reinicie el panel."},  // src/ui/ui_settings.cpp:3655
+{" frei von ", " libres de"},  // src/ui/ui_settings.cpp:3661
+{"Jetzt sichern", "Hacer copia ahora"},  // src/ui/ui_settings.cpp:3664
+{"Tippen zum Einspielen", "Toque para restaurar"},  // src/ui/ui_settings.cpp:3666
+{"Noch keine Sicherung auf der Karte.", "Aún no hay ninguna copia en la tarjeta."},  // src/ui/ui_settings.cpp:3670
+{"%d Hintergrund", "%d fondo"},  // src/ui/ui_settings.cpp:3676
+{"%d Hintergründe", "%d fondos"},  // src/ui/ui_settings.cpp:3676
+{"unvollständig", "incompleta"},  // src/ui/ui_settings.cpp:3677
+{"Regel „%s“ ausgeführt", "Regla «%s» ejecutada"},  // src/ui/ui_settings.cpp:3699
+{"Regeln", "Reglas"},  // src/ui/ui_settings.cpp:3705
+{"Automatisch schalten: wenn etwas passiert (Taster, Bewegungsmelder, Gerät, Uhrzeit), und falls eine Bedingung stimmt, dann Aktionen ausführen. Angelegt und bearbeitet werden Regeln im Web-Editor (Einstellungen > Regeln) mit Bausteinen.", "Conmutar automáticamente: cuando ocurre algo (pulsador, detector de movimiento, dispositivo, hora) y se cumple una condición, se ejecutan acciones. Las reglas se crean y editan con bloques en el editor web (Ajustes > Reglas)."},  // src/ui/ui_settings.cpp:3705
+{"Noch keine Regel angelegt.", "Aún no hay ninguna regla."},  // src/ui/ui_settings.cpp:3709
+{"Pfeil: Regel sofort ausführen (ohne Auslöser und Bedingung). Schalter: Regel an/aus.", "Flecha: ejecutar la regla ahora (sin disparador ni condición). Interruptor: regla activada/desactivada."},  // src/ui/ui_settings.cpp:3736
+{"Fahrzeug", "Vehículo"},  // src/ui/ui_settings.cpp:3761
+{"Shelly (BT)", "Shelly (BT)"},  // src/ui/ui_settings.cpp:3761
+{"IP-Adresse ", "Dirección IP"},  // src/ui/ui_settings.cpp:3930
+{"Panel-WLAN 192.168.4.1", "Wi-Fi del panel 192.168.4.1"},  // src/ui/ui_settings.cpp:3931
 {"über 10 Tage", "más de 10 días"},  // src/ui/ui_victron.cpp:61
 {"  ·  heute ", "  ·  hoy"},  // src/ui/ui_victron.cpp:134
 {"Batteriefühler", "Sensor de batería"},  // src/ui/ui_victron.cpp:141
@@ -2207,12 +2501,10 @@
 {"  ·  AC aus", "  ·  AC apagado"},  // src/ui/ui_victron.cpp:200
 {"  ·  Zellen ", "  ·  Celdas "},  // src/ui/ui_victron.cpp:213
 {"Fehler – Heizung prüfen", "Error – compruebe la calefacción"},  // src/ui/ui_victron.cpp:220
-{"Pause", "Pausa"},  // src/ui/ui_victron.cpp:253
 {"Antippen: abspielen", "Toque: reproducir"},  // src/ui/ui_victron.cpp:255
 {"  ·  Lautstärke ", "  ·  volumen "},  // src/ui/ui_victron.cpp:256
 {"Eingang ", "Entrada "},  // src/ui/ui_victron.cpp:289
 {"  ·  Ausgang ", "  ·  Salida "},  // src/ui/ui_victron.cpp:290
-{"kein Empfang", "sin recepción"},  // src/ui/ui_victron.cpp:304
 {"Ausgang an", "Salida encendida"},  // src/ui/ui_victron.cpp:335
 {"Ausgang aus", "Salida apagada"},  // src/ui/ui_victron.cpp:335
 {", rein ", ", entrada "},  // src/ui/ui_victron.cpp:342
@@ -2240,15 +2532,12 @@
 {"Die PIN aus VictronConnect (ab Werk 000000, bei neueren Geräten steht sie auf dem Aufkleber). Nur zum Schalten nötig.", "El PIN de VictronConnect (de fábrica 000000; en aparatos más nuevos está en la etiqueta). Solo necesario para conmutar."},  // src/ui/ui_victron.cpp:820
 {"PIN gespeichert.", "PIN guardado."},  // src/ui/ui_victron.cpp:826
 {"Das Panel wertet dieses Gerät dann nicht mehr aus. Die Kachel bleibt leer, bis du sie im Editor entfernst.", "El panel deja de evaluar este dispositivo. El mosaico queda vacío hasta que lo elimine en el editor."},  // src/ui/ui_victron.cpp:837
-{"Ertrag heute", "Rendimiento hoy"},  // src/ui/ui_victron.cpp:854
 {"Laststrom", "Corriente de carga externa"},  // src/ui/ui_victron.cpp:854
 {"Verbraucht", "Consumido"},  // src/ui/ui_victron.cpp:859
 {"Restlaufzeit", "Tiempo restante"},  // src/ui/ui_victron.cpp:859
 {"Zusatzeingang", "Entrada auxiliar"},  // src/ui/ui_victron.cpp:859
 {"Eingang Spannung", "Tensión de entrada"},  // src/ui/ui_victron.cpp:864
 {"Eingang Strom", "Corriente de entrada"},  // src/ui/ui_victron.cpp:864
-{"Ausgang Spannung", "Tensión de salida"},  // src/ui/ui_victron.cpp:864
-{"Ausgang Strom", "Corriente de salida"},  // src/ui/ui_victron.cpp:864
 {"Strombegrenzung", "Límite de corriente"},  // src/ui/ui_victron.cpp:869
 {"Netzstrom (230 V)", "Corriente de red (230 V)"},  // src/ui/ui_victron.cpp:875
 {"Eingang gesamt", "Entrada total"},  // src/ui/ui_victron.cpp:889

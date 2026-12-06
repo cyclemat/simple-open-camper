@@ -5,6 +5,27 @@
 Enable the protocol in the settings, tap **"iNet X koppeln"** and then open **"Add device"** on the
 control panel (3 minutes). The iNet X remembers at most four devices.
 
+**Alde on the iNet X** *(since 0.2.28, beta, not tested on an Alde)*: if an **Alde Compact 3020/3030** is connected to
+the iNet X instead of a Truma Combi, the panel detects it by itself (device 0x0404) and shows the heating tile with the
+Alde controls: heating on/off and target, hot water on/boost, **gas on/off** and **electric 1–3 kW** independently,
+outside temperature. It only heats if at least one energy source is on. Protocol knowledge from
+darenshaw/truma-inet-x-to-alde-3020.
+
+**Truma Aventa (air conditioner, 2nd generation)** *(since 0.2.28, beta, not tested on an Aventa)*: the Aventa
+comfort/eco 2nd generation speaks the same protocol – either through an **iNet X control panel** (together with the
+Combi) or through its **own Bluetooth interface** (Aventa without iNet X). Pairing is the same: tap "iNet X koppeln" and
+choose **"Add device"** on the Aventa or the iNet X. As soon as the Aventa reports values, the editor lists the device
+**"Klima"** (Truma, iNet X) – its own tile next to the heater:
+- **On/off**, **mode** auto / cool / heat (heat pump) / ventilate, **target 16–30 °C**
+- **Fan** auto / low / mid / high / night (applies to the mode currently running)
+- Inside temperature (measured at the Aventa), "running" while the compressor or fan works
+- "Dehumidify" can only be chosen on the Aventa, the panel shows it.
+- Without a Combi there is only the air-conditioning tile. With a Combi on the same iNet X either the heater or the air
+  conditioner runs (one shared mode) – "air conditioning off" also switches the heater off.
+- No wires needed – only radio range.
+
+Protocol knowledge from omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
+
 ---
 
 ← Back to [Heating](EN-Heating)

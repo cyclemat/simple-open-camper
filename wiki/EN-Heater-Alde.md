@@ -7,6 +7,8 @@
   The panel is the LIN master here (1 kΩ resistor needed) – see [wiring](#wiring).
 - The panel polls the boiler every 500 ms and only sends on changes – settings on the Alde panel stay valid.
 - Compact 3020 HE: as far as known it can only be read, not controlled – not supported.
+- **Alde behind a Truma iNet X** or in a **Hobby** with HobbyConnect box/LSG *(since 0.2.28, beta)*: no cable to the
+  Alde needed – see [Truma iNet X](EN-Truma-iNet-X) or [Hobby](EN-Vehicle-Hobby).
 
 ## Wiring
 

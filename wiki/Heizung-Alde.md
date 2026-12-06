@@ -8,6 +8,8 @@
 - Das Panel fragt den Kessel alle 500 ms ab und sendet nur bei Änderungen – Einstellungen am Alde-Bedienteil
   bleiben gültig.
 - Compact 3020 HE: nach bisherigem Stand lässt sich nur lesen, nicht steuern – nicht unterstützt.
+- **Alde hinter einem Truma iNet X** oder in einem **Hobby** mit HobbyConnect-Box/LSG *(seit 0.2.28, Beta)*: ohne
+  Kabel zur Alde – siehe [Truma iNet X](Truma-iNet-X) bzw. [Hobby](Fahrzeug-Hobby).
 
 ## Verkabelung
 

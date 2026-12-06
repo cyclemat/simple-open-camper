@@ -17,6 +17,9 @@
 #include "../hymer.h"
 #include "../bms.h"
 #include "../lin_heat.h"
+#include "sat_ir.h"
+#include "../autoterm.h"
+#include "../wbus.h"
 #include "sat_heat.h"
 #include "../i18n/i18n.h"
 #include "../devsetup.h"
@@ -83,6 +86,7 @@ static const char *vic_type(VicKind k) { return k == VIC_SOLAR ? "solar" : k == 
 // ---------------------------------------------------------------- Zustand
 static void h_state() {
   JsonDocument d;
+  sat_ir_json(d["ir"].to<JsonObject>());   // IR-Sender (MaxxFan …)
   d["id"] = g_sat.id;
   d["name"] = g_sat.name;
   d["fw"] = SAT_FW_VERSION;
@@ -263,6 +267,12 @@ static void h_state() {
     l["cp"] = (bool)WITH_TRUMA_CPPLUS;
     l["alde"] = (bool)WITH_ALDE;
     l["combi"] = (bool)WITH_TRUMA_COMBI;
+    l["at"] = (bool)WITH_AUTOTERM;
+    l["wb"] = (bool)WITH_WBUS;
+    l["wmin"] = lc.wmin;
+    if (lc.dev == LIN_WBUS) l["raw"] = wbus_info();
+    l["ptx"] = lc.ptx;
+    if (lc.dev == LIN_AUTOTERM) l["raw"] = autoterm_raw();
     l["uart_n"] = (int)SOC_UART_HP_NUM;
     l["dev"] = lc.dev;
     l["uart"] = lc.uart;
@@ -277,7 +287,7 @@ static void h_state() {
     l["cv"] = lc.combi;
     l["status"] = lin_status();
     for (auto &h : sat_heat_list()) {
-      if (h.key != TRUMA_HEAT_KEY_CPPLUS && h.key != TRUMA_HEAT_KEY_ALDE) continue;
+      if (h.key != TRUMA_HEAT_KEY_CPPLUS && h.key != TRUMA_HEAT_KEY_ALDE && h.key != AUTOTERM_KEY && h.key != WBUS_KEY) continue;
       JsonObject s = l["state"].to<JsonObject>();
       s["src"] = h.source;
       s["con"] = h.connected;
@@ -555,7 +565,7 @@ static void h_lin() {
   if (!body(d)) return;
   LinCfg c = lin_cfg();
   auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
-  if (d["dev"].is<int>()) c.dev = (uint8_t)constrain((int)d["dev"], 0, 3);
+  if (d["dev"].is<int>()) c.dev = (uint8_t)constrain((int)d["dev"], 0, LIN_DEV_MAX);
   if (d["uart"].is<int>()) c.uart = (int8_t)constrain((int)d["uart"], 1, (int)SOC_UART_HP_NUM - 1);
   if (d["rx"].is<int>()) c.rx = pin(d["rx"]);
   if (d["tx"].is<int>()) c.tx = pin(d["tx"]);
@@ -566,6 +576,8 @@ static void h_lin() {
   if (d["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)d["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
   if (d["red_rx"].is<int>()) c.red_rx = pin(d["red_rx"]);
   if (d["cv"].is<int>()) c.combi = (uint8_t)constrain((int)d["cv"], 0, 3);
+  if (d["ptx"].is<int>()) c.ptx = pin(d["ptx"]);
+  if (d["wmin"].is<int>()) c.wmin = (uint8_t)constrain((int)d["wmin"], 10, 255);
   lin_set_cfg(c);
   std::string st = lin_status();
   if (c.dev && !st.empty()) return send_err(st.c_str());
@@ -741,6 +753,14 @@ void sat_web_begin() {
 #if WITH_LIN
   s_srv.on("/api/lin", HTTP_POST, G(h_lin));
 #endif
+  // IR-Sender: {"pin":n,"dev":bits}
+  s_srv.on("/api/ir", HTTP_POST, G([] {
+             JsonDocument d;
+             if (!body(d)) return;
+             String e = sat_ir_set(d.as<JsonObjectConst>());
+             if (!e.isEmpty()) return send_err(e.c_str());
+             send_ok();
+           }));
   s_srv.on("/api/io", HTTP_GET, G(h_io_get));
 #if SAT_REMOTE
   // Zusatzdisplay: Kachelliste beim Hauptpanel holen (nur durchreichen, nichts speichern) und Auswahl dort ablegen

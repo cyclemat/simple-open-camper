@@ -17,7 +17,8 @@ Die Heizung meldet nur auf Anfrage (Status-Abfrage schreiben, dann kommt die Ant
 | AA66 verschlüsselt | 48 Byte, nach XOR Kopf `AA 66` | 48 | dto. |
 | ABBA (HeaterCC/AirHeater) | Kopf `AB BA` | ≥ 21 | Dienst FFF0, Notify FFF1, Schreiben FFF2 |
 | CBFF (Sunster v2.1) | Kopf `CB FF` | 47 | doppelt XOR mit Seriennummer – **später** |
-| Hcalory MVP1/MVP2 | eigene Pakete, Dienst FFF0 bzw. BD39 | – | **später** |
+| Hcalory MVP2 | Kopf `00 01 00 01` | 43 | Dienst BD39, Notify BDF8, Schreiben BDF8 (bzw. BDF7) – TB3, HBU1S, Name „Heater####“ (Beta, seit 0.2.28) |
+| Hcalory MVP1 | eigene Pakete, Dienst FFF0 | – | **später** |
 
 XOR-Schlüssel (AA55/AA66 verschlüsselt): `"password"` (70 61 73 73 77 6F 72 64), Byte i ^= key[i % 8], für 6×8 Byte.
 
@@ -79,3 +80,18 @@ Status (≥ 21 Byte): 4 Zustand (0 aus, 1 heizt, 2 kühlt ab, 4 lüftet, 6 Berei
 Fehler ABBA: 2 Spannung, 3 Glühstift, 4 Pumpe, 5 Übertemperatur, 6 Gebläse, 7 Kommunikation, 8 Flamme aus,
 9 Fühler, 10 Startfehler, 192 CO-Alarm.
 Achtung: „Heizen an“ ist ein Umschalter – vor dem Senden Zustand prüfen (nur senden, wenn er wirklich umschalten soll).
+
+## Hcalory MVP2 (TB3, HBU1S) – seit 0.2.28, Beta
+
+Protokollwissen aus **Justinwb86/hcalory-tb3-ble** und **Acropolis9064/hcalory-hbu1s-ble-control** (beide MIT), eigene
+Umsetzung; nicht am Gerät getestet.
+
+- Rahmen: `00 02 00 01 00 01 00 LEN KÖRPER SUM`, LEN = Länge Körper + 1, SUM = Summe Körper & 0xFF.
+- Anmelden (nach jedem Verbinden): Körper `0C 00 00 05 01 d1 d2 d3 d4` (PIN-Ziffern als Bytes, ab Werk 0000).
+- Aktion: `04 00 00 09` + 8 × `00` + Code – `00` Abfrage, `01` aus, `02` an, `05` Auto-Start-Stopp umschalten,
+  `06` Temperaturbetrieb, `07` Stufenbetrieb (beide nur im Betrieb).
+- Soll: `06 00 00 02 T 00` (°C) · Stufe: `07 00 00 01 L` (1–10).
+- Status (43 Byte, `00 01 00 01 …`, Summe über Byte 8 … vorletztes): Byte 20 Zustand (oberes Halbbyte 0 aus, 4 kühlt ab,
+  8 heizt, C lüftet, F Störung; unteres 1 Gebläse, 3 Zündung, 5 läuft, 7 Bereitschaft), 21 Betrieb (1 Temperatur,
+  2 Stufe, 3 Lüften), 22 Soll bzw. Stufe (bei Störung: Fehlercode), 23 Auto-Start-Stopp, 24–25 Spannung BE ÷10,
+  26/27–28 Gehäuse (Vorzeichen/Betrag ÷10), 29/30–31 Umgebung, 37 Einheit (1 = °F).

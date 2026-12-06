@@ -669,11 +669,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 #endif
 #if WITH_LIN
 // Heizung am LIN-Bus (Truma CP Plus, Combi direkt, Alde): Einstellungen; bedient wird am Panel wie eine eigene Heizung
-static const char SAT_PAGE_LIN_CARD[] PROGMEM = R"HTML(<div class="card" id="lnCard" style="display:none"><h2>Heizung am LIN-Bus</h2>
-<p class="hint">Truma CP Plus (der Satellit spielt die iNet Box), Truma Combi direkt (ohne CP Plus, der Satellit ist Master) oder Alde Compact 3020/3030. Dazu ein LIN-Transceiver (z. B. TJA1021) an einer seriellen Schnittstelle. Die Heizung erscheint am Panel als eigene Kachel und wird dort bedient – wie eine Heizung am Panel. Beta, ungetestet.</p>
+static const char SAT_PAGE_LIN_CARD[] PROGMEM = R"HTML(<div class="card" id="lnCard" style="display:none"><h2>Heizung per Kabel (LIN / UART)</h2>
+<p class="hint">Truma CP Plus (der Satellit spielt die iNet Box), Truma Combi direkt (ohne CP Plus, der Satellit ist Master) oder Alde Compact 3020/3030 – dazu ein LIN-Transceiver (z. B. TJA1021) an einer seriellen Schnittstelle. Autoterm Air 2D/4D (Planar) direkt per UART mit 5-V-Pegelwandler. Webasto am W-Bus mit LIN-Transceiver. Die Heizung erscheint am Panel als eigene Kachel und wird dort bedient – wie eine Heizung am Panel. Beta, ungetestet.</p>
 <div class="row"><label class="f"><span>Heizung</span><select id="lnDev"></select></label><label class="f"><span>Schnittstelle</span><select id="lnUart"></select></label></div>
 <div class="row"><label class="f"><span>RX (GPIO, vom Transceiver)</span><input id="lnRx" type="number" min="-1" max="48"></label><label class="f"><span>TX (GPIO, zum Transceiver)</span><input id="lnTx" type="number" min="-1" max="48"></label><label class="f"><span>Freigabe EN/SLP (GPIO, -1 = fest)</span><input id="lnEn" type="number" min="-1" max="48"></label></div>
 <div class="row" id="lnCv" style="display:none"><label class="ck"><input type="checkbox" id="lnDiesel">Combi D (Diesel)</label><label class="ck"><input type="checkbox" id="lnEl">mit Heizstab (E)</label></div>
+<div id="lnAt" style="display:none"><div class="row"><label class="f"><span>Temperaturfühler</span><select id="lnAtS"><option value="0">Fühler der Heizung</option><option value="3">Externer Fühler</option></select></label></div>
+<div class="row"><label class="f"><span>Bedienteil: Schnittstelle</span><select id="lnPu"></select></label><label class="f"><span>Bedienteil: RX (GPIO, -1 = ohne)</span><input id="lnPr" type="number" min="-1" max="48"></label><label class="f"><span>Bedienteil: TX (GPIO, -1 = ohne)</span><input id="lnPt" type="number" min="-1" max="48"></label></div>
+<p class="hint">5-V-Pegel: Pegelwandler bzw. Trenner (z. B. ADUM1201) zwischen Heizung und ESP32. Ohne Bedienteil fragt der Satellit die Heizung selbst ab (Bedienteil abstecken); mit Bedienteil reicht er alles durch und fügt nur Befehle ein. Beta, ungetestet.</p><p class="hint" id="lnRaw"></p></div>
+<div id="lnWb" style="display:none"><div class="row"><label class="f"><span>Laufzeit je Einschalten (Minuten)</span><select id="lnWmin"><option>10</option><option>20</option><option>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select></label></div>
+<p class="hint">W-Bus-Leitung an LIN des Transceivers (ohne Master-Widerstand), 12 V und Masse dazu. Der Satellit ersetzt Uhr bzw. Telestart. Beta, ungetestet.</p></div>
 <div id="lnAlde" style="display:none"><div class="row"><label class="f"><span>Modell</span><select id="lnModel"><option value="3020">Compact 3020</option><option value="3030">Compact 3030</option><option value="3031">Compact 3030 Plus</option></select></label>
 <label class="f"><span>Baudrate</span><select id="lnBaud"><option value="19200">19200</option><option value="9600">9600</option></select></label>
 <label class="f"><span>Prüfsumme</span><select id="lnCks"><option value="0">automatisch</option><option value="1">klassisch</option><option value="2">erweitert</option></select></label></div>
@@ -684,19 +689,52 @@ static const char SAT_PAGE_LIN_CARD[] PROGMEM = R"HTML(<div class="card" id="lnC
 static const char SAT_PAGE_LIN_JS[] PROGMEM = R"HTML(// ---------------- Heizung am LIN-Bus
 let lnFilled=false;
 function lnRender(){const L=S.lin;if(!L)return;$('#lnCard').style.display='';
- if(!lnFilled){lnFilled=true;const dv=$('#lnDev');dv.innerHTML='';dv.add(new Option('Aus',0));if(L.cp)dv.add(new Option('Truma CP Plus',1));if(L.combi)dv.add(new Option('Truma Combi direkt (ohne CP Plus)',3));if(L.alde)dv.add(new Option('Alde Compact',2));
-  for(const s of ['#lnUart','#lnRu']){const u=$(s);u.innerHTML='';for(let i=1;i<L.uart_n;i++)u.add(new Option('UART'+i,i))}
-  dv.value=L.dev;$('#lnUart').value=L.uart;$('#lnRx').value=L.rx;$('#lnTx').value=L.tx;$('#lnEn').value=L.en;$('#lnModel').value=L.model;$('#lnBaud').value=L.baud;$('#lnCks').value=L.cks;$('#lnRu').value=L.red_uart;$('#lnRr').value=L.red_rx;
+ if(!lnFilled){lnFilled=true;const dv=$('#lnDev');dv.innerHTML='';dv.add(new Option('Aus',0));if(L.cp)dv.add(new Option('Truma CP Plus',1));if(L.combi)dv.add(new Option('Truma Combi direkt (ohne CP Plus)',3));if(L.alde)dv.add(new Option('Alde Compact',2));if(L.at)dv.add(new Option('Autoterm Air 2D/4D (Planar, UART)',4));if(L.wb)dv.add(new Option('Webasto W-Bus (Thermo Top, Air Top)',5));
+  for(const s of ['#lnUart','#lnRu','#lnPu']){const u=$(s);u.innerHTML='';for(let i=1;i<L.uart_n;i++)u.add(new Option('UART'+i,i))}
+  dv.value=L.dev;$('#lnUart').value=L.uart;$('#lnRx').value=L.rx;$('#lnTx').value=L.tx;$('#lnEn').value=L.en;$('#lnModel').value=L.model;$('#lnBaud').value=L.baud;$('#lnCks').value=L.cks;$('#lnRu').value=L.red_uart;$('#lnRr').value=L.red_rx;$('#lnPu').value=L.red_uart;$('#lnPr').value=L.dev==4?L.red_rx:-1;$('#lnPt').value=L.ptx;$('#lnAtS').value=L.cv==3?3:0;$('#lnWmin').value=L.wmin||60;
   $('#lnDiesel').checked=!!(L.cv&1);$('#lnEl').checked=!!(L.cv&2);lnBox()}
- const st=L.state;$('#lnStat').textContent=L.dev==0?'Aus.':L.status?'Fehler: '+L.status:st?(st.con?'Verbunden':'Keine Verbindung')+(st.room!=null?' · Raum '+num(st.room,1,'°C'):'')+(st.tgt!=null?' · Soll '+num(st.tgt,1,'°C'):'')+(st.wat_t!=null?' · Wasser '+num(st.wat_t,0,'°C'):'')+(st.status?' · '+st.status:''):'Läuft – warte auf die Heizung …'}
-function lnBox(){const v=+$('#lnDev').value;$('#lnAlde').style.display=v==2?'':'none';$('#lnCv').style.display=v==3?'':'none'}
+ $('#lnRaw').textContent=L.raw&&L.dev==4?'Letzter Status: '+L.raw:'';const st=L.state;$('#lnStat').textContent=L.dev==0?'Aus.':L.status?'Fehler: '+L.status:st?(st.con?'Verbunden':'Keine Verbindung')+(st.room!=null?' · Raum '+num(st.room,1,'°C'):'')+(st.tgt!=null?' · Soll '+num(st.tgt,1,'°C'):'')+(st.wat_t!=null?' · Wasser '+num(st.wat_t,0,'°C'):'')+(st.status?' · '+st.status:''):'Läuft – warte auf die Heizung …'}
+function lnBox(){const v=+$('#lnDev').value;$('#lnAlde').style.display=v==2?'':'none';$('#lnCv').style.display=v==3?'':'none';$('#lnAt').style.display=v==4?'':'none';$('#lnWb').style.display=v==5?'':'none';$('#lnEn').closest('label').style.display=v==4?'none':''}
 $('#lnDev').onchange=lnBox;
 {const r1=render;render=function(){r1();lnRender()}}
 const lnN=id=>{const v=$(id).value;return v===''?-1:+v};
-$('#bLnSave').onclick=()=>post('/api/lin',{dev:+$('#lnDev').value,uart:+$('#lnUart').value,rx:lnN('#lnRx'),tx:lnN('#lnTx'),en:lnN('#lnEn'),model:+$('#lnModel').value,baud:+$('#lnBaud').value,cks:+$('#lnCks').value,red_uart:+$('#lnRu').value,red_rx:lnN('#lnRr'),cv:($('#lnDiesel').checked?1:0)|($('#lnEl').checked?2:0)})
- .then(()=>{toast('Gespeichert – die Heizung startet.');lnFilled=false;load()}).catch(e=>{toast(e.message,true);lnFilled=false;load()});
+$('#bLnSave').onclick=()=>{const at=+$('#lnDev').value==4;post('/api/lin',{dev:+$('#lnDev').value,uart:+$('#lnUart').value,rx:lnN('#lnRx'),tx:lnN('#lnTx'),en:lnN('#lnEn'),model:+$('#lnModel').value,baud:+$('#lnBaud').value,cks:+$('#lnCks').value,red_uart:+$(at?'#lnPu':'#lnRu').value,red_rx:lnN(at?'#lnPr':'#lnRr'),ptx:lnN('#lnPt'),wmin:+$('#lnWmin').value,cv:at?+$('#lnAtS').value:($('#lnDiesel').checked?1:0)|($('#lnEl').checked?2:0)})
+ .then(()=>{toast('Gespeichert – die Heizung startet.');lnFilled=false;load()}).catch(e=>{toast(e.message,true);lnFilled=false;load()})};
 )HTML";
 #endif
+static const char SAT_PAGE_IR_CARD[] PROGMEM = R"HTML(<div class="card" id="irCard"><h2>IR-Sender (Infrarot, Beta)</h2>
+<p class="hint">Der Satellit als Fernbedienung: eine oder mehrere IR-LEDs (940 nm) über einen Transistor an einem GPIO, in alle Richtungen verteilt, damit sie jedes Gerät im Wohnwagen erreichen. Die Geräte erscheinen am Panel als Kachel „Klima“ und werden dort bedient. IR hat keine Rückmeldung – angezeigt wird, was zuletzt gesendet wurde. Ab Werk aus.</p>
+<div class="row"><label class="f"><span>IR-LED (GPIO, -1 = aus)</span><input id="irPin" type="number" min="-1" max="48"></label></div>
+<div class="row"><label class="ck"><input type="checkbox" id="irMf">MaxxFan Deluxe (Dachlüfter)</label></div>
+<p class="hint" id="irStat"></p>
+<div class="row"><button class="p" id="bIrSave" style="flex:none">Speichern</button></div>
+<h2 style="margin-top:16px">Tasten anlernen (z. B. Truma Saphir)</h2>
+<p class="hint">Für Geräte, deren Code nicht bekannt ist: ein IR-Empfänger (TSOP38238 oder VS1838B, 3,3 V) an einem zweiten GPIO nimmt die Tasten der Original-Fernbedienung auf. Jede Taste erscheint am Panel als Schalter. Mit „An“- und „Aus“-Code ist es ein Schalter mit Zustand, nur mit „An“-Code ein Taster. Klimaanlagen senden mit jeder Taste den ganzen Zustand – also z. B. „Kühlen 22 °C“ als eine Taste und „Aus“ als zweite anlernen.</p>
+<div class="row"><label class="f"><span>IR-Empfänger (GPIO, -1 = aus)</span><input id="irRx" type="number" min="-1" max="48"></label><button id="bIrRx" style="flex:none">Speichern</button></div>
+<p class="hint" id="irLmsg"></p>
+<div id="irKeys"></div></div>
+)HTML";
+static const char SAT_PAGE_IR_JS[] PROGMEM = R"HTML(// ---------------- IR-Sender
+let irFilled=false;
+function irRender(){const I=S.ir;if(!I)return;
+ if(!irFilled){irFilled=true;$('#irPin').value=I.pin;$('#irMf').checked=!!(I.dev&1)}
+ $('#irStat').textContent=I.pin<0?'Aus.':I.err?'Fehler: '+I.err:I.ready?'Bereit – '+I.sent+' Befehle gesendet':'Nicht bereit';
+ if(!irKeysFilled&&I.keys){irKeysFilled=true;$('#irRx').value=I.rx;
+  $('#irKeys').innerHTML=I.keys.map((k,i)=>'<div class="row" style="align-items:flex-end"><label class="f"><span>Taste '+(i+1)+' <b id="irKs'+i+'"></b></span><input id="irKn'+i+'" maxlength="24"></label>'
+   +'<button data-irl="'+i+'" style="flex:none">An anlernen</button><button data-irl="'+i+'" data-off="1" style="flex:none">Aus anlernen</button>'
+   +'<button data-irt="'+i+'" style="flex:none">Testen</button><button class="d" data-ird="'+i+'" style="flex:none">Entfernen</button></div>').join('');
+  I.keys.forEach((k,i)=>{const e=$('#irKn'+i);e.value=k.n;e.onchange=()=>post('/api/ir',{key:i,name:e.value}).then(()=>toast('Gespeichert.')).catch(x=>toast(x.message,true))});
+  $('#irKeys').querySelectorAll('[data-irl]').forEach(b=>b.onclick=()=>post('/api/ir',{learn:+b.dataset.irl,off:!!b.dataset.off}).then(load).catch(x=>toast(x.message,true)));
+  $('#irKeys').querySelectorAll('[data-irt]').forEach(b=>b.onclick=()=>post('/api/ir',{test:+b.dataset.irt}).then(()=>toast('Gesendet.')).catch(x=>toast(x.message,true)));
+  $('#irKeys').querySelectorAll('[data-ird]').forEach(b=>b.onclick=()=>{if(confirm('Codes dieser Taste löschen?'))post('/api/ir',{del:+b.dataset.ird}).then(load).catch(x=>toast(x.message,true))})}
+ (I.keys||[]).forEach((k,i)=>{const e=$('#irKs'+i);if(e)e.textContent=(k.on?'– An ✓':'– leer')+(k.off?' · Aus ✓':'')});
+ $('#irLmsg').textContent=(I.learn>=0?'Taste '+(I.learn+1)+(I.loff?' (Aus)':' (An)')+': ':'')+(I.lmsg||'')+(I.rx>=0?' · Speicher '+I.used+' / '+I.cap+' Byte':'')}
+let irKeysFilled=false;
+$('#bIrRx').onclick=()=>{const v=$('#irRx').value;post('/api/ir',{rx:v===''?-1:+v}).then(()=>{toast('Gespeichert.');irKeysFilled=false;load()}).catch(e=>toast(e.message,true))};
+{const r2=render;render=function(){r2();irRender()}}
+$('#bIrSave').onclick=()=>{const v=$('#irPin').value;post('/api/ir',{pin:v===''?-1:+v,dev:($('#irMf').checked?1:0)|((S.ir&&S.ir.dev)&2)})
+ .then(()=>{toast('Gespeichert.');irFilled=false;load()}).catch(e=>{toast(e.message,true);irFilled=false;load()})};
+)HTML";
 static const char SAT_PAGE_END[] PROGMEM = R"HTML(load();ioLoad();setInterval(load,3000);
 </script></body></html>)HTML";
 static const char *const SAT_PAGE_PARTS[] = {
@@ -717,6 +755,7 @@ static const char *const SAT_PAGE_PARTS[] = {
 #if WITH_LIN
     SAT_PAGE_LIN_CARD,
 #endif
+    SAT_PAGE_IR_CARD,
 #if SAT_PAGE_DP
     SAT_PAGE_DP_CARD,
 #endif
@@ -742,5 +781,6 @@ static const char *const SAT_PAGE_PARTS[] = {
 #if WITH_LIN
     SAT_PAGE_LIN_JS,
 #endif
+    SAT_PAGE_IR_JS,
     SAT_PAGE_END,
 };

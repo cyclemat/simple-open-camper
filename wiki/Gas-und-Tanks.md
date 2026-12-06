@@ -19,6 +19,7 @@
 | [Mopeka](Gas-Mopeka) (Pro Check, Pro Plus, TD40 …) | Bluetooth, nur mithören | Mopeka-App bleibt nutzbar |
 | [Senso4s Basic / Plus](Gas-Senso4s) | Bluetooth, nur mithören | Beta, ungetestet |
 | [Simarine STR1 / STR2 / STR3](Gas-Simarine) | Bluetooth, nur mithören | STR1 getestet, STR2/STR3 Beta |
+| [Garnet SeeLevel II](Gas-SeeLevel) (709-BT/BTP3/BTP7) | Bluetooth, nur mithören | Beta, ungetestet |
 | [Tanksonden am Satelliten](Satelliten-Tanksonden) | Kabel am Satelliten |  |
 | [Tanks am Cerbo GX](Victron-Cerbo-GX) | Netzwerk (MQTT) |  |
 

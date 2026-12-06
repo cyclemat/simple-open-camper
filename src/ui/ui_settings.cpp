@@ -27,6 +27,7 @@ static std::string lower_mac(std::string s);
 #include "../votronic.h"
 #include "../web_server.h"
 #include "../alde.h"
+#include "../heat_ext.h"
 #include "../power.h"
 #include "../backup.h"
 #include "../shelly.h"
@@ -1327,11 +1328,18 @@ static void build_heat() {
   s_heat_vals.clear();
   s_heat_sig = heat_structure_sig();
   if (!cpplus_enabled() && !alde_enabled() && !(inetx_enabled() && ble_proto_on(BLE_P_INETX)) &&
-      !(inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)))
+      !(inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) && heat_ext_list().empty())
     return;
   subheading("Heizung");
   lv_obj_t *g = group();
   for (auto &h : ui_heat_list()) {
+    if (const HeatExt *x = heat_ext_find(h.key)) {   // weitere Quellen (Hobby-Box, Webasto …)
+      std::string title = h.source + " (" + x->link + ")";
+      lv_obj_t *v = ui_row(g, title.c_str(), h.status.c_str(), heat_row_cb, (void *)x->key);
+      s_heat_vals.push_back({h.key, v});
+      continue;
+    }
+    if (!h.sat.empty()) continue;   // Heizungen an Satelliten stehen bei den Satelliten
     bool cp = h.key == TRUMA_HEAT_KEY_CPPLUS, al = h.key == TRUMA_HEAT_KEY_ALDE, ib = h.key == TRUMA_HEAT_KEY_INETBOX;
     const char *key = cp ? TRUMA_HEAT_KEY_CPPLUS : al ? TRUMA_HEAT_KEY_ALDE : ib ? TRUMA_HEAT_KEY_INETBOX : TRUMA_HEAT_KEY_INETX;
     std::string title = cp ? "Truma CP Plus (LIN-Bus)" : al ? h.source + tr(" (LIN-Bus)")
@@ -2899,7 +2907,7 @@ static void bms_found_cb(lv_event_t *e) {
   o.max_len = 32;
   o.on_ok = [f](const std::string &t, bool) {
     if (is_ps(f.model) || f.model == BMS_RUUVI || f.model == BMS_SWITCHBOT || f.model == BMS_BTHOME ||
-        f.model == BMS_HEATER || f.model == BMS_FRIDGE || f.model == BMS_LIONTRON || f.model == BMS_CANBAT || f.model == BMS_RS485) {   // keine PIN-Frage (Heizung: Passkey 1234, bei Bedarf in den Einstellungen)
+        f.model == BMS_HEATER || f.model == BMS_FRIDGE || f.model == BMS_TRUMA_C44 || f.model == BMS_TRUMA_C69 || f.model == BMS_CFX || f.model == BMS_ENGEL || f.model == BMS_LIONTRON || f.model == BMS_CANBAT || f.model == BMS_RS485) {   // keine PIN-Frage (Heizung: Passkey 1234, bei Bedarf in den Einstellungen)
       std::string err = bms_add(f.mac, f.addr_type, t, f.model, f.capacity_ah, f.cells);
       ui_toast(err.empty() ? "Eingerichtet – das Panel verbindet sich gleich." : err.c_str());
       if (err.empty()) offer_tile(BMS_KEY_PREFIX + lower_mac(f.mac), t.empty() ? std::string(bms_model_text(f.model)) : t);

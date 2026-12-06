@@ -17,6 +17,7 @@
 #include "freertos/semphr.h"
 #include "i18n/i18n.h"
 #include "settings.h"
+#include "heat_ext.h"
 
 namespace {
 
@@ -26,6 +27,8 @@ enum Wr : uint8_t {
   W_TGL = 1,   // Umschalten: BLE "cmd-tgl:KEY", Kabel "!tgl:<id>" (zustandsbewusst: nur senden, wenn Soll != Ist)
   W_DIM = 2,   // Dimmer 0..15 als Schalter: BLE "net-KEY-N", Kabel "!set:<id>=N"
   W_RUN = 3,   // Hauptschalter: nur Kabel "!run:30" (ein) / "!run:31" (aus)
+  W_SET = 4,   // Wert setzen: BLE "cmd-set:KEY=N", Kabel "!set:<id>=N" (Kuehlschrank-Nachtmodus 0/1, Truma-Soll …)
+  W_SRC = 5,   // Kuehlschrank-Energie als Auswahlschalter: Ein = "cmd-set:FRIDGE_SOURCE=<n>" (n = Position ab Auto)
 };
 enum Conv : uint8_t { C_NUM = 0, C_WATER = 1 };
 
@@ -102,6 +105,14 @@ const Def DEFS[] = {
     // Wasser: 0..4 Stufen (je 25 %) bzw. Prozent, teils "37:37"
     {"FRESH_WATER_LEVEL", 29, SP_TANK, SC_LEVEL, "%", "Frischwasser", W_NO, C_WATER},
     {"WATER_LEVEL", 0, SP_TANK, SC_LEVEL, "%", "Frischwasser", W_NO, C_WATER},
+    // Kuehlschrank bedienen (seit 0.2.28, Beta – nach lukx/esphome-fendt-caravan, dort an echter Hardware geprueft):
+    // Energiequelle FRIDGE_SOURCE 0 Auto / 1 Gas / 2 12 V / 3 230 V als vier Auswahlschalter, Nachtmodus FRIDGE_MODE.
+    // Die Stufe FRIDGE_TEMP 1..5 stellt der Regler der Kachel "Kühlschrank" (20 % je Stufe).
+    {"FRIDGE_SRC_AUTO", 0, SP_SWITCH, SC_NONE, "", "Kühlschrank Auto", W_SRC, C_NUM},
+    {"FRIDGE_SRC_GAS", 0, SP_SWITCH, SC_NONE, "", "Kühlschrank Gas", W_SRC, C_NUM},
+    {"FRIDGE_SRC_12V", 0, SP_SWITCH, SC_NONE, "", "Kühlschrank 12 V", W_SRC, C_NUM},
+    {"FRIDGE_SRC_230V", 0, SP_SWITCH, SC_NONE, "", "Kühlschrank 230 V", W_SRC, C_NUM},
+    {"FRIDGE_MODE", 0, SP_SWITCH, SC_NONE, "", "Kühlschrank Nachtmodus", W_SET, C_NUM},
 };
 const size_t N_DEFS = sizeof(DEFS) / sizeof(DEFS[0]);
 
@@ -168,6 +179,18 @@ int def_of(const std::string &key) {
   return -1;
 }
 
+// Befehl in die Warteschlange (unter Lock); gleiche Variable ersetzt den alten Befehl, zweimal umschalten hebt sich auf
+void hb_queue(Wr wr, const std::string &key, int val) {
+  for (auto it = s_ops.begin(); it != s_ops.end(); ++it)
+    if (it->key == key) {
+      s_ops.erase(it);
+      if (wr == W_TGL) return;
+      break;
+    }
+  if (s_ops.size() >= 16) s_ops.pop_front();
+  s_ops.push_back(Op{wr, key, val});
+}
+
 bool group_hidden(const char *key) {
   for (const char *g : GROUPS) {
     size_t n = strlen(g);
@@ -217,6 +240,15 @@ void set_var(const std::string &key, std::string val) {
   if (s_raw.size() > 200 && it == s_raw.end()) return;   // Schutz vor Muell
   s_raw[key] = val;
   s_ver++;
+  if (key == "FRIDGE_SOURCE") {   // Energiequelle -> vier Auswahlschalter
+    float f = parse_num(val);
+    int n = isnan(f) ? -1 : (int)lroundf(f), a = def_of("FRIDGE_SRC_AUTO");
+    for (int k = 0; a >= 0 && k < 4; k++) {
+      s_has[a + k] = true;
+      s_on[a + k] = n == k;
+    }
+    return;
+  }
   int i = def_of(key);
   if (i < 0) return;
   const Def &d = DEFS[i];
@@ -549,6 +581,8 @@ void ble_drop(uint32_t retry_ms) {
 }   // namespace
 
 // ---------------------------------------------------------------- oeffentlich
+void hobby_heat_register();   // unten bei der Heizung
+
 void hobby_begin() {
   s_mtx = xSemaphoreCreateRecursiveMutex();
   for (size_t i = 0; i < N_DEFS; i++) {
@@ -557,6 +591,7 @@ void hobby_begin() {
   }
   load_cfg();
   ser_apply();
+  hobby_heat_register();   // Heizung erscheint nur, wenn die Box/das LSG sie meldet
 }
 
 HobbyCfg hobby_cfg() {
@@ -640,7 +675,14 @@ std::vector<SatPoint> hobby_points() {
     p.ok = up;
     p.on = s_on[i];
     if (d.kind != SP_SWITCH && d.kind != SP_INPUT) p.value = s_val[i];
-    if (d.wr == W_DIM) p.value = s_val[i];
+    if (d.wr == W_DIM) {
+      p.value = s_val[i];
+      p.bri = (int8_t)lroundf((s_val[i] > 0 ? s_val[i] : s_dim_last[i]) * 100.0f / 15.0f);   // Stufe 0..15 -> %
+    }
+    if (!strcmp(d.key, "FRIDGE_ON_OFF")) {   // Stufe 1..5 ueber den Regler der Kachel
+      int ft = def_of("FRIDGE_TEMP");
+      if (ft >= 0 && s_has[ft] && !isnan(s_val[ft])) p.bri = (int8_t)constrain((int)lroundf(s_val[ft]) * 20, 20, 100);
+    }
     p.age_s = age;
     if (!up) p.status = tr("Hobby getrennt");
     r.push_back(p);
@@ -660,6 +702,13 @@ bool hobby_switch(uint8_t idx, bool on) {
     if (s_has[i] && s_on[i] == on) return true;   // schon so (Box kann nur umschalten)
   } else if (d.wr == W_DIM) {
     op.val = on ? (s_dim_last[i] > 0 ? s_dim_last[i] : 15) : 0;
+  } else if (d.wr == W_SRC) {   // Auswahl: Aus heisst zurueck auf Auto
+    int a = def_of("FRIDGE_SRC_AUTO");
+    int n = on ? (int)i - a : 0;
+    op = Op{W_SET, "FRIDGE_SOURCE", n};
+    for (int k = 0; k < 4; k++) s_on[a + k] = k == n;
+    i = (size_t)(a + n);
+    on = true;
   }
   // gleiche Variable schon in der Warteschlange: ersetzen (schnelles Tippen)
   for (auto it = s_ops.begin(); it != s_ops.end(); ++it)
@@ -711,6 +760,178 @@ bool hobby_battery(VictronInfo &v) {
   v.status = up ? std::string("OK") : std::string(tr("Hobby getrennt"));
   return true;
 }
+
+// Regler einer Kachel: Dimmer LIGHT_DIMn (Stufe 0..15) bzw. Kuehlschrank-Stufe FRIDGE_TEMP 1..5
+bool hobby_dim(uint8_t idx, int pct) {
+  if (!s_mtx || idx < 1 || idx > N_DEFS) return false;
+  size_t i = idx - 1;
+  const Def &d = DEFS[i];
+  Lock l;
+  if (!(s_ser_up || s_ble_up)) return false;
+  pct = constrain(pct, 0, 100);
+  if (d.wr == W_DIM) {
+    int n = (int)lroundf(pct * 15 / 100.0f);
+    hb_queue(W_DIM, d.key, n);
+    s_on[i] = n > 0;
+    s_val[i] = n;
+    if (n > 0) s_dim_last[i] = n;
+    s_ver++;
+    return true;
+  }
+  if (!strcmp(d.key, "FRIDGE_ON_OFF")) {
+    int n = constrain((int)lroundf(pct / 20.0f), 1, 5);
+    hb_queue(W_SET, "FRIDGE_TEMP", n);
+    int ft = def_of("FRIDGE_TEMP");
+    if (ft >= 0) s_val[ft] = n;
+    s_ver++;
+    return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- Heizung als Heizungskachel (heat_ext.h)
+// Truma ueber die Box (TH_*, laut lukx an echter Hardware geprueft) bzw. Heizung am CI-BUS (HEATER_*, Alde-artig:
+// Gas an/aus, Elektro 0..3 kW, Boiler an/Boost – bei lukx ungeprueft). Beides Beta.
+namespace {
+bool hb_on(const char *key) {
+  int i = def_of(key);
+  return i >= 0 && s_has[i] && s_on[i];
+}
+float hb_val(const char *key) {
+  int i = def_of(key);
+  return i >= 0 && s_has[i] ? s_val[i] : NAN;
+}
+bool hb_have(const char *key) {
+  int i = def_of(key);
+  return i >= 0 && s_has[i];
+}
+// 1 = Truma (TH_), 2 = Heizung am CI-BUS (HEATER_), 0 = keine
+int hb_heat_style() {
+  if (hb_have("TH_A_EN") && !group_hidden("TH_")) return 1;
+  if (hb_have("HEATER_ONOFF") && !group_hidden("HEATER_")) return 2;
+  return 0;
+}
+// Umschalten nur, wenn Soll != Ist (die Box kennt fuer diese Werte nur "umschalten")
+void hb_toggle_to(const char *key, bool on) {
+  int i = def_of(key);
+  if (i < 0 || (s_has[i] && s_on[i] == on)) return;
+  hb_queue(W_TGL, key, 1);
+  s_on[i] = on;
+  s_has[i] = true;
+}
+void hb_set_val(Wr wr, const char *key, int v, float shown) {
+  hb_queue(wr, key, v);
+  int i = def_of(key);
+  if (i >= 0) {
+    s_val[i] = shown;
+    s_has[i] = true;
+  }
+}
+
+bool hb_heat_get(TrumaHeatInfo &h) {
+  if (!s_mtx) return false;
+  Lock l;
+  if (!s_cfg.ble_on && !s_cfg.uart_on) return false;
+  int st = hb_heat_style();
+  if (!st) return false;
+  h = TrumaHeatInfo();
+  h.key = HOBBY_HEAT_KEY;
+  bool up = s_ser_up || s_ble_up;
+  h.connected = up;
+  h.has = true;
+  h.room_actual = hb_val("TEMP_IN");
+  h.outdoor = hb_val("TEMP_OUT");
+  h.battery_v = hb_val("UBAT");
+  h.mode_count = 0;
+  if (st == 1) {
+    h.source = "Truma (Hobby)";
+    h.heat_on = hb_on("TH_A_EN");
+    h.room_target = hb_val("TH_A_T");
+    float wt = hb_val("TH_W_T");
+    h.water = !hb_on("TH_W_EN") ? TW_OFF : isnan(wt) || wt <= 50 ? TW_ECO : wt <= 65 ? TW_HOT : TW_BOOST;
+    h.energy_style = HES_NONE;   // TH_ES nur lesbar
+    h.energy_writable = false;
+  } else {
+    h.source = "Heizung (Hobby CI-BUS)";
+    h.heat_on = hb_on("HEATER_ONOFF");
+    h.room_target = hb_val("HEATER_TEMP");
+    bool boost = s_raw.count("HEATER_WATER_TEMP") && parse_on(s_raw["HEATER_WATER_TEMP"]);
+    h.water = !hb_on("HEATER_WATER") ? TW_OFF : boost ? TW_BOOST : TW_ECO;
+    h.water_hot = false;   // nur aus / an / Boost
+    h.energy_style = HES_ALDE;
+    bool gas = hb_on("HEATER_GAS");
+    float el = s_raw.count("HEATER_EL") ? parse_num(s_raw["HEATER_EL"]) : NAN;
+    int kw = isnan(el) ? (hb_on("HEATER_EL") ? 1 : 0) : el > 3 ? (int)lroundf(el / 1000) : (int)lroundf(el);
+    h.el_power = (uint16_t)(constrain(kw, 0, 3) * 1000);
+    h.energy = gas && kw ? TE_MIX : gas ? TE_GAS : kw ? TE_ELECTRIC : TE_NONE;
+  }
+  h.running = h.heat_on;
+  h.busy = !s_ops.empty();
+  uint32_t last = s_ser_rx_ms > s_ble_rx_ms ? s_ser_rx_ms : s_ble_rx_ms;
+  h.age_s = up ? 0 : last ? (int32_t)((millis() - last) / 1000) : -1;
+  h.status = up ? std::string("OK") : std::string(tr("Hobby getrennt"));
+  return true;
+}
+
+uint32_t hb_heat_version() { return hobby_version(); }
+
+void hb_set_heat(bool on, float t, uint8_t) {
+  if (!s_mtx) return;
+  Lock l;
+  int st = hb_heat_style();
+  if (st == 1) {
+    hb_toggle_to("TH_A_EN", on);
+    if (on && !isnan(t)) {
+      int c = constrain((int)lroundf(t), 5, 30);
+      hb_set_val(W_SET, "TH_A_T", c, (float)c);
+    }
+  } else if (st == 2) {
+    hb_toggle_to("HEATER_ONOFF", on);
+    if (on && !isnan(t)) {
+      float c = constrain(roundf(t * 2) / 2, 5.0f, 30.0f);
+      hb_set_val(W_DIM, "HEATER_TEMP", (int)lroundf(c * 10), c);   // "net-HEATER_TEMP-<°C*10>"
+    }
+  }
+  s_ver++;
+}
+
+void hb_set_water(TrumaWater w) {
+  if (!s_mtx) return;
+  Lock l;
+  int st = hb_heat_style();
+  if (st == 1) {
+    hb_toggle_to("TH_W_EN", w != TW_OFF);
+    if (w != TW_OFF) {
+      int c = w == TW_ECO ? 40 : w == TW_HOT ? 60 : 70;
+      hb_set_val(W_SET, "TH_W_T", c, (float)c);
+    }
+  } else if (st == 2) {
+    hb_toggle_to("HEATER_WATER", w != TW_OFF);
+    bool boost = s_raw.count("HEATER_WATER_TEMP") && parse_on(s_raw["HEATER_WATER_TEMP"]);
+    if (w != TW_OFF && boost != (w == TW_BOOST)) {
+      hb_queue(W_TGL, "HEATER_WATER_TEMP", 1);   // Boost umschalten
+      s_raw["HEATER_WATER_TEMP"] = w == TW_BOOST ? "1" : "0";
+    }
+  }
+  s_ver++;
+}
+
+void hb_set_energy(TrumaEnergy e, uint16_t p) {
+  if (!s_mtx) return;
+  Lock l;
+  if (hb_heat_style() != 2) return;
+  hb_toggle_to("HEATER_GAS", e == TE_GAS || e == TE_MIX);
+  int kw = e == TE_GAS || e == TE_NONE ? 0 : constrain((int)(p / 1000), 1, 3);
+  hb_queue(W_DIM, "HEATER_EL", kw);   // "net-HEATER_EL-0..3"
+  s_raw["HEATER_EL"] = std::to_string(kw);
+  s_ver++;
+}
+
+const HeatExt HB_HEAT = {HOBBY_HEAT_KEY, "Hobby", "BLE/CI-BUS", hb_heat_get, hb_heat_version,
+                         hb_set_heat,    hb_set_water, hb_set_energy, nullptr, nullptr};
+}  // namespace
+
+void hobby_heat_register() { heat_ext_add(&HB_HEAT); }
 
 void hobby_search(uint32_t ms) {
   if (!s_mtx) return;
@@ -887,6 +1108,7 @@ void hobby_ble_loop() {
       s_ops.pop_front();
       if (op.wr == W_TGL) cmd = "cmd-tgl:" + op.key;
       else if (op.wr == W_DIM) cmd = "net-" + op.key + "-" + std::to_string(op.val);
+      else if (op.wr == W_SET) cmd = "cmd-set:" + op.key + "=" + std::to_string(op.val);
     }
     if (cmd.empty()) return;
     s_last_tx = now;

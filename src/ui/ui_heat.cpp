@@ -9,10 +9,15 @@
 #include "../truma_inetx.h"
 #include "../truma_inetbox.h"
 #include "../alde.h"
+#include "../heat_ext.h"   // weitere Heizungsquellen (Hobby-Box, Webasto, Autoterm …)
 #include "../settings.h"
 #include "../panelsat.h"   // Heizungen an Satelliten ("trumaheat:sat/…")
 #include "../truma_errtext.h"   // Klartext zur Fehlernummer von der SD-Karte
+#include "../heat_decoke.h"     // Entkoken (Combi D)
 #include <Arduino.h>
+#include <Preferences.h>
+#include <mutex>
+#include <string.h>
 
 // iNet X zaehlt nur, wenn es eingebaut und in den Einstellungen eingeschaltet ist
 static bool inetx_on() { return inetx_enabled() && ble_proto_on(BLE_P_INETX); }
@@ -23,6 +28,7 @@ bool ui_heat_get(const std::string &key, TrumaHeatInfo &out) {
   if (key == TRUMA_HEAT_KEY_INETX && inetx_on()) return inetx_get(out);
   if (key == TRUMA_HEAT_KEY_INETBOX && inetbox_on()) return inetbox_get(out);
   if (key == TRUMA_HEAT_KEY_ALDE && alde_enabled()) return alde_get(out);
+  if (const HeatExt *e = heat_ext_find(key)) return e->get && e->get(out);
   return panelsat_heat_get(key, out);
 }
 
@@ -33,13 +39,14 @@ std::vector<TrumaHeatInfo> ui_heat_list() {
   if (inetx_on() && inetx_get(h)) out.push_back(h);
   if (inetbox_on() && inetbox_get(h)) out.push_back(h);
   if (alde_enabled() && alde_get(h)) out.push_back(h);
+  for (auto &x : heat_ext_list()) out.push_back(x);
   for (auto &x : panelsat_heat_list()) out.push_back(x);   // Heizungen an Satelliten
   return out;
 }
 
 uint32_t ui_heat_version() {
   return (((cpplus_version() * 31 + inetx_version()) * 31 + alde_version()) * 31 + inetbox_version()) * 31 +
-         panelsat_dev_version();
+         panelsat_dev_version() * 7 + heat_ext_version();
 }
 
 std::string ui_temp_text(float c) {
@@ -63,16 +70,22 @@ const char *ui_water_text(TrumaWater w) {
 std::string ui_heat_label(const Layout &lay, const TrumaHeatInfo &h) {
   auto it = lay.names.find(h.key);
   if (it != lay.names.end() && !it->second.empty()) return it->second;
-  if (!h.sat.empty()) return std::string(tr("Heizung")) + " · " + h.sat;   // an einem Satelliten
-  return tr("Heizung");
+  const char *base = h.aircon ? tr("Klima") : tr("Heizung");
+  if (!h.sat.empty()) return std::string(base) + " · " + h.sat;   // an einem Satelliten
+  return base;
 }
 
 // Zeile unter dem Namen auf der Kachel
 std::string ui_heat_sub(const TrumaHeatInfo &h, bool small) {
   if (!h.connected && !h.has) return h.status;
-  std::string s = !h.heat_on ? std::string("Heizung aus") : truma_heat_venting(h) ? ui_vent_text(h.vent_level)
-                                                           : tr("Ziel ") + ui_temp_text(h.room_target);
-  if (!small) s += std::string(tr("  ·  Boiler ")) + (!h.water_hot && h.water == TW_ECO ? tr("an") : ui_water_text(h.water));
+  std::string s = !h.heat_on ? std::string(h.aircon ? tr("Klima aus") : tr("Heizung aus"))
+                 : truma_heat_venting(h) ? ui_vent_text(h.vent_level)
+                                         : tr("Ziel ") + ui_temp_text(h.room_target);
+  if (h.aircon && h.heat_on && h.heat_mode < h.mode_count && h.mode_names[h.heat_mode])
+    s = std::string(h.mode_names[h.heat_mode]) + " · " + s;
+  if (!small && h.has_water)
+    s += std::string(tr("  ·  Boiler ")) + (!h.water_hot && h.water == TW_ECO ? tr("an") : ui_water_text(h.water));
+  if (!small && h.fan_count && h.fan < h.fan_count && h.fan_names[h.fan]) s += std::string(tr("  ·  Lüfter ")) + h.fan_names[h.fan];
   if (h.error) s = h.status;
   return s;
 }
@@ -84,6 +97,7 @@ static void sat_fail(bool ok, const std::string &err) {
 static void heat_set(const std::string &key, bool on, float t, uint8_t mode) {
   std::string err;
   if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_set(key, on, t, mode, &err), err);
+  else if (heat_ext_heat(key, on, t, mode)) return;
   else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_heat(on, t, mode);
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_heat(on, t);
   else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_heat(on, t, mode);
@@ -92,19 +106,27 @@ static void heat_set(const std::string &key, bool on, float t, uint8_t mode) {
 static void vent_set(const std::string &key, uint8_t level) {
   std::string err;
   if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_vent(key, level, &err), err);
+  else if (heat_ext_find(key)) heat_ext_vent(key, level);
   else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_vent(level);
 }
 static void water_set(const std::string &key, TrumaWater w) {
   std::string err;
   if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_water(key, w, &err), err);
+  else if (heat_ext_find(key)) heat_ext_water(key, w);
   else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_water(w);
   else if (key == TRUMA_HEAT_KEY_ALDE) alde_set_water(w);
   else if (key == TRUMA_HEAT_KEY_INETBOX) inetbox_set_water(w);
   else inetx_set_water(w);
 }
+static void fan_set(const std::string &key, uint8_t idx) {
+  std::string err;
+  if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_fan(key, idx, &err), err);
+  else heat_ext_fan(key, idx);
+}
 static void energy_set(const std::string &key, TrumaEnergy e, uint16_t p) {
   std::string err;
   if (panelsat_is_heat_key(key)) sat_fail(panelsat_heat_energy(key, e, p, &err), err);
+  else if (heat_ext_find(key)) heat_ext_energy(key, e, p);
   else if (key == TRUMA_HEAT_KEY_CPPLUS) cpplus_set_energy(e, p);
   else if (key == TRUMA_HEAT_KEY_ALDE) {
     alde_set_gas(e == TE_GAS || e == TE_MIX);
@@ -116,12 +138,166 @@ static void energy_set(const std::string &key, TrumaEnergy e, uint16_t p) {
 void ui_heat_cmd_heat(const std::string &key, bool on, float t, uint8_t mode) { heat_set(key, on, t, mode); }
 void ui_heat_cmd_water(const std::string &key, TrumaWater w) { water_set(key, w); }
 void ui_heat_cmd_vent(const std::string &key, uint8_t level) { vent_set(key, level); }
+void ui_heat_cmd_fan(const std::string &key, uint8_t idx) { fan_set(key, idx); }
 std::string ui_vent_text(int level) {
   char b[40];
   snprintf(b, sizeof(b), tr("Lüften Stufe %d"), level);
   return b;
 }
 void ui_heat_cmd_energy(const std::string &key, TrumaEnergy e, uint16_t p) { energy_set(key, e, p); }
+
+// ---------------------------------------------------------------- Detailansicht
+struct HeatDlg {
+  std::string key;
+  lv_obj_t *ov = nullptr, *title = nullptr, *cur = nullptr, *ctrl = nullptr, *status = nullptr;
+  lv_obj_t *errbtn = nullptr;   // "Was bedeutet das?" – nur bei einer Truma-Fehlernummer
+  float target = NAN;           // am Panel eingestellt, noch nicht gesendet
+  lv_timer_t *send_timer = nullptr;
+  uint32_t sig = 0;
+};
+static HeatDlg *s_h = nullptr;
+
+// ---------------------------------------------------------------- Entkoken (Combi D, heat_decoke.h)
+static std::mutex s_dk_mtx;
+static std::string s_dk_key;       // laeuft gerade (leer = nein)
+static uint32_t s_dk_end = 0;      // millis() am Ende
+static uint8_t s_dk_req = 0;       // 1 Start, 2 Stopp (aus Weboberflaeche oder Fenster)
+static std::string s_dk_req_key;
+static std::string s_dk_off_key;   // nach Neustart noch auszuschalten
+
+void heat_decoke_start(const std::string &key) {
+  std::lock_guard<std::mutex> l(s_dk_mtx);
+  s_dk_req = 1;
+  s_dk_req_key = key;
+}
+void heat_decoke_stop(const std::string &key) {
+  std::lock_guard<std::mutex> l(s_dk_mtx);
+  s_dk_req = 2;
+  s_dk_req_key = key;
+}
+int heat_decoke_left(const std::string &key) {
+  std::lock_guard<std::mutex> l(s_dk_mtx);
+  if (s_dk_req == 1 && s_dk_req_key == key) return HEAT_DECOKE_MIN * 60;
+  if (s_dk_req == 2 && s_dk_req_key == key) return 0;
+  if (s_dk_key != key || s_dk_key.empty()) return 0;
+  int32_t left = (int32_t)(s_dk_end - millis());
+  return left > 0 ? (left + 999) / 1000 : 0;
+}
+static void dk_nvs(const std::string &key) {   // laufendes Entkoken merken bzw. loeschen
+  Preferences p;
+  if (!p.begin("heat_dk", false)) return;
+  if (key.empty()) p.remove("key");
+  else p.putString("key", key.c_str());
+  p.end();
+}
+static int dk_high(const TrumaHeatInfo &h) {   // Stufe "Hoch"
+  for (int i = 0; i < h.mode_count; i++)
+    if (h.mode_names[i] && !strcmp(h.mode_names[i], "Hoch")) return i;
+  return 0;
+}
+static void dk_off(const std::string &key, const char *why) {
+  TrumaHeatInfo h;
+  float t = ui_heat_get(key, h) && !isnan(h.room_target) ? h.room_target : 20;
+  heat_set(key, false, t, h.heat_mode);
+  dk_nvs("");
+  log_i("Entkoken: %s – Heizung aus", why);
+}
+void ui_heat_decoke_tick() {
+  static uint32_t last = 0;
+  static bool boot = true;
+  static int last_min = -1;
+  uint32_t now = millis();
+  if (now - last < 1000) return;
+  last = now;
+  if (boot) {
+    boot = false;
+    Preferences p;
+    if (p.begin("heat_dk", true)) {
+      s_dk_off_key = p.getString("key", "").c_str();
+      p.end();
+    }
+  }
+  if (!s_dk_off_key.empty()) {   // Neustart waehrend des Entkokens: ausschalten, sobald erreichbar
+    TrumaHeatInfo h;
+    if (ui_heat_get(s_dk_off_key, h) && h.connected && h.has) {
+      dk_off(s_dk_off_key, "nach Neustart abgebrochen");
+      s_dk_off_key.clear();
+    }
+  }
+  uint8_t req;
+  std::string rkey;
+  {
+    std::lock_guard<std::mutex> l(s_dk_mtx);
+    req = s_dk_req;
+    rkey = s_dk_req_key;
+    s_dk_req = 0;
+  }
+  bool changed = false;
+  if (req == 1) {
+    TrumaHeatInfo h;
+    if (!ui_heat_get(rkey, h) || !h.connected || !h.diesel) {
+      ui_toast(tr("Entkoken nicht möglich – Heizung nicht erreichbar."));
+    } else {
+      if (h.has_el && h.energy_writable && h.energy != TE_GAS) energy_set(rkey, TE_GAS, 0);   // nur Diesel
+      heat_set(rkey, true, HEAT_DECOKE_TEMP, dk_high(h));
+      std::lock_guard<std::mutex> l(s_dk_mtx);
+      s_dk_key = rkey;
+      s_dk_end = now + HEAT_DECOKE_MIN * 60000UL;
+      dk_nvs(rkey);
+      s_dk_off_key.clear();
+      log_i("Entkoken gestartet (%d min)", HEAT_DECOKE_MIN);
+    }
+    changed = true;
+  } else if (req == 2) {
+    bool run;
+    {
+      std::lock_guard<std::mutex> l(s_dk_mtx);
+      run = !s_dk_key.empty() && s_dk_key == rkey;
+      if (run) s_dk_key.clear();
+    }
+    if (run) dk_off(rkey, "abgebrochen");
+    changed = true;
+  }
+  std::string key;
+  uint32_t end;
+  {
+    std::lock_guard<std::mutex> l(s_dk_mtx);
+    key = s_dk_key;
+    end = s_dk_end;
+  }
+  if (!key.empty()) {
+    TrumaHeatInfo h;
+    bool got = ui_heat_get(key, h);
+    if ((int32_t)(now - end) >= 0) {
+      {
+        std::lock_guard<std::mutex> l(s_dk_mtx);
+        s_dk_key.clear();
+      }
+      dk_off(key, "fertig");
+      ui_toast(tr("Entkoken fertig – Heizung aus."));
+      changed = true;
+    } else if (got && h.has && !h.heat_on && (int32_t)(end - now) < (HEAT_DECOKE_MIN * 60 - 60) * 1000) {
+      // von Hand ausgeschaltet (Panel, Bedienteil, Web): Entkoken beenden
+      {
+        std::lock_guard<std::mutex> l(s_dk_mtx);
+        s_dk_key.clear();
+      }
+      dk_nvs("");
+      log_i("Entkoken: Heizung von Hand ausgeschaltet – beendet");
+      changed = true;
+    } else {
+      int m = (int)((end - now) / 60000);
+      if (m != last_min) {
+        last_min = m;
+        changed = true;
+      }
+    }
+  }
+  if (changed && s_h) {
+    s_h->sig = 0;   // Fenster neu aufbauen (Restzeit)
+    ui_heat_update();
+  }
+}
 
 // ---------------------------------------------------------------- Fehler erklaeren (Klartext von der SD-Karte)
 struct ErrDlg {
@@ -261,16 +437,6 @@ void ui_heat_err_popup(const TrumaHeatInfo &h) {
   else lv_label_set_text(lv_obj_get_child(d->body, 0), "Suche konnte nicht gestartet werden.");
 }
 
-// ---------------------------------------------------------------- Detailansicht
-struct HeatDlg {
-  std::string key;
-  lv_obj_t *ov = nullptr, *title = nullptr, *cur = nullptr, *ctrl = nullptr, *status = nullptr;
-  lv_obj_t *errbtn = nullptr;   // "Was bedeutet das?" – nur bei einer Truma-Fehlernummer
-  float target = NAN;           // am Panel eingestellt, noch nicht gesendet
-  lv_timer_t *send_timer = nullptr;
-  uint32_t sig = 0;
-};
-static HeatDlg *s_h = nullptr;
 
 bool ui_heat_is_open() { return s_h != nullptr; }
 void ui_heat_close() {
@@ -367,16 +533,41 @@ static void h_energy_cb(lv_event_t *e) {
   energy_set(s_h->key, E[i], P[i]);
 }
 
-// Alde: Gas und Elektro unabhaengig
+// Klima: Luefterstufe
+static void h_fan_cb(lv_event_t *e) {
+  TrumaHeatInfo h;
+  if (!current(h)) return;
+  fan_set(s_h->key, (uint8_t)(intptr_t)lv_event_get_user_data(e));
+}
+
+// Alde-artig (Alde am Panel/Satelliten, Alde hinter iNet X, Heizung am Hobby-CI-BUS): Gas und Elektro unabhaengig.
+// Ueber energy_set, damit der Befehl an die richtige Quelle geht (frueher immer an die Alde am Panel).
 static void h_alde_gas_cb(lv_event_t *e) {
   TrumaHeatInfo h;
   if (!current(h)) return;
-  alde_set_gas(lv_event_get_user_data(e) != nullptr);
+  bool gas = lv_event_get_user_data(e) != nullptr;
+  uint16_t p = h.el_power;
+  energy_set(s_h->key, gas ? (p ? TE_MIX : TE_GAS) : (p ? TE_ELECTRIC : TE_NONE), p);
 }
 static void h_alde_el_cb(lv_event_t *e) {
   TrumaHeatInfo h;
   if (!current(h)) return;
-  alde_set_electric((uint8_t)(intptr_t)lv_event_get_user_data(e));
+  uint16_t p = (uint16_t)((intptr_t)lv_event_get_user_data(e) * 1000);
+  bool gas = h.energy == TE_GAS || h.energy == TE_MIX;
+  energy_set(s_h->key, p ? (gas ? TE_MIX : TE_ELECTRIC) : (gas ? TE_GAS : TE_NONE), p);
+}
+
+static void h_dk_cb(lv_event_t *e) {
+  if (!s_h) return;
+  std::string key = s_h->key;
+  if (!lv_event_get_user_data(e)) {
+    heat_decoke_stop(key);
+    return;
+  }
+  ui_confirm(tr("Entkoken starten?"),
+             tr("Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. "
+                "Fenster oder Dachluke öffnen, wenn es zu warm wird."),
+             tr("Starten"), false, [key]() { heat_decoke_start(key); });
 }
 
 static lv_obj_t *ctl_row(lv_obj_t *parent, const char *title) {
@@ -396,7 +587,7 @@ static void build_controls(const TrumaHeatInfo &h) {
   lv_obj_t *c = s_h->ctrl;
   lv_obj_clean(c);
   // Heizung: an/aus, Solltemperatur
-  lv_obj_t *r = ctl_row(c, "Heizung");
+  lv_obj_t *r = ctl_row(c, h.aircon ? "Klima" : "Heizung");
   ui_button(r, ICON_POWER, h.heat_on ? "An" : "Aus", h.heat_on, h_onoff_cb, nullptr);
   ui_icon_button(r, ICON_LEFT, h_step_cb, (void *)(intptr_t)-1, 52);
   float t = !isnan(s_h->target) ? s_h->target : truma_heat_venting(h) ? h.vent_level : h.room_target;
@@ -411,13 +602,34 @@ static void build_controls(const TrumaHeatInfo &h) {
     for (int i = 0; i < h.mode_count; i++)
       ui_button(r, nullptr, h.mode_names[i], h.heat_on && h.heat_mode == i, h_mode_cb, (void *)(intptr_t)i);
   }
+  // Luefter (Klima)
+  if (h.fan_count > 0) {
+    r = ctl_row(c, "Lüfter");
+    for (int i = 0; i < h.fan_count; i++)
+      ui_button(r, nullptr, h.fan_names[i] ? h.fan_names[i] : "", h.fan == i, h_fan_cb, (void *)(intptr_t)i);
+  }
   // Boiler
-  r = ctl_row(c, "Boiler");
-  for (int w = TW_OFF; w <= TW_BOOST; w++) {
-    if (w == TW_BOOST && !h.water_boost) continue;
-    if (w == TW_HOT && !h.water_hot) continue;
-    const char *n = w == TW_OFF ? "Aus" : w == TW_ECO ? (h.water_hot ? "Eco 40°" : "An") : w == TW_HOT ? "Heiß 60°" : "Boost";
-    ui_button(r, nullptr, n, h.water == w, h_water_cb, (void *)(intptr_t)w);
+  if (h.has_water) {
+    r = ctl_row(c, "Boiler");
+    for (int w = TW_OFF; w <= TW_BOOST; w++) {
+      if (w == TW_BOOST && !h.water_boost) continue;
+      if (w == TW_HOT && !h.water_hot) continue;
+      const char *n = w == TW_OFF ? "Aus" : w == TW_ECO ? (h.water_hot ? "Eco 40°" : "An") : w == TW_HOT ? "Heiß 60°" : "Boost";
+      ui_button(r, nullptr, n, h.water == w, h_water_cb, (void *)(intptr_t)w);
+    }
+  }
+  // Entkoken (Combi D)
+  if (h.diesel) {
+    r = ctl_row(c, "Entkoken");
+    int left = heat_decoke_left(h.key);
+    if (left > 0) {
+      char b[48];
+      snprintf(b, sizeof(b), tr("Läuft – noch %d min"), (left + 59) / 60);
+      ui_label(r, b, F_BODY, C_AMBER);
+      ui_button(r, nullptr, "Abbrechen", false, h_dk_cb, nullptr);
+    } else {
+      ui_button(r, nullptr, "45 min starten", false, h_dk_cb, (void *)1);
+    }
   }
   // Energie
   if (h.energy_style == HES_ALDE) {
@@ -467,7 +679,7 @@ void ui_heat_update() {
     cur += b;
   }
   lv_label_set_text(s_h->cur, cur.c_str());
-  std::string st = h.status == "OK" ? (h.running ? "Heizt gerade" : "Bereit") : h.status;
+  std::string st = h.status == "OK" ? (h.running ? (h.aircon ? "Läuft" : "Heizt gerade") : "Bereit") : h.status;
   if (h.busy && h.status == "OK") st = "Befehl wird übertragen …";
   lv_label_set_text(s_h->status, st.c_str());
   if (h.err_code) lv_obj_clear_flag(s_h->errbtn, LV_OBJ_FLAG_HIDDEN);
@@ -476,7 +688,7 @@ void ui_heat_update() {
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
   mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style); mix(h.has_el);
-  mix(h.vent_level);
+  mix(h.vent_level); mix(h.fan); mix(h.fan_count); mix(h.has_water); mix(h.mode_count);
   mix(isnan(h.room_target) ? -1 : (int)(h.room_target * 10)); mix(isnan(s_h->target) ? -1 : (int)(s_h->target * 10));
   if (sig != s_h->sig) {
     s_h->sig = sig;
@@ -527,7 +739,7 @@ void ui_heat_open(const std::string &key) {
   lv_obj_set_style_radius(ib, 20, 0);
   lv_obj_set_style_bg_opa(ib, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(ib, h.running ? C_AMBER : C_FIELD, 0);
-  lv_obj_t *ic = ui_icon(ib, ICON_FLAME, F_ICON_M, h.running ? C_INK : C_TEXT2);
+  lv_obj_t *ic = ui_icon(ib, h.aircon ? ICON_SNOWFLAKE : ICON_FLAME, F_ICON_M, h.running ? C_INK : C_TEXT2);
   lv_obj_center(ic);
   d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
   lv_obj_align(d->title, LV_ALIGN_TOP_LEFT, 84, 2);
@@ -573,4 +785,9 @@ void ui_heat_err_popup(const TrumaHeatInfo &) {}
 void ui_heat_cmd_heat(const std::string &, bool, float, uint8_t) {}
 void ui_heat_cmd_water(const std::string &, TrumaWater) {}
 void ui_heat_cmd_energy(const std::string &, TrumaEnergy, uint16_t) {}
+void ui_heat_cmd_fan(const std::string &, uint8_t) {}
+void ui_heat_decoke_tick() {}
+void heat_decoke_start(const std::string &) {}
+void heat_decoke_stop(const std::string &) {}
+int heat_decoke_left(const std::string &) { return 0; }
 #endif

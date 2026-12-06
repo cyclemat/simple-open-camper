@@ -21,7 +21,7 @@ Quellen (nur Protokollwissen, eigene Umsetzung):
 | Daten | Text `KEY:WERT`; endet ein Paket auf `@`, folgt der Rest im nächsten Paket |
 | Schreiben | höchstens 17 Zeichen am Stück: länger → `erste 17 + "@"`, 100 ms, Rest |
 | Schalten | `cmd-tgl:<KEY>` (nur Umschalten! → zustandsbewusst: nur senden, wenn Soll ≠ Ist) |
-| Wert setzen | `net-<KEY>-<WERT>` (Dimmer `LIGHT_DIMn` 0…15, `FRIDGE_SOURCE` 0–3, `FRIDGE_TEMP` 1–5) |
+| Wert setzen | `cmd-set:<KEY>=<WERT>` (an echter Hardware geprüft laut lukx/esphome-fendt-caravan: `TH_A_T`, `TH_W_T` 40/60/70, `FRIDGE_SOURCE` 0 Auto/1 Gas/2 12 V/3 230 V, `FRIDGE_TEMP` 1–5, `FRIDGE_MODE` 0/1); `net-<KEY>-<WERT>` für Dimmer `LIGHT_DIMn` 0…15 und Heizung am CI-BUS (`HEATER_TEMP` °C×10, `HEATER_EL` 0–3, ungeprüft) |
 | Sitzung | nach 300 s neu verbinden (wie die Bridge), 200 ms zwischen Befehlen |
 
 Werte: `24,0^C` → `°C`; `WATER_LEVEL` 0–4 Stufen (×25 %) oder `37:37` (Teil vor `:`). Neuere Firmware (V012000) hat
@@ -53,7 +53,21 @@ Wichtige Nummern (laut Tabelle, je Fahrzeug verschieden → `!gvl`): 1 IBS0_IBAT
 Gibt es `<GRUPPE>AVAILABLE` = 0 (FRIDGE_, HEATER_, AC_DOM_FJ_, AC_TRUMA_, ULTRAHEAT_, IBS0_, CHARGER0_, TH_), werden die
 Werte dieser Gruppe nicht angezeigt.
 
+## Bedienung im Panel (seit 0.2.28, Beta)
+
+- **Heizungskachel** `trumaheat:hobby` (über `heat_ext.h`): meldet die Box `TH_A_EN` (und nicht `TH_AVAILABLE=0`),
+  ist es die Truma: Heizung `cmd-tgl:TH_A_EN`, Soll `cmd-set:TH_A_T=<°C>`, Boiler `cmd-tgl:TH_W_EN` +
+  `cmd-set:TH_W_T=40|60|70` (Eco/Heiß/Boost). Sonst mit `HEATER_ONOFF` die Heizung am CI-BUS (Alde-artig):
+  `cmd-tgl:HEATER_ONOFF`, `net-HEATER_TEMP-<°C×10>`, Boiler `cmd-tgl:HEATER_WATER`, Boost `cmd-tgl:HEATER_WATER_TEMP`,
+  Gas `cmd-tgl:HEATER_GAS`, Elektro `net-HEATER_EL-0..3`. Raumtemperatur = `TEMP_IN`.
+- **Kühlschrank:** Regler der Kachel „Kühlschrank“ = Stufe `FRIDGE_TEMP` 1–5 (20 % je Stufe); vier Auswahlschalter
+  „Kühlschrank Auto/Gas/12 V/230 V“ (`FRIDGE_SOURCE`, Aus = zurück auf Auto); Schalter „Kühlschrank Nachtmodus“
+  (`FRIDGE_MODE`).
+- **Dimmer** `LIGHT_DIMn`: Regler 0–100 % → Stufe 0–15.
+- Kabel: dieselben Befehle als `!tgl:<nr>` bzw. `!set:<nr>=<wert>`; Nummern aus `!gvl` (FRIDGE_SOURCE/FRIDGE_MODE
+  haben keine Ersatznummer).
+
 ## Offen
 
-Textwerte (Klima-Modus/Lüfter, Kühlschrank-Quelle) noch nicht als Kachel/Bedienung; Klima-Soll, Warmwasser 40/60 °C
-setzen; Editor-Reiter (Einrichtung derzeit nur am Panel). Ungetestet an echter Box/echtem LSG.
+Klima (Modus/Lüfter/Soll) noch nicht bedienbar; Editor-Reiter (Einrichtung derzeit nur am Panel). Ungetestet an echter
+Box/echtem LSG.

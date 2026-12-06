@@ -11,6 +11,7 @@
 #include "truma_inetx.h"
 #include "hymer.h"
 #include "i18n/i18n.h"
+#include "heat_ext.h"   // Truma Aventa (Klimaanlage) als eigene Klima-Kachel
 
 #if !WITH_TRUMA_INETX
 void inetx_begin() {}
@@ -23,6 +24,7 @@ void inetx_pair_start() {}
 bool inetx_pairing() { return false; }
 bool inetx_paired() { return false; }
 void inetx_forget() {}
+void inetx_ac_register() {}
 void inetx_disconnect() {}
 void inetx_ble_setup() {}
 bool inetx_on_adv(const NimBLEAdvertisedDevice *) { return false; }
@@ -58,7 +60,8 @@ static const size_t RX_MAX = 16384;
 // ---------------------------------------------------------------- Parameter, die uns interessieren
 enum Param {
   P_ROOM_CUR, P_ROOM_TGT, P_HEAT_ACTIVE, P_HEAT_MODE, P_RC_MODE, P_W_ACTIVE, P_W_MODE, P_W_TEMP, P_W_FAST, P_EL_LEVEL,
-  P_GAS_LEVEL, P_VBAT, P_TEMP_INT, P_COUNT
+  P_GAS_LEVEL, P_VBAT, P_TEMP_INT, P_EXT_TEMP, P_EL_PRIO,
+  P_RC_TGT, P_AC_MODE, P_AC_TEMP, P_AC_ACTIVE, P_ACH_MODE, P_ACH_ACTIVE, P_ACC_LEVEL, P_ACC_ACTIVE, P_ACD_ACTIVE, P_COUNT
 };
 static const struct { const char *tn, *pn; } PARAMS[P_COUNT] = {
     {"AirHeating", "Temp"},      {"AirHeating", "TgtTemp"},     {"AirHeating", "Active"},
@@ -66,9 +69,29 @@ static const struct { const char *tn, *pn; } PARAMS[P_COUNT] = {
     {"WaterHeating", "Mode"},    {"WaterHeating", "Temp"},      {"WaterHeating", "FasterHeatingMode"},
     {"EnergySrc", "ElectricLevel"}, {"EnergySrc", "GasLevel"},  {"VBat", "Voltage"},
     {"Temperature", "Internal"},
+    {"AirHeating", "ExtTemp"},   {"EnergySrc", "EnergySourcePrio"},   // Alde hinter dem iNet X
+    // Truma Aventa (Klimaanlage): RoomClimate gehoert dem Bedienteil/der Schnittstelle, der Rest dem Klimageraet.
+    // AirHeating/AirCirculation des Klimageraets stehen unter eigenen Namen ("Ac…", siehe store), damit sie die Werte
+    // einer Combi am selben iNet X nicht ueberschreiben.
+    {"RoomClimate", "TgtTemp"},  {"AirCooling", "Mode"},        {"AirCooling", "Temp"},
+    {"AirCooling", "Active"},    {"AcHeating", "Mode"},         {"AcHeating", "Active"},
+    {"AcCirculation", "FanLevel"}, {"AcCirculation", "Active"}, {"AirDehumid", "Active"},
 };
+// Alde Compact 3020/3030 hinter dem iNet X (seit 0.2.28, Beta – Protokollwissen aus darenshaw/truma-inet-x-to-alde-3020,
+// GPL, nur nachgelesen): Geraet 0x0404 veroeffentlicht AirHeating/WaterHeating/EnergySrc wie eine Combi.
+// AirHeating.TgtTemp ist das Soll der Alde, ElectricLevel 0..3 = 0–3 kW, GasLevel 0/1 schaltbar, Boiler nur an/Boost.
+static const uint16_t ADDR_ALDE = 0x0404;
 static const char *TOPICS[] = {"AirCirculation", "AirHeating", "EnergySrc", "ErrorReset", "RoomClimate", "WaterHeating",
-                               "VBat", "System", "Temperature", "GasBtl", "SystemTime", "MobileIdentity"};
+                               "VBat", "System", "Temperature", "GasBtl", "SystemTime", "MobileIdentity",
+                               "AirCooling", "AirDehumid"};
+// Truma Aventa comfort/eco 2. Generation (seit 0.2.28, Beta – Protokollwissen aus omc69/Truma-Aventa2-HomeAssistant-
+// Integration, MIT): spricht selbst iNet X (eigene Bluetooth-Schnittstelle, wirbt mit fc310003) oder haengt an einem
+// iNet-X-Bedienteil. Klimageraet meist an 0x0801. RoomClimate.Mode: 0 aus, 1 Auto, 2 Kuehlen, 3 Heizen (Combi),
+// 4 Heizen mit Waermepumpe, 5 Lueften, 6 Entfeuchten; RoomClimate.TgtTemp in 0,1 °C (16–30 °C).
+// Luefter (AirCooling.Mode beim Kuehlen, AirHeating.Mode beim Heizen, AirCirculation.FanLevel beim Lueften):
+// 0 Auto, 1 Niedrig, 2 Mittel, 3 Hoch, 4 Nacht.
+static uint16_t s_ac_addr = 0;   // Adresse des Klimageraets (0 = keins gesehen)
+static bool is_ac_src(uint16_t src) { return src && (src == s_ac_addr || (src >> 8) == 0x08); }
 
 // ---------------------------------------------------------------- Zustand
 static SemaphoreHandle_t s_mtx;
@@ -119,7 +142,7 @@ static volatile bool s_frame_busy = false;
 
 // Schreibauftraege der Oberflaeche
 namespace {   // dateilokal: gleichnamige Typen anderer Dateien duerfen sich nicht vermischen
-struct WriteReq { char tn[20]; char pn[24]; int32_t v; };
+struct WriteReq { char tn[20]; char pn[24]; int32_t v; uint16_t dest; };   // dest 0 = Besitzer des Themas
 }  // namespace
 static QueueHandle_t s_wq;
 
@@ -248,9 +271,16 @@ static bool cr_more(CR &r, int64_t n, int64_t i) {
 }
 
 // ---------------------------------------------------------------- Werte ablegen
-static void store(uint16_t src, const std::string &tn, const std::string &pn, double v) {
+static void store(uint16_t src, const std::string &tn_in, const std::string &pn, double v) {
   Lock l;
-  if (src && src != ADDR_BROKER) s_owner[tn] = src;
+  std::string tn = tn_in;
+  if (tn == "AirCooling" && src && src != ADDR_BROKER && s_ac_addr != src) {
+    s_ac_addr = src;
+    s_ver++;
+  }
+  if (is_ac_src(src) && (tn == "AirHeating" || tn == "AirCirculation"))   // Klimageraet: eigene Namen
+    tn = tn == "AirHeating" ? "AcHeating" : "AcCirculation";
+  else if (src && src != ADDR_BROKER) s_owner[tn] = src;
   for (int i = 0; i < P_COUNT; i++)
     if (tn == PARAMS[i].tn && pn == PARAMS[i].pn) {
       if (!s_has[i] || s_val[i] != v) {
@@ -545,7 +575,7 @@ static bool startup() {
   set_status("Lese Werte …");
   discover(ADDR_BROADCAST);
   static const uint16_t SEED[] = {0x0101, 0x0201, 0x0401, 0x0402, 0x0403, 0x0404, 0x0405, 0x0406,
-                                  0x0601, 0x0602, 0x0603, 0x0604};
+                                  0x0601, 0x0602, 0x0603, 0x0604, 0x0801, 0x0802};   // 0x08xx: Aventa
   for (uint16_t a : SEED) {
     if (!s_connected) return false;
     discover(a);
@@ -601,7 +631,7 @@ static void task(void *) {
     // Schreibauftraege
     WriteReq w;
     while (s_ready && xQueueReceive(s_wq, &w, 0) == pdTRUE) {
-      if (!write_param(owner_of(w.tn), w.tn, w.pn, w.v)) set_status("Befehl wurde nicht bestätigt");
+      if (!write_param(w.dest ? w.dest : owner_of(w.tn), w.tn, w.pn, w.v)) set_status("Befehl wurde nicht bestätigt");
       s_ver++;
     }
     // Lange still? Mit einer Abfrage pruefen, ob die Verbindung noch lebt
@@ -757,6 +787,7 @@ void inetx_begin() {
   strncpy(s_status, s_paired ? "Suche Bedienteil …" : "Nicht gekoppelt", sizeof(s_status) - 1);
   // Der Task (6 KB Stack im knappen internen RAM) entsteht erst, wenn das iNet X eingeschaltet ist
   log_i("iNet X: %s", s_paired ? "gekoppelt" : "nicht gekoppelt");
+  inetx_ac_register();   // Klima-Kachel erscheint erst, wenn ein Klimageraet Werte meldet
 }
 
 static bool s_task_started = false;
@@ -768,7 +799,24 @@ static void ensure_task() {
 
 uint32_t inetx_version() { return s_ver; }
 
+static bool is_alde() {
+  Lock l;
+  auto it = s_owner.find("AirHeating");
+  return it != s_owner.end() && it->second == ADDR_ALDE;
+}
+
+// Nur ein Klimageraet am iNet X (Aventa ohne Combi): keine Heizungskachel, nur die Klima-Kachel
+static bool ac_only() {
+  Lock l;
+  if (!s_ac_addr) return false;
+  auto it = s_owner.find("AirHeating");
+  auto w = s_owner.find("WaterHeating");
+  return (it == s_owner.end() || is_ac_src(it->second)) && w == s_owner.end();
+}
+
 bool inetx_get(TrumaHeatInfo &o) {
+  bool alde = is_alde();
+  if (s_ready && ac_only()) return false;
   o = TrumaHeatInfo();
   o.key = TRUMA_HEAT_KEY_INETX;
   o.source = "Truma iNet X";
@@ -783,7 +831,7 @@ bool inetx_get(TrumaHeatInfo &o) {
   auto has = [](Param p) { return s_has[p]; };
   auto val = [](Param p) { return s_val[p]; };
   o.has = has(P_ROOM_TGT) || has(P_RC_MODE) || has(P_W_ACTIVE);
-  if (has(P_RC_MODE)) o.heat_on = val(P_RC_MODE) == 3 || val(P_RC_MODE) == 4;
+  if (has(P_RC_MODE)) o.heat_on = val(P_RC_MODE) == 3 || (val(P_RC_MODE) == 4 && !s_ac_addr);   // 4 bei Aventa = Waermepumpe
   else if (has(P_HEAT_ACTIVE)) o.heat_on = val(P_HEAT_ACTIVE) != 0;
   if (has(P_ROOM_TGT)) o.room_target = val(P_ROOM_TGT) / 10.0f;
   if (has(P_ROOM_CUR)) o.room_actual = val(P_ROOM_CUR) / 10.0f;
@@ -807,15 +855,28 @@ bool inetx_get(TrumaHeatInfo &o) {
   if (s_ready && s_err) { snprintf(b, sizeof(b), tr("Störung, Code %d"), s_err); o.status = b; }
   else if (s_pairing && !s_connected) o.status = "Kopplung läuft – am iNet X „Gerät hinzufügen“ wählen";
   else o.status = s_status;
+  if (alde) {   // Alde: eigene Energie-Bedienung (Gas an/aus, Elektro 0–3 kW), Boiler nur an/Boost, keine Modi
+    o.source = "Alde (iNet X)";
+    o.mode_count = 0;
+    o.heat_mode = 0;
+    o.energy_style = HES_ALDE;
+    o.energy_writable = true;
+    o.water_hot = false;
+    if (o.water == TW_HOT) o.water = TW_ECO;
+    o.el_power = (uint16_t)(constrain(el, 0, 3) * 1000);
+    o.energy = gas && el ? TE_MIX : gas ? TE_GAS : el ? TE_ELECTRIC : TE_NONE;
+    if (has(P_EXT_TEMP)) o.outdoor = val(P_EXT_TEMP) / 10.0f;
+  }
   return true;
 }
 
-static void queue_write(const char *tn, const char *pn, int32_t v) {
+static void queue_write(const char *tn, const char *pn, int32_t v, uint16_t dest = 0) {
   WriteReq w;
   memset(&w, 0, sizeof(w));
   strncpy(w.tn, tn, sizeof(w.tn) - 1);
   strncpy(w.pn, pn, sizeof(w.pn) - 1);
   w.v = v;
+  w.dest = dest;
   xQueueSend(s_wq, &w, 0);
   s_ver++;
 }
@@ -826,8 +887,8 @@ void inetx_set_heat(bool on, float t, uint8_t mode) {
     return;
   }
   t = t < 5 ? 5 : t > 30 ? 30 : t;
-  queue_write("AirHeating", "TgtTemp", (int32_t)lroundf(t * 10));
-  queue_write("AirHeating", "Mode", mode == 1 ? 0 : 1);
+  queue_write("AirHeating", "TgtTemp", (int32_t)lroundf(t * 10));   // bei der Alde das eigentliche Soll
+  if (!is_alde()) queue_write("AirHeating", "Mode", mode == 1 ? 0 : 1);
   queue_write("RoomClimate", "Mode", 3);
 }
 
@@ -837,13 +898,90 @@ void inetx_set_water(TrumaWater w) {
     return;
   }
   queue_write("WaterHeating", "Active", 1);
-  queue_write("WaterHeating", "Mode", w == TW_ECO ? 0 : w == TW_HOT ? 1 : 2);
+  if (!is_alde()) queue_write("WaterHeating", "Mode", w == TW_ECO ? 0 : w == TW_HOT ? 1 : 2);
   queue_write("WaterHeating", "FasterHeatingMode", w == TW_BOOST ? 1 : 0);
 }
 
 void inetx_set_energy(TrumaEnergy e, uint16_t p) {
+  if (is_alde()) {   // Alde: Elektro 0..3 kW und Gas unabhaengig
+    int kw = e == TE_GAS || e == TE_NONE ? 0 : constrain((int)(p / 1000), 1, 3);
+    queue_write("EnergySrc", "ElectricLevel", kw);
+    queue_write("EnergySrc", "GasLevel", e == TE_GAS || e == TE_MIX ? 1 : 0);
+    return;
+  }
   queue_write("EnergySrc", "ElectricLevel", e == TE_GAS || e == TE_NONE ? 0 : p >= 1800 ? 2 : 1);
 }
+
+// ---------------------------------------------------------------- Truma Aventa (Klimaanlage) als Klima-Kachel
+static const char *AV_MODES[4] = {"Auto", "Kühlen", "Heizen", "Lüften"};   // Entfeuchten (6): nur Anzeige
+static const uint8_t AV_CODE[4] = {1, 2, 4, 5};
+static const char *AV_FANS[5] = {"Auto", "Niedrig", "Mittel", "Hoch", "Nacht"};
+
+static bool av_get(TrumaHeatInfo &o) {
+  o = TrumaHeatInfo();
+  o.key = INETX_AC_KEY;
+  o.source = "Truma Aventa (iNet X)";
+  o.aircon = true;
+  o.has_water = false;
+  o.energy_style = HES_NONE;
+  o.energy_writable = false;
+  for (int i = 0; i < 4; i++) o.mode_names[i] = AV_MODES[i];
+  o.mode_count = 4;
+  for (int i = 0; i < 5; i++) o.fan_names[i] = AV_FANS[i];
+  o.fan_count = 5;
+  if (!inetx_enabled()) return false;
+  Lock l;
+  if (!s_ac_addr) return false;
+  auto has = [](Param p) { return s_has[p]; };
+  auto val = [](Param p) { return s_val[p]; };
+  o.connected = s_ready;
+  o.has = has(P_RC_MODE) || has(P_AC_TEMP);
+  int m = has(P_RC_MODE) ? (int)val(P_RC_MODE) : 0;
+  o.heat_on = m == 1 || m == 2 || m == 4 || m == 5 || m == 6;
+  o.heat_mode = m == 2 ? 1 : m == 4 ? 2 : m == 5 ? 3 : m == 6 ? 255 : 0;   // 255: Entfeuchten, kein Knopf markiert
+  if (has(P_RC_TGT)) o.room_target = val(P_RC_TGT) / 10.0f;
+  if (has(P_AC_TEMP)) o.room_actual = val(P_AC_TEMP) / 10.0f;
+  Param fp = m == 5 ? P_ACC_LEVEL : m == 4 ? P_ACH_MODE : P_AC_MODE;
+  int f = has(fp) ? (int)val(fp) : 0;
+  o.fan = (uint8_t)(f >= 0 && f <= 4 ? f : 0);
+  o.running = (has(P_AC_ACTIVE) && val(P_AC_ACTIVE)) || (has(P_ACH_ACTIVE) && val(P_ACH_ACTIVE)) ||
+              (has(P_ACC_ACTIVE) && val(P_ACC_ACTIVE)) || (has(P_ACD_ACTIVE) && val(P_ACD_ACTIVE));
+  o.error = s_err;
+  o.err_code = s_err;
+  o.age_s = s_last_rx_ms ? (int32_t)((millis() - s_last_rx_ms) / 1000) : -1;
+  o.busy = uxQueueMessagesWaiting(s_wq) > 0;
+  char b[64];
+  if (s_ready && s_err) { snprintf(b, sizeof(b), tr("Störung, Code %d"), s_err); o.status = b; }
+  else o.status = s_status;
+  if (m == 6 && o.status == "OK") o.status = "Entfeuchten (am Gerät gewählt)";
+  return true;
+}
+static void av_set_heat(bool on, float t, uint8_t mode) {
+  if (!on) {
+    queue_write("RoomClimate", "Mode", 0);
+    return;
+  }
+  t = t < 16 ? 16 : t > 30 ? 30 : t;
+  queue_write("RoomClimate", "TgtTemp", (int32_t)lroundf(t) * 10);
+  queue_write("RoomClimate", "Mode", mode < 4 ? AV_CODE[mode] : mode == 255 ? 6 : 1);   // 255 = Entfeuchten lassen
+}
+static void av_set_fan(uint8_t idx) {
+  uint16_t dest;
+  int m;
+  {
+    Lock l;
+    dest = s_ac_addr;
+    m = s_has[P_RC_MODE] ? (int)s_val[P_RC_MODE] : 0;
+  }
+  if (!dest || idx > 4) return;
+  if (m == 5) queue_write("AirCirculation", "FanLevel", idx, dest);
+  else if (m == 4) queue_write("AirHeating", "Mode", idx, dest);
+  else queue_write("AirCooling", "Mode", idx, dest);
+}
+static uint32_t av_version() { return s_ver; }
+static const HeatExt AV_EXT = {INETX_AC_KEY, "Truma", "iNet X", av_get, av_version, av_set_heat, nullptr, nullptr,
+                               nullptr, av_set_fan};
+void inetx_ac_register() { heat_ext_add(&AV_EXT); }
 
 void inetx_pair_start() {
   {

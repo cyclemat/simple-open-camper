@@ -1,0 +1,22 @@
+// Weitere Wertequellen wie die Anschluesse eines Satelliten (seit 0.2.28): eigenstaendige Module (CARAWATER-Pumpe,
+// Starlink …) melden sich einmal mit pt_ext_add() an. panelsat.cpp nimmt ihre Punkte in die Geraeteliste auf
+// (Schluessel "satio:<sat>/<punkt>", gruppiert unter dem Namen <sat>), liest Werte und leitet Schaltbefehle weiter –
+// ohne dass jede Stelle einzeln erweitert wird.
+#pragma once
+#include <stdint.h>
+#include <string>
+#include <vector>
+#include "sat_proto.h"
+
+struct PtExt {
+  const char *sat;                                         // Gruppenname/Kennung, z. B. "CARAWATER"
+  const char *via;                                         // Anzeige "über …", z. B. "CARAWATER (Bluetooth)"
+  std::vector<SatPoint> (*points)();                       // aktuelle Punkte (leer = Modul aus)
+  uint32_t (*version)();                                   // aendert sich bei jeder neuen Meldung
+  bool (*sw)(uint8_t idx, bool on, std::string *err);      // Schalter idx, nullptr = keine Schalter
+  bool (*dim)(uint8_t idx, int pct, std::string *err) = nullptr;   // Dimmer 1..100 %, nullptr = nicht dimmbar
+};
+
+void pt_ext_add(const PtExt *e);                           // einmal beim Start
+const std::vector<const PtExt *> &pt_ext_all();
+uint32_t pt_ext_version();

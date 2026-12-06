@@ -117,6 +117,21 @@
 #ifndef BMS_FRIDGE_ON
 #define BMS_FRIDGE_ON 1
 #endif
+// Truma Cooler C44 / C69 (Kompressor-Kuehlbox, Bluetooth): Ein/Aus, Soll je Zone. BETA, ungetestet.
+// docs/protokolle/truma_cooler_ble.md
+#ifndef BMS_TRUMA_COOLER_ON
+#define BMS_TRUMA_COOLER_ON 1
+#endif
+// Dometic CFX3 (DDM1) / CFX5 (DDM2) Kompressor-Kuehlbox, Bluetooth mit Kopplung, Dauerverbindung. BETA, ungetestet.
+// docs/protokolle/dometic_ddm.md
+#ifndef BMS_CFX_ON
+#define BMS_CFX_ON 1
+#endif
+// Engel MT35/MT45 (Kompressor-Kuehlbox, Bluetooth, ASCII-Hex-Rahmen): Soll, Akkuschutz. BETA, ungetestet.
+// docs/protokolle/engel_ble.md
+#ifndef BMS_ENGEL_ON
+#define BMS_ENGEL_ON 1
+#endif
 // Thetford iNDUS (Toilette mit Grau-/Schwarzwassertank, Dosierung, optional Frischwasser): verbinden, lesen, trennen –
 // nur lesend. BETA, UNGETESTET. docs/protokolle/thetford_indus_ble.md. Nicht im Mini-Display (Platz).
 #ifndef BMS_INDUS_ON
@@ -179,7 +194,11 @@ enum BmsModel : uint8_t {
   BMS_INDUS = 34,     // Thetford iNDUS Sanitaersystem (bms_indus.inc)
   BMS_LIONTRON = 35,  // Liontron EKOcast (nur Werbepakete)
   BMS_CANBAT = 36,    // Akku am CAN-Bus (Pylontech-Protokoll, nur mithoeren)
-  BMS_RS485 = 37      // Akku am RS485-Kabel (JBD, Daly, JK – Abfrage in rs485.cpp, Auswertung bms_wire.cpp)
+  BMS_RS485 = 37,     // Akku am RS485-Kabel (JBD, Daly, JK – Abfrage in rs485.cpp, Auswertung bms_wire.cpp)
+  BMS_TRUMA_C44 = 38, // Truma Cooler C44 (eine Zone, Turbo)
+  BMS_TRUMA_C69 = 39, // Truma Cooler C69 (zwei Zonen)
+  BMS_CFX = 40,       // Dometic CFX3 / CFX5 (Kuehlbox, Dauerverbindung)
+  BMS_ENGEL = 41      // Engel MT35/MT45 (Kuehlbox, Dienst 0x1000)
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

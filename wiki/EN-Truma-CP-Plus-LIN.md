@@ -106,6 +106,18 @@ Which pins on the panel:
 - In the editor the heater appears as device **"Truma CP Plus"** – drag it onto the panel. Tapping opens room
   temperature (5–30 °C), mode (Eco/High/Boost), hot water (off/eco 40 °C/hot 60 °C/boost) and energy source (gas, mix,
   electric 900/1800 W).
+- **Air conditioner (Aventa, Saphir) on the CP Plus** *(since 0.2.28, beta, not tested on an air conditioner)*: if the
+  CP Plus reports an air conditioner, the editor additionally shows the device **"Klima"** (Truma Klima (CP Plus)) with
+  its own tile (snowflake). Tapping: A/C on/off, mode **ventilate / cool / heat / auto**, target 16–31 °C (whole
+  degrees), fan **low / medium / high / night / auto** (always auto in auto mode). The hot water stays as it is. No
+  extra cable – same LIN wire. The air conditioner must be registered on the CP Plus (PR SET → Init).
+- **Timer** *(since 0.2.28, beta)*: in the web interface under **Gas/Heating → CP Plus** switch the CP Plus timer on
+  and off: start, stop, room temperature (or off), level Eco/High/Boost and hot water. The CP Plus then heats every day
+  in this period. Its clock must be right for that.
+- **CP Plus C3** *(since 0.2.28, beta)*: registration now also works while the control panel is asleep. The C3 needs up
+  to 20 seconds for it. The panel does not set the clock on a C3, because the C3 does not accept it.
+- **Combi 6 (H5.00.00):** the one-off wrong value 31.1 °C / 50 °C after the bus wakes up is hidden; 0.0 °C for room
+  and water counts as "no data yet".
 - The panel sets the **clock** on the CP Plus 30 seconds after registration and once a day afterwards (button
   "Uhr ans CP Plus" in the settings).
 - To switch off: **Heating: Off** – the panel releases the pins at once.

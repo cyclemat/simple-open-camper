@@ -54,6 +54,10 @@ const char *bms_model_text(BmsModel m) {
     case BMS_BTHOME: return "BTHome";
     case BMS_HEATER: return "Dieselheizung";
     case BMS_FRIDGE: return "Kühlbox";
+    case BMS_TRUMA_C44: return "Truma Cooler C44";
+    case BMS_TRUMA_C69: return "Truma Cooler C69";
+    case BMS_CFX: return "Dometic CFX";
+    case BMS_ENGEL: return "Engel";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -96,7 +100,11 @@ BmsDev bms_dev_of(BmsModel m) {
     case BMS_SWITCHBOT:
     case BMS_BTHOME: return BMS_DEV_CLIMATE;
     case BMS_HEATER: return BMS_DEV_HEATER;
-    case BMS_FRIDGE: return BMS_DEV_FRIDGE;
+    case BMS_FRIDGE:
+    case BMS_TRUMA_C44:
+    case BMS_TRUMA_C69:
+    case BMS_CFX:
+    case BMS_ENGEL: return BMS_DEV_FRIDGE;
     default: return BMS_DEV_BATTERY;
   }
 }
@@ -261,6 +269,11 @@ struct Bat {
   int want_lvl = -1, want_tmp = -1;
   // Kuehlbox: letzter Statusblock (fuer Set-Befehle), gewuenschte Aenderungen (-128 = keine)
   std::string fr_blk;
+  // Dometic CFX (DDM1 = CFX3, DDM2 = CFX5): Dauerverbindung, Werte aus Meldungen (cfx_rx)
+  uint8_t cf_proto = 0, cf_st = 0, cf_acks = 0, cf_sub = 0, cf_zones = 0;
+  int8_t cf_on = -1;
+  float cf_cur[2] = {NAN, NAN}, cf_set[2] = {NAN, NAN}, cf_min[2] = {NAN, NAN}, cf_max[2] = {NAN, NAN};
+  uint32_t cf_t0 = 0, cf_resub = 0, cf_rx_ms = 0;
   int fr_want_set[2] = {-128, -128};
   bool fr_bound = false;   // Bind einmal bestaetigt (beim ersten Mal Settings-Taste an der Box)
   uint32_t alarms = 0;
@@ -286,8 +299,9 @@ struct Bat {
   bool pw_need = false;   // Akku verlangt ein Passwort (wie in der App)
   // Abgefragte Akkus (Power Quarry, Bulltron) nur kurz verbinden: verbinden, abfragen, trennen. Die Dauer-
   // verbindung riss beim Power Quarry immer nach ~13 s ab ("Grund 520", Funkverbindung verloren).
-  bool polled() const {
-    return model != BMS_SUPERB && model != BMS_UNKNOWN && !adv_only() && !is_anker(model) && !is_ecoflow(model);
+  bool polled() const {   // nach der Abfrage trennen (nicht: Dauerverbindungen)
+    return model != BMS_SUPERB && model != BMS_UNKNOWN && model != BMS_CFX && !adv_only() && !is_anker(model) &&
+           !is_ecoflow(model);
   }
   bool adv_only() const {   // nur Werbepakete (Ruuvi, SwitchBot, Liontron …), nie verbinden
     return model == BMS_RUUVI || model == BMS_SWITCHBOT || model == BMS_SIMARINE || model == BMS_BTHOME ||
@@ -1245,8 +1259,14 @@ static bool heater_connect(Bat &b, NimBLEClient *c) {
     b.hv = 2;
     return true;
   }
-  logf("%s: Dienst FFE0/FFF0 fehlt – andere Heizungs-Variante (Hcalory MVP, Sunster) noch nicht unterstuetzt",
-       b.name.c_str());
+  // Hcalory "MVP2" (TB3, HBU1S, Name "Heater####"): Dienst BD39; die App schreibt auf BDF8 (dort auch die Meldungen),
+  // aeltere Beschreibungen nennen BDF7 zum Schreiben
+  if (generic_connect(b, c, 0xBD39, 0xBDF8, 0xBDF8, "Hcalory MVP2") ||
+      generic_connect(b, c, 0xBD39, 0xBDF8, 0xBDF7, "Hcalory MVP2, BDF7")) {
+    b.hv = 4;
+    return true;
+  }
+  logf("%s: Dienst FFE0/FFF0/BD39 fehlt – andere Heizungs-Variante (Sunster) noch nicht unterstuetzt", b.name.c_str());
   return false;
 }
 #endif
@@ -1256,6 +1276,171 @@ static bool fridge_connect(Bat &b, NimBLEClient *c) {
   if (generic_connect(b, c, 0x1234, 0x1236, 0x1235, "Kühlbox")) return true;
   logf("%s: Kuehlbox-Dienst 1234 fehlt – anderes Protokoll?", b.name.c_str());
   return false;
+}
+#endif
+#if BMS_CFX_ON
+// ---- Dometic CFX (Protokoll: docs/protokolle/dometic_ddm.md; Protokollwissen aus icodeforyou/ha-dometic-ddm und
+// philippe-a11y/home-assistant-dometic-cfx, beide MIT, eigene Umsetzung). Rahmen [Aktion][Thema 4 Byte][Wert].
+// DDM1 (CFX3): Dienst 537a0300, Aktionen 00 Melden/Schreiben, 01 Abonnieren, 02 PING, 03 HELLO, 04 ACK; Ablauf PING ->
+// ACK -> HELLO -> ACK, dann abonnieren; jede Meldung und jedes PING der Box mit ACK beantworten (sonst schweigt sie).
+// DDM2 (CFX5): Dienst 537a0400, 10 Meldung, 11 Setzen, 12 Abonnieren, kein Handshake, Werte int32 LE je Fach.
+// Beide nur mit Kopplung (Bluetooth-Kopplung im Menue der Box starten, Symbol blinkt etwa 1 Minute).
+static const char *CFX1_SVC = "537a0300-0995-481f-926c-1604e23fd515", *CFX1_W = "537a0301-0995-481f-926c-1604e23fd515",
+                  *CFX1_N = "537a0302-0995-481f-926c-1604e23fd515";
+static const char *CFX2_SVC = "537a0400-0995-481f-926c-1604e23fd515", *CFX2_W = "537a0401-0995-481f-926c-1604e23fd515",
+                  *CFX2_N = "537a0402-0995-481f-926c-1604e23fd515";
+static int16_t cfx_i16(const uint8_t *p) { return (int16_t)(p[0] | (p[1] << 8)); }
+static int32_t cfx_i32(const uint8_t *p) { return (int32_t)((uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24); }
+// Meldung auswerten (NimBLE-Task): nur Felder setzen, Antworten (ACK) sendet cfx_poll
+static void cfx_rx(const std::string &mac, uint8_t proto, const uint8_t *d, size_t n) {
+  if (!n) return;
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return;
+  if (proto == 1) {
+    if (n == 1) {
+      if (d[0] == 0x04) {   // ACK: Handshake weiter
+        if (b->cf_st == 1) b->cf_st = 2;
+        else if (b->cf_st == 3) b->cf_st = 4;
+      } else if (d[0] == 0x02 && b->cf_acks < 8) {
+        b->cf_acks++;   // PING der Box
+      }
+      return;
+    }
+    if (d[0] != 0x00 || n < 5) return;
+    if (b->cf_acks < 8) b->cf_acks++;
+    uint8_t inst = d[1], par = d[2], cls = d[3], grp = d[4];
+    const uint8_t *v = d + 5;
+    size_t vn = n - 5;
+    int z = inst == 0x10 ? 1 : 0;
+    if (grp != 0x01) return;
+    if (cls == 0x01 && (inst == 0x00 || inst == 0x10)) {   // Fach
+      if (par == 0x01 && vn >= 2) {
+        int16_t t = cfx_i16(v);
+        if (t != -32768) b->cf_cur[z] = t / 10.0f;
+        if (z + 1 > b->cf_zones) b->cf_zones = z + 1;
+      } else if (par == 0x02 && vn >= 2) {
+        b->cf_set[z] = cfx_i16(v) / 10.0f;
+      } else if (par == 0x80 && vn >= 4) {
+        b->cf_min[z] = cfx_i16(v) / 10.0f;
+        b->cf_max[z] = cfx_i16(v + 2) / 10.0f;
+      }
+    } else if (cls == 0x03 && inst == 0x00) {   // Versorgung
+      if (par == 0x00 && vn >= 1) b->cf_on = v[0] ? 1 : 0;
+      else if (par == 0x01 && vn >= 2) b->volt = (uint16_t)cfx_i16(v) / 10.0f;
+    }
+  } else {
+    if (d[0] != 0x10 || n < 5 || d[3] != 0x00 || d[4] != 0x1A) return;
+    const uint8_t *v = d + 5;
+    size_t vn = n - 5;
+    int cnt = (int)(vn / 4) > 2 ? 2 : (int)(vn / 4);
+    switch (d[1]) {
+      case 0x04:   // Innentemperatur je Fach (m°C)
+        for (int z = 0; z < cnt; z++) b->cf_cur[z] = cfx_i32(v + 4 * z) / 1000.0f;
+        if (cnt > b->cf_zones) b->cf_zones = cnt;
+        break;
+      case 0x05:
+        for (int z = 0; z < cnt; z++) b->cf_set[z] = cfx_i32(v + 4 * z) / 1000.0f;
+        break;
+      case 0x08:   // Bereich: min, max je Fach
+        for (int z = 0; z < 2 && vn >= (size_t)(8 * z + 8); z++) {
+          b->cf_min[z] = cfx_i32(v + 8 * z) / 1000.0f;
+          b->cf_max[z] = cfx_i32(v + 8 * z + 4) / 1000.0f;
+        }
+        break;
+      case 0x0B: if (vn >= 4) b->cf_on = cfx_i32(v) ? 1 : 0; break;
+      case 0x0C: if (vn >= 4) b->volt = cfx_i32(v) / 1000.0f; break;
+      default: return;
+    }
+  }
+  b->cf_rx_ms = millis();
+  s_ver++;
+}
+static bool cfx_connect(Bat &b, NimBLEClient *c) {
+  if (!c->getConnInfo().isEncrypted() && !c->secureConnection()) {
+    logf("%s: Kopplung abgelehnt – an der CFX die Bluetooth-Kopplung starten (Menue, Symbol blinkt)", b.name.c_str());
+    return false;
+  }
+  uint8_t proto = 1;
+  NimBLERemoteService *svc = c->getService(NimBLEUUID(CFX1_SVC));
+  if (!svc) {
+    svc = c->getService(NimBLEUUID(CFX2_SVC));
+    proto = 2;
+  }
+  NimBLERemoteCharacteristic *wr = svc ? svc->getCharacteristic(NimBLEUUID(proto == 1 ? CFX1_W : CFX2_W)) : nullptr;
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID(proto == 1 ? CFX1_N : CFX2_N)) : nullptr;
+  if (!wr || !nt) {
+    logf("%s: Dometic-Dienst 537a0300/0400 fehlt", b.name.c_str());
+    return false;
+  }
+  std::string mac = b.mac;
+  if (!nt->subscribe(true, [mac, proto](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { cfx_rx(mac, proto, d, n); }, true)) {
+    logf("%s: Notify nicht abonnierbar", b.name.c_str());
+    return false;
+  }
+  b.wr = wr;
+  b.wr_resp = wr->canWrite();
+  b.cf_proto = proto;
+  b.cf_st = proto == 1 ? 0 : 4;   // DDM2: kein Handshake
+  b.next_poll = millis() + 300;
+  if (!b.has) logf("%s: verbunden (Dometic CFX, %s)", b.name.c_str(), proto == 1 ? "DDM1" : "DDM2");
+  return true;
+}
+#endif
+#if BMS_TRUMA_COOLER_ON
+// Truma Cooler C44/C69: Dienst FFF0, Schreiben ueber Handle 0x0012, Antworten per Notify auf 0x0015. Die UUIDs der
+// beiden Merkmale sind nicht dokumentiert: erst nach Handle, sonst nach Eigenschaft (schreibbar / Notify) waehlen.
+static bool tc_connect(Bat &b, NimBLEClient *c) {
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xFFF0));
+  if (!svc) {
+    logf("%s: Truma-Cooler-Dienst FFF0 fehlt", b.name.c_str());
+    return false;
+  }
+  NimBLERemoteCharacteristic *nt = nullptr, *wr = nullptr;
+  for (auto *ch : svc->getCharacteristics(true)) {
+    if (ch->getHandle() == 0x0012) wr = ch;
+    if (ch->getHandle() == 0x0015) nt = ch;
+  }
+  for (auto *ch : svc->getCharacteristics(false)) {
+    if (!wr && (ch->canWriteNoResponse() || ch->canWrite())) wr = ch;
+    if (!nt && (ch->canNotify() || ch->canIndicate())) nt = ch;
+  }
+  if (!nt || !wr) {
+    logf("%s: Truma-Cooler-Merkmale fehlen", b.name.c_str());
+    return false;
+  }
+  std::string mac = b.mac;
+  if (!nt->subscribe(nt->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true)) {
+    logf("%s: Notify nicht abonnierbar", b.name.c_str());
+    return false;
+  }
+  b.wr = wr;
+  b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();   // die Box erwartet "ohne Bestaetigung"
+  b.next_poll = millis() + 300;
+  if (!b.has) logf("%s: verbunden (Truma Cooler)", b.name.c_str());
+  return true;
+}
+#endif
+#if BMS_ENGEL_ON
+// Engel MT35/MT45: Dienst 0x1000, Notify 0x1002 (Status), Schreiben 0x1001 ohne Bestaetigung. Keine Kopplung.
+static bool engel_connect(Bat &b, NimBLEClient *c) {
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0x1000));
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0x1002)) : nullptr;
+  NimBLERemoteCharacteristic *wr = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0x1001)) : nullptr;
+  if (!nt || !wr) {
+    logf("%s: Engel-Dienst 0x1000 bzw. Merkmale 0x1001/0x1002 fehlen", b.name.c_str());
+    return false;
+  }
+  std::string mac = b.mac;
+  if (!nt->subscribe(nt->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true)) {
+    logf("%s: Notify nicht abonnierbar", b.name.c_str());
+    return false;
+  }
+  b.wr = wr;
+  b.wr_resp = false;
+  b.next_poll = millis() + 300;
+  if (!b.has) logf("%s: verbunden (Engel)", b.name.c_str());
+  return true;
 }
 #endif
 
@@ -2287,6 +2472,23 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
                                  un.rfind("AK2-", 0) == 0 || un.rfind("AK3-", 0) == 0))
       model = BMS_FRIDGE;
 #endif
+#if BMS_CFX_ON
+    // Dometic CFX: Name "CFX3…" (DDM1) bzw. Hersteller-ID 0x0845 (DDM2; "SHE_…" = FreshJet-Klimaanlage, freshjet.cpp)
+    if (model == BMS_UNKNOWN && (un.rfind("CFX", 0) == 0 || (mid == 0x0845 && un.rfind("SHE_", 0) != 0)))
+      model = BMS_CFX;
+#endif
+#if BMS_TRUMA_COOLER_ON
+    // Truma Cooler: Bluetooth-Name nicht sicher bekannt – "C44"/"C69" im Namen mit "TRUMA"/"COOLER", sonst von Hand
+    if (model == BMS_UNKNOWN && (un.find("TRUMA") != std::string::npos || un.find("COOLER") != std::string::npos)) {
+      if (un.find("C69") != std::string::npos) model = BMS_TRUMA_C69;
+      else if (un.find("C44") != std::string::npos) model = BMS_TRUMA_C44;
+    }
+#endif
+#if BMS_ENGEL_ON
+    // Engel: Dienst 0x1000 (00001000-0000-1000-8000-00805f9b34fb) bzw. "ENGEL" im Namen
+    if (model == BMS_UNKNOWN && (dev->isAdvertisingService(NimBLEUUID((uint16_t)0x1000)) || un.find("ENGEL") != std::string::npos))
+      model = BMS_ENGEL;
+#endif
     if (model == BMS_UNKNOWN && un.rfind("JK", 0) == 0) model = BMS_JK;   // "JK-B2A24S…", "JK_…"
     // ANT: "ANT-BLE24…", "ANT-BLE3…" (Zeichen 4 beliebig)
     if (model == BMS_UNKNOWN && un.size() >= 8 && un.rfind("ANT", 0) == 0 && un.compare(4, 3, "BLE") == 0) model = BMS_ANT;
@@ -2298,8 +2500,8 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
     if (model == BMS_UNKNOWN && un.size() >= 4 && (un[0] == 'L' || un[0] == 'R' || un[0] == 'P') && un[1] == '-' &&
         isdigit((unsigned char)un[2]) && isdigit((unsigned char)un[3]))
       model = BMS_LITIME;
-    // JBD / Xiaoxiang: Dienst 0xFF00 oder typische Namen
-    if (model == BMS_UNKNOWN && (ff00 || un.rfind("JBD", 0) == 0 || un.find("XIAOXIANG") != std::string::npos ||
+    // JBD / Xiaoxiang: Dienst 0xFF00 oder typische Namen ("ISP_…" mit FF00 ist die CARAWATER-Pumpe, carawater.cpp)
+    if (model == BMS_UNKNOWN && un.rfind("ISP_", 0) != 0 && (ff00 || un.rfind("JBD", 0) == 0 || un.find("XIAOXIANG") != std::string::npos ||
                                  ((un.rfind("SP", 0) == 0 || un.rfind("DP", 0) == 0) && un.size() > 2 &&
                                   isdigit((unsigned char)un[2]))))
       model = BMS_JBD;
@@ -2381,6 +2583,10 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_SIMARINE: on = BMS_SIMARINE_ON; break;
       case BMS_HEATER: on = BMS_HEATER_ON; break;
       case BMS_FRIDGE: on = BMS_FRIDGE_ON; break;
+      case BMS_TRUMA_C44:
+      case BMS_TRUMA_C69: on = BMS_TRUMA_COOLER_ON; break;
+      case BMS_CFX: on = BMS_CFX_ON; break;
+      case BMS_ENGEL: on = BMS_ENGEL_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -2649,6 +2855,16 @@ void bms_connect_now() {
 #if BMS_FRIDGE_ON
     case BMS_FRIDGE: good = fridge_connect(copy, c); break;
 #endif
+#if BMS_TRUMA_COOLER_ON
+    case BMS_TRUMA_C44:
+    case BMS_TRUMA_C69: good = tc_connect(copy, c); break;
+#endif
+#if BMS_CFX_ON
+    case BMS_CFX: good = cfx_connect(copy, c); break;
+#endif
+#if BMS_ENGEL_ON
+    case BMS_ENGEL: good = engel_connect(copy, c); break;
+#endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
 #endif
@@ -2667,6 +2883,10 @@ void bms_connect_now() {
       b->wr = copy.wr;
       b->next_poll = copy.next_poll;
       b->wr_resp = copy.wr_resp;
+      b->cf_proto = copy.cf_proto;   // Dometic CFX
+      b->cf_st = copy.cf_st;
+      b->cf_sub = 0;
+      b->cf_acks = 0;
       if (copy.hv) b->hv = copy.hv;
       if (!good || !c->isConnected()) {
         dead = detach(*b);
@@ -3081,6 +3301,122 @@ static bool heater_poll_v21(const std::string &mac, NimBLERemoteCharacteristic *
   }
   return heat_store(mac, h, w_pwr, w_lvl, w_tmp);
 }
+// ---- Hcalory MVP2 (TB3, HBU1S …; Protokollwissen aus Justinwb86/hcalory-tb3-ble und Acropolis9064/hcalory-hbu1s-ble-
+// control, beide MIT, eigene Umsetzung; docs/protokolle/dieselheizung_ble.md). Rahmen: 00 02 00 01 00 01 00 LEN KOERPER SUM,
+// LEN = Laenge Koerper + 1, SUM = Summe Koerper & 0xFF. Koerper beginnt mit der Kennung (z. B. 04 00 00 09 = Aktion).
+static std::string mvp_cmd(const uint8_t *body, size_t n) {
+  std::string f("\x00\x02\x00\x01\x00\x01\x00", 7);
+  f += (char)(n + 1);
+  unsigned sum = 0;
+  for (size_t i = 0; i < n; i++) {
+    f += (char)body[i];
+    sum += body[i];
+  }
+  f += (char)(sum & 0xFF);
+  return f;
+}
+static std::string mvp_action(uint8_t a) {   // 00 Abfrage, 01 aus, 02 an, 05 Auto-Start-Stopp, 06 Temperatur-, 07 Stufenbetrieb
+  uint8_t b[13] = {0x04, 0x00, 0x00, 0x09, 0, 0, 0, 0, 0, 0, 0, 0, a};
+  return mvp_cmd(b, 13);
+}
+// Statusmeldung (43 Byte, 00 01 00 01 …) im Empfangspuffer suchen
+static bool mvp_status(const std::string &rx, HeatVals &h) {
+  for (size_t i = 0; i + 43 <= rx.size(); i++) {
+    const uint8_t *d = (const uint8_t *)rx.data() + i;
+    if (d[0] != 0x00 || d[1] != 0x01 || d[2] != 0x00 || d[3] != 0x01) continue;
+    size_t total = 8 + d[7];
+    if (total < 43 || i + total > rx.size()) continue;
+    unsigned sum = 0;
+    for (size_t k = 8; k + 1 < total; k++) sum += d[k];
+    if ((sum & 0xFF) != d[total - 1]) continue;
+    bool fahr = d[37] == 1;
+    auto temp = [&](int sign, int at) {
+      float v = (int16_t)(d[at] << 8 | d[at + 1]) / 10.0f;
+      if (d[sign] == 1 && v > 0) v = -v;
+      return fahr ? (v - 32) * 5 / 9 : v;
+    };
+    uint8_t run = d[20], hi = run >> 4, lo = run & 0x0F;
+    h.on = hi == 0x8 || hi == 0xC ? 1 : 0;
+    h.step = hi == 0x4 ? 4 : hi == 0xC ? 6 : hi == 0x8 ? (lo == 3 || lo == 1 ? 2 : lo == 7 ? 0 : 3) : 0;
+    h.err = hi == 0xF ? (d[22] ? d[22] : 1) : 0;
+    h.mode = d[21] == 1 ? 2 : d[21] == 2 ? 1 : -1;   // 2 Temperatur, 1 Stufe
+    if (d[21] == 1 && hi != 0xF) h.set = fahr ? (int)lroundf((d[22] - 32) * 5 / 9.0f) : d[22];
+    if (d[21] == 2 && hi != 0xF) h.level = d[22];
+    h.volt = (d[24] << 8 | d[25]) / 10.0f;
+    h.kase = temp(26, 27);   // Gehaeuse
+    h.cab = temp(29, 30);    // Umgebung
+    return true;
+  }
+  return false;
+}
+static bool mvp_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const std::string &cmd, HeatVals *h,
+                    uint32_t ms = 2500) {
+  bool resp;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    b->rx.clear();
+    resp = b->wr_resp;
+  }
+  if (!pq_write(wr, (const uint8_t *)cmd.data(), cmd.size(), resp)) return false;
+  if (!h) return true;
+  uint32_t t0 = millis();
+  while (millis() - t0 < ms) {
+    delay(40);
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    if (mvp_status(b->rx, *h)) return true;
+  }
+  return false;
+}
+static bool heater_poll_mvp(const std::string &mac, NimBLERemoteCharacteristic *wr, const std::string &pin, int w_pwr,
+                            int w_lvl, int w_tmp) {
+  // Anmelden mit der PIN (ab Werk 0000; jede Ziffer ein Byte) – nach jedem Verbinden
+  uint8_t init[9] = {0x0c, 0x00, 0x00, 0x05, 0x01, 0, 0, 0, 0};
+  std::string pd = pin.size() == 4 && pin.find_first_not_of("0123456789") == std::string::npos ? pin : "0000";
+  for (int i = 0; i < 4; i++) init[5 + i] = (uint8_t)(pd[i] - '0');
+  mvp_ask(mac, wr, mvp_cmd(init, 9), nullptr);
+  delay(300);
+  HeatVals h;
+  if (!mvp_ask(mac, wr, mvp_action(0x00), &h)) {
+    logf("Hcalory: keine Statusmeldung – PIN falsch (ab Werk 0000)? App getrennt?");
+    return false;
+  }
+  bool sent = false;
+  bool chg_t = w_tmp >= 8 && w_tmp <= 36, chg_l = !chg_t && w_lvl >= 1 && w_lvl <= 10;
+  if (w_pwr == 1 && h.on != 1 && h.err == 0) {
+    sent |= mvp_ask(mac, wr, mvp_action(0x02), nullptr);
+    delay(800);
+    h.on = 1;
+  } else if (w_pwr == 0 && h.on == 1) {
+    sent |= mvp_ask(mac, wr, mvp_action(0x01), nullptr);
+    delay(500);
+  } else if (w_pwr == 1 && h.err) {
+    logf("Hcalory: Fehler %d aktiv – Einschalten gesperrt", h.err);
+  }
+  if (h.on == 1 && w_pwr != 0) {   // Modus wechselt die Heizung nur im Betrieb
+    if (chg_t) {
+      if (h.mode != 2) { sent |= mvp_ask(mac, wr, mvp_action(0x06), nullptr); delay(500); }
+      uint8_t t[6] = {0x06, 0x00, 0x00, 0x02, (uint8_t)w_tmp, 0x00};
+      sent |= mvp_ask(mac, wr, mvp_cmd(t, 6), nullptr);
+      delay(500);
+    } else if (chg_l) {
+      if (h.mode != 1) { sent |= mvp_ask(mac, wr, mvp_action(0x07), nullptr); delay(500); }
+      uint8_t g[5] = {0x07, 0x00, 0x00, 0x01, (uint8_t)w_lvl};
+      sent |= mvp_ask(mac, wr, mvp_cmd(g, 5), nullptr);
+      delay(500);
+    }
+  }
+  if (sent) {
+    logf("Hcalory: Befehl gesendet");
+    HeatVals h2;
+    if (mvp_ask(mac, wr, mvp_action(0x00), &h2)) h = h2;
+  }
+  return heat_store(mac, h, w_pwr, w_lvl, w_tmp);
+}
+
 static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
   uint8_t hv, hver;
   uint16_t hdt;
@@ -3099,6 +3435,16 @@ static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) 
     w_pwr = b->want_pwr;
     w_lvl = b->want_lvl;
     w_tmp = b->want_tmp;
+  }
+  if (hv == 4) {   // Hcalory MVP2
+    std::string pin;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return false;
+      pin = b->pin;
+    }
+    return heater_poll_mvp(mac, wr, pin, w_pwr, w_lvl, w_tmp);
   }
   auto vev = [&](uint8_t cmd, uint16_t arg, uint8_t *p) {
     p[0] = 0xAA; p[1] = 0x55; p[2] = pk / 100; p[3] = pk % 100; p[4] = cmd; p[5] = arg & 0xFF; p[6] = arg >> 8;
@@ -3334,6 +3680,344 @@ static bool fridge_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) 
   b->volt = (uint8_t)d[17] <= 9 ? (uint8_t)d[16] + (uint8_t)d[17] / 10.0f : NAN;
   b->temp = toC((int8_t)d[14]);
   if (!b->has) logf("%s: %s, Soll %d °C, Ist %d °C, %.1f V", b->name.c_str(), d[1] ? "an" : "aus", toC((int8_t)d[4]), toC((int8_t)d[14]), b->volt);
+  return true;
+}
+#endif
+
+#if BMS_CFX_ON
+// Dometic CFX: alle 0,4 s – Handshake, ACKs, Abos, Befehle (Werte kommen per cfx_rx)
+static bool cfx_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
+  static const uint8_t SUB1[][4] = {{0, 0, 3, 1}, {0, 1, 1, 1}, {0, 2, 1, 1}, {0, 0x80, 1, 1}, {0x10, 1, 1, 1},
+                                    {0x10, 2, 1, 1}, {0x10, 0x80, 1, 1}, {0, 1, 3, 1}};
+  static const uint8_t SUB2[] = {0x0B, 0x02, 0x04, 0x05, 0x08, 0x0C};
+  uint8_t proto, st, acks, sub, zones;
+  int w_pwr, w_set[2];
+  float set[2];
+  bool resp, has;
+  uint32_t now = millis();
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    b->next_poll = now + 400;
+    proto = b->cf_proto;
+    st = b->cf_st;
+    acks = b->cf_acks;
+    b->cf_acks = 0;
+    sub = b->cf_sub;
+    zones = b->cf_zones;
+    w_pwr = b->want_pwr;
+    w_set[0] = b->fr_want_set[0];
+    w_set[1] = b->fr_want_set[1];
+    set[0] = b->cf_set[0];
+    set[1] = b->cf_set[1];
+    resp = b->wr_resp;
+    has = b->cf_zones > 0;
+    if (st == 4 && sub >= (proto == 1 ? sizeof(SUB1) / 4 : sizeof(SUB2)) && now - b->cf_resub > 60000) b->cf_sub = sub = 0;
+  }
+  auto put = [&](const uint8_t *f, size_t n) { return pq_write(wr, f, n, resp); };
+  uint8_t f[13];
+  for (int i = 0; i < acks; i++) {   // DDM1: jede Meldung / jedes PING bestaetigen
+    f[0] = 0x04;
+    put(f, 1);
+  }
+  if (proto == 1 && st < 4) {   // Handshake
+    uint8_t nst = st;
+    uint32_t t0;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return false;
+      t0 = b->cf_t0;
+    }
+    if (st == 0 || ((st == 1 || st == 3) && now - t0 > 5000)) {
+      f[0] = 0x02;   // PING
+      put(f, 1);
+      nst = 1;
+      t0 = now;
+    } else if (st == 2) {
+      f[0] = 0x03;   // HELLO
+      put(f, 1);
+      nst = 3;
+      t0 = now;
+    }
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (b && b->cf_st == st) b->cf_st = nst;
+    if (b) b->cf_t0 = t0;
+    return has;
+  }
+  size_t nsub = proto == 1 ? sizeof(SUB1) / 4 : sizeof(SUB2);
+  if (sub < nsub) {   // abonnieren, ein Thema je Runde
+    f[0] = proto == 1 ? 0x01 : 0x12;
+    if (proto == 1) memcpy(f + 1, SUB1[sub], 4);
+    else { f[1] = SUB2[sub]; f[2] = 0; f[3] = 0; f[4] = 0x1A; }
+    put(f, 5);
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (b) {
+      b->cf_sub = sub + 1;
+      if (b->cf_sub >= nsub) b->cf_resub = now;
+    }
+    return has;
+  }
+  bool sent = false;
+  if (w_pwr >= 0) {   // Ein/Aus der ganzen Box
+    if (proto == 1) {
+      uint8_t g[6] = {0x00, 0, 0, 3, 1, (uint8_t)(w_pwr ? 1 : 0)};
+      sent |= put(g, 6);
+    } else {
+      uint8_t g[9] = {0x11, 0x0B, 0, 0, 0x1A, (uint8_t)(w_pwr ? 1 : 0), 0, 0, 0};
+      sent |= put(g, 9);
+    }
+  }
+  bool any_set = false;
+  for (int z = 0; z < 2; z++) any_set |= w_set[z] != -128 && z < (zones ? zones : 1);
+  if (any_set) {
+    if (proto == 1) {
+      for (int z = 0; z < 2; z++) {
+        if (w_set[z] == -128) continue;
+        int16_t v = (int16_t)(w_set[z] * 10);
+        uint8_t g[7] = {0x00, (uint8_t)(z ? 0x10 : 0x00), 2, 1, 1, (uint8_t)(v & 0xFF), (uint8_t)((uint16_t)v >> 8)};
+        sent |= put(g, 7);
+      }
+    } else {   // DDM2: Soll aller Faecher auf einmal
+      int nz = zones ? zones : 1;
+      uint8_t g[13] = {0x11, 0x05, 0, 0, 0x1A};
+      bool ok = true;
+      for (int z = 0; z < nz; z++) {
+        float c = w_set[z] != -128 ? (float)w_set[z] : set[z];
+        if (isnan(c)) ok = false;
+        int32_t m = (int32_t)lroundf(c * 1000);
+        for (int k = 0; k < 4; k++) g[5 + 4 * z + k] = (uint8_t)((uint32_t)m >> (8 * k));
+      }
+      if (ok) sent |= put(g, 5 + 4 * nz);
+    }
+  }
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return false;
+  if (b->want_pwr == w_pwr) b->want_pwr = -1;
+  for (int z = 0; z < 2; z++)
+    if (b->fr_want_set[z] == w_set[z]) b->fr_want_set[z] = -128;
+  if (sent && proto == 1) b->cf_sub = 0;   // DDM1 meldet Geschriebenes nicht zurueck: neu abonnieren = neu lesen
+  if (sent) logf("%s: Befehl gesendet", b->name.c_str());
+  if (has) {
+    b->ht_on = b->cf_on;
+    b->temp = b->cf_cur[0];
+  }
+  return has;
+}
+#endif
+
+#if BMS_TRUMA_COOLER_ON
+// ---- Truma Cooler C44/C69 (Protokoll: docs/protokolle/truma_cooler_ble.md; Protokollwissen aus havanti/esphome-truma,
+// eigene Umsetzung). 16-Byte-Rahmen AA C1 TYP …, Byte 15 = (Summe Byte 0–14 + 1) & 0xFF. F0 = Abfrage, F1 = Befehl,
+// F2 = Status (nur als Antwort auf eine Abfrage).
+static void tc_frame(uint8_t f[16], uint8_t type) {
+  memset(f, 0, 16);
+  f[0] = 0xAA;
+  f[1] = 0xC1;
+  f[2] = type;
+}
+static void tc_sum(uint8_t f[16]) {
+  unsigned s = 0;
+  for (int k = 0; k < 15; k++) s += f[k];
+  f[15] = (uint8_t)((s + 1) & 0xFF);
+}
+static bool tc_status(const std::string &rx, std::string &out) {   // letzte gueltige F2-Antwort
+  bool got = false;
+  for (size_t i = 0; i + 16 <= rx.size(); i++) {
+    if ((uint8_t)rx[i] != 0xAA || (uint8_t)rx[i + 1] != 0xC1 || (uint8_t)rx[i + 2] != 0xF2) continue;
+    unsigned s = 0;
+    for (size_t k = i; k < i + 15; k++) s += (uint8_t)rx[k];
+    if ((uint8_t)rx[i + 15] != (uint8_t)((s + 1) & 0xFF)) continue;
+    out = rx.substr(i, 16);
+    got = true;
+  }
+  return got;
+}
+static bool tc_send(const std::string &mac, NimBLERemoteCharacteristic *wr, uint8_t f[16], bool clear) {
+  tc_sum(f);
+  bool resp;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    if (clear) b->rx.clear();
+    resp = b->wr_resp;
+  }
+  return pq_write(wr, f, 16, resp);
+}
+static bool tc_query(const std::string &mac, NimBLERemoteCharacteristic *wr, std::string &out) {
+  uint8_t f[16];
+  tc_frame(f, 0xF0);
+  if (!tc_send(mac, wr, f, true)) return false;
+  uint32_t t0 = millis();
+  while (millis() - t0 < 2500) {
+    delay(40);
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    if (tc_status(b->rx, out)) return true;
+  }
+  Lock l;
+  Bat *b = find_mac(mac);
+  pq_note(f, 16, true, b ? b->rx : std::string());
+  return false;
+}
+static bool tc_is_on(const std::string &d, bool c69) {
+  return c69 ? ((uint8_t)d[4] & 0x01) != 0 : (uint8_t)d[4] == 0x01;
+}
+static bool tc_poll(const std::string &mac, NimBLERemoteCharacteristic *wr, bool c69) {
+  std::string d;
+  if (!tc_query(mac, wr, d)) return false;
+  int w_pwr, w_set[2];
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    w_pwr = b->want_pwr;
+    w_set[0] = b->fr_want_set[0];
+    w_set[1] = b->fr_want_set[1];
+  }
+  bool on = tc_is_on(d, c69), sent = false;
+  uint8_t f[16];
+  if (w_pwr >= 0 && w_pwr != (on ? 1 : 0)) {   // fester Ein-/Aus-Rahmen; die Box nimmt dann ihr gespeichertes Soll
+    tc_frame(f, 0xF1);
+    f[3] = w_pwr ? 1 : 0;
+    sent |= tc_send(mac, wr, f, false);
+    on = w_pwr != 0;
+    delay(500);
+    if (on && !c69) {   // C44: nach dem Einschalten Turbo zuruecksetzen (sonst startet er im zuletzt gespeicherten Turbo)
+      tc_frame(f, 0xF1);
+      f[9] = 0x03;
+      sent |= tc_send(mac, wr, f, false);
+      delay(500);
+    }
+  }
+  // Soll erst, wenn die Box an ist – ein Soll-Rahmen vor dem Einschalten oeffnet am Geraet die Temperatureingabe und
+  // das Einschalten wird ignoriert
+  for (int z = 0; z < (c69 ? 2 : 1) && on; z++) {
+    if (w_set[z] == -128 || w_set[z] == (int8_t)d[7 + 2 * z]) continue;
+    int c = std::max(-22, std::min(10, w_set[z]));
+    tc_frame(f, 0xF1);
+    f[7 + z] = (uint8_t)(int8_t)c;
+    f[9] = z ? 0x02 : 0x01;
+    sent |= tc_send(mac, wr, f, false);
+    delay(500);
+  }
+  std::string r;
+  if (sent && tc_query(mac, wr, r)) d = r;
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return false;
+  if (b->want_pwr == w_pwr) b->want_pwr = -1;
+  // Soll erst loeschen, wenn ausgefuehrt (bei ausgeschalteter Box bleibt es fuer das naechste Einschalten stehen)
+  for (int z = 0; z < 2; z++)
+    if (b->fr_want_set[z] == w_set[z] && (on || w_set[z] == -128)) b->fr_want_set[z] = -128;
+  b->fr_blk = d;
+  b->ht_on = tc_is_on(d, c69) ? 1 : 0;
+  b->temp = (int8_t)d[6];
+  b->soc = -1;
+  b->volt = NAN;
+  if (!b->has)
+    logf("%s: %s, Soll %d °C, Ist %d °C%s", b->name.c_str(), b->ht_on ? "an" : "aus", (int8_t)d[7], (int8_t)d[6],
+         c69 ? "" : (uint8_t)d[5] == 0x0D || (uint8_t)d[5] == 0x05 ? ", Turbo" : "");
+  return true;
+}
+#endif
+
+#if BMS_ENGEL_ON
+// ---- Engel MT35/MT45 (Protokollwissen aus IamSierraCharlie/ha-engel-fridge, MIT; eigene Umsetzung,
+// docs/protokolle/engel_ble.md). Die Box schickt von selbst alle paar Sekunden einen Rahmen als ASCII-Hex-Text
+// (50 Zeichen + CR LF = 25 Byte): 50 Status … FF. Byte 1 Bit 0 Kompressor, Bit 1 Tuer offen; 4–5 Ist °C (int16 BE);
+// 6–7 Spannung ÷10; 8 Netz (0 = 12 V, 1 = 230 V); 9 Soll °F; 11 Soll °C (int8); 13 Akkuschutz 0–2; 15 Helligkeit 0–3.
+// Befehl: derselbe Rahmen als ASCII-Hex mit neuem Soll/Akkuschutz/Helligkeit, in Stuecken zu 20 Zeichen.
+static bool engel_frame(const std::string &rx, std::string &out) {   // letzter vollstaendiger Rahmen
+  bool got = false;
+  auto hexv = [](char ch) -> int {
+    if (ch >= '0' && ch <= '9') return ch - '0';
+    if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
+    if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
+    return -1;
+  };
+  for (size_t i = 0; i + 50 <= rx.size(); i++) {
+    if (rx[i] != '5' || rx[i + 1] != '0' || (i > 0 && rx[i - 1] != '\n' && rx[i - 1] != '\r')) continue;
+    std::string f;
+    bool ok = true;
+    for (size_t k = 0; k < 50 && ok; k += 2) {
+      int h = hexv(rx[i + k]), l = hexv(rx[i + k + 1]);
+      if (h < 0 || l < 0) ok = false;
+      else f += (char)(h << 4 | l);
+    }
+    if (!ok || (uint8_t)f[24] != 0xFF) continue;
+    out = f;
+    got = true;
+  }
+  return got;
+}
+static bool engel_wait(const std::string &mac, std::string &out, uint32_t ms) {
+  uint32_t t0 = millis();
+  while (millis() - t0 < ms) {
+    delay(100);
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    if (engel_frame(b->rx, out)) return true;
+  }
+  return false;
+}
+static bool engel_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
+  std::string d;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    if (b->rx.size() > 300) b->rx.erase(0, b->rx.size() - 120);   // nur das Neueste behalten (Puffer endet bei 600)
+  }
+  if (!engel_wait(mac, d, 6000)) return false;   // Box sendet von selbst
+  int w_set;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    w_set = b->fr_want_set[0];
+  }
+  if (w_set != -128 && w_set != (int8_t)d[11]) {
+    int c = std::max(-20, std::min(10, w_set));
+    int f = (int)lroundf(c * 1.8f + 32);
+    char s[56];
+    snprintf(s, sizeof(s), "501C002300010096%02X%02X00%02X00%02X00%02X009BAD1B00ECFFE4FF\r\n", 0x01, f & 0xFF,
+             c & 0xFF, (uint8_t)d[13] & 0xFF, (uint8_t)d[15] & 0xFF);
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return false;
+      b->rx.clear();
+    }
+    size_t n = strlen(s);
+    for (size_t o = 0; o < n; o += 20) {
+      pq_write(wr, (const uint8_t *)s + o, std::min<size_t>(20, n - o), false);
+      delay(60);
+    }
+    std::string r;
+    if (engel_wait(mac, r, 6000)) d = r;
+  }
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return false;
+  if (b->fr_want_set[0] == w_set && w_set != -128 && (int8_t)d[11] == std::max(-20, std::min(10, w_set)))
+    b->fr_want_set[0] = -128;
+  b->fr_blk = d;
+  const uint8_t *u = (const uint8_t *)d.data();
+  b->ht_on = (u[1] & 0x01) ? 1 : 0;   // Kompressor laeuft
+  b->temp = (int16_t)(u[4] << 8 | u[5]);
+  b->volt = (u[6] << 8 | u[7]) / 10.0f;
+  b->soc = -1;
+  if (!b->has)
+    logf("%s: Soll %d °C, Ist %d °C, %.1f V%s", b->name.c_str(), (int8_t)u[11], (int16_t)(u[4] << 8 | u[5]), b->volt,
+         u[8] ? ", 230 V" : "");
   return true;
 }
 #endif
@@ -4278,6 +4962,19 @@ void bms_poll_now() {
   } else if (model == BMS_FRIDGE) {
     ok = fridge_poll(mac, wr);
 #endif
+#if BMS_TRUMA_COOLER_ON
+  } else if (model == BMS_TRUMA_C44 || model == BMS_TRUMA_C69) {
+    ok = tc_poll(mac, wr, model == BMS_TRUMA_C69);
+#endif
+#if BMS_ENGEL_ON
+  } else if (model == BMS_ENGEL) {
+    ok = engel_poll(mac, wr);
+#endif
+#if BMS_CFX_ON
+  } else if (model == BMS_CFX) {
+    ok = cfx_poll(mac, wr);
+    if (!ok) return;   // noch keine Werte (Kopplung/Handshake laeuft) – kein Fehler zaehlen
+#endif
 #if BMS_INDUS_ON
   } else if (model == BMS_INDUS) {
     ok = indus_poll(mac, wr, full);
@@ -4366,7 +5063,8 @@ void bms_poll_now() {
     return;
   }
   b->silent = 0;
-  if (model == BMS_HEATER || model == BMS_FRIDGE || model == BMS_INDUS) {   // Werte hat *_poll schon eingetragen
+  if (model == BMS_HEATER || model == BMS_FRIDGE || model == BMS_INDUS || model == BMS_TRUMA_C44 ||
+      model == BMS_TRUMA_C69 || model == BMS_CFX || model == BMS_ENGEL) {   // Werte hat *_poll schon eingetragen
     b->has = true;
     b->last_ms = millis();
     int lv = 0;
@@ -4589,6 +5287,37 @@ static BmsInfo info_of(const Bat &b) {
     }
     i.fr_min = toC((int8_t)d[6]);
     i.fr_max = toC((int8_t)d[5]);
+  }
+  if ((b.model == BMS_TRUMA_C44 || b.model == BMS_TRUMA_C69) && b.fr_blk.size() >= 16) {   // Truma Cooler: Status F2
+    const std::string &d = b.fr_blk;
+    bool c69 = b.model == BMS_TRUMA_C69;
+    i.fr_on = b.want_pwr >= 0 ? b.want_pwr : (c69 ? ((uint8_t)d[4] & 0x01) : (uint8_t)d[4] == 0x01) ? 1 : 0;
+    i.fr_zones = c69 ? 2 : 1;
+    for (int z = 0; z < i.fr_zones; z++) {
+      i.fr_cur[z] = (int8_t)d[6 + 2 * z];
+      i.fr_set[z] = b.fr_want_set[z] != -128 ? b.fr_want_set[z] : (int8_t)d[7 + 2 * z];
+    }
+    i.fr_min = -22;
+    i.fr_max = 10;
+  }
+  if (b.model == BMS_ENGEL && b.fr_blk.size() >= 25) {   // Engel: letzter Statusrahmen (25 Byte)
+    const uint8_t *d = (const uint8_t *)b.fr_blk.data();
+    i.fr_on = 1;   // Ein/Aus geht per Bluetooth nicht
+    i.fr_zones = 1;
+    i.fr_cur[0] = (int16_t)(d[4] << 8 | d[5]);
+    i.fr_set[0] = b.fr_want_set[0] != -128 ? b.fr_want_set[0] : (int8_t)d[11];
+    i.fr_min = -20;
+    i.fr_max = 10;
+  }
+  if (b.model == BMS_CFX && b.cf_zones) {   // Dometic CFX
+    i.fr_on = b.want_pwr >= 0 ? b.want_pwr : b.cf_on;
+    i.fr_zones = b.cf_zones;
+    for (int z = 0; z < b.cf_zones; z++) {
+      i.fr_cur[z] = isnan(b.cf_cur[z]) ? -128 : (int)lroundf(b.cf_cur[z]);
+      i.fr_set[z] = b.fr_want_set[z] != -128 ? b.fr_want_set[z] : isnan(b.cf_set[z]) ? -128 : (int)lroundf(b.cf_set[z]);
+    }
+    i.fr_min = isnan(b.cf_min[0]) ? -22 : (int)lroundf(b.cf_min[0]);
+    i.fr_max = isnan(b.cf_max[0]) ? 10 : (int)lroundf(b.cf_max[0]);
   }
   if (b.adv_only()) {   // nur Werbepakete: "verbunden" = kuerzlich gehoert
     i.connected = b.last_ms && millis() - b.last_ms < 60000;
@@ -4844,7 +5573,10 @@ bool bms_fridge_cmd(const std::string &mac, int what, int value) {
 #endif
   Lock l;
   Bat *b = find_mac(lower(mac));
-  if (!b || b->model != BMS_FRIDGE) return false;
+  if (!b || (b->model != BMS_FRIDGE && b->model != BMS_TRUMA_C44 && b->model != BMS_TRUMA_C69 && b->model != BMS_CFX &&
+             b->model != BMS_ENGEL))
+    return false;
+  if (b->model == BMS_ENGEL && what != 1) return false;   // Engel: nur das Soll (kein Ein/Aus per Bluetooth)
   if (what == 0) b->want_pwr = value ? 1 : 0;
   else if ((what == 1 || what == 2) && value >= -30 && value <= 30) b->fr_want_set[what - 1] = value;
   else return false;

@@ -35,6 +35,13 @@
 #include "hymer.h"
 #include "hobby.h"
 #include "votronic.h"
+#include "freshjet.h"
+#include "carawater.h"
+#include "lippert.h"
+#include "rvc.h"
+#include "seelevel.h"
+#include "blesens.h"
+#include "starlink.h"
 #include "rs485.h"
 #include "can.h"
 #include "level.h"
@@ -246,10 +253,17 @@ void setup() {
   hymer_begin();       // Hymer Connect (Bluetooth zur SCU) – nur mit WITH_HYMER, sonst leer
   debug_mark("hymer");
   hobby_begin();
+  freshjet_begin();    // Dometic FreshJet (Klimaanlage per Bluetooth) – ab Werk aus
+  carawater_begin();   // CARAWATER-Wasserpumpe per Bluetooth – ab Werk aus
+  lippert_begin();     // Lippert OneControl (WLAN-Gateway) – ab Werk aus
+  seelevel_begin();    // Garnet SeeLevel (Bluetooth-Werbung) – ab Werk aus
+  starlink_begin();    // Starlink lokal (gRPC) – ab Werk aus
+  blesens_begin();     // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate) – ab Werk keine
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic
   lin_begin();         // Heizung am LIN-Bus (Truma CP Plus oder Alde) – ab Werk aus, nach RS485 (prueft die Pins)
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
+  rvc_begin();         // RV-C am CAN-Bus – ab Werk aus
   level_begin();       // Wasserwaage (Satellit mit MPU-6050 oder Ruuvi Tag) – ab Werk aus
   audio_begin();       // Ton/Musik (nur P4, Verstaerker bleibt aus, bis etwas spielt) – ab Werk aus
   shb_begin();         // Shelly per Bluetooth (Gen2+, ab Werk aus)       // Hobby (HobbyConnect-Box / CI-BUS) – ab Werk aus, nur Einstellungen laden

@@ -19,6 +19,7 @@
 | [Mopeka](EN-Gas-Mopeka) (Pro Check, Pro Plus, TD40 …) | Bluetooth, listen only | Mopeka app keeps working |
 | [Senso4s Basic / Plus](EN-Gas-Senso4s) | Bluetooth, listen only | beta, untested |
 | [Simarine STR1 / STR2 / STR3](EN-Gas-Simarine) | Bluetooth, listen only | STR1 tested, STR2/STR3 beta |
+| [Garnet SeeLevel II](EN-Gas-SeeLevel) (709-BT/BTP3/BTP7) | Bluetooth, listen only | beta, untested |
 | [Tank probes on a satellite](EN-Satellite-Tank-Probes) | wired to a satellite |  |
 | [Tanks on the Cerbo GX](EN-Victron-Cerbo-GX) | network (MQTT) |  |
 

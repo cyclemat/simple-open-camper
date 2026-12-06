@@ -1,4 +1,4 @@
-# 🚐 Vehicle: Hymer and Hobby
+# 🚐 Vehicle: Hymer, Hobby, Nordelettronica
 
 **Settings → Vehicle** on the panel and in the editor
 
@@ -14,6 +14,11 @@
 |---|---|---|
 | [Hymer Connect](EN-Vehicle-Hymer) (Hymer, Bürstner, Dethleffs, Eriba, LMC, Carado …) | Bluetooth to the SCU | not tested on a real SCU |
 | [Hobby](EN-Vehicle-Hobby) (HobbyConnect box or CI-BUS) | Bluetooth or cable | beta, untested |
+| [Nordelettronica](EN-Vehicle-Nordelettronica) (NE185/NE355, Italian motorhomes) | RS485 cable | beta, untested |
+| [CARAWATER water pump](EN-Water-Pump-CARAWATER) (ISP 10/15/20) | Bluetooth | beta, untested |
+| [Lippert OneControl](EN-Vehicle-Lippert-OneControl) (Wi-Fi gateway) | Wi-Fi | beta, untested |
+| [RV-C](EN-Vehicle-RV-C) (RV CAN bus) | CAN bus | beta, untested |
+| [Starlink](EN-Vehicle-Starlink) (local, no cloud) | Wi-Fi | beta, untested |
 
 ---
 

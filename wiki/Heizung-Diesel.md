@@ -14,7 +14,10 @@
 - Sicherheit: nur Ein/Aus, Stufe und Temperatur – keine Pumpen- oder Einstellwerte. Meldet die Heizung einen Fehler,
   ist nur noch Ausschalten möglich. Abstand zwischen Befehlen mind. 0,7 s.
 - Passkey der App ist ab Werk 1234; wer ihn geändert hat, trägt ihn im Feld **PIN / Passwort** ein.
-- Noch nicht: Hcalory MVP1/MVP2 und Sunster (andere Protokolle).
+- **Hcalory TB3, HBU1S und andere mit dem „MVP2“-Protokoll** (Name „Heater####“) *(Beta, seit 0.2.28, ungetestet)*:
+  werden genauso eingerichtet; im Feld **PIN** die PIN der Hcalory-App eintragen (ab Werk **0000**, leer = 0000).
+  Ein/Aus, Temperatur- oder Stufenbetrieb, Soll 8–36 °C, Stufe 1–10, Spannung, Umgebungs- und Gehäusetemperatur.
+- Noch nicht: Hcalory MVP1 und Sunster (andere Protokolle).
 
 ---
 

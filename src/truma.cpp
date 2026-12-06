@@ -9,6 +9,10 @@
 #include "hymer.h"
 #include "hobby.h"
 #include "votronic.h"
+#include "freshjet.h"   // Dometic FreshJet (Klimaanlage)
+#include "carawater.h"  // CARAWATER-Wasserpumpe
+#include "seelevel.h"   // Garnet SeeLevel (nur Werbepakete)
+#include "blesens.h"    // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate)
 #include "victron_ctl.h"
 #include "shelly_ble.h"
 #include "web_server.h"
@@ -466,6 +470,7 @@ class ScanCB : public NimBLEScanCallbacks {
       diag_adv(dev);
     }
     if (satpair_on_adv(dev)) return;   // Satellit wartet aufs Einrichten (nur waehrend der Suche am Panel)
+    if (blesens_ble_needed() && blesens_on_adv(dev)) return;
     // Nur die in den Einstellungen gewaehlten Protokolle auswerten
 #if WITH_BMS
     if (ble_proto_on(BLE_P_BMS) && bms_on_adv(dev)) return;
@@ -477,6 +482,9 @@ class ScanCB : public NimBLEScanCallbacks {
     if (hymer_enabled() && ble_proto_on(BLE_P_HYMER) && hymer_on_adv(dev)) return;
     if (hobby_ble_needed() && hobby_on_adv(dev)) return;
     if (votronic_ble_needed() && votronic_on_adv(dev)) return;
+    if (freshjet_ble_needed() && freshjet_on_adv(dev)) return;
+    if (carawater_ble_needed() && carawater_on_adv(dev)) return;
+    if (seelevel_ble_needed() && seelevel_on_adv(dev)) return;
   if (shb_ble_needed() && shb_on_adv(dev)) return;   // HobbyConnect-Box
     bool truma = false;
     std::string mac;   // erst bilden, wenn ein Modul sie braucht (spart Heap-Arbeit im Host-Task fuer fremde Pakete)
@@ -724,7 +732,8 @@ static bool ble_needed_soon() {
          (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) ||
          (inetx_enabled() && ble_proto_on(BLE_P_INETX)) || (hymer_enabled() && ble_proto_on(BLE_P_HYMER)) ||
          (inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) ||
-         ble_proto_on(BLE_P_SAT) || hobby_ble_needed() || votronic_ble_needed() || vctl_ble_needed() || shb_ble_needed();
+         ble_proto_on(BLE_P_SAT) || hobby_ble_needed() || votronic_ble_needed() || vctl_ble_needed() || shb_ble_needed() ||
+         freshjet_ble_needed() || carawater_ble_needed() || seelevel_ble_needed() || blesens_ble_needed();
 }
 
 static void worker(void *) {
@@ -795,9 +804,10 @@ static void worker(void *) {
                        (ble_proto_on(BLE_P_TPMS) && tpms_discovery_running());
     bool want_passive = (p_truma && any_due) || (p_vic && victron_has_devices()) || (p_mop && mopeka_has_devices()) ||
                         (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) ||
-                        ble_proto_on(BLE_P_SAT) || satpair_searching();   // Panel: "Neuen Satelliten hinzufuegen"
+                        ble_proto_on(BLE_P_SAT) || satpair_searching() ||   // Panel: "Neuen Satelliten hinzufuegen"
+                        seelevel_ble_needed();                              // SeeLevel: nur Werbepakete
     // Whitelist nur, wenn kein Modul ein Geraet mit unbekannter Adresse sucht
-    bool open_needed = ble_proto_on(BLE_P_SAT) || satpair_searching() ||
+    bool open_needed = ble_proto_on(BLE_P_SAT) || satpair_searching() || seelevel_ble_needed() || blesens_ble_needed() ||
                        (ble_proto_on(BLE_P_TPMS) && tpms_has_devices());   // Funkadresse der Sensoren wechselt
     if (inetx_enabled() && ble_proto_on(BLE_P_INETX)) {
       bool p0 = want_passive;
@@ -844,6 +854,39 @@ static void worker(void *) {
       }
     }
     votronic_ble_loop();
+    // Dometic FreshJet: Dauerverbindung mit Kopplung, Werte kommen als Meldungen (freshjet.cpp)
+    if (freshjet_ble_needed()) {
+      freshjet_scan_wanted(want_passive, want_active);
+      if (freshjet_want_connect()) {
+        ble_init();
+        scan_stop();
+        freshjet_connect_now();
+        scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
+      }
+    }
+    freshjet_ble_loop();
+    // CARAWATER-Wasserpumpe: Dauerverbindung ohne Kopplung (carawater.cpp)
+    if (carawater_ble_needed()) {
+      carawater_scan_wanted(want_passive, want_active);
+      if (carawater_want_connect()) {
+        ble_init();
+        scan_stop();
+        carawater_connect_now();
+        scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
+      }
+    }
+    carawater_ble_loop();
+    // Weitere Bluetooth-Geraete: Werbepakete; Junctek/LevelMate mit Dauerverbindung (blesens.cpp)
+    if (blesens_ble_needed()) {
+      blesens_scan_wanted(want_passive, want_active);
+      if (blesens_want_connect()) {
+        ble_init();
+        scan_stop();
+        blesens_connect_now();
+        scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
+      }
+    }
+    blesens_ble_loop();
     // Victron bedienen (Orion ein/aus, Ladestrom): kurz verbinden, schreiben, trennen (victron_ctl.cpp)
     if (vctl_want_connect()) {
       ble_init();

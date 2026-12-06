@@ -15,6 +15,7 @@ one antenna there) and bridges distances Bluetooth alone cannot cover.
 | [Setup](EN-Satellite-Setup) | flashing, connecting to the panel with the button, the satellite's own Wi-Fi |
 | [Wiring (with pictures)](EN-Satellite-Wiring) | DS18B20, tank probes, relays, buttons, analog, MPU-6050 |
 | [Tank probes](EN-Satellite-Tank-Probes) | stainless steel rods, resistor ladder, protection against corrosion, contactless XKC-Y25 sensors |
+| [IR satellite](EN-Satellite-IR) | IR LEDs as remote control for MaxxFan, Truma Saphir and others *(beta, since 0.2.28)* |
 | [Calming the tilt](EN-Satellite-Tilt) | filter stages for the MPU-6050 |
 | [Spirit level](EN-Spirit-Level) | what the panel makes of the tilt |
 

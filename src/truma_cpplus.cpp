@@ -11,6 +11,7 @@
 #include "truma_cpplus.h"
 #include "truma_combi.h"
 #include "i18n/i18n.h"
+#include "heat_ext.h"   // Klimaanlage am CP Plus (Aventa/Saphir) als eigene Kachel
 
 #if !WITH_TRUMA_CPPLUS
 bool cpplus_start(int, int, int, int) { return false; }
@@ -22,6 +23,8 @@ void cpplus_set_water(TrumaWater) {}
 void cpplus_set_vent(uint8_t) {}
 void cpplus_set_energy(TrumaEnergy, uint16_t) {}
 void cpplus_sync_clock() {}
+bool cpplus_timer_get(CpTimer &) { return false; }
+void cpplus_timer_set(const CpTimer &) {}
 #else
 
 #include <Arduino.h>
@@ -40,7 +43,8 @@ static volatile bool s_stop = false;
 static const uint8_t NAD_BROADCAST = 0x7F;
 static const uint8_t PREAMBLE[12] = {0x00, 0x1F, 0x00, 0x1E, 0x00, 0x00, 0x22, 0xFF, 0xFF, 0xFF, 0x54, 0x01};
 static const uint8_t T_INIT_REQ = 0x0A, T_DEVICE = 0x0B, T_ACK = 0x0D, T_CLOCK_W = 0x14, T_CLOCK = 0x15,
-                     T_HEATER_W = 0x32, T_HEATER = 0x33;
+                     T_HEATER_W = 0x32, T_HEATER = 0x33, T_AC_W = 0x34, T_AC = 0x35, T_TIMER_W = 0x3C,
+                     T_TIMER = 0x3D;
 static const uint8_t MODE_OFF = 0x00, MODE_ECO = 0x01, MODE_HIGH = 0x0A, MODE_BOOST = 0x0B;
 
 // ---------------------------------------------------------------- Zustand
@@ -66,10 +70,31 @@ static uint32_t s_st_ms = 0;
 static uint16_t s_last_room_t = 0;      // letzte eingestellte Raumtemperatur (fuer "Heizung an")
 static uint8_t s_clock_mode = 0;
 static uint8_t s_dev_count = 0, s_dev_mask = 0, s_heater_type = 0;
+static uint8_t s_cp_sw = 0;             // Software-Hauptversion des CP Plus (3 = C3: nimmt keine Uhrzeit an)
 static bool s_inited = false;
 static uint32_t s_init_ms = 0;
 static volatile uint32_t s_alive_ms = 0;
 static bool s_was_alive = false;
+// Klimaanlage am CP Plus (Aventa, Saphir) – seit 0.2.28, Beta. Protokollwissen aus havanti/esphome-truma (GPL, nur
+// nachgelesen; dort an einer Aventa bestaetigt): 0x35 Status (18 Byte), 0x34 Befehl (12 Byte, Byte 3 immer 1).
+// Modus 00 aus / 04 Lueften / 05 Kuehlen / 06 Heizen / 07 Auto, Luefter 71 niedrig / 72 mittel / 73 hoch / 74 Nacht /
+// 77 Auto (Auto-Modus verlangt Luefter Auto). Das Boiler-Soll muss mitgeschickt werden, sonst schaltet der Boiler aus.
+struct AcStatus {
+  uint8_t mode = 0, vent = 0x71, mix = 0;
+  uint16_t target = 0, light = 0, cur = 0, water_t = 0, el = 0, cur_water = 0;
+};
+static AcStatus s_ac;
+static bool s_has_ac = false, s_ac_pending = false;
+static uint32_t s_ac_ms = 0;
+static AcStatus s_ac_cmd;
+// Zeitschaltung (0x3D Status 24 Byte, 0x3C Befehl 17 Byte): die ersten 12 Byte wie der Heizungsbefehl, dann an/aus,
+// Start Min/Std, Stopp Min/Std (nach havanti/esphome-truma, GPL – nur nachgelesen)
+struct TimerFrame {
+  uint8_t heat[12] = {};   // Raum-Soll, Modus, Elektro a, Wasser-Soll, Elektro b, Mix a, Mix b
+  uint8_t active = 0, start_m = 0, start_h = 0, stop_m = 0, stop_h = 0;
+};
+static TimerFrame s_tm, s_tm_cmd;
+static bool s_has_tm = false, s_tm_pending = false;
 // an das CP Plus
 static HeaterCmd s_cmd;
 static bool s_cmd_pending = false;
@@ -184,6 +209,9 @@ static void send_buffer(uint8_t type, const uint8_t *data, uint8_t len) {
   m[n++] = lin_sum(0, tmp, 5 + len);
   memcpy(m + n, data, len);
   n += len;
+  // Die Original-Box schickt immer den ganzen 40-Byte-Puffer; kuerzere Rahmen mit Nullen auffuellen (Pruefsumme
+  // bleibt). Ein CP Plus C3 nahm jede Uebertragung in dieser Form an (havanti).
+  while (n < 41) m[n++] = 0;
   diag_send(m, n);
 }
 
@@ -209,16 +237,42 @@ static void handle_buffer(const uint8_t *p, size_t n) {
     st.room_t = u16(d); st.mode = u16(d + 2); st.el_a = u16(d + 4); st.water_t = u16(d + 6); st.el_b = u16(d + 8);
     st.mix_a = d[10]; st.mix_b = d[11]; st.water_cur = u16(d + 12); st.room_cur = u16(d + 14);
     st.op = d[16]; st.err_lo = d[17]; st.err_hi = d[18];
+    // Combi 6 H5.00.00 (seit 0.2.28, nach havanti/esphome-truma): 0,0 °C Raum und Wasser = noch keine Daten; nach dem
+    // Aufwachen des Busses kommt einmal 31,1 °C / 50 °C – dann die letzten Werte behalten (hoechstens einmal in Folge)
+    static bool wake_skipped = false;
+    if (st.room_cur == 0x0AAA && st.water_cur == 0x0AAA) st.room_cur = st.water_cur = 0;
+    bool wake = st.room_cur == 0x0BE1 && st.water_cur == 0x0C9E && !wake_skipped;
+    if (wake) {
+      st.room_cur = s_has_st ? s_st.room_cur : 0;
+      st.water_cur = s_has_st ? s_st.water_cur : 0;
+    }
+    wake_skipped = wake;
     changed = !s_has_st || memcmp(&st, &s_st, sizeof(st)) != 0;
     s_st = st;
     s_has_st = true;
     s_st_ms = millis();
     if (st.room_t) s_last_room_t = st.room_t;
     if (s_cmd_sent_ms && !s_cmd_pending) { s_cmd_sent_ms = 0; s_note[0] = 0; changed = true; }
+  } else if (type == T_AC && len >= 18) {
+    AcStatus a;
+    a.mode = d[0]; a.vent = d[2]; a.mix = d[3]; a.target = u16(d + 4); a.light = u16(d + 6); a.cur = u16(d + 8);
+    a.water_t = u16(d + 10); a.el = u16(d + 12); a.cur_water = u16(d + 16);
+    changed = !s_has_ac || memcmp(&a, &s_ac, sizeof(a)) != 0;
+    s_ac = a;
+    s_has_ac = true;
+    s_ac_ms = millis();
+  } else if (type == T_TIMER && len >= 24) {
+    TimerFrame t;
+    memcpy(t.heat, d, 12);
+    t.active = d[19]; t.start_m = d[20]; t.start_h = d[21]; t.stop_m = d[22]; t.stop_h = d[23];
+    changed = !s_has_tm || memcmp(&t, &s_tm, sizeof(t)) != 0;
+    s_tm = t;
+    s_has_tm = true;
   } else if (type == T_DEVICE && len >= 12) {
     s_dev_count = d[0];
     if (d[1] < 8) s_dev_mask |= 1 << d[1];
     if (d[1] == 1) s_heater_type = d[7];
+    if (d[1] == 0) s_cp_sw = d[7];   // Geraet 0 = das CP Plus selbst (C3.00.00 -> 3)
     int seen = __builtin_popcount(s_dev_mask);
     if (!s_inited && s_dev_count >= 2 && seen >= s_dev_count && (s_dev_mask & 0x02)) {
       s_inited = true;
@@ -241,19 +295,51 @@ static void handle_buffer(const uint8_t *p, size_t n) {
 }
 
 static void handle_ba() {
-  uint8_t data[16];
+  uint8_t data[24];
   portENTER_CRITICAL(&s_mux);
   bool inited = s_inited, cmd = s_cmd_pending, clk = s_clock_pending;
   HeaterCmd c = s_cmd;
+  bool ac = false, tm = false;
+  AcStatus a = s_ac_cmd;
+  TimerFrame tf = s_tm_cmd;
+  uint16_t water_t = s_has_st ? (s_cmd_pending ? s_cmd.water_t : s_st.water_t) : s_ac.water_t;
   if (inited && cmd) {
     s_cmd_pending = false;
     s_cmd_sent_ms = millis();
+  } else if (inited && s_tm_pending) {
+    s_tm_pending = false;
+    tm = true;
+  } else if (inited && s_ac_pending) {
+    s_ac_pending = false;
+    ac = true;
   } else if (inited && clk) {
     s_clock_pending = false;
   }
   portEXIT_CRITICAL(&s_mux);
+  if (tm) {   // Zeitschaltung: 17 Byte
+    memcpy(data, tf.heat, 12);
+    data[12] = tf.active; data[13] = tf.start_m; data[14] = tf.start_h; data[15] = tf.stop_m; data[16] = tf.stop_h;
+    send_buffer(T_TIMER_W, data, 17);
+    s_ver++;
+    return;
+  }
+  if (ac) {   // Klimaanlage: 12 Byte, Boiler-Soll mitschicken
+    uint8_t v = a.vent;
+    if (v < 0x71 || (v > 0x74 && v != 0x77)) v = a.mode == 0x07 ? 0x77 : 0x71;   // unbekannt (0xFF bei aus) ersetzen
+    memset(data, 0, 12);
+    data[0] = a.mode;
+    data[2] = v;
+    data[3] = 0x01;   // muss 1 sein, sonst lehnt das CP Plus ab
+    put16(data + 4, a.target);
+    put16(data + 6, a.light);
+    put16(data + 10, water_t);
+    send_buffer(T_AC_W, data, 12);
+    s_ver++;
+    return;
+  }
   if (!inited) {
     send_buffer(T_INIT_REQ, data, 0);
+    s_init_req_ms = millis() | 1;   // abgeholt: erst nach 20 s ohne Geraeteliste erneut fragen
   } else if (cmd) {
     put16(data, c.room_t); put16(data + 2, c.mode); put16(data + 4, c.el_a);
     put16(data + 6, c.water_t); put16(data + 8, c.el_b);
@@ -281,8 +367,10 @@ static void handle_request(const uint8_t *m, size_t n, uint8_t nad) {
   } else if (sid == 0xB2 && n >= 6 && !memcmp(m + 2, IDENT, 4)) {
     uint8_t id = m[1];
     if (id == 0x00) { uint8_t r[6] = {0xF2, 0x17, 0x46, 0x00, 0x1F, 0x01}; diag_send(r, 6); }
-    else if (id == 0x20) { uint8_t r[6] = {0xF2, 0x17, 0x46, 0x00, 0x00, 0x00}; diag_send(r, 6); }
-    else if (id == 0x22) { uint8_t r[6] = {0xF2, 0x00, 0x00, 0x00, 0x00, 0x00}; diag_send(r, 6); }
+    // 0x20 Software-Stand (im CP Plus als T2.02.00 gelistet), 0x22 von C4-Bedienteilen gefragt – Antworten wie die
+    // Original-Box (WomoLIN-Mitschnitte, an einem C3 geprueft laut havanti/esphome-truma)
+    else if (id == 0x20) { uint8_t r[4] = {0xF2, 0x02, 0x02, 0x00}; diag_send(r, 4); }
+    else if (id == 0x22) { uint8_t r[4] = {0xF2, 0x03, 0x07, 0x00}; diag_send(r, 4); }
     else { uint8_t r[3] = {0x7F, 0xB2, 0x12}; diag_send(r, 3); }
   } else if (sid == 0xB9 && nad == s_nad) {
     uint8_t r[2] = {0xF9, 0x00};
@@ -328,18 +416,17 @@ static void handle_diag(const uint8_t *f) {
 }
 
 // ---------------------------------------------------------------- LIN-Task
-static uint32_t s_init_req_ms = 0;   // letzte Anmeldeanfrage (nur LIN-Task)
-static const uint32_t INIT_RETRY_MS = 5000;
+static volatile uint32_t s_init_req_ms = 0;   // letzte abgeholte Anmeldeanfrage
+static const uint32_t INIT_RETRY_MS = 20000;
 
-// Antwort auf 0x18: "ich habe etwas" (0xFF) bzw. nichts (0xFE). Vor der Anmeldung nur einmal und dann erst nach 5 s
-// wieder melden – auf jede Abfrage neu angefragt, beginnt das CP Plus die Anmeldung staendig von vorn, zeigt "APP" und
-// schickt die Geraeteliste nie (Issue #5; Zeitverhalten wie bei den offenen Nachbauten).
+// Antwort auf 0x18: "ich habe etwas" (0xFF) bzw. nichts (0xFE). Vor der Anmeldung meldet das Panel so lange "ja", bis
+// das CP Plus die Anmeldeanfrage abgeholt hat (BA), und fragt erst nach 20 s ohne Geraeteliste erneut – auf jede Abfrage
+// neu angefragt, beginnt das CP Plus die Anmeldung staendig von vorn, zeigt "APP" und schickt die Geraeteliste nie
+// (Issue #5). Ein CP Plus C3 mit schlafendem Bedienteil uebersieht ein einzelnes "ja" und braucht fuer Geraeteliste und
+// Status etwa 13 s (seit 0.2.28, nach havanti/esphome-truma).
 static bool want_ba() {
-  if (s_inited) return s_cmd_pending || s_clock_pending;
-  uint32_t now = millis();
-  if (s_init_req_ms && now - s_init_req_ms < INIT_RETRY_MS) return false;
-  s_init_req_ms = now;
-  return true;
+  if (s_inited) return s_cmd_pending || s_clock_pending || s_ac_pending || s_tm_pending;
+  return !s_init_req_ms || millis() - s_init_req_ms >= INIT_RETRY_MS;
 }
 
 static void periodic() {
@@ -358,7 +445,7 @@ static void periodic() {
   }
   if (s_inited && s_clock_next_ms && (int32_t)(now - s_clock_next_ms) >= 0) {
     s_clock_next_ms = now + 24UL * 3600 * 1000;   // einmal am Tag nachstellen
-    if (time(nullptr) > 1700000000) s_clock_pending = true;
+    if (time(nullptr) > 1700000000 && s_cp_sw != 3) s_clock_pending = true;   // C3 nimmt die Uhr nie an
   }
   // Ohne neuen Status nach 30 s gilt der Befehl als verloren
   if (s_cmd_sent_ms && now - s_cmd_sent_ms > 30000) {
@@ -440,9 +527,98 @@ static void lin_task(void *) {
   vTaskDelete(nullptr);
 }
 
+// ---------------------------------------------------------------- Klimaanlage am CP Plus (heat_ext.h)
+static const char *const AC_MODES[4] = {"Lüften", "Kühlen", "Heizen", "Auto"};
+static const uint8_t AC_MODE_CODE[4] = {0x04, 0x05, 0x06, 0x07};
+static const char *const AC_FANS[5] = {"Niedrig", "Mittel", "Hoch", "Nacht", "Auto"};
+static const uint8_t AC_FAN_CODE[5] = {0x71, 0x72, 0x73, 0x74, 0x77};
+
+static bool ac_get(TrumaHeatInfo &o) {
+  if (!s_running || cpplus_is_combi()) return false;
+  portENTER_CRITICAL(&s_mux);
+  AcStatus a = s_ac_pending ? s_ac_cmd : s_ac;
+  bool has = s_has_ac, dev = (s_dev_mask & 0x04) != 0, pending = s_ac_pending;
+  uint32_t ms = s_ac_ms;
+  portEXIT_CRITICAL(&s_mux);
+  if (!has && !dev) return false;   // keine Klimaanlage am CP Plus angemeldet
+  o = TrumaHeatInfo();
+  o.key = CPPLUS_AC_KEY;
+  o.source = "Truma Klima (CP Plus)";
+  o.aircon = true;
+  o.has_water = false;
+  o.energy_style = HES_NONE;
+  o.energy_writable = false;
+  o.mode_count = 4;
+  for (int i = 0; i < 4; i++) o.mode_names[i] = AC_MODES[i];
+  o.fan_count = 5;
+  for (int i = 0; i < 5; i++) o.fan_names[i] = AC_FANS[i];
+  o.has = has;
+  o.connected = has && millis() - ms < 60000;
+  o.heat_on = a.mode != 0;
+  for (int i = 0; i < 4; i++)
+    if (a.mode == AC_MODE_CODE[i]) o.heat_mode = i;
+  for (int i = 0; i < 5; i++)
+    if (a.vent == AC_FAN_CODE[i]) o.fan = i;
+  o.room_target = temp_of(a.target);
+  o.room_actual = temp_of(a.cur);
+  o.running = o.heat_on;
+  o.busy = pending;
+  o.age_s = has ? (int32_t)((millis() - ms) / 1000) : -1;
+  o.status = has ? std::string("OK") : std::string(tr("Warte auf Status der Klimaanlage …"));
+  return true;
+}
+
+static uint32_t ac_version() { return s_ver; }
+
+static bool ac_prepare(AcStatus &a) {
+  if (!s_has_ac) return false;
+  a = s_ac_pending ? s_ac_cmd : s_ac;
+  return true;
+}
+
+static void ac_set_heat(bool on, float t, uint8_t mode) {
+  portENTER_CRITICAL(&s_mux);
+  AcStatus a;
+  if (ac_prepare(a)) {
+    if (!on) {
+      a.mode = 0;
+      a.vent = 0x71;
+    } else {
+      a.mode = AC_MODE_CODE[mode < 4 ? mode : 1];
+      if (a.mode == 0x07) a.vent = 0x77;                      // Auto braucht Luefter Auto
+      else if (a.vent == 0x77 || a.vent < 0x71) a.vent = 0x71;
+      float c = isnan(t) ? 22 : t < 16 ? 16 : t > 31 ? 31 : roundf(t);   // ganze Grad
+      a.target = temp_code(c);
+    }
+    s_ac_cmd = a;
+    s_ac_pending = true;
+  }
+  portEXIT_CRITICAL(&s_mux);
+  s_ver++;
+}
+
+static void ac_set_fan(uint8_t idx) {
+  portENTER_CRITICAL(&s_mux);
+  AcStatus a;
+  if (idx < 5 && ac_prepare(a)) {
+    a.vent = AC_FAN_CODE[idx];
+    if (a.mode == 0x07) a.vent = 0x77;                    // Auto-Modus: Luefter immer Auto
+    else if (a.vent == 0x77 && a.mode != 0) a.vent = 0x71; // Luefter Auto nur im Auto-Modus
+    if (!a.target) a.target = temp_code(22);
+    s_ac_cmd = a;
+    s_ac_pending = true;
+  }
+  portEXIT_CRITICAL(&s_mux);
+  s_ver++;
+}
+
+static const HeatExt AC_EXT = {CPPLUS_AC_KEY, "Truma", "LIN", ac_get, ac_version, ac_set_heat, nullptr, nullptr, nullptr,
+                               ac_set_fan};
+
 // ---------------------------------------------------------------- oeffentliche API
 bool cpplus_start(int uart, int rx, int tx, int en) {
   cpplus_stop();
+  heat_ext_add(&AC_EXT);   // Klimaanlage erscheint nur, wenn das CP Plus eine meldet
   LIN_UART = (uart_port_t)uart;
   if (en >= 0) {
     gpio_reset_pin((gpio_num_t)en);
@@ -499,6 +675,10 @@ void cpplus_stop() {
   s_cmd_pending = false;
   s_cmd_sent_ms = 0;
   s_note[0] = 0;
+  s_has_ac = false;
+  s_ac_pending = false;
+  s_has_tm = false;
+  s_tm_pending = false;
   portEXIT_CRITICAL(&s_mux);
   s_q_head = s_q_n = 0;
   s_rx_need = 0;
@@ -634,8 +814,53 @@ void cpplus_set_energy(TrumaEnergy e, uint16_t p) {
   s_ver++;
 }
 
+// ---------------------------------------------------------------- Zeitschaltung
+bool cpplus_timer_get(CpTimer &o) {
+  o = CpTimer();
+  if (cpplus_is_combi()) return false;
+  portENTER_CRITICAL(&s_mux);
+  TimerFrame t = s_tm_pending ? s_tm_cmd : s_tm;
+  bool has = s_has_tm, busy = s_tm_pending;
+  portEXIT_CRITICAL(&s_mux);
+  if (!has) return false;
+  o.known = true;
+  o.busy = busy;
+  o.active = t.active != 0;
+  o.start_min = t.start_h * 60 + t.start_m;
+  o.stop_min = t.stop_h * 60 + t.stop_m;
+  uint16_t rt = u16(t.heat), md = u16(t.heat + 2), wt = u16(t.heat + 6);
+  o.room_c = rt ? temp_of(rt) : NAN;
+  o.mode = md == MODE_HIGH ? 1 : md == MODE_BOOST ? 2 : 0;
+  float w = temp_of(wt);
+  o.water = !wt ? TW_OFF : w < 50 ? TW_ECO : w < 100 ? TW_HOT : TW_BOOST;
+  return true;
+}
+
+void cpplus_timer_set(const CpTimer &n) {
+  if (cpplus_is_combi()) return;
+  portENTER_CRITICAL(&s_mux);
+  if (s_has_tm) {
+    TimerFrame t = s_tm_pending ? s_tm_cmd : s_tm;
+    t.active = n.active ? 1 : 0;
+    if (n.active) {
+      uint16_t s = n.start_min % 1440, e = n.stop_min % 1440;
+      t.start_h = s / 60; t.start_m = s % 60; t.stop_h = e / 60; t.stop_m = e % 60;
+      bool room = !isnan(n.room_c);
+      put16(t.heat, room ? temp_code(n.room_c < 5 ? 5 : n.room_c > 30 ? 30 : n.room_c) : 0);
+      put16(t.heat + 2, !room ? MODE_OFF : n.mode == 1 ? MODE_HIGH : n.mode == 2 ? MODE_BOOST : MODE_ECO);
+      put16(t.heat + 6, n.water == TW_ECO ? temp_code(40) : n.water == TW_HOT ? temp_code(60) : n.water == TW_BOOST ? temp_code(200) : 0);
+      if (t.heat[10] == TE_NONE) t.heat[10] = t.heat[11] = TE_GAS;   // Energie wie bisher, sonst Gas
+    }
+    s_tm_cmd = t;
+    s_tm_pending = true;
+  }
+  portEXIT_CRITICAL(&s_mux);
+  s_ver++;
+}
+
 void cpplus_sync_clock() {
   if (cpplus_is_combi()) return;   // die Combi hat keine Uhr
+  if (s_cp_sw == 3) return;         // CP Plus C3 nimmt die Uhrzeit nie an (havanti)
   if (time(nullptr) > 1700000000) s_clock_pending = true;
   s_ver++;
 }

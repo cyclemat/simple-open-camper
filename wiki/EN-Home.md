@@ -67,6 +67,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Setup](EN-Satellite-Setup)
     - [Wiring (with pictures)](EN-Satellite-Wiring)
     - [Tank probes](EN-Satellite-Tank-Probes)
+    - [IR satellite](EN-Satellite-IR)
     - [Calming the tilt (MPU-6050)](EN-Satellite-Tilt)
   - Extra displays:
     - [CYD 2.8"](EN-Board-CYD)
@@ -78,6 +79,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Mopeka](EN-Gas-Mopeka)
     - [Senso4s](EN-Gas-Senso4s)
     - [Simarine STRx](EN-Gas-Simarine)
+    - [Garnet SeeLevel](EN-Gas-SeeLevel)
   - Heating:
     - [Operation and device list](EN-Heating)
     - [Truma CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN)
@@ -87,6 +89,9 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Truma error texts](EN-Truma-Error-Texts)
     - [Alde](EN-Heater-Alde)
     - [Diesel heater](EN-Heater-Diesel)
+    - [Autoterm / Planar](EN-Heater-Autoterm)
+    - [Webasto (W-Bus)](EN-Heater-Webasto)
+  - [Air conditioning](EN-Air-Conditioning) (Truma Aventa, Dometic FreshJet, MaxxFan)
 - **Victron**
   - [Operation and device list](EN-Victron)
   - [Victron via Bluetooth](EN-Victron-Bluetooth)
@@ -96,7 +101,9 @@ Each menu item has a page with its operation and the list of supported devices; 
 - **[Votronic](EN-Votronic)**
 - **RS485 / CAN**
   - [RS485 and Modbus](EN-RS485)
+  - [Solar/inverter (EPEVER, SRNE)](EN-Solar-Modbus)
   - [CAN bus](EN-CAN-Bus)
+    - [RV-C](EN-Vehicle-RV-C)
 - **Batteries (BMS)**
   - [Operation and device list](EN-Batteries)
   - Via Bluetooth:
@@ -126,6 +133,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Operation and device list](EN-Sensors)
   - [BTHome](EN-Sensor-BTHome)
   - [Ruuvi and SwitchBot](EN-Sensor-Ruuvi-SwitchBot)
+  - [More Bluetooth devices](EN-Sensor-More-Bluetooth)
   - [Thetford iNDUS](EN-Sensor-Thetford-iNDUS)
   - [Simarine tank sensors](EN-Gas-Simarine)
 - **[Fridge](EN-Fridge)**
@@ -133,6 +141,11 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Operation and device list](EN-Vehicle)
   - [Hymer Connect](EN-Vehicle-Hymer)
   - [Hobby](EN-Vehicle-Hobby)
+  - [Nordelettronica](EN-Vehicle-Nordelettronica)
+  - [CARAWATER water pump](EN-Water-Pump-CARAWATER)
+  - [Lippert OneControl](EN-Vehicle-Lippert-OneControl)
+  - [RV-C (RV CAN bus)](EN-Vehicle-RV-C)
+  - [Starlink](EN-Vehicle-Starlink)
 - **[Shelly (BT)](EN-Shelly-Bluetooth)**
 - **[Zigbee (radio module)](EN-Zigbee)**
 - **[Spirit level](EN-Spirit-Level)**
@@ -157,6 +170,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 
 ### Project
 - [Sources and licences](EN-Sources-and-Licences)
+- [Unsupported devices (and why)](EN-Unsupported-Devices)
 - [Contributing and support](EN-Contributing)
 
 ---

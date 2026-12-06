@@ -7,7 +7,7 @@
 - Heaters are set up under **Settings → Gas/Heating** (editor: **Gas/Heating** tab): diesel heaters via
   **search heater**, the Truma iNet X via **"iNet X koppeln"** (pair iNet X), wired heaters under **heating on the
   LIN bus**.
-- Only **one** heater runs on the LIN bus (CP Plus, Combi direct **or** Alde). Cables and levels:
+- Only **one** wired heater runs at a time (CP Plus, Combi direct, Alde, Autoterm **or** Webasto). Cables and levels:
   [Wired connections](EN-Wired-Connections).
 - A **long press** on the heater tile opens its control page.
 - A heater can also hang on a [satellite](EN-Satellites) and is then controlled on the panel the same way.
@@ -26,6 +26,8 @@
 | [Truma iNet X](EN-Truma-iNet-X) | Bluetooth |  |
 | [Alde Compact](EN-Heater-Alde) | wired, LIN bus | beta |
 | [Diesel heater](EN-Heater-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | beta, untested |
+| [Autoterm Air 2D/4D (Planar)](EN-Heater-Autoterm) | cable (UART, 5 V) | beta, untested |
+| [Webasto (Thermo Top, Air Top)](EN-Heater-Webasto) | cable (W-Bus) | beta, untested |
 
 ---
 

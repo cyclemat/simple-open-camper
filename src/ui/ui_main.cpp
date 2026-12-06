@@ -259,14 +259,15 @@ static void heat_paint(TileUi &t, bool force) {
   for (char c : value) mix(c);
   for (char c : sub) mix(c);
   for (char c : label) mix(c);
-  mix(h.running); mix(h.connected); mix(h.heat_on); mix(h.error);
+  mix(h.running); mix(h.connected); mix(h.heat_on); mix(h.error); mix(h.aircon);
   if (!force && sig == t.sig) return;
   t.sig = sig;
   (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_text(t.pct, value.c_str());
   lv_label_set_text(t.sub, sub.c_str());
-  lv_color_t accent = !found ? C_TEXT3 : h.error ? C_RED : h.running ? C_AMBER : h.heat_on ? C_TEXT : C_TEXT2;
+  lv_color_t accent = !found ? C_TEXT3 : h.error ? C_RED : h.running ? (h.aircon ? C_BLUE : C_AMBER) : h.heat_on ? C_TEXT : C_TEXT2;
   lv_obj_set_style_text_color(t.icon, accent, 0);
+  if (found && h.aircon) lv_label_set_text(t.icon, ICON_SNOWFLAKE);   // Klimaanlage: Schneeflocke statt Flamme
   lv_obj_set_style_opa(t.obj, found && h.connected ? LV_OPA_COVER : LV_OPA_50, 0);
   lv_obj_set_height(t.fill, 0);
 }
@@ -2475,6 +2476,7 @@ void ui_loop() {
       ui_gas_update();
       ui_settings_tick_gas();
     }
+    ui_heat_decoke_tick();
     if (ui_heat_version() != s_seen_heat) {
       s_seen_heat = ui_heat_version();
       tiles_update(false);

@@ -23,6 +23,7 @@ void inetx_pair_start();
 bool inetx_pairing();
 bool inetx_paired();
 void inetx_forget();
+void inetx_ac_register();   // Truma Aventa als Klima-Kachel (heat_ext), aus inetx_begin
 void inetx_disconnect();                                     // Protokoll ausgeschaltet: Verbindung trennen, Kopplung bleibt
 
 // Fuer den Bluetooth-Scan in truma.cpp

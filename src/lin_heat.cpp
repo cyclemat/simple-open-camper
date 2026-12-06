@@ -11,6 +11,9 @@
 #include "alde.h"
 #include "truma_cpplus.h"
 #include "truma_combi.h"
+#include "autoterm.h"
+#include "wbus.h"
+#include "thetford.h"
 #include "i18n/i18n.h"
 #if PANEL_SATELLITE
 // Satellit: eigene Pruefung (RS485 zum Panel, GPIO-Karte) – src/sat/sat_heat.cpp
@@ -43,7 +46,9 @@ bool s_loaded = false;
 std::string s_status;
 
 bool dev_built(uint8_t d) {
-  return (d == LIN_CPPLUS && WITH_TRUMA_CPPLUS) || (d == LIN_ALDE && WITH_ALDE) || (d == LIN_COMBI && WITH_TRUMA_COMBI);
+  return (d == LIN_CPPLUS && WITH_TRUMA_CPPLUS) || (d == LIN_ALDE && WITH_ALDE) || (d == LIN_COMBI && WITH_TRUMA_COMBI) ||
+         (d == LIN_AUTOTERM && WITH_AUTOTERM) || (d == LIN_WBUS && WITH_WBUS) ||
+         (d == LIN_THETFORD && WITH_THETFORD);
 }
 
 void load() {
@@ -72,6 +77,8 @@ void load() {
     c.red_uart = p.getChar("ru", c.red_uart);
     c.red_rx = p.getChar("rr", c.red_rx);
     c.combi = p.getUChar("cv", c.combi);
+    c.ptx = p.getChar("pt", c.ptx);
+    c.wmin = p.getUChar("wm", c.wmin);
     p.end();
   }
   if (!dev_built(c.dev)) c.dev = LIN_OFF;
@@ -92,6 +99,8 @@ void save(const LinCfg &c) {
   p.putChar("ru", c.red_uart);
   p.putChar("rr", c.red_rx);
   p.putUChar("cv", c.combi);
+  p.putChar("pt", c.ptx);
+  p.putUChar("wm", c.wmin);
   p.end();
 }
 
@@ -121,8 +130,10 @@ std::string busy(int uart, int rx, int tx) {
 #endif   // PANEL_SATELLITE
 }
 
-std::string check(const LinCfg &c) {
+std::string check(const LinCfg &in) {
   const int n = SOC_UART_HP_NUM;
+  LinCfg c = in;
+  if (c.dev == LIN_AUTOTERM) c.en = -1;   // Autoterm: kein Transceiver, keine Freigabe
   if (c.uart < 1 || c.uart >= n || c.rx < 0 || c.tx < 0) return tr("Schnittstelle, RX- und TX-Pin einstellen");
   if (!GPIO_IS_VALID_GPIO(c.rx) || !GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.rx == c.tx ||
       (c.en >= 0 && (!GPIO_IS_VALID_OUTPUT_GPIO(c.en) || c.en == c.rx || c.en == c.tx)))
@@ -137,6 +148,15 @@ std::string check(const LinCfg &c) {
     e = busy(c.red_uart, c.red_rx, -1);
     if (!e.empty()) return e;
   }
+  // Autoterm mit durchgeschleiftem Bedienteil: zweite Schnittstelle, eigene Pins
+  if (c.dev == LIN_AUTOTERM && c.red_rx >= 0 && c.ptx >= 0) {
+    if (c.red_uart < 1 || c.red_uart >= n || c.red_uart == c.uart || !GPIO_IS_VALID_GPIO(c.red_rx) ||
+        !GPIO_IS_VALID_OUTPUT_GPIO(c.ptx) || c.red_rx == c.ptx || c.red_rx == c.rx || c.red_rx == c.tx ||
+        c.ptx == c.rx || c.ptx == c.tx)
+      return tr("Bedienteil: eigene Schnittstelle und zwei freie Pins wählen");
+    e = busy(c.red_uart, c.red_rx, c.ptx);
+    if (!e.empty()) return e;
+  }
   return "";
 }
 
@@ -149,6 +169,9 @@ void apply() {
   cpplus_stop();
   alde_stop();
   combi_stop();
+  autoterm_stop();
+  wbus_stop();
+  thetford_stop();
   LinCfg c = lin_cfg();
   if (c.dev == LIN_OFF) {
     set_status("");
@@ -156,9 +179,12 @@ void apply() {
   }
   std::string e = check(c);
   if (e.empty()) {
-    bool ok = c.dev == LIN_CPPLUS ? cpplus_start(c.uart, c.rx, c.tx, c.en)
-              : c.dev == LIN_COMBI ? combi_start(c.uart, c.rx, c.tx, c.en, c.combi)
-                                   : alde_start(c);
+    bool ok = c.dev == LIN_CPPLUS     ? cpplus_start(c.uart, c.rx, c.tx, c.en)
+              : c.dev == LIN_COMBI    ? combi_start(c.uart, c.rx, c.tx, c.en, c.combi)
+              : c.dev == LIN_AUTOTERM ? autoterm_start(c)
+              : c.dev == LIN_WBUS     ? wbus_start(c)
+              : c.dev == LIN_THETFORD ? thetford_start(c)
+                                      : alde_start(c);
     if (!ok) e = tr("Die Schnittstelle ließ sich nicht einrichten");
   }
   if (!e.empty()) log_w("LIN-Heizung: %s", e.c_str());
@@ -171,6 +197,9 @@ void lin_begin() {
     std::lock_guard<std::recursive_mutex> l(s_mtx);
     load();
   }
+  autoterm_register();   // Kachel-Quellen anmelden (liefern nur Daten, wenn das Geraet gewaehlt ist)
+  wbus_register();
+  thetford_register();
   apply();
 }
 
@@ -187,12 +216,14 @@ void lin_set_cfg(const LinCfg &in) {
   if (c.baud != 9600 && c.baud != 19200) c.baud = 19200;
   if (c.cks > 2) c.cks = 0;
   if (c.combi > 3) c.combi = 0;   // Bit 0 Diesel, Bit 1 Elektro (E)
+  if (c.wmin < 10) c.wmin = 10;
   {
     std::lock_guard<std::recursive_mutex> l(s_mtx);
     load();
     const LinCfg &o = s_cfg;
     if (o.dev == c.dev && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.en == c.en && o.model == c.model &&
-        o.baud == c.baud && o.cks == c.cks && o.red_uart == c.red_uart && o.red_rx == c.red_rx && o.combi == c.combi)
+        o.baud == c.baud && o.cks == c.cks && o.red_uart == c.red_uart && o.red_rx == c.red_rx && o.combi == c.combi && o.ptx == c.ptx &&
+        o.wmin == c.wmin)
       return;
     s_cfg = c;
   }
@@ -216,8 +247,11 @@ bool lin_uses(int uart, int rx, int tx) {
   if (c.dev == LIN_OFF) return false;
   auto hit = [&](int p) { return p >= 0 && (p == rx || p == tx); };
   if (uart >= 0 && uart == c.uart) return true;
-  if (hit(c.rx) || hit(c.tx) || hit(c.en)) return true;
+  if (hit(c.rx) || hit(c.tx) || (c.dev != LIN_AUTOTERM && hit(c.en))) return true;
   if (c.dev == LIN_ALDE && c.model != 3020 && c.red_rx >= 0 && ((uart >= 0 && uart == c.red_uart) || hit(c.red_rx)))
+    return true;
+  if (c.dev == LIN_AUTOTERM && c.red_rx >= 0 && c.ptx >= 0 &&
+      ((uart >= 0 && uart == c.red_uart) || hit(c.red_rx) || hit(c.ptx)))
     return true;
   return false;
 }

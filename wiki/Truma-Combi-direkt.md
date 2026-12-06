@@ -108,6 +108,12 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 - Tipp: Im Editor eine Seite auf **„Ganze Seite: Heizung“** stellen – dort stehen zusätzlich Brennerstatus, Frostschutz,
   230 V und der Zustand der Combi.
 
+- **Entkoken (nur Combi D)** *(Beta, ungetestet)*: Im Heizungsfenster (Kachel antippen) bzw. in der Weboberfläche
+  **„Entkoken (45 min)“** – nach Bestätigung läuft die Combi D **45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C** und
+  schaltet sich danach aus. Gegen Ablagerungen im Brenner nach viel Betrieb mit kleiner Leistung. Abbrechen jederzeit
+  („Abbrechen“ bzw. Heizung aus). Startet das Panel währenddessen neu, schaltet es die Heizung danach aus. Bei der
+  Combi D E wird vorher auf reinen Dieselbetrieb umgestellt. Fenster oder Dachluke öffnen, wenn es zu warm wird.
+
 **Gut zu wissen**
 - Nach dem Ausschalten sendet das Panel noch 20 s weiter (sonst würde die Combi beim Abschalten den Boiler anwerfen).
 - Fehlt das Panel (Strom weg, Neustart), bekommt die Combi keine Befehle mehr – wie bei einem abgesteckten CP Plus.

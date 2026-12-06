@@ -1,5 +1,6 @@
 #include "sat_io.h"
 #include "../hymer.h"
+#include "sat_ir.h"
 #include <Preferences.h>
 #include <Wire.h>
 #include "sat_oled.h"
@@ -1126,7 +1127,9 @@ void sat_io_begin() {
   sat_sens_begin();   // Zusatzsensoren (nach den Anschluessen: Pin-Pruefung)
 }
 
-uint32_t sat_io_version() { return s_ver + hymer_version() * 101 + sat_sens_version() * 7 + sat_shunt_version() * 13; }
+uint32_t sat_io_version() {
+  return s_ver + hymer_version() * 101 + sat_sens_version() * 7 + sat_shunt_version() * 13 + sat_ir_version() * 17;
+}
 
 bool sat_io_mpu_pins(int &sda, int &scl) {
   if (!s_cfg.mpu.on) return false;
@@ -1181,13 +1184,21 @@ bool sat_io_take_nonce(uint32_t nonce) {
 }
 
 bool sat_io_has_switches() {
-  if (hymer_has_switches()) return true;
+  if (hymer_has_switches() || sat_ir_has_keys()) return true;
   for (auto &s : s_cfg.sw)
     if (s.pin >= 0) return true;
   return false;
 }
 
 bool sat_io_switch(uint8_t idx, uint8_t val) {
+  if (sat_ir_is_idx(idx)) {   // angelernte IR-Taste (sat_ir.h)
+    if (!sat_ir_key(idx, val)) return false;
+    Lock l;
+    s_nonce = esp_random();
+    s_sw_ms = millis();
+    s_ver++;
+    return true;
+  }
   if (hymer_is_idx(idx)) {   // Licht/Schalter im Hymer (per Bluetooth an der SCU)
     if (!hymer_switch(idx, val)) return false;
     Lock l;
@@ -1367,6 +1378,7 @@ std::vector<SatPoint> sat_io_points() {
     if (p.kind == SP_SWITCH) p.nonce = s_nonce;
     r.push_back(p);
   }
+  sat_ir_points(r, s_nonce);   // angelernte IR-Tasten ab Nummer SAT_IR_IDX_BASE
   sat_sens_points(r);   // Zusatzsensoren (Karte "Weitere Sensoren")
   sat_shunt_points(r);  // SmartShunt (Karte "SmartShunt")
   return r;

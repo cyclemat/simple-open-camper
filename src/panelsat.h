@@ -87,3 +87,4 @@ bool panelsat_heat_set(const std::string &key, bool on, float target_c, uint8_t 
 bool panelsat_heat_water(const std::string &key, TrumaWater w, std::string *err = nullptr);
 bool panelsat_heat_vent(const std::string &key, uint8_t level, std::string *err = nullptr);
 bool panelsat_heat_energy(const std::string &key, TrumaEnergy e, uint16_t power_w, std::string *err = nullptr);
+bool panelsat_heat_fan(const std::string &key, uint8_t idx, std::string *err = nullptr);   // Klima: Luefterstufe

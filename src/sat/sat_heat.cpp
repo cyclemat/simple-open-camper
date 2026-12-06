@@ -4,6 +4,7 @@
 #include "sat_io.h"
 #include "../settings.h"
 #include "../lin_heat.h"
+#include "../heat_ext.h"   // weitere Heizungsquellen (Webasto, Autoterm …)
 #if WITH_TRUMA_CPPLUS
 #include "../truma_cpplus.h"
 #endif
@@ -32,12 +33,13 @@ std::vector<TrumaHeatInfo> sat_heat_list() {
 #if WITH_ALDE
   if (alde_enabled() && alde_get(h)) out.push_back(h);
 #endif
+  for (auto &x : heat_ext_list()) out.push_back(x);
   (void)h;
   return out;
 }
 
 uint32_t sat_heat_version() {
-  uint32_t v = 0;
+  uint32_t v = heat_ext_version();
 #if WITH_TRUMA_CPPLUS
   v = v * 31 + cpplus_version();
 #endif
@@ -59,6 +61,14 @@ bool sat_heat_cmd(JsonObjectConst d) {
   bool known = false;
   for (auto &h : sat_heat_list()) known |= h.key == key;
   if (!known) return false;
+  if (heat_ext_find(key)) {   // weitere Quellen (heat_ext.h)
+    if (op == "heat") return heat_ext_heat(key, d["on"] | false, d["t"] | 20.0f, d["m"] | 0);
+    if (op == "water") return heat_ext_water(key, (TrumaWater)(d["v"] | 0));
+    if (op == "vent") return heat_ext_vent(key, d["v"] | 0);
+    if (op == "energy") return heat_ext_energy(key, (TrumaEnergy)(d["e"] | 1), d["p"] | 0);
+    if (op == "fan") return heat_ext_fan(key, d["v"] | 0);
+    return false;
+  }
   if (op == "heat") {
     bool on = d["on"] | false;
     float t = d["t"] | 20.0f;

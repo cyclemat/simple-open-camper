@@ -14,7 +14,10 @@
 - Safety: only on/off, level and temperature – no pump or setup values. If the heater reports a fault, only switching
   off is possible. At least 0.7 s between commands.
 - The app passkey is 1234 by default; if you changed it, enter it in the **PIN / password** field.
-- Not yet: Hcalory MVP1/MVP2 and Sunster (other protocols).
+- **Hcalory TB3, HBU1S and others with the "MVP2" protocol** (name "Heater####") *(beta, since 0.2.28, untested)*: set
+  up the same way; enter the Hcalory app's PIN in the **PIN** field (factory **0000**, empty = 0000). On/off,
+  temperature or level mode, target 8–36 °C, level 1–10, voltage, ambient and case temperature.
+- Not yet: Hcalory MVP1 and Sunster (other protocols).
 
 ---
 

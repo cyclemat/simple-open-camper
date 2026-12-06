@@ -16,6 +16,14 @@
 #ifndef WITH_TRUMA_COMBI
 #define WITH_TRUMA_COMBI WITH_TRUMA_CPPLUS
 #endif
+// Autoterm Air 2D/4D per UART ueber dieselbe Heizungs-Schnittstelle (autoterm.cpp, Beta), kommt mit dem CP-Plus-Modul
+#ifndef WITH_AUTOTERM
+#define WITH_AUTOTERM WITH_TRUMA_CPPLUS
+#endif
+// Webasto W-Bus ueber dieselbe Heizungs-Schnittstelle (wbus.cpp, Beta), kommt mit dem CP-Plus-Modul
+#ifndef WITH_WBUS
+#define WITH_WBUS WITH_TRUMA_CPPLUS
+#endif
 #ifndef WITH_TRUMA_INETX
 #define WITH_TRUMA_INETX 0
 #endif
@@ -32,6 +40,8 @@
 #define TRUMA_HEAT_KEY_INETX "trumaheat:inetx"
 #define TRUMA_HEAT_KEY_INETBOX "trumaheat:inetbox"   // klassische iNet Box per Bluetooth
 #define TRUMA_HEAT_KEY_ALDE "trumaheat:alde"     // Alde Compact 3020/3030 (gleiche Kachel, eigenes Modul alde.cpp)
+#define CPPLUS_AC_KEY "trumaheat:cpplus_ac"   // Klimaanlage (Aventa/Saphir) am CP Plus, Kachel "Klima" (heat_ext.h)
+#define INETX_AC_KEY "trumaheat:inetx_ac"   // Truma Aventa am iNet X / mit eigener iNet-X-Schnittstelle
 // Heizung an einem Satelliten: "trumaheat:sat/<Satellit>/<art>" (art = cpplus | inetx | inetbox | alde), siehe panelsat
 #define TRUMA_HEAT_SAT_PREFIX "trumaheat:sat/"
 
@@ -76,6 +86,14 @@ struct TrumaHeatInfo {
   // Temperatur fuer das naechste Heizen. Bisher nur Combi direkt (iNet Box: kennt kein Lueften, 2026-12-03 geprueft).
   int8_t vent_mode = -1;
   uint8_t vent_level = 0;
+  // Klimaanlage/Luefter mit derselben Kachel (seit 0.2.28): aircon = Kachel und Fenster heissen "Klima", Symbol
+  // Schneeflocke; die Modi stehen in mode_names (z. B. Kühlen/Heizen/Lüften/Auto). Lueftersstufen in fan_names
+  // (0 = keine Wahl). has_water = false blendet den Boiler aus.
+  bool aircon = false;
+  bool has_water = true;
+  uint8_t fan = 0;               // Index in fan_names
+  const char *fan_names[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+  uint8_t fan_count = 0;
   // Sonstiges
   float outdoor = NAN;           // Aussentemperatur (Alde)
   float fluid = NAN;             // Glykol-/Vorlauftemperatur (Alde 3030, roter Bus)

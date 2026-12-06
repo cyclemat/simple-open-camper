@@ -7,7 +7,7 @@
 - Heizungen richtest du unter **Einstellungen → Gas/Heizung** ein (Editor: Reiter **Gas/Heizung**):
   Dieselheizungen über **Heizung suchen**, das Truma iNet X über **„iNet X koppeln“**, Heizungen per Kabel unter
   **Heizung am LIN-Bus**.
-- Am LIN-Bus läuft immer nur **eine** Heizung (CP Plus, Combi direkt **oder** Alde). Kabel und Pegel:
+- Per Kabel läuft immer nur **eine** Heizung (CP Plus, Combi direkt, Alde, Autoterm **oder** Webasto). Kabel und Pegel:
   [Kabelanschlüsse](Kabelanschluesse).
 - Die Heizungskachel öffnet mit **langem Drücken** ihre Bedienseite.
 - Eine Heizung kann auch an einem [Satelliten](Satelliten) hängen und wird dann am Panel genauso bedient.
@@ -26,6 +26,8 @@
 | [Truma iNet X](Truma-iNet-X) | Bluetooth |  |
 | [Alde Compact](Heizung-Alde) | Kabel am LIN-Bus | Beta |
 | [Dieselheizung](Heizung-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | Beta, ungetestet |
+| [Autoterm Air 2D/4D (Planar)](Heizung-Autoterm) | Kabel (UART, 5 V) | Beta, ungetestet |
+| [Webasto (Thermo Top, Air Top)](Heizung-Webasto) | Kabel (W-Bus) | Beta, ungetestet |
 
 ---
 

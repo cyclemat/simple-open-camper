@@ -85,6 +85,8 @@ void ui_heat_close();
 void ui_heat_err_popup(const TrumaHeatInfo &h);   // Klartext zur Truma-Fehlernummer (SD-Karte), nur bei h.err_code
 bool ui_heat_is_open();
 void ui_heat_cmd_vent(const std::string &key, uint8_t level);   // Lueften Stufe 1..10 (Combi direkt)
+void ui_heat_decoke_tick();   // Entkoken (Combi D) – jede Runde aus ui_main, wirkt einmal pro Sekunde
+void ui_heat_cmd_fan(const std::string &key, uint8_t idx);       // Klima: Luefterstufe (Index in fan_names)
 std::string ui_vent_text(int level);                            // "Lüften Stufe 5"
 void ui_heat_cmd_heat(const std::string &key, bool on, float t, uint8_t mode);   // Befehle an das passende Bedienteil
 void ui_heat_cmd_water(const std::string &key, TrumaWater w);

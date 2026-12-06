@@ -119,6 +119,7 @@ void load_cfg() {
     key(k, "tx", b); c.tx = p.getChar(k, b == 0 ? RS485_DEF_TX : RS485_DEF2_TX);
     key(k, "de", b); c.de = p.getChar(k, -1);
     key(k, "bd", b); c.baud = p.getULong(k, 0);
+    key(k, "op", b); c.opt = p.getUChar(k, 0);
   }
   std::string all = p.getString("sats", "").c_str();
   size_t a = 0;
@@ -148,6 +149,7 @@ void save_cfg(int b) {
   key(k, "tx", b); p.putChar(k, c.tx);
   key(k, "de", b); p.putChar(k, c.de);
   key(k, "bd", b); p.putULong(k, c.baud);
+  key(k, "op", b); p.putUChar(k, c.opt);
   p.end();
 }
 
@@ -849,6 +851,351 @@ void bw_task(void *arg) {
 }
 #endif   // WITH_BMS && BMS_RS485_ON
 
+// ================================================================ Modus "Nordelettronica" (NE185/NE187, Beta)
+// Protokollwissen aus Ehuntabi/nordelettronica-ne185-rs485 (CC0), class142/ne-rs485 und Smando87/ne274 (ohne Lizenz,
+// nur Wissen) – eigene Umsetzung. Abfrage (Master): FF b1 00 00 SUM (Summe der 4 Bytes). Antwort 15 Byte:
+// r0 Frischwasser (unteres Halbbyte), r1 = 02 (NE355: 10), r2 Bit 0 Grauwasser voll, r7/r8 Batterie (Wert - 30) / 10 V,
+// r10 Bit 0 Licht innen, Bit 1 Licht aussen, Bit 2 Pumpe, r11 31 = Landstrom, r14 Summe r0..r13.
+// Umschaltbefehle (an zwei Abfragen hintereinander): FF 01 00 C0 C0 innen, FF 02 00 C0 C1 aussen, FF 04 00 C0 C3 Pumpe.
+struct NeState {
+  bool has = false;
+  uint32_t rx_ms = 0;
+  int8_t fresh = -1;          // %, -1 = unbekannt
+  bool grey = false;
+  float v_house = NAN, v_start = NAN;
+  uint8_t flags = 0;          // Bit 0 innen, 1 aussen, 2 Pumpe
+  bool mains = false;
+  bool master = false;        // Panel fragt selbst ab
+  uint8_t want = 0;           // ausstehender Umschaltbefehl (Bit wie flags)
+} s_ne;
+const uint32_t NE_SILENT_MS = 3000, NE_POLL_MS = 100, NE_LOST_MS = 5000;
+
+void ne_cmd(uint8_t *f, uint8_t b1, uint8_t b3) {
+  f[0] = 0xFF;
+  f[1] = b1;
+  f[2] = 0x00;
+  f[3] = b3;
+  f[4] = (uint8_t)(f[0] + f[1] + f[2] + f[3]);
+}
+
+// gueltige 15-Byte-Antwort ab r? (unter Lock auswerten)
+bool ne_resp(const uint8_t *r, uint8_t opt) {
+  if (r[1] != 0x02 && r[1] != 0x10) return false;
+  unsigned s = 0;
+  for (int i = 0; i < 14; i++) s += r[i];
+  if ((s & 0xFF) != r[14]) return false;
+  Lock l;
+  uint8_t w = r[0] & 0x0F;
+  if (opt & RS485_NE_3RODS) s_ne.fresh = w == 0 ? 0 : w == 1 ? 33 : w == 3 ? 67 : w == 7 ? 100 : -1;
+  else s_ne.fresh = w == 0 ? 0 : w == 1 ? 25 : w == 3 ? 50 : w == 7 ? 75 : w == 0xF ? 100 : -1;
+  s_ne.grey = r[2] & 1;
+  auto volt = [](uint8_t v) { float x = (v - 30) / 10.0f; return x >= 8 && x <= 16 ? x : NAN; };
+  bool sw = opt & RS485_NE_SWAP;
+  s_ne.v_house = volt(sw ? r[8] : r[7]);
+  s_ne.v_start = volt(sw ? r[7] : r[8]);
+  uint8_t fl = r[10] & 0x07;
+  s_ne.want &= ~(s_ne.flags ^ fl) | 0xF8;   // hat sich der Zustand geaendert, ist der Befehl erledigt
+  s_ne.flags = fl;
+  s_ne.mains = r[11] == 0x31;
+  s_ne.has = true;
+  s_ne.rx_ms = millis();
+  s_ver++;
+  return true;
+}
+
+void ne_task(void *arg) {
+  int bus = (int)(intptr_t)arg;
+  Rs485Cfg c;
+  {
+    Lock l;
+    c = s_cfg[bus];
+    s_ne = NeState();
+  }
+  Port *p = new Port(c, c.baud ? c.baud : 38400);
+  logf("Bus %d Nordelettronica: UART%d RX %d TX %d DE %d%s", bus + 1, c.uart, c.rx, c.tx, c.de,
+       (c.opt & RS485_NE_TX) ? ", Senden erlaubt" : ", nur mithoeren");
+  uint8_t buf[64];
+  size_t n = 0;
+  uint32_t last_b = 0, other_ms = 0, next_poll = 0, sent_ms = 0;
+  uint8_t poll_cnt = 0, cmd_left = 0, cmd_bit = 0;
+  bool tx = c.opt & RS485_NE_TX;
+  auto send_poll = [&](bool after_resp) {
+    uint8_t f[5];
+    uint8_t want;
+    {
+      Lock l;
+      want = s_ne.want;
+    }
+    if (!cmd_left && want) {   // naechster Umschaltbefehl: an zwei Abfragen hintereinander
+      cmd_bit = want & 1 ? 1 : want & 2 ? 2 : 4;
+      cmd_left = 2;
+    }
+    if (cmd_left) {
+      ne_cmd(f, cmd_bit, 0xC0);
+      if (--cmd_left == 0) {
+        Lock l;
+        s_ne.want &= ~cmd_bit;   // nicht wiederholen (Umschalten!), Rueckmeldung zeigt das Ergebnis
+      }
+    } else if (after_resp) {
+      return;   // Bedienteil ist Master: nur Befehle einfuegen
+    } else {
+      ne_cmd(f, (++poll_cnt & 15) == 0 ? 0x40 : 0x00, 0x00);
+    }
+    p->send(f, 5);
+    sent_ms = millis();
+  };
+  while (!s_stop[bus]) {
+    bool got = false;
+    while (p->ser.available()) {
+      uint8_t b = (uint8_t)p->ser.read();
+      if (n < sizeof(buf)) buf[n++] = b;
+      last_b = millis();
+      got = true;
+    }
+    uint32_t now = millis();
+    if (!got && n && now - last_b >= 4) {   // Pause: Block auswerten
+      bool resp = false;
+      for (size_t i = 0; i + 15 <= n; i++)
+        if (ne_resp(buf + i, c.opt)) {
+          resp = true;
+          s_rx_ok[bus]++;
+          break;
+        }
+      // Abfrage eines anderen Masters (Bedienteil)? Eigene (Echo) zaehlt nicht
+      if (now - sent_ms > 20)
+        for (size_t i = 0; i + 5 <= n; i++)
+          if (buf[i] == 0xFF && buf[i + 2] == 0x00 && (uint8_t)(buf[i] + buf[i + 1] + buf[i + 2] + buf[i + 3]) == buf[i + 4]) {
+            other_ms = now;
+            break;
+          }
+      if (!resp && n >= 15) s_rx_bad[bus]++;
+      n = 0;
+      // Bedienteil ist Master: Befehl direkt nach der Antwort einfuegen
+      if (resp && tx && now - other_ms < NE_SILENT_MS) {
+        vTaskDelay(pdMS_TO_TICKS(2));
+        send_poll(true);
+      }
+    }
+    bool master = tx && (now - other_ms >= NE_SILENT_MS);
+    {
+      Lock l;
+      if (s_ne.master != master) {
+        s_ne.master = master;
+        s_ver++;
+      }
+    }
+    if (master && n == 0 && (int32_t)(now - next_poll) >= 0) {
+      next_poll = now + NE_POLL_MS;
+      send_poll(false);
+    }
+    // Stand
+    static uint32_t st_ms = 0;
+    if (now - st_ms > 1000) {
+      st_ms = now;
+      bool on;
+      {
+        Lock l;
+        on = s_ne.has && now - s_ne.rx_ms < NE_LOST_MS;
+      }
+      set_status(bus, !on ? tr("Nordelettronica: keine Daten – A/B tauschen, Bedienteil eingeschaltet?")
+                      : master ? tr("Nordelettronica verbunden (Panel fragt selbst ab)")
+                               : tr("Nordelettronica verbunden (hört mit)"));
+    }
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+  delete p;
+  set_status(bus, "");
+  {
+    Lock l;
+    s_ne = NeState();
+    s_ver++;
+  }
+  s_task[bus] = nullptr;
+  vTaskDelete(nullptr);
+}
+
+bool ne_running() {
+  for (int b = 0; b < RS485_BUSES; b++)
+    if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_NE) return true;
+  return false;
+}
+bool ne_tx_allowed() {
+  for (int b = 0; b < RS485_BUSES; b++)
+    if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_NE) return s_cfg[b].opt & RS485_NE_TX;
+  return false;
+}
+
+// ================================================================ Modus "Solar/Wechselrichter" (Modbus RTU, Beta)
+// EPEVER Tracer: Eingangsregister (04) 0x3100 PV V, 0x3101 PV A, 0x3102/03 PV W (L/H), 0x3104 Batterie V, 0x3105 Lade-A,
+//   0x3106/07 Lade-W, 0x310C Last V, 0x310D Last A, 0x310E/0F Last W, 0x3110 Batterie °C, 0x3111 Regler °C (je /100),
+//   0x311A Ladestand %, 0x3201 Status (Bit 2–3 Ladephase), 0x330C/0D Ertrag heute kWh/100. Spule 0x0002 Last ein/aus.
+//   (oeffentliche EPEVER-Protokollbeschreibung)
+// EPEVER iPower: 0x3108 Batterie V, 0x3109 A, 0x310A/0B W, 0x310C AC V, 0x310D AC A, 0x310E/0F AC W, 0x3111 °C, 0x3112
+//   Kuehlkoerper °C (je /100), 0x3202 Status (Bit 0 laeuft, Bit 1 Fehler). Spule 0x11 Fernbedienung, 0x0F Ausgang.
+//   (Protokollwissen fl4p/epever-ipower, MIT)
+// SRNE: Halteregister (03) 0x0100 Ladestand %, 0x0101 Batterie V/10, 0x0102 Batterie A/10 (mit Vorzeichen), 0x0107 PV V/10,
+//   0x0108 PV A/10, 0x0109 PV W; 0x0210 Zustand, 0x0213 Netz V/10, 0x0216 Ausgang V/10, 0x0218 Hz/100, 0x021B Last W,
+//   0x021F Last %. (SRNE-Modbus-Beschreibung, ungeprueft)
+struct SolState {
+  bool has = false;
+  uint8_t type = 0;
+  float pv_v = NAN, pv_a = NAN, pv_w = NAN, bat_v = NAN, bat_a = NAN, chg_w = NAN, load_v = NAN, load_a = NAN,
+        load_w = NAN, bat_t = NAN, dev_t = NAN, sink_t = NAN, soc = NAN, today = NAN, ac_v = NAN, ac_a = NAN, ac_w = NAN,
+        hz = NAN, grid_v = NAN, load_pct = NAN;
+  int st = -1;        // Tracer: Ladephase 0–3; iPower: Statusbits; SRNE: Zustand
+  bool out = false;   // Last-Ausgang bzw. Wechselrichter an
+  uint32_t rx_ms = 0;
+};
+SolState s_sol;
+int8_t s_sol_want = -1;   // Schaltbefehl
+const uint32_t SOL_LOST_MS = 30000;
+
+bool sol_running() {
+  for (int b = 0; b < RS485_BUSES; b++)
+    if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_SOLAR) return true;
+  return false;
+}
+uint8_t sol_opt() {
+  for (int b = 0; b < RS485_BUSES; b++)
+    if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_SOLAR) return s_cfg[b].opt;
+  return 0;
+}
+
+// Register lesen (fc 3/4): Werte in w[], true = ok
+bool sol_read(int bus, Port &p, uint8_t addr, uint8_t fc, uint16_t reg, uint8_t qty, uint16_t *w) {
+  uint8_t q[] = {addr, fc, (uint8_t)(reg >> 8), (uint8_t)reg, 0, qty}, r[96];
+  int n = mb_txn(bus, p, q, sizeof(q), r, sizeof(r));
+  if (n < 5 || r[2] != qty * 2 || n < 5 + qty * 2) return false;
+  for (int i = 0; i < qty; i++) w[i] = (r[3 + 2 * i] << 8) | r[4 + 2 * i];
+  return true;
+}
+bool sol_coil(int bus, Port &p, uint8_t addr, uint16_t coil, bool on) {
+  uint8_t q[] = {addr, 0x05, (uint8_t)(coil >> 8), (uint8_t)coil, (uint8_t)(on ? 0xFF : 0x00), 0}, r[16];
+  return mb_txn(bus, p, q, sizeof(q), r, sizeof(r)) >= 8;
+}
+
+void sol_task(void *arg) {
+  int bus = (int)(intptr_t)arg;
+  Rs485Cfg c;
+  {
+    Lock l;
+    c = s_cfg[bus];
+    s_sol = SolState();
+    s_sol_want = -1;
+  }
+  uint8_t type = c.opt & 3, addr = c.opt >> 3;
+  if (!addr) addr = 1;
+  Port *p = new Port(c, c.baud ? c.baud : type == RS485_SOL_SRNE ? 9600 : 115200);
+  logf("Bus %d Solar (%u) Adresse %u: UART%d RX %d TX %d", bus + 1, (unsigned)type, (unsigned)addr, c.uart, c.rx, c.tx);
+  uint32_t next = 0;
+  while (!s_stop[bus]) {
+    int8_t want;
+    {
+      Lock l;
+      want = s_sol_want;
+      s_sol_want = -1;
+    }
+    if (want >= 0 && (c.opt & RS485_SOL_TX)) {
+      bool ok = type == RS485_SOL_TRACER ? sol_coil(bus, *p, addr, 0x0002, want)
+                : type == RS485_SOL_IPOWER ? (sol_coil(bus, *p, addr, 0x0011, true) && sol_coil(bus, *p, addr, 0x000F, want))
+                                           : false;
+      logf("Bus %d Solar: Ausgang %s %s", bus + 1, want ? "ein" : "aus", ok ? "ok" : "abgelehnt");
+      next = 0;
+    }
+    if ((int32_t)(millis() - next) < 0) {
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
+    next = millis() + 2000;
+    SolState s;
+    {
+      Lock l;
+      s = s_sol;
+    }
+    s.type = type;
+    uint16_t w[20];
+    bool ok = false;
+    auto u32 = [&](int i) { return (float)((uint32_t)w[i] | ((uint32_t)w[i + 1] << 16)); };
+    if (type == RS485_SOL_TRACER) {
+      if (sol_read(bus, *p, addr, 4, 0x3100, 18, w)) {
+        ok = true;
+        s.pv_v = w[0] / 100.0f;
+        s.pv_a = w[1] / 100.0f;
+        s.pv_w = u32(2) / 100.0f;
+        s.bat_v = w[4] / 100.0f;
+        s.bat_a = w[5] / 100.0f;
+        s.chg_w = u32(6) / 100.0f;
+        s.load_v = w[12] / 100.0f;
+        s.load_a = w[13] / 100.0f;
+        s.load_w = u32(14) / 100.0f;
+        s.bat_t = (int16_t)w[16] / 100.0f;
+        s.dev_t = (int16_t)w[17] / 100.0f;
+      }
+      if (ok && sol_read(bus, *p, addr, 4, 0x311A, 1, w)) s.soc = w[0];
+      if (ok && sol_read(bus, *p, addr, 4, 0x3201, 1, w)) s.st = (w[0] >> 2) & 3;
+      if (ok && sol_read(bus, *p, addr, 4, 0x330C, 2, w)) s.today = u32(0) / 100.0f;
+      if (ok) {
+        uint8_t q[] = {addr, 0x01, 0x00, 0x02, 0x00, 0x01}, r[16];   // Spule 2: Last an?
+        if (mb_txn(bus, *p, q, sizeof(q), r, sizeof(r)) >= 6) s.out = r[3] & 1;
+      }
+    } else if (type == RS485_SOL_IPOWER) {
+      if (sol_read(bus, *p, addr, 4, 0x3108, 11, w)) {
+        ok = true;
+        s.bat_v = w[0] / 100.0f;
+        s.bat_a = w[1] / 100.0f;
+        s.chg_w = u32(2) / 100.0f;
+        s.ac_v = w[4] / 100.0f;
+        s.ac_a = w[5] / 100.0f;
+        s.ac_w = u32(6) / 100.0f;
+        s.dev_t = (int16_t)w[9] / 100.0f;
+        s.sink_t = (int16_t)w[10] / 100.0f;
+      }
+      if (ok && sol_read(bus, *p, addr, 4, 0x3202, 1, w)) {
+        s.st = w[0];
+        s.out = w[0] & 1;
+      }
+    } else {
+      if (sol_read(bus, *p, addr, 3, 0x0100, 10, w)) {
+        ok = true;
+        s.soc = w[0];
+        s.bat_v = w[1] / 10.0f;
+        s.bat_a = (int16_t)w[2] / 10.0f;
+        s.pv_v = w[7] / 10.0f;
+        s.pv_a = w[8] / 10.0f;
+        s.pv_w = w[9];
+      }
+      if (ok && sol_read(bus, *p, addr, 3, 0x0210, 16, w)) {
+        s.st = w[0];
+        s.grid_v = w[3] / 10.0f;
+        s.ac_v = w[6] / 10.0f;
+        s.hz = w[8] / 100.0f;
+        s.load_w = w[11];
+        s.load_pct = w[15];
+        s.out = s.st == 5;
+      }
+    }
+    {
+      Lock l;
+      if (ok) {
+        s.has = true;
+        s.rx_ms = millis();
+        s_sol = s;
+        s_ver++;
+      }
+    }
+    set_status(bus, ok ? tr("Gerät antwortet") : tr("Keine Antwort – Adresse, Baudrate und A/B prüfen"));
+  }
+  delete p;
+  set_status(bus, "");
+  {
+    Lock l;
+    s_sol = SolState();
+    s_ver++;
+  }
+  s_task[bus] = nullptr;
+  vTaskDelete(nullptr);
+}
+
 // ---------------------------------------------------------------- starten / stoppen
 void bus_stop(int bus) {
   if (!s_task[bus]) return;
@@ -907,6 +1254,10 @@ void bus_apply(int bus) {
 #endif
   } else if (c.mode == RS485_M_MODBUS) {
     xTaskCreatePinnedToCore(mb_task, "rs485mb", 4096, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
+  } else if (c.mode == RS485_M_NE) {
+    xTaskCreatePinnedToCore(ne_task, "rs485ne", 3072, (void *)(intptr_t)bus, 3, &s_task[bus], 1);
+  } else if (c.mode == RS485_M_SOLAR) {
+    xTaskCreatePinnedToCore(sol_task, "rs485sol", 3072, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
   } else {
 #if WITH_SATELLITES
     xTaskCreatePinnedToCore(sat_task, "rs485sat", 6144, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
@@ -939,7 +1290,7 @@ void rs485_set_cfg(int bus, const Rs485Cfg &c) {
     if (o.on == c.on && o.mode == c.mode && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.de == c.de && o.baud == c.baud)
       return;
     s_cfg[bus] = c;
-    if (s_cfg[bus].mode > RS485_M_BMS) s_cfg[bus].mode = RS485_M_SAT;
+    if (s_cfg[bus].mode > RS485_M_MAX) s_cfg[bus].mode = RS485_M_SAT;
     s_ver++;
   }
   save_cfg(bus);
@@ -981,7 +1332,7 @@ void rs485_print_debug() {
   for (int b = 0; b < RS485_BUSES; b++) {
     const Rs485Cfg &c = s_cfg[b];
     log_printf("RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s\n", b + 1, c.on ? "an" : "aus",
-               c.mode == RS485_M_MODBUS ? "Modbus" : c.mode == RS485_M_BMS ? "Akku" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
+               c.mode == RS485_M_MODBUS ? "Modbus" : c.mode == RS485_M_BMS ? "Akku" : c.mode == RS485_M_NE ? "Nordelettronica" : c.mode == RS485_M_SOLAR ? "Solar" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
                s_task[b] ? "laeuft" : "-");
     log_printf("  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu\n", s_status[b].c_str(), (unsigned long)s_rx_ok[b],
                (unsigned long)s_rx_bad[b], (unsigned long)s_timeouts[b]);
@@ -1097,6 +1448,92 @@ std::vector<SatPoint> rs485_points() {
   std::vector<SatPoint> r;
   if (!s_mtx) return r;
   Lock l;
+  if (ne_running()) {   // Nordelettronica
+    bool ok = s_ne.has && millis() - s_ne.rx_ms < NE_LOST_MS;
+    auto add = [&](SatPointKind k, uint8_t idx, const char *name, uint8_t cls, const char *unit, bool valid, float v, bool on) {
+      SatPoint p;
+      p.kind = k;
+      p.idx = idx;
+      p.id = sat_point_id(k, idx);
+      p.name = name;
+      p.cls = cls;
+      p.unit = unit;
+      p.ok = ok && valid;
+      p.value = v;
+      p.on = on;
+      p.age_s = ok ? 0 : -1;
+      if (!ok) p.status = tr(TXT_SAT_OFFLINE);
+      r.push_back(p);
+    };
+    add(SP_TANK, 1, tr("Frischwasser"), SC_LEVEL, "%", s_ne.fresh >= 0, s_ne.fresh, false);
+    add(SP_TANK, 2, tr("Grauwasser"), SC_LEVEL, "%", true, s_ne.grey ? 100 : 0, false);
+    add(SP_ANALOG, 1, tr("Aufbaubatterie"), SC_VOLTAGE, "V", !isnan(s_ne.v_house), s_ne.v_house, false);
+    add(SP_ANALOG, 2, tr("Starterbatterie"), SC_VOLTAGE, "V", !isnan(s_ne.v_start), s_ne.v_start, false);
+    add(SP_INPUT, 1, tr("Landstrom"), SC_ONOFF, "", true, s_ne.mains ? 1 : 0, s_ne.mains);
+    const char *sw[3] = {tr("Licht innen"), tr("Licht außen"), tr("Wasserpumpe")};
+    for (int i = 0; i < 3; i++) {
+      bool on = (s_ne.flags >> i) & 1;
+      add(SP_SWITCH, RS485_NE_SW + i, sw[i], SC_BINARY, "", true, on ? 1 : 0, on);
+    }
+  }
+  if (sol_running()) {   // Solar/Wechselrichter
+    const SolState &s = s_sol;
+    bool ok = s.has && millis() - s.rx_ms < SOL_LOST_MS;
+    uint8_t opt = sol_opt(), type = opt & 3;
+    auto add = [&](SatPointKind k, uint8_t idx, const char *name, uint8_t cls, const char *unit, float v, bool on) {
+      if (ok && k != SP_SWITCH && k != SP_INPUT && isnan(v)) return;
+      SatPoint p;
+      p.kind = k;
+      p.idx = idx;
+      p.id = sat_point_id(k, idx);
+      p.name = name;
+      p.cls = cls;
+      p.unit = unit;
+      p.ok = ok && (k == SP_SWITCH || k == SP_INPUT || !isnan(v));
+      p.value = v;
+      p.on = on;
+      p.age_s = ok ? 0 : -1;
+      if (!ok) p.status = tr(TXT_SAT_OFFLINE);
+      r.push_back(p);
+    };
+    add(SP_ANALOG, 101, tr("PV Spannung"), SC_VOLTAGE, "V", s.pv_v, false);
+    add(SP_ANALOG, 102, tr("PV Strom"), SC_CURRENT, "A", s.pv_a, false);
+    add(SP_ANALOG, 103, tr("PV Leistung"), SC_POWER, "W", s.pv_w, false);
+    add(SP_ANALOG, 104, tr("Batterie Spannung"), SC_VOLTAGE, "V", s.bat_v, false);
+    add(SP_ANALOG, 105, tr("Batterie Strom"), SC_CURRENT, "A", s.bat_a, false);
+    add(SP_ANALOG, 106, tr(type == RS485_SOL_IPOWER ? "Batterie Leistung" : "Ladeleistung"), SC_POWER, "W", s.chg_w, false);
+    add(SP_ANALOG, 107, tr("Ladestand"), SC_LEVEL, "%", s.soc, false);
+    add(SP_ANALOG, 108, tr("Last Spannung"), SC_VOLTAGE, "V", s.load_v, false);
+    add(SP_ANALOG, 109, tr("Last Strom"), SC_CURRENT, "A", s.load_a, false);
+    add(SP_ANALOG, 110, tr("Last Leistung"), SC_POWER, "W", s.load_w, false);
+    add(SP_ANALOG, 111, tr("Ertrag heute"), SC_NONE, "kWh", s.today, false);
+    add(SP_ANALOG, 112, tr("Ausgang Spannung"), SC_VOLTAGE, "V", s.ac_v, false);
+    add(SP_ANALOG, 113, tr("Ausgang Strom"), SC_CURRENT, "A", s.ac_a, false);
+    add(SP_ANALOG, 114, tr("Ausgang Leistung"), SC_POWER, "W", s.ac_w, false);
+    add(SP_ANALOG, 115, tr("Netzspannung"), SC_VOLTAGE, "V", s.grid_v, false);
+    add(SP_ANALOG, 116, tr("Frequenz"), SC_NONE, "Hz", s.hz, false);
+    add(SP_ANALOG, 117, tr("Auslastung"), SC_LEVEL, "%", s.load_pct, false);
+    add(SP_TEMP, 101, tr("Batterie Temperatur"), SC_TEMP, "°C", s.bat_t, false);
+    add(SP_TEMP, 102, tr("Gerät Temperatur"), SC_TEMP, "°C", s.dev_t, false);
+    add(SP_TEMP, 103, tr("Kühlkörper Temperatur"), SC_TEMP, "°C", s.sink_t, false);
+    // Zustand als Text
+    std::string st;
+    if (type == RS485_SOL_TRACER && s.st >= 0) {
+      static const char *ph[4] = {"lädt nicht", "Erhaltungsladung", "Hauptladung", "Ausgleichsladung"};
+      st = tr(ph[s.st & 3]);
+    } else if (type == RS485_SOL_IPOWER && s.st >= 0) {
+      st = (s.st & 2) ? tr("Störung") : (s.st & 1) ? tr("läuft") : tr("aus");
+    } else if (type == RS485_SOL_SRNE && s.st >= 0) {
+      static const char *ms[11] = {"Startverzögerung", "Wartet", "Startet", "Sanftanlauf", "Netzbetrieb", "Wechselrichterbetrieb",
+                                   "Wechsel auf Netz", "Wechsel auf Wechselrichter", "Batterie wird aktiviert", "Aus (Benutzer)", "Störung"};
+      st = s.st <= 10 ? tr(ms[s.st]) : std::to_string(s.st);
+    }
+    bool run = type == RS485_SOL_TRACER ? s.st > 0 : s.out;
+    add(SP_INPUT, 101, tr(type == RS485_SOL_TRACER ? "Laderegler lädt" : "Wechselrichter läuft"), SC_ONOFF, "", run ? 1 : 0, run);
+    if (ok && !st.empty()) r.back().status = st;
+    if (type != RS485_SOL_SRNE && (opt & RS485_SOL_TX))
+      add(SP_SWITCH, RS485_SOL_SW, tr(type == RS485_SOL_TRACER ? "Last-Ausgang" : "Wechselrichter"), SC_BINARY, "", s.out ? 1 : 0, s.out);
+  }
   for (int i = 0; i < RS485_MB_DEVS; i++) {
     const MbDev &d = s_mb[i];
     for (int c = 0; c < d.ch; c++) {
@@ -1126,6 +1563,30 @@ std::string rs485_point_device(uint8_t idx) {
 }
 
 bool rs485_switch(uint8_t idx, bool on, std::string *err) {
+  if (s_mtx && idx == RS485_SOL_SW && sol_running()) {   // Solar: Last-Ausgang bzw. Wechselrichter
+    if (!(sol_opt() & RS485_SOL_TX) || (sol_opt() & 3) == RS485_SOL_SRNE) {
+      if (err) *err = tr("Schalten ist nicht erlaubt.");
+      return false;
+    }
+    Lock l;
+    s_sol_want = on ? 1 : 0;
+    return true;
+  }
+  if (s_mtx && idx >= RS485_NE_SW && idx < RS485_NE_SW + 3) {   // Nordelettronica: Umschaltbefehl, wenn noetig
+    Lock l;
+    uint8_t bit = 1 << (idx - RS485_NE_SW);
+    if (!ne_running() || !s_ne.has) {
+      if (err) *err = tr("Nordelettronica: keine Verbindung.");
+      return false;
+    }
+    if (!ne_tx_allowed()) {
+      if (err) *err = tr("Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).");
+      return false;
+    }
+    if (((s_ne.flags & bit) != 0) != on) s_ne.want |= bit;
+    else s_ne.want &= ~bit;
+    return true;
+  }
   int slot = idx ? (idx - 1) / RS485_MB_CH : RS485_MB_DEVS, ch = idx ? (idx - 1) % RS485_MB_CH : 0;
   if (!s_mtx || slot >= RS485_MB_DEVS) {
     if (err) *err = tr("Schalter nicht gefunden.");

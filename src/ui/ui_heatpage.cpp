@@ -98,6 +98,11 @@ static void water_cb(lv_event_t *e) {
 }
 
 // Energie: 0 Gas, 1 Mix 900, 2 Mix 1800, 3 Elektro 900, 4 Elektro 1800
+// Klima: Luefterstufe (zweites Feld statt Boiler)
+static void fan_cb(lv_event_t *e) {
+  ui_heat_cmd_fan(s_p.key, (uint8_t)(intptr_t)lv_event_get_user_data(e));
+}
+
 static void energy_cb(lv_event_t *e) {
   TrumaHeatInfo h;
   if (!current(h)) return;
@@ -242,7 +247,16 @@ void ui_heatpage_build(lv_obj_t *parent) {
     bubble_all(root);
     return;
   }
-  s_p.key = list[0].key;   // CP Plus bzw. Combi direkt zuerst, dann iNet X, iNet Box, Alde (ui_heat_list)
+  // CP Plus bzw. Combi direkt zuerst, dann iNet X, iNet Box, Alde (ui_heat_list); eine Klimaanlage nur, wenn es
+  // keine Heizung gibt
+  size_t sel = 0;
+  for (size_t i = 0; i < list.size(); i++)
+    if (!list[i].aircon) {
+      sel = i;
+      break;
+    }
+  s_p.key = list[sel].key;
+  bool ac = list[sel].aircon;
   if (s_p.key == TRUMA_HEAT_KEY_INETBOX) inetbox_demand(true);
   // Kopf: Name, Quelle, Zustand
   lv_obj_t *head = lv_obj_create(root);
@@ -251,8 +265,8 @@ void ui_heatpage_build(lv_obj_t *parent) {
   lv_obj_set_flex_flow(head, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(head, GS(12), 0);
-  ui_icon(head, ICON_HEATER, F_ICON_M, C_AMBER);
-  s_p.title = ui_label(head, "Heizung", F_TITLE, C_TEXT);
+  ui_icon(head, ac ? ICON_SNOWFLAKE : ICON_HEATER, F_ICON_M, ac ? C_BLUE : C_AMBER);
+  s_p.title = ui_label(head, ac ? "Klima" : "Heizung", F_TITLE, C_TEXT);
   s_p.src = ui_label(head, "", F_SMALL, C_TEXT3);
   lv_obj_set_flex_grow(s_p.src, 1);
   s_p.status = ui_label(head, "", F_BODY, C_TEXT2);
@@ -265,8 +279,11 @@ void ui_heatpage_build(lv_obj_t *parent) {
   lv_obj_set_flex_grow(row, 1);
   lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
   lv_obj_set_style_pad_column(row, GS(14), 0);
-  card(row, ICON_FLAME, "Raum", C_AMBER, &s_p.room_v, &s_p.room_sub, &s_p.room_ctl, &s_p.flame, &s_p.room_side);
-  card(row, ICON_DROP, "Boiler", C_BLUE, &s_p.water_v, &s_p.water_sub, &s_p.water_ctl, nullptr, &s_p.water_side);
+  card(row, ac ? ICON_SNOWFLAKE : ICON_FLAME, "Raum", ac ? C_BLUE : C_AMBER, &s_p.room_v, &s_p.room_sub, &s_p.room_ctl,
+       &s_p.flame, &s_p.room_side);
+  // Klimaanlage: zweites Feld = Luefter statt Boiler
+  card(row, ac ? ICON_FAN : ICON_DROP, ac ? "Lüfter" : "Boiler", C_BLUE, &s_p.water_v, &s_p.water_sub, &s_p.water_ctl,
+       nullptr, &s_p.water_side);
   card(row, ICON_LIGHTNING, "Energie", C_GREEN, &s_p.en_v, &s_p.en_sub, &s_p.en_ctl);
   // Zustand und Meldungen
   s_p.chips = lv_obj_create(root);
@@ -331,13 +348,18 @@ static void build_controls(const TrumaHeatInfo &h) {
     for (int i = 0; i < h.mode_count; i++)
       small_btn(r, nullptr, h.mode_names[i], h.heat_on && h.heat_mode == i, mode_cb, (void *)(intptr_t)i);
   }
-  // Boiler: Ein/Aus neben der Temperatur, darunter die Stufen
+  // Boiler: Ein/Aus neben der Temperatur, darunter die Stufen (Klima: Luefterstufen)
   lv_obj_clean(s_p.water_side);
-  power_btn(s_p.water_side, h.water != TW_OFF, water_power_cb);
   c = s_p.water_ctl;
   lv_obj_clean(c);
   r = ctl_line(c, false);
-  for (int w = TW_ECO; w <= TW_BOOST; w++) {
+  if (h.aircon || !h.has_water) {
+    for (int i = 0; i < h.fan_count; i++)
+      small_btn(r, nullptr, h.fan_names[i] ? h.fan_names[i] : "", h.fan == i, fan_cb, (void *)(intptr_t)i);
+    if (!h.fan_count) ui_label(r, "Keine Lüfterwahl", F_SMALL, C_TEXT3);
+  }
+  if (!h.aircon && h.has_water) power_btn(s_p.water_side, h.water != TW_OFF, water_power_cb);
+  for (int w = TW_ECO; w <= TW_BOOST && !h.aircon && h.has_water; w++) {
     if ((w == TW_BOOST && !h.water_boost) || (w == TW_HOT && !h.water_hot)) continue;
     const char *n = w == TW_ECO ? (h.water_hot ? "Eco 40°" : "An") : w == TW_HOT ? "Heiß 60°" : "Boost";
     small_btn(r, nullptr, n, h.water == w, water_cb, (void *)(intptr_t)w);
@@ -378,7 +400,7 @@ void ui_heatpage_update() {
   Layout lay = layout_get();
   (lv_label_set_text)(s_p.title, ui_heat_label(lay, h).c_str());
   (lv_label_set_text)(s_p.src, h.source.c_str());
-  std::string st = h.status == "OK" ? (h.running ? "Heizt gerade" : "Bereit") : h.status;
+  std::string st = h.status == "OK" ? (h.running ? (h.aircon ? "Läuft" : "Heizt gerade") : "Bereit") : h.status;
   if (h.busy && h.status == "OK") st = "Befehl wird übertragen …";
   lv_label_set_text(s_p.status, st.c_str());
   lv_obj_set_style_text_color(s_p.status, h.error ? C_RED : h.status == "OK" ? C_GREEN : C_TEXT2, 0);
@@ -388,7 +410,8 @@ void ui_heatpage_update() {
   CombiExtra cx;
   bool combi = h.key == TRUMA_HEAT_KEY_CPPLUS && cpplus_is_combi() && combi_extra(cx) && cx.valid;
   lv_label_set_text(s_p.room_v, ui_temp_text(h.room_actual).c_str());
-  std::string rs = h.heat_on ? tr("Ziel ") + ui_temp_text(h.room_target) : std::string(tr("Heizung aus"));
+  std::string rs = h.heat_on ? tr("Ziel ") + ui_temp_text(h.room_target)
+                             : std::string(h.aircon ? tr("Klima aus") : tr("Heizung aus"));
   if (h.heat_on && h.mode_count > 1 && h.heat_mode < h.mode_count) rs += std::string("  ·  ") + tr(h.mode_names[h.heat_mode]);
   if (truma_heat_venting(h)) rs = ui_vent_text(h.vent_level);
   (lv_label_set_text)(s_p.room_sub, rs.c_str());
@@ -396,6 +419,10 @@ void ui_heatpage_update() {
   lv_obj_set_style_text_color(s_p.flame, burning ? C_AMBER : C_TEXT3, 0);
   lv_label_set_text(s_p.water_v, ui_temp_text(h.water_actual).c_str());
   std::string ws = std::string(tr("Boiler ")) + (!h.water_hot && h.water == TW_ECO ? tr("an") : ui_water_text(h.water));
+  if (h.aircon || !h.has_water) {   // Klima: Luefterstufe statt Boiler
+    lv_label_set_text(s_p.water_v, h.fan_count && h.fan < h.fan_count && h.fan_names[h.fan] ? h.fan_names[h.fan] : "–");
+    ws = tr("Lüfterstufe");
+  }
   if (combi && cx.boost_min > 0) {
     char b[48];
     snprintf(b, sizeof(b), tr("  ·  Boost noch %d min"), cx.boost_min);
@@ -411,7 +438,7 @@ void ui_heatpage_update() {
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };
   mix(h.heat_on); mix(h.heat_mode); mix(h.water); mix(h.energy); mix(h.el_power); mix(h.has); mix(h.energy_style); mix(h.has_el);
-  mix(h.vent_level);
+  mix(h.vent_level); mix(h.fan); mix(h.fan_count); mix(h.aircon); mix(h.has_water);
   mix(isnan(h.room_target) ? -1 : (int)(h.room_target * 10)); mix(isnan(s_p.target) ? -1 : (int)(s_p.target * 10));
   if (sig != s_p.sig) {
     s_p.sig = sig;

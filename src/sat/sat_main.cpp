@@ -28,6 +28,7 @@
 #include "../victron.h"
 #include "../bms.h"
 #include "../lin_heat.h"
+#include "sat_ir.h"
 #include "../dbglog.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
@@ -111,6 +112,7 @@ void setup() {
   if (g_sat.modes & SAT_M_BLE) truma_ble_init();
   truma_begin();
   sat_io_begin();
+  sat_ir_begin();       // IR-Sender (MaxxFan …) – ab Werk aus (kein Pin)
   lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)
   wifi_begin();
@@ -136,6 +138,7 @@ void loop() {
   sat_io_loop();
   sat_sens_loop();      // Zusatzsensoren (nur mit SAT_SENS)
   sat_shunt_loop();     // SmartShunt (nur mit SAT_SHUNT)
+  sat_ir_loop();        // IR-Tasten anlernen (nur waehrend des Anlernens)
   sat_web_loop();
   sat_send_loop();
   sat_pair_loop();

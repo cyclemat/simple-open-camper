@@ -980,6 +980,13 @@ void sat_to_json(JsonObject o, const TrumaHeatInfo &h) {
   puti(o, "ec", h.err_code, 0);     // Truma-Fehlernummer fuer den Klartext am Panel
   puts_(o, "ef", h.err_fam);
   putb(o, "busy", h.busy, false);
+  putb(o, "ac", h.aircon, false);       // Klimaanlage (seit 0.2.28)
+  putb(o, "hw", h.has_water, true);
+  if (h.fan_count) {
+    o["fan"] = h.fan;
+    JsonArray f = o["fans"].to<JsonArray>();
+    for (int i = 0; i < h.fan_count && i < 6; i++) f.add(h.fan_names[i] ? h.fan_names[i] : "");
+  }
 }
 
 void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h) {
@@ -1020,6 +1027,14 @@ void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h) {
   h.err_code = o["ec"] | 0;
   h.err_fam = (const char *)(o["ef"] | "");
   h.busy = o["busy"] | false;
+  h.aircon = o["ac"] | false;
+  h.has_water = o["hw"] | true;
+  h.fan = o["fan"] | 0;
+  h.fan_count = 0;
+  for (JsonVariantConst f : o["fans"].as<JsonArrayConst>()) {
+    if (h.fan_count >= 6) break;
+    h.fan_names[h.fan_count++] = intern(f.as<const char *>() ? f.as<const char *>() : "");
+  }
 }
 
 // ---------------------------------------------------------------- Geraete-Befehl Panel -> Satellit (UDP, JSON)

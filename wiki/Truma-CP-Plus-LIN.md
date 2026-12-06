@@ -106,6 +106,19 @@ Welche Pins am Panel:
 - Im Editor erscheint die Heizung als Gerät **„Truma CP Plus“** – aufs Panel ziehen. Antippen öffnet Raumtemperatur
   (5–30 °C), Modus (Eco/Hoch/Boost), Warmwasser (Aus/Eco 40 °C/Heiß 60 °C/Boost) und Energieart (Gas, Mix, Elektro
   900/1800 W).
+- **Klimaanlage (Aventa, Saphir) am CP Plus** *(seit 0.2.28, Beta, an keiner Klimaanlage getestet)*: Meldet das CP
+  Plus eine Klimaanlage, erscheint im Editor zusätzlich das Gerät **„Klima“** (Truma Klima (CP Plus)) mit eigener
+  Kachel (Schneeflocke). Antippen: Klima ein/aus, Modus **Lüften / Kühlen / Heizen / Auto**, Solltemperatur
+  16–31 °C (ganze Grad), Lüfter **Niedrig / Mittel / Hoch / Nacht / Auto** (im Auto-Modus immer Auto). Der Boiler
+  bleibt dabei, wie er ist. Kein zusätzliches Kabel – dieselbe LIN-Leitung. Die Klimaanlage muss am CP Plus
+  angemeldet sein (PR SET → Init).
+- **Zeitschaltung** *(seit 0.2.28, Beta)*: In der Weboberfläche unter **Gas/Heizung → CP Plus** die Zeitschaltung
+  des CP Plus ein- und ausschalten: Start, Stopp, Raumtemperatur (oder aus), Stufe Eco/Hoch/Boost und Boiler. Das CP Plus
+  heizt dann jeden Tag in diesem Zeitraum. Dafür muss seine Uhr stimmen.
+- **CP Plus C3** *(seit 0.2.28, Beta)*: Die Anmeldung klappt jetzt auch, wenn das Bedienteil schläft. Das C3 braucht
+  dafür bis zu 20 Sekunden. Die Uhrzeit stellt das Panel am C3 nicht, weil das C3 sie nicht annimmt.
+- **Combi 6 (H5.00.00):** Den einmaligen Fehlwert 31,1 °C / 50 °C nach dem Aufwachen des Busses blendet das Panel aus;
+  0,0 °C bei Raum und Wasser gilt als „noch keine Daten“.
 - Die **Uhrzeit** stellt das Panel 30 Sekunden nach der Anmeldung und danach einmal am Tag am CP Plus nach (Knopf
   „Uhr ans CP Plus“ in den Einstellungen).
 - Ausschalten: **Heizung: Aus** – das Panel gibt die Pins sofort wieder frei.

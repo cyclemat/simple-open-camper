@@ -32,6 +32,7 @@
     - [Einrichten](Satelliten-Einrichten)
     - [Anschließen (mit Bildern)](Satelliten-Anschliessen)
     - [Tanksonden](Satelliten-Tanksonden)
+    - [IR-Satellit](Satelliten-IR)
     - [Neigung beruhigen (MPU-6050)](Satelliten-Neigung)
   - Zusatzdisplays:
     - [CYD 2,8"](Board-CYD)
@@ -43,6 +44,7 @@
     - [Mopeka](Gas-Mopeka)
     - [Senso4s](Gas-Senso4s)
     - [Simarine STRx](Gas-Simarine)
+    - [Garnet SeeLevel](Gas-SeeLevel)
   - Heizung:
     - [Bedienung und Geräteliste](Heizung)
     - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
@@ -52,6 +54,9 @@
     - [Truma-Fehlertexte](Truma-Fehlertexte)
     - [Alde](Heizung-Alde)
     - [Dieselheizung](Heizung-Diesel)
+    - [Autoterm / Planar](Heizung-Autoterm)
+    - [Webasto (W-Bus)](Heizung-Webasto)
+  - [Klimaanlage](Klimaanlage)
 - **Victron**
   - [Bedienung und Geräteliste](Victron)
   - [Victron per Bluetooth](Victron-Bluetooth)
@@ -61,7 +66,9 @@
 - **[Votronic](Votronic)**
 - **RS485 / CAN**
   - [RS485 und Modbus](RS485)
+  - [Solar/Wechselrichter (EPEVER, SRNE)](Solar-Modbus)
   - [CAN-Bus](CAN-Bus)
+    - [RV-C](Fahrzeug-RV-C)
 - **Akkus (BMS)**
   - [Bedienung und Geräteliste](Akkus)
   - Per Bluetooth:
@@ -91,6 +98,7 @@
   - [Bedienung und Geräteliste](Sensoren)
   - [BTHome](Sensor-BTHome)
   - [Ruuvi und SwitchBot](Sensor-Ruuvi-SwitchBot)
+  - [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth)
   - [Thetford iNDUS](Sensor-Thetford-iNDUS)
   - [Simarine-Tanksensoren](Gas-Simarine)
 - **[Kühlbox](Kuehlbox)**
@@ -98,6 +106,11 @@
   - [Bedienung und Geräteliste](Fahrzeug)
   - [Hymer Connect](Fahrzeug-Hymer)
   - [Hobby](Fahrzeug-Hobby)
+  - [Nordelettronica](Fahrzeug-Nordelettronica)
+  - [CARAWATER-Wasserpumpe](Wasserpumpe-CARAWATER)
+  - [Lippert OneControl](Fahrzeug-Lippert-OneControl)
+  - [RV-C (Wohnmobil-CAN)](Fahrzeug-RV-C)
+  - [Starlink](Fahrzeug-Starlink)
 - **[Shelly (BT)](Shelly-Bluetooth)**
 - **[Zigbee (Funkmodul)](Zigbee)**
 - **[Wasserwaage](Wasserwaage)**
@@ -121,4 +134,5 @@
 
 **Projekt**
 - [Quellen und Lizenzen](Quellen-und-Lizenzen)
+- [Geräte ohne Unterstützung](Nicht-unterstuetzte-Geraete)
 - [Mitmachen und Unterstützen](Mitmachen)

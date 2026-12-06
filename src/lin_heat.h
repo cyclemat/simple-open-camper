@@ -1,4 +1,5 @@
-// Heizung am LIN-Bus: Truma CP Plus (truma_cpplus.cpp) oder Alde Compact 3020/3030 (alde.cpp).
+// Heizung am LIN-Bus: Truma CP Plus (truma_cpplus.cpp), Combi direkt, Alde Compact 3020/3030 (alde.cpp) und – per
+// UART statt LIN – Autoterm Air 2D/4D (autoterm.cpp) sowie Webasto am W-Bus (wbus.cpp).
 // Eingebaut ueber die Build-Schalter [truma] cpplus und [alde] enabled; ab Werk AUS. Geraet, Schnittstelle und Pins
 // werden in der Weboberflaeche (Gas/Heizung) gewaehlt, gespeichert im NVS ("lin") und sofort angewendet – ohne
 // Neustart. Vor dem Start wird geprueft, ob Schnittstelle oder Pins schon belegt sind (RS485, Hobby, Votronic, Zigbee).
@@ -8,7 +9,11 @@
 #include "truma_heat.h"
 
 // LIN_COMBI: Truma Combi direkt ohne CP Plus – das Panel ist Master (truma_combi.cpp, Beta)
-enum LinDev : uint8_t { LIN_OFF = 0, LIN_CPPLUS = 1, LIN_ALDE = 2, LIN_COMBI = 3 };
+// LIN_AUTOTERM: Autoterm Air 2D/4D (Planar) per UART, 5-V-Pegel (autoterm.cpp, Beta, seit 0.2.28)
+// LIN_WBUS: Webasto W-Bus (Thermo Top, Air Top) mit LIN-Transceiver, 2400 Baud 8E1 (wbus.cpp, Beta, seit 0.2.28)
+// LIN_THETFORD: Thetford-Kuehlschrank am CI-Bus, nur lesen (thetford.cpp, Beta, seit 0.2.28, nicht im Satelliten)
+enum LinDev : uint8_t { LIN_OFF = 0, LIN_CPPLUS = 1, LIN_ALDE = 2, LIN_COMBI = 3, LIN_AUTOTERM = 4, LIN_WBUS = 5, LIN_THETFORD = 6 };
+#define LIN_DEV_MAX 6
 
 struct LinCfg {
   uint8_t dev = LIN_OFF;
@@ -19,10 +24,12 @@ struct LinCfg {
   uint32_t baud = 19200;           // Alde: 19200 oder 9600
   uint8_t cks = 0;                 // Alde: 0 automatisch, 1 klassisch, 2 erweitert
   int8_t red_uart = 1, red_rx = -1;   // Alde 3030: roter Bus (nur lesen), -1 = nicht angeschlossen
-  uint8_t combi = 0;               // Combi direkt: 0 Gas, 1 Diesel (Combi D)
+  uint8_t combi = 0;               // Combi direkt: 0 Gas, 1 Diesel (Combi D); Autoterm: 3 = externer Fuehler
+  int8_t ptx = -1;                 // Autoterm: Bedienteil durchschleifen – TX zum Bedienteil (RX = red_rx, UART = red_uart)
+  uint8_t wmin = 60;               // Webasto: Laufzeit je Einschalten in Minuten (10 … 255)
 };
 
-#if WITH_TRUMA_CPPLUS || WITH_ALDE || WITH_TRUMA_COMBI
+#if WITH_TRUMA_CPPLUS || WITH_ALDE || WITH_TRUMA_COMBI || WITH_AUTOTERM || WITH_WBUS
 #define WITH_LIN 1
 void lin_begin();                            // nach rs485_begin aufrufen
 LinCfg lin_cfg();

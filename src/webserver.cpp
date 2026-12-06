@@ -27,6 +27,8 @@
 #include "truma_cpplus.h"
 #include "truma_combi.h"
 #include "lin_heat.h"
+#include "autoterm.h"       // Autoterm Air 2D/4D per UART (Heizungs-Schnittstelle)
+#include "wbus.h"           // Webasto W-Bus (Heizungs-Schnittstelle)
 #include "soc/soc_caps.h"
 #include "truma_inetx.h"
 #include "truma_inetbox.h"
@@ -43,6 +45,16 @@
 #include "dbglog.h"
 #include "tailscale.h"
 #include "alde.h"
+#include "heat_ext.h"
+#include "heat_decoke.h"   // Entkoken (Combi D)
+#include "freshjet.h"      // Dometic FreshJet (Klimaanlage per Bluetooth)
+#include "carawater.h"     // CARAWATER-Wasserpumpe (Bluetooth)
+#include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
+#include "rvc.h"           // RV-C am CAN-Bus
+#include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
+#include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
+#include "blesens.h"       // Weitere Bluetooth-Geraete
+#include "starlink.h"      // Starlink lokal
 #include "i18n/i18n.h"
 #include "backup.h"
 #include "sdcard.h"
@@ -220,6 +232,11 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["zbd"] = (bool)WITH_ZB_DIRECT;
   d["feat"]["hymer"] = (bool)WITH_HYMER;
   d["feat"]["hobby"] = (bool)WITH_HOBBY;
+  d["feat"]["carawater"] = (bool)WITH_CARAWATER;
+  d["feat"]["lippert"] = (bool)WITH_LIPPERT;
+  d["feat"]["seelevel"] = (bool)WITH_SEELEVEL;
+  d["feat"]["blesens"] = (bool)WITH_BLESENS;
+  d["feat"]["starlink"] = (bool)WITH_STARLINK;
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
 #endif
@@ -307,12 +324,20 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
     st["vent"] = h.vent_level;
   }
   st["diesel"] = h.diesel;
+  if (h.diesel) st["decoke"] = heat_decoke_left(h.key);   // Entkoken: Restsekunden, 0 = laeuft nicht
   st["water_hot"] = h.water_hot;
   if (!isnan(h.outdoor)) st["outdoor"] = h.outdoor;
   if (!isnan(h.fluid)) st["fluid"] = h.fluid;
   if (!isnan(h.battery_v)) st["battery_v"] = h.battery_v;
   st["error"] = h.error;
   st["busy"] = h.busy;
+  if (h.aircon) st["aircon"] = true;            // Klimaanlage: Kachel "Klima" (seit 0.2.28)
+  if (!h.has_water) st["has_water"] = false;    // kein Boiler
+  if (h.fan_count) {
+    st["fan"] = h.fan;
+    JsonArray fa = st["fans"].to<JsonArray>();
+    for (int i = 0; i < h.fan_count && i < 6; i++) fa.add(h.fan_names[i] ? h.fan_names[i] : "");
+  }
   st["age"] = h.age_s;
   st["status"] = h.status;
 }
@@ -322,6 +347,7 @@ static bool heat_get(const std::string &key, TrumaHeatInfo &h) {
   if (key == TRUMA_HEAT_KEY_INETX && inetx_enabled() && ble_proto_on(BLE_P_INETX)) return inetx_get(h);
   if (key == TRUMA_HEAT_KEY_INETBOX && inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) return inetbox_get(h);
   if (key == TRUMA_HEAT_KEY_ALDE && alde_enabled()) return alde_get(h);
+  if (const HeatExt *e = heat_ext_find(key)) return e->get && e->get(h);   // weitere Quellen (heat_ext.h)
   return panelsat_heat_get(key, h);   // Heizung an einem Satelliten
 }
 
@@ -508,6 +534,24 @@ static esp_err_t h_devices(httpd_req_t *req) {
     // als std::string: ArduinoJson merkt sich bei const char* nur den Zeiger, h lebt nicht bis zum Serialisieren
     o["model"] = alde ? h.source.substr(5) : std::string(h.key == TRUMA_HEAT_KEY_CPPLUS ? (cpplus_is_combi() ? "Combi" : "CP Plus") : h.key == TRUMA_HEAT_KEY_INETBOX ? "iNet Box" : "iNet X");
     o["vendor"] = alde ? "Alde" : "Truma";
+    o["kind"] = "heat";
+    o["online"] = h.connected;
+    heat_state(o["state"].to<JsonObject>(), h);
+  }
+  // Weitere Heizungsquellen (Hobby-Box, Webasto, Autoterm …, heat_ext.h)
+  for (auto *e : heat_ext_all()) {
+    TrumaHeatInfo h;
+    if (!e->get || !e->get(h)) continue;
+    if (h.key.empty()) h.key = e->key;
+    JsonObject o = arr.add<JsonObject>();
+    o["key"] = h.key;
+    o["ieee"] = e->link;
+    std::string nm = h.aircon ? std::string(tr("Klima")) : std::string(TXT_HEAT);
+    o["name"] = nm;
+    auto it = lay.names.find(h.key);
+    o["label"] = it != lay.names.end() && !it->second.empty() ? it->second : nm;
+    o["model"] = h.source;
+    o["vendor"] = e->vendor;
     o["kind"] = "heat";
     o["online"] = h.connected;
     heat_state(o["state"].to<JsonObject>(), h);
@@ -1314,6 +1358,17 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   c["combi"] = cpplus_is_combi();   // CP-Plus-Ersatz: das Panel steuert die Combi direkt
   TrumaHeatInfo h;
   if (cpplus_enabled() && cpplus_get(h)) heat_state(c["state"].to<JsonObject>(), h);
+  CpTimer tmr;   // Zeitschaltung des CP Plus (seit 0.2.28)
+  if (cpplus_enabled() && cpplus_timer_get(tmr)) {
+    JsonObject t = c["timer"].to<JsonObject>();
+    t["active"] = tmr.active;
+    t["start"] = tmr.start_min;
+    t["stop"] = tmr.stop_min;
+    if (!isnan(tmr.room_c)) t["room"] = tmr.room_c;
+    t["mode"] = tmr.mode;
+    t["water"] = WATER_NAMES[tmr.water & 3];
+    t["busy"] = tmr.busy;
+  }
   CombiExtra cx;
   if (cpplus_is_combi() && combi_extra(cx) && cx.valid) {
     JsonObject e = c["extra"].to<JsonObject>();
@@ -1337,6 +1392,20 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   x["paired"] = inetx_paired();
   x["pairing"] = inetx_pairing();
   if (inetx_enabled() && inetx_get(h)) heat_state(x["state"].to<JsonObject>(), h);
+  if (WITH_FRESHJET) {   // Dometic FreshJet: Einrichten (an/aus, Geraet waehlen), Werte stehen bei der Klima-Kachel
+    JsonObject fj = d["freshjet"].to<JsonObject>();
+    fj["on"] = freshjet_on();
+    fj["mac"] = freshjet_mac();
+    fj["status"] = freshjet_status();
+    JsonArray ca = fj["cands"].to<JsonArray>();
+    for (auto &cd : freshjet_candidates()) {
+      JsonObject o = ca.add<JsonObject>();
+      o["mac"] = cd.mac;
+      o["name"] = cd.name;
+      o["type"] = cd.type;
+      o["rssi"] = cd.rssi;
+    }
+  }
   JsonObject ib = d["inetbox"].to<JsonObject>();
   ib["enabled"] = inetbox_enabled() && ble_proto_on(BLE_P_INETBOX);
   ib["paired"] = inetbox_paired();
@@ -1351,7 +1420,14 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   l["cp"] = (bool)WITH_TRUMA_CPPLUS;
   l["alde"] = (bool)WITH_ALDE;
   l["combi"] = (bool)WITH_TRUMA_COMBI;
+  l["at"] = (bool)WITH_AUTOTERM;
+  l["wb"] = (bool)WITH_WBUS;
+  l["th"] = (bool)WITH_THETFORD;
+  l["wmin"] = lc.wmin;
+  if (lc.dev == LIN_WBUS) l["raw"] = wbus_info();
   l["cv"] = lc.combi;
+  l["ptx"] = lc.ptx;
+  if (lc.dev == LIN_AUTOTERM) l["raw"] = autoterm_raw();
   l["uart_n"] = (int)SOC_UART_HP_NUM;
   l["dev"] = lc.dev;
   l["uart"] = lc.uart;
@@ -1391,7 +1467,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     JsonObject j = d["lin"];
     LinCfg c = lin_cfg();
     auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
-    if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, 3);
+    if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, LIN_DEV_MAX);
     if (j["uart"].is<int>()) c.uart = (int8_t)constrain((int)j["uart"], 1, (int)SOC_UART_HP_NUM - 1);
     if (j["rx"].is<int>()) c.rx = pin(j["rx"]);
     if (j["tx"].is<int>()) c.tx = pin(j["tx"]);
@@ -1402,18 +1478,28 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (j["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)j["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
     if (j["red_rx"].is<int>()) c.red_rx = pin(j["red_rx"]);
     if (j["cv"].is<int>()) c.combi = (uint8_t)constrain((int)j["cv"], 0, 3);   // Bit 0 Diesel, Bit 1 Elektro
+    if (j["ptx"].is<int>()) c.ptx = pin(j["ptx"]);   // Autoterm: Bedienteil durchschleifen
+    if (j["wmin"].is<int>()) c.wmin = (uint8_t)constrain((int)j["wmin"], 10, 255);   // Webasto: Laufzeit
     lin_set_cfg(c);
     return send_ok(req);
   }
 #endif
   // Heizung an einem Satelliten: {"key":"trumaheat:sat/…", "heat":{..}, "vent":n, "water":"…", "energy":{..}}
   std::string hkey = d["key"] | "";
+  // Entkoken (Combi D): {"key":"…","decoke":true|false} – laeuft am Panel (heat_decoke.h)
+  if (d["decoke"].is<bool>()) {
+    if (hkey.empty()) return send_err(req, "400 Bad Request", "key fehlt");
+    if (d["decoke"].as<bool>()) heat_decoke_start(hkey);
+    else heat_decoke_stop(hkey);
+    return send_ok(req);
+  }
   if (panelsat_is_heat_key(hkey)) {
     std::string err;
     bool ok = true;
     if (!d["heat"].isNull())
       ok &= panelsat_heat_set(hkey, d["heat"]["on"] | false, d["heat"]["target"] | 20.0f, d["heat"]["mode"] | 0, &err);
     if (ok && d["vent"].is<int>()) ok &= panelsat_heat_vent(hkey, (uint8_t)constrain((int)d["vent"], 0, 10), &err);
+    if (ok && d["fan"].is<int>()) ok &= panelsat_heat_fan(hkey, (uint8_t)constrain((int)d["fan"], 0, 5), &err);
     if (ok && d["water"].is<const char *>()) {
       std::string w = d["water"].as<const char *>();
       ok &= panelsat_heat_water(hkey, w == "eco" ? TW_ECO : w == "hot" ? TW_HOT : w == "boost" ? TW_BOOST : TW_OFF, &err);
@@ -1425,7 +1511,31 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     }
     return ok ? send_ok(req) : send_err(req, "503 Service Unavailable", err.c_str());
   }
+  // Weitere Heizungsquellen (heat_ext.h): gleiche Felder wie oben
+  if (heat_ext_find(hkey)) {
+    if (!d["heat"].isNull()) heat_ext_heat(hkey, d["heat"]["on"] | false, d["heat"]["target"] | 20.0f, d["heat"]["mode"] | 0);
+    if (d["vent"].is<int>()) heat_ext_vent(hkey, (uint8_t)constrain((int)d["vent"], 0, 10));
+    if (d["fan"].is<int>()) heat_ext_fan(hkey, (uint8_t)constrain((int)d["fan"], 0, 5));
+    if (d["water"].is<const char *>()) {
+      std::string w = d["water"].as<const char *>();
+      heat_ext_water(hkey, w == "eco" ? TW_ECO : w == "hot" ? TW_HOT : w == "boost" ? TW_BOOST : TW_OFF);
+    }
+    if (!d["energy"].isNull()) {
+      std::string en = d["energy"]["e"] | "gas";
+      TrumaEnergy te = en == "mix" ? TE_MIX : en == "electric" ? TE_ELECTRIC : en == "none" ? TE_NONE : TE_GAS;
+      heat_ext_energy(hkey, te, d["energy"]["power"] | 0);
+    }
+    return send_ok(req);
+  }
   std::string src = d["src"] | "";
+  // Dometic FreshJet einrichten: {"src":"freshjet","on":bool} | {"pick":{"mac","type"}} | {"forget":true}
+  if (src == "freshjet") {
+    if (!WITH_FRESHJET) return send_err(req, "400 Bad Request", "In dieser Firmware nicht eingebaut");
+    if (d["on"].is<bool>()) freshjet_set_on(d["on"].as<bool>());
+    if (!d["pick"].isNull()) freshjet_pick(d["pick"]["mac"] | "", d["pick"]["type"] | 0);
+    if (d["forget"] | false) freshjet_forget();
+    return send_ok(req);
+  }
   bool cp = src == "cpplus", al = src == "alde", ib = src == "inetbox";
   if (cp ? !cpplus_enabled() : al ? !alde_enabled() : ib ? !(inetbox_enabled() && ble_proto_on(BLE_P_INETBOX))
          : (src != "inetx" || !inetx_enabled() || !ble_proto_on(BLE_P_INETX)))
@@ -1459,6 +1569,18 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     } else if (!ib) inetx_set_energy(te, p);   // iNet Box: Energieart nicht bekannt
   }
   if (cp && (d["clock"] | false)) cpplus_sync_clock();
+  // Zeitschaltung: {"src":"cpplus","timer":{"active":true,"start":420,"stop":480,"room":20,"mode":0,"water":"eco"}}
+  if (cp && !d["timer"].isNull()) {
+    CpTimer t;
+    t.active = d["timer"]["active"] | false;
+    t.start_min = (uint16_t)constrain((int)(d["timer"]["start"] | 0), 0, 1439);
+    t.stop_min = (uint16_t)constrain((int)(d["timer"]["stop"] | 0), 0, 1439);
+    t.room_c = d["timer"]["room"].is<float>() ? (float)d["timer"]["room"] : NAN;
+    t.mode = (uint8_t)constrain((int)(d["timer"]["mode"] | 0), 0, 2);
+    std::string w = d["timer"]["water"] | "off";
+    t.water = w == "eco" ? TW_ECO : w == "hot" ? TW_HOT : w == "boost" ? TW_BOOST : TW_OFF;
+    cpplus_timer_set(t);
+  }
   if (cp && cpplus_is_combi() && (d["reset"] | false)) combi_reset_error();   // Stoerung der Combi zuruecksetzen
   // iNet Box: Modus "Bei Bedarf" {"src":"inetbox","ondemand":true,"od_min":5}
   if (ib && (d["ondemand"].is<bool>() || d["od_min"].is<int>()))
@@ -2010,6 +2132,175 @@ static esp_err_t h_hobby_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_CARAWATER
+// CARAWATER-Wasserpumpe: {"on","mac","status","cands":[..]} – die Werte stehen in der Geraeteliste ("CARAWATER")
+static esp_err_t h_cw_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  d["on"] = carawater_on();
+  d["mac"] = carawater_mac();
+  d["status"] = carawater_status();
+  JsonArray ca = d["cands"].to<JsonArray>();
+  for (auto &x : carawater_candidates()) {
+    JsonObject o = ca.add<JsonObject>();
+    o["mac"] = x.mac;
+    o["name"] = x.name;
+    o["type"] = x.type;
+    o["rssi"] = x.rssi;
+  }
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// {"on":bool} | {"pick":{"mac","type"}} | {"forget":true}
+static esp_err_t h_cw_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["on"].is<bool>()) carawater_set_on(d["on"].as<bool>());
+  if (!d["pick"].isNull()) carawater_pick(d["pick"]["mac"] | "", d["pick"]["type"] | 0);
+  if (d["forget"] | false) carawater_forget();
+  return send_ok(req);
+}
+#endif
+
+#if WITH_LIPPERT
+// Lippert OneControl: {"on","host","port","status","n"} – die Werte stehen in der Geraeteliste ("OneControl")
+static esp_err_t h_lp_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  d["on"] = lippert_on();
+  d["host"] = lippert_host();
+  d["port"] = lippert_port();
+  d["status"] = lippert_status();
+  d["n"] = lippert_count();
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// {"on":bool,"host":"..","port":n} – fehlende Felder bleiben
+static esp_err_t h_lp_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  bool on = d["on"].is<bool>() ? d["on"].as<bool>() : lippert_on();
+  std::string host = d["host"].is<const char *>() ? std::string(d["host"].as<const char *>()) : lippert_host();
+  int port = d["port"] | (int)lippert_port();
+  if (port < 1 || port > 65535) return send_err(req, "400 Bad Request", "Port ungültig");
+  lippert_set(on, host, (uint16_t)port);
+  return send_ok(req);
+}
+#endif
+
+#if WITH_SEELEVEL
+// Garnet SeeLevel: {"on","coach","status"} | POST {"on":bool} / {"forget":true}
+static esp_err_t h_sl_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  d["on"] = seelevel_on();
+  d["coach"] = seelevel_coach();
+  d["status"] = seelevel_status();
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_sl_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 256, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["on"].is<bool>()) seelevel_set_on(d["on"].as<bool>());
+  if (d["forget"] | false) seelevel_forget();
+  return send_ok(req);
+}
+#endif
+
+#if WITH_STARLINK
+// Starlink: {"on","ctl","host","status"} | POST dieselben Felder (fehlende bleiben)
+static esp_err_t h_sk_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  d["on"] = starlink_on();
+  d["ctl"] = starlink_ctl();
+  d["host"] = starlink_host();
+  d["status"] = starlink_status();
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_sk_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 256, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  bool on = d["on"].is<bool>() ? d["on"].as<bool>() : starlink_on();
+  bool ctl = d["ctl"].is<bool>() ? d["ctl"].as<bool>() : starlink_ctl();
+  std::string host = d["host"].is<const char *>() ? std::string(d["host"].as<const char *>()) : starlink_host();
+  starlink_set(on, ctl, host);
+  return send_ok(req);
+}
+#endif
+
+#if WITH_BLESENS
+// Weitere Bluetooth-Geraete: {"devs":[..],"cands":[..],"search":bool}
+static esp_err_t h_bs_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  JsonArray a = d["devs"].to<JsonArray>();
+  for (auto &x : blesens_list()) {
+    JsonObject o = a.add<JsonObject>();
+    o["mac"] = x.mac;
+    o["name"] = x.name;
+    o["type"] = x.type;
+    o["tname"] = tr(blesens_type_name(x.type));
+    o["rssi"] = x.rssi;
+    o["key"] = x.has_key;
+    o["status"] = x.status;
+  }
+  JsonArray c = d["cands"].to<JsonArray>();
+  for (auto &x : blesens_candidates()) {
+    JsonObject o = c.add<JsonObject>();
+    o["mac"] = x.mac;
+    o["name"] = x.name;
+    o["type"] = x.type;
+    o["tname"] = tr(blesens_type_name(x.type));
+    o["at"] = x.addr_type;
+    o["rssi"] = x.rssi;
+  }
+  d["search"] = blesens_searching();
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// {"search":bool} | {"add":{"mac","type","at","name"}} | {"remove":"mac"} | {"key":{"mac","hex"}}
+static esp_err_t h_bs_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["search"].is<bool>()) blesens_search(d["search"].as<bool>());
+  if (!d["add"].isNull() &&
+      !blesens_add(d["add"]["mac"] | "", d["add"]["type"] | 0, d["add"]["at"] | 0, d["add"]["name"] | ""))
+    return send_err(req, "400 Bad Request", "Gerät nicht hinzugefügt (schon da oder Liste voll)");
+  if (d["remove"].is<const char *>()) blesens_remove(d["remove"].as<const char *>());
+  if (!d["key"].isNull() && !blesens_set_key(d["key"]["mac"] | "", d["key"]["hex"] | ""))
+    return send_err(req, "400 Bad Request", "Bindkey: 32 Hex-Zeichen");
+  return send_ok(req);
+}
+#endif
+
 #if WITH_VOTRONIC
 // Votronic (S-BC per Bluetooth, Display-Link per Kabel): Einstellungen, Stand, gefundene S-BC, Werte
 static esp_err_t h_votronic_get(httpd_req_t *req) {
@@ -2118,6 +2409,13 @@ static esp_err_t h_can_get(httpd_req_t *req) {
   d["tx_n"] = st.tx;
   d["lost"] = st.rx_lost;
   d["bus_errors"] = st.bus_errors;
+#if WITH_RVC
+  RvcCfg rc = rvc_cfg();
+  d["rvc"] = rc.on;
+  d["rvc_tx"] = rc.tx;
+  d["rvc_sa"] = rc.sa;
+  d["rvc_n"] = rvc_count();
+#endif
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -2145,10 +2443,26 @@ static esp_err_t h_can_post(httpd_req_t *req) {
   if (d["inv_reply"].is<bool>()) {
     c.inv_reply = d["inv_reply"];
     c.listen_only = !c.inv_reply;
+#if WITH_RVC
+    if (rvc_cfg().tx) c.listen_only = false;   // RV-C-Lichter schalten braucht weiter Senden
+#endif
   }
   if (d["tx"].is<int>()) c.tx = (int8_t)constrain((int)d["tx"], -1, 60);
   if (d["rx"].is<int>()) c.rx = (int8_t)constrain((int)d["rx"], -1, 60);
   if (c.on && c.tx >= 0 && c.tx == c.rx) return send_err(req, "400 Bad Request", "RX und TX müssen verschieden sein");
+#if WITH_RVC
+  // RV-C: Werte mitlesen; Lichter schalten schaltet Senden mit ein bzw. beim Ausschalten wieder auf nur mithoeren
+  RvcCfg rc = rvc_cfg();
+  bool rc_ch = false;
+  if (d["rvc"].is<bool>()) { rc.on = d["rvc"]; rc_ch = true; }
+  if (d["rvc_tx"].is<bool>()) {
+    rc.tx = d["rvc_tx"];
+    if (!c.inv_reply) c.listen_only = !rc.tx;
+    rc_ch = true;
+  }
+  if (d["rvc_sa"].is<int>()) { rc.sa = (uint8_t)constrain((int)d["rvc_sa"], 1, 253); rc_ch = true; }
+  if (rc_ch) rvc_set_cfg(rc);
+#endif
   can_set_config(c);
   return send_ok(req);
 }
@@ -2173,6 +2487,7 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     o["tx"] = c.tx;
     o["de"] = c.de;
     o["baud"] = c.baud;
+    o["opt"] = c.opt;
     o["status"] = rs485_status(b);
   }
   if (rs485_active()) rs485_search(15000);
@@ -2206,7 +2521,7 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
   return send_json(req, s);
 }
 
-// {"bus":0,"on","mode","uart","rx","tx","de","baud"} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
+// {"bus":0,"on","mode","uart","rx","tx","de","baud","opt"} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
 static esp_err_t h_rs485_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 1024, len);
@@ -2231,7 +2546,12 @@ static esp_err_t h_rs485_post(httpd_req_t *req) {
   if (bus < 0 || bus >= RS485_BUSES) return send_err(req, "400 Bad Request", "Ungültiger Bus");
   Rs485Cfg c = rs485_cfg(bus);
   if (d["on"].is<bool>()) c.on = d["on"];
-  if (d["mode"].is<int>()) c.mode = (uint8_t)constrain((int)d["mode"], 0, 2);
+  if (d["mode"].is<int>()) {
+    uint8_t m = (uint8_t)constrain((int)d["mode"], 0, RS485_M_MAX);
+    if (m != c.mode) c.opt = 0;   // Optionen gelten je Modus (Senden nie still mitnehmen)
+    c.mode = m;
+  }
+  if (d["opt"].is<int>()) c.opt = (uint8_t)constrain((int)d["opt"], 0, 255);   // RS485_NE_* bzw. RS485_SOL_*
   if (d["uart"].is<int>()) {
     int u = d["uart"];
     if (u < 1 || u >= rs485_uart_count()) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
@@ -2998,7 +3318,7 @@ void web_start() {
   if (s_srv) return;
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
   cfg.stack_size = 10240;
-  cfg.max_uri_handlers = 80;
+  cfg.max_uri_handlers = 100;
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.
   cfg.max_open_sockets = 3;
@@ -3084,6 +3404,26 @@ void web_start() {
 #if WITH_HOBBY
   reg("/api/hobby", HTTP_GET, h_hobby_get);
   reg("/api/hobby", HTTP_POST, h_hobby_post);
+#endif
+#if WITH_CARAWATER
+  reg("/api/carawater", HTTP_GET, h_cw_get);
+  reg("/api/carawater", HTTP_POST, h_cw_post);
+#endif
+#if WITH_LIPPERT
+  reg("/api/lippert", HTTP_GET, h_lp_get);
+  reg("/api/lippert", HTTP_POST, h_lp_post);
+#endif
+#if WITH_STARLINK
+  reg("/api/starlink", HTTP_GET, h_sk_get);
+  reg("/api/starlink", HTTP_POST, h_sk_post);
+#endif
+#if WITH_BLESENS
+  reg("/api/blesens", HTTP_GET, h_bs_get);
+  reg("/api/blesens", HTTP_POST, h_bs_post);
+#endif
+#if WITH_SEELEVEL
+  reg("/api/seelevel", HTTP_GET, h_sl_get);
+  reg("/api/seelevel", HTTP_POST, h_sl_post);
 #endif
 #if WITH_VOTRONIC
   reg("/api/votronic", HTTP_GET, h_votronic_get);

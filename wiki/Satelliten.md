@@ -15,6 +15,7 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 | [Einrichten](Satelliten-Einrichten) | Firmware aufspielen, per Knopf mit dem Panel verbinden, eigenes WLAN des Satelliten |
 | [Anschließen (mit Bildern)](Satelliten-Anschliessen) | DS18B20, Tanksonden, Relais, Taster, Analog, MPU-6050 |
 | [Tanksonden](Satelliten-Tanksonden) | Edelstahl-Stangen, Widerstandsleiter, Schutz gegen Korrosion, kontaktlose Sensoren XKC-Y25 |
+| [IR-Satellit](Satelliten-IR) | IR-LEDs als Fernbedienung für MaxxFan, Truma Saphir u. a. *(Beta, seit 0.2.28)* |
 | [Neigung beruhigen](Satelliten-Neigung) | Filterstufen für den MPU-6050 |
 | [Wasserwaage](Wasserwaage) | was das Panel aus der Neigung macht |
 

@@ -12,6 +12,13 @@
 //                      5 s, siehe bms_wire.h). Der Akku erscheint bei der Akku-Suche als "Akku an RS485". Beide
 //                      Anschluesse duerfen in diesem Modus laufen (je ein Akku).
 //
+//  Modus "Nordelettronica" (seit 0.2.28, Beta)  Elektroblock NE185/NE355 mit Bedienteil NE187/NE334/NE274 (italienische
+//                      Reisemobile), 38400 Baud. Das Panel hoert mit (Bedienteil ist Master); ist das Bedienteil 3 s
+//                      still, fragt es selbst ab. Frischwasser, Grauwasser, Aufbau-/Starterbatterie, Landstrom, Licht
+//                      innen/aussen, Wasserpumpe – als Punkte von "RS485" (tank1/2, analog1/2, input1, switch241–243).
+//                      Schalten (Umschaltbefehle) nur, wenn in den Optionen erlaubt. Protokollwissen: siehe
+//                      docs/protokolle/nordelettronica_rs485.md.
+//
 // Wandler: TTL<->RS485 mit automatischer Richtungsumschaltung an RX/TX; fuer Wandler mit DE/RE-Pin ist "DE" waehlbar.
 // Eigene Umsetzung; Waveshare-Befehle nach deren oeffentlicher Anleitung (Register 0x4000 Adresse, 0x8000 Version).
 #pragma once
@@ -33,7 +40,19 @@
 #define RS485_MB_DEVS 7               // Modbus-Geraete je Panel (Adressen 2 … 8)
 #define RS485_MB_CH 32                // Kanaele je Geraet (Punktnummer = Platz * 32 + Kanal + 1)
 
-enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1, RS485_M_BMS = 2 };
+enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1, RS485_M_BMS = 2, RS485_M_NE = 3, RS485_M_SOLAR = 4 };
+#define RS485_M_MAX 4
+// Modus Solar/Wechselrichter (seit 0.2.28, Beta): Rs485Cfg.opt Bit 0–1 Geraet, Bit 2 Schalten erlaubt, Bit 3–7 Adresse
+#define RS485_SOL_TRACER 0     // EPEVER Tracer (MPPT-Laderegler), 115200 Baud, Eingangsregister 0x31xx
+#define RS485_SOL_IPOWER 1     // EPEVER iPower (Wechselrichter), 115200 Baud
+#define RS485_SOL_SRNE 2       // SRNE / SunGoldPower / PowMr Wechselrichter-Lader (Modbus), 9600 Baud
+#define RS485_SOL_TX 0x04
+#define RS485_SOL_SW 244       // Punktnummer des Schalters (Last-Ausgang bzw. Wechselrichter)
+// Optionen Nordelettronica (Rs485Cfg.opt)
+#define RS485_NE_SWAP 0x01     // Batterie-Bytes vertauscht (NE355: Byte 12 Starter, 13 Aufbau)
+#define RS485_NE_3RODS 0x02    // Frischwasser mit 3 Sonden (0/33/67/100 %) statt 4 (0/25/50/75/100 %)
+#define RS485_NE_TX 0x04       // Senden erlaubt: Licht/Pumpe schalten, selbst abfragen wenn das Bedienteil schweigt
+#define RS485_NE_SW 241        // Punktnummern der Schalter: 241 Licht innen, 242 Licht aussen, 243 Wasserpumpe
 
 struct Rs485Cfg {
   bool on = false;
@@ -41,7 +60,8 @@ struct Rs485Cfg {
   int8_t uart = 1;      // Hardware-UART (1 …)
   int8_t rx = -1, tx = -1;
   int8_t de = -1;       // Richtungs-Pin (High = senden), -1 = Wandler schaltet selbst um
-  uint32_t baud = 0;    // 0 = Vorgabe des Modus (Satelliten 115200, Modbus 9600, Akku je Protokoll 9600/115200)
+  uint32_t baud = 0;    // 0 = Vorgabe des Modus (Satelliten 115200, Modbus 9600, Akku je Protokoll 9600/115200, NE 38400)
+  uint8_t opt = 0;      // Modus Nordelettronica: RS485_NE_* (ab Werk: nur mithoeren)
 };
 
 // Ein Modbus-Geraet (Waveshare-Relaisplatine)

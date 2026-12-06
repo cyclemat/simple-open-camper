@@ -16,6 +16,17 @@
 - Die Werte erscheinen im Editor wie die Anschlüsse eines Satelliten **„Hobby“**; die Bordbatterie zusätzlich als
   **Batteriewächter-Kachel**. Am Panel legt **„Kacheln anlegen“** alles auf einmal an. Der **Hauptschalter** geht nur
   über das Kabel – Vorsicht, wenn das Panel selbst hinter dem Hauptschalter hängt.
+- **Heizung, Boiler und Kühlschrank bedienen** *(seit 0.2.28, Beta)*:
+  - **Heizungskachel** wie bei Truma/Alde: Heizung ein/aus, Solltemperatur, Boiler Eco (40 °C) / Heiß (60 °C) / Boost
+    (70 °C) für die **Truma**. Hat das Fahrzeug statt der Truma eine Heizung am CI-BUS (z. B. **Alde**), steuert die
+    Kachel Heizung, Soll, Boiler an/Boost, Gas an/aus und Elektro 1–3 kW. Die Kachel erscheint von selbst, sobald die
+    Box bzw. das LSG die Heizung meldet; im Editor unter den Geräten („Heizung“, Hersteller Hobby).
+  - **Kühlschrank:** Der Regler der Kachel **„Kühlschrank“** stellt die Stufe 1–5 ein (20 % je Stufe). Dazu vier
+    Schalter **„Kühlschrank Auto / Gas / 12 V / 230 V“** für die Energiequelle (Ausschalten = zurück auf Auto) und
+    **„Kühlschrank Nachtmodus“**.
+  - **Dimmer** (ältere Box-Firmware mit `LIGHT_DIM0…4`): stufenlos über den Regler.
+  - Die Befehle für Truma und Kühlschrank sind bei einem anderen Projekt an echter Hardware geprüft; die Heizung am
+    CI-BUS (Alde) ist dort ungeprüft.
 - `LIGHT_DUSCHE`/`LIGHT_WASCH` sind je nach Fahrzeug vertauscht – Kachel einfach umbenennen. Serieller Befehl `hobby`
   zeigt alle empfangenen Werte (auch unbekannte) – bitte bei anderen Modellen mitschicken.
 - Protokoll: [`docs/protokolle/hobby_ble_cibus.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/hobby_ble_cibus.md).
