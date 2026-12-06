@@ -120,6 +120,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Einstellungen werden übernommen; nach einem Zurückflashen auf eine ältere Version ist die Belegung neu einzurichten.
 
 **Verbessert**
+- 🔌 **16-fach-Relaisplatine schlank**: nur noch Relais, Eingänge, Temperatur- und Tankfühler und die Weiteren
+  Sensoren – ohne Bluetooth-Sensoren, Hymer, Akkus, LIN-Heizung und IR (passt so auch sicher in den Speicher).
 - 🔥 **CP Plus C3** *(Beta)*: Die Anmeldung als iNet Box klappt jetzt auch bei schlafendem Bedienteil („ja, ich habe
   etwas“ bis zum Abholen, 20 s bis zum nächsten Versuch, Puffer immer 40 Byte, Kennungen wie die Original-Box). Die Uhr
   wird am C3 nicht gestellt (nimmt sie nicht an). Nach havanti/esphome-truma.

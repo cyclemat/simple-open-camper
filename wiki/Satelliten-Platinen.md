@@ -37,6 +37,10 @@ Umgebung `satellite-relay16`, ESP32-WROOM-32E mit 2× 74HC595 –
   sonst die Spannung ein bzw. die USB-Verbindung ab). GND von Platine und Wandler verbinden.
 - Spätere Updates gehen über die Weboberfläche des Satelliten, ohne Wandler (die Relais-Platine behält dafür als
   einziger Satellit den kleinen Updater).
+- **Schlanke Firmware (seit 0.2.28):** nur Relais, Eingänge, Temperaturfühler (DS18B20) und Tanksonden an den GPIOs
+  sowie die „Weiteren Sensoren“. Keine Bluetooth-Sensoren (Truma, Mopeka, Victron), kein Hymer, keine Akkus, keine
+  Heizung am LIN-Bus und kein IR – dafür einen zweiten Satelliten nehmen. Ans Panel geht es über WLAN (MQTT/UDP)
+  oder RS485, Bluetooth nur zum Einrichten per Knopf.
 
 ## 4-Kanal-MOSFET-Platine *(Beta, ungetestet)*
 

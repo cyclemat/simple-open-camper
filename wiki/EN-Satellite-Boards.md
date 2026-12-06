@@ -36,6 +36,10 @@ Environment `satellite-relay16`, ESP32-WROOM-32E with 2× 74HC595 –
   drop or the USB connection break). Connect the GND of board and adapter.
 - Later updates go through the satellite's web interface, without the adapter (the relay board is the only
   satellite that keeps the small updater for this).
+- **Slim firmware (since 0.2.28):** only relays, inputs, temperature sensors (DS18B20) and tank probes on the GPIOs
+  plus the "more sensors". No Bluetooth sensors (Truma, Mopeka, Victron), no Hymer, no batteries, no heater on the
+  LIN bus and no IR – use a second satellite for those. Data goes to the panel via Wi-Fi (MQTT/UDP) or RS485;
+  Bluetooth is only used for setup by button.
 
 ## 4-channel MOSFET board *(Beta, untested)*
 
