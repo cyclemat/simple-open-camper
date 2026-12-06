@@ -1,5 +1,7 @@
 # Sound & music (P4)
 
+**Settings → Sound & music** (P4 only)
+
 ### 🔊 Sound & music (P4 only) *(beta)*
 
 The P4 has a speaker connector (I2S amplifier). The panel plays **MP3 files from its SD card** through it – no internet,
@@ -24,3 +26,7 @@ no phone needed.
   its buffers 20 s after playback. The amplifier is off while silent (no hiss).
 - Wiring: speaker (e.g. 4–8 Ω, 2–3 W) on the CrowPanel's speaker connector. Pins per Elecrow's examples: BCLK GPIO 22,
   LRCK GPIO 21, data GPIO 23, amplifier enable GPIO 30 (low = on) – checked on a P4 V1.2 with a speaker.
+
+---
+
+← Back to the [start page](EN-Home)

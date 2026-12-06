@@ -1,5 +1,7 @@
 # Truma-Fehlertexte im Klartext (Beta)
 
+**Einstellungen → Gas/Heizung → [Heizung](Heizung)**
+
 ### ⚠️ Was bedeutet „Störung, Code 504“?
 
 *(Beta – an keinem Panel getestet. Rückmeldungen gern als
@@ -73,3 +75,7 @@ Das Panel hält die Texte nicht im Arbeitsspeicher. Beim ersten Nachschlagen nac
 einen kleinen **Index** an (`truma-fehler-de.idx`, etwa 10 KB: Fehlernummer → Stelle in der Datei). Danach sucht es per
 Binärsuche mit rund 11 kurzen Lesezugriffen und liest nur die eine Zeile. Gesucht wird im Hintergrund, die Bedienung
 bleibt flüssig. Ändert man die Textdatei, legt das Panel den Index von selbst neu an.
+
+---
+
+← Zurück zu [Heizung](Heizung)

@@ -39,7 +39,7 @@ GPIO 53/54 auf 27/28 verlegt. Die Firmware kennt V1.0, V1.1 und V1.2.
 | Mikrofon | 20 | nicht genutzt |
 | Kamera | I²C2 12/13, Reset 11 | nicht genutzt |
 | Konsole UART0 | **37/38** (CH340K an USB-C „UART“) | Flashen und Log |
-| Zigbee-Funkmodul (H2) | Steckplatz: UART **27 TX / 28 RX** | [Zigbee direkt](Kabelanschluesse) |
+| Zigbee-Funkmodul (H2) | Steckplatz: UART **27 TX / 28 RX** | [Zigbee direkt](Zigbee) |
 | LIN (Truma/Alde) – Vorbelegung | UART1-Buchse **48 RX / 47 TX** | Weboberfläche → Gas/Heizung |
 | Akkumessung | **49** | nur mit eigenem Spannungsteiler |
 

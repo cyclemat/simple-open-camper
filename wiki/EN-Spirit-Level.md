@@ -1,5 +1,7 @@
 # Spirit level
 
+**Settings → Spirit level**
+
 ### 📐 Spirit level (caravan and motorhome) *(tested with MPU-6050)*
 
 Shows how unlevel the vehicle stands and **what to do**:
@@ -31,3 +33,7 @@ changes the zero point by accident:
    The wizard sets the orientation itself, even if the sensor sits at an angle to the direction of travel.
 
 Signs in the web UI: longitudinal + = front lower, lateral + = right side higher. API: `/api/level`.
+
+---
+
+← Back to the [start page](EN-Home)

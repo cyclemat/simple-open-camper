@@ -1,18 +1,28 @@
-# Sensors
+# 📡 Sensors
 
-### 📡 BTHome *(beta, untested)*
+**Settings → Sensors** on the panel · **Sensors** tab in the editor
 
-- Open standard for many cheap wireless sensors: **Shelly BLU** (door/window, motion, button, H&T), **Xiaomi
-  thermometers with pvvx firmware** and many more. The panel only listens, no pairing.
-- Set up like a battery: **Batteries (BMS) → Search**, the device shows up as "BTHome".
-- Tile: temperature and humidity, or the state for door/motion sensors ("door open", "motion", "wet!" …). Button
-  events ("button: short/double/long") show in the state.
-- **Encrypted** (e.g. Shelly BLU with key): enter the key (32 characters, from the Shelly app) in the **PIN / password**
-  field.
+## Operation
 
-### 🌡️ Ruuvi and SwitchBot *(beta, untested)*
+- **Sensors → Search sensors**, add the sensor found, drag the tile onto the panel.
+- Encrypted sensors: enter the key in the **PIN / password** field.
+- Most sensors broadcast openly – the panel only listens, the maker's app keeps working.
 
-- **Ruuvi Tag / Ruuvi Air** and **SwitchBot Meter, Meter Plus, Outdoor Meter** broadcast their values openly over
-  Bluetooth. No pairing, no password, the manufacturer's app may stay open, no SwitchBot hub needed.
-- Set up like a battery: **Batteries (BMS) → Search** – the sensor shows up as "Ruuvi" or "SwitchBot Meter".
-- Tile: temperature large, humidity below (Ruuvi Air: CO₂). Details show pressure, particulate matter and battery.
+## Supported devices
+
+| Device | Connection | Status |
+|---|---|---|
+| [BTHome](EN-Sensor-BTHome) (Shelly BLU, Xiaomi with pvvx …) | Bluetooth, listen only | beta, untested |
+| [Ruuvi and SwitchBot](EN-Sensor-Ruuvi-SwitchBot) | Bluetooth, listen only | beta, untested |
+| [Thetford iNDUS](EN-Sensor-Thetford-iNDUS) | Bluetooth, short connection | beta, untested |
+| [Simarine STRx tank sensors](EN-Gas-Simarine) | Bluetooth, listen only | STR1 tested, STR2/STR3 beta |
+
+## Wired sensors (via a satellite)
+
+Temperature sensors, tank probes, contacts, analog values and the tilt sensor for the spirit level are not connected
+to the panel but to a **[satellite](EN-Satellites)** – a small ESP32 somewhere in the vehicle. How to connect them:
+**[Satellites: wiring](EN-Satellite-Wiring)**. The **spirit level** has its own page: **[Spirit level](EN-Spirit-Level)**.
+
+---
+
+← Back to the [start page](EN-Home)

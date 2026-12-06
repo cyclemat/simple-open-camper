@@ -1,5 +1,7 @@
 # Symbole für Kacheln (eingebaute und eigene)
 
+**Einstellungen → [Anzeige](Anzeige)**
+
 ### 🎨 Symbole für Kacheln
 
 Jede Kachel bekommt im Editor ein Symbol (Eigenschaften → Symbol): **Auto** wählt nach Gerätetyp, darunter die
@@ -28,3 +30,7 @@ Nicht auf dem runden Panel.
 - **Speicher:** je Symbol etwa 3,5 KB PSRAM, kein interner RAM. Zusatzdisplays und die App zeigen für eigene Symbole
   das automatische Symbol der Kachel.
 - **Entfernen:** Einstellungen → Anzeige → Eigene Symbole (nur Flash; Dateien auf der SD-Karte am PC löschen).
+
+---
+
+← Zurück zu [Anzeige](Anzeige)

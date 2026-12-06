@@ -268,7 +268,7 @@ struct Bat {
   std::string rx;   // Empfangspuffer (Notify)
   bool wr_resp = false;   // mit Bestaetigung schreiben (falls ohne nichts ankommt)
   int mos_raw = -1;       // Power Quarry: Rohwert MOS-Status (0x0A, Byte 2) – Bedeutung noch ungeklaert
-  int lt_fet = -1, lt_lock = -1;   // Liontron: FET-Bits und Lock-Feld roh (Bedeutung nicht dokumentiert, nur Protokoll)
+  int lt_fet = -1, lt_lock = -1;   // Liontron: FET-Bits (0 Laden, 1 Entladen) und Schutzfeld roh, fuer Aenderungen
   // CAN-Akku: Grenzen (0x351), welche Nachrichten schon da waren (Bit 0 0x355, 1 0x356, 2 0x359, 3 0x35A, 4 0x35C)
   float lim_cv = NAN, lim_cc = NAN, lim_dv = NAN, lim_dc = NAN;
   uint8_t cb_seen = 0;
@@ -1620,17 +1620,23 @@ static void sm_take(Bat &b, const std::string &adv, const std::string &meta, int
 
 #if BMS_LIONTRON_ON
 // Liontron EKOcast: Herstellerdaten 11 02 (Telink 0x0211, LE) + 27 Byte, Werte Big Endian. Index p[] ohne die ID
-// (Liontron-Doku zaehlt mit ID: dort +2).
-//   p[4..5] Spannung: obere 13 Bit x 0,01 V, untere 2 Bit FET-Zustand; p[6..7] Strom (roh - 32767) x 0,01 A;
-//   p[8..9] Rest-Ah x 0,01; p[10..11] Nenn-Ah x 0,01; p[12] Bit 1..7 SoC %; Temperatur 6 Bit (p[12] Bit 0 oben,
-//   p[13] Bit 3..7) x 2 - 30 °C – laut Liontron im Funk FEST (Firmware-Fehler), daher nicht angezeigt;
-//   p[13] Bit 0..2 Zellen - 1; Zyklen p[14] << 6 | p[15] >> 2; p[17..24] Zellen je (roh x 10 + 1500) mV; p[25] BMS-Version;
-//   p[2..3] "Lock". Neuere Firmware sendet zusaetzlich BLE5-Rahmen (>= 60 Byte, p[0] = 0x01) mit anderem Aufbau –
-//   undokumentiert, wird ignoriert.
+// (Liontron-Doku zaehlt mit ID: dort +2). Bedeutung von Schutz-, FET- und Skalierungsbits aus der Liontron-Android-App
+// 1.6 (nur Protokollwissen, docs/protokolle/liontron_ekocast.md):
+//   p[2..3] Schutzbits wie JBD (Bit 0 Zelle zu hoch, 1 Zelle zu tief, 2 Pack zu hoch, 3 Pack zu tief, 4/6 zu warm,
+//   5/7 zu kalt, 8 Ueberstrom Laden, 9 Ueberstrom Entladen, 12 Sperre); Bit 14 = eigene PIN gesetzt (kein Schutzbit);
+//   p[4..5] Spannung: obere 13 Bit x 0,01 V, untere 2 Bit FET (Bit 0 Laden, Bit 1 Entladen erlaubt);
+//   p[6..7] Strom (roh - 32767) x 0,01 A; p[8..9] Rest-Ah x 0,01; p[10..11] Nenn-Ah x 0,01 – Strom und beide
+//   Kapazitaeten x 10, wenn p[15] Bit 0 und 1 gesetzt sind; p[12] Bit 1..7 SoC %; Temperatur 6 Bit (p[12] Bit 0 oben,
+//   p[13] Bit 3..7) x 2 - 30 °C – laut Liontron im Funk FEST, daher nicht angezeigt; p[13] Bit 0..2 Zellen - 1;
+//   Zyklen p[14] << 6 | p[15] >> 2; p[17..24] Zellen je (roh x 10 + 1500) mV; p[25] BMS-Version; p[26] Bit 0..3
+//   ADV-Version, Bit 4..6 Chip-Typ. Dienstdaten 0x262A: Firmware (Buchstabe, Haupt-, Unterversion; „B“ = noch die
+//   Grund-Firmware ohne EKOcast). Neuere Firmware sendet zusaetzlich BLE5-Rahmen (>= 60 Byte, p[0] = 0x01) mit anderem
+//   Aufbau – undokumentiert, wird ignoriert (auch von Liontron selbst).
 namespace {   // dateilokal (ODR)
 struct LtVals {
   float v = NAN, a = NAN, rem = NAN, cap = NAN, ntc = NAN;
-  int soc = -1, cells = 0, cycles = -1, fet = -1, lock = -1, ver = -1;
+  int soc = -1, cells = 0, cycles = -1, fet = -1, lock = -1, ver = -1, chip = -1;
+  bool x10 = false;
   uint16_t cell_mv[8] = {0};
 };
 }  // namespace
@@ -1644,15 +1650,18 @@ static int lt_parse(const std::string &md, LtVals &o) {
   uint16_t vr = p[4] << 8 | p[5];
   o.v = (vr >> 3) / 100.0f;
   o.fet = p[5] & 0x03;
-  o.a = ((int32_t)(p[6] << 8 | p[7]) - 32767) / 100.0f;
-  o.rem = (p[8] << 8 | p[9]) / 100.0f;
-  o.cap = (p[10] << 8 | p[11]) / 100.0f;
+  o.x10 = (p[15] & 0x03) == 0x03;   // grosse Akkus: Strom und Kapazitaeten in 0,1 statt 0,01
+  float k = o.x10 ? 10.0f : 1.0f;
+  o.a = ((int32_t)(p[6] << 8 | p[7]) - 32767) / 100.0f * k;
+  o.rem = (p[8] << 8 | p[9]) / 100.0f * k;
+  o.cap = (p[10] << 8 | p[11]) / 100.0f * k;
   o.soc = p[12] >> 1;
   o.ntc = (((p[13] & 0xF8) >> 3) | ((p[12] & 0x01) << 5)) * 2 - 30;
   o.cells = (p[13] & 0x07) + 1;
   o.cycles = p[14] << 6 | p[15] >> 2;
   o.lock = p[2] << 8 | p[3];
   o.ver = p[25];
+  o.chip = (p[26] >> 4) & 0x07;
   for (int i = 0; i < o.cells; i++) o.cell_mv[i] = p[17 + i] * 10 + 1500;
   // Telink-ID teilen sich viele Geraete: nur plausible Akku-Werte gelten
   if (o.soc > 100 || o.v < 2.0f || o.v > 70.0f) return 0;
@@ -1669,16 +1678,41 @@ static std::string lt_hex(const std::string &md) {
   }
   return s;
 }
+// Schutzbits als Text fuers Protokoll (wie die Liontron-App)
+static std::string lt_prot_text(int prot) {
+  static const struct { uint16_t bit; const char *t; } P[] = {
+      {0x0001, "Zelle zu hoch (Ausgleich)"}, {0x0002, "Zelle zu tief"}, {0x0004, "Akku zu hoch"},
+      {0x0008, "Akku zu tief"}, {0x0050, "zu warm"}, {0x00A0, "zu kalt"}, {0x0100, "Ueberstrom Laden"},
+      {0x0200, "Ueberstrom Entladen"}, {0x1000, "gesperrt"}};
+  std::string s;
+  for (auto &e : P)
+    if (prot & e.bit) s += (s.empty() ? "" : ", ") + std::string(e.t);
+  int rest = prot & ~0x13FF;
+  if (rest) {
+    char h[16];
+    snprintf(h, sizeof(h), "0x%04X", rest);
+    s += (s.empty() ? "" : ", ") + std::string(h);
+  }
+  return s.empty() ? "keine" : s;
+}
 // Werte eines eingerichteten Liontron uebernehmen (unter Lock). Der Akku sendet mehrmals je Sekunde: neue Version nur
-// bei spuerbarer Aenderung oder nach einer Minute.
-static void lt_take(Bat &b, const LtVals &v, const std::string &md, int rssi) {
-  if (!b.has || v.fet != b.lt_fet || v.lock != b.lt_lock) {   // Rohdaten fuers Protokoll (Bedeutung noch offen)
-    logf("%s: %.2f V %.2f A %d %% %.1f/%.1f Ah, %d Zellen, %d Zyklen, FET %d, Lock %04X, BMS %d, Funk-Temp. %.0f °C",
-         b.name.c_str(), v.v, v.a, v.soc, v.rem, v.cap, v.cells, v.cycles, v.fet, v.lock, v.ver, v.ntc);
+// bei spuerbarer Aenderung oder nach einer Minute. fw = Dienstdaten 0x262A (Firmware), leer wenn nicht gesendet.
+static void lt_take(Bat &b, const LtVals &v, const std::string &md, int rssi, const std::string &fw) {
+  int prot = v.lock & 0x3FFF;   // Bit 14 = eigene PIN gesetzt, kein Schutzbit
+  if (!b.has || v.fet != b.lt_fet || v.lock != b.lt_lock) {   // bei Aenderung ins Protokoll
+    logf("%s: %.2f V %.2f A %d %% %.1f/%.1f Ah%s, %d Zellen, %d Zyklen, Laden %s, Entladen %s, Schutz: %s, PIN %s, "
+         "BMS %d, Chip %d, Funk-Temp. %.0f °C",
+         b.name.c_str(), v.v, v.a, v.soc, v.rem, v.cap, v.x10 ? " (x10)" : "", v.cells, v.cycles,
+         (v.fet & 1) ? "an" : "aus", (v.fet & 2) ? "an" : "aus", lt_prot_text(prot).c_str(),
+         (v.lock & 0x4000) ? "eigene" : "ab Werk", v.ver, v.chip, v.ntc);
+    if (fw.size() >= 3)
+      logf("%s: Firmware %c %d.%d%s", b.name.c_str(), isprint((uint8_t)fw[0]) ? fw[0] : '?', (uint8_t)fw[1],
+           (uint8_t)fw[2], fw[0] == 'B' ? " (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)" : "");
     logf("%s: roh %s", b.name.c_str(), lt_hex(md).c_str());
   }
   bool ch = !b.has || v.soc != b.soc || !isfinite(b.volt) || fabsf(v.v - b.volt) >= 0.01f || !isfinite(b.amp) ||
-            fabsf(v.a - b.amp) >= 0.05f || !b.last_ms || millis() - b.last_ms > 60000;
+            fabsf(v.a - b.amp) >= 0.05f || v.fet != b.lt_fet || (uint32_t)prot != b.alarms || !b.last_ms ||
+            millis() - b.last_ms > 60000;
   b.volt = v.v;
   b.amp = v.a;
   b.soc = v.soc;
@@ -1688,10 +1722,13 @@ static void lt_take(Bat &b, const LtVals &v, const std::string &md, int rssi) {
   b.cell_mv.assign(v.cell_mv, v.cell_mv + v.cells);
   b.lt_fet = v.fet;
   b.lt_lock = v.lock;
+  b.alarms = (uint32_t)prot;
   b.ttg = -1;
   if (isfinite(v.rem) && v.a <= -0.5f) b.ttg = (int32_t)(v.rem / -v.a * 3600.0f);
-  // gemeinsame Flags: ok, entlaedt, laedt, niedrig, Laden/Entladen erlaubt (FET-Bits noch ungeklaert -> erlaubt)
-  b.flags = 0x01 | (v.a < -0.2f ? 0x02 : 0) | (v.a > 0.2f ? 0x04 : 0) | (v.soc <= 10 ? 0x08 : 0) | 0x10 | 0x20;
+  // gemeinsame Flags: ok, entlaedt, laedt, niedrig, Laden erlaubt, Entladen erlaubt. Bit 0 (Zelle zu hoch) zeigt die
+  // Liontron-App nicht als Fehler – es tritt beim Ausgleichen voller Zellen auf.
+  b.flags = ((prot & ~0x0001) ? 0 : 0x01) | (v.a < -0.2f ? 0x02 : 0) | (v.a > 0.2f ? 0x04 : 0) |
+            (v.soc <= 10 ? 0x08 : 0) | ((v.fet & 1) ? 0x10 : 0) | ((v.fet & 2) ? 0x20 : 0);
   b.rssi = rssi;
   b.has = true;
   b.status = "OK";
@@ -2171,7 +2208,12 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
         Lock l;
         Bat *b = find_mac(mac);
         if (b) {
-          if (r > 0 && b->model == BMS_LIONTRON && !b->remove) lt_take(*b, lv, md, dev->getRSSI());
+          if (r > 0 && b->model == BMS_LIONTRON && !b->remove) {
+            // Firmware-Dienstdaten nur holen, wenn lt_take ohnehin ins Protokoll schreibt
+            bool logs = !b->has || lv.fet != b->lt_fet || lv.lock != b->lt_lock;
+            lt_take(*b, lv, md, dev->getRSSI(),
+                    logs ? dev->getServiceData(NimBLEUUID((uint16_t)0x262A)) : std::string());
+          }
           return true;
         }
       }
@@ -4552,11 +4594,12 @@ static BmsInfo info_of(const Bat &b) {
     i.connected = b.last_ms && millis() - b.last_ms < 60000;
     i.status = !b.sm_err.empty() && (!b.has || !i.connected) ? b.sm_err
                : !b.has ? (b.model == BMS_SIMARINE ? "Warte auf Werte … (Broadcast in der Simarine-App an? App getrennt?)"
+                           : b.model == BMS_LIONTRON ? "Warte auf Werte … (Liontron-App getrennt?)"
                            : b.model == BMS_CANBAT ? "Warte auf Werte … (CAN an, 500 kbit/s, Wechselrichter am Bus?)"
                            : b.model == BMS_RS485  ? "Warte auf Werte … (RS485-Anschluss im Modus „Akku (BMS)“?)"
                                                    : "Warte auf Werte …")
                : i.connected                ? "OK"
-               : b.model == BMS_LIONTRON ? "Keine Werte – Akku in Reichweite?"
+               : b.model == BMS_LIONTRON ? "Keine Werte – Akku in Reichweite? Liontron-App getrennt?"
                : b.model == BMS_CANBAT   ? "Keine Werte vom CAN-Bus"
                : b.model == BMS_RS485    ? "Keine Antwort über RS485 – Kabel, A/B vertauscht?"
                                             : "Keine Werte – Sensor in Reichweite?";

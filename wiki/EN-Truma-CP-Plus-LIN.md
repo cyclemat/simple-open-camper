@@ -1,5 +1,7 @@
 # Truma CP Plus on the LIN bus
 
+**Settings → Gas/Heating → [Heating](EN-Heating)**
+
 ### 🔥 Truma CP Plus on the LIN bus
 
 *(beta – tested on a real CP Plus: registration and control work, commands take a moment. Feedback welcome in
@@ -59,6 +61,24 @@ Which pins on the panel:
 - RJ12 socket on the **Combi**: **pin 3 = LIN**, **pin 5 = ground**. Or loop in with an RJ12 splitter between Combi and
   CP Plus – the CP Plus stays connected.
 
+**RJ12 pinout on the Truma bus**
+
+![RJ12 pinout](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_truma.svg)
+
+| Pin | Signal | Connect to |
+|---|---|---|
+| 1, 2, 4, 6 | – | do not connect |
+| **3** | **LIN** | **LIN** on the transceiver |
+| **5** | **ground (GND)** | **GND** on the transceiver |
+
+- **Counting:** plug with the **contacts facing you**, **latch away from you**, **cable pointing down** – then **pin 1 is
+  on the left**. In the socket it is mirrored.
+- **No 12 V on the socket** – the transceiver gets its 12 V from the vehicle supply (with a fuse).
+- ⚠️ **Crossed cables:** many RJ12 phone cables are crossed (pin *n* → pin *7 − n*). At the other end LIN is then on
+  **pin 4** and ground on **pin 2**. Use a straight (1:1) cable or measure at the device.
+- **Measure before connecting:** pin 5 ↔ chassis = continuity; pin 3 ↔ pin 5 = roughly battery voltage at rest,
+  fluctuating with data traffic.
+
 **3. Switch on in the web interface** (not on the display – the setting does not exist there)
 - Open the panel's web interface in a browser (the IP address is shown on the display under Settings → Info) → **Settings (gear) → Gas/Heating** → at the bottom **"Heating on the LIN bus"**.
 - Choose **Heating: Truma CP Plus**.
@@ -91,4 +111,8 @@ Which pins on the panel:
 - To switch off: **Heating: Off** – the panel releases the pins at once.
 
 **Good to know**
-- Only **one** heater runs on the LIN bus at a time (CP Plus **or** Alde). For Alde see [Alde](EN-Heating#️-alde).
+- Only **one** heater runs on the LIN bus at a time (CP Plus **or** Alde). For Alde see [Alde](EN-Heater-Alde).
+
+---
+
+← Back to [Heating](EN-Heating)

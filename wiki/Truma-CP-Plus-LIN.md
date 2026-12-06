@@ -1,5 +1,7 @@
 # Truma CP Plus am LIN-Bus (Anleitung)
 
+**Einstellungen → Gas/Heizung → [Heizung](Heizung)**
+
 ### 🔥 Truma CP Plus am LIN-Bus
 
 *(Beta – an einem echten CP Plus getestet: Anmeldung und Bedienung funktionieren, Befehle brauchen einen Moment.
@@ -109,6 +111,10 @@ Welche Pins am Panel:
 - Ausschalten: **Heizung: Aus** – das Panel gibt die Pins sofort wieder frei.
 
 **Gut zu wissen**
-- Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus **oder** Alde). Für Alde siehe [Alde](Heizung).
+- Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus **oder** Alde). Für Alde siehe [Alde](Heizung-Alde).
 - Alle Quellen und Lizenzen: [Protokoll & verwandte Projekte](Quellen-und-Lizenzen).
 - Fehlersuche: im Panel-Log stehen „CP Plus: LIN auf UARTx (RX …, TX …)“ und ggf. Prüfsummenfehler.
+
+---
+
+← Zurück zu [Heizung](Heizung)

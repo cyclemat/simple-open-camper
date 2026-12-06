@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1000" height="560" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700">Alde Compact am LIN-Bus – grünes LIN-Modul TJA1021 · Alde on the LIN bus – green LIN module</text>
+<rect x="330" y="80" width="310" height="280" rx="10" fill="#1C6B40" stroke="#2C8A55" stroke-width="2"/>
+<rect x="334" y="100" width="52" height="240" rx="6" fill="#33B573" stroke="#258A55" stroke-width="2"/>
+<circle cx="360" cy="130" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="350" y1="121" x2="370" y2="139" stroke="#5E6873" stroke-width="3"/>
+<circle cx="360" cy="190" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="350" y1="181" x2="370" y2="199" stroke="#5E6873" stroke-width="3"/>
+<circle cx="360" cy="250" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="350" y1="241" x2="370" y2="259" stroke="#5E6873" stroke-width="3"/>
+<circle cx="360" cy="310" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="350" y1="301" x2="370" y2="319" stroke="#5E6873" stroke-width="3"/>
+<rect x="584" y="100" width="52" height="240" rx="6" fill="#33B573" stroke="#258A55" stroke-width="2"/>
+<circle cx="610" cy="130" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="600" y1="121" x2="620" y2="139" stroke="#5E6873" stroke-width="3"/>
+<circle cx="610" cy="190" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="600" y1="181" x2="620" y2="199" stroke="#5E6873" stroke-width="3"/>
+<circle cx="610" cy="250" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="600" y1="241" x2="620" y2="259" stroke="#5E6873" stroke-width="3"/>
+<circle cx="610" cy="310" r="15" fill="#9AA4AF" stroke="#5E6873" stroke-width="2"/>
+<line x1="600" y1="301" x2="620" y2="319" stroke="#5E6873" stroke-width="3"/>
+<rect x="447" y="150" width="76" height="56" rx="4" fill="#1B1F24"/>
+<text x="485" y="183" fill="#C9D1D9" font-size="11" text-anchor="middle">TJA1021</text>
+<text x="394" y="134.5" fill="#FFFFFF" font-size="13.5" text-anchor="start">GND</text>
+<text x="394" y="194.5" fill="#FFFFFF" font-size="13.5" text-anchor="start">LIN</text>
+<text x="394" y="254.5" fill="#FFFFFF" font-size="13.5" text-anchor="start">INH</text>
+<text x="394" y="314.5" fill="#FFFFFF" font-size="13.5" text-anchor="start">12V</text>
+<text x="576" y="134.5" fill="#FFFFFF" font-size="13.5" text-anchor="end">GND</text>
+<text x="576" y="194.5" fill="#FFFFFF" font-size="13.5" text-anchor="end">RX</text>
+<text x="576" y="254.5" fill="#FFFFFF" font-size="13.5" text-anchor="end">SLP</text>
+<text x="576" y="314.5" fill="#FFFFFF" font-size="13.5" text-anchor="end">TX</text>
+<text x="485" y="346" fill="#CFEAD9" font-size="12" text-anchor="middle">grünes LIN-Modul · green LIN module</text>
+<rect x="24" y="60" width="236" height="170" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="38" y="86" fill="#E9EDF1" font-size="16" font-weight="700">Alde Compact</text>
+<text x="38" y="106" fill="#8D97A2" font-size="12.5">gelbe RJ12-Buchse · yellow socket</text>
+<circle cx="260" cy="130" r="5" fill="#E9EDF1"/>
+<text x="250" y="134.5" fill="#E9EDF1" font-size="13.5" text-anchor="end">Pin 2 · Masse/GND</text>
+<circle cx="260" cy="190" r="5" fill="#E9EDF1"/>
+<text x="250" y="194.5" fill="#E9EDF1" font-size="13.5" text-anchor="end">Pin 4 · LIN</text>
+<path d="M260,130 L360,130" fill="none" stroke="#8D97A2" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M260,190 L360,190" fill="none" stroke="#DD7B1F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="24" y="276" width="236" height="70" rx="14" fill="#181D22" stroke="#FF6A5C" stroke-width="2"/>
+<text x="38" y="302" fill="#E9EDF1" font-size="16" font-weight="700">+12 V Bordnetz</text>
+<text x="38" y="322" fill="#8D97A2" font-size="12.5">Sicherung 1 A · fused</text>
+<circle cx="260" cy="310" r="5" fill="#FF6A5C"/>
+<path d="M260,310 L360,310" fill="none" stroke="#FF6A5C" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360,250 L322,250 L322,196 L346,196" fill="none" stroke="#F3A43B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="314" y="254.5" fill="#F3A43B" font-size="12.5" text-anchor="end">Brücke INH ↔ LIN</text>
+<rect x="740" y="60" width="236" height="300" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="754" y="86" fill="#E9EDF1" font-size="16" font-weight="700">Panel</text>
+<text x="754" y="106" fill="#8D97A2" font-size="12.5">z. B. CrowPanel P4 – UART1</text>
+<path d="M610,130 L740,130" fill="none" stroke="#8D97A2" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="740" cy="130" r="5" fill="#E9EDF1"/>
+<text x="752" y="134.5" fill="#E9EDF1" font-size="13.5" text-anchor="start">GND · Pin 4</text>
+<path d="M610,190 L740,190" fill="none" stroke="#3C8DFF" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="740" cy="190" r="5" fill="#E9EDF1"/>
+<text x="752" y="194.5" fill="#E9EDF1" font-size="13.5" text-anchor="start">RX · Pin 1 (GPIO 48)</text>
+<path d="M610,250 L740,250" fill="none" stroke="#E9EDF1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="740" cy="250" r="5" fill="#E9EDF1"/>
+<text x="752" y="254.5" fill="#E9EDF1" font-size="13.5" text-anchor="start">3,3 V · Pin 3</text>
+<path d="M610,310 L740,310" fill="none" stroke="#F3A43B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="740" cy="310" r="5" fill="#E9EDF1"/>
+<text x="752" y="314.5" fill="#E9EDF1" font-size="13.5" text-anchor="start">TX · Pin 2 (GPIO 47)</text>
+<text x="754" y="345" fill="#5E6873" font-size="11.5">andere Panels: RX/TX frei wählbar</text>
+<rect x="330" y="384" width="310" height="70" rx="10" fill="#20262D" stroke="#F3A43B" stroke-width="2"/>
+<text x="344" y="408" fill="#F3A43B" font-size="14.5" font-weight="700">Panel ist Master: INH mit LIN</text>
+<text x="344" y="428" fill="#8D97A2" font-size="12">master: bridge INH and LIN · andere Module: Master-</text>
+<text x="344" y="444" fill="#8D97A2" font-size="12">Jumper bzw. 1 kΩ + Diode von 12 V an LIN</text>
+<rect x="24" y="384" width="236" height="70" rx="14" fill="#181D22" stroke="#F3A43B" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="38" y="410" fill="#F3A43B" font-size="16" font-weight="700">Gelbe Buchse nehmen</text>
+<text x="38" y="430" fill="#8D97A2" font-size="12.5">roter Bus (3030): nur mithören, optional</text>
+<text x="24" y="490" fill="#E9EDF1" font-size="13.5">Einrichten: Weboberfläche → Gas/Heizung → Heizung am LIN-Bus → „Alde Compact“, Modell, Schnittstelle, Pins · 19200 Baud</text>
+<text x="24" y="512" fill="#8D97A2" font-size="12">Beide GND-Klemmen und alle Massen verbinden · connect both GND terminals and all grounds</text>
+<text x="24" y="534" fill="#5E6873" font-size="12">Kommt nichts an: RX und TX tauschen · nothing received: swap RX and TX · SLP muss auf 3,3 V, sonst schläft der Chip</text>
+</svg>

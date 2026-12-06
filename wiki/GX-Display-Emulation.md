@@ -1,5 +1,7 @@
 # GX Display Emulation (große, 800 × 480 und runde Panels)
 
+**Gehört zu [Victron](Victron)**
+
 ## 📟 GX Display Emulation *(Beta)*
 
 Auf den Panels mit **1024 × 600** – **Waveshare 7"** und **Elecrow CrowPanel P4 7"** (auch 9" und 10,1" mit derselben
@@ -75,3 +77,7 @@ Eingeschaltet wird sie im Browser-Editor mit **„Victron-Übersicht am runden D
 4. Optional: unter **Füllstände** einzelne Tanks und Sensoren abwählen, und unter **Einstellungen → Anzeige**
    „Nur das Einstellungs-Symbol zeigen“ wählen – dann verschwinden Seitenreiter und Uhr oben, die Seiten wechselst du
    durch Wischen.
+
+---
+
+← Zurück zu [Victron](Victron)

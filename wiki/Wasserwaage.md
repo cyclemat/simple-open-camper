@@ -1,5 +1,7 @@
 # 📐 Wasserwaage (Wohnwagen und Reisemobil) *(mit MPU-6050 getestet)*
 
+**Einstellungen → Wasserwaage**
+
 Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
 
 - **Wohnwagen:** welche Seite wie viele Zentimeter anheben (Spurweite) und das **Stützrad** wie viele Zentimeter
@@ -30,7 +32,7 @@ die Pins mit dem Display (SDA GPIO 5, SCL GPIO 6); das OLED zeigt dann selbst ei
 
 Im **Web-IF des Satelliten** (Karte MPU-6050): einschalten, Pins und Adresse wählen, speichern. Danach meldet der Satellit
 die Neigung längs und quer ans Panel. Beruhigung (Tiefpass, Median, Zeitfilter, Totband, nur bei Stillstand): siehe
-[Satelliten → Neigung beruhigen](Satelliten#-neigung-beruhigen-mpu-6050).
+[Satelliten → Neigung beruhigen](Satelliten-Neigung).
 
 **Wo** der Sensor sitzt, ist egal – das Fahrzeug ist starr, die Neigung ist überall gleich. Die Zentimeter rechnet das
 Panel nur aus dem Winkel und den Fahrzeugmaßen. Wichtig ist nur, **wie herum** er eingebaut ist.
@@ -51,3 +53,7 @@ Nullpunkt aus Versehen verstellt:
    ein, auch wenn der Sensor schräg zur Fahrtrichtung sitzt.
 
 Vorzeichen in der Weboberfläche: längs + = Front tiefer, quer + = rechte Seite höher. API: `/api/level`.
+
+---
+
+← Zurück zur [Startseite](Home)

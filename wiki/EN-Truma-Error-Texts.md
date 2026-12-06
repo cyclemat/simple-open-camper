@@ -1,5 +1,7 @@
 # Truma error texts in plain language (beta)
 
+**Settings → Gas/Heating → [Heating](EN-Heating)**
+
 ### ⚠️ What does “Fault, code 504” mean?
 
 *(Beta – not tested on any panel yet. Feedback welcome as a
@@ -73,3 +75,7 @@ The panel does not keep the texts in RAM. The first time it looks something up a
 small **index** next to it (`truma-fehler-en.idx`, about 10 KB: error number → position in the file). After that it
 finds the entry by binary search with about 11 short reads and reads only that one line. The search runs in the
 background, so the screen stays responsive. If the text file is changed, the panel rebuilds the index by itself.
+
+---
+
+← Back to [Heating](EN-Heating)

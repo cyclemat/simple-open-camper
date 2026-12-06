@@ -1,5 +1,7 @@
 # Kühlbox und Kühlschrank
 
+**Einstellungen → Kühlbox** am Panel und im Editor
+
 ### 🧊 Kühlbox *(Beta, ungetestet)*
 
 - Kompressor-Kühlboxen mit den Apps **Alpicool / Car Fridge Freezer** und **IceCube / Plug-in Festivals**, auch
@@ -9,3 +11,7 @@
 - Kachel: Innentemperatur groß, Soll darunter (zweite Zone daneben).
 - **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Soll ±** je Zone. Einstellungen werden immer aus dem zuletzt
   gelesenen Stand geschrieben, nichts geraten; Reset wird nie gesendet.
+
+---
+
+← Zurück zur [Startseite](Home)

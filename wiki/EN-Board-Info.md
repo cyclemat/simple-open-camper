@@ -28,7 +28,7 @@ Anything that is only "according to the manufacturer" is marked as such – meas
 |---|---|---|
 | "Cheap Yellow Display" ESP32-2432S028R (CYD) | Victron display, satellite with display, extra display | [CYD](EN-Board-CYD) |
 | ESP32, ESP32-C3, -S3, -C6, 16-relay board | satellites | [Satellites](EN-Satellites) |
-| ESP32-H2 (Elecrow radio module) | Zigbee direct | [Wired connections](EN-Wired-Connections) |
+| ESP32-H2 (Elecrow radio module) | Zigbee direct | [Zigbee](EN-Zigbee) |
 
 ## At a glance: what is free?
 

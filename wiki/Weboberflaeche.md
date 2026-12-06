@@ -55,23 +55,23 @@ Die Reiter heißen wie im Einstellungsmenü des Panels. Es erscheinen nur die Re
 
 | Reiter | Was du dort einstellst | Ausführlich |
 |---|---|---|
-| **Netzwerk** | Panel-WLAN (eigenes Netz, Name, Kanal, Passwort), Camp-WLAN (Panel als Teilnehmer), Zugangspasswort der Weboberfläche, **Tailscale** (Fernzugriff), **Nachrichten aufs Handy (ntfy)**, **Home Assistant** (Zugangscode für die Integration) | [Installation](Installation), [Tailscale](Tailscale), [Regeln → ntfy](Regeln#nachrichten-aufs-handy-ntfy), [Home Assistant](Home-Assistant) |
-| **MQTT** | Broker für Zigbee2MQTT (Server, Port, Benutzer, Basis-Topic) **oder** eingebauter Broker; ESPHome, Tasmota & Co. per Discovery. MQTT aus = keine Zigbee2MQTT-Geräte, alles andere läuft weiter. | [Shelly, ESPHome, Tasmota und WLED](Shelly-ESPHome-WLED), [Konfiguration](Konfiguration) |
-| **Anzeige** | Ruhezustand (Starten nach …, Anzeige), eigenes Logo, LED-Ring (rundes Panel, Warnen ab … %), eigene Symbole, Kopfleiste an/aus, Netzwerkname des Panels | [Startbild](Startbild), [Symbole](Symbole) |
+| **Netzwerk** | Panel-WLAN (eigenes Netz, Name, Kanal, Passwort), Camp-WLAN (Panel als Teilnehmer), Zugangspasswort der Weboberfläche, **Tailscale** (Fernzugriff), **Nachrichten aufs Handy (ntfy)**, **Home Assistant** (Zugangscode für die Integration) | [Netzwerk](Netzwerk), [Installation](Installation), [Tailscale](Tailscale), [Regeln → ntfy](Regeln#nachrichten-aufs-handy-ntfy), [Home Assistant](Home-Assistant) |
+| **MQTT** | Broker für Zigbee2MQTT (Server, Port, Benutzer, Basis-Topic) **oder** eingebauter Broker; ESPHome, Tasmota & Co. per Discovery. MQTT aus = keine Zigbee2MQTT-Geräte, alles andere läuft weiter. | [MQTT](MQTT), [ESPHome, Tasmota & Co.](ESPHome-Tasmota), [WLED](WLED) |
+| **Anzeige** | Ruhezustand (Starten nach …, Anzeige), eigenes Logo, LED-Ring (rundes Panel, Warnen ab … %), eigene Symbole, Kopfleiste an/aus, Netzwerkname des Panels | [Anzeige](Anzeige), [Startbild](Startbild), [Symbole](Symbole) |
 | **Geräte** | **Satelliten** (suchen, einrichten, Passwort, vergessen) und **Zusatzdisplays** | [Satelliten](Satelliten) |
 | **Gas/Heizung** | Truma LevelControl, Mopeka und andere Gas-/Tanksensoren; Heizung: Truma CP Plus, Combi direkt, iNet Box, Alde, Dieselheizung | [Gas und Tanks](Gas-und-Tanks), [Heizung](Heizung), [CP Plus](Truma-CP-Plus-LIN), [Combi direkt](Truma-Combi-direkt), [iNet Box](Truma-iNet-Box) |
-| **Victron** | Victron-Geräte per Bluetooth (Schlüssel), Cerbo GX im Netz | [Akkus und Victron](Akkus-und-Victron), [GX Display Emulation](GX-Display-Emulation) |
-| **Votronic** | Votronic S-BC per Bluetooth | [Akkus und Victron](Akkus-und-Victron) |
-| **RS485** | Geräte per Kabel (Modbus), Anschluss 1/2 | [RS485](RS485) |
-| **Akkus (BMS)** | Lithium-Akkus per Bluetooth suchen und einrichten | [Akkus und Victron](Akkus-und-Victron) |
-| **Power Stations** | tragbare Powerstations (z. B. EcoFlow) | [Akkus und Victron](Akkus-und-Victron) |
+| **Victron** | Victron-Geräte per Bluetooth (Schlüssel), Cerbo GX im Netz | [Victron](Victron), [GX Display Emulation](GX-Display-Emulation) |
+| **Votronic** | Votronic S-BC per Bluetooth | [Votronic](Votronic) |
+| **RS485** | Geräte per Kabel (Modbus), Anschluss 1/2 | [RS485](RS485), [CAN-Bus](CAN-Bus) |
+| **Akkus (BMS)** | Lithium-Akkus per Bluetooth suchen und einrichten | [Akkus (BMS)](Akkus) |
+| **Power Stations** | tragbare Powerstations (z. B. EcoFlow) | [Power Stations](Power-Stations) |
 | **Sensoren** | BTHome, Ruuvi, SwitchBot, Thetford iNDUS | [Sensoren](Sensoren) |
 | **Kühlbox** | Kompressor-Kühlboxen per Bluetooth | [Kühlbox](Kuehlbox) |
 | **Fahrzeug** | Hymer Connect, Hobby | [Fahrzeug](Fahrzeug) |
 | **Wasserwaage** | Sensor, Fahrzeug, Maße, Nullpunkt, Einbaulage (Assistent) | [Wasserwaage](Wasserwaage) |
 | **Ton & Musik** | Lautsprecher, Hinweistöne, Musik von der SD-Karte (P4) | [Ton & Musik](Ton-und-Musik) |
-| **Shelly (BT)** | Shelly-Geräte per Bluetooth | [Shelly, ESPHome, Tasmota und WLED](Shelly-ESPHome-WLED) |
-| **Zigbee** | Zigbee-Modul direkt am Panel (ohne Zigbee2MQTT): Geräte anlernen | [Kabelanschlüsse → Zigbee-Modul](Kabelanschluesse) |
+| **Shelly (BT)** | Shelly-Geräte per Bluetooth | [Shelly per Bluetooth](Shelly-Bluetooth) |
+| **Zigbee** | Zigbee-Modul direkt am Panel (ohne Zigbee2MQTT): Geräte anlernen | [Zigbee](Zigbee), [Kabelanschlüsse](Kabelanschluesse) |
 | **Sicherung** | Sicherung auf der SD-Karte anlegen, einspielen, löschen | siehe unten |
 | **Info** | Firmware, Adresse, Speicher, Funkmodul, Firmware-Update, Neustart, Debug-Log | [Fehlersuche und Wartung](Fehlersuche) |
 

@@ -1,5 +1,7 @@
 # Tailscale – Fernzugriff
 
+**Einstellungen → [Netzwerk](Netzwerk)**
+
 ### 🔐 Tailscale – Fernzugriff von unterwegs (P4 und rundes Panel) *(Beta)*
 
 - Bringt das Panel per [microlink](https://github.com/CamM2325/microlink) (Tailscale-kompatibler Client, MIT) in dein
@@ -23,3 +25,7 @@
   noch nicht einstellbar.
 - Tipp: Andere Geräte im Camper (Satelliten, GX, Zusatzdisplays) erreichst du von unterwegs am einfachsten über einen
   Router mit Tailscale als „Subnet Router“ (z. B. GL.iNet).
+
+---
+
+← Zurück zu [Netzwerk](Netzwerk)

@@ -1,0 +1,56 @@
+# 🏕️ Hobby (HobbyConnect-Box oder CI-BUS)
+
+**Einstellungen → [Fahrzeug](Fahrzeug)** · Stand: *Beta, ungetestet* · Anbindung: Bluetooth oder Kabel
+
+- Für Wohnwagen und Reisemobile von **Hobby**: Lichter (schaltbar), Bordbatterie (Spannung, Strom, Ladezustand,
+  Restzeit, Temperatur), Frischwasser, Innen-/Außentemperatur, Landstrom, Heizung, Warmwasser, Kühlschrank, Klimaanlage,
+  Hauptschalter – direkt am Panel, ohne App und ohne Cloud.
+- **Zwei Wege**, einzeln schaltbar und **ab Werk aus** – unter **Einstellungen → Fahrzeug**:
+  - **HobbyConnect-Box per Bluetooth:** einschalten, die gefundene Box antippen. Die Hobby-App auf dem Handy vorher
+    trennen (die Box spricht nur mit einem Gerät).
+  - **CI-BUS am LSG per Kabel** (ersetzt die Box): RS232-TTL-Wandler (z. B. MAX3232, **3,3 V**) an eine freie serielle
+    Schnittstelle, Schnittstelle (UART1, UART2 …) sowie RX-/TX-Pin am Panel wählen. 115200 Baud; die Nummern der Werte
+    holt das Panel selbst vom LSG. Kabelsatz „Bluetooth-Modul“ von Hobby plus Stecker für die serielle Seite.
+    Waveshare 7": UART-Stiftleiste (GPIO 15/16). **Niemals RS232 (±12 V) direkt an den ESP32!**
+    Verdrahtung: [unten](#verkabelung-ci-bus).
+- Die Werte erscheinen im Editor wie die Anschlüsse eines Satelliten **„Hobby“**; die Bordbatterie zusätzlich als
+  **Batteriewächter-Kachel**. Am Panel legt **„Kacheln anlegen“** alles auf einmal an. Der **Hauptschalter** geht nur
+  über das Kabel – Vorsicht, wenn das Panel selbst hinter dem Hauptschalter hängt.
+- `LIGHT_DUSCHE`/`LIGHT_WASCH` sind je nach Fahrzeug vertauscht – Kachel einfach umbenennen. Serieller Befehl `hobby`
+  zeigt alle empfangenen Werte (auch unbekannte) – bitte bei anderen Modellen mitschicken.
+- Protokoll: [`docs/protokolle/hobby_ble_cibus.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/hobby_ble_cibus.md).
+
+## Verkabelung (CI-BUS)
+
+**Grundregeln**
+
+- Die Pins des ESP32 vertragen nur **3,3 V**. Den Bus nie direkt anschließen: LIN (12 V) nur über einen
+  **LIN-Transceiver**, CI-BUS (RS232, ±12 V) nur über einen **RS232-TTL-Wandler**.
+- **Masse (GND)** von Panel, Wandler und Fahrzeug verbinden.
+- **RX** des Panels an den **Ausgang** des Wandlers, **TX** des Panels an dessen **Eingang**. Kommt nichts an:
+  RX und TX tauschen.
+- Jedes Gerät braucht eine **eigene serielle Schnittstelle** (UART). UART0 ist für Log/USB reserviert.
+
+| Gerät | Bus und Stecker | Wandler | Baud | Master | Einstellen |
+|---|---|---|---|---|---|
+| Hobby (CI-BUS) | RS232 am LSG, Kabelsatz „Bluetooth-Modul“ von Hobby | RS232-TTL-Wandler (MAX3232) | 115200 | LSG | am Panel: **Einstellungen → Fahrzeug** |
+
+**RS232-TTL-Wandler für den Hobby-CI-BUS** (z. B. MAX3232-Modul):
+
+| Wandler (TTL-Seite) | Panel |
+|---|---|
+| VCC | **3,3 V** (nicht 5 V – sonst liegen 5 V am ESP32) |
+| GND | GND |
+| TXD (Ausgang) | RX-Pin |
+| RXD (Eingang) | TX-Pin |
+
+Die RS232-Seite (D-Sub 9) kommt an den Kabelsatz „Bluetooth-Modul“ von Hobby (TX, RX, Masse des LSG). Die Belegung
+des Kabelsatzes steht im Projekt [BastyJuice/Hobby_Caravan_Serial_2_CI-BUS_Connectivity](https://github.com/BastyJuice/Hobby_Caravan_Serial_2_CI-BUS_Connectivity).
+Kommt nichts an, RX und TX auf der RS232-Seite tauschen (Nullmodem). Schnittstelle und Pins werden am Panel gewählt
+(kein Neubau nötig); der Status zeigt, ob das LSG antwortet.
+
+Freie Pins und Buchsen je Panel: [Kabelanschlüsse → Pins je Panel](Kabelanschluesse).
+
+---
+
+← Zurück zu [Fahrzeug](Fahrzeug)

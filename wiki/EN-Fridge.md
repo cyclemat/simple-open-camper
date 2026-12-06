@@ -1,5 +1,7 @@
 # Fridge
 
+**Settings → Fridge** on the panel and in the editor
+
 ### 🧊 Fridge *(beta, untested)*
 
 - Compressor fridges with the **Alpicool / Car Fridge Freezer** and **IceCube / Plug-in Festivals** apps, also Bodega,
@@ -9,3 +11,7 @@
 - Tile: inside temperature large, target below (second zone next to it).
 - **Control:** long-press the tile → **on/off**, **target ±** per zone. Settings are always written from the last read
   state, nothing is guessed; reset is never sent.
+
+---
+
+← Back to the [start page](EN-Home)

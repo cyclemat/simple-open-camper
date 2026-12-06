@@ -22,6 +22,19 @@ läuft nur per Bluetooth zur SCU (siehe oben).
 | Hymer Connect | – (Bluetooth) | – | – | – | Einstellungen → Fahrzeug |
 | Votronic (Display-Link) | RJ11 6-polig: **Pin 1 = TXD, Pin 6 = Masse** (Pin 3 frei) | Spannungsteiler, falls über 3,3 V | 1000 | Votronic-Gerät | am Panel: **Einstellungen → Votronic** |
 
+**Anschlusspläne Truma** – Schritt für Schritt auf den Seiten [CP Plus am LIN-Bus](Truma-CP-Plus-LIN) und
+[Combi direkt](Truma-Combi-direkt):
+
+![Anschlussplan CP Plus am LIN-Bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_cpplus.svg)
+
+![Anschlussplan Truma Combi direkt](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_combi_direkt.svg)
+
+![RJ12-Belegung am Truma-Bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/rj12_truma.svg)
+
+**Anschlussplan Alde** – Details auf der Seite [Alde](Heizung-Alde):
+
+![Anschlussplan Alde am LIN-Bus](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_alde.svg)
+
 **LIN-Transceiver** (TJA1020/TJA1021, fertiges Modul; MCP2025 sinngemäß):
 
 | Transceiver | Anschluss |

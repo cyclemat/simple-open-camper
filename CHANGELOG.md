@@ -3,12 +3,23 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.28 – in Arbeit
+
+**Verbessert**
+- 🔋 **Liontron** *(Beta, an keinem Akku getestet)* (#9): Das Panel wertet jetzt auch Lade- und Entladefreigabe, die
+  Schutzmeldungen (Zelle/Akku zu hoch oder zu tief, zu warm, zu kalt, Überstrom, Sperre – als Alarmcode) und das
+  Skalierungsbit großer Akkus aus (Strom und Kapazität dann in 0,1 statt 0,01). Firmware-Stand, PIN-Status und
+  Schutzmeldungen stehen im Protokoll. Herausgefunden aus der Liontron-Android-App (nur Protokollwissen).
+- 🔋 **Liontron:** Kommen keine Werte, fragt das Panel jetzt auch, ob die Liontron-App getrennt ist. Die Angabe „die
+  Liontron-App darf offen bleiben“ bei 0.2.27 war zu pauschal: Die Android-App 1.6 stört beim Anschauen nicht, setzt man darin aber die
+  PIN oder entsperrt den Akku, verbindet sie sich, und solange sie offen ist, sendet der Akku nichts.
+
 ## 0.2.27 – 2026-12-05
 
 **Neu**
 - 🔋 **Liontron-Akkus mit EKOcast** *(Beta, an keinem Akku getestet)* (#9): Die Suche unter **Akkus** findet sie wie
   die anderen Akkus. Das Panel liest die Werte nur mit, die der Akku per Bluetooth aussendet – keine Verbindung, kein
-  Passwort, die Liontron-App darf offen bleiben. Angezeigt werden Ladezustand, Spannung, Strom, Leistung, Restzeit,
+  Passwort. Die Liontron-App vorher trennen: Solange sie verbunden ist, sendet der Akku nichts. Angezeigt werden Ladezustand, Spannung, Strom, Leistung, Restzeit,
   Kapazität, Zyklen und Zellspannungen. Die Temperatur fehlt bewusst: Der Akku sendet laut Liontron im Funk einen
   festen Wert, keinen Messwert. Nach dem von Liontron veröffentlichten EKOcast-Protokoll
   (`docs/protokolle/liontron_ekocast.md`). Ältere Liontron-Akkus mit JBD-BMS laufen wie bisher als „JBD“.

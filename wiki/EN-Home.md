@@ -1,11 +1,15 @@
 # Simple Open Camper – Manual (English)
 
+<p align="center"><img src="https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/assets/banner.png" alt="Simple Open Camper (S.O.C.) – touch panel for your camper" width="100%"></p>
+
+<p align="center"><a href="Home">🇩🇪 Deutsches Handbuch</a> &nbsp;·&nbsp; <b>🇬🇧 English</b></p>
+
 Control panel for motorhomes and caravans: lights, gas, heating and battery on one screen – via MQTT, Bluetooth, Zigbee
 and cable.
 
 <h2 align="center"><a href="https://cyclemat.github.io/simple-open-camper/flasher/">⚡ Open the online flasher ⚡</a></h2>
 <p align="center">Flash firmware for panels, satellites and accessories via USB straight from Chrome or Edge – no download, no installation.</p>
-<p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – English help in <code>#help</code> · 🇩🇪 <a href="Home">Deutsch</a></p>
+<p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – English help in <code>#help</code></p>
 
 An on-board panel with a touch screen for motorhomes and caravans – everything important in one place: it **controls
 the heating** (Truma, Alde, diesel heater), shows **batteries, Victron and GX devices** – optionally as a whole page
@@ -41,30 +45,110 @@ All features in detail: [Features](EN-Features).
 - [Board info – pin assignment and connectors per board](EN-Board-Info)
 - [Installation and flashing](EN-Installation)
 
-### Devices and functions
-- Gas and tanks: [Gas and tanks](EN-Gas-and-Tanks)
-- Heating: [Heating](EN-Heating) · [Truma CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN) ·
-  [Truma Combi direct (beta)](EN-Truma-Combi-Direct) · [Truma iNet Box (beta)](EN-Truma-iNet-Box) ·
-  [Truma error texts (beta)](EN-Truma-Error-Texts)
-- Batteries, Victron, Votronic, power stations: [Batteries and Victron](EN-Batteries-and-Victron) ·
-  [GX Display Emulation](EN-GX-Display-Emulation)
-- [Sensors (BTHome, Ruuvi, SwitchBot)](EN-Sensors) · [Fridge](EN-Fridge) · [Spirit level](EN-Spirit-Level) ·
-  [Sound & music (P4)](EN-Sound-and-Music)
-- Vehicle: [Hymer and Hobby](EN-Vehicle)
-- MQTT: [Shelly, ESPHome, Tasmota and WLED](EN-Shelly-ESPHome-WLED)
-- Display: [Splash screen and icons](EN-Splash-and-Icons)
+### Settings – structured like the panel menu
+
+Each menu item has a page with its operation and the list of supported devices; below it every device has its own page.
+
+- **Network**
+  - [Operation: Wi-Fi and access](EN-Network)
+  - [Tailscale – remote access](EN-Tailscale)
+  - [Home Assistant](EN-Home-Assistant)
+- **MQTT**
+  - [Operation: broker](EN-MQTT)
+  - [ESPHome, Tasmota & co.](EN-ESPHome-Tasmota)
+  - [WLED](EN-WLED)
+- **Display**
+  - [Operation](EN-Display)
+  - [Splash screen and icons](EN-Splash-and-Icons)
+- **Devices**
+  - Satellites:
+    - [Operation and overview](EN-Satellites)
+    - [Chips and boards](EN-Satellite-Boards)
+    - [Setup](EN-Satellite-Setup)
+    - [Wiring (with pictures)](EN-Satellite-Wiring)
+    - [Tank probes](EN-Satellite-Tank-Probes)
+    - [Calming the tilt (MPU-6050)](EN-Satellite-Tilt)
+  - Extra displays:
+    - [CYD 2.8"](EN-Board-CYD)
+    - [Round panel 1.46"](EN-Board-CrowPanel-146)
+- **Gas/Heating**
+  - Gas and tanks:
+    - [Operation and device list](EN-Gas-and-Tanks)
+    - [Truma LevelControl](EN-Gas-Truma-LevelControl)
+    - [Mopeka](EN-Gas-Mopeka)
+    - [Senso4s](EN-Gas-Senso4s)
+    - [Simarine STRx](EN-Gas-Simarine)
+  - Heating:
+    - [Operation and device list](EN-Heating)
+    - [Truma CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN)
+    - [Truma Combi direct](EN-Truma-Combi-Direct)
+    - [Truma iNet Box](EN-Truma-iNet-Box)
+    - [Truma iNet X](EN-Truma-iNet-X)
+    - [Truma error texts](EN-Truma-Error-Texts)
+    - [Alde](EN-Heater-Alde)
+    - [Diesel heater](EN-Heater-Diesel)
+- **Victron**
+  - [Operation and device list](EN-Victron)
+  - [Victron via Bluetooth](EN-Victron-Bluetooth)
+  - [Cerbo GX](EN-Victron-Cerbo-GX)
+  - [GX Display Emulation](EN-GX-Display-Emulation)
+  - [Victron Edition (own firmware)](EN-Victron-Display)
+- **[Votronic](EN-Votronic)**
+- **RS485 / CAN**
+  - [RS485 and Modbus](EN-RS485)
+  - [CAN bus](EN-CAN-Bus)
+- **Batteries (BMS)**
+  - [Operation and device list](EN-Batteries)
+  - Via Bluetooth:
+    - [ANT](EN-Battery-ANT)
+    - [CS-BATTERIES](EN-Battery-CS-BATTERIES)
+    - [Daly / Bulltron](EN-Battery-Daly-Bulltron)
+    - [Eco-Worthy](EN-Battery-Eco-Worthy)
+    - [JBD / Xiaoxiang](EN-Battery-JBD)
+    - [JK-BMS](EN-Battery-JK)
+    - [LiTime / Redodo / PowerQueen](EN-Battery-LiTime)
+    - [Liontron](EN-Battery-Liontron)
+    - [Power Quarry / Shentec](EN-Battery-Power-Quarry)
+    - [Renogy](EN-Battery-Renogy)
+    - [Super B](EN-Battery-Super-B)
+    - [Vatrer](EN-Battery-Vatrer)
+  - Wired:
+    - [Battery on the CAN bus](EN-Battery-CAN-Bus)
+    - [Battery on the RS485 cable](EN-Battery-RS485)
+- **Power Stations**
+  - [Operation and device list](EN-Power-Stations)
+  - [Allpowers](EN-PS-Allpowers)
+  - [Anker SOLIX](EN-PS-Anker-SOLIX)
+  - [Bluetti](EN-PS-Bluetti)
+  - [BrightEMS (Fossibot, AFERIY …)](EN-PS-BrightEMS)
+  - [EcoFlow](EN-PS-EcoFlow)
+- **Sensors**
+  - [Operation and device list](EN-Sensors)
+  - [BTHome](EN-Sensor-BTHome)
+  - [Ruuvi and SwitchBot](EN-Sensor-Ruuvi-SwitchBot)
+  - [Thetford iNDUS](EN-Sensor-Thetford-iNDUS)
+  - [Simarine tank sensors](EN-Gas-Simarine)
+- **[Fridge](EN-Fridge)**
+- **Vehicle**
+  - [Operation and device list](EN-Vehicle)
+  - [Hymer Connect](EN-Vehicle-Hymer)
+  - [Hobby](EN-Vehicle-Hobby)
+- **[Shelly (BT)](EN-Shelly-Bluetooth)**
+- **[Zigbee (radio module)](EN-Zigbee)**
+- **[Spirit level](EN-Spirit-Level)**
+- **[Sound & music (P4)](EN-Sound-and-Music)**
+- **Rules**
+  - [Rules (German page)](Regeln)
+  - [Phone notifications (ntfy)](Regeln#nachrichten-aufs-handy-ntfy)
+- **[Backup · Info](EN-Troubleshooting)**
 
 ### Connecting
-- [RS485, Modbus and CAN](EN-RS485)
 - [Wired connections (LIN, CI-BUS, Zigbee module)](EN-Wired-Connections)
-- [Satellites](EN-Satellites)
+- [Sensors on a satellite (with pictures)](EN-Satellite-Wiring)
 
 ### Operation and remote access
 - [App "S.O.C. Live" (Android)](EN-App)
 - [Live view](EN-Live-View)
-- [Tailscale](EN-Tailscale)
-- [Home Assistant](EN-Home-Assistant)
-- [Victron Edition (own firmware)](EN-Victron-Display)
 
 ### Technical
 - [Configuration (modules, languages)](EN-Configuration)

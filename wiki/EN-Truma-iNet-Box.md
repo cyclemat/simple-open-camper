@@ -1,5 +1,7 @@
 # Truma iNet Box (beta)
 
+**Settings → Gas/Heating → [Heating](EN-Heating)**
+
 ### 🔥 Truma iNet Box over Bluetooth *(beta)*
 
 *(Beta – pairing, values and controlling the heater checked on real iNet Boxes. Feedback
@@ -59,3 +61,7 @@ panel cannot get in (and vice versa).
   **[Truma Combi direct](EN-Truma-Combi-Direct)**.
 - Instead of the box over Bluetooth you can also use **[Truma CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN)**
   (panel wired as "iNet Box") or without CP Plus **[Truma Combi direct](EN-Truma-Combi-Direct)**.
+
+---
+
+← Back to [Heating](EN-Heating)

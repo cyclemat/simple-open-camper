@@ -1,5 +1,7 @@
 # Home Assistant
 
+**Einstellungen → [Netzwerk](Netzwerk)**
+
 ## 🏠 Home Assistant
 
 Das Panel braucht kein Home Assistant – arbeitet aber gut mit ihm zusammen. Wer HA nutzt, kann das Panel auch als
@@ -44,3 +46,7 @@ Damit kein Wert im Kreis läuft (Panel → HA → Panel → HA …), gelten fest
 - Topics unter `homeassistant/` liest das Panel nie als Eingang.
 - In der HA-Auswahl im Editor sind Geräte ausgeblendet, die vom Panel selbst oder von seinen Satelliten stammen –
   die gibt es auf dem Panel ja schon direkt.
+
+---
+
+← Zurück zu [Netzwerk](Netzwerk)

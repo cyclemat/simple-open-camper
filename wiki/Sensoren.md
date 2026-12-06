@@ -1,38 +1,27 @@
-# Sensoren (BTHome, Ruuvi, SwitchBot, Thetford)
+# 📡 Sensoren
 
-### 📡 BTHome *(Beta, ungetestet)*
+**Einstellungen → Sensoren** am Panel · Reiter **Sensoren** im Editor
 
-- Offener Standard für viele günstige Funk-Sensoren: **Shelly BLU** (Tür/Fenster, Bewegung, Taster, H&T),
-  **Xiaomi-Thermometer mit pvvx-Firmware** und viele andere. Das Panel hört nur mit, keine Kopplung.
-- Einrichten unter **Sensoren → Sensoren suchen** (Editor: Reiter Sensoren), das Gerät erscheint als „BTHome“.
-- Kachel: Temperatur und Feuchte, bzw. bei Tür-/Bewegungsmeldern der Zustand („Tür offen“, „Bewegung“,
-  „Nässe!“ …). Taster-Ereignisse („Taster: kurz/doppelt/lang“) stehen im Zustand.
-- **Verschlüsselt** (z. B. Shelly BLU mit Schlüssel): den Schlüssel (32 Zeichen, aus der Shelly-App) ins Feld
-  **PIN / Passwort** eintragen.
+## Bedienung
 
-### 🌡️ Ruuvi und SwitchBot *(Beta, ungetestet)*
+- **Sensoren → Sensoren suchen**, gefundenen Sensor hinzufügen, Kachel aufs Panel ziehen.
+- Verschlüsselte Sensoren: Schlüssel ins Feld **PIN / Passwort** eintragen.
+- Die meisten Sensoren senden offen – das Panel hört nur mit, die App des Herstellers bleibt nutzbar.
 
-- **Ruuvi Tag / Ruuvi Air** und **SwitchBot Meter, Meter Plus, Outdoor Meter** senden ihre Werte offen per Bluetooth.
-  Keine Kopplung, kein Passwort, die Hersteller-App darf offen bleiben, ein SwitchBot-Hub ist nicht nötig.
-- Einrichten unter **Sensoren → Sensoren suchen** (Editor: Reiter Sensoren) – der Sensor erscheint als „Ruuvi“ bzw. „SwitchBot Meter“.
-- Kachel: Temperatur groß, Luftfeuchte darunter (Ruuvi Air: CO₂). Im Detail Luftdruck, Feinstaub und Batterie.
+## Unterstützte Geräte
 
-### 🚽 Thetford iNDUS *(Beta, ungetestet)*
-
-- Sanitärsystem mit Grau-/Schwarzwassertank. Das Panel liest per Bluetooth die **Füllstände** (auch Frischwasser mit
-  Wandler-Modul), **Meldungen im Klartext** (Tank voll, Kartusche leer, Frost …), Kartuschen, Versorgungsspannung und
-  die Tage bis zum Entleeren. Nur lesen – nichts schalten.
-- Das Panel verbindet sich jede Minute kurz; die Thetford-App kann dazwischen verbinden.
-- Einrichten: an der iNDUS **beide Spültasten 5 s halten** (blaue LED blinkt), dann im Editor unter
-  **Einstellungen → Sensoren → Sensoren suchen**.
-
----
+| Gerät | Anbindung | Stand |
+|---|---|---|
+| [BTHome](Sensor-BTHome) (Shelly BLU, Xiaomi mit pvvx …) | Bluetooth, nur mithören | Beta, ungetestet |
+| [Ruuvi und SwitchBot](Sensor-Ruuvi-SwitchBot) | Bluetooth, nur mithören | Beta, ungetestet |
+| [Thetford iNDUS](Sensor-Thetford-iNDUS) | Bluetooth, kurze Verbindung | Beta, ungetestet |
+| [Simarine STRx-Tanksensoren](Gas-Simarine) | Bluetooth, nur mithören | STR1 getestet, STR2/STR3 Beta |
 
 ## Sensoren per Kabel (über einen Satelliten)
 
 Temperaturfühler, Tanksonden, Kontakte, Analogwerte und der Lagesensor für die Wasserwaage hängen nicht am Panel,
 sondern an einem **[Satelliten](Satelliten)** – einem kleinen ESP32 irgendwo im Fahrzeug. Wie man sie anschließt:
-**[Satelliten: Anschließen](Satelliten#anschließen-mit-bildern)**.
+**[Satelliten: Anschließen](Satelliten-Anschliessen)**.
 
 | Sensor | Bild |
 |---|---|
@@ -42,3 +31,7 @@ sondern an einem **[Satelliten](Satelliten)** – einem kleinen ESP32 irgendwo i
 | MPU-6050 (Wasserwaage) | [Wasserwaage](Wasserwaage) |
 
 Die **Wasserwaage** hat eine eigene Seite: **[Wasserwaage](Wasserwaage)**.
+
+---
+
+← Zurück zur [Startseite](Home)

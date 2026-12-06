@@ -1,5 +1,7 @@
 # Truma Combi direkt ohne CP Plus (Anleitung, Beta)
 
+**Einstellungen → Gas/Heizung → [Heizung](Heizung)**
+
 ### 🔥 Truma Combi direkt – ohne CP Plus *(Beta, ungetestet)*
 
 *(Beta, an einer echten Combi noch ungetestet – Rückmeldungen sehr willkommen, gern als
@@ -110,3 +112,7 @@ z. B. CrowPanel P4: UART1-Buchse, RX GPIO 48, TX GPIO 47.
 - Nach dem Ausschalten sendet das Panel noch 20 s weiter (sonst würde die Combi beim Abschalten den Boiler anwerfen).
 - Fehlt das Panel (Strom weg, Neustart), bekommt die Combi keine Befehle mehr – wie bei einem abgesteckten CP Plus.
 - Es läuft immer nur **eine** Heizung am LIN-Bus (CP Plus, Combi direkt **oder** Alde).
+
+---
+
+← Zurück zu [Heizung](Heizung)

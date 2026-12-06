@@ -1,5 +1,7 @@
 # Home Assistant
 
+**Settings → [Network](EN-Network)**
+
 ## 🏠 Home Assistant
 
 The panel does not need Home Assistant – but works well together with it. If you use HA, the panel can also serve
@@ -45,3 +47,7 @@ To make sure no value runs in circles (panel → HA → panel → HA …), fixed
 - The panel never reads topics below `homeassistant/` as input.
 - The HA selection in the editor hides devices that come from the panel itself or its satellites – the panel already
   has them directly.
+
+---
+
+← Back to [Network](EN-Network)

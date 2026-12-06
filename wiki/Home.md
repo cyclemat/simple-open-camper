@@ -1,10 +1,14 @@
 # Simple Open Camper – Handbuch
 
+<p align="center"><img src="https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/assets/banner.png" alt="Simple Open Camper (S.O.C.) – Touch-Panel für den Camper" width="100%"></p>
+
+<p align="center"><b>🇩🇪 Deutsch</b> &nbsp;·&nbsp; <a href="EN-Home">🇬🇧 English manual</a></p>
+
 Bedienpanel für Wohnmobil und Wohnwagen: Licht, Gas, Heizung und Batterie auf einem Bildschirm – per MQTT, Bluetooth, Zigbee und Kabel.
 
 <h2 align="center"><a href="https://cyclemat.github.io/simple-open-camper/flasher/">⚡ Zum Online-Flasher ⚡</a></h2>
 <p align="center">Firmware für Panels, Satelliten und Zubehör per USB direkt aus Chrome oder Edge aufspielen – ohne Download, ohne Installation.</p>
-<p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – Hilfe, Austausch, Beta-Tests · 🇬🇧 <a href="EN-Home">English</a></p>
+<p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – Hilfe, Austausch, Beta-Tests</p>
 
 Ein Bordpanel mit Touch-Bildschirm für Wohnmobil und Wohnwagen – alles Wichtige an einer Stelle: Es **steuert die
 Heizung** (Truma, Alde, Dieselheizung), zeigt **Akkus, Victron- und GX-Geräte** – auf Wunsch als ganze Seite wie ein
@@ -41,36 +45,111 @@ Reihenfolge der Reiter, danach die Regeln und das Anschließen der Sensoren.
 - [Installation und Flashen](Installation)
 - [Weboberfläche – Überblick](Weboberflaeche)
 
-### Einstellungen – gegliedert wie das Menü der Weboberfläche
-- Netzwerk: [Tailscale](Tailscale) · [Home Assistant](Home-Assistant) · [ntfy](Regeln#nachrichten-aufs-handy-ntfy)
-- MQTT: [Shelly, ESPHome, Tasmota und WLED](Shelly-ESPHome-WLED)
-- Anzeige: [Startbild](Startbild) · [Symbole](Symbole)
-- Geräte: [Satelliten](Satelliten)
-- Gas/Heizung: [Gas und Tanks](Gas-und-Tanks) · [Heizung](Heizung)
-  - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
-  - [Truma Combi direkt (Beta)](Truma-Combi-direkt)
-  - [Truma iNet Box (Beta)](Truma-iNet-Box)
-  - [Truma-Fehlertexte im Klartext (Beta)](Truma-Fehlertexte)
-- Victron · Votronic · Akkus · Power Stations: [Akkus und Victron](Akkus-und-Victron) · [GX Display Emulation](GX-Display-Emulation)
-- RS485 / CAN: [RS485, Modbus und CAN](RS485)
-- Sensoren: [Sensoren](Sensoren)
-- Kühlbox: [Kühlbox](Kuehlbox)
-- Fahrzeug: [Hymer und Hobby](Fahrzeug)
-- Wasserwaage: [Wasserwaage](Wasserwaage)
-- Ton & Musik: [Ton & Musik (P4)](Ton-und-Musik)
-- Sicherung · Info: [Weboberfläche](Weboberflaeche#sicherung) · [Fehlersuche](Fehlersuche)
+### Einstellungen – gegliedert wie das Menü des Panels
 
-### Regeln
-- [Regeln – Automatik im Panel](Regeln)
+Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützten Geräte; darunter je Gerät eine eigene Seite.
+
+- **Netzwerk**
+  - [Bedienung: WLAN und Zugang](Netzwerk)
+  - [Tailscale – Fernzugriff](Tailscale)
+  - [Home Assistant](Home-Assistant)
+  - [Nachrichten aufs Handy (ntfy)](Regeln#nachrichten-aufs-handy-ntfy)
+- **MQTT**
+  - [Bedienung: Broker](MQTT)
+  - [ESPHome, Tasmota & Co.](ESPHome-Tasmota)
+  - [WLED](WLED)
+- **Anzeige**
+  - [Bedienung](Anzeige)
+  - [Startbild](Startbild)
+  - [Symbole](Symbole)
+- **Geräte**
+  - Satelliten:
+    - [Bedienung und Überblick](Satelliten)
+    - [Chips und Platinen](Satelliten-Platinen)
+    - [Einrichten](Satelliten-Einrichten)
+    - [Anschließen (mit Bildern)](Satelliten-Anschliessen)
+    - [Tanksonden](Satelliten-Tanksonden)
+    - [Neigung beruhigen (MPU-6050)](Satelliten-Neigung)
+  - Zusatzdisplays:
+    - [CYD 2,8"](Board-CYD)
+    - [Rundes Panel 1,46"](Board-CrowPanel-146)
+- **Gas/Heizung**
+  - Gas und Tanks:
+    - [Bedienung und Geräteliste](Gas-und-Tanks)
+    - [Truma LevelControl](Gas-Truma-LevelControl)
+    - [Mopeka](Gas-Mopeka)
+    - [Senso4s](Gas-Senso4s)
+    - [Simarine STRx](Gas-Simarine)
+  - Heizung:
+    - [Bedienung und Geräteliste](Heizung)
+    - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
+    - [Truma Combi direkt](Truma-Combi-direkt)
+    - [Truma iNet Box](Truma-iNet-Box)
+    - [Truma iNet X](Truma-iNet-X)
+    - [Truma-Fehlertexte](Truma-Fehlertexte)
+    - [Alde](Heizung-Alde)
+    - [Dieselheizung](Heizung-Diesel)
+- **Victron**
+  - [Bedienung und Geräteliste](Victron)
+  - [Victron per Bluetooth](Victron-Bluetooth)
+  - [Cerbo GX](Victron-Cerbo-GX)
+  - [GX Display Emulation](GX-Display-Emulation)
+  - [Victron Edition (eigene Firmware)](Victron-Display)
+- **[Votronic](Votronic)**
+- **RS485 / CAN**
+  - [RS485 und Modbus](RS485)
+  - [CAN-Bus](CAN-Bus)
+- **Akkus (BMS)**
+  - [Bedienung und Geräteliste](Akkus)
+  - Per Bluetooth:
+    - [ANT](Akku-ANT)
+    - [CS-BATTERIES](Akku-CS-BATTERIES)
+    - [Daly / Bulltron](Akku-Daly-Bulltron)
+    - [Eco-Worthy](Akku-Eco-Worthy)
+    - [JBD / Xiaoxiang](Akku-JBD)
+    - [JK-BMS](Akku-JK)
+    - [LiTime / Redodo / PowerQueen](Akku-LiTime)
+    - [Liontron](Akku-Liontron)
+    - [Power Quarry / Shentec](Akku-Power-Quarry)
+    - [Renogy](Akku-Renogy)
+    - [Super B](Akku-Super-B)
+    - [Vatrer](Akku-Vatrer)
+  - Per Kabel:
+    - [Akku am CAN-Bus](Akku-CAN-Bus)
+    - [Akku am RS485-Kabel](Akku-RS485)
+- **Power Stations**
+  - [Bedienung und Geräteliste](Power-Stations)
+  - [Allpowers](PS-Allpowers)
+  - [Anker SOLIX](PS-Anker-SOLIX)
+  - [Bluetti](PS-Bluetti)
+  - [BrightEMS (Fossibot, AFERIY …)](PS-BrightEMS)
+  - [EcoFlow](PS-EcoFlow)
+- **Sensoren**
+  - [Bedienung und Geräteliste](Sensoren)
+  - [BTHome](Sensor-BTHome)
+  - [Ruuvi und SwitchBot](Sensor-Ruuvi-SwitchBot)
+  - [Thetford iNDUS](Sensor-Thetford-iNDUS)
+  - [Simarine-Tanksensoren](Gas-Simarine)
+- **[Kühlbox](Kuehlbox)**
+- **Fahrzeug**
+  - [Bedienung und Geräteliste](Fahrzeug)
+  - [Hymer Connect](Fahrzeug-Hymer)
+  - [Hobby](Fahrzeug-Hobby)
+- **[Shelly (BT)](Shelly-Bluetooth)**
+- **[Zigbee (Funkmodul)](Zigbee)**
+- **[Wasserwaage](Wasserwaage)**
+- **[Ton & Musik (P4)](Ton-und-Musik)**
+- **[Regeln](Regeln)**
+- **[Sicherung](Weboberflaeche#sicherung)**
+- **[Info](Weboberflaeche#info)**
 
 ### Anschließen
 - [Kabelanschlüsse (LIN, CI-BUS, Zigbee-Modul)](Kabelanschluesse)
-- [Sensoren am Satelliten (mit Bildern)](Satelliten#anschließen-mit-bildern)
+- [Sensoren am Satelliten (mit Bildern)](Satelliten-Anschliessen)
 
 ### Bedienen und Fernzugriff
 - [App „S.O.C. Live“ (Android)](App)
 - [Live-Ansicht](Live-Ansicht)
-- [Victron Edition (eigene Firmware)](Victron-Display)
 
 ### Technik
 - [Konfiguration (Module, Sprachen)](Konfiguration)

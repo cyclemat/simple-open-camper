@@ -1,5 +1,7 @@
 # Truma iNet Box per Bluetooth (Anleitung, Beta)
 
+**Einstellungen → Gas/Heizung → [Heizung](Heizung)**
+
 ### 🔥 Truma iNet Box per Bluetooth *(Beta)*
 
 *(Beta – Kopplung, Werte und Bedienen der Heizung an echten iNet Boxen geprüft.
@@ -58,3 +60,7 @@ das Panel nicht dran (und umgekehrt).
   Über das Panel geht Lüften nur mit **[Truma Combi direkt](Truma-Combi-direkt)**.
 - Statt Box per Bluetooth geht auch **[Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)** (Panel per Kabel als
   „iNet Box“) oder ohne CP Plus **[Truma Combi direkt](Truma-Combi-direkt)**.
+
+---
+
+← Zurück zu [Heizung](Heizung)

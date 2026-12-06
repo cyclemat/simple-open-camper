@@ -1,5 +1,7 @@
 # Startbild
 
+**Einstellungen → [Anzeige](Anzeige)**
+
 ### 🖼️ Startbild
 
 Beim Start zeigt das Panel ein Startbild mit einem **Ladebalken** darüber *(Beta)*: Statuszeile, Prozent und – auf
@@ -8,3 +10,7 @@ fertig, wenn WLAN bzw. MQTT wirklich verbunden sind, jeweils mit Zeitgrenze); da
 und der Speicher wird wieder frei. Antippen überspringt. Standard ist `assets/splash.jpg` (rund: `splash_round.jpg`
 bzw. `splash_720.jpg`, 800 × 480: `splash_800.jpg`); eine eigene **`splash.jpg`** im Projektordner hat beim Bauen Vorrang. Das Bild als JPEG „baseline“ speichern (nicht „progressive“), am besten 1024×600 –
 größere Bilder werden um 1/2, 1/4 oder 1/8 verkleinert.
+
+---
+
+← Zurück zu [Anzeige](Anzeige)

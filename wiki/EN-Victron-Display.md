@@ -1,5 +1,7 @@
 # Victron Edition (own firmware)
 
+**Part of [Victron](EN-Victron)** · own firmware
+
 ## 📟 Victron Edition (lean stand-alone firmware)
 
 For everyone who only wants to see **Victron, gas and batteries**, there is the **Simple Open Camper – Victron Edition**,
@@ -13,3 +15,7 @@ MultiPlus and Orion XS/Smart can be controlled there too (Orion: on/off and char
   (Chrome/Edge), choose the language there
 - Code, manual and ready-made files: [simply-open-camper-victron-beta](https://github.com/cyclemat/simply-open-camper-victron-beta)
 - In this project: environments `satellite-cyd-victron` (German) and `satellite-cyd-victron-en` (English)
+
+---
+
+← Back to [Victron](EN-Victron)

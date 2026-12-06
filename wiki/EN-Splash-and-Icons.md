@@ -1,5 +1,7 @@
 # Splash screen and icons
 
+**Settings → [Display](EN-Display)**
+
 ### 🖼️ Splash screen
 
 At start-up the panel shows a splash image with a **loading bar** on top *(beta)*: status line, percentage and – on
@@ -36,3 +38,7 @@ for lamps on a floor plan used as page background. Not on the round panel.
 - **Memory:** about 3.5 KB of PSRAM per icon, no internal RAM. Remote displays and the app show the tile's automatic
   icon instead of a custom one.
 - **Remove:** Settings → Display → Custom icons (flash only; delete SD card files on the PC).
+
+---
+
+← Back to [Display](EN-Display)

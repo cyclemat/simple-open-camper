@@ -1,5 +1,7 @@
 # GX Display Emulation
 
+**Part of [Victron](EN-Victron)**
+
 ## 📟 GX Display Emulation *(beta)*
 
 On the **1024 × 600** panels – **Waveshare 7"** and **Elecrow CrowPanel P4 7"** (also 9" and 10.1" with the same
@@ -31,7 +33,7 @@ the GX itself (GX Touch or HDMI) and, for the Remote Console, as a program in th
 view itself**:
 
 - Values come **directly from the Cerbo GX via MQTT** – on the local network, no cloud, over the same connection as
-  the Victron tiles (see [Victron Cerbo GX](EN-Batteries-and-Victron#-victron-cerbo-gx)).
+  the Victron tiles (see [Victron Cerbo GX](EN-Victron-Cerbo-GX)).
 - Everything is drawn **in the panel's design**. Layout and operation follow GUI v2, but it is not a copy of the
   Victron screen.
 - The **settings menu** is generated from Victron's open-source GUI v2 (`tools/gen_gx_menu.py`): pages, texts (German,
@@ -74,3 +76,7 @@ Switch it on in the browser editor with **“Victron overview on the round displ
    are kept and come back when you switch it off again.
 4. Optional: hide single tanks and sensors under **Levels**, and choose “Show only the settings icon” under
    **Settings → Display** – then the page tabs and the clock disappear and you switch pages by swiping.
+
+---
+
+← Back to [Victron](EN-Victron)

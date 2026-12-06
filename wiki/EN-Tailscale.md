@@ -1,5 +1,7 @@
 # Tailscale
 
+**Settings → [Network](EN-Network)**
+
 ### 🔐 Tailscale – remote access from anywhere (P4 and round panel) *(beta)*
 
 - Brings the panel into your **tailnet** via [microlink](https://github.com/CamM2325/microlink) (Tailscale-compatible
@@ -23,3 +25,7 @@
   configure it yet.
 - Tip: other devices in the camper (satellites, GX, extra displays) are easiest to reach remotely through a router running
   Tailscale as a "subnet router" (e.g. GL.iNet).
+
+---
+
+← Back to [Network](EN-Network)
