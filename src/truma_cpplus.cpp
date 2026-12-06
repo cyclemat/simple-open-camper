@@ -73,6 +73,7 @@ static uint8_t s_dev_count = 0, s_dev_mask = 0, s_heater_type = 0;
 static uint8_t s_cp_sw = 0;             // Software-Hauptversion des CP Plus (3 = C3: nimmt keine Uhrzeit an)
 static bool s_inited = false;
 static uint32_t s_init_ms = 0;
+static volatile uint32_t s_init_req_ms = 0;   // letzte abgeholte Anmeldeanfrage
 static volatile uint32_t s_alive_ms = 0;
 static bool s_was_alive = false;
 // Klimaanlage am CP Plus (Aventa, Saphir) – seit 0.2.28, Beta. Protokollwissen aus havanti/esphome-truma (GPL, nur
@@ -416,7 +417,6 @@ static void handle_diag(const uint8_t *f) {
 }
 
 // ---------------------------------------------------------------- LIN-Task
-static volatile uint32_t s_init_req_ms = 0;   // letzte abgeholte Anmeldeanfrage
 static const uint32_t INIT_RETRY_MS = 20000;
 
 // Antwort auf 0x18: "ich habe etwas" (0xFF) bzw. nichts (0xFE). Vor der Anmeldung meldet das Panel so lange "ja", bis
