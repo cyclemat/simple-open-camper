@@ -11,6 +11,21 @@ freed. Tapping skips it. The default is `assets/splash.jpg` (round: `splash_roun
 800 × 480: `splash_800.jpg`); your own **`splash.jpg`** in the project folder takes precedence at build time. Save it as baseline JPEG (not progressive), ideally 1024×600 – larger images are scaled down
 by 1/2, 1/4 or 1/8.
 
+**Upload your own splash screen** *(since 0.2.28, beta)* – without rebuilding: **Settings → Display → Startbild →
+Bild wählen …**
+1. Choose any image (photo, logo, graphic – JPG, PNG, WebP).
+2. **Size:** "fill the screen" crops overlapping edges, "show completely" centres the image on the chosen
+   **background colour** (good for logos). The preview shows exactly what the panel will show.
+3. **Startbild übernehmen** – the browser scales the image to the screen size and sends it to the panel as JPEG. It
+   appears from the **next start**.
+
+- It is stored on the **SD card** (`panel/splash.jpg`), without a card in the panel. You can also copy the file to the
+  card on a PC – it must then be a baseline JPEG in exactly the screen size.
+- The loading bar sits at the bottom of the image during start-up – keep important parts in the middle or at the top.
+- **Eingebautes Bild nehmen** deletes your own image again. If the file is broken, the built-in image is used.
+- The custom splash screen is included in the **backup** on the SD card.
+- Panels only (Waveshare, P4, round, Freenove) – not on the CYD remote displays and satellites.
+
 ### 🎨 Tile icons
 
 Every tile gets an icon in the editor (Properties → Icon): **Auto** picks one by device type; below that are the

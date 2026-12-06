@@ -6,6 +6,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.28 – 2026-12-06
 
 **Neu**
+- 🖼️ **Eigenes Startbild** *(Beta, an keinem Panel getestet)*: Einstellungen → Anzeige → Startbild – beliebiges Bild
+  wählen, „Bildschirm ausfüllen“ oder „Ganz zeigen“ mit Hintergrundfarbe; der Browser bringt es auf die
+  Bildschirmgröße. Liegt auf der SD-Karte (`panel/splash.jpg`), ohne Karte im Panel, und kommt mit in die Sicherung.
+  Kaputte Datei = eingebautes Bild. Nur Panels, nicht die CYD-Zusatzdisplays. Die SD-Karte wird dafür jetzt vor dem
+  Startbild eingebunden.
 - 💧 **Satellit: kontaktlose Füllstandssensoren XKC-Y25-NPN** *(Beta, an keinem Sensor getestet)*: Neuer Anschluss
   bei den Tanks. Anzahl Sensoren (1–8) wählen, jeder bekommt einen GPIO und einen Prozentwert (Vorschlag gleichmäßig
   verteilt, freie GPIOs werden vorbelegt). Am Panel erscheint ein Tank mit dem Wert des höchsten Sensors mit Wasser.

@@ -213,6 +213,7 @@ void setup() {
     log_e("Display-Initialisierung fehlgeschlagen");
   }
   debug_mark("display");
+  sd_begin();          // braucht den IO-Expander (CS) aus board_init; vor dem Startbild (eigenes Bild auf der Karte)
   // Startbild (splash.jpg im Projektordner): gleich zeigen, waehrend der Rest startet; unten ein Ladebalken mit echtem
   // Fortschritt (WLAN, MQTT, Geraete, Oberflaeche) – es schliesst sich selbst (splash_tick in loop)
   if (splash_show()) {
@@ -221,7 +222,6 @@ void setup() {
   }
   debug_mark("startbild");
   log_i("Akkuspannung: %.2f V", board_battery_voltage());
-  sd_begin();          // braucht den IO-Expander (CS) aus board_init
   // Debug-Log (ab Werk aus, Editor: Einstellungen > Info): 64 KB im PSRAM, Dateien auf der SD-Karte (panel/logs)
   dbglog_begin(64 * 1024, []() -> const char * { return sd_ok() ? SD_DIR "/logs" : ""; });
   dbglog_set_status(dbg_status);

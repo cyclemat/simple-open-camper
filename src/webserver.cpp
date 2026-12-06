@@ -58,6 +58,8 @@
 #include "i18n/i18n.h"
 #include "backup.h"
 #include "sdcard.h"
+#include "splash.h"
+#include <unistd.h>   // unlink
 #include "user_icons.h"
 #include "c6_update.h"
 #include "generated/editor_html_gz.h"
@@ -814,6 +816,53 @@ static esp_err_t h_bg_post(httpd_req_t *req) {
   return send_ok(req);
 }
 
+// ---------------------------------------------------------------- Eigenes Startbild (seit 0.2.28)
+// GET /api/splash = eigenes Bild (404 = keins); POST Body = JPEG in Bildschirmgroesse (vom Editor zugeschnitten),
+// ?delete=1 = zurueck zum eingebauten. Liegt auf der SD-Karte (falls gesteckt), sonst im Flash; gilt ab dem naechsten Start.
+static esp_err_t h_splash_get(httpd_req_t *req) {
+  std::string path = splash_custom_path();
+  FILE *f = path.empty() ? nullptr : fopen(path.c_str(), "rb");
+  if (!f) return send_err(req, "404 Not Found", "Kein eigenes Startbild");
+  httpd_resp_set_type(req, "image/jpeg");
+  httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
+  char *buf = (char *)malloc(8192);
+  size_t n;
+  while (buf && (n = fread(buf, 1, 8192, f)) > 0) {
+    if (httpd_resp_send_chunk(req, buf, n) != ESP_OK) break;
+  }
+  free(buf);
+  fclose(f);
+  return httpd_resp_send_chunk(req, nullptr, 0);
+}
+
+static esp_err_t h_splash_post(httpd_req_t *req) {
+  if (!splash_available()) return send_err(req, "400 Bad Request", "Diese Firmware hat kein Startbild");
+  if (query(req, "delete") == "1") {
+    unlink(SPLASH_SD_PATH);
+    unlink(SPLASH_LFS_PATH);
+    return send_ok(req);
+  }
+  size_t len = req->content_len;
+  if (len == 0 || len > BG_JPG_MAX) return send_err(req, "400 Bad Request", "Bild ist zu groß (höchstens 2 MB)");
+  bool on_sd = sd_ok();
+  uint64_t room = on_sd ? sd_free() : (uint64_t)(LittleFS.totalBytes() - LittleFS.usedBytes()) + std::max<long>(0, fs_size(SPLASH_LFS_PATH));
+  if (room < len + 128 * 1024) return send_err(req, "400 Bad Request", on_sd ? "SD-Karte ist voll" : "Zu wenig Speicher im Panel – SD-Karte einstecken");
+  size_t got;
+  char *buf = read_body(req, BG_JPG_MAX, got);
+  if (!buf) return send_err(req, "500 Internal Server Error", "Übertragung abgebrochen");
+  int w, h;
+  if (!bg_jpeg_size((const uint8_t *)buf, got, w, h) || w != LCD_H_RES || h != LCD_V_RES) {
+    heap_caps_free(buf);
+    return send_err(req, "400 Bad Request", "Bild muss ein JPEG in der Bildschirmgröße sein");
+  }
+  if (on_sd) fs_mkdirs(SD_DIR);
+  bool ok = fs_write(on_sd ? SPLASH_SD_PATH : SPLASH_LFS_PATH, buf, got);
+  heap_caps_free(buf);
+  if (!ok) return send_err(req, "500 Internal Server Error", on_sd ? "Schreiben auf die SD-Karte fehlgeschlagen" : "Speichern im Flash fehlgeschlagen");
+  unlink(on_sd ? SPLASH_LFS_PATH : SPLASH_SD_PATH);   // nur eine Kopie behalten
+  return send_ok(req);
+}
+
 // ---------------------------------------------------------------- Eigene Kachel-Symbole (PNG)
 #if WITH_USER_ICONS
 static esp_err_t h_icons_get(httpd_req_t *req) { return send_json(req, user_icons_json()); }
@@ -951,6 +1000,8 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   d["display"]["saver_recolor"] = st.saver_recolor;
   d["display"]["bar_min"] = st.bar_min;
   d["display"]["saver_logo"] = LittleFS.exists("/saver_logo.bin");
+  d["display"]["splash_ok"] = splash_available();
+  d["display"]["splash"] = !splash_custom_path().empty();
 #if UI_LEDRING
   d["display"]["ring_knob"] = st.ring_knob;
   d["display"]["ring_warn"] = st.ring_warn;
@@ -3354,6 +3405,8 @@ void web_start() {
 #endif
   reg("/api/bg", HTTP_GET, h_bg_get);
   reg("/api/bg", HTTP_POST, h_bg_post);
+  reg("/api/splash", HTTP_GET, h_splash_get);
+  reg("/api/splash", HTTP_POST, h_splash_post);
 #if WITH_USER_ICONS
   reg("/api/icons", HTTP_GET, h_icons_get);
   reg("/api/icons", HTTP_POST, h_icons_post);

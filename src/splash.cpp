@@ -8,6 +8,8 @@ void splash_step(int) {}
 void splash_tick() {}
 bool splash_active() { return false; }
 void splash_skip() {}
+bool splash_available() { return false; }
+std::string splash_custom_path() { return ""; }
 #else
 #include <Arduino.h>
 #include <lvgl.h>
@@ -24,6 +26,9 @@ void splash_skip() {}
 #include "settings.h"
 #include "z2m.h"
 #endif
+#if !PANEL_SATELLITE
+#include "sdcard.h"   // eigenes Startbild von der SD-Karte bzw. aus dem Flash
+#endif
 #if BOARD_P4
 #include "driver/jpeg_decode.h"   // ESP32-P4: JPEG-Decoder in Hardware (kein Decoder im ROM)
 #else
@@ -36,9 +41,9 @@ static uint16_t *s_px = nullptr;
 #if BOARD_P4
 // Hardware-Decoder: Eingang und Ausgang in DMA-faehigem Speicher (PSRAM), Breite/Hoehe auf 16 aufgerundet.
 // Kein Verkleinern – groesser als der Bildschirm wird abgelehnt.
-static bool decode(int &w, int &h) {
+static bool decode(const uint8_t *jpg, size_t len, int &w, int &h) {
   jpeg_decode_picture_info_t info;
-  if (jpeg_decoder_get_info(SPLASH_JPG, SPLASH_JPG_LEN, &info) != ESP_OK) return false;
+  if (jpeg_decoder_get_info(jpg, len, &info) != ESP_OK) return false;
   int sw = lv_disp_get_hor_res(nullptr), sh = lv_disp_get_ver_res(nullptr);
   if ((int)info.width > sw || (int)info.height > sh) return false;
   w = (info.width + 15) & ~15;
@@ -49,17 +54,17 @@ static bool decode(int &w, int &h) {
   if (jpeg_new_decoder_engine(&ec, &dec) != ESP_OK) return false;
   jpeg_decode_memory_alloc_cfg_t in_cfg = {JPEG_DEC_ALLOC_INPUT_BUFFER}, out_cfg = {JPEG_DEC_ALLOC_OUTPUT_BUFFER};
   size_t in_sz = 0, out_sz = 0;
-  uint8_t *in = (uint8_t *)jpeg_alloc_decoder_mem(SPLASH_JPG_LEN, &in_cfg, &in_sz);
+  uint8_t *in = (uint8_t *)jpeg_alloc_decoder_mem(len, &in_cfg, &in_sz);
   s_px = (uint16_t *)jpeg_alloc_decoder_mem((size_t)w * h * 2, &out_cfg, &out_sz);
   bool ok = false;
   if (in && s_px) {
-    memcpy(in, SPLASH_JPG, SPLASH_JPG_LEN);
+    memcpy(in, jpg, len);
     jpeg_decode_cfg_t dc = {};
     dc.output_format = JPEG_DECODE_OUT_FORMAT_RGB565;
     dc.rgb_order = JPEG_DEC_RGB_ELEMENT_ORDER_BGR;   // Little Endian wie LVGL
     dc.conv_std = JPEG_YUV_RGB_CONV_STD_BT601;
     uint32_t n = 0;
-    ok = jpeg_decoder_process(dec, &dc, in, SPLASH_JPG_LEN, (uint8_t *)s_px, out_sz, &n) == ESP_OK;
+    ok = jpeg_decoder_process(dec, &dc, in, len, (uint8_t *)s_px, out_sz, &n) == ESP_OK;
   }
   if (in) heap_caps_free(in);
   jpeg_del_decoder_engine(dec);
@@ -73,6 +78,8 @@ static bool decode(int &w, int &h) {
 
 #if !BOARD_P4
 struct Ctx {
+  const uint8_t *src = nullptr;
+  size_t len = 0;
   size_t pos = 0;
   uint16_t *dst = nullptr;
   int w = 0, h = 0;
@@ -80,8 +87,8 @@ struct Ctx {
 
 static UINT in_fn(JDEC *jd, BYTE *buf, UINT n) {
   Ctx *c = (Ctx *)jd->device;
-  if (n > SPLASH_JPG_LEN - c->pos) n = SPLASH_JPG_LEN - c->pos;
-  if (buf) memcpy(buf, SPLASH_JPG + c->pos, n);
+  if (n > c->len - c->pos) n = c->len - c->pos;
+  if (buf) memcpy(buf, c->src + c->pos, n);
   c->pos += n;
   return n;
 }
@@ -96,11 +103,13 @@ static UINT out_fn(JDEC *jd, void *bmp, JRECT *r) {
 }
 #endif
 
-static bool decode(int &w, int &h) {
+static bool decode(const uint8_t *jpg, size_t len, int &w, int &h) {
   void *work = heap_caps_malloc(4096, MALLOC_CAP_8BIT);
   if (!work) return false;
   JDEC jd;
   Ctx c;
+  c.src = jpg;
+  c.len = len;
   bool ok = false;
   if (jd_prepare(&jd, in_fn, work, 4096, &c) == JDR_OK) {
     int sw = lv_disp_get_hor_res(nullptr), sh = lv_disp_get_ver_res(nullptr);
@@ -177,11 +186,40 @@ static void close_now() {
   log_i("Startbild entfernt");
 }
 
+bool splash_available() { return true; }
+
+std::string splash_custom_path() {
+#if PANEL_SATELLITE
+  return "";
+#else
+  if (sd_ok() && fs_exists(SPLASH_SD_PATH)) return SPLASH_SD_PATH;
+  if (fs_exists(SPLASH_LFS_PATH)) return SPLASH_LFS_PATH;
+  return "";
+#endif
+}
+
 bool splash_show() {
   struct {
     int w = 0, h = 0;
   } c;
-  bool ok = decode(c.w, c.h);
+  bool ok = false;
+#if !PANEL_SATELLITE
+  // Eigenes Startbild: kurz ins PSRAM lesen, entpacken, gleich wieder freigeben
+  std::string own = splash_custom_path();
+  if (!own.empty()) {
+    size_t len = 0;
+    uint8_t *jpg = fs_read_all(own, BG_JPG_MAX, len);
+    if (jpg) {
+      ok = decode(jpg, len, c.w, c.h);
+      heap_caps_free(jpg);
+    }
+    if (ok)
+      log_i("Startbild: eigenes Bild %s", own.c_str());
+    else
+      log_w("Startbild: %s nicht lesbar – nehme das eingebaute", own.c_str());
+  }
+#endif
+  if (!ok) ok = decode(SPLASH_JPG, SPLASH_JPG_LEN, c.w, c.h);
   if (!ok) {
     log_w("Startbild: splash.jpg nicht lesbar (nur JPEG 'baseline')");
     return false;

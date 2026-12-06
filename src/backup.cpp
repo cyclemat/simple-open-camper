@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "esp_heap_caps.h"
 #include "nvs.h"
+#include "splash.h"
 
 static const char *BK_DIR = SD_DIR "/backup";
 // Alles, was das Panel per Preferences ablegt (settings.cpp, truma.cpp, victron.cpp, mopeka.cpp, shelly.cpp, cerbo.cpp)
@@ -218,6 +219,10 @@ bool backup_create(std::string &name, std::string &msg) {
     std::string src = std::string(LFS_MOUNT "/") + f;
     if (fs_exists(src)) ok &= fs_copy(src, dir + "/" + f);
   }
+  {   // eigenes Startbild (SD-Karte oder Flash)
+    std::string sp = splash_custom_path();
+    if (!sp.empty()) ok &= fs_copy(sp, dir + "/splash.jpg");
+  }
 
   JsonDocument nv;
   for (const char *ns : NVS_SPACES) nvs_dump(ns, nv[ns].to<JsonObject>());
@@ -275,6 +280,12 @@ bool backup_restore(const std::string &name, std::string &msg) {
     std::string src = dir + "/" + f, dst = std::string(LFS_MOUNT "/") + f;
     if (fs_exists(src)) ok &= fs_copy(src, dst);
     else unlink(dst.c_str());
+  }
+  {   // eigenes Startbild: aus der Sicherung oder keins
+    unlink(SPLASH_SD_PATH);
+    unlink(SPLASH_LFS_PATH);
+    std::string src = dir + "/splash.jpg";
+    if (fs_exists(src)) ok &= fs_copy(src, sd_ok() ? SPLASH_SD_PATH : SPLASH_LFS_PATH);
   }
 
   // Hintergruende: alte entfernen, die aus der Sicherung einspielen
