@@ -41,6 +41,8 @@ Bluetooth to the SCU (see above).
 
 ![Wiring Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
 
+![DB9 pinout on the RS232 converter](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_db9.svg)
+
 **Votronic wiring diagram (Display Link)** – details on the page [Votronic](EN-Votronic):
 
 ![Wiring Votronic Display Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)

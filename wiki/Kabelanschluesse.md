@@ -41,6 +41,8 @@ läuft nur per Bluetooth zur SCU (siehe oben).
 
 ![Anschlussplan Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
 
+![D-Sub-9-Belegung am RS232-Wandler](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_db9.svg)
+
 **Anschlussplan Votronic (Display-Link)** – Details auf der Seite [Votronic](Votronic):
 
 ![Anschlussplan Votronic Display-Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)

@@ -24,6 +24,11 @@
 
 ![Anschlussplan Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
 
+![D-Sub-9-Belegung am RS232-Wandler](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_db9.svg)
+
+**D-Sub 9 am Wandler (Standard-RS232):** Wandler mit Stecker (male): TX vom LSG an Pin 2, RX an Pin 3, Masse an
+Pin 5. Wandler mit Buchse (female): TX vom LSG an Pin 3, RX an Pin 2, Masse an Pin 5. Kommt nichts an: Pin 2 und 3 tauschen.
+
 **Grundregeln**
 
 - Die Pins des ESP32 vertragen nur **3,3 V**. Den Bus nie direkt anschließen: LIN (12 V) nur über einen

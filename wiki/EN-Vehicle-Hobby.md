@@ -24,6 +24,11 @@
 
 ![Wiring Hobby CI-BUS](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_cibus.svg)
 
+![DB9 pinout on the RS232 converter](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/hobby_db9.svg)
+
+**DB9 on the converter (standard RS232):** converter with a plug (male): LSG TX to pin 2, RX to pin 3, ground to
+pin 5. Converter with a socket (female): LSG TX to pin 3, RX to pin 2, ground to pin 5. Nothing received: swap pins 2 and 3.
+
 **Basic rules**
 
 - The ESP32 pins only tolerate **3.3 V**. Never connect the bus directly: LIN (12 V) only through a
