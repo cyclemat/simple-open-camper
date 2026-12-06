@@ -7,7 +7,8 @@
 - Gas- und Tanksensoren richtest du unter **Einstellungen → Gas/Heizung** ein (Editor: Reiter **Gas/Heizung**).
   Die Simarine-Tanksensoren stehen unter **Sensoren → Sensoren suchen**.
 - Kachel aufs Panel ziehen; Flaschentyp bzw. Tank stellst du in der Detailansicht der Kachel ein.
-- Tanksonden aus Edelstahl (Frisch-/Abwasser) hängen an einem Satelliten: [Tanksonden](Satelliten-Tanksonden).
+- Tanksonden aus Edelstahl (Frisch-/Abwasser) oder kontaktlose Füllstandssensoren XKC-Y25 *(Beta)* hängen an einem
+  Satelliten: [Tanksonden](Satelliten-Tanksonden).
   Tanks am Victron GX kommen über den [Cerbo GX](Victron-Cerbo-GX).
 
 ## Unterstützte Geräte

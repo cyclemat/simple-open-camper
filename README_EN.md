@@ -55,7 +55,7 @@ Assistant in between. You build the layout in the browser editor served by the p
 - 🔋 **Power, Victron and GX:** Victron via Bluetooth, Cerbo GX and other GX devices, GX display view, Votronic,
   batteries with Bluetooth BMS, on the CAN bus or RS485 cable, power stations with switchable outputs
 - 🧊 **Fridges:** compressor fridges (Alpicool, IceCube and others) – temperature, on/off and target temperature
-- ⛽ **Gas and tanks:** Truma LevelControl, Mopeka, Senso4s, SuperSense, Simarine STRx, tank probes on satellites
+- ⛽ **Gas and tanks:** Truma LevelControl, Mopeka, Senso4s, SuperSense, Simarine STRx, tank probes and contactless level sensors on satellites
 - 💡 **Lights and switches:** Zigbee direct (ESP32-H2 module), Zigbee2MQTT, Shelly, ESPHome/Tasmota, WLED, relays and
   dimmers on satellites
 - 🌡️ **Sensors and more:** BTHome, Ruuvi, SwitchBot, spirit level for caravans and motorhomes

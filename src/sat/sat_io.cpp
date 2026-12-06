@@ -231,7 +231,10 @@ static String adc_pins_text() {
 // ---------------------------------------------------------------- Einstellungen
 struct TankCfg {
   String name;
-  uint8_t mode = 0;          // 0 aus, 1 je Sonde ein GPIO, 2 Widerstandsleiter an einem Analog-Pin
+  // 0 aus, 1 je Sonde ein GPIO, 2 Widerstandsleiter an einem Analog-Pin,
+  // 3 kontaktlose Fuellstandssensoren (XKC-Y25-NPN): je Sensor ein GPIO, Signal gegen Masse bei Wasser
+  uint8_t mode = 0;
+  uint8_t cnt = 3;           // Modus 3: Zahl der Sensoren (1..SAT_IO_PROBES)
   int8_t pins[SAT_IO_PROBES];
   uint8_t pct[SAT_IO_PROBES];
   uint16_t mv[SAT_IO_PROBES];
@@ -242,7 +245,7 @@ struct TankCfg {
   TankCfg() {
     for (int i = 0; i < SAT_IO_PROBES; i++) {
       pins[i] = -1;
-      pct[i] = (uint8_t)((i + 1) * 20);
+      pct[i] = (uint8_t)min(100, (i + 1) * 20);
       mv[i] = 0;
     }
   }
@@ -581,9 +584,13 @@ static int adc_mv(int pin) {
   return (int)(sum / 16);
 }
 
+// Zahl der Sonden-Plaetze, die der Modus nutzt (Stangen und Widerstandsleiter 5, Sensoren nach Einstellung)
+static int tank_slots(const TankCfg &t) { return t.mode == 3 ? constrain((int)t.cnt, 1, SAT_IO_PROBES) : SAT_IO_RODS; }
+static bool tank_gpio(const TankCfg &t) { return t.mode == 1 || t.mode == 3; }
+
 static bool tank_used(const TankCfg &t) {
-  if (t.mode == 1)
-    for (int i = 0; i < SAT_IO_PROBES; i++)
+  if (tank_gpio(t))
+    for (int i = 0; i < tank_slots(t); i++)
       if (t.pins[i] >= 0) return true;
   return t.mode == 2 && t.apin >= 0;
 }
@@ -592,25 +599,30 @@ static void tank_measure(int i) {
   const TankCfg &c = s_cfg.tanks[i];
   TankState st;
   st.ms = millis();
-  if (c.mode == 1) {
-    // Sonden nur jetzt bestromen: Masse-Stange auf Low, Sonden mit Pull-up (bzw. Pull-down bei "Kontakt = High")
-    if (c.gnd >= 0) {
+  const int slots = tank_slots(c);
+  if (tank_gpio(c)) {
+    // Sonden nur jetzt bestromen: Masse-Stange auf Low, Sonden mit Pull-up (bzw. Pull-down bei "Kontakt = High").
+    // XKC-Y25-NPN (Modus 3): offener Kollektor, zieht bei Wasser gegen Masse – der interne Pull-up reicht.
+    if (c.mode == 1 && c.gnd >= 0) {
       pinMode(c.gnd, OUTPUT);
       digitalWrite(c.gnd, LOW);
     }
-    for (int p = 0; p < SAT_IO_PROBES; p++)
-      if (c.pins[p] >= 0) pinMode(c.pins[p], c.inv ? INPUT_PULLDOWN : INPUT_PULLUP);
+    // Modus 3: immer Pull-up (offener Kollektor kann nur gegen Masse ziehen); inv = Sensor meldet "trocken" mit Low
+    const bool pd = c.mode == 1 && c.inv;
+    const int wet = c.inv ? HIGH : LOW;
+    for (int p = 0; p < slots; p++)
+      if (c.pins[p] >= 0) pinMode(c.pins[p], pd ? INPUT_PULLDOWN : INPUT_PULLUP);
     delay(5);
     uint8_t votes[SAT_IO_PROBES] = {0};
     for (int r = 0; r < 3; r++) {
-      for (int p = 0; p < SAT_IO_PROBES; p++)
-        if (c.pins[p] >= 0 && (digitalRead(c.pins[p]) == (c.inv ? HIGH : LOW))) votes[p]++;
+      for (int p = 0; p < slots; p++)
+        if (c.pins[p] >= 0 && digitalRead(c.pins[p]) == wet) votes[p]++;
       delay(2);
     }
-    for (int p = 0; p < SAT_IO_PROBES; p++)
+    for (int p = 0; p < slots; p++)
       if (c.pins[p] >= 0) pinMode(c.pins[p], INPUT);   // stromlos bis zur naechsten Messung
-    if (c.gnd >= 0) pinMode(c.gnd, INPUT);
-    for (int p = 0; p < SAT_IO_PROBES; p++) {
+    if (c.mode == 1 && c.gnd >= 0) pinMode(c.gnd, INPUT);
+    for (int p = 0; p < slots; p++) {
       if (c.pins[p] < 0) continue;
       st.n++;
       if (votes[p] >= 2) st.probes |= 1 << p;
@@ -620,7 +632,7 @@ static void tank_measure(int i) {
     st.mv = adc_mv(c.apin);
     // naechstliegende Stufe der Widerstandsleiter
     int best = -1, best_d = abs(st.mv - (int)c.mv_empty);
-    for (int p = 0; p < SAT_IO_PROBES; p++) {
+    for (int p = 0; p < slots; p++) {
       if (!c.pct[p] || !c.mv[p]) continue;
       st.n++;
       int d = abs(st.mv - (int)c.mv[p]);
@@ -631,16 +643,16 @@ static void tank_measure(int i) {
     }
     // Kontakt an der getroffenen Stufe und allen niedrigeren
     if (best >= 0)
-      for (int p = 0; p < SAT_IO_PROBES; p++)
+      for (int p = 0; p < slots; p++)
         if (c.pct[p] && c.mv[p] && c.pct[p] <= c.pct[best]) st.probes |= 1 << p;
     st.ok = st.n > 0;
   }
   // hoechste Stufe mit Kontakt; unplausibel, wenn eine hoehere Sonde nass und eine niedrigere trocken ist
-  for (int p = 0; p < SAT_IO_PROBES; p++)
+  for (int p = 0; p < slots; p++)
     if (st.probes & (1 << p)) st.pct = max(st.pct, (int)c.pct[p]);
-  for (int a = 0; a < SAT_IO_PROBES; a++)
-    for (int b = 0; b < SAT_IO_PROBES; b++) {
-      bool used_b = c.mode == 1 ? c.pins[b] >= 0 : (c.pct[b] && c.mv[b]);
+  for (int a = 0; a < slots; a++)
+    for (int b = 0; b < slots; b++) {
+      bool used_b = tank_gpio(c) ? c.pins[b] >= 0 : (c.pct[b] && c.mv[b]);
       if ((st.probes & (1 << a)) && used_b && !(st.probes & (1 << b)) && c.pct[b] < c.pct[a]) st.odd = true;
     }
   Lock l;
@@ -748,8 +760,8 @@ static void apply_pins() {
   }
   for (int i = 0; i < SAT_IO_TANKS; i++) {
     const TankCfg &c = s_cfg.tanks[i];
-    if (c.mode == 1)
-      for (int p = 0; p < SAT_IO_PROBES; p++)
+    if (tank_gpio(c))
+      for (int p = 0; p < tank_slots(c); p++)
         if (c.pins[p] >= 0) pinMode(c.pins[p], INPUT);
     if (c.gnd >= 0) pinMode(c.gnd, INPUT);
     s_tank[i] = TankState();
@@ -793,6 +805,7 @@ static void cfg_to_json(JsonObject o) {
     JsonObject x = ta.add<JsonObject>();
     x["name"] = t.name;
     x["mode"] = t.mode;
+    x["cnt"] = t.cnt;
     JsonArray pins = x["pins"].to<JsonArray>(), pct = x["pct"].to<JsonArray>(), mv = x["mv"].to<JsonArray>();
     for (int i = 0; i < SAT_IO_PROBES; i++) {
       pins.add(t.pins[i]);
@@ -875,7 +888,8 @@ static void cfg_from_json(JsonObjectConst o, IoCfg &c) {
     JsonObjectConst x = ta[i];
     TankCfg &t = c.tanks[i];
     t.name = String((const char *)(x["name"] | "")).substring(0, 32);
-    t.mode = constrain((int)(x["mode"] | 0), 0, 2);
+    t.mode = constrain((int)(x["mode"] | 0), 0, 3);
+    t.cnt = constrain((int)(x["cnt"] | 3), 1, SAT_IO_PROBES);
     for (int p = 0; p < SAT_IO_PROBES; p++) {
       t.pins[p] = pin_of(x["pins"][p]);
       t.pct[p] = constrain((int)(x["pct"][p] | 0), 0, 100);
@@ -974,8 +988,10 @@ static String validate(const IoCfg &c) {
     const TankCfg &t = c.tanks[i];
     String n = "Tank " + String(i + 1);
     if (t.mode == 1) {
-      for (int p = 0; p < SAT_IO_PROBES; p++) use(t.pins[p], n + " Sonde " + String(p + 1), false, false);
+      for (int p = 0; p < SAT_IO_RODS; p++) use(t.pins[p], n + " Sonde " + String(p + 1), false, false);
       use(t.gnd, n + " Masse", true, false);
+    } else if (t.mode == 3) {
+      for (int p = 0; p < tank_slots(t); p++) use(t.pins[p], n + " Sensor " + String(p + 1), false, false);
     } else if (t.mode == 2) {
       use(t.apin, n + " Analog", false, true);
     }
@@ -1040,9 +1056,15 @@ static void cfg_save() {
   cfg_to_json(d.to<JsonObject>());
   String s;
   serializeJson(d, s);
+  // Als Blob: NVS-Texte duerfen hoechstens 4000 Byte lang sein, voll belegt (16 Relais, lange Namen) ist die
+  // Belegung groesser. Der alte Text-Schluessel "cfg" wird nur noch gelesen (Umstieg) und danach entfernt.
   Preferences p;
   p.begin("satio", false);
-  p.putString("cfg", s);
+  if (p.putBytes("cfgb", s.c_str(), s.length()) == s.length()) {
+    if (p.isKey("cfg")) p.remove("cfg");
+  } else {
+    log_e("Belegung (%u Byte) liess sich nicht speichern", (unsigned)s.length());
+  }
   p.end();
 }
 
@@ -1052,7 +1074,18 @@ void sat_io_begin() {
   s_nonce = esp_random();
   Preferences p;
   p.begin("satio", true);
-  String s = p.getString("cfg", "");
+  String s;
+  if (size_t n = p.isKey("cfgb") ? p.getBytesLength("cfgb") : 0) {
+    char *buf = (char *)malloc(n + 1);
+    if (buf) {
+      p.getBytes("cfgb", buf, n);
+      buf[n] = 0;
+      s = buf;
+      free(buf);
+    }
+  } else {
+    s = p.getString("cfg", "");   // gespeichert von aelteren Versionen
+  }
   uint32_t bits = SAT_IO_SWITCHES <= 8 ? p.getUChar("sw", 0) : p.getULong("swl", 0);
   p.getBytes("bri", s_bri, sizeof(s_bri));
   {
@@ -1109,10 +1142,10 @@ String sat_io_pin_owner(int pin) {
 #endif
   for (int i = 0; i < SAT_IO_TANKS; i++) {
     const TankCfg &t = s_cfg.tanks[i];
-    if (t.mode == 1) {
-      for (int p = 0; p < SAT_IO_PROBES; p++)
+    if (tank_gpio(t)) {
+      for (int p = 0; p < tank_slots(t); p++)
         if (t.pins[p] == pin) return "Tank " + String(i + 1);
-      if (t.gnd == pin) return "Tank " + String(i + 1) + " Masse";
+      if (t.mode == 1 && t.gnd == pin) return "Tank " + String(i + 1) + " Masse";
     } else if (t.mode == 2 && t.apin == pin) {
       return "Tank " + String(i + 1);
     }

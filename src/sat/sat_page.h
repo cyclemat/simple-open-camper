@@ -317,7 +317,11 @@ async function load(){try{const r=await fetch('/api/state');if(r.status===401){c
 // ---------------- Anschluesse (GPIO)
 let IO=null,PINS=[];
 const CLS=[['','Allgemein'],['temperature','Temperatur'],['humidity','Luftfeuchte'],['level','Füllstand'],['voltage','Spannung'],['pressure','Druck'],['current','Strom']];
-const P5=[0,1,2,3,4];
+const P5=[0,1,2,3,4],P8=[0,1,2,3,4,5,6,7];
+// Tank: genutzte Plaetze (Modus 3 = Fuellstandssensoren nach Anzahl, sonst 5) und Prozentstufen gleichmaessig verteilen
+const tSlots=t=>t.mode==3?Math.min(8,Math.max(1,t.cnt||3)):5;
+function tSpread(t){const n=tSlots(t);for(let p=0;p<n;p++)t.pct[p]=Math.round((p+1)*100/n)}
+function tFill(t){for(let p=0;p<tSlots(t);p++)if(t.pins[p]<0)t.pins[p]=freePin('in')}
 // Schalter-Art: 0 Schalter, 1 Dimmer, 2 Warm/Kaltweiss, 3 RGB, 4 RGBW; LTN = Zahl der Kanaele, LTC = Kanalnamen
 const LT=[[0,'Schalter (Relais, an/aus)'],[1,'Dimmer einfarbig (PWM)'],[2,'Licht Warm-/Kaltweiß (2 Kanäle)'],[3,'Licht RGB (3 Kanäle)'],[4,'Licht RGBW (4 Kanäle)']];
 const LTN=[1,1,2,3,4],LTC=[[],[],['Kaltweiß','Warmweiß'],['Rot','Grün','Blau'],['Rot','Grün','Blau','Weiß']],LTK=['pin','p2','p3','p4'];
@@ -325,7 +329,7 @@ function ltFill(x){for(let k=1;k<LTN[x.lt];k++)if(!(x[LTK[k]]>=0)){x[LTK[k]]=-1;
 function hexHs(h){const r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let hu=0;
  if(d){hu=mx==r?((g-b)/d)%6:mx==g?(b-r)/d+2:(r-g)/d+4;hu=Math.round(hu*60);if(hu<0)hu+=360}return [hu,mx?Math.round(d/mx*100):0]}
 function hsHex(h,s){const f=n=>{const k=(n+h/60)%6;return Math.round(255*(1-s/100*Math.max(0,Math.min(k,4-k,1))))};return '#'+[f(5),f(3),f(1)].map(v=>v.toString(16).padStart(2,'0')).join('')}
-function ioUsed(){const u=new Set(),C=IO;C.tanks.forEach(t=>{if(t.mode==1){t.pins.forEach(p=>p>=0&&u.add(p));t.gnd>=0&&u.add(t.gnd)}if(t.mode==2&&t.apin>=0)u.add(t.apin)});if(C.ow_pin>=0)u.add(C.ow_pin);C.analog.forEach(a=>a.pin>=0&&u.add(a.pin));if(C.mpu.on){u.add(C.mpu.sda);u.add(C.mpu.scl)}C.switches.forEach(x=>{if(x.pin<0)return;u.add(x.pin);if(x.lt>=2)[x.p2,x.p3,x.p4].slice(0,LTN[x.lt]-1).forEach(p=>p>=0&&u.add(p))});C.inputs.forEach(x=>x.pin>=0&&u.add(x.pin));return u}
+function ioUsed(){const u=new Set(),C=IO;C.tanks.forEach(t=>{if(t.mode==1||t.mode==3){t.pins.slice(0,tSlots(t)).forEach(p=>p>=0&&u.add(p));t.mode==1&&t.gnd>=0&&u.add(t.gnd)}if(t.mode==2&&t.apin>=0)u.add(t.apin)});if(C.ow_pin>=0)u.add(C.ow_pin);C.analog.forEach(a=>a.pin>=0&&u.add(a.pin));if(C.mpu.on){u.add(C.mpu.sda);u.add(C.mpu.scl)}C.switches.forEach(x=>{if(x.pin<0)return;u.add(x.pin);if(x.lt>=2)[x.p2,x.p3,x.p4].slice(0,LTN[x.lt]-1).forEach(p=>p>=0&&u.add(p))});C.inputs.forEach(x=>x.pin>=0&&u.add(x.pin));return u}
 const fits=(p,need)=>(need!='out'||p.out)&&(need!='adc'||p.adc);
 function freePin(need){const u=ioUsed();const f=PINS.filter(p=>!u.has(p.pin)&&fits(p,need));return (f.find(p=>!p.note)||f[0]||{pin:-1}).pin}
 function pinSel(k,v,need,opt){const u=ioUsed();return `<select data-k="${k}" data-n data-r>${opt?`<option value="-1" ${v<0?'selected':''}>– keiner –</option>`:''}${PINS.filter(p=>fits(p,need)).map(p=>`<option value="${p.pin}" ${p.pin==v?'selected':''}>${p.label||'GPIO '+p.pin}${u.has(p.pin)&&p.pin!=v?' (belegt)':''}${p.note?' – '+esc(p.note):''}</option>`).join('')}</select>`}
@@ -337,14 +341,19 @@ const sel=(k,v,opts,r)=>`<select data-k="${k}" ${r?'data-r':''} ${typeof opts[0]
 function setK(k,v){const ps=k.split('.');let o=IO;for(let i=0;i<ps.length-1;i++)o=o[ps[i]];o[ps[ps.length-1]]=v}
 function ioRender(){const C=IO;$('#ioInt').value=C.interval;$('#ioTInt').value=C.tank_interval;let h='';
  // Tanks
- h+='<h2 class="sec">Tanks mit Sonden</h2><p class="hint">Bis zu 5 Sonden (Stangen verschiedener Länge) je Tank. Jede Sonde bekommt ihre Prozentstufe; angezeigt wird die höchste Stufe mit Wasserkontakt. Die Sonden werden nur zum Messen kurz bestromt.</p>';
+ h+='<h2 class="sec">Tanks mit Sonden oder Füllstandssensoren</h2><p class="hint">Je Tank bis zu 5 Sonden (Stangen verschiedener Länge) oder bis zu 8 kontaktlose Füllstandssensoren (XKC-Y25, außen am Tank). Jede Sonde bzw. jeder Sensor bekommt seine Prozentstufe; angezeigt wird die höchste Stufe, die Wasser meldet – am Panel als ein Tank mit %. Die Sonden werden nur zum Messen kurz bestromt.</p>';
  C.tanks.forEach((t,i)=>{if(!t.mode)return;const b=`tanks.${i}`;
   h+=`<div class="io"><div class="ioh"><b>Tank ${i+1}</b><span class="live" id="lt${i}"></span><button class="d s" data-iodel="tank:${i}">Entfernen</button></div>
-  <div class="row">${fld('Name',inp(b+'.name',t.name,'maxlength="32" placeholder="z. B. Frischwasser"'))}${fld('Anschluss',sel(b+'.mode',t.mode,[[1,'je Sonde ein GPIO'],[2,'Widerstandsleiter an einem Analog-Pin']],1))}</div>`;
+  <div class="row">${fld('Name',inp(b+'.name',t.name,'maxlength="32" placeholder="z. B. Frischwasser"'))}${fld('Anschluss',sel(b+'.mode',t.mode,[[1,'je Sonde ein GPIO'],[2,'Widerstandsleiter an einem Analog-Pin'],[3,'Füllstandssensoren XKC-Y25 (kontaktlos)']],1))}</div>`;
   if(t.mode==1){
    h+=`<div class="row">${fld('Masse-Stange an GPIO (optional)',pinSel(b+'.gnd',t.gnd,'out',1))}${fld('Kontakt bedeutet',sel(b+'.inv',t.inv?1:0,[[0,'Low – Sonde gegen Masse'],[1,'High – Modul mit Ausgang']]))}</div>`;
    h+=P5.map(p=>`<div class="pr"><span class="lbl">Sonde ${p+1}</span>${fld('GPIO',pinSel(`${b}.pins.${p}`,t.pins[p],'in',1))}${fld('Stufe in %',nin(`${b}.pct.${p}`,t.pct[p],'min="0" max="100"'),'flex:.5')}</div>`).join('');
    {const np=PINS.filter(p=>!p.pull).map(p=>p.pin);h+='<p class="hint">Gemeinsame Stange an GND (oder an den Masse-GPIO).'+(np.length?` GPIO ${np.join(', ')} brauchen einen externen Pull-up (z. B. 47 kΩ an 3,3 V).`:'')+'</p>'}
+  }else if(t.mode==3){
+   const n=tSlots(t);
+   h+=`<div class="row">${fld('Anzahl Sensoren',sel(b+'.cnt',n,P8.map(p=>[p+1,String(p+1)]),1))}${fld('Signal bei Wasser',sel(b+'.inv',t.inv?1:0,[[0,'Low – Standard (NPN)'],[1,'High – Logik vertauscht']]))}</div>`;
+   h+=P8.slice(0,n).map(p=>`<div class="pr"><span class="lbl">Sensor ${p+1}</span>${fld('GPIO',pinSel(`${b}.pins.${p}`,t.pins[p],'in',1))}${fld('Füllstand in %',nin(`${b}.pct.${p}`,t.pct[p],'min="0" max="100"'),'flex:.5')}</div>`).join('');
+   {const np=PINS.filter(p=>!p.pull).map(p=>p.pin);h+='<p class="hint">Sensor 1 sitzt unten, der letzte oben. XKC-Y25-NPN: braun an +5…24 V, blau an GND (gemeinsame Masse mit dem Satelliten), gelb an den GPIO – der interne Pull-up genügt. Am GPIO dürfen nie mehr als 3,3 V anliegen: vorher ohne GPIO nachmessen; zeigt Gelb gegen GND die Versorgungsspannung, eine Diode dazwischen setzen (Kathode zum Sensor). Meldet der Sensor genau verkehrt herum, „Signal bei Wasser“ umstellen.'+(np.length?` GPIO ${np.join(', ')} brauchen einen externen Pull-up (z. B. 10 kΩ an 3,3 V).`:'')+'</p>'}
   }else{
    h+=`<div class="row">${fld('Analog-Pin',pinSel(b+'.apin',t.apin,'adc',1))}${fld('Spannung ohne Kontakt (mV)',nin(b+'.mv_empty',t.mv_empty,'min="0" max="3300"'))}<button class="s" style="flex:none;align-self:center" data-cap="${b}.mv_empty|tank:${i}">übernehmen</button></div>`;
    h+=P5.map(p=>`<div class="pr"><span class="lbl">Sonde ${p+1}</span>${fld('Stufe in %',nin(`${b}.pct.${p}`,t.pct[p],'min="0" max="100"'),'flex:.5')}${fld('Spannung (mV)',nin(`${b}.mv.${p}`,t.mv[p],'min="0" max="3300"'))}<button class="s" style="flex:none;margin-bottom:10px" data-cap="${b}.mv.${p}|tank:${i}">übernehmen</button></div>`).join('');
@@ -399,8 +408,8 @@ function ioRender(){const C=IO;$('#ioInt').value=C.interval;$('#ioTInt').value=C
  $('#ioBody').innerHTML=h;ioLive()}
 const fmt=(v,d)=>v==null?'–':(+v).toFixed(d).replace('.',',');
 function ioLive(){if(!IO||!S||!S.io)return;const L=S.io;
- IO.tanks.forEach((t,i)=>{const e=$('#lt'+i);if(!e)return;const x=L.tanks[i];const used=P5.filter(p=>t.mode==1?t.pins[p]>=0:(t.pct[p]&&t.mv[p]));
-  e.innerHTML=x.ok?`<b style="color:var(--tx)">${x.pct} %</b> `+used.map(p=>`<span title="Sonde ${p+1}" style="color:${x.probes>>p&1?'var(--ac)':'var(--tx2)'}">${x.probes>>p&1?'●':'○'}</span>`).join('')+(t.mode==2?` · ${x.mv} mV`:'')+(x.odd?' · <span style="color:var(--warn)">unplausibel</span>':''):(t.mode==2&&x.mv>=0?x.mv+' mV':'noch keine Messung')});
+ IO.tanks.forEach((t,i)=>{const e=$('#lt'+i);if(!e)return;const x=L.tanks[i];const used=(t.mode==3?P8.slice(0,tSlots(t)):P5).filter(p=>t.mode==2?(t.pct[p]&&t.mv[p]):t.pins[p]>=0),sw=t.mode==3?'Sensor':'Sonde';
+  e.innerHTML=x.ok?`<b style="color:var(--tx)">${x.pct} %</b> `+used.map(p=>`<span title="${sw} ${p+1}" style="color:${x.probes>>p&1?'var(--ac)':'var(--tx2)'}">${x.probes>>p&1?'●':'○'}</span>`).join('')+(t.mode==2?` · ${x.mv} mV`:'')+(x.odd?' · <span style="color:var(--warn)">unplausibel</span>':''):(t.mode==2&&x.mv>=0?x.mv+' mV':'noch keine Messung')});
  IO.ds.forEach((d,i)=>{const e=$('#ld'+i);if(e)e.textContent=L.ds[i].ok?fmt(L.ds[i].t,1)+' °C':'keine Antwort'});
  IO.analog.forEach((a,i)=>{const e=$('#la'+i);if(e)e.textContent=L.analog[i].mv<0?'noch keine Messung':L.analog[i].mv+' mV → '+fmt(L.analog[i].v,a.dec)+' '+(a.unit||'')});
  const m=$('#lm');if(m)m.innerHTML=L.mpu.ok?(L.mpu.x!=null?`längs ${fmt(L.mpu.x,1)}° · quer ${fmt(L.mpu.y,1)}°`+(L.mpu.moving?' · <span style="color:var(--warn)">bewegt sich – Wert gehalten</span>':''):'misst …'):`<span style="color:var(--err)">${esc(L.mpu.error||'nicht gespeichert')}</span>`;
@@ -412,6 +421,7 @@ function ioLive(){if(!IO||!S||!S.io)return;const L=S.io;
 async function ioLoad(){try{const r=await (await fetch('/api/io')).json();IO=r.config;PINS=r.pins;ioRender();if(window.snRender)snRender()}catch(e){$('#ioBody').innerHTML='<p class="hint">Belegung konnte nicht geladen werden.</p>'}}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.k||!IO)return;let v=t.type=='checkbox'?t.checked:('n' in t.dataset)?+t.value:t.value;
  if(t.dataset.k.endsWith('.inv')&&t.tagName=='SELECT'||t.dataset.k.endsWith('.low'))v=!!+t.value;setK(t.dataset.k,v);
+ {const m=t.dataset.k.match(/^tanks\.(\d+)\.(mode|cnt)$/);if(m){const x=IO.tanks[+m[1]];if(m[2]=='mode'&&v==3){x.gnd=-1;tSpread(x);tFill(x)}else if(m[2]=='mode'){for(let p=5;p<x.pins.length;p++)x.pins[p]=-1}else{for(let p=v;p<x.pins.length;p++)x.pins[p]=-1;tSpread(x);tFill(x)}}}
  if(/^switches\.\d+\.lt$/.test(t.dataset.k)){const x=IO.switches[+t.dataset.k.split('.')[1]];x.pwm=v>=1;ltFill(x)}if('r' in t.dataset||t.type=='checkbox'&&(t.dataset.k=='mpu.on'||t.dataset.k=='mpu.still'))ioRender()});
 $('#ioInt').onchange=e=>IO&&(IO.interval=+e.target.value);$('#ioTInt').onchange=e=>IO&&(IO.tank_interval=+e.target.value);
 $('#bIoSave').onclick=()=>post('/api/io',IO).then(()=>{toast('Belegung gespeichert.');ioLoad();if(window.olLoad)olLoad();setTimeout(load,800)}).catch(e=>toast(e.message,true));
@@ -425,7 +435,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   if(d.ioadd=='input'){const x=C.inputs.find(x=>x.pin<0);x.pin=freePin('in');if(x.pin<0)return toast('Kein GPIO mehr frei',true)}
   ioRender();toast('Hinzugefügt – Pin prüfen und „Belegung speichern“.')}
  if(d.iodel){const [k,i]=d.iodel.split(':');const C=IO;
-  if(k=='tank'){C.tanks[i].mode=0;C.tanks[i].pins=[-1,-1,-1,-1,-1];C.tanks[i].gnd=-1;C.tanks[i].apin=-1}
+  if(k=='tank'){C.tanks[i].mode=0;C.tanks[i].pins=C.tanks[i].pins.map(()=>-1);C.tanks[i].gnd=-1;C.tanks[i].apin=-1}
   if(k=='ds'){C.ds[i].addr='';C.ds[i].name=''}
   if(k=='analog')C.analog[i].pin=-1;if(k=='switch')C.switches[i].pin=-1;if(k=='input')C.inputs[i].pin=-1;
   ioRender();toast('Entfernt – mit „Belegung speichern“ übernehmen.')}

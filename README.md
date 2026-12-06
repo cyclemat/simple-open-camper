@@ -55,7 +55,7 @@ Assistant dazwischen. Das Layout baust du im Browser-Editor, den das Panel selbs
 - 🔋 **Strom, Victron und GX:** Victron per Bluetooth, Cerbo GX und andere GX-Geräte, GX-Display-Ansicht, Votronic,
   Akkus mit Bluetooth-BMS, am CAN-Bus oder RS485-Kabel, Power Stations mit schaltbaren Ausgängen
 - 🧊 **Kühlboxen:** Kompressor-Kühlboxen (Alpicool, IceCube u. a.) – Temperatur, Ein/Aus und Solltemperatur
-- ⛽ **Gas und Tanks:** Truma LevelControl, Mopeka, Senso4s, SuperSense, Simarine STRx, Tanksonden am Satelliten
+- ⛽ **Gas und Tanks:** Truma LevelControl, Mopeka, Senso4s, SuperSense, Simarine STRx, Tanksonden und kontaktlose Füllstandssensoren am Satelliten
 - 💡 **Licht und Schalter:** Zigbee direkt (ESP32-H2-Modul), Zigbee2MQTT, Shelly, ESPHome/Tasmota, WLED, Relais und
   Dimmer an Satelliten
 - 🌡️ **Sensoren und mehr:** BTHome, Ruuvi, SwitchBot, Wasserwaage für Wohnwagen und Reisemobil

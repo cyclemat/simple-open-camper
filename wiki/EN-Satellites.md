@@ -14,7 +14,7 @@ one antenna there) and bridges distances Bluetooth alone cannot cover.
 | [Chips and boards](EN-Satellite-Boards) | supported ESP32, ESP32-C3 with OLED, 16-channel relay board, 4-channel MOSFET board |
 | [Setup](EN-Satellite-Setup) | flashing, connecting to the panel with the button, the satellite's own Wi-Fi |
 | [Wiring (with pictures)](EN-Satellite-Wiring) | DS18B20, tank probes, relays, buttons, analog, MPU-6050 |
-| [Tank probes](EN-Satellite-Tank-Probes) | stainless steel rods, resistor ladder, protection against corrosion |
+| [Tank probes](EN-Satellite-Tank-Probes) | stainless steel rods, resistor ladder, protection against corrosion, contactless XKC-Y25 sensors |
 | [Calming the tilt](EN-Satellite-Tilt) | filter stages for the MPU-6050 |
 | [Spirit level](EN-Spirit-Level) | what the panel makes of the tilt |
 
@@ -26,7 +26,7 @@ one antenna there) and bridges distances Bluetooth alone cannot cover.
 | 🔋 Batteries, power stations, Renogy, sensors *(Beta)* | via Bluetooth, up to 6 devices | the same battery module as in the panel: all values, power station outputs switchable. Only ESP32-C3, -C6 and -S3 (not enough internal memory on the classic ESP32) |
 | 🔥 Diesel heater, ❄️ cool box *(Beta)* | via Bluetooth | controllable from the panel (on/off, level or set point); part of the battery module, so only ESP32-C3, -C6 and -S3 |
 | 🔥 Heater on the LIN bus *(Beta)* | Truma CP Plus, Truma Combi direct, Alde Compact | LIN transceiver on a serial port; on the panel a heater tile with control page |
-| 💧 [Tank probes](EN-Satellite-Tank-Probes) | up to 4 tanks, up to 5 probes each | rods of different lengths, each with its own percentage step |
+| 💧 [Tank probes](EN-Satellite-Tank-Probes) | up to 4 tanks, up to 5 probes or 8 level sensors each | rods of different lengths or contactless sensors (XKC-Y25, beta), each with its own percentage step |
 | 🌡️ DS18B20 | up to 8 sensors on one GPIO | 1-Wire, search sensors with a button, offset per sensor |
 | 📈 Analog | up to 4 inputs (ADC1, see [chips](EN-Satellite-Boards)) | two points to convert mV into the value |
 | 📐 MPU-6050 (GY-521) – [spirit level](EN-Spirit-Level) | tilt, lengthwise and crosswise | zero point via button, [smoothing](EN-Satellite-Tilt) |

@@ -17,6 +17,9 @@ Pull-ups sind im Chip. Details: [Tanksonden](Satelliten-Tanksonden).
 
 ![Tanksonden am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_tanksonden.svg)
 
+**Füllstandssensoren XKC-Y25-NPN** *(Beta)* – kontaktlos außen am Tank: braun an +5…24 V, blau an GND, gelb an
+einen GPIO (interner Pull-up). Nie mehr als 3,3 V am GPIO – vorher nachmessen. Details: [Tanksonden](Satelliten-Tanksonden#kontaktlose-füllstandssensoren-xkc-y25-npn-beta).
+
 **Relais, Taster, Analog** – Relais-Modul an einen GPIO (Versorgung des Moduls meist 5 V), Kontakt oder Taster
 zwischen GPIO und GND (Pull-up intern), Spannungen über einen Spannungsteiler an einen Analog-Pin (ADC1, siehe
 [Chips und Platinen](Satelliten-Platinen)). Im Web-IF trägst du für Analog zwei Punkte ein (mV → Wert), z. B. 0 mV = 0 V und 2600 mV = 15 V.

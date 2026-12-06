@@ -7,7 +7,8 @@
 - Gas and tank sensors are set up under **Settings → Gas/Heating** (editor: **Gas/Heating** tab). The Simarine
   tank sensors are under **Sensors → Search sensors**.
 - Drag the tile onto the panel; choose the bottle type or tank in the tile's detail view.
-- Stainless steel tank probes (fresh/grey water) go on a satellite: [Tank probes](EN-Satellite-Tank-Probes).
+- Stainless steel tank probes (fresh/grey water) or contactless XKC-Y25 level sensors *(beta)* go on a satellite:
+  [Tank probes](EN-Satellite-Tank-Probes).
   Tanks on a Victron GX come in via the [Cerbo GX](EN-Victron-Cerbo-GX).
 
 ## Supported devices

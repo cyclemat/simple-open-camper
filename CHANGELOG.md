@@ -5,6 +5,18 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.28 – in Arbeit
 
+**Neu**
+- 💧 **Satellit: kontaktlose Füllstandssensoren XKC-Y25-NPN** *(Beta, an keinem Sensor getestet)*: Neuer Anschluss
+  bei den Tanks. Anzahl Sensoren (1–8) wählen, jeder bekommt einen GPIO und einen Prozentwert (Vorschlag gleichmäßig
+  verteilt, freie GPIOs werden vorbelegt). Am Panel erscheint ein Tank mit dem Wert des höchsten Sensors mit Wasser.
+  Signal „Low bei Wasser“ (Standard) oder vertauscht.
+
+**Behoben**
+- 💧 **Satellit:** Die Belegung (Tanks, Fühler, Schalter, Eingänge …) wird jetzt als Blob gespeichert. Als Text durfte
+  sie höchstens 4000 Byte lang sein – mit 16 Relais und langen Namen konnte das Speichern still scheitern (berechnet,
+  nicht beobachtet). Alte
+  Einstellungen werden übernommen; nach einem Zurückflashen auf eine ältere Version ist die Belegung neu einzurichten.
+
 **Verbessert**
 - 🔋 **Liontron** *(Beta, an keinem Akku getestet)* (#9): Das Panel wertet jetzt auch Lade- und Entladefreigabe, die
   Schutzmeldungen (Zelle/Akku zu hoch oder zu tief, zu warm, zu kalt, Überstrom, Sperre – als Alarmcode) und das

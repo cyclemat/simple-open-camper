@@ -17,6 +17,9 @@ inside the chip. Details: [Tank probes](EN-Satellite-Tank-Probes).
 
 ![Tank probes on the satellite](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_tanksonden.svg)
 
+**Level sensors XKC-Y25-NPN** *(beta)* – contactless on the outside of the tank: brown to +5…24 V, blue to GND,
+yellow to a GPIO (internal pull-up). Never more than 3.3 V on the GPIO – measure first. Details: [Tank probes](EN-Satellite-Tank-Probes#contactless-level-sensors-xkc-y25-npn-beta).
+
 **Relays, buttons, analog** – relay module on a GPIO (the module is usually powered with 5 V), contact or button
 between GPIO and GND (internal pull-up), voltages through a voltage divider to an analog pin (ADC1, see
 [chips and boards](EN-Satellite-Boards)). For analog you enter two points in the web UI (mV → value), e.g. 0 mV = 0 V

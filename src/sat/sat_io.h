@@ -17,7 +17,8 @@
 #include "../sat_proto.h"
 
 #define SAT_IO_TANKS 4
-#define SAT_IO_PROBES 5
+#define SAT_IO_PROBES 8        // Fuellstandssensoren (XKC-Y25) je Tank; Sonden-Stangen und Widerstandsleiter nutzen 5
+#define SAT_IO_RODS 5
 #define SAT_IO_DS 8
 #define SAT_IO_ANALOG 4
 #ifndef SAT_IO_SWITCHES

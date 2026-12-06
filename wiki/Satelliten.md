@@ -14,7 +14,7 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 | [Chips und Platinen](Satelliten-Platinen) | unterstützte ESP32, ESP32-C3 mit OLED, 16-fach-Relaisplatine, 4-Kanal-MOSFET-Platine |
 | [Einrichten](Satelliten-Einrichten) | Firmware aufspielen, per Knopf mit dem Panel verbinden, eigenes WLAN des Satelliten |
 | [Anschließen (mit Bildern)](Satelliten-Anschliessen) | DS18B20, Tanksonden, Relais, Taster, Analog, MPU-6050 |
-| [Tanksonden](Satelliten-Tanksonden) | Edelstahl-Stangen, Widerstandsleiter, Schutz gegen Korrosion |
+| [Tanksonden](Satelliten-Tanksonden) | Edelstahl-Stangen, Widerstandsleiter, Schutz gegen Korrosion, kontaktlose Sensoren XKC-Y25 |
 | [Neigung beruhigen](Satelliten-Neigung) | Filterstufen für den MPU-6050 |
 | [Wasserwaage](Wasserwaage) | was das Panel aus der Neigung macht |
 
@@ -26,7 +26,7 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 | 🔋 Akkus, Power Stations, Renogy, Sensoren *(Beta)* | per Bluetooth, bis 6 Geräte | dasselbe Akku-Modul wie im Panel: alle Werte, Power-Station-Ausgänge schaltbar. Nur ESP32-C3, -C6 und -S3 (beim klassischen ESP32 reicht der interne Speicher nicht) |
 | 🔥 Dieselheizung, ❄️ Kühlbox *(Beta)* | per Bluetooth | am Panel bedienbar (Ein/Aus, Stufe bzw. Soll); gehört zum Akku-Modul, also nur ESP32-C3, -C6 und -S3 |
 | 🔥 Heizung am LIN-Bus *(Beta)* | Truma CP Plus, Truma Combi direkt, Alde Compact | LIN-Transceiver an einer seriellen Schnittstelle; am Panel Heizungskachel mit Bedienseite |
-| 💧 [Tanksonden](Satelliten-Tanksonden) | bis 4 Tanks, je bis 5 Sonden | Stangen verschiedener Länge, jede mit eigener Prozentstufe |
+| 💧 [Tanksonden](Satelliten-Tanksonden) | bis 4 Tanks, je bis 5 Sonden oder 8 Füllstandssensoren | Stangen verschiedener Länge oder kontaktlose Sensoren (XKC-Y25, Beta), jede mit eigener Prozentstufe |
 | 🌡️ DS18B20 | bis 8 Fühler an einem GPIO | 1-Wire, Fühler per Knopf suchen, Korrektur je Fühler |
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe [Chips](Satelliten-Platinen)) | zwei Punkte zum Umrechnen von mV in den Wert |
 | 📐 MPU-6050 (GY-521) – [Wasserwaage](Wasserwaage) | Neigung längs und quer | Nullpunkt per Knopf, [Beruhigung](Satelliten-Neigung) |
