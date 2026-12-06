@@ -77,6 +77,13 @@ Switch it on in the browser editor with **“Victron overview on the round displ
 4. Optional: hide single tanks and sensors under **Levels**, and choose “Show only the settings icon” under
    **Settings → Display** – then the page tabs and the clock disappear and you switch pages by swiping.
 
+### In the live view and the app *(from 0.2.29, beta)*
+
+The Victron page also appears in the **live view** (`http://<panel>/live`) and in the **S.O.C. Live** app with real
+values: **Brief**, **Overview**, **Levels** and **Notifications** (with acknowledge) as on the panel. Tapping a box shows
+all values of the device. The **GX settings** are only available on the panel. The same applies to a
+**“Whole page: Heater”** page: in the live view it shows the heater with values and controls.
+
 ---
 
 ← Back to [Victron](EN-Victron)

@@ -18,6 +18,9 @@
 ## Besonderheiten
 
 - Für die Fehlersuche schreibt das Panel bei eingeschaltetem Debug-Log jede Abfrage und die Register ins Log.
+- **AFERIY P300** *(ab 0.2.29, Beta)*: meldet die Ausgangsleistung nicht in Register 20, sondern die DC-Leistung in
+  Register 39 (W) und 8 (0,1 W). Das Panel nimmt sie, wenn Register 20 leer ist und beide zusammenpassen. Wo die
+  AC-Ausgangsleistung steht, ist noch offen (Log mit AC-Verbraucher bekannter Leistung hilft).
 
 ## Protokoll
 

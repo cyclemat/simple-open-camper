@@ -6,6 +6,11 @@
 #include <algorithm>
 #include <deque>
 #include <ArduinoJson.h>
+#include "../layout.h"
+#include "../user_icons.h"
+#include "ui_gxov.h"
+#include "ui_heatpage.h"
+#include "../cerbo.h"
 
 namespace {
 struct Cmd {
@@ -22,6 +27,8 @@ uint32_t s_snap_ms = 0, s_snap_ver = 0;
 volatile uint32_t s_want_ms = 0;   // letzte Abfrage
 std::string s_detail;              // offenes Detail-Fenster (unter s_mx)
 uint32_t s_detail_ms = 0;
+std::string s_full;                // ganze Seite in der Live-Ansicht: "gx" / "heat" (unter s_mx)
+uint32_t s_full_ms = 0;
 
 void ensure_mx() {
   if (!s_mx) {
@@ -35,6 +42,12 @@ void ensure_mx() {
 void build_snapshot() {
   JsonDocument d;
   d["v"] = ++s_snap_ver;
+  // Stand von Layout (Kacheln, Seiten, Hintergruende) und eigenen Symbolen: aendert er sich, holt die Live-Ansicht
+  // das Layout bzw. die Bilder neu, statt bis zum Neuladen der Seite den alten Stand zu zeigen
+  d["lr"] = layout_version();
+#if WITH_USER_ICONS
+  d["iv"] = user_icons_version();
+#endif
   JsonObject t = d["t"].to<JsonObject>();
   for (const std::string &k : ui_tile_keys()) {
     if (t[k].is<JsonObject>()) continue;   // gleiche Kachel auf mehreren Seiten
@@ -61,7 +74,14 @@ void build_snapshot() {
   }
   xSemaphoreTake(s_mx, portMAX_DELAY);
   std::string dk = millis() - s_detail_ms < 10000 ? s_detail : std::string();
+  std::string full = millis() - s_full_ms < 10000 ? s_full : std::string();
   xSemaphoreGive(s_mx);
+#if WITH_GXOV && !UI_ROUND
+  if (full == "gx") d["gx"] = serialized(ui_gxov_live_json());
+#endif
+#if WITH_HEATPAGE
+  if (full == "heat") d["hk"] = ui_heatpage_key();
+#endif
   if (!dk.empty()) {
     std::string nm;
     auto rows = ui_tile_rows(dk, &nm);
@@ -82,10 +102,15 @@ void build_snapshot() {
 }
 }  // namespace
 
-std::string ui_live_snapshot(const std::string &detail) {
+std::string ui_live_snapshot(const std::string &detail, const std::string &full) {
   ensure_mx();
   s_want_ms = millis() | 1;
   xSemaphoreTake(s_mx, portMAX_DELAY);
+  if (full == "gx" || full == "heat") {
+    if (full != s_full || millis() - s_full_ms >= 10000) s_snap_ms = 0;   // neue Seite: gleich neu bauen
+    s_full = full;
+    s_full_ms = millis();
+  }
   if (!detail.empty()) {
     bool fresh = detail != s_detail;
     s_detail = detail;
@@ -98,7 +123,7 @@ std::string ui_live_snapshot(const std::string &detail) {
 }
 
 bool ui_live_queue(const std::string &key, char a, int value) {
-  if (key.empty() || !strchr("tbhcml", a)) return false;
+  if (key.empty() || !strchr("tbhcmln", a)) return false;
   ensure_mx();
   xSemaphoreTake(s_mx, portMAX_DELAY);
   bool ok = s_q.size() < 16;
@@ -132,6 +157,11 @@ void ui_live_tick() {
   if (q.empty()) return;
   std::vector<std::string> keys = ui_tile_keys();
   for (auto &c : q) {
+    if (c.a == 'n') {   // Victron-Uebersicht: Meldung quittieren (v = Platz am GX, -1 = alle)
+      if (c.key == "gx:note" && !(c.v < 0 ? cerbo_note_ack_all() : cerbo_note_ack(c.v)))
+        log_w("Live: Meldung %d quittieren fehlgeschlagen", c.v);
+      continue;
+    }
     if (std::find(keys.begin(), keys.end(), c.key) == keys.end()) continue;
     std::string err;
     bool ok = c.a == 't' ? ui_tile_action(c.key, &err) : ui_tile_set(c.key, c.a, c.v);

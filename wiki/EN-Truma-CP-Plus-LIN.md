@@ -84,6 +84,9 @@ Which pins on the panel:
 - Choose **Heating: Truma CP Plus**.
 - Check or enter **UART** (UART1, UART2 …), **RX pin**, **TX pin** and, if used, **Enable pin (SLP/EN)** (-1 = unused).
   Every change applies **at once** – no restart, no new firmware.
+- **Heater on the CP Plus** *(from 0.2.29)*: which Combi is installed – Combi, Combi E, Combi D or Combi D E. Without
+  an electric heating element the controls hide Mix and Electric; with diesel the button says "Diesel" instead of
+  "Gas". Default "Not specified" = all energy types as before.
 
 **4. Register at the CP Plus**
 - Run **PR SET → Init** once on the CP Plus (menu via the rotary knob). The CP Plus searches for new devices and

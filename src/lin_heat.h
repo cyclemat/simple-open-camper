@@ -27,6 +27,8 @@ struct LinCfg {
   uint8_t combi = 0;               // Combi direkt: 0 Gas, 1 Diesel (Combi D); Autoterm: 3 = externer Fuehler
   int8_t ptx = -1;                 // Autoterm: Bedienteil durchschleifen – TX zum Bedienteil (RX = red_rx, UART = red_uart)
   uint8_t wmin = 60;               // Webasto: Laufzeit je Einschalten in Minuten (10 … 255)
+  uint8_t cpv = 0;                 // CP Plus: Heizung dahinter – 0 nicht angegeben (alle Energiearten zeigen), 1 Combi,
+                                   // 2 Combi E, 3 Combi D, 4 Combi D E (ohne E keine Elektro-/Mix-Knoepfe, Issue #5)
 };
 
 #if WITH_TRUMA_CPPLUS || WITH_ALDE || WITH_TRUMA_COMBI || WITH_AUTOTERM || WITH_WBUS

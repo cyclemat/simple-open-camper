@@ -18,6 +18,9 @@
 ## Notes
 
 - For troubleshooting, with the debug log on, the panel writes every request and the registers to the log.
+- **AFERIY P300** *(from 0.2.29, beta)*: does not report the output power in register 20; the DC power is in register
+  39 (W) and 8 (0.1 W). The panel uses it when register 20 is empty and both match. Where the AC output power is
+  reported is still open (a log with an AC load of known wattage helps).
 
 ## Protocol
 

@@ -434,4 +434,15 @@ void debug_poll() {
     for (uint32_t i = 0; i < n; i++) feed((char)b[i]);
   }
   while (Serial.available()) feed((char)Serial.read());   // UART0 (Stiftleiste / USB-Seriell-Wandler)
+  // Debug-Log an: einmal gut 60 s nach dem Start (WLAN, MQTT, Bluetooth laufen dann) Startschritte und Tasks ins Log –
+  // zeigt ohne serielles Kabel, wohin der interne RAM geht (Issue #9). Spaeter eingeschaltet: einmal danach.
+  static bool s_mem_done = false, s_was_on = false;
+  bool on = dbglog_on();
+  if (on && !s_was_on) s_mem_done = false;
+  s_was_on = on;
+  if (on && !s_mem_done && millis() > 65000) {   // nach der Marke "nach 60 s" (main.cpp)
+    s_mem_done = true;
+    print_boot();
+    print_tasks();
+  }
 }

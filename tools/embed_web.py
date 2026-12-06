@@ -134,3 +134,23 @@ if os.path.exists(os.path.join(bdir, "blockly_compressed.js")):
         with open(bdst, "w", encoding="utf-8") as f:
             f.write(bout)
     print("Blockly eingebettet: %d Bytes gzip" % total)
+
+# ------------------------------------------------------------------ App-Symbol (iPhone/Android Home-Bildschirm)
+# assets/apple-touch-icon.png (180x180, aus dem Android-Startsymbol) -> src/generated/app_icon_png.h, ausgeliefert
+# unter /apple-touch-icon.png. Ohne Datei bleibt APP_ICON_PNG_LEN 0 und die Seite meldet 404.
+idst = os.path.join(root, "src", "generated", "app_icon_png.h")
+isrc = os.path.join(root, "assets", "apple-touch-icon.png")
+ihead = ("// Automatisch erzeugt von tools/embed_web.py aus assets/apple-touch-icon.png - nicht bearbeiten.\n"
+         "#pragma once\n#include <stdint.h>\n#include <stddef.h>\n\n")
+if os.path.exists(isrc):
+    with open(isrc, "rb") as f:
+        png = f.read()
+    rows = [", ".join("0x%02x" % b for b in png[i:i + 24]) for i in range(0, len(png), 24)]
+    iout = (ihead + "#define APP_ICON_PNG_LEN %d\n" % len(png) +
+            "static const uint8_t APP_ICON_PNG[] = {\n    " + ",\n    ".join(rows) + "\n};\n")
+else:
+    iout = ihead + "#define APP_ICON_PNG_LEN 0\n"
+iold = open(idst, encoding="utf-8", errors="replace").read() if os.path.exists(idst) else ""
+if iold != iout:
+    with open(idst, "w", encoding="utf-8") as f:
+        f.write(iout)

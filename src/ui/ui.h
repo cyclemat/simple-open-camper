@@ -16,4 +16,6 @@ bool ui_live_queue(const std::string &key, char a, int value);
 // {"v":n,"t":{"<key>":{"n","v","s","a","f","l","lc","d","x","b"}}}. Aufruf aus dem Webserver; der UI-Task baut den Stand
 // nur, solange jemand abfragt (15 s), und gibt ihn danach frei. Leer = noch kein Stand (gleich nochmal fragen).
 // detail = Kachel, deren Fenster gerade offen ist: dann zusaetzlich "dk" und "r":[[Bezeichnung,Wert],…] (alle Werte)
-std::string ui_live_snapshot(const std::string &detail = std::string());
+// full: "gx" bzw. "heat" = die Live-Ansicht zeigt gerade die ganze Seite Victron-Uebersicht bzw. Heizung -> deren
+// Werte ("gx") bzw. die Heizung der Seite ("hk") kommen mit
+std::string ui_live_snapshot(const std::string &detail = std::string(), const std::string &full = std::string());

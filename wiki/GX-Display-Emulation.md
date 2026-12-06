@@ -78,6 +78,13 @@ Eingeschaltet wird sie im Browser-Editor mit **„Victron-Übersicht am runden D
    „Nur das Einstellungs-Symbol zeigen“ wählen – dann verschwinden Seitenreiter und Uhr oben, die Seiten wechselst du
    durch Wischen.
 
+### In der Live-Ansicht und der App *(ab 0.2.29, Beta)*
+
+Die Victron-Seite erscheint auch in der **Live-Ansicht** (`http://<panel>/live`) und in der App **S.O.C. Live** mit
+echten Werten: **Kurzinfo**, **Übersicht**, **Füllstände** und **Meldungen** (mit Quittieren) wie am Panel. Ein Kasten
+antippen zeigt alle Werte des Geräts. Die **GX-Einstellungen** gibt es nur am Panel. Dasselbe gilt für eine Seite
+**„Ganze Seite: Heizung“**: In der Live-Ansicht zeigt sie die Heizung mit Werten und Bedienung.
+
 ---
 
 ← Zurück zu [Victron](Victron)

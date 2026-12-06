@@ -699,6 +699,12 @@ bool cpplus_get(TrumaHeatInfo &o) {
   o.mode_count = 3;
   o.water_boost = true;
   o.energy_writable = true;
+  // Welche Combi am CP Plus haengt (Einstellung; ab Werk nicht angegeben = alle Energiearten zeigen, Issue #5)
+  uint8_t cpv = lin_cfg().cpv;
+  if (cpv) {
+    o.has_el = cpv == 2 || cpv == 4;
+    o.diesel = cpv >= 3;
+  }
   uint32_t now = millis();
   portENTER_CRITICAL(&s_mux);
   HeaterStatus st = s_st;

@@ -22,6 +22,7 @@
 #include <time.h>
 #include <algorithm>
 #include <functional>
+#include <ArduinoJson.h>
 
 // ---------------------------------------------------------------- Fuellstaende sammeln (auch fuer den Webserver)
 static bool vic_fresh(const VictronInfo &v) { return v.has && v.age_s <= 120; }   // age_s -1 = unbekannt
@@ -2386,6 +2387,205 @@ void ui_gxov_update() {
   collect(d);
   if (s_view == V_OVERVIEW) update_overview(d);
   else update_brief(d);
+}
+
+// Live-Ansicht (Browser/App): dieselben Texte wie update_overview/update_brief/update_levels/update_notes, als JSON.
+// Nur im UI-Task aufrufen (ui_live). Bei Aenderungen an den Texten oben beide Stellen anpassen.
+std::string ui_gxov_live_json() {
+  static Data d;
+  d = Data();
+  collect(d);
+  JsonDocument doc;
+  auto box = [&](int i, const char *title, const std::string &value, const std::string &s1, const std::string &s2,
+                 bool dimmed) {
+    JsonObject o = doc["ov"].add<JsonObject>();
+    o["k"] = d.ok[i] ? d.v[i].key : "";
+    o["t"] = title;
+    o["v"] = value;
+    if (!s1.empty()) o["s1"] = s1;
+    if (!s2.empty()) o["s2"] = s2;
+    o["d"] = dimmed;
+    return o;
+  };
+  auto rows = [&](JsonObject o, const std::vector<VictronInfo> &list, bool solar) {
+    for (int r = 0; r < ROWS && r < (int)list.size(); r++) {
+      const VictronInfo &v = list[r];
+      float w = solar ? v.pv_w : (!isnan(v.power_w) && v.power_w != 0 ? v.power_w
+                                  : (!isnan(v.bat_v) && !isnan(v.bat_i) ? v.bat_v * v.bat_i : NAN));
+      JsonArray a = o["rows"].add<JsonArray>();
+      a.add(v.name);
+      a.add(ui_num(w, 0, "W"));
+    }
+  };
+  JsonArray fl = doc["fl"].to<JsonArray>();   // Fluss je Leitung (L_GRID, L_ACLOAD, L_BATT, L_SOLAR, L_DC): -1/0/1
+  int flow[L_N] = {};
+  bool con = grid_connected(d);
+  {  // AC-Eingang
+    const VictronInfo &v = d.v[B_GRID];
+    bool lim = d.ok[B_GRID] && !isnan(v.ac_limit) && v.ac_limit > 0;
+    JsonObject o = box(B_GRID, tr(source_text(con ? v.ac_source : -1)),
+                       !d.ok[B_GRID] ? "–" : con ? ui_num(v.ac_w, 0, "W") : tr("Getrennt"),
+                       con ? va_text(v.ac_v, v.ac_i) : "", lim ? tr("Eingangslimit") : "", !con);
+    if (lim) o["p"] = ui_num(v.ac_limit, 1, "A");
+    flow[L_GRID] = con ? sign_of(v.ac_w, 10) : 0;
+  }
+  {  // Wechselrichter/Lader
+    const VictronInfo &v = d.v[B_MULTI];
+    bool ok = d.ok[B_MULTI];
+    float dc = NAN;
+    if (ok) dc = v.kind == VIC_INVERTER ? (isnan(v.ac_w) ? NAN : -v.ac_w) : bat_power(v);
+    const char *mt = ok ? mode_text(v) : nullptr;
+    std::string title = ok && !cerbo_is_key(v.key) ? v.name : std::string(tr("Wechselrichter/Lader"));
+    JsonObject o = box(B_MULTI, title.c_str(), ok ? tr(victron_state_text(v.state)) : "–",
+                       ok && !isnan(dc) ? std::string(tr("DC")) + " " + signed_num(dc, 0, "W") : "",
+                       mt && strlen(mt) <= 4 ? tr("Modus") : "", !ok);
+    if (mt) {
+      o["p"] = tr(mt);
+      o["pa"] = strcmp(mt, "Aus") != 0;
+    }
+    flow[L_BATT] = ok ? sign_of(dc, 10) : 0;
+  }
+  {  // AC-Verbraucher
+    const VictronInfo &v = d.v[B_ACLOAD];
+    bool ok = d.ok[B_ACLOAD];
+    box(B_ACLOAD, tr("AC-Verbraucher"), ok ? ui_num(v.ac_w, 0, "W") : "–", ok ? va_text(v.ac_v, v.ac_i) : "", "", !ok);
+    flow[L_ACLOAD] = ok && !isnan(v.ac_w) && v.ac_w > 10 ? 1 : 0;
+  }
+  {  // Solar
+    const VictronInfo &v = d.v[B_SOLAR];
+    bool ok = d.ok[B_SOLAR];
+    JsonObject o = box(B_SOLAR, tr("Solar"), ok ? ui_num(v.pv_w, 0, "W") : "–",
+                       ok && v.state >= 0 ? tr(victron_state_text(v.state)) : "",
+                       ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "", !ok);
+    rows(o, d.mppt, true);
+    flow[L_SOLAR] = ok && !isnan(v.pv_w) && v.pv_w > 5 ? 1 : 0;
+  }
+  float bp = NAN;
+  int bs = 0;
+  {  // Batterie
+    const VictronInfo &v = d.v[B_BATT];
+    bool ok = d.ok[B_BATT];
+    bool has_soc = ok && !isnan(v.soc) && v.soc >= 0;
+    bp = ok ? bat_power(v) : NAN;
+    bs = sign_of(bp, 5);
+    std::string title = ok && !cerbo_is_key(v.key) ? v.name : std::string(tr("Batterie"));
+    JsonObject o = box(B_BATT, title.c_str(), !ok ? "–" : has_soc ? ui_num(v.soc, 0, "%") : ui_num(v.bat_v, 2, "V"),
+                       !ok ? "" : bs > 0 ? tr("Laden") : bs < 0 ? tr("Entladen") : tr("Ruhe"),
+                       ok && bs < 0 ? remaining_text(v.remaining_min) : "", !ok);
+    if (has_soc) o["f"] = (int)lroundf(fminf(v.soc, 100));
+    o["lo"] = has_soc && v.soc < 15;
+    o["sc"] = bs > 0 ? "g" : bs < 0 ? "a" : "";
+    JsonArray st = o["st"].to<JsonArray>();
+    st.add(ok ? ui_num(v.bat_v, 2, "V") : "–");
+    st.add(ok ? signed_num(v.bat_i, 1, "A") : "–");
+    st.add(ok ? signed_num(bp, 0, "W") : "–");
+  }
+  {  // DC-Verbraucher
+    const VictronInfo &v = d.v[B_DC];
+    bool ok = d.ok[B_DC];
+    JsonObject o = box(B_DC, tr("DC-Verbraucher"), ok ? ui_num(v.power_w, 0, "W") : "–",
+                       ok ? va_text(v.bat_v, v.bat_i) : "", "", !ok && d.dcdc.empty());
+    rows(o, d.dcdc, false);
+    flow[L_DC] = ok ? sign_of(v.power_w, 5) : 0;
+  }
+  for (int i = 0; i < L_N; i++) fl.add(flow[i]);
+  bool any = false;
+  for (bool o : d.ok) any |= o;
+  doc["any"] = any;
+  {  // Kurzinfo: Ring und vier Karten (Hoechstwerte wie am Panel)
+    const VictronInfo &v = d.v[B_BATT];
+    bool ok = d.ok[B_BATT];
+    bool has_soc = ok && !isnan(v.soc) && v.soc >= 0;
+    JsonObject r = doc["br"]["ring"].to<JsonObject>();
+    if (has_soc) r["f"] = (int)lroundf(fminf(v.soc, 100));
+    r["lo"] = has_soc && v.soc < 15;
+    r["v"] = !ok ? "–" : has_soc ? ui_num(v.soc, 0, "%") : ui_num(v.bat_v, 2, "V");
+    r["st"] = !ok ? "" : bs > 0 ? tr("Laden") : bs < 0 ? tr("Entladen") : tr("Ruhe");
+    r["sc"] = bs > 0 ? "g" : bs < 0 ? "a" : "";
+    r["ln"] = ok ? ui_num(v.bat_v, 2, "V") + " · " + signed_num(v.bat_i, 1, "A") + " · " + signed_num(bp, 0, "W") : "";
+    r["rem"] = ok && bs < 0 ? remaining_text(v.remaining_min) : "";
+    JsonArray cards = doc["br"]["cards"].to<JsonArray>();
+    auto card = [&](const char *title, const std::string &value, const std::string &side, float bar,
+                    const std::string &sub, bool dimmed, const std::string &key) {
+      JsonObject c = cards.add<JsonObject>();
+      c["t"] = title;
+      c["v"] = value;
+      c["side"] = side;
+      c["bar"] = isnan(bar) ? 0.0f : fmaxf(0, fminf(1, bar));
+      c["sub"] = sub;
+      c["d"] = dimmed;
+      c["k"] = key;
+    };
+    {
+      const VictronInfo &s = d.v[B_SOLAR];
+      bool o = d.ok[B_SOLAR];
+      float pk = peak(0, o ? s.pv_w : NAN);
+      card(tr("Solar"), o ? ui_num(s.pv_w, 0, "W") : "–",
+           o && !isnan(s.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(s.yield_kwh, 2, "kWh") : "",
+           o ? s.pv_w / pk : 0, o ? std::string(tr("Höchstwert")) + " " + ui_num(pk, 0, "W") : "", !o, o ? s.key : "");
+    }
+    {
+      const VictronInfo &g = d.v[B_GRID];
+      bool lim = d.ok[B_GRID] && !isnan(g.ac_limit) && g.ac_limit > 0;
+      float frac = NAN;
+      if (con && lim && !isnan(g.ac_i)) frac = fabsf(g.ac_i) / g.ac_limit;
+      else if (con) frac = fabsf(g.ac_w) / peak(1, fabsf(g.ac_w));
+      card(tr(source_text(con ? g.ac_source : -1)), !d.ok[B_GRID] ? "–" : con ? ui_num(g.ac_w, 0, "W") : tr("Getrennt"),
+           lim ? std::string(tr("Limit")) + " " + ui_num(g.ac_limit, 1, "A") : "", con ? frac : 0,
+           con && lim && !isnan(g.ac_i) ? ui_num(fabsf(g.ac_i), 1, "A") + " " + tr("vom Limit") : "", !con,
+           d.ok[B_GRID] ? g.key : "");
+    }
+    {
+      const VictronInfo &a = d.v[B_ACLOAD];
+      bool o = d.ok[B_ACLOAD];
+      float pk = peak(2, o ? a.ac_w : NAN);
+      card(tr("AC-Verbraucher"), o ? ui_num(a.ac_w, 0, "W") : "–", o ? va_text(a.ac_v, NAN) : "", o ? a.ac_w / pk : 0,
+           o ? std::string(tr("Höchstwert")) + " " + ui_num(pk, 0, "W") : "", !o, o ? a.key : "");
+    }
+    {
+      const VictronInfo &c = d.v[B_DC];
+      bool o = d.ok[B_DC];
+      float pk = peak(3, o ? c.power_w : NAN);
+      card(tr("DC-Verbraucher"), o ? ui_num(c.power_w, 0, "W") : "–",
+           o && !isnan(c.bat_i) ? ui_num(fabsf(c.bat_i), 1, "A") : "", o ? c.power_w / pk : 0,
+           o ? std::string(tr("Höchstwert")) + " " + ui_num(pk, 0, "W") : "", !o, o ? c.key : "");
+    }
+  }
+  // Fuellstaende: alle; die Live-Ansicht blendet die auf der Seite abgewaehlten (pg.hide) selbst aus
+  JsonArray lv = doc["lv"].to<JsonArray>();
+  for (auto &l : gxov_levels()) {
+    JsonObject o = lv.add<JsonObject>();
+    o["k"] = l.key;
+    o["n"] = l.name;
+    o["v"] = gxov_level_value(l);
+    o["tank"] = l.tank;
+    if (l.tank && !isnan(l.pct)) o["f"] = (int)lroundf(fmaxf(0, fminf(100, l.pct)));
+    o["lo"] = l.tank && !l.waste && !isnan(l.pct) && l.pct < 15;
+    o["c"] = l.color;
+    o["ic"] = l.icon;
+    o["sub"] = l.tank ? l.amount : (!isnan(l.hum) ? ui_num(l.hum, 0, "%") + " " + tr("Luftfeuchte") : l.src);
+  }
+  // Meldungen vom GX (neueste zuerst)
+  doc["gxok"] = (bool)cerbo_configured();
+  doc["nun"] = cerbo_notes_unacked();
+  JsonArray nt = doc["nt"].to<JsonArray>();
+  for (auto &n : cerbo_notes()) {
+    JsonObject o = nt.add<JsonObject>();
+    o["i"] = n.idx;
+    o["ty"] = n.type;
+    o["a"] = n.active;
+    o["q"] = n.acked;
+    o["d"] = n.desc + (n.value.empty() ? "" : " · " + n.value);
+    std::string sub = tr(n.type == 1 ? "Alarm" : n.type == 0 ? "Warnung" : "Info");
+    if (!n.device.empty()) sub += " · " + n.device;
+    std::string tm = note_time(n.time);
+    if (!tm.empty()) sub += " · " + tm;
+    if (n.active) sub += std::string(" · ") + tr("besteht noch");
+    o["s"] = sub;
+  }
+  std::string out;
+  serializeJson(doc, out);
+  return out;
 }
 
 #if UI_ROUND

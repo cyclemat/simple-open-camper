@@ -84,6 +84,9 @@ Welche Pins am Panel:
 - **Heizung: Truma CP Plus** wählen.
 - **Schnittstelle** (UART1, UART2 …), **RX-Pin**, **TX-Pin** und ggf. **Freigabe-Pin (SLP/EN)** prüfen bzw. eintragen
   (-1 = nicht benutzt). Jede Änderung wirkt **sofort**, ohne Neustart und ohne neue Firmware.
+- **Heizung am CP Plus** *(ab 0.2.29)*: welche Combi verbaut ist – Combi, Combi E, Combi D oder Combi D E. Ohne
+  Elektro-Heizstab blendet die Bedienung Mix und Elektro aus, bei Diesel heißt der Knopf „Diesel“ statt „Gas“.
+  Ab Werk „Nicht angegeben“ = alle Energiearten wie bisher.
 
 **4. Am CP Plus anmelden**
 - Am CP Plus einmal **PR SET → Init** ausführen (Menü mit dem Drehknopf). Das CP Plus sucht dann neue Geräte und meldet

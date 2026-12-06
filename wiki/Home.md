@@ -163,6 +163,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
 ### Bedienen und Fernzugriff
 - [App „S.O.C. Live“ (Android)](App)
 - [Live-Ansicht](Live-Ansicht)
+- [iPhone (Home-Bildschirm)](iPhone)
 
 ### Technik
 - [Konfiguration (Module, Sprachen)](Konfiguration)

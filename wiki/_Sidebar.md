@@ -126,6 +126,7 @@
 **Bedienen und Fernzugriff**
 - [App „S.O.C. Live“ (Android)](App)
 - [Live-Ansicht](Live-Ansicht)
+- [iPhone (Home-Bildschirm)](iPhone)
 
 **Technik**
 - [Konfiguration (Module, Sprachen)](Konfiguration)

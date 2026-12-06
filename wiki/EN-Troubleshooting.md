@@ -28,6 +28,10 @@
   watchdog, brownout). With an SD card (P4, Waveshare, CYD with card slot) as files `log-NNNNN.txt` (up to 1 MB each,
   the last 10; panel: `panel/logs`, CYD: `logs`), otherwise the last 8–64 KB in memory. View, download and delete
   right in the browser. When off it uses no memory.
+  From 0.2.29 panels also write the memory table of the start steps and all tasks with their stack reserve into the
+  log once, a good minute after the start (or after switching the log on) – like the commands `boot` and `tasks`, just
+  without a cable. The warning "Interner RAM knapp" (internal RAM low) appears at most once a minute, immediately on
+  a new low.
 - **Radio module (P4):** the ESP32-C6 radio chip (Wi-Fi/Bluetooth, ESP-Hosted) has its own firmware. If it does not match
   the panel firmware, editor → Settings → Info and the panel's Info page show the versions and the button **Update radio
   module**: the panel downloads the matching file from the internet and writes it itself (about a minute), then restarts.

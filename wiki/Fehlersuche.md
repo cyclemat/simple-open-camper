@@ -8,6 +8,10 @@
   Neustarts (Absturz, Watchdog, Spannungseinbruch). Mit SD-Karte (P4, Waveshare, CYD mit Kartenslot) als Dateien
   `log-NNNNN.txt` (je bis 1 MB, die letzten 10; Panel: `panel/logs`, CYD: `logs`), sonst die letzten 8–64 KB im
   Arbeitsspeicher. Ansehen, herunterladen und löschen direkt im Browser. Ausgeschaltet belegt er keinen Speicher.
+  Panels schreiben ab 0.2.29 außerdem einmal gut eine Minute nach dem Start (bzw. nach dem Einschalten des Logs)
+  die Speichertabelle der Startschritte und alle Tasks mit Stack-Reserve ins Log – wie die Befehle `boot` und `tasks`,
+  nur ohne Kabel. Die Warnung „Interner RAM knapp“ steht höchstens einmal pro Minute im Log, bei einem neuen
+  Tiefstwert sofort.
 - **Funkmodul (P4):** Der Funkchip ESP32-C6 (WLAN/Bluetooth, ESP-Hosted) hat eine eigene Firmware. Passt sie nicht zur
   Panel-Firmware, zeigen Editor → Einstellungen → Info und das Panel unter Info den Stand und den Knopf **Funkmodul
   aktualisieren**: Das Panel lädt die passende Datei aus dem Internet und schreibt sie selbst (etwa eine Minute), danach

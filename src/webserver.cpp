@@ -63,6 +63,7 @@
 #include "user_icons.h"
 #include "c6_update.h"
 #include "generated/editor_html_gz.h"
+#include "generated/app_icon_png.h"
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -142,11 +143,56 @@ static char *read_body(httpd_req_t *req, size_t max, size_t &len) {
 }
 
 // ---------------------------------------------------------------- Editor
+// Kennung der eingebauten Seite (Pruefsumme, einmal berechnet): Browser und App fragen mit If-None-Match nach und
+// bekommen „unveraendert“ (304), solange keine neue Firmware drauf ist – statt bei jedem Oeffnen die ganze Seite
+static const char *editor_etag() {
+  static char tag[12] = "";
+  if (!tag[0]) {
+    uint32_t h = 2166136261u;   // FNV-1a
+    for (size_t i = 0; i < EDITOR_HTML_GZ_LEN; i++) {
+      h ^= EDITOR_HTML_GZ[i];
+      h *= 16777619u;
+    }
+    snprintf(tag, sizeof(tag), "\"%08lx\"", (unsigned long)h);
+  }
+  return tag;
+}
+
 static esp_err_t h_index(httpd_req_t *req) {
+  const char *tag = editor_etag();
+  httpd_resp_set_hdr(req, "Cache-Control", "no-cache");   // immer nachfragen, aber nur bei neuer Kennung neu laden
+  httpd_resp_set_hdr(req, "ETag", tag);
+  char inm[64];
+  if (httpd_req_get_hdr_value_str(req, "If-None-Match", inm, sizeof(inm)) == ESP_OK && strstr(inm, tag)) {
+    httpd_resp_set_status(req, "304 Not Modified");
+    return httpd_resp_send(req, nullptr, 0);
+  }
   httpd_resp_set_type(req, "text/html; charset=utf-8");
   httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
-  httpd_resp_set_hdr(req, "Cache-Control", "no-cache");
   return httpd_resp_send(req, (const char *)EDITOR_HTML_GZ, EDITOR_HTML_GZ_LEN);
+}
+
+// App-Symbol und Manifest: „Zum Home-Bildschirm“ (iPhone-Safari, Android-Chrome) legt die Live-Ansicht wie eine
+// App ab – mit eigenem Symbol und ohne Adressleiste. Beides ohne Anmeldung (kein /api/), nichts Privates darin.
+static esp_err_t h_app_icon(httpd_req_t *req) {
+#if APP_ICON_PNG_LEN
+  httpd_resp_set_type(req, "image/png");
+  httpd_resp_set_hdr(req, "Cache-Control", "max-age=604800");
+  return httpd_resp_send(req, (const char *)APP_ICON_PNG, APP_ICON_PNG_LEN);
+#else
+  httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, nullptr);
+  return ESP_OK;
+#endif
+}
+
+static esp_err_t h_manifest(httpd_req_t *req) {
+  static const char kManifest[] =
+      "{\"name\":\"Simple Open Camper\",\"short_name\":\"S.O.C. Live\",\"start_url\":\"/live\",\"scope\":\"/\","
+      "\"display\":\"standalone\",\"background_color\":\"#0F1215\",\"theme_color\":\"#0F1317\","
+      "\"icons\":[{\"src\":\"/apple-touch-icon.png\",\"sizes\":\"180x180\",\"type\":\"image/png\"}]}";
+  httpd_resp_set_type(req, "application/manifest+json");
+  httpd_resp_set_hdr(req, "Cache-Control", "max-age=86400");
+  return httpd_resp_send(req, kManifest, sizeof(kManifest) - 1);
 }
 
 // ---------------------------------------------------------------- Status
@@ -321,6 +367,7 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
   st["energy_writable"] = h.energy_writable;
   st["energy_style"] = h.energy_style == HES_ALDE ? "alde" : h.energy_style == HES_INETX ? "inetx" : h.energy_style == HES_NONE ? "none" : "truma";
   st["has_el"] = h.has_el;   // Combi direkt ohne E: keine Energieauswahl
+  st["tstep"] = truma_heat_step(h);   // Schrittweite der Solltemperatur: 1 (Truma) bzw. 0,5 (Alde)
   if (h.vent_mode >= 0) {      // Lueften (Combi direkt): Index des Modus und Stufe 1..10
     st["vent_mode"] = h.vent_mode;
     st["vent"] = h.vent_level;
@@ -1477,6 +1524,7 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   l["wmin"] = lc.wmin;
   if (lc.dev == LIN_WBUS) l["raw"] = wbus_info();
   l["cv"] = lc.combi;
+  l["cpv"] = lc.cpv;
   l["ptx"] = lc.ptx;
   if (lc.dev == LIN_AUTOTERM) l["raw"] = autoterm_raw();
   l["uart_n"] = (int)SOC_UART_HP_NUM;
@@ -1529,6 +1577,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (j["red_uart"].is<int>()) c.red_uart = (int8_t)constrain((int)j["red_uart"], 1, (int)SOC_UART_HP_NUM - 1);
     if (j["red_rx"].is<int>()) c.red_rx = pin(j["red_rx"]);
     if (j["cv"].is<int>()) c.combi = (uint8_t)constrain((int)j["cv"], 0, 3);   // Bit 0 Diesel, Bit 1 Elektro
+    if (j["cpv"].is<int>()) c.cpv = (uint8_t)constrain((int)j["cpv"], 0, 4);   // CP Plus: welche Combi dahinter
     if (j["ptx"].is<int>()) c.ptx = pin(j["ptx"]);   // Autoterm: Bedienteil durchschleifen
     if (j["wmin"].is<int>()) c.wmin = (uint8_t)constrain((int)j["wmin"], 10, 255);   // Webasto: Laufzeit
     lin_set_cfg(c);
@@ -2022,8 +2071,11 @@ static esp_err_t h_shb_post(httpd_req_t *req) {
 
 // GET: alle Kacheln wie am Panel berechnet (ui_live_snapshot) – leer, solange der UI-Task noch keinen Stand hat
 static esp_err_t h_live_get(httpd_req_t *req) {
-  char q[160], key[128] = "";
-  if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK) httpd_query_key_value(q, "key", key, sizeof(key));
+  char q[176], key[128] = "", full[8] = "";
+  if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK) {
+    httpd_query_key_value(q, "key", key, sizeof(key));
+    httpd_query_key_value(q, "full", full, sizeof(full));
+  }
   std::string k = key;
   // %-Kodierung aufloesen (Schluessel wie "bms:aa:bb…" oder "zb:0x…#l2")
   std::string dk;
@@ -2033,7 +2085,7 @@ static esp_err_t h_live_get(httpd_req_t *req) {
       i += 2;
     } else dk += k[i] == '+' ? ' ' : k[i];
   }
-  std::string s = ui_live_snapshot(dk);
+  std::string s = ui_live_snapshot(dk, full);
   return send_json(req, s.empty() ? std::string("{\"v\":0,\"t\":{}}") : s);
 }
 
@@ -3240,12 +3292,14 @@ static esp_err_t web_deny(httpd_req_t *req) {
                                           : "{\"auth\":\"setup\",\"error\":\"Bitte zuerst ein Zugangspasswort festlegen.\"}");
 }
 static void new_session(httpd_req_t *req) {
-  static char cookie[80];   // httpd merkt sich nur den Zeiger bis zum Senden
+  // Max-Age: die Home-Bildschirm-„App“ am iPhone verwirft Sitzungs-Cookies beim Schliessen – so bleibt sie angemeldet,
+  // bis das Panel neu startet (die Kennungen liegen nur im RAM) oder sich mehr als vier Geraete angemeldet haben
+  static char cookie[112];   // httpd merkt sich nur den Zeiger bis zum Senden
   char t[33];
   for (int i = 0; i < 4; i++) snprintf(t + i * 8, 9, "%08lx", (unsigned long)esp_random());
   s_tok[s_tok_next] = t;
   s_tok_next = (s_tok_next + 1) % 4;
-  snprintf(cookie, sizeof(cookie), "socauth=%s; Path=/; HttpOnly; SameSite=Strict", t);
+  snprintf(cookie, sizeof(cookie), "socauth=%s; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict", t);
   httpd_resp_set_hdr(req, "Set-Cookie", cookie);
 }
 static bool pw_locked(httpd_req_t *req) {
@@ -3394,6 +3448,8 @@ void web_start() {
   reg("/", HTTP_GET, h_index);
   reg("/index.html", HTTP_GET, h_index);
   reg("/live", HTTP_GET, h_index);   // Live-Ansicht: derselbe Editor im Bedien-Modus
+  reg("/apple-touch-icon.png", HTTP_GET, h_app_icon);
+  reg("/manifest.webmanifest", HTTP_GET, h_manifest);
   reg("/api/info", HTTP_GET, h_info);
   reg("/api/auth", HTTP_GET, h_auth_get);
   reg("/api/auth", HTTP_POST, h_auth_post);

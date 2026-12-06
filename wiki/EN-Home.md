@@ -162,6 +162,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 ### Operation and remote access
 - [App "S.O.C. Live" (Android)](EN-App)
 - [Live view](EN-Live-View)
+- [iPhone (home screen)](EN-iPhone)
 
 ### Technical
 - [Configuration (modules, languages)](EN-Configuration)

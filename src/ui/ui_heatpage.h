@@ -20,4 +20,6 @@
 void ui_heatpage_build(lv_obj_t *parent);   // ganze Seite (LCD_H_RES x UI_CONTENT_H)
 void ui_heatpage_update();                  // Werte neu (nur wenn die Seite angezeigt wird)
 void ui_heatpage_forget();                  // parent wurde geleert – Zeiger und Timer vergessen
+#include <string>
+std::string ui_heatpage_key();              // Heizung, die die Seite zeigt ("" = keine) – Live-Ansicht
 #endif

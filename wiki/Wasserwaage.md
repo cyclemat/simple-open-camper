@@ -11,6 +11,8 @@ Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
 - Kachel: größte Neigung in Grad, darunter der nächste Schritt („Vorne rechts 6,5 cm auffahren“). Grün = gerade
   (ab Werk bis 0,3°), Bernstein = fast gerade (bis 1,5°), Rot = schief bzw. Keile zu klein. Kachel antippen =
   Draufsicht mit Zentimetern an den Rädern und Libelle.
+- **Im Browser und in der App** *(ab 0.2.29, Beta)*: dieselbe Draufsicht mit Libelle in der Weboberfläche
+  (Einstellungen → Wasserwaage) und in der Live-Ansicht bzw. App „S.O.C. Live“ (Kachel antippen), jede Sekunde neu.
 
 ## Sensor
 

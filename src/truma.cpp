@@ -98,6 +98,7 @@ static const uint32_t WL_LEARN_MS = 90000, WL_PERIOD_MS = 10 * 60 * 1000, WL_OPE
 static const uint32_t WL_LOST_MS = 10 * 60 * 1000;   // so lange kein Paket = Geraet gilt als fehlend
 static std::vector<WlDev> s_wl;                      // eingerichtete Geraete (Zugriff unter Lock)
 static bool s_wl_too_many = false;                   // mehr Geraete als Plaetze -> immer offen
+static bool s_wl_no = false;                         // eingerichtetes Geraet passt nicht durch die Whitelist -> offen
 static uint32_t s_wl_built = 0, s_wl_open_until = 0, s_wl_last_open = 0;
 static bool s_wl_active = false;                     // laufender Scan nutzt die Whitelist
 static std::vector<NimBLEAddress> s_wl_cur;          // Inhalt der im Controller gesetzten Whitelist
@@ -595,11 +596,17 @@ static void wl_rebuild() {
     for (auto &d : victron_list()) wl_add(v, d.mac);
   if (ble_proto_on(BLE_P_MOPEKA))
     for (auto &d : mopeka_list()) wl_add(v, d.mac);
+  bool no_wl = false;
   if (ble_proto_on(BLE_P_BMS))
-    for (auto &d : bms_list())
-      if (d.sat.empty()) wl_add(v, d.mac);   // Geraete an Satelliten hoert das Panel nicht selbst
+    for (auto &d : bms_list()) {
+      if (!d.sat.empty()) continue;   // Geraete an Satelliten hoert das Panel nicht selbst
+      wl_add(v, d.mac);
+      // Liontron (EKOcast, nur Werbepakete): kam beim Tester mit Whitelist nie an (Issue #9) -> ohne Whitelist hoeren
+      if (d.model == BMS_LIONTRON) no_wl = true;
+    }
   for (auto &d : shb_list()) wl_add(v, d.mac);
   Lock l;
+  s_wl_no = no_wl;
   for (auto &d : v)
     for (auto &o : s_wl)
       if (!memcmp(o.a, d.a, 6)) {
@@ -631,7 +638,7 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out) {
   uint32_t now = millis();
   if (!s_wl_built || now - s_wl_built > 30000) wl_rebuild();
   out.clear();
-  if (open_needed || s_wl_too_many || s_wl.empty() || s_wl_broken) return false;
+  if (open_needed || s_wl_too_many || s_wl_no || s_wl.empty() || s_wl_broken) return false;
   if (s_wl_active && s_wl_since && now - s_wl_since > WL_DEAD_MS && s_cnt_adv == s_wl_adv0 && s_ble_ready &&
       NimBLEDevice::getScan()->isScanning()) {
     s_wl_broken = true;
@@ -990,6 +997,7 @@ std::string truma_scan_status() {
   }
   const char *why = s_wl_active       ? "Whitelist"
                     : s_wl_too_many   ? "offen (mehr als 12 Geraete)"
+                    : s_wl_no         ? "offen (Liontron-Akku eingerichtet)"
                     : s_wl_open_until ? "offen (Lernfenster)"
                     : n == 0          ? "offen (keine eingerichteten Geraete)"
                                       : "offen (Suche/Kopplung oder nichts gesehen)";

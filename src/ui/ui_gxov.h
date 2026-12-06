@@ -40,6 +40,7 @@ std::string gxov_level_value(const GxLevel &l);   // "72 %", "21,4 °C"
 void ui_gxov_build(lv_obj_t *parent, const std::vector<std::string> &hide);   // ganze Seite (LCD_H_RES x UI_CONTENT_H)
 void ui_gxov_update();                  // Werte neu (nur wenn die Seite angezeigt wird)
 void ui_gxov_forget();                  // parent wurde geleert – Zeiger vergessen
+std::string ui_gxov_live_json();        // Live-Ansicht: Werte aller Unterseiten als JSON (nur UI-Task)
 #if UI_ROUND
 #define GXOV_ROUND_KEY "gxov:"          // Eintrag der Kachelfolge: "gxov:<Seiten-ID>"
 int ui_gxov_round_pages(const std::vector<std::string> &hide);   // Anzahl Bereiche (hoch/runter)

@@ -3,6 +3,51 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.29 – 2026-12-06
+
+**Neu**
+- 🔥 **CP Plus: welche Combi verbaut ist** *(Issue #5)*: Einstellungen → Gas/Heizung → Heizung am LIN-Bus →
+  „Heizung am CP Plus“ (Combi, Combi E, Combi D, Combi D E). Ohne Elektro-Heizstab zeigt die Bedienung kein Mix und
+  Elektro, bei Diesel „Diesel“ statt „Gas“. Ab Werk „Nicht angegeben“ – alles wie bisher.
+
+- 📐 **Wasserwaage im Browser wie am Panel** *(Beta, Issue #1)*: Draufsicht mit Zentimetern an den Rädern bzw. am
+  Stützrad und Libelle – in den Einstellungen unter „Wasserwaage“ und in Live-Ansicht und App beim Antippen der
+  Kachel (frischt sich jede Sekunde auf).
+
+- 🍏 **Live-Ansicht auf dem iPhone-Home-Bildschirm** *(Beta)*: Safari → Teilen → „Zum Home-Bildschirm“ legt die
+  Live-Ansicht jetzt mit Wohnwagen-Symbol und Namen „S.O.C. Live“ ab und startet ohne Adressleiste (Android-Chrome
+  genauso, per Manifest). Die Anmeldung bleibt nach dem Schließen erhalten (bis zum Neustart des Panels). Anleitung
+  mit Tailscale für unterwegs: Wiki-Seite „iPhone“.
+
+**Behoben**
+- 📊 **Victron-Übersicht und Heizung als ganze Seite in der Live-Ansicht** *(Beta, Issue #10)*: Browser und App zeigten
+  dort nur eine Vorschau ohne Werte, die Reiter ließen sich nicht bedienen. Jetzt mit echten Werten wie am Panel:
+  Kurzinfo, Übersicht, Füllstände und Meldungen (mit Quittieren); Kasten antippen zeigt alle Werte. Die
+  GX-Einstellungen bleiben am Panel. Eine Seite „Heizung“ zeigt die Heizung mit Werten und Bedienung.
+- 🔌 **AFERIY P300 (BrightEMS): Ausgangsleistung** *(Beta, Issue #4)*: zeigte immer 0 W, weil die P300 sie nicht in
+  Register 20 meldet. Die DC-Ausgangsleistung kommt jetzt aus Register 39/8 (nur wenn 20 leer ist und beide
+  zusammenpassen – Fossibot bleibt wie bisher). AC folgt, sobald ein Log mit AC-Verbraucher da ist.
+- 🔋 **Liontron-Akku und Bluetooth-Whitelist** *(Beta, Issue #9)*: Mit Whitelist kamen die Werbepakete des Liontron
+  (EKOcast) nicht an; das Panel fiel erst nach 2 Minuten auf „alle Geräte hören“ zurück. Ist ein Liontron-Akku
+  eingerichtet, hört das Panel jetzt gleich ohne Whitelist.
+- 🔥 **Heizung in Weboberfläche, Live-Ansicht und App** *(Issue #5)*: An/Aus sind jetzt zwei Knöpfe, hervorgehoben
+  ist der jetzige Zustand – der einzelne Knopf „Heizung an“ sah bei ausgeschalteter Heizung wie eine Anzeige aus.
+  Die Temperatur-Knöpfe gehen in den Schritten, die das Bedienteil kann: Truma (CP Plus, iNet, Combi direkt) 1 °C,
+  Alde 0,5 °C – bisher „±0,5°“, das Bedienteil rundete auf ganze Grad. Am Panel genauso.
+- 📝 **Debug-Log: „Interner RAM knapp“ nicht mehr jede Sekunde** – höchstens einmal pro Minute, bei einem neuen
+  Tiefstwert sofort (Issue #9).
+
+**Verbessert**
+- 🔄 **Live-Ansicht übernimmt Änderungen selbst** *(Beta)*: Werden am Panel oder im Editor Kacheln, Seiten,
+  Hintergründe oder eigene Symbole geändert, holt eine offene Live-Ansicht (Browser und App „S.O.C. Live“) den
+  neuen Stand von allein – bisher erst nach dem Neuladen der Seite.
+- ⚡ **Weboberfläche startet schneller** *(Beta)*: Das Panel schickt die Seite mit einer Kennung. Browser und App
+  laden sie nur nach einem Firmware-Update neu, sonst kommt nur ein kurzes „unverändert“ – spürbar vor allem
+  über Tailscale von unterwegs. Die App „S.O.C. Live“ nutzt das ab ihrer nächsten Version.
+- 🔍 **Debug-Log mit Speicherübersicht**: Panels schreiben einmal gut eine Minute nach dem Start (bzw. nach dem
+  Einschalten des Logs) die Speichertabelle der Startschritte und alle Tasks mit Stack-Reserve ins Log – wie `boot`
+  und `tasks` an der Konsole, nur ohne Kabel. Hilft bei knappem internem RAM (Issue #9).
+
 ## 0.2.28 – 2026-12-06
 
 **Neu**

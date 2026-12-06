@@ -4659,6 +4659,15 @@ void bms_poll_now() {
       ex.ps_dc_in = wv(4);
       ex.ps_in = wv(6);
       ex.ps_out = wv(20);
+      // AFERIY P300 (POWER-0703, Issue #4): Reg 20 bleibt 0; die DC-Ausgangsleistung steht in Reg 39 (W) und
+      // Reg 8 (0,1 W). Nur nehmen, wenn beide zusammenpassen – andere BrightEMS-Geraete (Fossibot) bleiben bei Reg 20
+      {
+        int r20 = rg(20), r39 = rg(39), r8 = rg(8);
+        if (r20 == 0 && r39 > 0 && r39 < 5000 && r8 >= 0 && abs(r8 - r39 * 10) <= std::max(15, r39)) {
+          ex.ps_out = r39;
+          ex.ps_dc_out = r39;
+        }
+      }
       int fl = rg(BE_REG_FLAGS);
       if (fl >= 0) {
         ex.ac_on = (fl >> 11) & 1;

@@ -38,6 +38,7 @@ struct UIcon {
 };
 static std::vector<UIcon> s_icons;      // nur im UI-Task veraendert (reload), Webserver liest unter s_mx
 static SemaphoreHandle_t s_mx = nullptr;
+static volatile uint32_t s_ver = 0;   // user_icons_version()
 
 struct Lock {
   Lock() { if (s_mx) xSemaphoreTake(s_mx, portMAX_DELAY); }
@@ -200,8 +201,11 @@ void user_icons_reload() {
     s_icons.swap(list);
   }
   for (auto &ic : old) free_bmps(ic);
+  s_ver = s_ver + 1;
   log_i("Eigene Symbole: %u", (unsigned)s_icons.size());
 }
+
+uint32_t user_icons_version() { return s_ver; }
 
 void user_icons_begin() {
   if (!s_mx) s_mx = xSemaphoreCreateMutex();

@@ -13,6 +13,8 @@ Shows how unlevel the vehicle stands and **what to do**:
 - Tile: largest tilt in degrees and the next step ("Front right: drive up 6.5 cm"). Green = level (default up to 0.3°),
   amber = almost level (up to 1.5°), red = unlevel or ramps too small. Tap the tile for a top view with centimetres at
   the wheels and a bubble level.
+- **In the browser and the app** *(from 0.2.29, beta)*: the same top view with bubble level in the web interface
+  (Settings → Spirit level) and in the live view or the "S.O.C. Live" app (tap the tile), refreshed every second.
 
 **Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
 sensors; uses its accelerometer, data format 5).

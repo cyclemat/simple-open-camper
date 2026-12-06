@@ -79,6 +79,7 @@ void load() {
     c.combi = p.getUChar("cv", c.combi);
     c.ptx = p.getChar("pt", c.ptx);
     c.wmin = p.getUChar("wm", c.wmin);
+    c.cpv = p.getUChar("cp", c.cpv);
     p.end();
   }
   if (!dev_built(c.dev)) c.dev = LIN_OFF;
@@ -101,6 +102,7 @@ void save(const LinCfg &c) {
   p.putUChar("cv", c.combi);
   p.putChar("pt", c.ptx);
   p.putUChar("wm", c.wmin);
+  p.putUChar("cp", c.cpv);
   p.end();
 }
 
@@ -217,13 +219,14 @@ void lin_set_cfg(const LinCfg &in) {
   if (c.cks > 2) c.cks = 0;
   if (c.combi > 3) c.combi = 0;   // Bit 0 Diesel, Bit 1 Elektro (E)
   if (c.wmin < 10) c.wmin = 10;
+  if (c.cpv > 4) c.cpv = 0;
   {
     std::lock_guard<std::recursive_mutex> l(s_mtx);
     load();
     const LinCfg &o = s_cfg;
     if (o.dev == c.dev && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.en == c.en && o.model == c.model &&
         o.baud == c.baud && o.cks == c.cks && o.red_uart == c.red_uart && o.red_rx == c.red_rx && o.combi == c.combi && o.ptx == c.ptx &&
-        o.wmin == c.wmin)
+        o.wmin == c.wmin && o.cpv == c.cpv)
       return;
     s_cfg = c;
   }

@@ -495,8 +495,7 @@ static void h_step_cb(lv_event_t *e) {
     s_h->target = v < 1 ? 1 : v > 10 ? 10 : v;
   } else {
     float base = !isnan(s_h->target) ? s_h->target : isnan(h.room_target) ? 20 : h.room_target;
-    float t = base + dir * 0.5f;
-    s_h->target = t < 5 ? 5 : t > 30 ? 30 : t;
+    s_h->target = truma_heat_next(h, base, dir);
   }
   // Erst senden, wenn eine Weile nicht mehr getippt wurde – sonst gehen viele Befehle raus
   if (s_h->send_timer) lv_timer_reset(s_h->send_timer);

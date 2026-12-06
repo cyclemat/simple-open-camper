@@ -63,8 +63,7 @@ static void step_cb(lv_event_t *e) {
     s_p.target = v < 1 ? 1 : v > 10 ? 10 : v;
   } else {
     float base = !isnan(s_p.target) ? s_p.target : isnan(h.room_target) ? 20 : h.room_target;
-    float t = base + dir * 0.5f;
-    s_p.target = t < 5 ? 5 : t > 30 ? 30 : t;
+    s_p.target = truma_heat_next(h, base, dir);
   }
   // erst senden, wenn eine Weile nicht mehr getippt wurde
   if (s_p.timer) lv_timer_reset(s_p.timer);
@@ -226,6 +225,19 @@ void ui_heatpage_forget() {
   s_p = HeatPageUi();
 }
 
+// CP Plus bzw. Combi direkt zuerst, dann iNet X, iNet Box, Alde (ui_heat_list); eine Klimaanlage nur, wenn es
+// keine Heizung gibt
+static size_t pick(const std::vector<TrumaHeatInfo> &list) {
+  for (size_t i = 0; i < list.size(); i++)
+    if (!list[i].aircon) return i;
+  return 0;
+}
+
+std::string ui_heatpage_key() {
+  std::vector<TrumaHeatInfo> list = ui_heat_list();
+  return list.empty() ? std::string() : list[pick(list)].key;
+}
+
 void ui_heatpage_build(lv_obj_t *parent) {
   ui_heatpage_forget();
   std::vector<TrumaHeatInfo> list = ui_heat_list();
@@ -247,14 +259,7 @@ void ui_heatpage_build(lv_obj_t *parent) {
     bubble_all(root);
     return;
   }
-  // CP Plus bzw. Combi direkt zuerst, dann iNet X, iNet Box, Alde (ui_heat_list); eine Klimaanlage nur, wenn es
-  // keine Heizung gibt
-  size_t sel = 0;
-  for (size_t i = 0; i < list.size(); i++)
-    if (!list[i].aircon) {
-      sel = i;
-      break;
-    }
+  size_t sel = pick(list);
   s_p.key = list[sel].key;
   bool ac = list[sel].aircon;
   if (s_p.key == TRUMA_HEAT_KEY_INETBOX) inetbox_demand(true);

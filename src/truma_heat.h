@@ -110,3 +110,12 @@ struct TrumaHeatInfo {
 
 static inline bool truma_heat_is_key(const std::string &k) { return k.rfind(TRUMA_HEAT_PREFIX, 0) == 0; }
 static inline bool truma_heat_venting(const TrumaHeatInfo &h) { return h.heat_on && h.vent_mode >= 0 && h.heat_mode == h.vent_mode; }
+// Schrittweite der Solltemperatur: Alde kann halbe Grad, die Truma-Bedienteile (CP Plus, iNet, Combi direkt) nur ganze –
+// ein halber Schritt wurde dort gerundet und sah wie 1 Grad aus (Issue #5)
+static inline float truma_heat_step(const TrumaHeatInfo &h) { return h.energy_style == HES_ALDE ? 0.5f : 1.0f; }
+// naechste Solltemperatur von base aus (dir -1/+1), auf das Raster des Bedienteils, 5..30 °C
+static inline float truma_heat_next(const TrumaHeatInfo &h, float base, int dir) {
+  float s = truma_heat_step(h);
+  float t = roundf(base / s) * s + dir * s;
+  return t < 5 ? 5 : t > 30 ? 30 : t;
+}
