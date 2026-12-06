@@ -1,1 +1,1 @@
-{"name": "Waveshare 4,3\" (4.3B, Beta)", "version": "0.2.29", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "../../../release/panel-waveshare-43b.bin", "offset": 0}]}]}
+{"name": "Waveshare 4,3\" (4.3B, Beta)", "version": "0.2.30", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "../../../release/panel-waveshare-43b.bin", "offset": 0}]}]}
