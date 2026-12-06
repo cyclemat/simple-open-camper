@@ -19,7 +19,8 @@ The devices appear on the panel as an **"air con"** tile and are controlled ther
 
 ## Parts and wiring
 
-- Any satellite (ESP32, C3, S3, C6) – [satellite boards](EN-Satellite-Boards).
+- A satellite with **ESP32-C3, -S3 or -C6** – [satellite boards](EN-Satellite-Boards). The classic ESP32 (WROOM,
+  esp32dev) does not have enough fast memory (IRAM) for it; the "IR-Sender" card is missing there.
 - **IR LEDs 940 nm** (e.g. TSAL6200, SFH 4544 or similar, 5 mm, 100 mA): 2–6 pieces, spread over the housing pointing
   in different directions (ceiling, windows, roof fan). With a bright ceiling one LED is often enough because the ceiling
   spreads the light.

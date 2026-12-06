@@ -70,7 +70,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Anschlüsse eines Satelliten in der Geräteliste (Werte, Schalter).
 - 📡 **IR-Satellit** *(Beta, an keinem Gerät getestet)*: ein Satellit mit IR-LEDs (über Transistor, in alle Richtungen)
   ersetzt Infrarot-Fernbedienungen im ganzen Wohnwagen – neue Karte „IR-Sender“ in der Weboberfläche des Satelliten,
-  Geräte erscheinen am Panel als Kachel „Klima“. Wiki-Seite mit Bauteilen und Schaltplan.
+  Geräte erscheinen am Panel als Kachel „Klima“. Wiki-Seite mit Bauteilen und Schaltplan. Nur ESP32-C3, -S3 und -C6 –
+  beim klassischen ESP32 reicht der schnelle Speicher (IRAM) nicht.
 - 🌀 **MaxxFan Deluxe per IR** *(Beta)*: Ein/Aus, Abluft/Zuluft/Umluft (Deckel zu)/Auto mit Soll-Temperatur, Tempo
   10–100 %. Protokollwissen aus brown-studios/esphome-maxxfan-protocol und mcgyver78/dbus-maxxfan (beide MIT).
 - 🎓 **IR-Tasten anlernen** *(Beta)*: mit einem IR-Empfänger (TSOP38238/VS1838B) am Satelliten bis zu 6 Tasten einer

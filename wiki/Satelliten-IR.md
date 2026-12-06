@@ -20,7 +20,8 @@ Modus, Soll, Lüfter).
 
 ## Bauteile und Anschluss
 
-- Ein beliebiger Satellit (ESP32, C3, S3, C6) – [Satelliten-Platinen](Satelliten-Platinen).
+- Ein Satellit mit **ESP32-C3, -S3 oder -C6** – [Satelliten-Platinen](Satelliten-Platinen). Der klassische ESP32
+  (WROOM, esp32dev) hat dafür zu wenig schnellen Speicher (IRAM); dort fehlt die Karte „IR-Sender“.
 - **IR-LEDs 940 nm** (z. B. TSAL6200, SFH 4544 o. ä., 5 mm, 100 mA): 2–6 Stück, auf das Gehäuse verteilt in
   verschiedene Richtungen (Decke, Fenster, Dachlüfter). An einer hellen Decke reicht oft eine LED, weil die Decke das
   Licht verteilt.

@@ -755,7 +755,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #if WITH_LIN
     SAT_PAGE_LIN_CARD,
 #endif
+#if !defined(WITH_SAT_IR) || WITH_SAT_IR
     SAT_PAGE_IR_CARD,
+#endif
 #if SAT_PAGE_DP
     SAT_PAGE_DP_CARD,
 #endif
@@ -781,6 +783,8 @@ static const char *const SAT_PAGE_PARTS[] = {
 #if WITH_LIN
     SAT_PAGE_LIN_JS,
 #endif
+#if !defined(WITH_SAT_IR) || WITH_SAT_IR
     SAT_PAGE_IR_JS,
+#endif
     SAT_PAGE_END,
 };
