@@ -27,7 +27,12 @@ namespace {
 const uint32_t READ_EVERY_MS = 10000, READ_MS = 3000, LOST_MS = 60000;
 
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 uint32_t s_ver = 1;
 bool s_on = false;
 std::string s_host = "192.168.1.1";

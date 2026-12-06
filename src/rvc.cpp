@@ -26,7 +26,12 @@ const uint32_t LOST_MS = 30000;
 enum : uint8_t { K_BATT = 1, K_TANK, K_TEMP, K_LIGHT };
 
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 RvcCfg s_cfg;
 uint32_t s_ver = 1;
 int s_sub = 0;

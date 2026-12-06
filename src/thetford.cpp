@@ -29,7 +29,12 @@ const uint8_t ID_STATUS = 0x0C;
 const uint32_t POLL_MS = 5000, LISTEN_MS = 3000, LOST_MS = 30000, OTHER_MASTER_MS = 15000;
 
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 uint32_t s_ver = 1;
 uart_port_t s_uart = UART_NUM_2;
 int s_rx = -1, s_tx = -1, s_en = -1;

@@ -23,7 +23,12 @@
 
 namespace {
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 int8_t s_pin = -1;
 uint8_t s_dev = 0;
 bool s_ready = false;

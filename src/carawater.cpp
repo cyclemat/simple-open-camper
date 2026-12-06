@@ -26,7 +26,12 @@ const uint16_t SVC = 0xFF00, CH_W = 0xFF02, CH_N = 0xFF01;
 const uint32_t POLL_MS = 10000, LOST_MS = 15000;
 
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 uint32_t s_ver = 1;
 bool s_on = false;
 std::string s_mac;

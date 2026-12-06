@@ -21,7 +21,12 @@ const uint32_t LOST_ADV_MS = 300000, LOST_CONN_MS = 30000, SEARCH_MS = 60000;
 const uint8_t BM2_KEY[16] = {0x6c, 0x65, 0x61, 0x67, 0x65, 0x6e, 0x64, 0xff, 0xfe, 0x31, 0x38, 0x38, 0x32, 0x34, 0x36, 0x36};
 
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 uint32_t s_ver = 1;
 
 struct Dev {
@@ -742,7 +747,7 @@ static void xa_poll() {
       log_i("Xantrex: Wechselrichter %s %s", want ? "ein" : "aus", ok ? "ok" : "abgelehnt");
     }
   }
-  std::string s1 = a->readValue(), s2 = b->readValue(), s3 = e ? e->readValue() : std::string();
+  std::string s1 = a->readValue(), s2 = b->readValue(), s3 = e ? std::string(e->readValue()) : std::string();
   Lock l;
   Dev *d = find(s_conn_mac);
   if (!d) return;

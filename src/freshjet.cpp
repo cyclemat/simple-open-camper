@@ -31,7 +31,12 @@ const uint8_t SUBS[] = {P_POWER, P_FAN, P_MODE, P_TARGET, P_FAN_PCT, P_TEMP, P_S
 const uint32_t RESUB_MS = 30000;   // alle 30 s neu abonnieren (liefert alle Werte, falls eine Meldung verloren ging)
 
 std::recursive_mutex s_mtx;
-using Lock = std::lock_guard<std::recursive_mutex>;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 uint32_t s_ver = 1;
 bool s_on = false;
 std::string s_mac;
