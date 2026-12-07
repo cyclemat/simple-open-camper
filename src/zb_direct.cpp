@@ -49,6 +49,7 @@ std::string s_fw, s_coord;
 bool s_ready = false;
 uint16_t s_pan = 0;
 uint8_t s_ch = 0;
+int s_chw = -1;                  // gewuenschter Kanal laut Modul (0 = automatisch, -1 = unbekannt/alte Firmware)
 uint8_t s_open = 0;
 uint32_t s_open_ms = 0;
 // Einstellungsseite: nur solange sie offen ist
@@ -123,6 +124,7 @@ void on_line(const char *line) {
         s_ready = j["ready"] | false;
         s_pan = j["pan"] | 0;
         s_ch = j["ch"] | 0;
+        s_chw = j["chw"].is<int>() ? j["chw"].as<int>() : -1;
         s_coord = (const char *)(j["ieee"] | "");
         s_open = j["open"] | 0;
         s_open_ms = millis();
@@ -386,6 +388,7 @@ void zbd_status_json(JsonObject o) {
   o["ready"] = s_ready;
   o["pan"] = s_pan;
   o["ch"] = s_ch;
+  if (s_chw >= 0) o["chw"] = s_chw;
   o["coord"] = s_coord;
   int left = s_open ? (int)s_open - (int)((millis() - s_open_ms) / 1000) : 0;
   o["open"] = left > 0 ? left : 0;

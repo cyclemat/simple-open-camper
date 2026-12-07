@@ -17,6 +17,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (Licht innen/außen und Pumpe als große Schalter) und im Editor-Reiter „E-Block“ (Einrichtung weiter unter RS485).
 - 📖 Wiki: neue Rubrik **E-Blocks** (CBE DS-300, Nordelettronica – Seite umgezogen, alter Link führt weiter) und
   Abschnitt „Bedienteil NE187 ersetzen“ (Vorspannung, Kaltstart) und Anschlussbild nach Ehuntabi/nordelettronica-ne185-rs485.
+- 📡 **Zigbee-Kanal frei wählbar** *(Beta)*: im Web-Interface unter Einstellungen → Zigbee → **Funkkanal**
+  (Automatisch oder 11–26, mit Rückfrage). Das ganze Netz wechselt den Kanal; Geräte mit Dauerstrom ziehen gleich
+  mit, Geräte mit Batterie beim nächsten Aufwachen. Der Kanal bleibt nach einem Neustart erhalten. Hinweis: neben den
+  WLAN-Kanälen 1/6/11 sind 15, 20 und 25 am ruhigsten.
 
 **Verbessert**
 - 📡 **Zigbee-Modul (ESP32-H2): eigene Firmware 1.0.0 im eigenen Repo**
