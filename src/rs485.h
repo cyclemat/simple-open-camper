@@ -102,6 +102,7 @@ std::vector<Rs485Dev> rs485_devices();
 void rs485_dev_rename(uint8_t slot, const std::string &name);
 void rs485_dev_forget(uint8_t slot);
 std::vector<SatPoint> rs485_points();             // Relais als Schalter (id "switch<n>")
+std::vector<SatPoint> rs485_ne_points();          // nur Nordelettronica (Seite "E-Block"), leer = Modus aus
 bool rs485_switch(uint8_t idx, bool on, std::string *err = nullptr);
 std::string rs485_point_device(uint8_t idx);      // Name der Platine zu einer Punktnummer
 #else
@@ -123,6 +124,7 @@ inline std::vector<Rs485Dev> rs485_devices() { return {}; }
 inline void rs485_dev_rename(uint8_t, const std::string &) {}
 inline void rs485_dev_forget(uint8_t) {}
 inline std::vector<SatPoint> rs485_points() { return {}; }
+inline std::vector<SatPoint> rs485_ne_points() { return {}; }
 inline bool rs485_switch(uint8_t, bool, std::string * = nullptr) { return false; }
 inline std::string rs485_point_device(uint8_t) { return ""; }
 #endif

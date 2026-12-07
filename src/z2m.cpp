@@ -863,15 +863,15 @@ static void worker(void *) {
       stop_client();
       s_want_start = true;
     }
-    // Messung: knapper interner RAM (Fehlersuche bei grossen Installationen) – hoechstens einmal pro Minute melden,
-    // sofort nur bei einem neuen Tiefstwert (sonst fuellt die Zeile jede Sekunde das Log, Issue #9)
+    // Messung: knapper interner RAM (Fehlersuche bei grossen Installationen) – hoechstens alle 10 min wiederholen,
+    // sofort nur bei einem neuen Tiefstwert (sonst fuellt die Zeile das Log, Issue #9: 80 Zeilen in 77 min)
     static uint32_t s_heap_chk = 0, s_heap_log = 0;
     static size_t s_heap_low = SIZE_MAX;
     if (millis() - s_heap_chk > 1000) {
       s_heap_chk = millis();
       size_t fr = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
       bool lower = fr + 1024 < s_heap_low;   // mindestens 1 KB weniger als beim letzten Mal
-      if (fr < 20 * 1024 && (lower || !s_heap_log || millis() - s_heap_log > 60000)) {
+      if (fr < 20 * 1024 && (lower || !s_heap_log || millis() - s_heap_log > 600000)) {
         s_heap_log = millis() | 1;
         if (lower) s_heap_low = fr;
         log_w("Interner RAM knapp: frei %u, größter Block %u, Tiefstwert %u", (unsigned)fr,

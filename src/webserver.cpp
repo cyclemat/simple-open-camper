@@ -51,6 +51,7 @@
 #include "carawater.h"     // CARAWATER-Wasserpumpe (Bluetooth)
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
 #include "rvc.h"           // RV-C am CAN-Bus
+#include "cbe.h"           // E-Block CBE DS-300 (nur P4)
 #include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
 #include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
 #include "blesens.h"       // Weitere Bluetooth-Geraete
@@ -80,6 +81,7 @@
 #include "ui/ui_gxov.h"   // WITH_GXOV
 #include "ui/ui_heatpage.h"   // WITH_HEATPAGE
 #include "ui/ui_levelpage.h"  // WITH_LEVELPAGE
+#include "ui/ui_ebpage.h"     // WITH_EBPAGE
 #include "mqtt_broker.h"
 #include <Preferences.h>
 #include <atomic>
@@ -288,6 +290,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["seelevel"] = (bool)WITH_SEELEVEL;
   d["feat"]["blesens"] = (bool)WITH_BLESENS;
   d["feat"]["starlink"] = (bool)WITH_STARLINK;
+  d["feat"]["cbe"] = (bool)WITH_CBE;
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
 #endif
@@ -311,6 +314,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["gxov"] = (bool)WITH_GXOV;   // Seiten-Art "Victron-Übersicht" (ui/ui_gxov.cpp)
   d["feat"]["heatpage"] = (bool)WITH_HEATPAGE;   // Seiten-Art "Heizung" (ui/ui_heatpage.cpp)
   d["feat"]["levelpage"] = (bool)WITH_LEVELPAGE;   // Seiten-Art "Wasserwaage" (ui/ui_levelpage.cpp)
+  d["feat"]["ebpage"] = (bool)WITH_EBPAGE;   // Seiten-Art "E-Block" (ui/ui_ebpage.cpp)
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -724,6 +728,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
     }
   }
   // Satelliten: eigene Anschluesse (Tanksonden, DS18B20, Analog, Neigung, Eingaenge, Schalter)
+  std::vector<std::string> ne_ids;   // Punkte des Nordelettronica-E-Blocks (Seite "E-Block")
+  for (auto &p : rs485_ne_points()) ne_ids.push_back(p.id);
   for (auto &p : panelsat_point_list()) {
     JsonObject o = arr.add<JsonObject>();
     o["key"] = p.key;
@@ -736,6 +742,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["vendor"] = mq ? "MQTT" : "Satellit";
     o["kind"] = "satio";
     o["sio"] = std::string(sat_kind_name(p.kind));
+    if (p.sat == "CBE" || (p.sat == RS485_SAT_ID && std::find(ne_ids.begin(), ne_ids.end(), p.id) != ne_ids.end()))
+      o["eb"] = p.sat == "CBE" ? "CBE DS-300" : "Nordelettronica";   // E-Block (ganze Seite)
     o["sat"] = panelsat_via_text(p.key);
     o["online"] = p.status != "Satellit offline" && !(mq && p.status == tr("offline"));
     JsonObject st = o["state"].to<JsonObject>();
@@ -744,6 +752,7 @@ static esp_err_t h_devices(httpd_req_t *req) {
     if (!p.unit.empty()) st["unit"] = p.unit;
     if (p.cls) st["class"] = std::string(sat_class_name(p.cls));
     st["on"] = p.on;
+    if (p.confirm_off) st["confirm"] = true;   // Ausschalten nur nach Rueckfrage
     if (p.kind == SP_TANK) {
       st["probes"] = p.probes;
       st["n"] = p.probes_n;
@@ -2410,6 +2419,96 @@ static esp_err_t h_sk_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_CBE
+// E-Block CBE DS-300: {"cfg":{..},"st":{..},"scan":".."}
+static esp_err_t h_cbe_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  CbeCfg c = cbe_cfg();
+  CbeState st = cbe_state();
+  JsonObject o = d["cfg"].to<JsonObject>();
+  o["on"] = c.on;
+  o["pcf"] = c.pcf;
+  o["ads1"] = c.ads1;
+  o["ads2"] = c.ads2;
+  o["bm"] = c.bit_main;
+  o["bp"] = c.bit_pump;
+  o["nc"] = c.nc;
+  o["cf"] = c.confirm;
+  o["wet"] = c.wet;
+  o["vref"] = c.vref;
+  JsonArray ca = o["ch"].to<JsonArray>();
+  for (int i = 0; i < CBE_CH; i++) {
+    JsonObject h = ca.add<JsonObject>();
+    h["m"] = c.ch[i].mode;
+    h["n"] = c.ch[i].name;
+    h["l"] = c.ch[i].lvl;
+    h["b"] = c.ch[i].beta;
+    h["r"] = c.ch[i].r25;
+    h["s"] = c.ch[i].rser;
+    h["f"] = c.ch[i].fac;
+    h["o"] = c.ch[i].off;
+  }
+  JsonObject so = d["st"].to<JsonObject>();
+  so["pcf"] = st.pcf_ok;
+  so["ads1"] = st.ads1_ok;
+  so["ads2"] = st.ads2_ok;
+  so["main"] = st.main_on;
+  so["pump"] = st.pump_on;
+  JsonArray va = so["v"].to<JsonArray>(), xa = so["x"].to<JsonArray>();
+  for (int i = 0; i < CBE_CH; i++) {
+    if (isnan(st.v[i])) va.add(nullptr); else va.add(roundf(st.v[i] * 1000) / 1000);
+    if (isnan(st.val[i])) xa.add(nullptr); else xa.add(roundf(st.val[i] * 10) / 10);
+  }
+  if (c.on && !query(req, "scan").empty()) d["scan"] = cbe_scan();
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// {"cfg":{..}} speichert; {"set":{"pump":bool,"on":bool}} schaltet
+static esp_err_t h_cbe_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 2048, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["cfg"].is<JsonObjectConst>()) {
+    JsonObjectConst o = d["cfg"];
+    CbeCfg c = cbe_cfg();
+    c.on = o["on"] | c.on;
+    c.pcf = o["pcf"] | c.pcf;
+    c.ads1 = o["ads1"] | c.ads1;
+    c.ads2 = o["ads2"] | c.ads2;
+    c.bit_main = o["bm"] | c.bit_main;
+    c.bit_pump = o["bp"] | c.bit_pump;
+    c.nc = o["nc"] | c.nc;
+    c.confirm = o["cf"] | c.confirm;
+    c.wet = std::max(0.2f, std::min(3.2f, o["wet"] | c.wet));
+    c.vref = std::max(2.5f, std::min(5.5f, o["vref"] | c.vref));
+    JsonArrayConst ca = o["ch"];
+    for (int i = 0; i < CBE_CH && i < (int)ca.size(); i++) {
+      JsonObjectConst h = ca[i];
+      CbeChannel &x = c.ch[i];
+      x.mode = std::min<int>(h["m"] | x.mode, CBE_CH_INPUT);
+      if (h["n"].is<const char *>()) x.name = std::string(h["n"].as<const char *>()).substr(0, 31);
+      x.lvl = std::max(1, std::min(100, h["l"] | (int)x.lvl));
+      x.beta = std::max(1000.0f, std::min(10000.0f, h["b"] | x.beta));
+      x.r25 = std::max(100.0f, std::min(1000000.0f, h["r"] | x.r25));
+      x.rser = std::max(100.0f, std::min(1000000.0f, h["s"] | x.rser));
+      x.fac = std::max(0.01f, std::min(100.0f, h["f"] | x.fac));
+      x.off = std::max(-50.0f, std::min(50.0f, h["o"] | x.off));
+    }
+    cbe_set_cfg(c);
+  }
+  if (d["set"].is<JsonObjectConst>()) {
+    std::string err;
+    if (!cbe_set(d["set"]["pump"] | false, d["set"]["on"] | true, &err)) return send_err(req, "409 Conflict", err.c_str());
+  }
+  return send_ok(req);
+}
+#endif
+
 #if WITH_BLESENS
 // Weitere Bluetooth-Geraete: {"devs":[..],"cands":[..],"search":bool}
 static esp_err_t h_bs_get(httpd_req_t *req) {
@@ -3443,7 +3542,7 @@ static void reg(const char *uri, httpd_method_t m, WebHandler fn) {
   u.method = m;
   u.handler = tramp;
   u.user_ctx = (void *)fn;
-  httpd_register_uri_handler(s_srv, &u);
+  if (httpd_register_uri_handler(s_srv, &u) != ESP_OK) log_w("Webserver: %s nicht angemeldet (max_uri_handlers?)", uri);
 }
 
 void web_begin() {
@@ -3479,7 +3578,7 @@ void web_start() {
   if (s_srv) return;
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
   cfg.stack_size = 10240;
-  cfg.max_uri_handlers = 100;
+  cfg.max_uri_handlers = 112;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.
   cfg.max_open_sockets = 3;
@@ -3582,6 +3681,10 @@ void web_start() {
 #if WITH_STARLINK
   reg("/api/starlink", HTTP_GET, h_sk_get);
   reg("/api/starlink", HTTP_POST, h_sk_post);
+#endif
+#if WITH_CBE
+  reg("/api/cbe", HTTP_GET, h_cbe_get);
+  reg("/api/cbe", HTTP_POST, h_cbe_post);
 #endif
 #if WITH_BLESENS
   reg("/api/blesens", HTTP_GET, h_bs_get);

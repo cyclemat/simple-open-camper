@@ -123,7 +123,8 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 |---|---|---|---|---|
 | Hymer, Bürstner, Dethleffs, Eriba, LMC, Carado … | Hymer Connect (SCU) | BT connection | beta, untested | [Hymer Connect](EN-Vehicle-Hymer) |
 | Hobby | HobbyConnect box · CI-BUS | BT connection · CI-BUS | beta, untested | [Hobby](EN-Vehicle-Hobby) |
-| Nordelettronica | NE185, NE355 | RS485 | beta, untested | [Nordelettronica](EN-Vehicle-Nordelettronica) |
+| Nordelettronica | NE185, NE355 (e-block) | RS485 | beta, untested | [Nordelettronica](EN-E-Block-Nordelettronica) |
+| CBE | DS-300 (e-block, instead of the PC-100/PC-200/PC220 control panel) | I²C, P4 only | beta, untested | [CBE DS-300](EN-E-Block-CBE-DS300) |
 | CARAWATER | ISP 10/15/20 (water pump) | BT connection | beta, untested | [CARAWATER](EN-Water-Pump-CARAWATER) |
 | Lippert | OneControl (Wi-Fi gateway) | Wi-Fi | beta, untested | [Lippert OneControl](EN-Vehicle-Lippert-OneControl) |
 | – | RV-C (RV CAN) | CAN | beta, untested | [RV-C](EN-Vehicle-RV-C) |

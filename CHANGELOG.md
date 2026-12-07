@@ -5,6 +5,19 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## Nächste Version (in Arbeit)
 
+**Neu**
+- 🔌 **E-Block CBE DS-300 direkt am P4-Panel** *(Beta, an keinem Fahrzeug getestet)*: ersetzt das Bedienteil
+  (PC-100/PC-200/PC220) am 16-poligen Stecker 17 – ein PCF8574 schaltet über zwei Relais die 12-V-Verbraucher
+  (Ausschalten nur nach Rückfrage) und die Wasserpumpe, ein ADS1115 (optional ein zweiter) misst Temperaturfühler,
+  Tanksonden (Frisch-/Grauwasser), Spannungen und Ein/Aus-Eingänge. Einstellungen → **E-Block** im Editor, Werte als
+  Kacheln unter „CBE“ und als **ganze Seite „E-Block“** (Panel und Live-Ansicht). Ausfallsicher: in Ruhe bleibt alles
+  an. Belegung und Schaltung von [danderik88/cbe-ds300-esphome-panel](https://github.com/danderik88/cbe-ds300-esphome-panel)
+  (MIT) – Anleitung im Wiki unter **E-Blocks → CBE DS-300**.
+- 🔌 **Nordelettronica (NE185/NE355) gehört jetzt auch zu den E-Blocks**: erscheint auf der ganzen Seite „E-Block“
+  (Licht innen/außen und Pumpe als große Schalter) und im Editor-Reiter „E-Block“ (Einrichtung weiter unter RS485).
+- 📖 Wiki: neue Rubrik **E-Blocks** (CBE DS-300, Nordelettronica – Seite umgezogen, alter Link führt weiter) und
+  Abschnitt „Bedienteil NE187 ersetzen“ (Vorspannung, Kaltstart) und Anschlussbild nach Ehuntabi/nordelettronica-ne185-rs485.
+
 **Verbessert**
 - 📡 **Zigbee-Modul (ESP32-H2): eigene Firmware 1.0.0 im eigenen Repo**
   [zigbee-h2-coordinator](https://github.com/cyclemat/zigbee-h2-coordinator) – dieselbe Firmware wie im
@@ -16,10 +29,24 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (0–3600 s, 0 = nie).
 - 📡 **Warnung bei sehr schwachem Zigbee-Empfang** *(Beta)*: ist das stärkste Netzgerät 10 min lang schwächer als
   −88 dBm, meldet das Modul „Antenne am Funkmodul prüfen“ (im Zigbee-Protokoll).
+- 🔋 **AFERIY/BrightEMS-Powerstations: Ausgangsleistung vollständig** (Issue #4) *(Beta, am Log geprüft)*: die
+  Gesamtleistung zählt jetzt AC, DC und USB zusammen (vorher fehlte bei eingeschaltetem AC der DC-Anteil), dazu
+  AC-Ausgang und DC-Ausgang einzeln. Zugeordnet nach dem Log mit 60-W-Lampe an AC, Handy an USB und Einspeisung.
+- 💾 **Backup auf die SD-Karte**: schlägt das Anlegen des Ordners fehl, nennt die Meldung jetzt den Grund (z. B. zu
+  wenig Arbeitsspeicher), das Debug-Log zusätzlich Fehlercode und freien Speicher (Issue #9).
+- 📝 Debug-Log: die Warnung „Interner RAM knapp“ wiederholt sich bei dauerhaft knappem Speicher nur noch alle
+  10 min (neuer Tiefstwert weiter sofort) (Issue #9).
 
 **Behoben**
 - 📡 Der Taub-Wächter des Zigbee-Moduls zählt nur noch Netzgeräte: Bewegungsmelder mit Batterie kamen auch bei fast
   taubem Empfänger durch und verdeckten den Fehler.
+- 👆 **Kacheln mit Füllstand ließen sich nur oberhalb des Füllstands antippen** (Akku, Powerstation, Gas, Tank;
+  Issue #4): die farbige Fläche nahm das Antippen weg. Jetzt reagiert die ganze Kachel.
+- 🌗 **Live-Ansicht und Apps: Heizungsseite im hellen Modus kaum lesbar** (Issue #11): die Karte ist dunkel wie am
+  Panel, die Schrift kam aber aus dem hellen Farbschema. Jetzt in beiden Modi lesbar.
+- 📱 **Live-Ansicht hochkant (iPhone-/Android-App): Seiten-Reiter sprangen beim Schieben zurück an den Anfang**
+  (Issue #11) – die Leiste wurde bei jeder Aktualisierung neu gezeichnet. Jetzt nur bei Änderungen, die Position
+  bleibt. Wirkt mit dem Panel-Update, die Apps bleiben gleich.
 
 ## 0.2.31 – 2026-12-06
 

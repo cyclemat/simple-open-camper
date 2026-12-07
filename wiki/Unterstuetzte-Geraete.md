@@ -122,7 +122,8 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 |---|---|---|---|---|
 | Hymer, Bürstner, Dethleffs, Eriba, LMC, Carado … | Hymer Connect (SCU) | BT Verbindung | Beta, ungetestet | [Hymer Connect](Fahrzeug-Hymer) |
 | Hobby | HobbyConnect-Box · CI-BUS | BT Verbindung · CI-BUS | Beta, ungetestet | [Hobby](Fahrzeug-Hobby) |
-| Nordelettronica | NE185, NE355 | RS485 | Beta, ungetestet | [Nordelettronica](Fahrzeug-Nordelettronica) |
+| Nordelettronica | NE185, NE355 (E-Block) | RS485 | Beta, ungetestet | [Nordelettronica](E-Block-Nordelettronica) |
+| CBE | DS-300 (E-Block, statt Bedienteil PC-100/PC-200/PC220) | I²C, nur P4 | Beta, ungetestet | [CBE DS-300](E-Block-CBE-DS300) |
 | CARAWATER | ISP 10/15/20 (Wasserpumpe) | BT Verbindung | Beta, ungetestet | [CARAWATER](Wasserpumpe-CARAWATER) |
 | Lippert | OneControl (WLAN-Gateway) | WLAN | Beta, ungetestet | [Lippert OneControl](Fahrzeug-Lippert-OneControl) |
 | – | RV-C (Wohnmobil-CAN) | CAN | Beta, ungetestet | [RV-C](Fahrzeug-RV-C) |

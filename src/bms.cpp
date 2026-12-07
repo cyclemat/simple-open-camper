@@ -4705,17 +4705,21 @@ void bms_poll_now() {
       ex.ps_ac_in = wv(3);
       ex.ps_dc_in = wv(4);
       ex.ps_in = wv(6);
-      ex.ps_out = wv(20);
-      // AFERIY P300 (POWER-0703, Issue #4): Reg 20 bleibt 0; die DC-Ausgangsleistung steht in Reg 39 (W) und
-      // Reg 8 (0,1 W). Nur nehmen, wenn beide zusammenpassen – andere BrightEMS-Geraete (Fossibot) bleiben bei Reg 20
+      // Ausgang (AFERIY P300, Issue #4, Log 2026-12-07 mit 60-W-Lampe an AC, Handy an USB, DC-Verbraucher):
+      //   Reg 39 = gesamte Ausgangsleistung in W (AC + DC + USB; 16 W nur DC, 79 W mit Lampe = 63 + 17)
+      //   Reg 20 = AC-Ausgang in W (63 W bei der Lampe), Reg 18 = AC-Spannung 0,1 V
+      //   Reg 8  = DC-Ausgang in 0,1 W (bleibt 17 W, auch wenn AC dazukommt)
+      // ESP-FBot nennt Reg 20 "Total Output Power" und Reg 39 "Output Power" – der groessere Wert ist die Summe.
+      int fl = rg(BE_REG_FLAGS);
       {
         int r20 = rg(20), r39 = rg(39), r8 = rg(8);
-        if (r20 == 0 && r39 > 0 && r39 < 5000 && r8 >= 0 && abs(r8 - r39 * 10) <= std::max(15, r39)) {
-          ex.ps_out = r39;
-          ex.ps_dc_out = r39;
-        }
+        int out = std::max(r20 < 5000 ? r20 : -1, r39 < 5000 ? r39 : -1);
+        if (out >= 0) ex.ps_out = out;
+        if (r20 >= 0 && r20 < 5000 && fl >= 0 && ((fl >> 11) & 1)) ex.ps_ac_out = r20;
+        else if (fl >= 0 && !((fl >> 11) & 1)) ex.ps_ac_out = 0;
+        if (r8 >= 0 && r8 < 50000 && fl >= 0 && ((fl >> 10) & 1)) ex.ps_dc_out = r8 / 10.0f;
+        else if (fl >= 0 && !((fl >> 10) & 1)) ex.ps_dc_out = 0;
       }
-      int fl = rg(BE_REG_FLAGS);
       if (fl >= 0) {
         ex.ac_on = (fl >> 11) & 1;
         ex.dc_on = (fl >> 10) & 1;

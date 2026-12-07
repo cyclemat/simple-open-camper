@@ -23,7 +23,7 @@ Satellites and relay boards can be wired to the panel – without Wi-Fi, over an
 | **Satellites** | your own satellites: relays, dimmers, all sensors | automatic – just connect | 115200 |
 | **Modbus RTU** | Waveshare "Modbus RTU Relay" (8/16/32 channels) | connect new boards one at a time, the panel assigns the address | 9600 |
 | **Battery (BMS)** | one battery with a JBD, Daly or JK BMS per port | protocol detected automatically, then battery search | 9600 or 115200 |
-| **Nordelettronica** *(since 0.2.28)* | power unit NE185/NE355 (listening, switch light/pump) – [page](EN-Vehicle-Nordelettronica) | automatic | 38400 |
+| **Nordelettronica** *(since 0.2.28)* | power unit NE185/NE355 (listening, switch light/pump) – [page](EN-E-Block-Nordelettronica) | automatic | 38400 |
 | **Solar/Inverter** *(since 0.2.28)* | EPEVER Tracer, EPEVER iPower, SRNE/SunGoldPower/PowMr – [page](EN-Solar-Modbus) | choose device and address | 115200 or 9600 |
 
 **"Satellites" mode** – own protocol: JSON lines with checksum, the panel is the master and polls in turn.

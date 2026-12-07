@@ -87,7 +87,7 @@ Pin numbers as in the schematic (odd row / even row); the silkscreen on the boar
 | Connector | Pins | GPIO / note |
 |---|---|---|
 | **UART1** (HY2.0-4P, J2) | 1 RX, 2 TX, 3 3V3, 4 GND | **GPIO 48 (RX) / 47 (TX)**, directly on the P4, 3.3 V – free, e.g. for Hobby, Votronic, an RS485 converter or a LIN transceiver |
-| **I2C** (HY2.0-4P, J13) | 1 SCL, 2 SDA, 3 3V3, 4 GND | I²C1 **GPIO 46 (SCL) / 45 (SDA)** via level shifter (BSS138), 3.3 V; same bus as touch (0x5D) and module slot – more devices with a free address possible, but the firmware does not read anything there yet |
+| **I2C** (HY2.0-4P, J13) | 1 SCL, 2 SDA, 3 3V3, 4 GND | I²C1 **GPIO 46 (SCL) / 45 (SDA)** via level shifter (BSS138), 3.3 V; same bus as touch (0x5D) and module slot – more devices with a free address possible, e.g. relays and ADC for the [CBE DS-300 e-block](EN-E-Block-CBE-DS300) |
 | **UART3-IN** (XH2.54-4P, J10) | 1 TX, 2 RX, 3 5 V in, 4 GND | **GPIO 34 (TX) / 33 (RX)** via MOSFET level shifter with **5 V level**; also the 5 V supply of the panel. GPIO 34 is a strapping pin – a device pulling the line low at start-up can disturb booting |
 | **Module slot** (2 × 7 pins, J9/J11) | SPI, UART, I²C, 3V3 (own regulator), 5 V | SPI2 **GPIO 8/7/6** (SCK/MISO/MOSI), **GPIO 9/10**, UART2 **GPIO 27 (TX) / 28 (RX)**, I²C1. Used by the plugged-in Zigbee module (H2) – without a module, GPIO 6–10, 27 and 28 are free via the socket strips |
 | Speakers (2 × PH2.0, J4/J6) | left / right | I²S **GPIO 22/21/23**, amplifier enable **GPIO 30** |

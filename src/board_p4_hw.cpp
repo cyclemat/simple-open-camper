@@ -76,6 +76,33 @@ static bool i2c_probe(uint8_t addr) {
   return Wire.endTransmission() == 0;
 }
 
+// Zusatzbausteine am freien I2C-Stecker (cbe.cpp: PCF8574, ADS1115)
+bool board_i2c_probe(uint8_t addr) {
+  if (!s_i2c_mtx) return false;
+  return i2c_probe(addr);
+}
+
+bool board_i2c_write(uint8_t addr, const uint8_t *d, size_t n) {
+  if (!s_i2c_mtx) return false;
+  I2CLock l;
+  Wire.beginTransmission(addr);
+  Wire.write(d, n);
+  return Wire.endTransmission() == 0;
+}
+
+bool board_i2c_read(uint8_t addr, int reg, uint8_t *buf, size_t n) {
+  if (!s_i2c_mtx) return false;
+  I2CLock l;
+  if (reg >= 0) {
+    Wire.beginTransmission(addr);
+    Wire.write((uint8_t)reg);
+    if (Wire.endTransmission(false) != 0) return false;
+  }
+  if (Wire.requestFrom(addr, (uint8_t)n) != n) return false;
+  for (size_t i = 0; i < n; i++) buf[i] = Wire.read();
+  return true;
+}
+
 // ---------------------------------------------------------------- Hilfs-Controller STC8H1K (CrowPanel Advanced 5")
 // I2C 0x2F, je Register ein Byte: 0x18+n = Ausgang n (2 = Verstaerker, Low = an), 0x20 = Licht-PWM 0..100 %.
 static const uint8_t STC8_ADDR = 0x2F, STC8_REG_AMP = 0x18 + 2, STC8_REG_BL = 0x20;

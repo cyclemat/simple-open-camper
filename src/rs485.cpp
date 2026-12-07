@@ -1444,11 +1444,8 @@ void rs485_dev_forget(uint8_t slot) {
   save_mb(slot);
 }
 
-std::vector<SatPoint> rs485_points() {
-  std::vector<SatPoint> r;
-  if (!s_mtx) return r;
-  Lock l;
-  if (ne_running()) {   // Nordelettronica
+static void ne_points(std::vector<SatPoint> &r) {   // Nordelettronica (Aufrufer haelt Lock)
+  if (ne_running()) {
     bool ok = s_ne.has && millis() - s_ne.rx_ms < NE_LOST_MS;
     auto add = [&](SatPointKind k, uint8_t idx, const char *name, uint8_t cls, const char *unit, bool valid, float v, bool on) {
       SatPoint p;
@@ -1476,6 +1473,21 @@ std::vector<SatPoint> rs485_points() {
       add(SP_SWITCH, RS485_NE_SW + i, sw[i], SC_BINARY, "", true, on ? 1 : 0, on);
     }
   }
+}
+
+std::vector<SatPoint> rs485_ne_points() {
+  std::vector<SatPoint> r;
+  if (!s_mtx) return r;
+  Lock l;
+  ne_points(r);
+  return r;
+}
+
+std::vector<SatPoint> rs485_points() {
+  std::vector<SatPoint> r;
+  if (!s_mtx) return r;
+  Lock l;
+  ne_points(r);
   if (sol_running()) {   // Solar/Wechselrichter
     const SolState &s = s_sol;
     bool ok = s.has && millis() - s.rx_ms < SOL_LOST_MS;

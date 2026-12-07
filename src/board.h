@@ -30,6 +30,11 @@ void board_lcd_cmd(const char *args);
 // Rueckgabe true = verbraucht: weder aufwecken noch an LVGL weitergeben. nullptr = aus.
 typedef bool (*BoardTouchHook)(uint8_t n, const int16_t *x, const int16_t *y);
 void board_set_touch_hook(BoardTouchHook h);                 // Bildspeicher (RGB565, im PSRAM) – nur fuer Diagnose
+// Freier I2C-Bus fuer Zusatzbausteine (nur P4: Stecker CN4 bzw. J13 HY2.0, derselbe Bus wie Touch/Uhr), gesperrt
+// gegen gleichzeitige Zugriffe. reg < 0 = ohne Registerzeiger lesen. Andere Boards: nicht vorhanden.
+bool board_i2c_probe(uint8_t addr);
+bool board_i2c_write(uint8_t addr, const uint8_t *d, size_t n);
+bool board_i2c_read(uint8_t addr, int reg, uint8_t *buf, size_t n);
 // Waveshare 7"/7B: eingebauter CAN teilt sich GPIO 19/20 mit USB – true = CAN, false = USB (Vorgabe). Nur Boards mit
 // CAN_USB_SHARED (app_config.h, board.cpp); aufgerufen von can.cpp.
 void board_can_select(bool can);

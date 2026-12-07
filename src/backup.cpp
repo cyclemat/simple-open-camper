@@ -11,6 +11,8 @@
 #include <atomic>
 #include <time.h>
 #include <unistd.h>
+#include <errno.h>
+#include <string.h>
 #include "esp_heap_caps.h"
 #include "nvs.h"
 #include "splash.h"
@@ -212,7 +214,17 @@ bool backup_create(std::string &name, std::string &msg) {
   name = base;
   for (int i = 2; fs_exists(std::string(BK_DIR) + "/" + name); i++) name = std::string(base) + "-" + std::to_string(i);
   std::string dir = std::string(BK_DIR) + "/" + name;
-  if (!fs_mkdirs(dir + "/bg")) return msg = "Ordner auf der SD-Karte konnte nicht angelegt werden", false;
+  errno = 0;
+  if (!fs_mkdirs(dir + "/bg")) {   // Grund mitnennen (Issue #9): Karte schreibgeschuetzt/voll/defekt oder RAM knapp
+    int e = errno;
+    size_t fr = heap_caps_get_free_size(MALLOC_CAP_INTERNAL), lb = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+    log_w("Backup: Ordner %s nicht angelegt: %s (errno %d), intern frei %u, groesster Block %u", dir.c_str(),
+          e ? strerror(e) : "?", e, (unsigned)fr, (unsigned)lb);
+    msg = "Ordner auf der SD-Karte konnte nicht angelegt werden";
+    if (lb < 8 * 1024) msg += " – zu wenig freier Arbeitsspeicher im Panel";
+    else if (e) msg += std::string(" (") + strerror(e) + ")";
+    return false;
+  }
 
   bool ok = true;
   for (const char *f : LFS_FILES) {

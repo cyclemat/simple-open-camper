@@ -4,7 +4,8 @@
   python tools/make_wiki_bilder.py
 
 Bilder: sat_wasserwaage.svg (MPU-6050), sat_ds18b20.svg (Temperaturfuehler), sat_tanksonden.svg,
-sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche).
+sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche),
+eblock_nordelettronica.svg (E-Block Nordelettronica am RS485).
 """
 import os
 
@@ -318,6 +319,76 @@ def menue():
     s.save('menue_weboberflaeche.svg')
 
 
+# ------------------------------------------------------------------------------------------------- Nordelettronica
+def nordelettronica():
+    s = Svg(1000, 650, 'E-Block Nordelettronica NE185 / NE355 am RS485 · wiring')
+    YEL, BROWN, WHITE = '#E8D44D', '#A0643C', '#E9EDF1'
+    # Panel
+    s.board(40, 90, 220, 230, 'Panel', 'UART · P4: Buchse UART1')
+    for k, y in (('TX (P4: 47)', 160), ('RX (P4: 48)', 200), ('3V3', 240), ('GND', 280)):
+        s.pin(245, y, k, TX, 'r', 12.5)
+    # Wandler
+    s.board(370, 90, 210, 230, 'TTL-RS485-Wandler', 'automatische Richtung · auto direction', fill='#1D2A3F')
+    for k, y in (('DI / TXD', 160), ('RO / RXD', 200), ('VCC', 240), ('GND', 280)):
+        s.pin(385, y, k, TX, 'l', 12.5)
+    for k, y, c in (('A', 180, YEL), ('B', 220, GREEN), ('GND', 260, GND)):
+        s.pin(565, y, k, c, 'r', 13)
+    s.path('M252 160 H378', AMBER)
+    s.path('M252 200 H378', BLUE)
+    s.path('M252 240 H378', V33)
+    s.path('M252 280 H378', GND)
+    # Abzweig an der 4-poligen Leitung Elektroblock <-> Bedienteil
+    s.r(730, 120, 130, 250, fill='#2A3038', stroke='#46505B', rx=10)
+    s.t(795, 146, 'Abzweig · tap', 14, TX, 700, 'middle')
+    s.t(795, 164, '4-polige Leitung', 11.5, TX2, anchor='middle')
+    rows = (('3 gelb · A', 180, YEL), ('2 grün · B', 220, GREEN), ('4 weiß · GND', 260, WHITE),
+            ('1 braun · +12 V', 320, BROWN))
+    for k, y, c in rows:
+        s.pin(745, y, k, c, 'l', 12)
+    s.path('M572 180 H738', YEL)
+    s.path('M572 220 H738', GREEN)
+    s.path('M572 260 H738', GND)
+    # +12 V: nicht anschliessen
+    s.path('M700 310 L720 330 M720 310 L700 330', RED, 3.5)
+    s.t(690, 318, 'nicht anschließen!', 12, RED, 700, 'end')
+    s.t(690, 334, 'do not connect', 11, RED, anchor='end')
+    # Leitung weiter zu Elektroblock und Bedienteil
+    s.r(895, 70, 90, 90, fill='#2A3038', stroke='#46505B', rx=10)
+    s.t(940, 104, 'NE185', 14, TX, 700, 'middle')
+    s.t(940, 122, 'NE355', 12, TX2, anchor='middle')
+    s.t(940, 142, 'Elektroblock', 11, TX2, anchor='middle')
+    s.r(895, 330, 90, 90, fill='#2A3038', stroke='#46505B', rx=10)
+    s.t(940, 364, 'NE187', 14, TX, 700, 'middle')
+    s.t(940, 382, 'NE334 / 274', 11.5, TX2, anchor='middle')
+    s.t(940, 402, 'Bedienteil', 11, TX2, anchor='middle')
+    s.path('M860 200 H878 V115 H895', '#5E6873', 9)
+    s.path('M860 290 H878 V375 H895', '#5E6873', 9)
+    # Vorspannung ohne Bedienteil
+    s.r(300, 350, 360, 118, stroke=AMBER, dash='7 5')
+    s.t(318, 376, 'Nur ohne Bedienteil NE187 · panel removed', 13.5, AMBER, 700)
+    s.t(318, 400, 'A über 680 Ω an +5 V, B über 680 Ω an GND', 12.5, TX)
+    s.t(318, 420, '(sitzt sonst im Bedienteil – bias resistors)', 11.5, TX2)
+    s.t(318, 444, 'Im Editor „Schalten erlauben“ einschalten –', 12.5, TX)
+    s.t(318, 460, 'dann fragt das Panel den Block selbst ab.', 12.5, TX)
+    legend(s, 44, 350, [(V33, '3,3 V'), (GND, 'GND / Masse'), (AMBER, 'TX → Wandler'), (BLUE, 'RX ← Wandler'),
+                        (YEL, 'A (gelb)'), (GREEN, 'B (grün)')])
+    # Hinweise
+    s.r(24, 492, 470, 140)
+    s.t(44, 518, 'Prüfen · check', 14, TX, 700)
+    s.t(44, 542, 'Vorher messen: Pin 1 ↔ 4 ≈ 12 V (Bedienteil an).', 12.5, TX)
+    s.t(44, 562, 'Keine Daten? A und B tauschen.', 12.5, TX)
+    s.t(44, 582, 'Keinen 120-Ω-Widerstand einsetzen (ist schon drin).', 12.5, TX)
+    s.t(44, 606, 'Aderfarben können abweichen – nach Pin gehen.', 11.5, TX2)
+    s.r(510, 492, 466, 140)
+    s.t(530, 518, 'Einrichten · setup', 14, TX, 700)
+    s.t(530, 542, 'Editor → Einstellungen → RS485 / CAN:', 12.5, TX)
+    s.t(530, 562, 'Modus „Nordelettronica“, 38400 Baud, RX/TX-Pins.', 12.5, TX)
+    s.t(530, 582, 'Werte in der Geräteliste unter „RS485“ und auf', 12.5, TX)
+    s.t(530, 602, 'der ganzen Seite „E-Block“.', 12.5, TX)
+    s.t(530, 622, 'Wandler mit DE/RE: zusätzlich ein Richtungs-Pin.', 11.5, TX2)
+    s.save('eblock_nordelettronica.svg')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     wasserwaage()
@@ -325,3 +396,4 @@ if __name__ == '__main__':
     tanksonden()
     ein_ausgaenge()
     menue()
+    nordelettronica()
