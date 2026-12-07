@@ -289,8 +289,9 @@ jobs:
               title = '🔧 Firmware %s aktualisiert' % ver
           embed = {'title': title, 'url': log, 'color': 0xF3A43B,
                    'description': body + '\n\n⚡ **Online-Flasher:** ' + flasher + '\n📄 **Changelog:** ' + log}
-          data = json.dumps({'username': 'Firmware', 'embeds': [embed],
-                             'allowed_mentions': {'parse': []}}).encode()
+          # Ankuendigungen gehen immer an @everyone (Nutzerwunsch 2026-12-07)
+          data = json.dumps({'username': 'Firmware', 'content': '@everyone', 'embeds': [embed],
+                             'allowed_mentions': {'parse': ['everyone']}}).encode()
           req = urllib.request.Request(os.environ['WEBHOOK'], data=data, method='POST',
                                        headers={'Content-Type': 'application/json', 'User-Agent': 'soc-release'})
           urllib.request.urlopen(req, timeout=20)
