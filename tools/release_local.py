@@ -122,7 +122,7 @@ def read_versions(p):
 def main():
     ver = re.search(r'SOC_VERSION\s+"([^"]+)"', open(os.path.join(ROOT, 'src', 'soc_version.h'), encoding='utf-8').read()).group(1)
     sha = run('git', 'rev-parse', '--short=7', 'HEAD')
-    if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'p4-rund4', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2'):
+    if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'p4-rund4', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2', 'zigbee-h2'):
         print('WARNUNG: Quelltext hat nicht committete Aenderungen – Version/Commit passt dann nicht genau.')
     print(f'Version {ver} ({sha})')
     tmp = tempfile.mkdtemp()

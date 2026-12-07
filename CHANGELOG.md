@@ -3,6 +3,24 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## Nächste Version (in Arbeit)
+
+**Verbessert**
+- 📡 **Zigbee-Modul (ESP32-H2): eigene Firmware 1.0.0 im eigenen Repo**
+  [zigbee-h2-coordinator](https://github.com/cyclemat/zigbee-h2-coordinator) – dieselbe Firmware wie im
+  open-simple-HA Display, hier als Untermodul `zigbee-h2/` (nach dem Klonen `git submodule update --init`). Das
+  Protokoll zum Panel ist dort in der README beschrieben. Das Modul meldet seine eigene Version (`fw 1.0.0`).
+- 📡 **Zigbee-Steckdosen schalten zuverlässiger** *(Beta)*: nicht bestätigte Ein/Aus-Befehle werden bis zu dreimal
+  wiederholt, dabei wird die Netzadresse des Geräts neu erfragt (wie bei Zigbee2MQTT).
+- 📡 **Messwerte-Abfrage je Steckdose einstellbar**: in den Einstellungen des Geräts „measurement poll interval“
+  (0–3600 s, 0 = nie).
+- 📡 **Warnung bei sehr schwachem Zigbee-Empfang** *(Beta)*: ist das stärkste Netzgerät 10 min lang schwächer als
+  −88 dBm, meldet das Modul „Antenne am Funkmodul prüfen“ (im Zigbee-Protokoll).
+
+**Behoben**
+- 📡 Der Taub-Wächter des Zigbee-Moduls zählt nur noch Netzgeräte: Bewegungsmelder mit Batterie kamen auch bei fast
+  taubem Empfänger durch und verdeckten den Fehler.
+
 ## 0.2.31 – 2026-12-06
 
 **Neu**

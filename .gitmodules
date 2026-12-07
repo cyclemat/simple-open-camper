@@ -1,0 +1,3 @@
+[submodule "zigbee-h2"]
+	path = zigbee-h2
+	url = https://github.com/cyclemat/zigbee-h2-coordinator.git

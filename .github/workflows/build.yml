@@ -99,6 +99,8 @@ jobs:
           df -h /
 
       - uses: actions/checkout@v5
+        with:
+          submodules: true
 
       - uses: actions/setup-python@v6
         with:
@@ -173,25 +175,27 @@ jobs:
           retention-days: 30
 
   # Treiberliste fuer das Zigbee-Funkmodul (ESP32-H2) aus der Geraetedatenbank von Zigbee2MQTT
-  # (zigbee-herdsman-converters, MIT, Version in tools/z2m_version.txt) – Format: src/zb_drivers.h
+  # (zigbee-herdsman-converters, MIT) – Werkzeug, Version und Format im Untermodul zigbee-h2/ (Repo zigbee-h2-coordinator)
   drivers:
     name: Zigbee-Treiber
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: true
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Geraetedatenbank laden
         run: |
-          V=$(tr -d '[:space:]' < tools/z2m_version.txt)
+          V=$(tr -d '[:space:]' < zigbee-h2/tools/z2m_version.txt)
           echo "zigbee-herdsman-converters $V"
           npm install --prefix z2m --no-audit --no-fund --omit=dev "zigbee-herdsman-converters@$V"
       - name: Treiberliste erzeugen
         run: |
           mkdir -p dist
-          node tools/z2m_drivers.js z2m/node_modules dist/zb_drivers.bin dist/zb_drivers.md
+          node zigbee-h2/tools/z2m_drivers.js z2m/node_modules dist/zb_drivers.bin dist/zb_drivers.md
           cat dist/zb_drivers.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         with:
