@@ -81,10 +81,6 @@ jobs:
             dir: shunt
             envs: shunt-c3
             artifact: shunt
-          - name: Zigbee-Modul
-            dir: h2
-            envs: zigbee-h2
-            artifact: zigbee-h2
           # Victron-Display: nur als Artifact (die Beta-Dateien entstehen aus dem bereinigten Export, siehe Notizen)
           - name: Victron-Display
             dir: satellite
@@ -174,33 +170,35 @@ jobs:
           include-hidden-files: true   # die Ordner heissen .pio/...
           retention-days: 30
 
-  # Treiberliste fuer das Zigbee-Funkmodul (ESP32-H2) aus der Geraetedatenbank von Zigbee2MQTT
-  # (zigbee-herdsman-converters, MIT) – Werkzeug, Version und Format im Untermodul zigbee-h2/ (Repo zigbee-h2-coordinator)
-  drivers:
-    name: Zigbee-Treiber
+  # Zigbee-Funkmodul (ESP32-H2): wird nicht hier gebaut, sondern im eigenen Repo zigbee-h2-coordinator (Untermodul
+  # zigbee-h2/). Geladen wird das Release zur Version im Untermodul (ZB_H2_FW in zigbee-h2/include/zb_link.h):
+  # Programm/Bootloader/Partitionen in die Ablage wie lokal (h2/.pio/build/zigbee-h2/), dazu die Treiberliste.
+  zigbee-h2:
+    name: Zigbee-Modul (aus zigbee-h2-coordinator)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
           submodules: true
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-      - name: Geraetedatenbank laden
+      - name: Release laden
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          V=$(tr -d '[:space:]' < zigbee-h2/tools/z2m_version.txt)
-          echo "zigbee-herdsman-converters $V"
-          npm install --prefix z2m --no-audit --no-fund --omit=dev "zigbee-herdsman-converters@$V"
-      - name: Treiberliste erzeugen
-        run: |
-          mkdir -p dist
-          node zigbee-h2/tools/z2m_drivers.js z2m/node_modules dist/zb_drivers.bin dist/zb_drivers.md
-          cat dist/zb_drivers.md >> "$GITHUB_STEP_SUMMARY"
+          V=$(sed -n 's/^#define ZB_H2_FW "\(.*\)"/\1/p' zigbee-h2/include/zb_link.h)
+          echo "Zigbee-Modul $V"
+          B=dist/h2/.pio/build/zigbee-h2
+          mkdir -p "$B"
+          gh release download "v$V" -R cyclemat/zigbee-h2-coordinator -D "$B" \
+            -p firmware.bin -p firmware.factory.bin -p bootloader.bin -p partitions.bin
+          gh release download "v$V" -R cyclemat/zigbee-h2-coordinator -D dist -p zb_drivers.bin -p zb_drivers.md
+          ls -lR dist
+          echo "Zigbee-Modul $V aus zigbee-h2-coordinator" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         with:
-          name: zigbee-treiber
+          name: zigbee-h2
           path: dist/
+          include-hidden-files: true   # die Ordner heissen .pio/...
           retention-days: 30
 
   # Wie die lokale Runde (build_all.ps1 -Release): release_local.py --ohne-vorher legt alle gebauten Firmwares nach
@@ -210,7 +208,7 @@ jobs:
   # (Speicheraufteilung) mit alter Firmware, dazu eine Discord-Meldung ohne neue Panel-Firmware.
   publish:
     name: Firmware nach release/ und in den Flasher
-    needs: [build, drivers]
+    needs: [build, zigbee-h2]
     if: ${{ success() && inputs.veroeffentlichen && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
