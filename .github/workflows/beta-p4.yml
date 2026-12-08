@@ -62,6 +62,8 @@ jobs:
           pio run -d p4-sock32 -e crowpanel-p4-sock32
           mkdir -p dist
           cp p4-sock32/.pio/build/crowpanel-p4-sock32/{firmware,bootloader,partitions,firmware.factory}.bin dist/ 2>/dev/null || true
+          # Symboldatei zum Auswerten von Abstuerzen (Backtrace/Coredump)
+          cp p4-sock32/.pio/build/crowpanel-p4-sock32/firmware.{elf,map} dist/ 2>/dev/null || true
           ls -l dist
 
       - uses: actions/upload-artifact@v6
