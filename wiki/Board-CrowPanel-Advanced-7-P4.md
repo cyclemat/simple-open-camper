@@ -39,7 +39,7 @@ GPIO 53/54 auf 27/28 verlegt. Die Firmware kennt V1.0, V1.1 und V1.2.
 | Mikrofon | 20 | nicht genutzt |
 | Kamera | I²C2 12/13, Reset 11 | nicht genutzt |
 | Konsole UART0 | **37/38** (CH340K an USB-C „UART“) | Flashen und Log |
-| Zigbee-Funkmodul (H2) | Steckplatz: UART **27 TX / 28 RX** | [Zigbee direkt](Zigbee) |
+| Zigbee-Funkmodul (H2) | Steckplatz: UART **27 TX / 28 RX** | [Zigbee direkt](Zigbee) – oder mit eigener Firmware als Bluetooth-Funkteil *(Beta)*, siehe [RS485](RS485) |
 | LIN (Truma/Alde) – Vorbelegung | UART1-Buchse **48 RX / 47 TX** | Weboberfläche → Gas/Heizung |
 | Akkumessung | **49** | nur mit eigenem Spannungsteiler |
 
@@ -89,7 +89,7 @@ Pin-Nummern wie im Schaltplan (ungerade Reihe / gerade Reihe); maßgeblich ist d
 | **UART1** (HY2.0-4P, J2) | 1 RX, 2 TX, 3 3V3, 4 GND | **GPIO 48 (RX) / 47 (TX)**, direkt am P4, 3,3 V – frei, z. B. für Hobby, Votronic, einen RS485-Wandler oder einen LIN-Transceiver |
 | **I2C** (HY2.0-4P, J13) | 1 SCL, 2 SDA, 3 3V3, 4 GND | I²C1 **GPIO 46 (SCL) / 45 (SDA)** über Pegelwandler (BSS138), 3,3 V; derselbe Bus wie Touch (0x5D) und Modul-Steckplatz – weitere Geräte mit freier Adresse möglich, z. B. Relais und Messwandler für den [E-Block CBE DS-300](E-Block-CBE-DS300) |
 | **UART3-IN** (XH2.54-4P, J10) | 1 TX, 2 RX, 3 5 V ein, 4 GND | **GPIO 34 (TX) / 33 (RX)** über MOSFET-Pegelwandler mit **5-V-Pegel**; zugleich 5-V-Versorgung des Panels. GPIO 34 ist ein Strapping-Pin – ein Gerät, das die Leitung beim Start auf Low zieht, kann den Start stören |
-| **Modul-Steckplatz** (2 × 7 Pins, J9/J11) | SPI, UART, I²C, 3V3 (eigener Regler), 5 V | SPI2 **GPIO 8/7/6** (SCK/MISO/MOSI), **GPIO 9/10**, UART2 **GPIO 27 (TX) / 28 (RX)**, I²C1. Mit gestecktem Zigbee-Modul (H2) belegt – ohne Modul sind GPIO 6–10, 27 und 28 über die Buchsenleisten frei |
+| **Modul-Steckplatz** (2 × 7 Pins, J9/J11) | SPI, UART, I²C, 3V3 (eigener Regler), 5 V | SPI2 **GPIO 8/7/6** (SCK/MISO/MOSI), **GPIO 9/10**, UART2 **GPIO 27 (TX) / 28 (RX)**, I²C1. Mit gestecktem H2-Modul (Zigbee oder Bluetooth-Funkteil) belegt – ohne Modul sind GPIO 6–10, 27 und 28 über die Buchsenleisten frei |
 | Lautsprecher (2 × PH2.0, J4/J6) | links / rechts | I²S **GPIO 22/21/23**, Verstärker-Enable **GPIO 30** |
 | Akku (PH2.0, J3) | +, – | Lader TP4059; Spannung nur über eigenen Teiler an GPIO 49 messbar |
 | microSD (J5) | – | SDMMC **1 Bit**: CLK 43, CMD 44, D0 39 (D1/D2 sind nicht am P4) |

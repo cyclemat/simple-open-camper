@@ -10,7 +10,7 @@ Code **CYD-ESP32-2.8** · Status: **tested** · not a panel but a **Victron disp
 | | |
 |---|---|
 | Chip | classic ESP32 (WROOM), **no PSRAM** |
-| Display | 2.8", 320 × 240 (ILI9341) |
+| Display | 2.8", 320 × 240 (ILI9341, ST7789 on some batches) |
 | Touch | resistive, XPT2046 (own SPI bus) |
 | Other | microSD, RGB LED, light sensor, speaker connector |
 
@@ -24,6 +24,14 @@ Code **CYD-ESP32-2.8** · Status: **tested** · not a panel but a **Victron disp
 
 In the [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/): "CYD-Satellit 2,8"" and
 "Zusatzdisplay CYD 2,8"".
+
+**CYDs with an ST7789 display** *(beta)*: some CYDs have an ST7789 instead of the ILI9341. The normal firmware detects
+the **CYD2USB** (USB-C, ST7789 mounted rotated by 180°) by itself. If the picture is still wrong with the normal
+firmware (pale, wrong colours, upside down), use the **alternative firmware "ST7789-Display"** – in the online
+flasher "CYD-Satellit 2,8" – ST7789-Display" or "Zusatzdisplay CYD 2,8" – ST7789-Display" (environments
+`esp32-cyd-st7789`, `esp32-cyd-remote-st7789`). The Victron display has it in the
+[Victron beta flasher](https://cyclemat.github.io/simply-open-camper-victron-beta/) as "CYD ST7789" (from the next version).
+Thanks to ulrichhorn76 for the report.
 
 **CYD satellite** (from 0.2.27): one large program partition without updater – updates via USB only, in the
 [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/) ("Firmware only", settings stay).
