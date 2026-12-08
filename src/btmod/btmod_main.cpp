@@ -405,10 +405,18 @@ static void handle_cmd(JsonObjectConst c) {
   }
 }
 
+static uint32_t s_rx_bytes = 0, s_rx_lines = 0, s_rx_bad = 0;   // Kabel-Diagnose (USB "status")
 static void handle(char *l, size_t n) {
-  if (!line_open(l, n)) return;
+  if (!line_open(l, n)) {
+    s_rx_bad++;
+    return;
+  }
   JsonDocument d;
-  if (deserializeJson(d, l, n)) return;
+  if (deserializeJson(d, l, n)) {
+    s_rx_bad++;
+    return;
+  }
+  s_rx_lines++;
   uint32_t now = millis();
   if (!d["sat"].isNull()) {   // Zeile eines anderen Satelliten: Bus belegt
     s_who_at = 0;
@@ -457,6 +465,8 @@ static void usb_status() {
   Serial.printf("BT-Modul %s, %s, Firmware %s\n", SOC_VERSION, s_id.c_str(), own_tag());
   Serial.printf("Kabel: UART%d, RX %d (an TX des Panels), TX %d (an RX des Panels), %lu Baud\n", BTMOD_UART, s_rx, s_tx,
                 (unsigned long)s_baud);
+  Serial.printf("Empfangen: %lu Bytes, %lu gueltige Zeilen, %lu kaputte (0 Bytes = nichts verbunden; viele kaputte = Baudrate/Leitung)\n",
+                (unsigned long)s_rx_bytes, (unsigned long)s_rx_lines, (unsigned long)s_rx_bad);
   if (s_polled_ms) Serial.printf("Panel: zuletzt gefragt vor %lu s\n", (unsigned long)((now - s_polled_ms) / 1000));
   else Serial.printf("Panel: hat noch nicht gefragt (Verdrahtung, Pins, BT-Modul im Panel eingeschaltet?)\n");
   Serial.printf("Suche: %s, Filter %d Adressen\n", s_mode_run == 2 ? "aktiv" : s_mode_run == 1 ? "passiv" : "aus", s_nfilt);
@@ -655,6 +665,7 @@ void loop() {
   while (s_ser.available()) {
     int ch = s_ser.read();
     if (ch < 0) break;
+    s_rx_bytes++;
     if (ch != '\n') {
       if (s_len < BM_LINE_MAX) s_line[s_len++] = (char)ch;
       else s_skip = true;

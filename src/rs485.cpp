@@ -88,6 +88,7 @@ const int SAT_NB = sizeof(SAT_BAUDS) / sizeof(SAT_BAUDS[0]);
 const uint32_t BTEST_MS = 30000;          // je getesteter Rate so lange normal abfragen
 const uint32_t PROBE_MS = 3600000;        // Rueckfall-Rundruf auf 115200: stuendlich …
 const uint32_t PROBE_LOST_MS = 120000;    // … bzw. alle 2 min, solange ein bekannter Satellit fehlt
+const uint32_t PROBE_NEW_MS = 30000;      // … bzw. alle 30 s, solange sich an diesem Anschluss noch keiner gemeldet hat
 const uint32_t ERRWIN_MS = 300000;        // Fehlerquote ueber 5 min: mehr als 5 % -> eine Stufe langsamer
 volatile bool s_btest_req[RS485_NB] = {};
 std::string s_btest_msg[RS485_NB];
@@ -628,10 +629,11 @@ void sat_task(void *arg) {
         win_to = s_timeouts[bus];
       }
       // Rueckfall-Rundruf: kurz auf 115200 fragen, ob dort jemand haengt (kommt mit der schnellen Rate nicht klar);
-      // stuendlich, solange ein bekannter Satellit fehlt alle 2 min
+      // stuendlich, solange ein bekannter Satellit fehlt alle 2 min, solange sich noch keiner gemeldet hat alle 30 s
+      // (z. B. neues BT-Modul, dessen Leitung die hohe Rate nicht schafft)
       size_t known, online;
       sat_counts(bus, known, online);
-      if (now - probe_ms >= (online < known ? PROBE_LOST_MS : PROBE_MS)) {
+      if (now - probe_ms >= (!known ? PROBE_NEW_MS : online < known ? PROBE_LOST_MS : PROBE_MS)) {
         probe_ms = now;
         uint32_t ok0 = s_rx_ok[bus];
         p->ser.updateBaudRate(SAT_RS485_BAUD);
@@ -642,7 +644,10 @@ void sat_task(void *arg) {
           sat_listen(bus, *p, line, "", SAT_RS485_WHO_SLOT_MS + 60);
         }
         p->ser.updateBaudRate(baud);
-        if (s_rx_ok[bus] != ok0) {
+        if (s_rx_ok[bus] != ok0 && !known) {   // erster Kontakt ueberhaupt: gleich dort bleiben (Baudraten-Test spaeter)
+          logf("Bus %d: Antwort nur auf %d Baud – bleibe dort", bus + 1, SAT_RS485_BAUD);
+          sat_set_baud(bus, *p, baud, SAT_RS485_BAUD, true);
+        } else if (s_rx_ok[bus] != ok0) {
           logf("Bus %d: ein Satellit hoert nur %d Baud – stelle eine Stufe langsamer", bus + 1, SAT_RS485_BAUD);
           sat_set_baud(bus, *p, baud, SAT_BAUDS[std::min(baud_idx(baud) + 1, SAT_NB - 1)], true);
         }
