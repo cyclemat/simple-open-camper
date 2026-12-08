@@ -87,6 +87,7 @@ static void wifi_loop() {
 void setup() {
   Serial.begin(115200);
   delay(100);
+  sat_fw_boot_check();  // Absturz-Schutz: dreimal abgestuerzt -> Kabel-Updater (sat_send.cpp)
   sat_config_load();
   if (devsetup::boot_check().factory) {   // 5x schnell neu gestartet: WLAN-Daten loeschen
     g_sat.wifi_ssid = "";
@@ -141,6 +142,7 @@ void loop() {
   sat_ir_loop();        // IR-Tasten anlernen (nur waehrend des Anlernens)
   sat_web_loop();
   sat_send_loop();
+  sat_fw_boot_loop();   // nach 60 s Laufzeit gilt der Start als gelungen
   sat_pair_loop();
 #if SAT_REMOTE
   rd_loop();

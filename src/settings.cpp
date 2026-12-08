@@ -1,6 +1,7 @@
 #include "settings.h"
 #include "app_config.h"
 #include "mqtt_broker.h"   // WITH_BROKER
+#include "btmod.h"         // WITH_BTMOD_HCI
 #include <Preferences.h>
 #include "esp_random.h"
 #include "freertos/FreeRTOS.h"
@@ -34,6 +35,12 @@ void settings_apply(const Settings &s) {
 }
 
 bool ble_proto_on(uint16_t p) { return (s_ble & p) != 0; }
+
+// Bluetooth am Panel aus: Stand beim Laden (settings_load). Eine Aenderung wird gespeichert, wirkt aber erst nach dem
+// Neustart – Bluetooth (beim P4 der C6-Controller) laesst sich im Betrieb nicht sauber abbauen.
+static volatile bool s_bt_off_boot = false, s_btm_boot = false;
+bool bt_panel_off() { return s_bt_off_boot; }
+bool btm_boot() { return s_btm_boot; }
 
 void ble_proto_set(uint16_t p, bool on) {
   lock();
@@ -78,6 +85,14 @@ void settings_load() {
   g_settings.ble_protos = prefs.getUChar("ble", BLE_P_DEFAULT) | (prefs.getUChar("ble2", 0) << 8);
   // Satelliten senden nur noch per UDP/MQTT (Bluetooth als Datenweg entfallen, 2026-11-15): alten Schalter loeschen
   g_settings.ble_protos &= ~BLE_P_SAT;
+  g_settings.bt_off = prefs.getBool("bt_off", false);
+  g_settings.btm_on = prefs.getBool("btm_on", false);
+  g_settings.btm_rx = prefs.getChar("btm_rx", -1);
+  g_settings.btm_tx = prefs.getChar("btm_tx", -1);
+  // Externes BT-Modul: beim P4 (Stufe 2) ist es der Funkteil – Bluetooth laeuft dann, nur ueber das Modul statt den C6;
+  // sonst (Stufe 1) Bluetooth am Panel aus, das Modul reicht Werbepakete weiter
+  s_btm_boot = g_settings.btm_on;
+  s_bt_off_boot = g_settings.bt_off || (g_settings.btm_on && !WITH_BTMOD_HCI);
 #if UI_LEDRING
   g_settings.ring_knob = prefs.getBool("rg_knob", true);
   g_settings.ring_warn = prefs.getBool("rg_warn", true);
@@ -155,6 +170,10 @@ void settings_save() {
   prefs.putString("tz", g_settings.tz);
   prefs.putUChar("ble", g_settings.ble_protos & 0xFF);
   prefs.putUChar("ble2", g_settings.ble_protos >> 8);
+  prefs.putBool("bt_off", g_settings.bt_off);
+  prefs.putBool("btm_on", g_settings.btm_on);
+  prefs.putChar("btm_rx", g_settings.btm_rx);
+  prefs.putChar("btm_tx", g_settings.btm_tx);
 #if UI_LEDRING
   prefs.putBool("rg_knob", g_settings.ring_knob);
   prefs.putBool("rg_warn", g_settings.ring_warn);

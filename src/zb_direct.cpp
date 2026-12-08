@@ -17,6 +17,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
+#include "btmod.h"
 #include "rules.h"
 #include "zb_link.h"
 
@@ -42,6 +43,7 @@ struct ZDev {
 SemaphoreHandle_t s_mx = nullptr;
 uint32_t s_state_ver = 1, s_ctl_ver = 1;   // Kacheln: neue Werte bzw. neue schaltbare Kanaele
 bool s_on = ZBD_DEFAULT_ON, s_started = false;
+bool s_loaded = false, s_yield = false;   // s_yield: BT-Modul nutzt den H2-Steckplatz (gleiche Leitung) -> Zigbee bleibt aus
 std::vector<ZDev> s_devs;
 std::deque<std::string> s_log;   // letzte Meldungen des Moduls
 uint32_t s_seen_ms = 0;          // letzte Nachricht vom Modul
@@ -322,7 +324,22 @@ void rx_task(void *) {
 
 }  // namespace
 
-bool zbd_enabled() { return s_on; }
+// Einstellung einmal lesen (auch fuer Abfragen vor zbd_begin, z. B. freie Schnittstellen beim Bluetooth-Start)
+static void load_on() {
+  if (s_loaded) return;
+  s_loaded = true;
+  Preferences p;
+  if (p.begin("zbd", true)) {
+    s_on = p.getBool("on", ZBD_DEFAULT_ON);
+    p.end();
+  }
+  s_yield = btmod_hci_claims(ZBD_RX, ZBD_TX);
+}
+
+bool zbd_enabled() {
+  load_on();
+  return s_on && !s_yield;
+}
 
 void zbd_set_enabled(bool on) {
   Preferences p;
@@ -336,12 +353,12 @@ void zbd_set_enabled(bool on) {
 
 void zbd_begin() {
   if (s_started) return;
-  Preferences p;
-  if (p.begin("zbd", true)) {
-    s_on = p.getBool("on", ZBD_DEFAULT_ON);
-    p.end();
-  }
+  load_on();
   if (!s_on) return;
+  if (s_yield) {
+    log_i("Zigbee direkt: aus – der Steckplatz (RX %d, TX %d) ist dem BT-Modul zugewiesen", ZBD_RX, ZBD_TX);
+    return;
+  }
   if (!s_mx) s_mx = xSemaphoreCreateMutex();
   uart_config_t c = {};
   c.baud_rate = ZB_LINK_BAUD;
@@ -379,7 +396,9 @@ bool zbd_send_cmd(JsonObjectConst cmd) {
 }
 
 void zbd_status_json(JsonObject o) {
-  o["enabled"] = s_on;
+  load_on();
+  o["enabled"] = s_on && !s_yield;
+  if (s_yield) o["btmod"] = true;   // Steckplatz gehoert dem BT-Modul
   o["started"] = s_started;
   o["present"] = zbd_present();
   if (!s_started) return;

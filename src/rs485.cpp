@@ -14,11 +14,15 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "panelsat.h"
+#include "btmod.h"            // externes BT-Modul: Werbepakete an die Bluetooth-Auswertung
+#include "settings.h"         // BT-Modul: Pins und an/aus (Settings.btm_*)
 #include "zb_direct.h"
 #include "lin_heat.h"
 #include "bms.h"
 #include "bms_wire.h"
 #include "i18n/i18n.h"
+#include "mbedtls/base64.h"   // Firmware-Update eines Satelliten: Bloecke als Base64 in der Textzeile
+#include "mbedtls/md5.h"      // Pruefsumme des ganzen Abbilds (der Satellit vergleicht nach dem Schreiben)
 
 namespace {
 
@@ -39,13 +43,13 @@ struct Lock {
   ~Lock() { xSemaphoreGiveRecursive(s_mtx); }
 };
 
-Rs485Cfg s_cfg[RS485_BUSES];
-TaskHandle_t s_task[RS485_BUSES] = {};
-volatile bool s_stop[RS485_BUSES] = {};
-std::string s_status[RS485_BUSES];
+Rs485Cfg s_cfg[RS485_NB];
+TaskHandle_t s_task[RS485_NB] = {};
+volatile bool s_stop[RS485_NB] = {};
+std::string s_status[RS485_NB];
 uint32_t s_ver = 1;
 volatile uint32_t s_search_until = 0;
-uint32_t s_rx_ok[RS485_BUSES] = {}, s_rx_bad[RS485_BUSES] = {}, s_timeouts[RS485_BUSES] = {};
+uint32_t s_rx_ok[RS485_NB] = {}, s_rx_bad[RS485_NB] = {}, s_timeouts[RS485_NB] = {};
 
 // Satelliten
 struct SatNode {
@@ -53,13 +57,41 @@ struct SatNode {
   uint8_t fails = 0;
   bool online = false;
   bool all = true;       // beim naechsten Aufruf alles anfordern (neu / war weg)
+  int8_t bus = -1;       // Anschluss, an dem er sich gemeldet hat (-1 = noch keiner; z. B. BT-Modul direkt an
+                         // Anschluss 2 und RS485-Satelliten an Anschluss 1 – jeder Anschluss fragt nur seine ab)
 };
+// Gehoert der Satellit zu diesem Anschluss? (unbekannt: alle fragen, bis er sich meldet)
+inline bool on_bus(const SatNode &n, int bus) { return n.bus < 0 || n.bus == bus; }
 std::map<std::string, SatNode> s_sats;
 struct SatCmd {
   std::string sat, json;
   uint8_t tries = 0;
 };
 std::vector<SatCmd> s_cmds;
+
+// Firmware-Update eines Satelliten (Protokoll siehe sat_proto.h, "fw"): Auftrag wartet hier auf den Bus-Task
+const size_t FW_CHUNK = 768;              // je Zeile (Base64 1024 Zeichen, passt in SAT_RS485_LINE_MAX)
+const uint32_t FW_REPLY_MS = 3000;        // Quittung je Block (der Satellit loescht dabei Flash-Sektoren)
+const uint32_t FW_END_MS = 20000;         // Pruefen des ganzen Abbilds im Satelliten
+struct FwJob {
+  std::string sat, tag;   // tag: Firmware-Kennung aus dem Abbild (SOC_FW_TAG_PREFIX ...), der Satellit vergleicht
+  uint8_t *img = nullptr;
+  size_t size = 0;
+  char md5[33] = {};
+};
+FwJob s_fw;
+Rs485FwState s_fw_st;
+
+// Baudrate des Satelliten-Busses (sat_proto.h): testen, bei Fehlern zurueckfallen
+const uint32_t SAT_BAUDS[] = SAT_RS485_BAUDS;   // hoch -> niedrig, letzte = SAT_RS485_BAUD
+const int SAT_NB = sizeof(SAT_BAUDS) / sizeof(SAT_BAUDS[0]);
+const uint32_t BTEST_MS = 30000;          // je getesteter Rate so lange normal abfragen
+const uint32_t PROBE_MS = 3600000;        // Rueckfall-Rundruf auf 115200: stuendlich …
+const uint32_t PROBE_LOST_MS = 120000;    // … bzw. alle 2 min, solange ein bekannter Satellit fehlt
+const uint32_t PROBE_NEW_MS = 30000;      // … bzw. alle 30 s, solange sich an diesem Anschluss noch keiner gemeldet hat
+const uint32_t ERRWIN_MS = 300000;        // Fehlerquote ueber 5 min: mehr als 5 % -> eine Stufe langsamer
+volatile bool s_btest_req[RS485_NB] = {};
+std::string s_btest_msg[RS485_NB];
 
 // Modbus
 struct MbDev {
@@ -96,6 +128,10 @@ void set_status(int bus, const std::string &t) {
 }
 
 // ---------------------------------------------------------------- Einstellungen
+// Interner Anschluss fuer das externe Bluetooth-Modul (btmod.h): hinter den beiden RS485-Anschluessen, nie in der
+// RS485-Seite; Satelliten-Protokoll direkt per UART (kein Wandler, kein Richtungs-Pin), Einstellung in Settings.btm_*.
+const int BTMOD_BUS = RS485_BTMOD_BUS;
+
 void key(char *out, const char *base, int n) { snprintf(out, 8, "%s%d", base, n); }
 
 void load_cfg() {
@@ -110,7 +146,7 @@ void load_cfg() {
   Preferences p;
   if (!p.begin("rs485", true)) return;
   char k[8];
-  for (int b = 0; b < RS485_BUSES; b++) {
+  for (int b = 0; b < RS485_NB; b++) {
     Rs485Cfg &c = s_cfg[b];
     key(k, "on", b); c.on = p.getBool(k, false);
     key(k, "md", b); c.mode = p.getUChar(k, b == 0 ? RS485_M_SAT : RS485_M_MODBUS);
@@ -213,7 +249,7 @@ void sat_send_json(Port &p, const JsonDocument &d) {
 }
 
 // Eine gueltige Zeile eines Satelliten: uebernehmen, unbekannte Satelliten aufnehmen. Liefert die Kennung.
-std::string sat_take(JsonDocument &d) {
+std::string sat_take(JsonDocument &d, int bus) {
   std::string sat = d["sat"] | "";
   if (sat.empty() || sat.rfind("Display-", 0) == 0) return "";
   bool added = false;
@@ -225,11 +261,18 @@ std::string sat_take(JsonDocument &d) {
       added = true;
       s_ver++;
     }
+    SatNode &n = s_sats[sat];
+    if (n.bus != bus) {
+      if (n.bus >= 0) logf("%s: jetzt an Anschluss %d", sat.c_str(), bus + 1);
+      n.bus = (int8_t)bus;
+      s_ver++;
+    }
   }
   if (added) {
     logf("neuer Satellit: %s", sat.c_str());
     save_sats();
   }
+  if (btmod_rx(sat, d.as<JsonObjectConst>())) return sat;   // Pakete/Diagnose des BT-Moduls
   if (!(d["end"] | 0)) panelsat_rs485_feed(d.as<JsonObjectConst>());
   return sat;
 }
@@ -274,16 +317,17 @@ bool sat_listen(int bus, Port &p, char *line, const std::string &want, uint32_t 
     if (deserializeJson(d, line, n)) continue;
     if (d["sat"].isNull()) continue;   // eigenes Echo (Wandler ohne Echo-Unterdrueckung)
     s_rx_ok[bus]++;
-    std::string sat = sat_take(d);
+    std::string sat = sat_take(d, bus);
     if (!want.empty() && sat == want && (d["end"] | 0)) return true;
   }
 }
 
-void sat_mark(const std::string &sat, bool ok) {
+void sat_mark(const std::string &sat, bool ok, int bus) {
   Lock l;
   auto it = s_sats.find(sat);
   if (it == s_sats.end()) return;
   SatNode &n = it->second;
+  if (!ok && !on_bus(n, bus)) return;   // haengt am anderen Anschluss
   uint32_t now = millis();
   bool was = n.online;
   if (ok) {
@@ -306,6 +350,187 @@ void sat_mark(const std::string &sat, bool ok) {
   }
 }
 
+// ---------------------------------------------------------------- Firmware-Update eines Satelliten
+void fw_set(uint8_t state, const std::string &msg, uint32_t done) {
+  Lock l;
+  s_fw_st.state = state;
+  s_fw_st.msg = msg;
+  s_fw_st.done = done;
+  s_ver++;
+}
+
+// Zeile senden und auf {"sat":<sat>,"fw":{..}} warten (andere Zeilen werden verworfen – waehrend des Updates fragt
+// das Panel niemanden sonst ab)
+bool fw_txn(Port &p, char *line, const std::string &sat, const JsonDocument &req, JsonDocument &resp, uint32_t wait_ms) {
+  sat_send_json(p, req);
+  uint32_t start = millis();
+  size_t len = 0;
+  bool skip = false;
+  while (millis() - start < wait_ms) {
+    if (!p.ser.available()) {
+      vTaskDelay(pdMS_TO_TICKS(1));
+      continue;
+    }
+    int ch = p.ser.read();
+    if (ch < 0) continue;
+    if (ch != '\n') {
+      if (len < SAT_RS485_LINE_MAX) line[len++] = (char)ch;
+      else skip = true;
+      continue;
+    }
+    size_t n = len;
+    bool bad = skip;
+    len = 0;
+    skip = false;
+    if (bad || !n || !sat_line_open(line, n)) continue;
+    resp.clear();
+    if (deserializeJson(resp, line, n)) continue;
+    std::string from = resp["sat"] | "";
+    if (from == sat && resp["fw"].is<JsonObjectConst>()) return true;
+  }
+  return false;
+}
+
+void fw_run(int bus, Port &p, char *line, const FwJob &j) {
+  logf("Firmware fuer %s: %u Byte", j.sat.c_str(), (unsigned)j.size);
+  JsonDocument q, r;
+  size_t off = 0;
+  auto fail = [&](const std::string &m) {
+    logf("Firmware fuer %s: %s (bei %u Byte)", j.sat.c_str(), m.c_str(), (unsigned)off);
+    JsonDocument a;
+    a["to"] = j.sat;
+    a["fw"]["op"] = "abort";
+    sat_send_json(p, a);
+    fw_set(3, m, off);
+  };
+  fw_set(1, tr("Starte …"), 0);
+  q["to"] = j.sat;
+  q["fw"]["op"] = "begin";
+  q["fw"]["size"] = (uint32_t)j.size;
+  q["fw"]["md5"] = j.md5;
+  q["fw"]["tag"] = j.tag;
+  // Die Satelliten-Firmware prueft die Kennung, antwortet mit "reboot" und startet in den Kabel-Updater; dann "begin"
+  // wiederholen, bis der Updater antwortet (er hoert mit der Baudrate, die der Satellit zuletzt hatte)
+  bool got = false;
+  uint32_t t0 = millis();
+  for (;;) {
+    got = fw_txn(p, line, j.sat, q, r, FW_REPLY_MS);
+    if (got && (r["fw"]["ok"] | false) && (r["fw"]["reboot"] | 0)) {
+      fw_set(1, tr("Satellit startet in den Updater …"), 0);
+      got = false;
+      t0 = millis();
+      vTaskDelay(pdMS_TO_TICKS(1500));
+      continue;
+    }
+    if (got || s_stop[bus] || millis() - t0 > 45000) break;
+    vTaskDelay(pdMS_TO_TICKS(1000));
+  }
+  if (!got) return fail(tr("Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)"));
+  if (!(r["fw"]["ok"] | false)) return fail(r["fw"]["err"] | "abgelehnt");
+  char *b64 = (char *)malloc(1100);
+  if (!b64) return fail("kein Speicher");
+  uint8_t tries = 0;
+  uint32_t shown = 0;
+  while (off < j.size) {
+    if (s_stop[bus]) {
+      free(b64);
+      return fail(tr("abgebrochen (Anschluss ausgeschaltet)"));
+    }
+    size_t n = std::min(FW_CHUNK, j.size - off), olen = 0;
+    mbedtls_base64_encode((unsigned char *)b64, 1100, &olen, j.img + off, n);
+    b64[olen] = 0;
+    q.clear();
+    q["to"] = j.sat;
+    JsonObject f = q["fw"].to<JsonObject>();
+    f["op"] = "data";
+    f["off"] = (uint32_t)off;
+    f["d"] = (const char *)b64;
+    bool got = fw_txn(p, line, j.sat, q, r, FW_REPLY_MS);
+    if (!got) {   // Zeile oder Quittung verloren: gleichen Block noch einmal (der Satellit erkennt Wiederholungen)
+      if (++tries >= 6) {
+        free(b64);
+        return fail(tr("Verbindung abgerissen"));
+      }
+      continue;
+    }
+    if (!(r["fw"]["ok"] | false)) {
+      free(b64);
+      return fail(r["fw"]["err"] | "abgelehnt");
+    }
+    tries = 0;
+    size_t at = r["fw"]["off"] | (uint32_t)0;   // so weit hat der Satellit geschrieben (Wiederaufsetzen nach Verlust)
+    off = std::min(at, j.size);
+    if (off - shown >= j.size / 50 || off == j.size) {
+      shown = off;
+      fw_set(1, "", off);
+    }
+  }
+  free(b64);
+  fw_set(1, tr("Prüfe die Firmware im Satelliten …"), off);
+  q.clear();
+  q["to"] = j.sat;
+  q["fw"]["op"] = "end";
+  if (!fw_txn(p, line, j.sat, q, r, FW_END_MS)) return fail(tr("keine Antwort nach dem Prüfen"));
+  if (!(r["fw"]["ok"] | false)) return fail(r["fw"]["err"] | "Prüfung fehlgeschlagen");
+  logf("Firmware fuer %s: fertig, Satellit startet neu", j.sat.c_str());
+  fw_set(2, tr("Fertig – der Satellit startet neu."), j.size);
+  {
+    Lock l;
+    auto it = s_sats.find(j.sat);
+    if (it != s_sats.end()) {
+      it->second.all = true;   // nach dem Neustart alles neu abholen
+      it->second.next_ms = millis() + 3000;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Baudrate (Satelliten-Bus)
+// Alle auf eine neue Rate umstellen: mit der alten Rate dreimal ansagen, dann selbst wechseln. Wer die Ansage verpasst,
+// sucht die Rate selbst (Satellit: SAT_RS485_HUNT_MS). save: als Einstellung des Anschlusses merken.
+void sat_set_baud(int bus, Port &p, uint32_t &cur, uint32_t nb, bool save) {
+  if (nb != cur) {
+    JsonDocument d;
+    d["baud"] = nb;
+    for (int i = 0; i < 3; i++) {
+      sat_send_json(p, d);
+      vTaskDelay(pdMS_TO_TICKS(15));
+    }
+    p.ser.updateBaudRate(nb);
+    cur = nb;
+    logf("Bus %d: %lu Baud", bus + 1, (unsigned long)nb);
+  }
+  if (save) {
+    {
+      Lock l;
+      s_cfg[bus].baud = nb;
+      s_ver++;
+    }
+    save_cfg(bus);
+  }
+}
+
+int baud_idx(uint32_t b) {
+  for (int i = 0; i < SAT_NB; i++)
+    if (SAT_BAUDS[i] == b) return i;
+  return SAT_NB - 1;
+}
+
+void btest_msg(int bus, const std::string &m) {
+  Lock l;
+  s_btest_msg[bus] = m;
+  s_ver++;
+}
+
+void sat_counts(int bus, size_t &known, size_t &online) {
+  Lock l;
+  known = online = 0;
+  for (auto &e : s_sats) {
+    if (e.second.bus != bus) continue;
+    known++;
+    if (e.second.online) online++;
+  }
+}
+
 void sat_task(void *arg) {
   int bus = (int)(intptr_t)arg;
   Rs485Cfg c;
@@ -321,18 +546,141 @@ void sat_task(void *arg) {
   uint32_t start = millis(), who_ms = 0;
   {
     Lock l;
-    for (auto &e : s_sats) e.second = SatNode();
+    for (auto &e : s_sats)
+      if (on_bus(e.second, bus)) e.second = SatNode();   // die am anderen Anschluss bleiben, wie sie sind
   }
+  // Baudraten-Test (Editor-Knopf) und Rueckfall
+  struct {
+    bool on = false;
+    int idx = 0;
+    uint32_t prev = 0, until = 0, ok0 = 0, bad0 = 0, to0 = 0;
+    size_t online0 = 0;
+  } bt;
+  uint32_t probe_ms = millis(), win_ms = millis(), win_ok = s_rx_ok[bus], win_bad = s_rx_bad[bus], win_to = s_timeouts[bus];
+  auto bt_step = [&]() {
+    size_t known;
+    sat_counts(bus, known, bt.online0);
+    sat_set_baud(bus, *p, baud, SAT_BAUDS[bt.idx], false);
+    bt.until = millis() + BTEST_MS;
+    bt.ok0 = s_rx_ok[bus];
+    bt.bad0 = s_rx_bad[bus];
+    bt.to0 = s_timeouts[bus];
+    char b[80];
+    snprintf(b, sizeof(b), tr("Teste %lu Baud …"), (unsigned long)baud);
+    btest_msg(bus, b);
+  };
   while (!s_stop[bus] && line) {
     uint32_t now = millis();
+    // Baudraten-Test starten: von der hoechsten Rate abwaerts, jede Stufe BTEST_MS lang normal abfragen
+    if (s_btest_req[bus]) {
+      s_btest_req[bus] = false;
+      size_t known, online;
+      sat_counts(bus, known, online);
+      if (bt.on) {
+      } else if (!online) {
+        btest_msg(bus, tr("Kein Satellit verbunden – nichts zu testen."));
+      } else if (SAT_BAUDS[0] <= baud) {
+        btest_msg(bus, tr("Läuft schon mit der höchsten Rate."));
+      } else {
+        bt.on = true;
+        bt.prev = baud;
+        bt.idx = 0;
+        bt_step();
+      }
+    }
+    if (bt.on && (int32_t)(now - bt.until) >= 0) {
+      size_t known, online;
+      sat_counts(bus, known, online);
+      uint32_t ok = s_rx_ok[bus] - bt.ok0, err = (s_rx_bad[bus] - bt.bad0) + (s_timeouts[bus] - bt.to0);
+      char b[96];
+      if (online >= bt.online0 && ok >= 20 && err * 50 <= ok) {   // alle noch da, hoechstens 2 % Fehler
+        bt.on = false;
+        sat_set_baud(bus, *p, baud, baud, true);
+        snprintf(b, sizeof(b), tr("Erfolgreich: läuft jetzt mit %lu Baud."), (unsigned long)baud);
+        btest_msg(bus, b);
+      } else if (bt.idx + 1 < SAT_NB && SAT_BAUDS[bt.idx + 1] > bt.prev) {
+        logf("Bus %d: %lu Baud fehlerhaft (%u ok, %u Fehler, %u/%u verbunden)", bus + 1, (unsigned long)baud, (unsigned)ok,
+             (unsigned)err, (unsigned)online, (unsigned)bt.online0);
+        bt.idx++;
+        bt_step();
+      } else {
+        bt.on = false;
+        sat_set_baud(bus, *p, baud, bt.prev, false);
+        snprintf(b, sizeof(b), tr("Höhere Raten liefen nicht sauber – bleibt bei %lu Baud."), (unsigned long)baud);
+        btest_msg(bus, b);
+      }
+      win_ms = now;
+      win_ok = s_rx_ok[bus];
+      win_bad = s_rx_bad[bus];
+      win_to = s_timeouts[bus];
+      continue;
+    }
+    if (!bt.on && baud != SAT_RS485_BAUD) {
+      // Fehlerquote: ueber 5 % in 5 min -> eine Stufe langsamer (dauerhaft)
+      if (now - win_ms >= ERRWIN_MS) {
+        uint32_t ok = s_rx_ok[bus] - win_ok, err = (s_rx_bad[bus] - win_bad) + (s_timeouts[bus] - win_to);
+        if (ok + err >= 100 && err * 20 > ok + err) {
+          logf("Bus %d: %u Fehler bei %lu Baud – eine Stufe langsamer", bus + 1, (unsigned)err, (unsigned long)baud);
+          sat_set_baud(bus, *p, baud, SAT_BAUDS[std::min(baud_idx(baud) + 1, SAT_NB - 1)], true);
+        }
+        win_ms = now;
+        win_ok = s_rx_ok[bus];
+        win_bad = s_rx_bad[bus];
+        win_to = s_timeouts[bus];
+      }
+      // Rueckfall-Rundruf: kurz auf 115200 fragen, ob dort jemand haengt (kommt mit der schnellen Rate nicht klar);
+      // stuendlich, solange ein bekannter Satellit fehlt alle 2 min, solange sich noch keiner gemeldet hat alle 30 s
+      // (z. B. neues BT-Modul, dessen Leitung die hohe Rate nicht schafft)
+      size_t known, online;
+      sat_counts(bus, known, online);
+      if (now - probe_ms >= (!known ? PROBE_NEW_MS : online < known ? PROBE_LOST_MS : PROBE_MS)) {
+        probe_ms = now;
+        uint32_t ok0 = s_rx_ok[bus];
+        p->ser.updateBaudRate(SAT_RS485_BAUD);
+        JsonDocument w;
+        w["who"] = 1;
+        for (int i = 0; i < 3 && s_rx_ok[bus] == ok0; i++) {
+          sat_send_json(*p, w);
+          sat_listen(bus, *p, line, "", SAT_RS485_WHO_SLOT_MS + 60);
+        }
+        p->ser.updateBaudRate(baud);
+        if (s_rx_ok[bus] != ok0 && !known) {   // erster Kontakt ueberhaupt: gleich dort bleiben (Baudraten-Test spaeter)
+          logf("Bus %d: Antwort nur auf %d Baud – bleibe dort", bus + 1, SAT_RS485_BAUD);
+          sat_set_baud(bus, *p, baud, SAT_RS485_BAUD, true);
+        } else if (s_rx_ok[bus] != ok0) {
+          logf("Bus %d: ein Satellit hoert nur %d Baud – stelle eine Stufe langsamer", bus + 1, SAT_RS485_BAUD);
+          sat_set_baud(bus, *p, baud, SAT_BAUDS[std::min(baud_idx(baud) + 1, SAT_NB - 1)], true);
+        }
+        continue;
+      }
+    }
+    // 0. Firmware-Update eines Satelliten (blockiert die anderen Abfragen fuer die Dauer der Uebertragung)
+    FwJob job;
+    {
+      Lock l;
+      auto it = s_fw.img ? s_sats.find(s_fw.sat) : s_sats.end();
+      if (it != s_sats.end() && on_bus(it->second, bus)) {
+        job = s_fw;
+        s_fw = FwJob();
+      }
+    }
+    if (job.img) {
+      fw_run(bus, *p, line, job);
+      heap_caps_free(job.img);
+      continue;
+    }
     // 1. Befehle (Schalten/Dimmen) haben Vorrang; ohne Quittung bis zu dreimal
     SatCmd cmd;
     bool have = false;
     {
       Lock l;
-      if (!s_cmds.empty()) {
-        cmd = s_cmds.front();
-        have = true;
+      for (auto &q : s_cmds) {
+        auto it = s_sats.find(q.sat);
+        if (it != s_sats.end() && on_bus(it->second, bus)) {
+          cmd = q;
+          have = true;
+          break;
+        }
       }
     }
     if (have) {
@@ -341,11 +689,13 @@ void sat_task(void *arg) {
       d["cmd"] = serialized(cmd.json);
       sat_send_json(*p, d);
       bool ok = sat_listen(bus, *p, line, cmd.sat, SAT_FIRST_MS);
-      sat_mark(cmd.sat, ok);
+      sat_mark(cmd.sat, ok, bus);
       Lock l;
-      if (!s_cmds.empty() && s_cmds.front().sat == cmd.sat && s_cmds.front().json == cmd.json) {
-        if (ok || ++s_cmds.front().tries >= 3) s_cmds.erase(s_cmds.begin());
-      }
+      for (auto q = s_cmds.begin(); q != s_cmds.end(); ++q)
+        if (q->sat == cmd.sat && q->json == cmd.json) {
+          if (ok || ++q->tries >= 3) s_cmds.erase(q);
+          break;
+        }
       if (!ok) s_timeouts[bus]++;
       continue;
     }
@@ -367,8 +717,11 @@ void sat_task(void *arg) {
       Lock l;
       int32_t best = -1;
       for (auto &e : s_sats) {
-        count++;
-        if (e.second.online) online++;
+        if (!on_bus(e.second, bus)) continue;
+        if (e.second.bus == bus) {
+          count++;
+          if (e.second.online) online++;
+        }
         int32_t over = (int32_t)(now - e.second.next_ms);
         if (over >= 0 && over > best) {
           best = over;
@@ -394,14 +747,20 @@ void sat_task(void *arg) {
     sat_send_json(*p, d);
     bool ok = sat_listen(bus, *p, line, due, SAT_FIRST_MS);
     if (!ok) s_timeouts[bus]++;
-    sat_mark(due, ok);
+    sat_mark(due, ok, bus);
   }
   free(line);
   delete p;
   {
     Lock l;
-    for (auto &e : s_sats) e.second.online = false;
-    s_cmds.clear();
+    for (auto &e : s_sats)
+      if (e.second.bus == bus) e.second.online = false;
+    s_cmds.erase(std::remove_if(s_cmds.begin(), s_cmds.end(),
+                                [&](const SatCmd &q) {
+                                  auto it = s_sats.find(q.sat);
+                                  return it == s_sats.end() || it->second.bus == bus;
+                                }),
+                 s_cmds.end());
     s_ver++;
   }
   set_status(bus, "");
@@ -1015,12 +1374,12 @@ void ne_task(void *arg) {
 }
 
 bool ne_running() {
-  for (int b = 0; b < RS485_BUSES; b++)
+  for (int b = 0; b < RS485_NB; b++)
     if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_NE) return true;
   return false;
 }
 bool ne_tx_allowed() {
-  for (int b = 0; b < RS485_BUSES; b++)
+  for (int b = 0; b < RS485_NB; b++)
     if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_NE) return s_cfg[b].opt & RS485_NE_TX;
   return false;
 }
@@ -1051,12 +1410,12 @@ int8_t s_sol_want = -1;   // Schaltbefehl
 const uint32_t SOL_LOST_MS = 30000;
 
 bool sol_running() {
-  for (int b = 0; b < RS485_BUSES; b++)
+  for (int b = 0; b < RS485_NB; b++)
     if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_SOLAR) return true;
   return false;
 }
 uint8_t sol_opt() {
-  for (int b = 0; b < RS485_BUSES; b++)
+  for (int b = 0; b < RS485_NB; b++)
     if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_SOLAR) return s_cfg[b].opt;
   return 0;
 }
@@ -1203,31 +1562,63 @@ void bus_stop(int bus) {
   for (int i = 0; i < 250 && s_task[bus]; i++) vTaskDelay(pdMS_TO_TICKS(20));
 }
 
+// Schnittstelle frei? (andere laufende Anschluesse, Hobby, Votronic, LIN-Heizung, Zigbee)
+bool uart_free(int bus, int u, int rx, int tx) {
+  for (int o = 0; o < RS485_NB; o++)
+    if (o != bus && s_cfg[o].on && s_task[o] && s_cfg[o].uart == u) return false;
+  if ((hobby_cfg().uart_on && hobby_cfg().uart == u) || (votronic_cfg().uart_on && votronic_cfg().uart == u)) return false;
+  if (lin_uses(u, rx, tx)) return false;
+#if WITH_ZB_DIRECT
+  if (zbd_enabled() && u == (int)ZBD_UART) return false;
+#endif
+  return true;
+}
+
 void bus_apply(int bus) {
   bus_stop(bus);
-  Rs485Cfg c, other;
+  Rs485Cfg c;
   {
     Lock l;
     c = s_cfg[bus];
-    other = s_cfg[1 - bus];
   }
   if (!c.on) {
     set_status(bus, "");
     return;
   }
+  if (bus == BTMOD_BUS) {   // BT-Modul: freie Schnittstelle selbst waehlen (von oben, die unteren nehmen die anderen)
+    c.uart = 0;
+    for (int u = rs485_uart_count() - 1; u >= 1 && !c.uart; u--)
+      if (uart_free(bus, u, c.rx, c.tx)) c.uart = (int8_t)u;
+    if (!c.uart) {
+      set_status(bus, tr("Keine freie serielle Schnittstelle für das BT-Modul"));
+      return;
+    }
+    Lock l;
+    s_cfg[bus].uart = c.uart;
+  }
   if (c.rx < 0 || c.tx < 0 || c.uart < 1 || c.uart >= rs485_uart_count()) {
-    set_status(bus, tr("Schnittstelle, RX- und TX-Pin einstellen"));
+    set_status(bus, tr(bus == BTMOD_BUS ? "RX- und TX-Pin für das BT-Modul einstellen" : "Schnittstelle, RX- und TX-Pin einstellen"));
     return;
   }
-  if (other.on && s_task[1 - bus]) {
-    if (other.mode == c.mode && c.mode != RS485_M_BMS) {   // Akkus: je Anschluss einer, beide duerfen
+  for (int o = 0; o < RS485_NB; o++) {
+    if (o == bus || !s_cfg[o].on || !s_task[o]) continue;
+    // Gleicher Modus zweimal nur bei Akkus (je Anschluss einer); das BT-Modul hat seinen eigenen Anschluss
+    if (bus < RS485_BUSES && o < RS485_BUSES && s_cfg[o].mode == c.mode && c.mode != RS485_M_BMS) {
       set_status(bus, tr("Dieser Modus läuft schon am anderen Anschluss"));
       return;
     }
-    if (other.uart == c.uart) {
-      set_status(bus, tr("Diese Schnittstelle nutzt schon der andere Anschluss"));
+    if (s_cfg[o].uart == c.uart) {
+      set_status(bus, tr(o == BTMOD_BUS ? "Diese Schnittstelle nutzt schon das BT-Modul" : "Diese Schnittstelle nutzt schon der andere Anschluss"));
       return;
     }
+    if (s_cfg[o].rx == c.rx || s_cfg[o].tx == c.tx || s_cfg[o].rx == c.tx || s_cfg[o].tx == c.rx) {
+      set_status(bus, tr("Diese Pins nutzt schon ein anderer Anschluss"));
+      return;
+    }
+  }
+  if (btmod_hci_uart() == c.uart) {   // Funkteil des BT-Moduls (btmod_hci.cpp)
+    set_status(bus, tr("Diese Schnittstelle nutzt schon das BT-Modul"));
+    return;
   }
   if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart)) {
     set_status(bus, tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)"));
@@ -1273,17 +1664,54 @@ void bus_apply(int bus) {
 void rs485_begin() {
   s_mtx = xSemaphoreCreateRecursiveMutex();
   load_cfg();
-  for (int b = 0; b < RS485_BUSES; b++) bus_apply(b);
+  {   // BT-Modul: aus den Einstellungen (Baudrate bleibt aus load_cfg – das Modul hat sie zuletzt bestaetigt)
+    Settings st = settings_copy();
+    Rs485Cfg &c = s_cfg[BTMOD_BUS];
+    // Stufe 2 (P4): die Leitung gehoert dem Funkteil (btmod_hci.cpp) – kein Satelliten-Anschluss
+    c.on = st.btm_on && WITH_SATELLITES && !WITH_BTMOD_HCI;
+    c.mode = RS485_M_SAT;
+    c.rx = st.btm_rx;
+    c.tx = st.btm_tx;
+    c.de = -1;
+    c.opt = 0;
+    if (!c.baud) c.baud = 921600;   // direkt Pin an Pin: schnell; das Modul sucht die Rate selbst
+  }
+  for (int b = 0; b < RS485_NB; b++) bus_apply(b);
+}
+
+// Freie Schnittstelle fuer den Funkteil des BT-Moduls (btmod_hci.cpp), von oben gesucht; -1 = keine
+int rs485_free_uart(int8_t rx, int8_t tx) {
+  for (int u = rs485_uart_count() - 1; u >= 1; u--)
+    if (uart_free(-1, u, rx, tx)) return u;
+  return -1;
+}
+
+void rs485_btmod_set(bool on, int8_t rx, int8_t tx) {
+  if (!s_mtx || WITH_BTMOD_HCI) return;   // Stufe 2: Einstellung wirkt beim naechsten Start (btmod_hci.cpp)
+  {
+    Lock l;
+    Rs485Cfg &c = s_cfg[BTMOD_BUS];
+    if (c.on == on && c.rx == rx && c.tx == tx && (s_task[BTMOD_BUS] || !on)) return;
+    c.on = on && WITH_SATELLITES;
+    c.mode = RS485_M_SAT;
+    c.rx = rx;
+    c.tx = tx;
+    c.de = -1;
+    if (!c.baud) c.baud = 921600;
+    s_ver++;
+  }
+  save_cfg(BTMOD_BUS);
+  bus_apply(BTMOD_BUS);
 }
 
 Rs485Cfg rs485_cfg(int bus) {
-  if (!s_mtx || bus < 0 || bus >= RS485_BUSES) return Rs485Cfg();
+  if (!s_mtx || bus < 0 || bus >= RS485_NB) return Rs485Cfg();
   Lock l;
   return s_cfg[bus];
 }
 
 void rs485_set_cfg(int bus, const Rs485Cfg &c) {
-  if (!s_mtx || bus < 0 || bus >= RS485_BUSES) return;
+  if (!s_mtx || bus < 0 || bus >= RS485_NB) return;
   {
     Lock l;
     const Rs485Cfg &o = s_cfg[bus];
@@ -1298,7 +1726,7 @@ void rs485_set_cfg(int bus, const Rs485Cfg &c) {
 }
 
 std::string rs485_status(int bus) {
-  if (!s_mtx || bus < 0 || bus >= RS485_BUSES) return "";
+  if (!s_mtx || bus < 0 || bus >= RS485_NB) return "";
   Lock l;
   if (!s_cfg[bus].on) return tr("Aus");
   return s_status[bus];
@@ -1312,11 +1740,11 @@ uint32_t rs485_version() {
   return s_ver;
 }
 
-bool rs485_bus_running(int bus) { return s_mtx && bus >= 0 && bus < RS485_BUSES && s_task[bus]; }
+bool rs485_bus_running(int bus) { return s_mtx && bus >= 0 && bus < RS485_NB && s_task[bus]; }
 
 bool rs485_active() {
   if (!s_mtx) return false;
-  for (int b = 0; b < RS485_BUSES; b++)
+  for (int b = 0; b < RS485_NB; b++)
     if (s_task[b]) return true;
   return false;
 }
@@ -1329,7 +1757,7 @@ void rs485_search(uint32_t ms) {
 void rs485_print_debug() {
   if (!s_mtx) return;
   Lock l;
-  for (int b = 0; b < RS485_BUSES; b++) {
+  for (int b = 0; b < RS485_NB; b++) {
     const Rs485Cfg &c = s_cfg[b];
     log_printf("RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s\n", b + 1, c.on ? "an" : "aus",
                c.mode == RS485_M_MODBUS ? "Modbus" : c.mode == RS485_M_BMS ? "Akku" : c.mode == RS485_M_NE ? "Nordelettronica" : c.mode == RS485_M_SOLAR ? "Solar" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
@@ -1339,8 +1767,9 @@ void rs485_print_debug() {
   }
   uint32_t now = millis();
   for (auto &e : s_sats)
-    log_printf("  Satellit %s: %s, zuletzt vor %ld s, Aussetzer %u\n", e.first.c_str(), e.second.online ? "verbunden" : "weg",
-               e.second.ok_ms ? (long)((now - e.second.ok_ms) / 1000) : -1L, e.second.fails);
+    log_printf("  Satellit %s: Anschluss %d, %s, zuletzt vor %ld s, Aussetzer %u\n", e.first.c_str(), e.second.bus + 1,
+               e.second.online ? "verbunden" : "weg", e.second.ok_ms ? (long)((now - e.second.ok_ms) / 1000) : -1L,
+               e.second.fails);
   for (int i = 0; i < RS485_MB_DEVS; i++)
     if (s_mb[i].ch)
       log_printf("  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx\n", i + MB_FIRST_ADDR, s_mb[i].name.c_str(),
@@ -1358,6 +1787,7 @@ std::vector<Rs485Sat> rs485_sats() {
     Rs485Sat s;
     s.id = e.first;
     s.online = e.second.online;
+    s.bus = e.second.bus;
     s.age_s = e.second.ok_ms ? (int32_t)((now - e.second.ok_ms) / 1000) : -1;
     r.push_back(s);
   }
@@ -1401,6 +1831,77 @@ void rs485_sat_forget(const std::string &sat) {
     s_ver++;
   }
   save_sats();
+}
+
+bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::string &err) {
+  auto drop = [&](const char *m) {
+    err = tr(m);
+    heap_caps_free(img);
+    return false;
+  };
+  if (!img) return drop("kein Speicher");
+#if !WITH_SATELLITES
+  return drop("Satelliten sind in dieser Firmware nicht enthalten.");
+#else
+  // ESP-Abbild: erstes Byte 0xE9; ob der Chip passt, prueft der Satellit selbst beim ersten Block
+  if (!s_mtx || size < 1024 || img[0] != 0xE9) return drop("Keine Firmware-Datei (.bin für ESP32)");
+  // Firmware-Kennung im Abbild suchen ("SOC-FW-TAG:sat:esp32c3") – ohne sie ist es keine Satelliten-Firmware
+  std::string tag;
+  {
+    const size_t pl = strlen(SOC_FW_TAG_PREFIX);
+    const uint8_t *h = (const uint8_t *)memmem(img, size, SOC_FW_TAG_PREFIX, pl);
+    if (h) {
+      const char *t = (const char *)h + pl;
+      size_t max = std::min<size_t>(40, size - (t - (const char *)img));
+      tag.assign(t, strnlen(t, max));
+    }
+  }
+  if (tag.rfind("satupd:", 0) == 0) return drop("Das ist der Kabel-Updater, nicht die Satelliten-Firmware");
+  if (tag.rfind("sat:", 0) != 0 && tag.rfind("satdisp:", 0) != 0 && tag.rfind("satbt:", 0) != 0)
+    return drop("Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)");
+  {
+    Lock l;
+    if (s_fw.img || s_fw_st.state == 1) return drop("Es läuft schon ein Update");
+    if (!s_sats.count(sat)) return drop("Satellit unbekannt");
+    bool bus = false;
+    for (int b = 0; b < RS485_NB; b++) bus |= s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_SAT;
+    if (!bus) return drop("Kein Anschluss im Modus „Satelliten“ eingeschaltet");
+  }
+  uint8_t d[16];
+  mbedtls_md5(img, size, d);
+  FwJob j;
+  j.sat = sat;
+  j.tag = tag;
+  j.img = img;
+  j.size = size;
+  for (int i = 0; i < 16; i++) snprintf(j.md5 + i * 2, 3, "%02x", d[i]);
+  Lock l;
+  s_fw = j;
+  s_fw_st = Rs485FwState();
+  s_fw_st.state = 1;
+  s_fw_st.sat = sat;
+  s_fw_st.msg = tr("Warte auf den Anschluss …");
+  s_fw_st.size = size;
+  s_ver++;
+  return true;
+#endif
+}
+
+Rs485FwState rs485_sat_fw_state() {
+  if (!s_mtx) return Rs485FwState();
+  Lock l;
+  return s_fw_st;
+}
+
+void rs485_baud_test(int bus) {
+  if (bus < 0 || bus >= RS485_NB) return;
+  s_btest_req[bus] = true;
+}
+
+std::string rs485_baud_test_msg(int bus) {
+  if (!s_mtx || bus < 0 || bus >= RS485_NB) return "";
+  Lock l;
+  return s_btest_msg[bus];
 }
 
 // ---------------------------------------------------------------- Modbus

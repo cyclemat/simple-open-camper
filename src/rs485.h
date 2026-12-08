@@ -35,7 +35,9 @@
 #endif
 #endif
 
-#define RS485_BUSES 2
+#define RS485_BUSES 2                 // Anschluesse auf der RS485-Seite
+#define RS485_BTMOD_BUS RS485_BUSES   // dahinter intern: externes Bluetooth-Modul (direkt per UART)
+#define RS485_NB (RS485_BUSES + 1)
 #define RS485_SAT_ID "RS485"          // Modbus-Relais: "satio:RS485/switch<n>"
 #define RS485_MB_DEVS 7               // Modbus-Geraete je Panel (Adressen 2 … 8)
 #define RS485_MB_CH 32                // Kanaele je Geraet (Punktnummer = Platz * 32 + Kanal + 1)
@@ -78,7 +80,15 @@ struct Rs485Dev {
 struct Rs485Sat {
   std::string id;
   bool online = false;
+  int8_t bus = -1;      // Anschluss (0/1), -1 = hat sich seit dem Start noch nicht gemeldet
   int32_t age_s = -1;   // seit der letzten Antwort
+};
+
+// Firmware-Update eines Satelliten ueber das Kabel (z. B. externes Bluetooth-Modul): Stand fuer die Weboberflaeche
+struct Rs485FwState {
+  uint8_t state = 0;     // 0 nichts, 1 laeuft, 2 fertig (Satellit startet neu), 3 Fehler
+  std::string sat, msg;
+  uint32_t done = 0, size = 0;
 };
 
 #if WITH_RS485
@@ -97,6 +107,17 @@ std::vector<Rs485Sat> rs485_sats();
 bool rs485_sat_online(const std::string &sat);
 bool rs485_sat_cmd(const std::string &sat, const std::string &cmd_json);   // Befehl einreihen (mit Quittung/Wiederholung)
 void rs485_sat_forget(const std::string &sat);
+// Firmware (.bin des Satelliten) ueber das Kabel aufspielen – nur an den Satelliten mit dieser Kennung (jede Zeile
+// traegt "to":<sat>, die anderen am Bus ignorieren sie). img (heap_caps_malloc, PSRAM) gehoert ab hier dem Modul, auch
+// bei Fehler (dann sofort freigegeben). Die Uebertragung laeuft im Bus-Task; die anderen Abfragen ruhen solange.
+bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::string &err);
+Rs485FwState rs485_sat_fw_state();
+// Baudrate: hoehere Raten der Reihe nach probieren, die schnellste saubere behalten (Ergebnis als Text)
+void rs485_baud_test(int bus);
+// Externes Bluetooth-Modul (eigener interner Anschluss, Schnittstelle waehlt das Panel selbst); Stand: rs485_status(RS485_BTMOD_BUS)
+void rs485_btmod_set(bool on, int8_t rx, int8_t tx);
+int rs485_free_uart(int8_t rx, int8_t tx);   // freie Schnittstelle (von oben) fuer den Funkteil des BT-Moduls, -1 = keine
+std::string rs485_baud_test_msg(int bus);
 // Modus Modbus
 std::vector<Rs485Dev> rs485_devices();
 void rs485_dev_rename(uint8_t slot, const std::string &name);
@@ -120,6 +141,16 @@ inline std::vector<Rs485Sat> rs485_sats() { return {}; }
 inline bool rs485_sat_online(const std::string &) { return false; }
 inline bool rs485_sat_cmd(const std::string &, const std::string &) { return false; }
 inline void rs485_sat_forget(const std::string &) {}
+inline bool rs485_sat_fw_start(const std::string &, uint8_t *img, size_t, std::string &err) {
+  free(img);   // heap_caps_malloc-Speicher darf mit free() freigegeben werden
+  err = "RS485 ist in dieser Firmware nicht enthalten";
+  return false;
+}
+inline Rs485FwState rs485_sat_fw_state() { return Rs485FwState(); }
+inline void rs485_baud_test(int) {}
+inline void rs485_btmod_set(bool, int8_t, int8_t) {}
+inline int rs485_free_uart(int8_t, int8_t) { return -1; }
+inline std::string rs485_baud_test_msg(int) { return ""; }
 inline std::vector<Rs485Dev> rs485_devices() { return {}; }
 inline void rs485_dev_rename(uint8_t, const std::string &) {}
 inline void rs485_dev_forget(uint8_t) {}

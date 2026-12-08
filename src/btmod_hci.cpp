@@ -1,0 +1,286 @@
+// Externes BT-Modul als Funkteil des Panels (Beta, Stufe 2) – Beschreibung in btmod.h.
+//
+// Der Bluetooth-Stack des Panels (NimBLE-Host im P4) gibt jedes Funkkommando ueber vier Funktionen an den Funkchip
+// weiter (ble_transport_ll_init/deinit, ble_transport_to_ll_cmd_impl/acl_impl, sonst in esp-hosted fuer den C6). Der
+// Linker leitet sie hierher um (-Wl,--wrap=..., p4/ und p4-sock32/platformio.ini). Ist das BT-Modul eingeschaltet
+// (Einstellung btm_on, wirkt nach Neustart), gehen die Pakete als HCI (H4) ueber eine normale UART-Leitung an den Mini,
+// sonst unveraendert an den C6. Damit laufen Suche UND Verbindungen (Akkus, Truma, Hymer, …) ueber das Modul, ohne dass
+// eine Geraete-Auswertung etwas davon merkt.
+//
+// Empfangsteil nach dem Beispiel bleprph_host_only_uart/mcu_host/main/uart_driver.c aus espressif/esp-hosted-mcu
+// (SPDX-License-Identifier: Unlicense OR CC0-1.0), angepasst: Schnittstelle/Pins zur Laufzeit, Zaehler, kein assert.
+#include "btmod.h"
+#if WITH_BTMOD_HCI
+#include <Arduino.h>
+#include <atomic>
+#include <string>
+#include "driver/gpio.h"
+#include "driver/uart.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "host/ble_hs.h"
+#include "host/ble_hs_mbuf.h"
+#include "nimble/hci_common.h"
+#include "nimble/transport.h"
+#include "i18n/i18n.h"
+#include "rs485.h"
+#include "settings.h"
+
+extern "C" {
+void __real_ble_transport_ll_init(void);
+void __real_ble_transport_ll_deinit(void);
+int __real_ble_transport_to_ll_cmd_impl(void *buf);
+int __real_ble_transport_to_ll_acl_impl(struct os_mbuf *om);
+}
+
+namespace {
+const uint8_t H4_CMD = 0x01, H4_ACL = 0x02, H4_EVT = 0x04;
+const int EVT_HDR = 2;
+const int H4_BUF = 1026;
+const int ACL_MAX = H4_BUF - 1 - BLE_HCI_DATA_HDR_SZ;
+
+bool s_on = false;        // Modul ist der Funkteil (seit dem Start)
+bool s_failed = false;    // Start nicht moeglich (Pins/Schnittstelle) – Grund in s_err
+std::string s_err;
+int s_uart = -1;
+int8_t s_rx = -1, s_tx = -1;
+TaskHandle_t s_task = nullptr;
+volatile bool s_stop = false;
+std::atomic<uint32_t> s_rx_bytes{0}, s_rx_pk{0}, s_tx_pk{0}, s_sync_lost{0}, s_drop{0}, s_last_ms{0};
+
+void to_host(uint8_t *data, uint32_t len) {
+  s_rx_pk++;
+  s_last_ms = millis() | 1;
+  if (data[0] == H4_EVT) {
+    int totlen = EVT_HDR + data[2];
+    if (totlen > MYNEWT_VAL(BLE_TRANSPORT_EVT_SIZE)) {   // zu gross fuer die Puffer des Hosts (wie beim C6)
+      s_drop++;
+      return;
+    }
+    bool adv = data[1] == BLE_HCI_EVCODE_LE_META &&
+               (data[3] == BLE_HCI_LE_SUBEV_ADV_RPT || data[3] == BLE_HCI_LE_SUBEV_EXT_ADV_RPT);
+    uint8_t *ev = (uint8_t *)ble_transport_alloc_evt(adv ? 1 : 0);   // Werbepakete nur aus dem Verwerfbar-Pool
+    if (!ev) {
+      s_drop++;
+      return;
+    }
+    memcpy(ev, &data[1], totlen);
+    ble_transport_to_hs_evt(ev);
+  } else {
+    struct os_mbuf *m = ble_transport_alloc_acl_from_ll();
+    if (!m) {
+      s_drop++;
+      return;
+    }
+    if (os_mbuf_append(m, &data[1], len - 1) != 0) {
+      os_mbuf_free_chain(m);
+      s_drop++;
+      return;
+    }
+    ble_transport_to_hs_acl(m);
+  }
+}
+
+// H4 hat keinen Rahmen: nach einem kaputten Typ/einer kaputten Laenge ist nichts im Puffer mehr verlaesslich ->
+// verwerfen, der Host setzt den Funkteil zurueck (vor dem ersten Abgleich wiederholt NimBLE das Reset selbst)
+void sync_lost() {
+  uart_flush_input((uart_port_t)s_uart);
+  s_sync_lost++;
+  if (ble_hs_synced()) ble_hs_sched_reset(BLE_HS_ECONTROLLER);
+}
+
+void rx_task(void *) {
+  static uint8_t buf[H4_BUF];
+  uint32_t want = 1, have = 0;
+  uint8_t st = 0;   // 0 Typ, 1 Kopf, 2 Daten
+  while (!s_stop) {
+    int n = uart_read_bytes((uart_port_t)s_uart, &buf[have], want, pdMS_TO_TICKS(100));
+    if (n <= 0) {
+      if (have) {   // der Mini sendet ein Paket am Stueck – haengt es, fehlen Bytes
+        sync_lost();
+        st = 0;
+        want = 1;
+        have = 0;
+      }
+      continue;
+    }
+    s_rx_bytes += n;
+    have += n;
+    want -= n;
+    if (want) continue;
+    if (st == 0) {
+      if (buf[0] == H4_ACL) want = BLE_HCI_DATA_HDR_SZ;
+      else if (buf[0] == H4_EVT) want = EVT_HDR;
+      else {
+        sync_lost();
+        want = 1;
+        have = 0;
+        continue;
+      }
+      st = 1;
+      continue;
+    }
+    if (st == 1) {
+      if (buf[0] == H4_ACL) {
+        want = buf[3] | (buf[4] << 8);
+        if ((int)want > ACL_MAX || want > MYNEWT_VAL(BLE_TRANSPORT_ACL_SIZE)) {
+          sync_lost();
+          st = 0;
+          want = 1;
+          have = 0;
+          continue;
+        }
+      } else {
+        want = buf[2];
+      }
+      st = 2;
+      if (want) continue;
+    }
+    to_host(buf, have);
+    st = 0;
+    want = 1;
+    have = 0;
+  }
+  s_task = nullptr;
+  vTaskDelete(nullptr);
+}
+
+void send(const uint8_t *p, size_t n) {
+  while (n) {
+    int w = uart_write_bytes((uart_port_t)s_uart, p, n);
+    if (w <= 0) return;
+    n -= w;
+    p += w;
+  }
+  s_tx_pk++;
+}
+
+void hci_open() {
+  uart_flush_input((uart_port_t)s_uart);   // Abgleich: der Host hat noch kein Reset geschickt, nichts davor zaehlt
+  s_stop = false;
+  if (!s_task) xTaskCreatePinnedToCore(rx_task, "btmodhci", 4096, nullptr, 19, &s_task, 0);
+}
+
+void hci_close() {
+  s_stop = true;
+  for (int i = 0; i < 5 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(100));
+}
+}   // namespace
+
+extern "C" void __wrap_ble_transport_ll_init(void) {
+  if (s_on) hci_open();
+  else __real_ble_transport_ll_init();
+}
+
+extern "C" void __wrap_ble_transport_ll_deinit(void) {
+  if (s_on) hci_close();
+  else __real_ble_transport_ll_deinit();
+}
+
+extern "C" int __wrap_ble_transport_to_ll_cmd_impl(void *buf) {
+  if (!s_on) return __real_ble_transport_to_ll_cmd_impl(buf);
+  uint8_t data[260];
+  int len = 3 + ((uint8_t *)buf)[2];
+  data[0] = H4_CMD;
+  memcpy(data + 1, buf, len);
+  send(data, len + 1);
+#if MYNEWT_VAL(MP_RUNTIME_ALLOC)
+  ble_transport_free(BLE_HCI_CMD, buf);
+#else
+  ble_transport_free(buf);
+#endif
+  return 0;
+}
+
+extern "C" int __wrap_ble_transport_to_ll_acl_impl(struct os_mbuf *om) {
+  if (!s_on) return __real_ble_transport_to_ll_acl_impl(om);
+  uint8_t data[1 + BLE_HCI_DATA_HDR_SZ + 300];
+  int len = OS_MBUF_PKTLEN(om);
+  if (len + 1 > (int)sizeof(data)) {
+    os_mbuf_free_chain(om);
+    s_drop++;
+    return BLE_HS_EMSGSIZE;
+  }
+  data[0] = H4_ACL;
+  int rc = ble_hs_mbuf_to_flat(om, data + 1, len, nullptr);
+  os_mbuf_free_chain(om);
+  if (rc) return rc;
+  send(data, len + 1);
+  return 0;
+}
+
+bool btmod_hci_on() { return s_on; }
+
+bool btmod_hci_begin(int8_t rx, int8_t tx) {
+  if (s_on) return true;
+  if (s_failed) return false;
+  s_failed = true;
+  if (rx < 0 || tx < 0 || rx == tx) {
+    s_err = tr("RX- und TX-Pin für das BT-Modul einstellen");
+    return false;
+  }
+  int u = rs485_free_uart(rx, tx);
+  if (u < 1) {
+    s_err = tr("Keine freie serielle Schnittstelle für das BT-Modul");
+    return false;
+  }
+  uart_config_t c = {};
+  c.baud_rate = BTMOD_HCI_BAUD;
+  c.data_bits = UART_DATA_8_BITS;
+  c.parity = UART_PARITY_DISABLE;
+  c.stop_bits = UART_STOP_BITS_1;
+  c.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
+  c.source_clk = UART_SCLK_DEFAULT;
+  if (uart_driver_install((uart_port_t)u, 4096, 2048, 0, nullptr, 0) != ESP_OK ||
+      uart_param_config((uart_port_t)u, &c) != ESP_OK || uart_set_pin((uart_port_t)u, tx, rx, -1, -1) != ESP_OK) {
+    uart_driver_delete((uart_port_t)u);
+    s_err = tr("Serielle Schnittstelle für das BT-Modul lässt sich nicht öffnen");
+    return false;
+  }
+  gpio_set_pull_mode((gpio_num_t)rx, GPIO_PULLUP_ONLY);   // offene Leitung soll nicht rauschen
+  s_uart = u;
+  s_rx = rx;
+  s_tx = tx;
+  s_failed = false;
+  s_on = true;
+  log_i("BT-Modul: Funkteil ueber UART%d (RX %d, TX %d, %d Baud)", u, rx, tx, BTMOD_HCI_BAUD);
+  return true;
+}
+
+bool btmod_hci_claims(int a, int b) {
+  Settings st = settings_copy();
+  return st.btm_on && (st.btm_rx == a || st.btm_rx == b || st.btm_tx == a || st.btm_tx == b);
+}
+
+int btmod_hci_uart() { return s_on ? s_uart : -1; }
+bool btmod_hci_alive() { return s_on && s_last_ms && millis() - s_last_ms < 60000 && ble_hs_synced(); }
+uint32_t btmod_hci_packets() { return s_rx_pk; }
+
+std::string btmod_hci_status() {
+  if (s_failed) return s_err;
+  if (!s_on) return btm_boot() ? tr("Wartet auf den Start von Bluetooth") : tr("Aus");
+  char b[200];
+  if (!s_rx_bytes) {
+    snprintf(b, sizeof(b), tr("Keine Antwort vom Modul (UART%d, RX %d, TX %d) – Verdrahtung, Pins am Modul („pins“) und Firmware prüfen"),
+             s_uart, s_rx, s_tx);
+  } else {
+    snprintf(b, sizeof(b), tr("%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche"),
+             ble_hs_synced() ? tr("Verbunden") : tr("Verbinde …"), s_uart, (unsigned long)s_rx_pk.load(),
+             (unsigned long)s_tx_pk.load(), (unsigned long)s_drop.load(), (unsigned long)s_sync_lost.load());
+  }
+  return b;
+}
+#elif defined(BTMOD_HCI_WRAP)
+// Linker-Umleitung aktiv, aber ohne BT-Modul gebaut: alles unveraendert an den C6
+struct os_mbuf;
+extern "C" {
+void __real_ble_transport_ll_init(void);
+void __real_ble_transport_ll_deinit(void);
+int __real_ble_transport_to_ll_cmd_impl(void *buf);
+int __real_ble_transport_to_ll_acl_impl(struct os_mbuf *om);
+void __wrap_ble_transport_ll_init(void) { __real_ble_transport_ll_init(); }
+void __wrap_ble_transport_ll_deinit(void) { __real_ble_transport_ll_deinit(); }
+int __wrap_ble_transport_to_ll_cmd_impl(void *buf) { return __real_ble_transport_to_ll_cmd_impl(buf); }
+int __wrap_ble_transport_to_ll_acl_impl(struct os_mbuf *om) { return __real_ble_transport_to_ll_acl_impl(om); }
+}
+#endif

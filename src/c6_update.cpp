@@ -11,6 +11,8 @@
 #include "app.h"
 #include "net.h"
 #include "sdcard.h"
+#include "settings.h"     // bt_panel_off
+#include "c6_filter.h"    // Bluetooth-Vorfilter (eigene C6-Firmware)
 
 #define C6_FILE "/sd/c6.bin"
 
@@ -52,7 +54,13 @@ void c6_info_json(std::string &out) {
   C6Info i = c6_info();
   out = "{\"fw\":" + jstr(i.fw) + ",\"host\":" + jstr(i.host) + ",\"ready\":" + (i.ready ? "true" : "false") +
         ",\"update\":" + (i.update ? "true" : "false") + ",\"file\":" + (i.file ? "true" : "false") +
-        ",\"state\":" + std::to_string(i.state) + ",\"msg\":" + jstr(i.msg) + "}";
+        ",\"state\":" + std::to_string(i.state) + ",\"msg\":" + jstr(i.msg);
+  // Bluetooth-Vorfilter: fw "soc" = eigene Filter-Firmware erkannt, "orig" = Original, "" = noch nicht geprueft
+  // (Bluetooth nicht gestartet); bt_off = Bluetooth am Panel ausgeschaltet (Einstellung, Stand beim Start)
+  out += ",\"filt\":";
+  c6f_info_json(out);
+  out += std::string(",\"bt_off\":") + (bt_panel_off() ? "true" : "false") +
+         ",\"bt_off_set\":" + (settings_copy().bt_off ? "true" : "false") + "}";   // gespeichert (wirkt nach Neustart)
 }
 
 // Abbild aus einer Datei in den Funkchip schreiben (blockiert den Aufrufer, ~1 min)

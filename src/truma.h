@@ -34,7 +34,9 @@ struct TrumaFound {
 };
 
 void truma_begin();
-void truma_ble_init();                            // Bluetooth sofort starten (Satellit: fuer seine Werbepakete)
+bool truma_ble_init();                            // Bluetooth sofort starten (Satellit: fuer seine Werbepakete);
+                                                  // false = laeuft nicht (Einstellung "Bluetooth am Panel aus")
+bool truma_ble_ready();                           // Bluetooth (NimBLE) ist gestartet
 uint32_t truma_version();                         // aendert sich bei neuen Werten/Konfiguration
 std::vector<TrumaInfo> truma_list();
 bool truma_get(const std::string &key, TrumaInfo &out);

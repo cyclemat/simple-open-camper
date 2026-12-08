@@ -276,7 +276,8 @@ void freshjet_forget() {
   drop(0);
   {
     Lock l;
-    if (!s_mac.empty()) NimBLEDevice::deleteBond(NimBLEAddress(s_mac, s_mac_type));
+    extern bool truma_ble_ready();   // NimBLE nur anfassen, wenn Bluetooth laeuft ("Bluetooth am Panel aus")
+    if (!s_mac.empty() && truma_ble_ready()) NimBLEDevice::deleteBond(NimBLEAddress(s_mac, s_mac_type));
     s_mac.clear();
     s_st = St();
     s_cmds.clear();

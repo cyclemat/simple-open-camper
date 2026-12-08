@@ -703,8 +703,10 @@ void inetbox_forget() {
     s_fault_sev = 0;
   }
   if (s_srv && s_conn != NO_CONN) s_srv->disconnect(s_conn);
-  // Nur die Kopplung mit dieser Box loeschen – iNet X, Hymer, Akkus bleiben gekoppelt
-  for (int i = NimBLEDevice::getNumBonds() - 1; i >= 0; i--) {
+  // Nur die Kopplung mit dieser Box loeschen – iNet X, Hymer, Akkus bleiben gekoppelt. Nur wenn Bluetooth laeuft
+  // (sonst ist NimBLE nicht gestartet, z. B. "Bluetooth am Panel aus").
+  extern bool truma_ble_ready();
+  for (int i = truma_ble_ready() ? NimBLEDevice::getNumBonds() - 1 : -1; i >= 0; i--) {
     NimBLEAddress a = NimBLEDevice::getBondedAddress(i);
     if (!id.empty() && a.toString() == id) NimBLEDevice::deleteBond(a);
   }

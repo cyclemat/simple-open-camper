@@ -1,0 +1,150 @@
+# Testbau: nur P4 7"/9"/10,1" (Deutsch), bei jedem Push auf den Zweig "beta".
+# Veroeffentlicht nichts (kein release/, kein Flasher, kein Discord) – nur ein Artifact zum Testen.
+# Schritte wie in build.yml.
+name: Beta-Testbau P4
+
+on:
+  push:
+    branches: [beta]
+
+concurrency:
+  group: beta-p4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: P4 7"/9"/10,1" (de)
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Plattform festhalten
+        run: |
+          find . -name platformio.ini -not -path "*/.pio/*" -exec sed -i 's#releases/download/stable/platform-espressif32.zip#releases/download/55.03.312/platform-espressif32.zip#' {} +
+
+      - name: PlatformIO installieren
+        run: |
+          python -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install "platformio==6.2.0" "pioarduino==6.2.0"
+          echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
+
+      # Gleicher Cache wie der grosse Bau (p4-7-a), damit das Framework nicht neu gebaut werden muss
+      - name: Cache (Plattform, Pakete, Framework)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+            ~/.platformio/.cache
+            p4-sock32/.pio
+            satellite/.pio/packages
+          key: pio3-p4-7-a-${{ hashFiles('p4-sock32/platformio.ini') }}-${{ github.sha }}
+          restore-keys: |
+            pio3-p4-7-a-${{ hashFiles('p4-sock32/platformio.ini') }}-
+            pio3-p4-7-a-
+
+      - name: Bauen
+        env:
+          PANEL_UPLOAD_NOWAIT: '1'
+        run: |
+          pio run -d p4-sock32 -e crowpanel-p4-sock32
+          mkdir -p dist
+          cp p4-sock32/.pio/build/crowpanel-p4-sock32/{firmware,bootloader,partitions,firmware.factory}.bin dist/ 2>/dev/null || true
+          # Symboldatei zum Auswerten von Abstuerzen (Backtrace/Coredump)
+          cp p4-sock32/.pio/build/crowpanel-p4-sock32/firmware.{elf,map} dist/ 2>/dev/null || true
+          ls -l dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: p4-7-de-beta
+          path: dist/
+          retention-days: 14
+
+  # Satelliten-Firmware fuer das externe Bluetooth-Modul (ESP32-C3 SuperMini) – zum Test des Updates per Kabel
+  sat-c3:
+    name: Satellit ESP32-C3
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Plattform festhalten
+        run: |
+          find . -name platformio.ini -not -path "*/.pio/*" -exec sed -i 's#releases/download/stable/platform-espressif32.zip#releases/download/55.03.312/platform-espressif32.zip#' {} +
+
+      - name: PlatformIO installieren
+        run: |
+          python -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install "platformio==6.2.0" "pioarduino==6.2.0"
+          echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
+
+      # Gleicher Cache wie der grosse Bau (satelliten)
+      - name: Cache (Plattform, Pakete, Framework)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+            ~/.platformio/.cache
+            satellite/.pio
+            h2-bt/.pio
+          key: pio3-satelliten-${{ hashFiles('satellite/platformio.ini') }}-${{ github.sha }}
+          restore-keys: |
+            pio3-satelliten-${{ hashFiles('satellite/platformio.ini') }}-
+            pio3-satelliten-
+
+      - name: Bauen
+        env:
+          PANEL_UPLOAD_NOWAIT: '1'
+        run: |
+          pio run -d satellite -e esp32-c3
+          pio run -d satellite -e esp32-c3-updcable
+          mkdir -p dist
+          B=satellite/.pio/build
+          cp $B/esp32-c3/{firmware,bootloader,partitions}.bin dist/
+          cp $B/esp32-c3-updcable/firmware.bin dist/updater-kabel.bin
+          # Komplett-Abbild fuer den ersten USB-Flash (ab 0x0, loescht Einstellungen): Bootloader, Aufteilung,
+          # Firmware (app0 0x10000) und Kabel-Updater (app1 0x3A0000, partitions_cab.csv)
+          pip install -q "esptool>=4.7,<6"
+          python -m esptool --chip esp32c3 merge_bin -o dist/satellit-c3-komplett.bin --flash_mode dio --flash_size 4MB             0x0 dist/bootloader.bin 0x8000 dist/partitions.bin 0x10000 dist/firmware.bin 0x3A0000 dist/updater-kabel.bin
+          # BT-Modul (eigene Firmware fuer den Super Mini am Panel, kein WLAN) + Komplett-Abbild mit Kabel-Updater
+          pio run -d satellite -e esp32-c3-btmod
+          mkdir -p dist/bt-modul
+          cp $B/esp32-c3-btmod/firmware.bin dist/bt-modul/firmware.bin
+          python -m esptool --chip esp32c3 merge_bin -o dist/bt-modul/bt-modul-c3-komplett.bin --flash_mode dio --flash_size 4MB             0x0 $B/esp32-c3-btmod/bootloader.bin 0x8000 $B/esp32-c3-btmod/partitions.bin 0x10000 dist/bt-modul/firmware.bin             0x3A0000 dist/updater-kabel.bin
+          # BT-Modul im H2-Steckplatz des P4 (eigenes Projekt h2-bt/, ESP-IDF, nur BLE-Controller mit HCI ueber UART):
+          # Komplett-Abbild per USB-C am Modul aufspielen (statt der Zigbee-Firmware)
+          pio run -d h2-bt
+          H=h2-bt/.pio/build/h2-bt
+          cp $H/firmware.bin dist/bt-modul/firmware-h2.bin
+          python -m esptool --chip esp32h2 merge_bin -o dist/bt-modul/bt-modul-h2-komplett.bin --flash_mode dio --flash_size 4MB             0x0 $H/bootloader.bin 0x8000 $H/partitions.bin 0x10000 $H/firmware.bin
+          ls -l dist dist/bt-modul
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: satellit-c3-beta
+          path: dist/
+          retention-days: 14

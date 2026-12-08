@@ -1,0 +1,4 @@
+.pio/
+sdkconfig.h2-bt
+sdkconfig.h2-bt.old
+build.log
