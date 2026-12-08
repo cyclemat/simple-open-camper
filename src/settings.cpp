@@ -35,6 +35,11 @@ void settings_apply(const Settings &s) {
 
 bool ble_proto_on(uint16_t p) { return (s_ble & p) != 0; }
 
+// Bluetooth am Panel aus: Stand beim Laden (settings_load). Eine Aenderung wird gespeichert, wirkt aber erst nach dem
+// Neustart – Bluetooth (beim P4 der C6-Controller) laesst sich im Betrieb nicht sauber abbauen.
+static volatile bool s_bt_off_boot = false;
+bool bt_panel_off() { return s_bt_off_boot; }
+
 void ble_proto_set(uint16_t p, bool on) {
   lock();
   g_settings.ble_protos = on ? (g_settings.ble_protos | p) : (g_settings.ble_protos & ~p);
@@ -78,6 +83,8 @@ void settings_load() {
   g_settings.ble_protos = prefs.getUChar("ble", BLE_P_DEFAULT) | (prefs.getUChar("ble2", 0) << 8);
   // Satelliten senden nur noch per UDP/MQTT (Bluetooth als Datenweg entfallen, 2026-11-15): alten Schalter loeschen
   g_settings.ble_protos &= ~BLE_P_SAT;
+  g_settings.bt_off = prefs.getBool("bt_off", false);
+  s_bt_off_boot = g_settings.bt_off;
 #if UI_LEDRING
   g_settings.ring_knob = prefs.getBool("rg_knob", true);
   g_settings.ring_warn = prefs.getBool("rg_warn", true);
@@ -155,6 +162,7 @@ void settings_save() {
   prefs.putString("tz", g_settings.tz);
   prefs.putUChar("ble", g_settings.ble_protos & 0xFF);
   prefs.putUChar("ble2", g_settings.ble_protos >> 8);
+  prefs.putBool("bt_off", g_settings.bt_off);
 #if UI_LEDRING
   prefs.putBool("rg_knob", g_settings.ring_knob);
   prefs.putBool("rg_warn", g_settings.ring_warn);

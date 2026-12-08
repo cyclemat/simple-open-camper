@@ -19,7 +19,10 @@
 // Satelliten haben keinen Webserver: dort gilt dieser Ersatz (das Panel nimmt den aus webserver.cpp)
 __attribute__((weak)) bool web_busy() { return false; }
 #include "settings.h"
+// Satellit/Victron-Display bauen settings.cpp nicht mit: dort ist Bluetooth nie "am Panel aus"
+__attribute__((weak)) bool bt_panel_off() { return false; }
 #include "sat_proto.h"
+#include "c6_filter.h"   // P4: Bluetooth-Vorfilter im Funkchip (eigene C6-Firmware)
 
 #include <Arduino.h>
 #include <atomic>
@@ -417,10 +420,13 @@ static void census_report() {
 std::string truma_ble_status() {
   static uint32_t last_ms = 0, last_adv = 0, last_vic = 0;
   uint32_t now = millis(), adv = s_cnt_adv, vic = s_cnt_vic;
-  if (!s_ble_ready) return "BT aus";
+  if (!s_ble_ready) return bt_panel_off() ? "BT am Panel aus (Einstellung)" : "BT aus";
   bool scanning = NimBLEDevice::getScan()->isScanning();
   std::string r = std::string("BT ") + (!scanning ? "Suche steht" : s_scan_passive ? "lauscht" : "sucht aktiv");
   if (scanning && s_wl_active) r += " (Whitelist " + std::to_string(s_wl_n.load()) + ")";
+#if WITH_C6_FILTER
+  if (c6f_active()) r += " (C6-Vorfilter " + std::to_string(c6f_count()) + ")";
+#endif
   if (scanning && s_scan_busy) r += " (sparsam)";
   if (s_wl_broken) r += " (Whitelist abgeschaltet: nichts empfangen)";
   if (last_ms && now - last_ms >= 1000) {
@@ -543,6 +549,14 @@ static ScanCB s_scan_cb;
 
 static void ble_init() {
   if (s_ble_ready) return;
+  // Einstellung "Bluetooth am Panel aus" (Stand beim Start): nie starten. Beim P4 bleibt so auch der Bluetooth-Teil des
+  // C6 aus (hostedInitBLE schaltet ihn erst ein) – mit Original- und Filter-Firmware gleichermassen.
+  if (bt_panel_off()) {
+    static bool said = false;
+    if (!said) log_i("Bluetooth am Panel ist ausgeschaltet (Einstellung) – wird nicht gestartet");
+    said = true;
+    return;
+  }
 #if CONFIG_ESP_HOSTED_ENABLED || BOARD_P4
   // ESP32-P4: der Funk sitzt im ESP32-C6 (esp-hosted). Dessen Bluetooth-Controller erst einschalten – die
   // Arduino-BLE-Bibliothek macht das selbst, esp-nimble-cpp nicht.
@@ -634,17 +648,24 @@ static void wl_note(const NimBLEAdvertisedDevice *dev) {
 
 // Darf der passive Scan mit Whitelist laufen? out = Adressen dafuer. open_needed: ein Modul sucht ein Geraet, dessen
 // Adresse wir (noch) nicht kennen (Kopplung iNet X/Hymer, Satelliten, Reifendruck mit wechselnder Funkadresse).
-static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out) {
+// soft_ok (nur P4 mit C6-Filter-Firmware, sonst nullptr): Die Liste taugt zum Filtern (alle Regeln wie bei der
+// Whitelist erfuellt), nur die Whitelist im Controller kann sie nicht nehmen (mehr als 12 Geraete, Liontron, Waechter)
+// -> Rueckgabe false, *soft_ok = true: dann filtert der C6 nach s_wl (c6_filter_scan).
+static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out, bool *soft_ok = nullptr) {
   uint32_t now = millis();
   if (!s_wl_built || now - s_wl_built > 30000) wl_rebuild();
   out.clear();
-  if (open_needed || s_wl_too_many || s_wl_no || s_wl.empty() || s_wl_broken) return false;
-  if (s_wl_active && s_wl_since && now - s_wl_since > WL_DEAD_MS && s_cnt_adv == s_wl_adv0 && s_ble_ready &&
+  if (soft_ok) *soft_ok = false;
+  if (open_needed || s_wl.empty()) return false;
+  bool hw = !s_wl_too_many && !s_wl_no && !s_wl_broken;   // Whitelist im Controller moeglich
+  if (!hw && !soft_ok) return false;
+  if (hw && s_wl_active && s_wl_since && now - s_wl_since > WL_DEAD_MS && s_cnt_adv == s_wl_adv0 && s_ble_ready &&
       NimBLEDevice::getScan()->isScanning()) {
     s_wl_broken = true;
     log_w("Bluetooth: mit Whitelist seit %u s kein Paket – hoere bis zum Neustart wieder alle Geraete",
           (unsigned)((now - s_wl_since) / 1000));
-    return false;
+    if (!soft_ok) return false;
+    hw = false;
   }
   if (s_wl_open_until) {   // offenes Fenster (Lernen nach dem Start, fehlende Geraete)
     if ((int32_t)(now - s_wl_open_until) < 0) return false;
@@ -664,8 +685,48 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out) {
     s_wl_open_until = now + WL_OPEN_MS;
     return false;
   }
-  return !out.empty();
+  if (out.empty()) return false;
+  if (!hw) {   // nur der C6 kann filtern
+    out.clear();
+    *soft_ok = true;
+    return false;
+  }
+  return true;
 }
+
+#if WITH_C6_FILTER
+// C6-Vorfilter setzen (nur im Bluetooth-Task). soft_ok aus wl_decide; false = alles durch (Suche, Kopplung, Lernen,
+// Whitelist im Controller aktiv). Waechter wie bei der Whitelist: kommt mit Filter WL_DEAD_MS lang gar nichts an,
+// taugt er auf diesem Geraet nicht -> bis zum Neustart alles durchlassen.
+static bool s_c6f_broken = false;
+static uint32_t s_c6f_since = 0, s_c6f_adv0 = 0;
+static uint8_t s_c6f_buf[C6F_MAX * 6];
+
+static void c6_filter_scan(bool soft_ok) {
+  if (!s_ble_ready) return;
+  c6f_probe();   // einmalig: Filter-Firmware im C6?
+  if (!c6f_present()) return;
+  uint32_t now = millis();
+  if (c6f_active() && s_c6f_since && now - s_c6f_since > WL_DEAD_MS && s_cnt_adv == s_c6f_adv0 &&
+      NimBLEDevice::getScan()->isScanning()) {
+    s_c6f_broken = true;
+    log_w("Bluetooth: mit C6-Vorfilter seit %u s kein Paket – lasse bis zum Neustart alles durch",
+          (unsigned)((now - s_c6f_since) / 1000));
+  }
+  bool on = soft_ok && !s_c6f_broken;
+  size_t n = 0;
+  if (on) {
+    Lock l;
+    if (s_wl.size() > C6F_MAX) on = false;
+    else
+      for (auto &d : s_wl) memcpy(s_c6f_buf + 6 * n++, d.a, 6);
+  }
+  if (c6f_sync(on, s_c6f_buf, on ? n : 0)) {
+    s_c6f_since = c6f_active() ? (now | 1) : 0;
+    s_c6f_adv0 = s_cnt_adv;
+  }
+}
+#endif
 
 static bool wl_same(const std::vector<NimBLEAddress> &a, const std::vector<NimBLEAddress> &b) {
   if (a.size() != b.size()) return false;
@@ -802,6 +863,9 @@ static void worker(void *) {
         census_report();
       }
     }
+    // Bluetooth am Panel aus (Einstellung): kein Scan, keine Verbindungen – die Werte kommen dann z. B. von einem
+    // Satelliten/externen Bluetooth-Modul am Kabel. NimBLE ist nie gestartet, also hier nichts davon anfassen.
+    if (bt_panel_off()) continue;
     // Einrichten hat Vorrang (aktiv, kurz); sonst passiv lauschen, solange eine Messung faellig ist
     // oder Victron-Geraete eingerichtet sind
     bool scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
@@ -942,18 +1006,29 @@ static void worker(void *) {
 #endif
     if (busy && !SCAN_BUSY_WINDOW) want_passive = false;
     if (want_active) {
+#if WITH_C6_FILTER
+      c6_filter_scan(false);   // Suchen/Einrichten: der C6 laesst alles durch (vor dem Start der Suche)
+#endif
       if (!scanning || s_scan_passive) {
         scan_start(true, false, nullptr);
         s_scan_passive = false;
       }
     } else if (want_passive) {
       std::vector<NimBLEAddress> wl;
+#if WITH_C6_FILTER
+      bool soft = false;
+      bool use_wl = wl_decide(open_needed, wl, (s_ble_ready && c6f_present()) ? &soft : nullptr);
+#else
       bool use_wl = wl_decide(open_needed, wl);
+#endif
       if (!scanning || !s_scan_passive || busy != s_scan_busy || use_wl != s_wl_active ||
           (use_wl && !wl_same(wl, s_wl_cur))) {
         scan_start(false, busy, use_wl ? &wl : nullptr);
         s_scan_passive = true;
       }
+#if WITH_C6_FILTER
+      c6_filter_scan(soft);    // nach dem Start: ble_init ist sicher gelaufen (Erkennung der Filter-Firmware)
+#endif
     } else if (scanning) {
       scan_stop();
     }
@@ -976,10 +1051,14 @@ static void worker(void *) {
 }
 
 // ---------------------------------------------------------------- oeffentliche API
-void truma_ble_init() { ble_init(); }
+bool truma_ble_init() {
+  ble_init();
+  return s_ble_ready;
+}
+bool truma_ble_ready() { return s_ble_ready; }
 
 std::string truma_scan_status() {
-  if (!s_ble_ready) return "Bluetooth aus";
+  if (!s_ble_ready) return bt_panel_off() ? "Bluetooth am Panel ausgeschaltet (Einstellung)" : "Bluetooth aus";
   NimBLEScan *sc = NimBLEDevice::getScan();
   if (!sc->isScanning()) return "kein Scan";
   char b[160];
@@ -1003,6 +1082,9 @@ std::string truma_scan_status() {
                                       : "offen (Suche/Kopplung oder nichts gesehen)";
   snprintf(b, sizeof(b), "passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", pct,
            s_scan_busy ? " (Web/App in Benutzung)" : "", why, (unsigned)seen, (unsigned)n, (unsigned)s_wl_cur.size());
+#if WITH_C6_FILTER
+  if (c6f_active()) return std::string(b) + ", C6-Vorfilter " + std::to_string(c6f_count()) + " Geraete";
+#endif
   return b;
 }
 

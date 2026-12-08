@@ -33,6 +33,7 @@
 // Befehl "c6update" laedt sie von espressif.github.io (WLAN mit Internet noetig) und schreibt sie in den C6.
 #include "esp32-hal-hosted.h"
 #include "c6_update.h"
+#include "c6_filter.h"   // Bluetooth-Vorfilter (eigene C6-Firmware), Befehl "c6filter"
 #define HAS_C6 1
 #else
 #define HAS_C6 0
@@ -216,6 +217,7 @@ static void print_info() {
     bool upd = hostedIsInitialized() && hostedHasUpdate();
     log_printf("Funkchip %s: Firmware %u.%u.%u, passend zum P4 waere %u.%u.%u%s\n", hostedGetSlaveTargetName(), (unsigned)x,
                (unsigned)y, (unsigned)z, (unsigned)a, (unsigned)b, (unsigned)c, upd ? " – Update verfuegbar (Befehl c6update)" : "");
+    log_printf("%s%s\n", c6f_status().c_str(), bt_panel_off() ? " – Bluetooth am Panel ausgeschaltet (Einstellung)" : "");
   }
 #endif
   float bv = board_battery_voltage();
@@ -406,6 +408,16 @@ static void run(const char *cmd) {
     std::string err;
     if (c6_update_start(true, err)) log_printf("Funkchip-Update aus /sd/c6.bin laeuft – Panel startet danach neu.\n");
     else log_printf("Nicht moeglich: %s\n", err.c_str());
+  } else if (!strncmp(cmd, "c6filter", 8) && (cmd[8] == 0 || cmd[8] == ' ')) {
+    // c6filter | c6filter aus | c6filter an – Bluetooth-Vorfilter im C6 (nur mit eigener C6-Firmware); aus/an gilt
+    // bis zum Neustart (zum Vergleichen: kommen ohne Filter mehr Werte an?)
+    const char *a = cmd[8] ? cmd + 9 : "";
+    if (!strcmp(a, "aus")) c6f_set_user_off(true);
+    else if (!strcmp(a, "an")) c6f_set_user_off(false);
+    log_printf("%s\n", c6f_status().c_str());
+    uint32_t fr = 0, lb = 0;
+    if (c6f_heap(fr, lb)) log_printf("Funkchip: intern frei %u Byte, groesster Block %u Byte\n", (unsigned)fr, (unsigned)lb);
+    log_printf("Bluetooth-Scan: %s\n", truma_scan_status().c_str());
 #endif
 #if WITH_ZB_DIRECT
   } else if (!strncmp(cmd, "zb", 2) && (cmd[2] == 0 || cmd[2] == ' ')) {
@@ -431,7 +443,7 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
     log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
-               HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin)" : "",
+               HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28

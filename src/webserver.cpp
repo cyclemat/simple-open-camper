@@ -63,6 +63,9 @@
 #include <unistd.h>   // unlink
 #include "user_icons.h"
 #include "c6_update.h"
+#if defined(BOARD_P4) && BOARD_P4
+#include "board_p4.h"   // p4_board(): Vorgabe-Pins fuer das externe Bluetooth-Modul (RS485-Seite)
+#endif
 #include "generated/editor_html_gz.h"
 #include "generated/app_icon_png.h"
 
@@ -1071,6 +1074,9 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   if (inetx_enabled()) ble["inetx"] = (st.ble_protos & BLE_P_INETX) != 0;
   if (hymer_enabled()) ble["hymer"] = (st.ble_protos & BLE_P_HYMER) != 0;
   if (inetbox_enabled()) ble["inetbox"] = (st.ble_protos & BLE_P_INETBOX) != 0;
+  // Bluetooth am Panel aus: gespeicherte Einstellung und Stand seit dem Start (wirkt erst nach Neustart)
+  d["bt_off"] = st.bt_off;
+  d["bt_off_now"] = bt_panel_off();
   d["mqtt"]["on"] = st.mqtt_on;
   d["mqtt"]["host"] = st.mqtt_host;
   d["mqtt"]["port"] = st.mqtt_port;
@@ -1148,6 +1154,7 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
     set_proto("hymer", BLE_P_HYMER);
     if (inetbox_enabled()) set_proto("inetbox", BLE_P_INETBOX);
   }
+  if (d["bt_off"].is<bool>()) st->bt_off = d["bt_off"].as<bool>();   // gespeichert, wirkt nach dem Neustart
   JsonObject m = d["mqtt"];
   if (!m.isNull()) {
     if (m["host"].is<const char *>()) st->mqtt_host = (const char *)m["host"];
@@ -2734,6 +2741,16 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
   d["sat_ok"] = (bool)WITH_SATELLITES;
   d["bms_ok"] = (bool)(WITH_BMS && BMS_RS485_ON);
   d["ports"] = RS485_PORTS;   // Board mit eigenem Hinweis zu den Buchsen (rundes CrowPanel: "c146")
+#if defined(BOARD_P4) && BOARD_P4
+  // Externes Bluetooth-Modul (Satellit am Kabel, direkt per UART ohne Wandler): Vorgabe-Pins nur beim CrowPanel 7" V1.2 –
+  // dort sind GPIO 53/54 (frueher Funkmodul-Steckplatz) frei und liegen nebeneinander auf der Erweiterungsleiste.
+  // Andere P4-Boards brauchen 53/54 fuer den C6 (5": SDIO, Waveshare 4C: Reset) -> dort keine Vorgabe.
+  if (!strcmp(p4_board().id, "crowpanel7-v12")) {
+    JsonObject bm = d["btmod"].to<JsonObject>();
+    bm["rx"] = 53;   // P4 empfaengt: an TX des Moduls
+    bm["tx"] = 54;   // P4 sendet: an RX des Moduls
+  }
+#endif
   JsonArray ba = d["buses"].to<JsonArray>();
   for (int b = 0; b < RS485_BUSES; b++) {
     Rs485Cfg c = rs485_cfg(b);

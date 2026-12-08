@@ -34,6 +34,10 @@ enum BleProto : uint16_t {
 
 struct Settings {
   uint16_t ble_protos = BLE_P_DEFAULT;
+  // Bluetooth am Panel ganz aus (z. B. weil ein externes Bluetooth-Modul/Satellit am Kabel die Geraete liest): das
+  // Panel startet Bluetooth nie – beim P4 bleibt dann auch der Bluetooth-Teil des Funkchips (C6) aus, er hat die
+  // Funkzeit ganz fuer das WLAN. Wirkt erst nach einem Neustart (Bluetooth laesst sich im Betrieb nicht sauber abbauen).
+  bool bt_off = false;
   uint8_t net_mode = NET_STA;
   uint8_t web_mode = 0;        // Webinterface: 0 immer an, 1 nur bei Bedarf (Knopf am Panel, aus nach 15 min ohne Zugriff)
   String ap_ssid, ap_pass;     // Panel-WLAN (Router/Kombi)
@@ -72,4 +76,5 @@ bool settings_mqtt_auto_active();           // automatische Broker-Suche im Pane
 Settings settings_copy();                    // thread-sicher (fuer den Web-Task)
 void settings_apply(const Settings &s);      // uebernimmt + speichert (nur aus dem Haupt-Task)
 bool ble_proto_on(uint16_t p);               // thread-sicher, z. B. aus dem Bluetooth-Scan
+bool bt_panel_off();                         // Bluetooth am Panel aus – Stand beim Start (Settings.bt_off), thread-sicher
 void ble_proto_set(uint16_t p, bool on);     // speichert sofort

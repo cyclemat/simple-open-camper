@@ -701,7 +701,7 @@ static bool sat_point_get_raw(const std::string &key, SatPoint &out) {
 
 // Schaltbefehl per Bluetooth: 3 s lang ein verschluesseltes Werbepaket senden
 [[maybe_unused]] static void ble_send(const uint8_t *md, size_t len) {
-  truma_ble_init();
+  if (!truma_ble_init()) return;   // Bluetooth am Panel aus: nicht per Funk schalten
   NimBLEAdvertising *adv = NimBLEDevice::getAdvertising();
   adv->stop();
   NimBLEAdvertisementData d;
