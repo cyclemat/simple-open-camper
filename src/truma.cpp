@@ -23,6 +23,7 @@ __attribute__((weak)) bool web_busy() { return false; }
 __attribute__((weak)) bool bt_panel_off() { return false; }
 #include "sat_proto.h"
 #include "c6_filter.h"   // P4: Bluetooth-Vorfilter im Funkchip (eigene C6-Firmware)
+#include "btmod.h"       // externes BT-Modul am Kabel (Bluetooth am Panel aus)
 
 #include <Arduino.h>
 #include <atomic>
@@ -465,6 +466,7 @@ __attribute__((weak)) void satpair_connect_now() {}
 static void wl_note(const NimBLEAdvertisedDevice *dev);   // Whitelist: Adresstyp eingerichteter Geraete lernen (unten)
 
 class ScanCB : public NimBLEScanCallbacks {
+ public:   // auch fuer Pakete vom externen BT-Modul (btmod_tick)
   void onResult(const NimBLEAdvertisedDevice *dev) override {
     s_cnt_adv++;
     wl_note(dev);
@@ -694,6 +696,46 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out, bool *s
   return true;
 }
 
+#if WITH_BTMOD_PANEL
+static bool ble_needed_soon();
+// Externes BT-Modul (btmod.h) bei "Bluetooth am Panel aus": seine Pakete laufen durch dieselbe Auswertung wie die vom
+// eigenen Funkchip (ScanCB::onResult); der Auftrag ans Modul folgt denselben Regeln wie die eigene Suche (aktiv beim
+// Einrichten, sonst passiv; Adressliste wie beim C6-Vorfilter, alle Geraete, wenn ein Modul unbekannte Adressen sucht).
+// Verbindungen (GATT) gehen nicht ueber das Modul.
+static uint8_t s_btm_buf[64 * 6];
+
+static void btmod_tick(bool any_due) {
+  if (!btmod_online()) return;
+  BtAdv a;
+  for (int i = 0; i < 64 && btmod_pop(a); i++) {
+    NimBLEAdvertisedDevice *d = btmod_make_dev(a);
+    s_scan_cb.onResult(d);
+    delete d;
+  }
+  bool p_truma = ble_proto_on(BLE_P_TRUMA), p_vic = ble_proto_on(BLE_P_VICTRON), p_mop = ble_proto_on(BLE_P_MOPEKA);
+  bool want_active = (p_truma && s_setup_scan) || (p_vic && victron_discovery_running()) ||
+                     (p_mop && mopeka_discovery_running()) || s_cen_until != 0 ||
+                     (ble_proto_on(BLE_P_TPMS) && tpms_discovery_running());
+  bool want_passive = (p_truma && any_due) || (p_vic && victron_has_devices()) || (p_mop && mopeka_has_devices()) ||
+                      (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) || seelevel_ble_needed() || ble_needed_soon();
+  bool open_needed = ble_proto_on(BLE_P_SAT) || satpair_searching() || seelevel_ble_needed() || blesens_ble_needed() ||
+                     (ble_proto_on(BLE_P_TPMS) && tpms_has_devices());
+  if (blesens_ble_needed()) blesens_scan_wanted(want_passive, want_active);
+#if WITH_BMS
+  if (ble_proto_on(BLE_P_BMS)) bms_scan_wanted(want_passive, want_active);
+#endif
+  uint8_t mode = want_active ? 2 : want_passive ? 1 : 0;
+  size_t n = 0;
+  if (mode == 1 && !open_needed) {
+    if (!s_wl_built || millis() - s_wl_built > 30000) wl_rebuild();
+    Lock l;
+    if (s_wl.size() <= 64)
+      for (auto &d : s_wl) memcpy(s_btm_buf + 6 * n++, d.a, 6);
+  }
+  btmod_want(mode, n ? s_btm_buf : nullptr, n);
+}
+#endif
+
 #if WITH_C6_FILTER
 // C6-Vorfilter setzen (nur im Bluetooth-Task). soft_ok aus wl_decide; false = alles durch (Suche, Kopplung, Lernen,
 // Whitelist im Controller aktiv). Waechter wie bei der Whitelist: kommt mit Filter WL_DEAD_MS lang gar nichts an,
@@ -865,7 +907,12 @@ static void worker(void *) {
     }
     // Bluetooth am Panel aus (Einstellung): kein Scan, keine Verbindungen – die Werte kommen dann z. B. von einem
     // Satelliten/externen Bluetooth-Modul am Kabel. NimBLE ist nie gestartet, also hier nichts davon anfassen.
-    if (bt_panel_off()) continue;
+    if (bt_panel_off()) {
+#if WITH_BTMOD_PANEL
+      btmod_tick(any_due);   // externes BT-Modul: Pakete auswerten, Auftrag (Suche, Adressliste) schicken
+#endif
+      continue;
+    }
     // Einrichten hat Vorrang (aktiv, kurz); sonst passiv lauschen, solange eine Messung faellig ist
     // oder Victron-Geraete eingerichtet sind
     bool scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();

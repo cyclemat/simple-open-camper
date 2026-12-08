@@ -14,6 +14,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "panelsat.h"
+#include "btmod.h"            // externes BT-Modul (Satellit am Kabel): Werbepakete an die Bluetooth-Auswertung
 #include "zb_direct.h"
 #include "lin_heat.h"
 #include "bms.h"
@@ -255,6 +256,7 @@ std::string sat_take(JsonDocument &d) {
     logf("neuer Satellit: %s", sat.c_str());
     save_sats();
   }
+  if (btmod_rx(sat, d.as<JsonObjectConst>())) return sat;   // Pakete/Diagnose des BT-Moduls
   if (!(d["end"] | 0)) panelsat_rs485_feed(d.as<JsonObjectConst>());
   return sat;
 }
@@ -1745,7 +1747,7 @@ bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::
     }
   }
   if (tag.rfind("satupd:", 0) == 0) return drop("Das ist der Kabel-Updater, nicht die Satelliten-Firmware");
-  if (tag.rfind("sat:", 0) != 0 && tag.rfind("satdisp:", 0) != 0)
+  if (tag.rfind("sat:", 0) != 0 && tag.rfind("satdisp:", 0) != 0 && tag.rfind("satbt:", 0) != 0)
     return drop("Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)");
   {
     Lock l;

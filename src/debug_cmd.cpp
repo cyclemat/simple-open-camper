@@ -34,6 +34,7 @@
 #include "esp32-hal-hosted.h"
 #include "c6_update.h"
 #include "c6_filter.h"   // Bluetooth-Vorfilter (eigene C6-Firmware), Befehl "c6filter"
+#include "btmod.h"       // externes BT-Modul am Kabel, Befehl "btmod"
 #define HAS_C6 1
 #else
 #define HAS_C6 0
@@ -419,6 +420,13 @@ static void run(const char *cmd) {
     if (c6f_heap(fr, lb)) log_printf("Funkchip: intern frei %u Byte, groesster Block %u Byte\n", (unsigned)fr, (unsigned)lb);
     log_printf("Bluetooth-Scan: %s\n", truma_scan_status().c_str());
 #endif
+  } else if (!strncmp(cmd, "btmod", 5) && (cmd[5] == 0 || cmd[5] == ' ')) {
+    // btmod | btmod debug 0/1/2 – externes BT-Modul: Stand; Diagnose des Moduls (1 bis zu dessen Neustart, 2 dauerhaft,
+    // 0 aus) – seine Zeilen erscheinen hier im Log als "BT-Modul: …"
+    const char *a = cmd[5] ? cmd + 6 : "";
+    if (!strncmp(a, "debug", 5)) btmod_debug(atoi(a + 5));
+    log_printf("%s
+", btmod_status().c_str());
 #if WITH_ZB_DIRECT
   } else if (!strncmp(cmd, "zb", 2) && (cmd[2] == 0 || cmd[2] == ' ')) {
     zbd_debug(cmd + 2);   // zb | zb list | zb permit [s] | zb refresh | zb trace | zb diag | zb raw {"c":…}
@@ -441,7 +449,7 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s\n",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s, btmod [debug 0|1|2], webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");

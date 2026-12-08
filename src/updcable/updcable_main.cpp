@@ -136,7 +136,8 @@ static String fw_handle(JsonObjectConst f, bool &restart) {
     const char *tag = f["tag"] | "";
     // Kennung: die von der Satelliten-Firmware gemerkte; ohne (erster Start) jede Satelliten-Firmware fuer diesen Chip
     bool ok_tag = s_accept.length() ? s_accept == tag
-                                    : (String(tag) == "sat:" CONFIG_IDF_TARGET || String(tag) == "satdisp:" CONFIG_IDF_TARGET);
+                                    : (String(tag) == "sat:" CONFIG_IDF_TARGET || String(tag) == "satdisp:" CONFIG_IDF_TARGET ||
+                                       String(tag) == "satbt:" CONFIG_IDF_TARGET);
     if (!ok_tag) return reply(false, "Firmware passt nicht zu diesem Satelliten (Kennung)");
     size_t size = f["size"] | (uint32_t)0;
     const esp_partition_t *p = fw_slot();

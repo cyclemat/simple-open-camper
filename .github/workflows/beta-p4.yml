@@ -129,7 +129,12 @@ jobs:
           # Firmware (app0 0x10000) und Kabel-Updater (app1 0x3A0000, partitions_cab.csv)
           pip install -q "esptool>=4.7,<6"
           python -m esptool --chip esp32c3 merge_bin -o dist/satellit-c3-komplett.bin --flash_mode dio --flash_size 4MB             0x0 dist/bootloader.bin 0x8000 dist/partitions.bin 0x10000 dist/firmware.bin 0x3A0000 dist/updater-kabel.bin
-          ls -l dist
+          # BT-Modul (eigene Firmware fuer den Super Mini am Panel, kein WLAN) + Komplett-Abbild mit Kabel-Updater
+          pio run -d satellite -e esp32-c3-btmod
+          mkdir -p dist/bt-modul
+          cp $B/esp32-c3-btmod/firmware.bin dist/bt-modul/firmware.bin
+          python -m esptool --chip esp32c3 merge_bin -o dist/bt-modul/bt-modul-c3-komplett.bin --flash_mode dio --flash_size 4MB             0x0 $B/esp32-c3-btmod/bootloader.bin 0x8000 $B/esp32-c3-btmod/partitions.bin 0x10000 dist/bt-modul/firmware.bin             0x3A0000 dist/updater-kabel.bin
+          ls -l dist dist/bt-modul
 
       - uses: actions/upload-artifact@v6
         with:
