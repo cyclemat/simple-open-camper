@@ -469,7 +469,41 @@ static void usb_help() {
   Serial.println("  pins RX TX   Pins zum Panel setzen und speichern (ab Werk 20 21), z. B. pins 20 21");
   Serial.println("  debug 0|1|2  Diagnose aus / bis Neustart / dauerhaft (auch hier auf USB)");
   Serial.println("  status       Stand anzeigen");
+  Serial.println("  test         15 s Bluetooth suchen und zaehlen (ohne Panel)");
   Serial.println("  neustart     Modul neu starten (restart)");
+}
+// USB "test": Bluetooth ohne Panel pruefen (aktive Suche, danach zurueck zum Auftrag des Panels)
+static uint32_t s_test_until = 0, s_test_seen0 = 0;
+static uint8_t s_test_prev = 0;
+static void usb_test_start() {
+  if (!s_test_until) s_test_prev = s_mode;
+  s_test_seen0 = s_seen;
+  s_mode = 2;
+  s_test_until = (millis() + 15000) | 1;
+  Serial.println("Suche 15 s ...");
+}
+static void usb_test_tick(uint32_t now) {
+  if (!s_test_until || (int32_t)(now - s_test_until) < 0) return;
+  s_test_until = 0;
+  int n = 0, best = -1;
+  int8_t rssi = -127;
+  portENTER_CRITICAL(&s_mux);
+  for (int i = 0; i < SLOTS; i++)
+    if (s_slot[i].used && now - s_slot[i].ms < 16000) {
+      n++;
+      if (s_slot[i].rssi > rssi) {
+        rssi = s_slot[i].rssi;
+        best = i;
+      }
+    }
+  uint8_t a[6] = {};
+  if (best >= 0) memcpy(a, s_slot[best].a, 6);
+  portEXIT_CRITICAL(&s_mux);
+  Serial.printf("Test: %u Pakete, %d Geraete", (unsigned)(s_seen - s_test_seen0), n);
+  if (best >= 0)
+    Serial.printf(", staerkstes %02X:%02X:%02X:%02X:%02X:%02X %d dBm", a[5], a[4], a[3], a[2], a[1], a[0], rssi);
+  Serial.println();
+  s_mode = s_test_prev;
 }
 static void set_pins(int rx, int tx) {
   if (!pin_ok(rx) || !pin_ok(tx) || rx == tx) {
@@ -512,6 +546,8 @@ static void usb_line(char *l) {
     else Serial.printf("Diagnose %u – aendern mit: debug 0|1|2\n", s_dbg);
   } else if (!strcmp(l, "status")) {
     usb_status();
+  } else if (!strcmp(l, "test")) {
+    usb_test_start();
   } else if (!strcmp(l, "neustart") || !strcmp(l, "restart")) {
     Serial.println("Neustart ...");
     delay(200);
@@ -603,6 +639,7 @@ void loop() {
     s_mode = 0;
     dlog("Panel antwortet nicht – Suche angehalten");
   }
+  usb_test_tick(now);
   if (s_mode_run != s_mode) scan_apply();
   if (s_who_at && (int32_t)(now - s_who_at) >= 0) {
     s_who_at = 0;
