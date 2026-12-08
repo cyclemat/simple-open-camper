@@ -29,6 +29,8 @@ Das Projekt entsteht in der Freizeit. Wenn es dir hilft, freue ich mich über ei
 
 **Hardware hilft genauso:** Neue Panels, Sensoren und Victron-Geräte kann ich nur einbauen und testen, wenn ich sie hier habe. Wer das Projekt so unterstützen möchte: **[🎁 Meine Wunschliste bei Amazon](https://www.amazon.de/hz/wishlist/ls/V9DTDQH5OGB7)**
 
+**Alte Hardware gesucht:** Ausgemusterte oder defekte Bedienteile, E-Blocks, Heizungen, Sensoren oder Batteriewächter helfen, Geräte am Leben zu halten, die der Hersteller nicht mehr unterstützt: **[🔧 Alte Hardware – Legacy-Support](Alte-Hardware)**
+
 Kein Druck, keine Werbung, keine Bezahlschranke – einfach Open Source mit Leidenschaft ❤
 
 

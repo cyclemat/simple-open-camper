@@ -37,6 +37,8 @@ This project is built in my spare time. If it helps you, I'd be happy about a co
 
 **Hardware helps just as much:** I can only add and test new panels, sensors and Victron devices when I have them here. If you'd like to support the project that way: **[🎁 My wish list on Amazon](https://www.amazon.de/hz/wishlist/ls/V9DTDQH5OGB7)**
 
+**Old hardware wanted:** retired or broken control panels, e-blocks, heaters, sensors or battery monitors help us keep devices alive that the manufacturer no longer supports: **[🔧 Old hardware – legacy support](EN-Old-Hardware)**
+
 No pressure, no ads, no paywalls – just open source and passion ❤
 
 

@@ -182,6 +182,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 - [Sources and licences](EN-Sources-and-Licences)
 - [Unsupported devices (and why)](EN-Unsupported-Devices)
 - [Contributing and support](EN-Contributing)
+- [Old hardware wanted (legacy support)](EN-Old-Hardware)
 
 ---
 [Code and ready-made firmware](https://github.com/cyclemat/simple-open-camper) · [Changes](https://github.com/cyclemat/simple-open-camper/blob/main/CHANGELOG.md) · [Deutsch](Home)

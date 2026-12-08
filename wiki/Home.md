@@ -182,6 +182,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
 - [Quellen und Lizenzen](Quellen-und-Lizenzen)
 - [Geräte ohne Unterstützung (und warum)](Nicht-unterstuetzte-Geraete)
 - [Mitmachen und Unterstützen](Mitmachen)
+- [Alte Hardware gesucht (Legacy-Support)](Alte-Hardware)
 
 ---
 [Code und fertige Firmware](https://github.com/cyclemat/simple-open-camper) · [Änderungen](https://github.com/cyclemat/simple-open-camper/blob/main/CHANGELOG.md) · [English](EN-Home)

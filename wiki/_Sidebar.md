@@ -145,3 +145,4 @@
 - [Quellen und Lizenzen](Quellen-und-Lizenzen)
 - [Geräte ohne Unterstützung](Nicht-unterstuetzte-Geraete)
 - [Mitmachen und Unterstützen](Mitmachen)
+- [Alte Hardware gesucht (Legacy-Support)](Alte-Hardware)
