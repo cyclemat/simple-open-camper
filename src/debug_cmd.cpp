@@ -28,13 +28,13 @@
 #include "cerbo.h"
 #include "web_server.h"
 #include "board_crowpanel146.h"
+#include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
 #if defined(BOARD_P4) && BOARD_P4
 // P4: WLAN und Bluetooth laufen im ESP32-C6 (ESP-Hosted). Dessen Firmware laesst sich vom P4 aus aktualisieren:
 // Befehl "c6update" laedt sie von espressif.github.io (WLAN mit Internet noetig) und schreibt sie in den C6.
 #include "esp32-hal-hosted.h"
 #include "c6_update.h"
 #include "c6_filter.h"   // Bluetooth-Vorfilter (eigene C6-Firmware), Befehl "c6filter"
-#include "btmod.h"       // externes BT-Modul am Kabel, Befehl "btmod"
 #define HAS_C6 1
 #else
 #define HAS_C6 0
