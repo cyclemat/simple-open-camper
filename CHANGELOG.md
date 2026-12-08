@@ -21,6 +21,38 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (Automatisch oder 11–26, mit Rückfrage). Das ganze Netz wechselt den Kanal; Geräte mit Dauerstrom ziehen gleich
   mit, Geräte mit Batterie beim nächsten Aufwachen. Der Kanal bleibt nach einem Neustart erhalten. Hinweis: neben den
   WLAN-Kanälen 1/6/11 sind 15, 20 und 25 am ruhigsten.
+- 📟 **Alternativ-Firmware für CYDs mit ST7789-Display** *(Beta)*: CYD-Satellit und Zusatzdisplay CYD gibt es
+  zusätzlich als „ST7789“-Fassung (Online-Flasher, `satellit-cyd-st7789.bin`, `zusatzdisplay-cyd-st7789.bin`) – für CYDs,
+  deren ST7789 nicht wie beim CYD2USB gedreht ist. Die normale Firmware erkennt den CYD2USB weiter selbst. Danke an
+  ulrichhorn76 (Victron-Beta Issue #18).
+- 📶 **P4: Bluetooth-Vorfilter im Funkchip** *(Beta, an keinem Panel getestet)*: Mit der eigenen C6-Firmware
+  [soc-c6-hosted](https://github.com/cyclemat/soc-c6-hosted) filtert der ESP32-C6 die Bluetooth-Werbepakete schon vor
+  der Leitung zum P4 – nur noch die der eingerichteten Geräte (bis 64) kommen durch. Das entlastet den P4 und hebt die
+  12er-Grenze der Whitelist auf; WLAN-Funkzeit spart es nicht. Beim Suchen und Koppeln lässt der C6 alles durch.
+  Das Panel erkennt die Firmware selbst – mit der Original-Firmware bleibt alles wie bisher. Aufspielen: Datei als
+  `c6.bin` auf die SD-Karte, Editor → Info → Funkmodul → „Aus SD-Datei c6.bin“. Zustand: serieller Befehl `c6filter`.
+- 📶 **Bluetooth am Panel ausschalten** *(Beta)*: Editor → Info → Funkmodul. Das Panel startet Bluetooth dann gar
+  nicht; beim P4 hat der Funkchip die ganze Funkzeit für das WLAN (geht mit Original- und eigener C6-Firmware). Wirkt
+  nach einem Neustart.
+- 🔌 **Externes Bluetooth-Modul als Funkteil – für alle Panels** *(Beta)*: Ein ESP32-C3 Super Mini mit der neuen
+  Firmware „BT-Modul“ (Online-Flasher → Satelliten und Zubehör → „Bluetooth-Modul ESP32-C3 Super Mini“) übernimmt das
+  ganze Bluetooth des Panels: Suche UND Verbindungen (Akkus, Truma, Hymer, Victron, Sensoren) laufen als HCI über eine
+  normale RX/TX-Leitung, Pin an Pin ohne Wandler (460800 Baud). Der eigene Funkteil des Panels bleibt dann aus – beim
+  P4 hat der C6 die ganze Funkzeit für das WLAN, beim S3 startet der eingebaute Bluetooth-Teil gar nicht (spart
+  internen Speicher). Editor → RS485 → „Externes Bluetooth-Modul“: Panel-Pins eintragen, einschalten, neu starten;
+  Pins am Modul per USB-Befehl `pins RX TX` (ab Werk RX 20 / TX 21). Getestet am CrowPanel 7" P4 (IO53/IO54 der
+  Erweiterungsleiste): Suche, Akku mit PIN-Kopplung, Umschalten zurück auf den C6. S3-Panels und das runde Panel noch
+  nicht getestet. Nach dem Wechsel haben gekoppelte Geräte eine andere Panel-Adresse vor sich – Akkus koppeln von
+  selbst neu, andere Geräte (z. B. Hymer, iNet X) evtl. einmal neu koppeln.
+- 🧪 **Satelliten-Firmware per Kabel und automatische Baudrate** *(nur Theorie, an keinem Gerät getestet)*: Panel
+  überträgt eine Satelliten-Firmware über RS485 an genau einen Satelliten (Knopf „Firmware“ unter Einstellungen →
+  RS485), Satelliten suchen die Baudrate selbst. Einzelheiten und Warnhinweise im Wiki (RS485).
+- 📶 **H2-Modul als Bluetooth-Funkteil im P4** *(Beta, an keinem Panel getestet)*: neue Firmware für das ESP32-H2-Modul
+  im Steckplatz (Projekt `h2-bt/`) – statt Zigbee macht der H2 dann das Bluetooth des Panels (reiner BLE-Controller,
+  HCI über die Leitung zum Panel, 460800 Baud), das WLAN im C6 hat seine Funkzeit für sich. Datei
+  per USB-C am Modul aufspielen (Online-Flasher → Satelliten und Zubehör →
+  „Bluetooth-Funkmodul ESP32-H2“), im Editor → RS485 → „H2-Steckplatz“; Zigbee und
+  BT-Modul gehen nur abwechselnd (gleiche Leitung).
 
 **Verbessert**
 - 📡 **Zigbee-Modul (ESP32-H2): eigene Firmware 1.0.0 im eigenen Repo**
@@ -51,6 +83,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 📱 **Live-Ansicht hochkant (iPhone-/Android-App): Seiten-Reiter sprangen beim Schieben zurück an den Anfang**
   (Issue #11) – die Leiste wurde bei jeder Aktualisierung neu gezeichnet. Jetzt nur bei Änderungen, die Position
   bleibt. Wirkt mit dem Panel-Update, die Apps bleiben gleich.
+- 🛠️ **Selbst bauen: „mbedtls/aes.h: No such file or directory“** – die pioarduino-Plattform „stable“ ist seit
+  19.11.2026 Arduino 4.0 (ESP-IDF 6.1), damit bricht der Build ab. Alle platformio.ini nehmen jetzt fest die
+  getestete 55.03.312 (Victron-Beta Issue #18).
+- 🔋 **Akku: gespeicherte Kopplung scheitert** (z. B. nach dem Wechsel zwischen eigenem Funkteil und BT-Modul – andere
+  Bluetooth-Adresse): beim nächsten Versuch löscht das Panel die alte Kopplung und koppelt neu (mit PIN), statt immer
+  wieder zu scheitern. Getestet mit Super B Epsilon.
+- 🛡️ Kopplung löschen bei Hymer, iNet Box und FreshJet fasst Bluetooth nur noch an, wenn es läuft (vorsorglich: war
+  Bluetooth nie gestartet, griff das Löschen auf den nicht gestarteten Stack zu).
 
 ## 0.2.31 – 2026-12-06
 

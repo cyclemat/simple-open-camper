@@ -75,16 +75,21 @@ jobs:
             artifact: rund-remote
           - name: Satelliten und Updater
             dir: satellite
-            envs: esp32-updater esp32-c3-updater esp32-c6-updater esp32 esp32-c3 esp32-c3-oled esp32-s3 esp32-c6 esp32-relay16 esp32-cyd esp32-cyd-remote
+            envs: esp32-updater esp32-c3-updater esp32-c6-updater esp32 esp32-c3 esp32-c3-oled esp32-s3 esp32-c6 esp32-relay16 esp32-cyd esp32-cyd-remote esp32-cyd-st7789 esp32-cyd-remote-st7789 esp32-c3-btmod
             artifact: satelliten
           - name: SmartShunt
             dir: shunt
             envs: shunt-c3
             artifact: shunt
+          # Bluetooth-Funkmodul ESP32-H2 (Steckplatz P4, statt Zigbee): eigenes ESP-IDF-Projekt h2-bt/
+          - name: BT-Modul H2
+            dir: h2-bt
+            envs: h2-bt
+            artifact: h2-bt
           # Victron-Display: nur als Artifact (die Beta-Dateien entstehen aus dem bereinigten Export, siehe Notizen)
           - name: Victron-Display
             dir: satellite
-            envs: esp32-cyd-victron esp32-cyd-victron-en
+            envs: esp32-cyd-victron esp32-cyd-victron-en esp32-cyd-victron-st7789 esp32-cyd-victron-en-st7789
             artifact: victron-display
 
     steps:

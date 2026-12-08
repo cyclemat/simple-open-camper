@@ -130,6 +130,53 @@ switch state is part of the reply and thereby the acknowledgement.
 **Your own device on the bus:** it is enough to answer `who`, `poll` and `cmd` with your own ID, to ignore lines with
 `"sat"` and to finish every reply with `{"sat":"<ID>","end":1}`. The ID must not start with `Display-`.
 
+#### 🧪 Firmware over the cable and automatic baud rate *(theory only – never tested!)*
+
+> ⚠️ **Warning: everything in this section is only a theoretical updater so far.** The code is written, but it has not
+> run on a single real device yet – neither on the panel nor on a satellite. **We still have to test it.** If you try it: please only with a satellite you can
+> reflash over USB if needed, and report results on Discord or as an issue.
+
+This is how it is meant to work:
+
+- **Update to one satellite only:** under Settings → RS485 every satellite gets a "Firmware" button. Every line of the
+  transfer carries the ID of that one satellite (`"to"`) – the others on the cable do not flash along.
+- **Checks:** the panel only accepts satellite firmware (tag `SOC-FW-TAG:sat:<chip>` in the image). The satellite checks
+  chip, firmware kind and MD5 checksum again. Only then does the new firmware start.
+- **Small cable updater:** satellites with 4 MB flash get a new layout (firmware 3648 KB + updater 384 KB). The updater
+  only speaks over the cable (no Wi-Fi, no Bluetooth) and uses the satellite's cable settings. If the update fails, the
+  satellite stays in the updater and waits for another attempt. If the firmware crashes three times in a row shortly
+  after starting, the updater starts as well. Everything else (Wi-Fi, Bluetooth) still needs USB.
+- **Once over USB first:** the new layout has to be flashed completely over USB once (erases the settings). For now it
+  only exists for the ESP32-C3.
+- **Automatic baud rate:** satellites find the rate by themselves (921600, 460800, 230400, 115200). The "Test baud
+  rate" button tries the higher rates for 30 seconds each and keeps the fastest one that runs cleanly. Every hour the
+  panel checks at 115200 whether a satellite has fallen back, and then switches everyone one step slower; the same
+  with more than 5 % errors. Above 115200 only with a converter that can do it (many with automatic direction control
+  only manage 115200).
+
+#### 📶 External Bluetooth module (radio over a cable) *(beta)*
+
+A small ESP32 becomes the Bluetooth radio of the panel. The panel sends all Bluetooth commands (HCI) over a plain RX/TX
+line to the module, the module does the radio work and sends the answers back. Scanning **and** connections
+(batteries, Truma, Hymer, Victron, sensors) run through it, all devices stay set up in the panel. The panel's own radio
+stays off: on the P4 the C6 radio chip has all its airtime for Wi-Fi, on the S3 the built-in Bluetooth part does not
+start at all and frees its memory.
+
+- **Module:** ESP32-C3 Super Mini with the "BT module" firmware – online flasher → Satellites and accessories →
+  "Bluetooth module ESP32-C3 Super Mini". On the P4 the ESP32-H2 module in the Zigbee slot works too ("Bluetooth radio
+  module ESP32-H2", then without Zigbee).
+- **Wiring:** panel RX pin to module TX, panel TX pin to module RX, plus GND and 3.3 V. No converter, fixed 460800
+  baud. Which GPIOs are free depends on the panel (CrowPanel 7" P4: IO53/IO54 of the expansion header).
+- **Pins on the module:** RX 20 / TX 21 by default. Others via the module's USB console: `pins RX TX` (e.g.
+  `pins 4 3`), plus `status` and `debug 0/1/2`.
+- **Switching on:** editor → Settings → RS485 → "External Bluetooth module": enter the panel pins (on the P4 with an H2
+  the "H2 slot" button), switch on, restart the panel. The status shows "Connected – UART…" and the packets. Switch off
+  + restart = the panel uses its own radio again.
+- **Pairing:** the module has a different Bluetooth address than the panel. Batteries with a stored pairing re-pair by
+  themselves after switching; other paired devices (e.g. Hymer, iNet X) may need to be paired once more.
+- **Status:** tested on the CrowPanel 7" P4 with the C3 (scanning, battery with PIN pairing, switching). S3 panels, the
+  round panel and the H2 module are not tested yet – please report on Discord or as an issue.
+
 #### 📜 What the panel sends in "Modbus RTU" mode
 
 Standard Modbus RTU, 9600 baud 8N1, CRC-16/Modbus checksum (low byte first). Commands and registers follow Waveshare's

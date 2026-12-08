@@ -54,8 +54,12 @@ if ($Satelliten) {
         @('satellite', 'esp32-relay16'),
         @('satellite', 'esp32-cyd'),
         @('satellite', 'esp32-cyd-remote'),
+        @('satellite', 'esp32-cyd-st7789'),
+        @('satellite', 'esp32-cyd-remote-st7789'),
+        @('satellite', 'esp32-c3-btmod'),
         @('shunt', 'shunt-c3'),
-        @('h2', 'zigbee-h2')
+        @('h2', 'zigbee-h2'),
+        @('h2-bt', 'h2-bt')
     )
 }
 if ($Nur) {

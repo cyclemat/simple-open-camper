@@ -72,10 +72,17 @@ ENVS = [
     ('esp32-relay16', 'satellite', 'satellit-relay16'),
     ('esp32-cyd', 'satellite', 'satellit-cyd'),
     ('esp32-cyd-remote', 'satellite', 'zusatzdisplay-cyd'),
+    # Alternativ-Firmware fuer CYDs mit ST7789-Display (Bild ungedreht)
+    ('esp32-cyd-st7789', 'satellite', 'satellit-cyd-st7789'),
+    ('esp32-cyd-remote-st7789', 'satellite', 'zusatzdisplay-cyd-st7789'),
+    # Bluetooth-Modul ESP32-C3 Super Mini (Funkteil eines Panels per RX/TX-Leitung) – Komplettdatei = firmware.factory.bin
+    ('esp32-c3-btmod', 'satellite', 'bt-modul-c3'),
     ('shunt-c3', 'shunt', 'satellit-shunt-c3'),
     ('zigbee-h2', 'h2', 'zigbee-modul-h2'),
+    # Bluetooth-Funkmodul ESP32-H2 (Steckplatz P4, statt Zigbee) – Komplettdatei = firmware.factory.bin
+    ('h2-bt', 'h2-bt', 'bt-modul-h2'),
 ]
-WITH_UPDATER = {'esp32-cyd-remote', 'esp32-relay16'}   # Relais-Platine: kein USB -> Updates per WLAN (Updater)
+WITH_UPDATER = {'esp32-cyd-remote', 'esp32-cyd-remote-st7789', 'esp32-relay16'}   # Relais-Platine: kein USB -> Updates per WLAN (Updater)
 # Seit 0.2.26: C3/C6-Satelliten und SmartShunt mit partitions_upd.csv – Komplettdatei mit dem Updater ihres Chips
 # Umgebung -> (Chip fuer esptool, Updater-Umgebung im Ordner satellite, Adresse des Updaters)
 # C6 mit eigener Aufteilung partitions_upd_c6.csv (Updater 1088 KB bei 0x2E0000)
@@ -122,7 +129,7 @@ def read_versions(p):
 def main():
     ver = re.search(r'SOC_VERSION\s+"([^"]+)"', open(os.path.join(ROOT, 'src', 'soc_version.h'), encoding='utf-8').read()).group(1)
     sha = run('git', 'rev-parse', '--short=7', 'HEAD')
-    if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'p4-rund4', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2', 'zigbee-h2'):
+    if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'p4-rund4', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2', 'h2-bt', 'zigbee-h2'):
         print('WARNUNG: Quelltext hat nicht committete Aenderungen – Version/Commit passt dann nicht genau.')
     print(f'Version {ver} ({sha})')
     tmp = tempfile.mkdtemp()
@@ -173,7 +180,7 @@ def main():
     f = os.path.join(ROOT, 'shunt', '.pio', 'build', 'shunt-c3', 'partitions.bin')
     if os.path.exists(f) and (not ONLY or 'shunt-c3' in ONLY or 'esp32-relay16' in ONLY):
         shutil.copyfile(f, os.path.join(new, 'ota', 'sat-upd-partitionen.bin'))
-    sat_users = ('esp32', 'esp32-c3', 'esp32-c3-oled', 'esp32-c6', 'esp32-s3', 'esp32-cyd')
+    sat_users = ('esp32', 'esp32-c3', 'esp32-c3-oled', 'esp32-c6', 'esp32-s3', 'esp32-cyd', 'esp32-cyd-st7789')
     f = os.path.join(ROOT, 'satellite', '.pio', 'build', 'esp32', 'partitions.bin')
     if os.path.exists(f) and (not ONLY or any(e in sat_users for e in ONLY)):
         shutil.copyfile(f, os.path.join(new, 'ota', 'sat-partitionen.bin'))

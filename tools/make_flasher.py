@@ -51,7 +51,7 @@ for _i in ('ws7', 'ws43b', 'ws7800', 'ec7s3', 'rund'):
 UPD_EXTRA['shunt'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-c3.bin', 0x2F0000)]
 # Satelliten seit 0.2.27 mit partitions_max.csv (ein Programmbereich 4032 KB, kein Updater, Updates per USB):
 # "Nur Firmware" schreibt die Tabelle mit (nvs bleibt -> Einstellungen bleiben)
-for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'sats3', 'satcyd'):
+for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'sats3', 'satcyd', 'satcydst'):
     UPD_EXTRA[_i] = [('sat-partitionen.bin', 0x8000)]
 # Relais-Platine (kein USB): partitions_upd.csv mit Updater – einmal per Adapter umsteigen, danach Updates per WLAN
 UPD_EXTRA['relay'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32.bin', 0x2F0000)]
@@ -118,10 +118,15 @@ DEVICES = [
     ('shunt', 'sat', 'SmartShunt-Satellit', 'ESP32-C3 Super Mini + INA228 (Beta). Ab 0.2.26 neue Speicheraufteilung mit Updater: einmal hier aufspielen („Nur Firmware“ behält die Einstellungen)', 'ESP32-C3', 'satellit-shunt-c3.bin', 'shunt-c3', False),
     ('satcyd', 'sat', 'CYD-Satellit 2,8"', 'ESP32-2432S028R mit Anzeige. Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32', 'satellit-cyd.bin', 'esp32-cyd', False),
     ('rdcyd', 'sat', 'Zusatzdisplay CYD 2,8"', 'zeigt Kacheln des Hauptpanels', 'ESP32', 'zusatzdisplay-cyd.bin', 'esp32-cyd-remote', True),
+    ('satcydst', 'sat', 'CYD-Satellit 2,8" – ST7789-Display', 'Alternativ-Firmware für CYDs mit ST7789- statt ILI9341-Display – nur, wenn das Bild mit der normalen Firmware nicht stimmt (blass, falsche Farben, auf dem Kopf). Der CYD2USB mit USB-C braucht sie nicht, den erkennt die normale Firmware selbst (Beta)', 'ESP32', 'satellit-cyd-st7789.bin', 'esp32-cyd-st7789', False),
+    ('rdcydst', 'sat', 'Zusatzdisplay CYD 2,8" – ST7789-Display', 'Alternativ-Firmware für CYDs mit ST7789-Display, zeigt Kacheln des Hauptpanels (Beta)', 'ESP32', 'zusatzdisplay-cyd-st7789.bin', 'esp32-cyd-remote-st7789', True),
     ('rdrund', 'sat', 'Zusatzdisplay rund 1,46"', 'CrowPanel 1,46" als Zusatzdisplay', 'ESP32-S3', 'zusatzdisplay-146.bin', 'crowpanel-146-remote', False),
     # Victron-Display: nicht im Hauptprojekt (eigenes Beta-Repo mit eigenem Online-Flasher)
     ('h2', 'sat', 'Zigbee-Funkmodul ESP32-H2', 'Steckmodul für den P4 bzw. das runde Panel (eigener USB-Anschluss)', 'ESP32-H2',
      'zigbee-modul-h2.bin', None, False),
+    ('btc3', 'sat', 'Bluetooth-Modul ESP32-C3 Super Mini (Beta)', 'Wird zum Bluetooth-Funkteil eines Panels (P4 und S3): Suche und Verbindungen (Akkus, Truma, Hymer, Victron, Sensoren) laufen über eine normale RX/TX-Leitung direkt Pin an Pin, der eigene Funkteil des Panels bleibt aus – mehr Funkzeit und Speicher für das WLAN. Ab Werk RX 20 / TX 21, andere Pins per USB-Befehl „pins RX TX“. Im Editor → RS485 → „Externes Bluetooth-Modul“ die Panel-Pins eintragen und einschalten. Beta: am CrowPanel 7" P4 getestet, an S3-Panels noch nicht', 'ESP32-C3', 'bt-modul-c3.bin', 'esp32-c3-btmod', False),
+    ('h2bt', 'sat', 'Bluetooth-Funkmodul ESP32-H2 (Beta)', 'Statt der Zigbee-Firmware: das H2-Modul im Steckplatz des P4 macht dann das Bluetooth des Panels (Akkus, Truma, Sensoren), das WLAN hat den Funkchip C6 für sich. Über die USB-C-Buchse des Moduls aufspielen, danach im Editor → RS485 → „H2-Steckplatz“. Zigbee und BT-Modul gehen nur abwechselnd – zurück zu Zigbee mit der Zigbee-Firmware oben. Beta: an keinem Panel getestet', 'ESP32-H2',
+     'bt-modul-h2.bin', 'h2-bt', False),
 ]
 APP_OFFSET = 0x10000
 OTADATA_OFFSET = 0xE000
@@ -190,7 +195,7 @@ def build_online(rel, boot):
             mk = 'm/%s-%s-komplett.json' % (did, key)
             json.dump(manifest(name, v, chip, [(up + 'release/' + f, 0)], True), open(os.path.join(ONLINE, mk), 'w'))
             s['komplett'] = mk
-            if os.path.exists(os.path.join(ROOT, 'release', 'ota', f)) and did != 'h2':
+            if os.path.exists(os.path.join(ROOT, 'release', 'ota', f)) and did not in ('h2', 'h2bt'):
                 extra = []
                 ex = UPD_EXTRA.get(did, [])
                 if ex and all(os.path.exists(os.path.join(ROOT, 'release', 'ota', x)) for x, _ in ex):
@@ -245,7 +250,7 @@ def main():
             json.dump(manifest(name, v, chip, [(up + 'release/' + relf, 0)], True), open(os.path.join(GEN, mk), 'w'))
             s['komplett'] = mk
             ota = os.path.join(ROOT, 'release', 'ota', relf)
-            if os.path.exists(ota) and did != 'h2':
+            if os.path.exists(ota) and did not in ('h2', 'h2bt'):
                 parts = ([(up + 'flasher/gen/boot_app0.bin', OTADATA_OFFSET)] if have_boot else []) + [(up + 'release/ota/' + relf, APP_OFFSET)]
                 mk = 'm/%s-release-update.json' % did
                 json.dump(manifest(name, v, chip, parts, False), open(os.path.join(GEN, mk), 'w'))

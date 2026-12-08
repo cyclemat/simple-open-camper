@@ -946,13 +946,14 @@
  "Neustart nötig, damit das Panel Bluetooth wieder selbst macht (außer „Bluetooth am Panel ausschalten“ ist an).": "Restart needed so the panel handles Bluetooth itself again (unless \"Switch Bluetooth off on the panel\" is on).",
  "Verdrahtung: RX-Pin des Panels an TX des Moduls, TX-Pin des Panels an RX des Moduls, dazu GND und 3,3 V. Welche GPIOs frei sind, hängt vom Panel ab. Eingeschaltet macht das Panel kein eigenes Bluetooth mehr (nach einem Neustart), der Funkchip hat die ganze Funkzeit für das WLAN.": "Wiring: panel RX pin to module TX, panel TX pin to module RX, plus GND and 3.3 V. Which GPIOs are free depends on the panel. When enabled the panel no longer does Bluetooth itself (after a restart), the radio chip gives all its airtime to Wi-Fi.",
  "Am Modul: ab Werk RX 20, TX 21 (Super Mini). Andere Pins per USB am Modul mit dem Befehl „pins RX TX“ (z. B. „pins 20 21“), dort auch „debug 0/1/2“ und „status“.": "On the module: RX 20, TX 21 by default (Super Mini). Other pins via USB on the module with the command \"pins RX TX\" (e.g. \"pins 20 21\"), there also \"debug 0/1/2\" and \"status\".",
- "Die Firmware kommt per USB auf das Modul (bt-modul-c3-komplett.bin aus dem Beta-Bau).": "The firmware goes onto the module via USB (bt-modul-c3-komplett.bin from the beta build).",
+ "Die Firmware kommt per USB auf das Modul: Online-Flasher → Satelliten und Zubehör → „Bluetooth-Modul ESP32-C3 Super Mini“.": "The firmware goes onto the module via USB: online flasher → Satellites and accessories → \"Bluetooth module ESP32-C3 Super Mini\".",
  "Die erste Firmware kommt einmal per USB auf das Modul (bt-modul-c3-komplett.bin aus dem Beta-Bau). Neuere Versionen danach hier mit „Firmware“ über die Leitung.": "The first firmware goes onto the module once via USB (bt-modul-c3-komplett.bin from the beta build). Newer versions afterwards here with \"Firmware\" over the line.",
  "Externes Bluetooth-Modul (Beta)": "External Bluetooth module (beta)",
  "BT-Modul": "BT module",
  "{} Pakete": "{} packets",
  "Firmware wird übertragen … {} %": "Transferring firmware … {} %",
  "Firmware": "Firmware",
+ "(Beta)": "(beta)",
  "Geräte per Kabel statt Funk: eigene Satelliten (Relais, Dimmer, Sensoren), Modbus-Relaisplatinen von Waveshare und Akkus mit JBD-, Daly- oder JK-BMS. Am Panel hängt dafür ein kleiner RS485-Wandler an einer seriellen Schnittstelle. Es gibt zwei Anschlüsse, weil Satelliten und Modbus-Platinen verschiedene Sprachen sprechen (eigenes Protokoll mit 115200 Baud bzw. Modbus RTU mit 9600 Baud) und deshalb nicht am selben Kabel hängen können – jeder Anschluss bekommt seinen eigenen Wandler und sein eigenes Kabel. Meist reicht einer. Jeder Anschluss ist einzeln schaltbar und ab Werk aus.": "Devices by cable instead of radio: own satellites (relays, dimmers, sensors), Modbus relay boards from Waveshare and batteries with a JBD, Daly or JK BMS. A small RS485 converter is connected to a serial port of the panel for this. There are two ports because satellites and Modbus boards speak different languages (own protocol at 115200 baud or Modbus RTU at 9600 baud) and therefore cannot share one cable – each port gets its own converter and its own cable. Usually one is enough. Each port can be switched on separately and is off by default.",
  "– noch nicht an echter Hardware getestet.": "– not yet tested on real hardware.",
  "Anschluss {}": "Port {}",
@@ -1011,7 +1012,6 @@
  "Diesen Satelliten entfernen?": "Remove this satellite?",
  "Diese Relaisplatine entfernen? Ihre Kacheln zeigen danach nichts mehr an.": "Remove this relay board? Its tiles will show nothing afterwards.",
  "CAN-Bus": "CAN bus",
- "(Beta)": "(beta)",
  "CAN einschalten": "Switch CAN on",
  "Bei diesem Board teilt sich der eingebaute CAN-Anschluss die Pins mit der Buchse „USB“: Solange CAN an ist, geht diese Buchse nicht. Flashen und Log weiter über die Buchse „UART“, Updates auch über WLAN. „USB“ geht wieder, sobald CAN aus ist.": "On this board the built-in CAN port shares its pins with the \"USB\" socket: while CAN is on, that socket does not work. Flashing and log still work via the \"UART\" socket, updates also via Wi-Fi. \"USB\" works again as soon as CAN is off.",
  "Panel antwortet wie ein Wechselrichter": "Panel replies like an inverter",
@@ -1804,5 +1804,5 @@
  "Relais an den NC-Kontakten (Ruhe = an, empfohlen)": "Relays on the NC contacts (rest = on, recommended)",
  "trocken": "dry",
  "nass": "wet",
- "H2-Steckplatz: bt-modul-h2-komplett.bin aus dem Beta-Bau per USB-C am Modul aufspielen; zurück zu Zigbee mit der Zigbee-Firmware.": "H2 slot: flash bt-modul-h2-komplett.bin from the beta build via USB-C on the module; back to Zigbee with the Zigbee firmware."
+ "H2-Steckplatz: Firmware per USB-C am Modul aufspielen (Online-Flasher → Satelliten und Zubehör → „Bluetooth-Funkmodul ESP32-H2“); zurück zu Zigbee mit der Zigbee-Firmware.": "H2 slot: flash the firmware via USB-C on the module (online flasher → Satellites and accessories → \"Bluetooth radio module ESP32-H2\"); back to Zigbee with the Zigbee firmware."
 }
