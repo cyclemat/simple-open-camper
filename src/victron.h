@@ -79,8 +79,8 @@ struct VictronInfo {
   bool bms = false;         // Akku mit eigenem BMS (bms.cpp), Schluessel "bms:<mac>"
   // Power Station (VIC_PSTATION): Leistungen in W, Ausgaenge -1 unbekannt / 0 aus / 1 an
   float ps_in_w = NAN, ps_out_w = NAN, ps_ac_in_w = NAN, ps_dc_in_w = NAN, ps_ac_out_w = NAN, ps_dc_out_w = NAN;
-  int8_t ac_on = -1, dc_on = -1;
-  bool can_ac = false, can_dc = false;
+  int8_t ac_on = -1, dc_on = -1, usb_on = -1;
+  bool can_ac = false, can_dc = false, can_usb = false;
   // Smart BatteryProtect: Ausgang 1 an / 0 aus / -1 unbekannt (Eingang = in_v, Ausgang = bat_v)
   int8_t output = -1;
   // Smart Lithium: Zellspannungen (NAN = keine), Balancer 0 unbekannt / 1 ausgeglichen / 2 gleicht aus / 3 Ungleichgewicht

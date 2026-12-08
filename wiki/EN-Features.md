@@ -60,6 +60,7 @@
   log the panel into your own tailnet via a link
 - 🧩 **Rules** *(beta, P4 and round panel)* – automations with graphical blocks (Blockly) in the editor, e.g. motion light,
   light by button, dimming by button
+- 🔘 **Virtual switches** *(beta)* – switches without a device (e.g. "night mode") for tiles, rules and Home Assistant
 
 **Three network modes**
 

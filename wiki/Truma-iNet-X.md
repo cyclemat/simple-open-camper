@@ -22,6 +22,11 @@ an der Aventa bzw. am iNet X **„Gerät hinzufügen“** wählen. Sobald die Av
 - Ohne Combi gibt es nur die Klima-Kachel. Mit Combi am selben iNet X gilt: es läuft entweder die Heizung oder die
   Klimaanlage (ein gemeinsamer Modus) – „Klima aus“ schaltet auch die Heizung aus.
 - Keine Kabel nötig – nur Funkreichweite.
+- **Ambiente-Licht** *(seit 0.2.33, Beta, an keiner Aventa getestet)*: Meldet die Aventa ihr Licht, erscheint die
+  dimmbare Lampe **„Aventa-Licht“** – als Kachel, in Regeln und in Home Assistant. Die Helligkeitsstufen sind noch
+  nicht geprüft.
+- Seit 0.2.33 meldet sich das Panel stabiler an: es holt die Geräteliste beim iNet X und fragt jedes Gerät einzeln ab,
+  statt alle auf einmal zu rufen.
 
 Protokollwissen aus omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
 

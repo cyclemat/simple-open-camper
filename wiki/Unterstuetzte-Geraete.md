@@ -59,7 +59,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | LiTime, Redodo, PowerQueen | LiTime-BMS | BT Verbindung | Beta, ungetestet | [LiTime](Akku-LiTime) |
 | Liontron | EKOcast (neu) · ältere (JBD) | BT mithören · BT Verbindung | Beta, ungetestet | [Liontron](Akku-Liontron) |
 | Power Quarry / Shentec | CBT-BMS (binär und ASCII) | BT Verbindung | VB037 getestet, andere Beta | [Power Quarry](Akku-Power-Quarry) |
-| Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer, DC-DC-Lader, Wechselrichter, Smart Shunt 300 | BT Verbindung | Beta, ungetestet | [Renogy](Akku-Renogy) |
+| Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | Beta, ungetestet | [Renogy](Akku-Renogy) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |
 | alle (Pylontech-/SMA-/Victron-Protokoll) | Akkus am CAN-Bus | CAN | Beta, ungetestet | [Akku am CAN-Bus](Akku-CAN-Bus) |
@@ -88,6 +88,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Bluetti | Power Stations | BT Verbindung | Beta, ungetestet | [Bluetti](PS-Bluetti) |
 | Fossibot, AFERIY, Sydpower, ABOK | App „BrightEMS“ | BT Verbindung | Beta, ungetestet | [BrightEMS](PS-BrightEMS) |
 | EcoFlow | Delta 2, River 2, River 3, Delta 3 | BT Verbindung mit Anmeldung | Beta, ungetestet | [EcoFlow](PS-EcoFlow) |
+| Renogy | Renogy 500 (am BT-1/BT-2), PEX | BT Verbindung | Renogy 500 getestet, PEX Beta | [Renogy](PS-Renogy) |
 
 ## 🌡️ Sensoren, Wasserwaage, Waage
 

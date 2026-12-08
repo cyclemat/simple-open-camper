@@ -32,6 +32,11 @@ Sensoren, Satelliten … Mit dem Suchfeld findest du sie schnell. **Ziehen** leg
 Seite des Panels (oder antippen → hinzufügen). Neue Geräte richtest du in den **Einstellungen** ein; danach erscheinen
 sie hier.
 
+**Virtuelle Schalter** *(Beta, seit 0.2.33)*: Ganz unten in der Liste legst du Schalter ohne Gerät an (z. B.
+„Nachtmodus“, bis 16), benennst sie um oder löschst sie. Sie lassen sich als Kachel antippen, in den [Regeln](Regeln)
+als Auslöser, Bedingung und Aktion nutzen (auch ohne Kachel) und erscheinen in [Home Assistant](Home-Assistant) als
+Schalter. Der Zustand bleibt nach einem Neustart erhalten.
+
 ## ② Panel
 
 Die Mitte zeigt das Panel in Originalgröße mit allen **Seiten**.
@@ -63,7 +68,8 @@ Die Reiter heißen wie im Einstellungsmenü des Panels. Es erscheinen nur die Re
 | **Victron** | Victron-Geräte per Bluetooth (Schlüssel), Cerbo GX im Netz | [Victron](Victron), [GX Display Emulation](GX-Display-Emulation) |
 | **Votronic** | Votronic S-BC per Bluetooth | [Votronic](Votronic) |
 | **RS485** | Geräte per Kabel (Modbus), Anschluss 1/2 | [RS485](RS485), [CAN-Bus](CAN-Bus) |
-| **Akkus (BMS)** | Lithium-Akkus per Bluetooth suchen und einrichten | [Akkus (BMS)](Akkus) |
+| **Bluetooth-Suche** | eine Suche für alle Bluetooth-Geräte (Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren, Kühlboxen, Heizungen, Victron), nach Art gruppiert; nicht erkannte Geräte von Hand zuordnen | [Akkus (BMS)](Akkus) |
+| **Akkus & Energie** | eingerichtete Akkus, Batteriewächter und Laderegler (PIN, Entfernen) | [Akkus (BMS)](Akkus) |
 | **Power Stations** | tragbare Powerstations (z. B. EcoFlow) | [Power Stations](Power-Stations) |
 | **Sensoren** | BTHome, Ruuvi, SwitchBot, Thetford iNDUS | [Sensoren](Sensoren) |
 | **Kühlbox** | Kompressor-Kühlboxen per Bluetooth | [Kühlbox](Kuehlbox) |

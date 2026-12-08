@@ -23,6 +23,10 @@ choose **"Add device"** on the Aventa or the iNet X. As soon as the Aventa repor
 - Without a Combi there is only the air-conditioning tile. With a Combi on the same iNet X either the heater or the air
   conditioner runs (one shared mode) – "air conditioning off" also switches the heater off.
 - No wires needed – only radio range.
+- **Ambient light** *(since 0.2.33, beta, not tested on an Aventa)*: when the Aventa reports its light, the dimmable
+  lamp **"Aventa light"** appears – as a tile, in rules and in Home Assistant. The brightness steps are not verified yet.
+- Since 0.2.33 the panel logs in more reliably: it fetches the device list from the iNet X and queries each device on
+  its own instead of calling all of them at once.
 
 Protocol knowledge from omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
 

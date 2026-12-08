@@ -7,6 +7,8 @@
 #include "shelly_ble.h"
 #include "zb_direct.h"
 #include "wled.h"
+#include "vswitch.h"
+#include "truma_inetx.h"   // Ambiente-Licht der Truma Aventa
 #include "panelsat.h"
 #include "mqtt_disco.h"
 #include "layout.h"
@@ -984,8 +986,8 @@ std::string z2m_broker_host() {
 const char *z2m_diag_text() { return s_diag; }
 bool z2m_bridge_online() { return s_bridge_online; }
 const char *z2m_status_text() { return s_status; }
-uint32_t z2m_devices_version() { return s_dev_ver + shelly_devices_version() + wled_devices_version() + zbd_devices_version() + shb_count() * 977; }
-uint32_t z2m_state_version() { return s_state_ver + shelly_state_version() + wled_state_version() + zbd_state_version() + shb_version(); }
+uint32_t z2m_devices_version() { return s_dev_ver + shelly_devices_version() + wled_devices_version() + zbd_devices_version() + shb_count() * 977 + vsw_devices_version() * 7919 + inetx_light_dev_version() * 104729; }
+uint32_t z2m_state_version() { return s_state_ver + shelly_state_version() + wled_state_version() + zbd_state_version() + shb_version() + vsw_state_version() + (inetx_light_count() ? inetx_version() : 0); }
 
 void z2m_publish(const std::string &topic, const std::string &payload) { publish(topic, payload.c_str()); }
 void z2m_publish_retained(const std::string &topic, const std::string &payload) {
@@ -1012,6 +1014,8 @@ bool z2m_get(const std::string &key, ControlView &out) {
   if (shelly_is_key(key)) return shelly_get(key, out);
   if (shb_is_key(key)) return shb_get(key, out);
   if (wled_is_key(key)) return wled_get(key, out);
+  if (vsw_is_key(key)) return vsw_get(key, out);   // virtueller Schalter
+  if (inetx_light_is_key(key)) return inetx_light_get(key, out);   // Ambiente-Licht der Truma Aventa
   if (zbd_is_key(key)) return zbd_get(key, out);   // Zigbee direkt (Funkmodul ESP32-H2)
   Lock l;
   auto it = s_key_idx.find(key);
@@ -1036,6 +1040,8 @@ std::vector<ControlView> z2m_all() {
   shb_all(out);
   zbd_all(out);
   wled_all(out);
+  vsw_all(out);
+  inetx_light_all(out);
   std::sort(out.begin(), out.end(), [](const ControlView &a, const ControlView &b) {
     return strcasecmp(a.name.c_str(), b.name.c_str()) < 0 || (a.name == b.name && a.ep < b.ep);
   });
@@ -1046,7 +1052,7 @@ size_t z2m_count() {
   Lock l;
   size_t n = 0;
   for (auto &d : s_devs) n += d.controls.size();
-  return n + shelly_count() + wled_count() + zbd_count() + shb_count();
+  return n + shelly_count() + wled_count() + zbd_count() + shb_count() + vsw_count() + inetx_light_count();
 }
 
 // Baut ein Set-Kommando fuer ein Control und markiert es als ausstehend
@@ -1080,6 +1086,12 @@ void z2m_toggle(const std::string &key) {
   if (shb_is_key(key)) return shb_toggle(key);
   if (zbd_is_key(key)) return zbd_toggle(key);
   if (wled_is_key(key)) return wled_toggle(key);
+  if (vsw_is_key(key)) return vsw_toggle(key);
+  if (inetx_light_is_key(key)) {
+    ControlView v;
+    if (inetx_light_get(key, v)) inetx_light_set_on(!v.on);
+    return;
+  }
   // Fester Befehl nach dem angezeigten Zustand (zeigt "aus" -> ON, "an" -> OFF): Antippen tut immer, was die Kachel
   // zeigt, und bringt einen falsch gemeldeten Zustand mit einem Tippen wieder in Ordnung. TOGGLE nur, solange der
   // Zustand unbekannt ist (bei TOGGLE weiss Zigbee2MQTT selbst nicht sicher, was herauskommt).
@@ -1099,6 +1111,8 @@ void z2m_set_on(const std::string &key, bool on) {
   if (shb_is_key(key)) return shb_set_on(key, on);
   if (zbd_is_key(key)) return zbd_set_on(key, on);
   if (wled_is_key(key)) return wled_set_on(key, on);
+  if (vsw_is_key(key)) return vsw_set_on(key, on);
+  if (inetx_light_is_key(key)) return inetx_light_set_on(on);
   send_cmd(key, [on](Control &c, JsonDocument &doc) {
     if (c.bool_vals) doc[c.p_state] = on;
     else doc[c.p_state] = on ? c.v_on : c.v_off;
@@ -1111,6 +1125,8 @@ void z2m_set_brightness_pct(const std::string &key, int pct) {
     panelsat_dim(key, pct);
     return;
   }
+  if (vsw_is_key(key)) return;
+  if (inetx_light_is_key(key)) return inetx_light_set_pct(pct);
   if (shelly_is_key(key)) return shelly_set_brightness_pct(key, pct);
   if (shb_is_key(key)) return shb_set_brightness_pct(key, pct);
   if (zbd_is_key(key)) return zbd_set_brightness_pct(key, pct);
@@ -1130,6 +1146,7 @@ void z2m_set_ct(const std::string &key, int mired) {
     panelsat_light(key, -1, -1, constrain(mired, SAT_CT_MIN, SAT_CT_MAX));
     return;
   }
+  if (vsw_is_key(key) || inetx_light_is_key(key)) return;
   if (shelly_is_key(key)) return shelly_set_ct(key, mired);
   if (shb_is_key(key)) return;
   if (zbd_is_key(key)) return zbd_set_ct(key, mired);
@@ -1160,6 +1177,7 @@ void z2m_set_color_hs(const std::string &key, float hue, float sat) {
     panelsat_light(key, (int)lroundf(hue), (int)lroundf(sat), -1);
     return;
   }
+  if (vsw_is_key(key) || inetx_light_is_key(key)) return;
   if (shelly_is_key(key)) return shelly_set_color_hs(key, hue, sat);
   if (shb_is_key(key)) return;
   if (zbd_is_key(key)) return zbd_set_color_hs(key, hue, sat);

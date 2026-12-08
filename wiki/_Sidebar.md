@@ -98,6 +98,7 @@
   - [Bluetti](PS-Bluetti)
   - [BrightEMS (Fossibot, AFERIY …)](PS-BrightEMS)
   - [EcoFlow](PS-EcoFlow)
+  - [Renogy](PS-Renogy)
 - **Sensoren**
   - [Bedienung und Geräteliste](Sensoren)
   - [BTHome](Sensor-BTHome)

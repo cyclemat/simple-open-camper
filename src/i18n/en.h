@@ -354,6 +354,13 @@
 {"Netz", "Grid"},  // src/bms.cpp:5929
 {"Ladezustand", "State of charge"},  // src/bms.cpp:5932
 {"DC-Ausgang", "DC output"},  // src/bms.cpp:5941
+{"Virtueller Schalter", "Virtual switch"},  // src/vswitch.cpp
+ {"Aventa-Licht", "Aventa light"},  // src/truma_inetx.cpp
+{"Virtuelle Schalter", "Virtual switches"},  // src/vswitch.cpp
+{"Höchstens 16 virtuelle Schalter.", "At most 16 virtual switches."},  // src/vswitch.cpp
+{"Renogy Smart Shunt 500", "Renogy Smart Shunt 500"},  // src/bms.cpp
+{"Renogy Powerstation", "Renogy power station"},  // src/bms.cpp
+{"USB-Ausgang", "USB output"},  // src/bms.cpp
 {"DC-Eingang", "DC input"},  // src/bms.cpp:5943
 {"Starter", "Starter"},  // src/bms.cpp:5956
 {"lädt", "charging"},  // src/bms.cpp:5972

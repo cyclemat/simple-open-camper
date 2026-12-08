@@ -202,7 +202,9 @@ enum BmsModel : uint8_t {
   BMS_TRUMA_C69 = 39, // Truma Cooler C69 (zwei Zonen)
   BMS_CFX = 40,       // Dometic CFX3 / CFX5 (Kuehlbox, Dauerverbindung)
   BMS_ENGEL = 41,     // Engel MT35/MT45 (Kuehlbox, Dienst 0x1000)
-  BMS_BERGER = 42     // Berger-Akku, ASCII ":…~" (App "Berger"; nur von Hand zuzuordnen)
+  BMS_BERGER = 42,    // Berger-Akku, ASCII ":…~" (App "Berger"; nur von Hand zuzuordnen)
+  BMS_RENOGY_PS = 43, // Renogy-Powerstation (BT-TH-… mit Modell RPS…-PCS-…: "Phoenix"; RNGRPS…: "PEX"), BETA
+  BMS_RENOGY_SHUNT500 = 44  // Renogy Smart Shunt 500 (RNGSHUNT500…, Modbus), BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)
@@ -267,8 +269,8 @@ struct BmsInfo {
   int chg_state = -1;                 // Ladephase bzw. Zustand in Victron-Nummerierung (victron_state_text)
   // Power Stations: Leistungen in W, Schalter -1 unbekannt / 0 aus / 1 an
   float ps_in_w = NAN, ps_out_w = NAN, ps_ac_in_w = NAN, ps_dc_in_w = NAN, ps_ac_out_w = NAN, ps_dc_out_w = NAN;
-  int8_t ac_on = -1, dc_on = -1;
-  bool can_ac = false, can_dc = false;   // Ausgang schaltbar (bms_set_output)
+  int8_t ac_on = -1, dc_on = -1, usb_on = -1;
+  bool can_ac = false, can_dc = false, can_usb = false;   // Ausgang schaltbar (bms_set_output, bms_set_usb)
   int remain_min = -1;                // Restzeit laut Geraet
   // Tankmodul (BMS_DEV_TANK): Fuellstand % und Temperatur je Kanal, -1/NAN = kein Sensor am Kanal
   int tank_pct[BMS_TANKS] = {-1, -1, -1, -1};
@@ -346,6 +348,7 @@ void bms_rename(const std::string &mac, const std::string &name);
 void bms_set_pin(const std::string &mac, const std::string &pin);   // Kopplungs-PIN (nur Ziffern, "" = keine)
 std::vector<std::string> bms_log();                   // letzte Meldungen (Fehlersuche ueber die Weboberflaeche)
 bool bms_set_output(const std::string &mac, bool ac, bool on);   // Power Station: AC- bzw. DC-Ausgang schalten
+bool bms_set_usb(const std::string &mac, bool on);               // Power Station: USB-Ausgang schalten (Renogy)
 // Dieselheizung: what 0 = ein/aus (value 1/0), 1 = Stufe (1..10), 2 = Solltemperatur (°C)
 bool bms_heater_cmd(const std::string &mac, int what, int value);
 // Kuehlbox: what 0 = ein/aus (value 1/0), 1 = Soll Zone 1 (°C), 2 = Soll Zone 2 (°C)
@@ -364,13 +367,18 @@ std::vector<std::pair<std::string, std::string>> bms_cell_rows(const BmsInfo &b)
 // Akku am RS485-Kabel: Werte einer Abfrage von rs485.cpp (proto: BmsWireProto aus bms_wire.h)
 struct BmsWireVals;
 void bms_wire_feed(int bus, uint8_t proto, const BmsWireVals &v);
+// Diagnose (serieller Befehl "renogy scan"): beim naechsten Abruf eines Renogy-Geraets die bekannten Registerbereiche
+// roh ins Debug-Log schreiben (unbekannte Geraete wie Powerstations zuordnen)
+void bms_renogy_scan();
 #else
+inline void bms_renogy_scan() {}
 inline void bms_begin() {}
 inline uint32_t bms_version() { return 0; }
 inline bool bms_has_devices() { return false; }
 inline std::vector<BmsInfo> bms_list() { return {}; }
 inline bool bms_get(const std::string &, BmsInfo &) { return false; }
 inline bool bms_set_output(const std::string &, bool, bool) { return false; }
+inline bool bms_set_usb(const std::string &, bool) { return false; }
 inline bool bms_heater_cmd(const std::string &, int, int) { return false; }
 inline bool bms_fridge_cmd(const std::string &, int, int) { return false; }
 #endif

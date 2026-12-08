@@ -207,6 +207,8 @@ std::string group_of_ctl(const std::string &k) {
   if (k.compare(0, 4, "shb:") == 0) return tr("Shelly (Bluetooth)");
   if (k.compare(0, 7, "shelly:") == 0) return "Shelly";
   if (k.compare(0, 5, "wled:") == 0) return "WLED";
+  if (k.compare(0, 4, "vsw:") == 0) return tr("Virtuelle Schalter");
+  if (k.compare(0, 6, "inetx:") == 0) return "Truma";
   return "Zigbee2MQTT";
 }
 

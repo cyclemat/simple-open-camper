@@ -134,6 +134,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Bluetti](EN-PS-Bluetti)
   - [BrightEMS (Fossibot, AFERIY …)](EN-PS-BrightEMS)
   - [EcoFlow](EN-PS-EcoFlow)
+  - [Renogy](EN-PS-Renogy)
 - **Sensors**
   - [Operation and device list](EN-Sensors)
   - [BTHome](EN-Sensor-BTHome)

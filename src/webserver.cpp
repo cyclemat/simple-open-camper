@@ -6,6 +6,7 @@
 #include "net.h"
 #include "settings.h"
 #include "z2m.h"
+#include "vswitch.h"
 #include "truma.h"
 #include "victron.h"
 #include "cerbo.h"
@@ -448,6 +449,7 @@ static void vic_state(JsonObject st, const VictronInfo &v) {
     put(st, "dc_out", v.ps_dc_out_w, 1);
     if (v.ac_on >= 0) st["ac_on"] = v.ac_on == 1;
     if (v.dc_on >= 0) st["dc_on"] = v.dc_on == 1;
+    if (v.usb_on >= 0) st["usb_on"] = v.usb_on == 1;
     if (v.remaining_min >= 0) st["remaining"] = v.remaining_min;
   } else if (v.kind == VIC_DCDC) {
     put(st, "in_v", v.in_v);
@@ -1917,7 +1919,8 @@ static esp_err_t h_bms_post(httpd_req_t *req) {
   if (!d["fridge"].isNull() && !bms_fridge_cmd(d["fridge"]["mac"] | "", d["fridge"]["what"] | -1, d["fridge"]["value"] | 0))
     return send_err(req, "400 Bad Request", "Das ging nicht");
   if (!d["output"].isNull() &&
-      !bms_set_output(d["output"]["mac"] | "", d["output"]["ac"] | true, d["output"]["on"] | false))
+      !((d["output"]["usb"] | false) ? bms_set_usb(d["output"]["mac"] | "", d["output"]["on"] | false)
+                                      : bms_set_output(d["output"]["mac"] | "", d["output"]["ac"] | true, d["output"]["on"] | false)))
     return send_err(req, "400 Bad Request", "Dieses Gerät lässt sich nicht schalten");
   return send_ok(req);
 }
@@ -3106,6 +3109,31 @@ static esp_err_t h_rules_get(httpd_req_t *req) {
   return send_json(req, s);
 }
 // {"rules":[…],"ws":{…}} speichern | {"enable":{"i":n,"on":bool}} | {"run":n} (sofort ausfuehren)
+// Virtuelle Schalter: {"add":"Name"} -> {"ok":true,"key":"vsw:3"}, {"remove":"vsw:3"}, {"rename":{"key":"vsw:3","name":"…"}}
+static esp_err_t h_vsw_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["add"].is<const char *>()) {
+    std::string err, key = vsw_add(d["add"].as<const char *>(), err);
+    if (key.empty()) return send_err(req, "400 Bad Request", err);
+    return send_json(req, "{\"ok\":true,\"key\":\"" + key + "\"}");
+  }
+  if (d["remove"].is<const char *>()) {
+    if (!vsw_remove(d["remove"].as<const char *>())) return send_err(req, "404 Not Found", "Schalter nicht gefunden");
+    return send_ok(req);
+  }
+  if (d["rename"].is<JsonObject>()) {
+    if (!vsw_rename(d["rename"]["key"] | "", d["rename"]["name"] | "")) return send_err(req, "400 Bad Request", "Umbenennen ging nicht");
+    return send_ok(req);
+  }
+  return send_err(req, "400 Bad Request", "Unbekannter Befehl");
+}
+
 static esp_err_t h_rules_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 64 * 1024, len);
@@ -3849,6 +3877,7 @@ void web_start() {
 #if WITH_RULES
   reg("/api/rules", HTTP_GET, h_rules_get);
   reg("/api/rules", HTTP_POST, h_rules_post);
+  reg("/api/vswitch", HTTP_POST, h_vsw_post);
 #if WITH_NOTIFY
   reg("/api/notify", HTTP_GET, h_notify_get);
   reg("/api/notify", HTTP_POST, h_notify_post);

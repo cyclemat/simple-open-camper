@@ -60,7 +60,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | LiTime, Redodo, PowerQueen | LiTime BMS | BT connection | beta, untested | [LiTime](EN-Battery-LiTime) |
 | Liontron | EKOcast (new) · older (JBD) | BT listen · BT connection | beta, untested | [Liontron](EN-Battery-Liontron) |
 | Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
-| Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer, DC-DC chargers, inverters, Smart Shunt 300 | BT connection | beta, untested | [Renogy](EN-Battery-Renogy) |
+| Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | beta, untested | [Renogy](EN-Battery-Renogy) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |
 | all (Pylontech/SMA/Victron protocol) | batteries on the CAN bus | CAN | beta, untested | [Battery on the CAN bus](EN-Battery-CAN-Bus) |
@@ -89,6 +89,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Bluetti | power stations | BT connection | beta, untested | [Bluetti](EN-PS-Bluetti) |
 | Fossibot, AFERIY, Sydpower, ABOK | "BrightEMS" app | BT connection | beta, untested | [BrightEMS](EN-PS-BrightEMS) |
 | EcoFlow | Delta 2, River 2, River 3, Delta 3 | BT connection with login | beta, untested | [EcoFlow](EN-PS-EcoFlow) |
+| Renogy | Renogy 500 (on BT-1/BT-2), PEX | BT connection | Renogy 500 tested, PEX beta | [Renogy](EN-PS-Renogy) |
 
 ## 🌡️ Sensors, spirit level, scale
 

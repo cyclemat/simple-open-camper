@@ -771,6 +771,8 @@ void sat_to_json(JsonObject o, const BmsInfo &b) {
   puti(o, "dc_on", b.dc_on, -1);
   putb(o, "can_ac", b.can_ac, false);
   putb(o, "can_dc", b.can_dc, false);
+  puti(o, "usb_on", b.usb_on, -1);
+  putb(o, "can_usb", b.can_usb, false);
   puti(o, "rem", b.remain_min, -1);
   put_arr(o, "tk_p", b.tank_pct, -1);
   put_arr(o, "tk_r", b.tank_raw, -1);
@@ -887,6 +889,8 @@ void sat_from_json(JsonObjectConst o, BmsInfo &b) {
   b.dc_on = o["dc_on"] | -1;
   b.can_ac = o["can_ac"] | false;
   b.can_dc = o["can_dc"] | false;
+  b.usb_on = o["usb_on"] | -1;
+  b.can_usb = o["can_usb"] | false;
   b.remain_min = o["rem"] | -1;
   get_arr(o, "tk_p", b.tank_pct);
   get_arr(o, "tk_r", b.tank_raw);

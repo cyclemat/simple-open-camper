@@ -32,6 +32,8 @@ const char *bms_model_text(BmsModel m) {
     case BMS_RENOGY_DCC: return "Renogy DC-DC-Lader";
     case BMS_RENOGY_INV: return "Renogy Wechselrichter";
     case BMS_RENOGY_SHUNT: return "Renogy Smart Shunt";
+    case BMS_RENOGY_PS: return "Renogy Powerstation";
+    case BMS_RENOGY_SHUNT500: return "Renogy Smart Shunt 500";
     case BMS_BLUETTI: return "Bluetti";
     case BMS_ALLPOWERS: return "Allpowers";
     case BMS_BRIGHTEMS: return "BrightEMS (Fossibot/AFERIY)";
@@ -84,7 +86,9 @@ BmsDev bms_dev_of(BmsModel m) {
     case BMS_RENOGY_SOLAR: return BMS_DEV_SOLAR;
     case BMS_RENOGY_DCC: return BMS_DEV_DCDC;
     case BMS_RENOGY_INV: return BMS_DEV_INVERTER;
-    case BMS_RENOGY_SHUNT: return BMS_DEV_SHUNT;
+    case BMS_RENOGY_SHUNT:
+    case BMS_RENOGY_SHUNT500: return BMS_DEV_SHUNT;
+    case BMS_RENOGY_PS:
     case BMS_BLUETTI:
     case BMS_ALLPOWERS:
     case BMS_BRIGHTEMS:
@@ -202,7 +206,7 @@ struct Extra {
   int yield_wh = -1, state = -1;
   // Power Stations
   float ps_ac_in = NAN, ps_dc_in = NAN, ps_ac_out = NAN, ps_dc_out = NAN, ps_in = NAN, ps_out = NAN;
-  int8_t ac_on = -1, dc_on = -1;
+  int8_t ac_on = -1, dc_on = -1, usb_on = -1;
   int remain = -1;
 };
 
@@ -315,7 +319,7 @@ struct Bat {
   uint8_t rid = 0;              // Renogy: Modbus-Adresse, die geantwortet hat (0 = noch unbekannt)
   Extra ex;                     // Renogy-Geraete, Power Stations
   int8_t bl_enc = -1;           // Bluetti: -1 unbekannt, 0 Klartext, 1 verschluesselt (rid = Register-Generation 1/2)
-  int8_t want_ac = -1, want_dc = -1;   // Power Station: Ausgang schalten (bei der naechsten Verbindung)
+  int8_t want_ac = -1, want_dc = -1, want_usb = -1;   // Power Station: Ausgang schalten (bei der naechsten Verbindung)
   std::string ap_frame;         // Allpowers: letzter Datensatz
   AkSess ak;                    // Anker: Sitzung (Dauerverbindung)
   int8_t ak_outer = -1;         // Anker: -1 unbekannt (offen probieren), 0 offen, 1 verschluesselt
@@ -1617,12 +1621,29 @@ static void kill(NimBLEClient *c) {
   NimBLEDevice::deleteClient(c);
 }
 
-// Renogy (Merkmale nach IAmTheMitchell/renogy-ble): Name bzw. Hersteller-ID -> Geraeteart
+// Renogy: Name bzw. Hersteller-ID -> Geraeteart. Praefixe und Reihenfolge wie die Renogy-App 1.10.86 ("FindDevice"),
+// ergaenzt um IAmTheMitchell/renogy-ble (Hersteller-ID 0xE14C)
+static bool starts_any(const std::string &u, std::initializer_list<const char *> l) {
+  for (const char *p : l)
+    if (u.rfind(p, 0) == 0) return true;
+  return false;
+}
 static BmsModel renogy_detect(const std::string &un, uint16_t mid) {
-  if (un.rfind("RNGRIU", 0) == 0 || un.rfind("BTRIC", 0) == 0) return BMS_RENOGY_INV;
+  // Laderegler / DC-DC-Lader mit eingebautem Bluetooth: Modell lesen (renogy_resolve)
+  if (starts_any(un, {"RNGRBC2150DS", "RNGRBC2160DS"})) return BMS_RENOGY_DCC;
+  if (starts_any(un, {"RNGRCC", "RNGRCB", "RNGP2830", "RNGREGO23MPPT", "RNGCCM30REGO"})) return BMS_RENOGY_BT;
+  // Akku mit eingebautem Bluetooth (Adresse 0xFF, Modell in 0x1402)
+  if (starts_any(un, {"RNGUSBATC150", "RNGBGBATT", "RNGBGBATB", "RNGRBP", "RNGPRO12BAT", "RNGPRO125BAT", "RNGPR0125BAT",
+                      "RNGTM", "RNGSSL121BAT"}))
+    return BMS_RENOGY_PRO;
+  if (starts_any(un, {"BTRIL23", "BTRI213", "BTRIC", "BTRIV", "RNGRIU", "RNGRIH", "RNG13ECH1S", "RNG12ECH1S", "RNGINV4835",
+                      "RNG13PCH1S", "RNG12PCH1S"}))
+    return BMS_RENOGY_INV;
+  if (un.rfind("RNGRPS", 0) == 0) return BMS_RENOGY_PS;   // Powerstation "PEX" (typeId 20)
+  if (un.rfind("RNGSHUNT500", 0) == 0) return BMS_RENOGY_SHUNT500;
   if (un.rfind("RTMSHUNT", 0) == 0) return BMS_RENOGY_SHUNT;
-  if (un.rfind("RNGPRO", 0) == 0) return BMS_RENOGY;   // Strom in 0,01 A wie der alte Akku (Adresse 0xFF probiert er)
-  if (un.rfind("RNGRBP", 0) == 0 || un.rfind("RNGC", 0) == 0 || mid == 0xE14C) return BMS_RENOGY_PRO;
+  if (un.rfind("RNGPRO", 0) == 0) return BMS_RENOGY_PRO;
+  if (un.rfind("RNGC", 0) == 0 || mid == 0xE14C) return BMS_RENOGY_PRO;
   if (un.rfind("BT-TH-", 0) == 0) return un.find("BATT", 6) != std::string::npos ? BMS_RENOGY : BMS_RENOGY_BT;
   return BMS_UNKNOWN;
 }
@@ -2607,6 +2628,8 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_RENOGY_SOLAR:
       case BMS_RENOGY_DCC:
       case BMS_RENOGY_INV:
+      case BMS_RENOGY_PS:
+      case BMS_RENOGY_SHUNT500:
       case BMS_RENOGY_SHUNT: on = BMS_RENOGY_DEV_ON; break;
       case BMS_BLUETTI: on = BMS_BLUETTI_ON; break;
       case BMS_ALLPOWERS: on = BMS_ALLPOWERS_ON; break;
@@ -2712,7 +2735,9 @@ bool bms_want_connect() {
     }
     for (auto &b : s_bats) {
       if (b.adv_only()) continue;   // nur Werbepakete, keine Verbindung
-      bool stale = b.connected && (b.last_ms ? now - b.last_ms > STALE_MS : now - b.conn_ms > STALE_MS);
+      // Bezug: letzter Wert dieser Verbindung, sonst der Verbindungsaufbau (last_ms kann noch von davor stammen)
+      uint32_t ref = b.last_ms && (int32_t)(b.last_ms - b.conn_ms) >= 0 ? b.last_ms : b.conn_ms;
+      bool stale = b.connected && now - ref > STALE_MS;
       if (stale) {   // verbunden, aber stumm
         logf("%s: keine Werte mehr – verbinde neu", b.name.c_str());
         dead.push_back(detach(b));
@@ -2807,7 +2832,8 @@ void bms_connect_now() {
     if (!b) return;
     b->connected = true;
     b->conn_ms = millis();
-    b->last_ms = 0;
+    // last_ms bleibt stehen: sonst gilt die Kachel bei jedem Abruf (verbinden, lesen, trennen) bis zum ersten Wert als
+    // "kein Empfang" und wird kurz halb durchsichtig. Der Stumm-Waechter rechnet ab dem Verbinden (conn_ms).
     copy = *b;
   }
   // Akku mit PIN: selbst koppeln und auf das Ergebnis warten, bevor Kanaele abonniert werden. esp-nimble-cpp (P4) meldet
@@ -2861,6 +2887,8 @@ void bms_connect_now() {
     case BMS_RENOGY_SOLAR:
     case BMS_RENOGY_DCC:
     case BMS_RENOGY_INV:
+    case BMS_RENOGY_PS:
+    case BMS_RENOGY_SHUNT500:
 #endif
 #if BMS_RENOGY_ON || BMS_RENOGY_DEV_ON
     case BMS_RENOGY_BT: good = renogy_connect(copy, c); break;
@@ -2966,6 +2994,21 @@ static bool renogy_rd(const std::string &mac, NimBLERemoteCharacteristic *wr, ui
   return false;
 }
 
+// Renogy-Modbus: ein Register schreiben (FC 06); die Antwort (Echo) wird nicht ausgewertet – danach zuruecklesen
+static bool renogy_wr(const std::string &mac, NimBLERemoteCharacteristic *wr, uint8_t dev, uint16_t reg, uint16_t val) {
+  uint8_t req[8] = {dev, 0x06, (uint8_t)(reg >> 8), (uint8_t)reg, (uint8_t)(val >> 8), (uint8_t)val, 0, 0};
+  uint16_t c = mb_crc(req, 6);
+  req[6] = c & 0xFF;
+  req[7] = c >> 8;
+  bool resp = false;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    resp = b && b->wr_resp;
+  }
+  return pq_write(wr, req, 8, resp);
+}
+
 static std::string renogy_text(const std::string &d) {   // Modellname aus Registern (Leerzeichen/Nullen weg)
   std::string s;
   for (char ch : d)
@@ -2975,17 +3018,24 @@ static std::string renogy_text(const std::string &d) {   // Modellname aus Regis
   return s;
 }
 
-// Ladephase Renogy -> Victron-Nummerierung (victron_state_text)
-static int renogy_state(uint8_t s) {
+// Ladephase Renogy -> Victron-Nummerierung (victron_state_text). Werte wie die Renogy-App 1.10.86: Laderegler 0..14,
+// DC-DC-Lader 0..10 (8 = nur Lichtmaschine, 9 = Rueckwaertsladen, 10 = Hybrid)
+static int renogy_state(uint8_t s, bool dcc) {
   switch (s) {
     case 0: return 0;   // aus
+    case 7: return 0;   // deaktiviert
+    case 8: return dcc ? 3 : 0;   // DC-DC: nur Lichtmaschine -> Bulk; Laderegler: laedt nicht
     case 1:             // aktiv
     case 2:             // MPPT
     case 6:             // Strombegrenzung
-    case 8: return 3;   // Lichtmaschine direkt -> Bulk
-    case 3: return 7;   // Ausgleichsladung
+    case 9:             // Bulk (DC-DC: Rueckwaertsladen)
+    case 14: return 3;  // Konstantspannung/-strom
+    case 10: return dcc ? 3 : 4;  // Absorption (DC-DC: Hybrid)
+    case 3:
+    case 12: return 7;  // Ausgleichsladung
     case 4: return 4;   // Boost -> Absorption
-    case 5: return 5;   // Erhaltung
+    case 5:
+    case 13: return 5;  // Erhaltung
     default: return -1;
   }
 }
@@ -3002,32 +3052,128 @@ static void set_model_text(const std::string &mac, const std::string &t) {
   if (b) b->model_text = "Renogy " + t;
 }
 
-// BT-1/BT-2 ohne eindeutigen Namen: Modell lesen (Register 12) -> Laderegler bzw. DC-DC-Lader (DCC…/RBC<Zahl>D…);
-// keine Antwort, aber Akku-Register 0x13B2 an Adresse 0x30 -> Akku. Ergebnis wird gespeichert.
+// Powerstation am Modellnamen: "RPS5080AA-PCS-G1-DE" (Renogy 500), Grossbuchstaben
+static bool renogy_is_ps(const std::string &u) {
+  return u.rfind("RPS", 0) == 0 || u.find("-PCS") != std::string::npos;
+}
+
+// BT-1/BT-2 bzw. Geraet mit eingebautem Bluetooth: Geraeteart klaeren wie die Renogy-App 1.10.86. Modell lesen
+// (Register 12): RPS…/…-PCS-… Powerstation, RBC…/DCC… DC-DC-Lader, sonst Laderegler. Kein Modell: Wechselrichter
+// suchen (Modell in 0x10D7 an Adresse 0xFF, 0x01, 0x20, enthaelt "IN"/"IV"), dann Akku-Register 0x13B2 an 0x30.
+// Ergebnis wird gespeichert.
 static BmsModel renogy_resolve(const std::string &mac, NimBLERemoteCharacteristic *wr, std::string &d) {
   BmsModel m = BMS_RENOGY_BT;
   std::string txt;
-  if (renogy_rd(mac, wr, 0xFF, 12, 8, d) && d.size() >= 16) {
+  uint8_t rid = 0;
+  if (renogy_rd(mac, wr, 0xFF, 12, 8, d) && d.size() >= 16 && !renogy_text(d.substr(0, 16)).empty()) {
     txt = renogy_text(d.substr(0, 16));
     std::string u = upper(txt);
-    size_t k = 3;
-    while (k < u.size() && isdigit((unsigned char)u[k])) k++;
-    bool dcc = u.rfind("DCC", 0) == 0 || (u.rfind("RBC", 0) == 0 && k > 3 && k < u.size() && u[k] == 'D');
-    m = dcc ? BMS_RENOGY_DCC : BMS_RENOGY_SOLAR;
-  } else if (renogy_rd(mac, wr, 0x30, 0x13B2, 7, d, 1)) {
-    m = BMS_RENOGY;
+    bool dcc = u.rfind("DCC", 0) == 0 || u.rfind("RBC", 0) == 0;
+    m = renogy_is_ps(u) ? BMS_RENOGY_PS : dcc ? BMS_RENOGY_DCC : BMS_RENOGY_SOLAR;
+  } else {
+    for (uint8_t a : {(uint8_t)0xFF, (uint8_t)0x01, (uint8_t)0x20}) {
+      if (!renogy_rd(mac, wr, a, 0x10D7, 8, d, 1) || d.size() < 16) continue;
+      std::string t = renogy_text(d.substr(0, 16)), u = upper(t);
+      if (u.find("IN") == std::string::npos && u.find("IV") == std::string::npos) continue;
+      m = BMS_RENOGY_INV;
+      txt = t;
+      rid = a;
+      break;
+    }
+    if (m == BMS_RENOGY_BT && renogy_rd(mac, wr, 0x30, 0x13B2, 7, d, 1)) m = BMS_RENOGY;
   }
   if (m == BMS_RENOGY_BT) return m;
   Lock l;
   Bat *b = find_mac(mac);
   if (b) {
     b->model = m;
+    if (rid) b->rid = rid;
     b->model_text = txt.empty() ? std::string(bms_model_text(m)) : "Renogy " + txt;
     save();
     s_ver++;
     logf("%s: erkannt als %s%s%s", b->name.c_str(), bms_model_text(m), txt.empty() ? "" : ", Modell ", txt.c_str());
   }
   return m;
+}
+
+// Bis 0.2.32 wurde eine Powerstation am BT-TH-Namen als Laderegler gespeichert: am Modellnamen erkennen und umstellen
+static BmsModel renogy_solar_ps(const std::string &mac, NimBLERemoteCharacteristic *wr, std::string &d) {
+  std::string txt;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return BMS_RENOGY_SOLAR;
+    txt = b->model_text;
+  }
+  if (txt.empty() || txt == bms_model_text(BMS_RENOGY_SOLAR)) {   // Modell noch nicht gelesen
+    if (!renogy_rd(mac, wr, 0xFF, 12, 8, d, 1) || d.size() < 16) return BMS_RENOGY_SOLAR;
+    txt = renogy_text(d.substr(0, 16));
+  } else if (txt.rfind("Renogy ", 0) == 0) {
+    txt = txt.substr(7);
+  }
+  if (!renogy_is_ps(upper(txt))) return BMS_RENOGY_SOLAR;
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (b) {
+    b->model = BMS_RENOGY_PS;
+    b->model_text = "Renogy " + txt;
+    save();
+    s_ver++;
+    logf("%s: erkannt als %s, Modell %s", b->name.c_str(), bms_model_text(BMS_RENOGY_PS), txt.c_str());
+  }
+  return BMS_RENOGY_PS;
+}
+
+// Diagnose "renogy scan": Registerbereiche der bekannten Renogy-Geraete (Laderegler, Akku, Wechselrichter) roh ins
+// Debug-Log, je Zeile 16 Register hex. Fuer Geraete ohne bekannten Registerplan (z. B. Powerstations).
+static volatile bool s_rn_scan = false;
+void bms_renogy_scan() {
+  s_rn_scan = true;
+  logf("Renogy: Register werden beim naechsten Abruf eines Renogy-Geraets ausgelesen (dauert bis 1 min)");
+}
+static void renogy_scan_line(uint8_t dev, uint16_t reg, const std::string &d, int cnt) {
+  char line[110];
+  int n = snprintf(line, sizeof(line), "%04X:", reg);
+  for (int k = 0; k < cnt && 2 * k + 1 < (int)d.size(); k++)
+    n += snprintf(line + n, sizeof(line) - n, " %02X%02X", (uint8_t)d[2 * k], (uint8_t)d[2 * k + 1]);
+  logf("  %02X/%s", dev, line);
+}
+// Je Block 32 Register; antwortet der Block nicht (ein ungueltiges Register verwirft die ganze Anfrage), in Stuecken zu
+// 8 nachfragen. Dauert bei vielen leeren Bereichen einige Minuten (je Fehlversuch 2,5 s).
+static void renogy_scan(const std::string &mac, NimBLERemoteCharacteristic *wr, std::string &d) {
+  static const struct { uint8_t dev; uint16_t reg; } R[] = {
+      {0xFF, 0x0000}, {0xFF, 0x0020}, {0xFF, 0x0040}, {0xFF, 0x0100}, {0xFF, 0x0120}, {0xFF, 0x0140}, {0xFF, 0x0160},
+      {0xFF, 0x0200}, {0xFF, 0x0220}, {0xFF, 0x0300}, {0xFF, 0xE000}, {0xFF, 0xE020}, {0xFF, 0xE040}, {0xFF, 4000},
+      {0xFF, 4300}, {0xFF, 4400}, {0xFF, 5000}, {0xFF, 5042}, {0x30, 5042}};
+  logf("Renogy-Register (%s), je Zeile ab der genannten Adresse:", mac.c_str());
+  // zuerst genau die Abfragen der Renogy-App fuer Powerstations ("Phoenix", typeId 20)
+  static const struct { uint16_t reg, cnt; } P[] = {{0x000C, 16}, {0x001C, 2}, {0x0020, 9}, {0x0100, 33}, {0x0104, 33},
+                                                     {0x0120, 1}, {0xE001, 17}, {0xE005, 13}};
+  for (const auto &p : P) {
+    if (!renogy_rd(mac, wr, 0xFF, p.reg, p.cnt, d, 1) || (int)d.size() < 2 * p.cnt) {
+      logf("  FF/%04X x%u: keine Antwort", p.reg, p.cnt);
+      continue;
+    }
+    for (int o = 0; o < p.cnt; o += 16)
+      renogy_scan_line(0xFF, p.reg + o, d.substr(2 * o), p.cnt - o < 16 ? p.cnt - o : 16);
+  }
+  for (const auto &r : R) {
+    if (renogy_rd(mac, wr, r.dev, r.reg, 32, d, 1) && d.size() >= 64) {
+      renogy_scan_line(r.dev, r.reg, d.substr(0, 32), 16);
+      renogy_scan_line(r.dev, r.reg + 16, d.substr(32, 32), 16);
+      continue;
+    }
+    int got = 0;
+    for (int p = 0; p < 4; p++) {
+      uint16_t reg = r.reg + 8 * p;
+      if (renogy_rd(mac, wr, r.dev, reg, 8, d, 1) && d.size() >= 16) {
+        renogy_scan_line(r.dev, reg, d, 8);
+        got++;
+      }
+    }
+    if (!got) logf("  %02X/%04X..%04X: keine Antwort", r.dev, r.reg, r.reg + 31);
+  }
+  logf("Renogy-Register: fertig");
 }
 
 bool bms_want_poll() {
@@ -4146,6 +4292,13 @@ void bms_poll_now() {
   Extra ex;   // Renogy-Geraete
 #if BMS_RENOGY_ON || BMS_RENOGY_DEV_ON
   if (model == BMS_RENOGY_BT) model = renogy_resolve(mac, wr, d);
+  if (model == BMS_RENOGY_SOLAR) model = renogy_solar_ps(mac, wr, d);
+  if (s_rn_scan && (model == BMS_RENOGY_BT || model == BMS_RENOGY_SOLAR || model == BMS_RENOGY_DCC ||
+                    model == BMS_RENOGY_PS || model == BMS_RENOGY_SHUNT500 || model == BMS_RENOGY_INV ||
+                    model == BMS_RENOGY || model == BMS_RENOGY_PRO)) {
+    s_rn_scan = false;
+    renogy_scan(mac, wr, d);
+  }
 #endif
   int ss_raw[BMS_TANKS] = {-1, -1, -1, -1}, ss_traw[BMS_TANKS] = {-1, -1, -1, -1};
   if (false) {
@@ -4412,8 +4565,37 @@ void bms_poll_now() {
       Bat *b = find_mac(mac);
       if (b) b->rid = dev;
     }
+    bool amp10 = model == BMS_RENOGY_PRO;   // ohne bekanntes Modell: "Pro" 0,1 A, sonst 0,01 A
     if (got) {
-      a = (int16_t)be16(0) / (model == BMS_RENOGY_PRO ? 10.0f : 100.0f);
+      std::string mt;
+      bool first = false;
+      {
+        Lock l;
+        Bat *b = find_mac(mac);
+        if (b) mt = b->model_text, first = !b->has;
+      }
+      bool reread = false;   // Modell nur bei der ersten Abfrage nach dem Start lesen (aeltere Akkus kennen 0x1402 nicht)
+      if (first && (mt.empty() || mt == bms_model_text(model)) && renogy_rd(mac, wr, dev, 0x1402, 8, d, 1) &&
+          d.size() >= 16) {
+        reread = true;
+        std::string t = renogy_text(d.substr(0, 16));
+        if (!t.empty()) {
+          mt = "Renogy " + t;
+          set_model_text(mac, t);
+        }
+      }
+      std::string u = upper(mt.rfind("Renogy ", 0) == 0 ? mt.substr(7) : mt);
+      if (u.rfind("RBT", 0) == 0 || u.rfind("DBT", 0) == 0) {
+        // Renogy-App 1.10.86: Strom (5042) bei diesen Modellen in 0,1 A, sonst 0,01 A
+        amp10 = false;
+        for (const char *p : {"RBT12100LFP-BT", "RBT12200LFP-BT", "RBT12104LFP-SSL", "RBT-L12100", "RBT-L12200",
+                              "RBT-L12314", "RBT12200LFP-B", "RBT48105LFP-GC", "RBT-L12150U-B1"})
+          if (u == p) amp10 = true;
+      }
+      if (reread && (!rd(0x13B2, 7) || d.size() < 14)) got = false;   // d wurde ueberschrieben
+    }
+    if (got) {
+      a = (int16_t)be16(0) / (amp10 ? 10.0f : 100.0f);
       v = be16(2) / 10.0f;
       float ah = be32(4) / 1000.0f, full = be32(8) / 1000.0f;
       cap = (int)lroundf(full);
@@ -4462,10 +4644,112 @@ void bms_poll_now() {
         ex.load_w = be(12);
       }
       ex.pv_v = be(14) / 10.0f;
-      ex.pv_w = be(18);
+      if (dcc) {   // Kombigeraet DC-DC + MPPT: 0x0109 = Ladeleistung (Renogy-App), Solar = Spannung x Strom (0x0108)
+        ex.load_w = be(18);
+        ex.pv_w = be(16) == 0xFFFF ? 0.0f : ex.pv_v * be(16) / 100.0f;
+      } else {
+        ex.pv_w = be(18);
+      }
       ex.yield_wh = be(38);
-      if (d.size() >= 66) ex.state = renogy_state((uint8_t)d[65]);
+      if (d.size() >= 66) ex.state = renogy_state((uint8_t)d[65], dcc);
       ok = true;
+    }
+  } else if (model == BMS_RENOGY_SHUNT500) {
+    // Smart Shunt 500 (RNGSHUNT500…, Modbus an 0xFF; Feldbelegung aus der Renogy-App 1.10.86, eigene Umsetzung):
+    // 0x1000 Spannung 0,01 V, 0x1001/02 Strom s32 0,01 A (+ laden), 0x1005 Temperatur s16 0,1 °C, 0x1016 Zyklen;
+    // 0x2019 Kapazitaet 0,1 Ah, 0x201A SoC 0,1 %; Modell 0x0201 x8
+    if (model_unread(mac, model) && renogy_rd(mac, wr, 0xFF, 0x0201, 8, d, 1) && d.size() >= 16)
+      set_model_text(mac, renogy_text(d.substr(0, 16)));
+    auto be = [&](int x) -> uint16_t { return (uint8_t)d[x] << 8 | (uint8_t)d[x + 1]; };
+    bool full = renogy_rd(mac, wr, 0xFF, 0x1000, 0x17, d) && d.size() >= 46;
+    bool got = full || (renogy_rd(mac, wr, 0xFF, 0x1000, 6, d, 1) && d.size() >= 12);
+    if (got) {
+      v = be(0) / 100.0f;
+      a = (int32_t)((uint32_t)be(2) << 16 | be(4)) / 100.0f;
+      if (be(10) != 0xFFFF) temp = (int16_t)be(10) / 10.0f;
+      if (full) cyc = be(0x16 * 2);
+      if (renogy_rd(mac, wr, 0xFF, 0x2019, 2, d, 1) && d.size() >= 4) {
+        cap = (int)lroundf(be(0) / 10.0f);
+        if (be(2) <= 1000) soc = be(2) / 10.0f;
+      }
+      ok = true;
+    }
+  } else if (model == BMS_RENOGY_PS) {
+    // Renogy-Powerstation (Feldbelegung aus der Renogy-App 1.10.86, typeId 20; eigene Umsetzung), zwei Varianten:
+    // "Phoenix" (BT-TH-…): 0x0100 x33, SoC = 0x0102 / 0x0101 (Rest- / Vollkapazitaet), USB 0x0106..0x0108, 12 V 0x0109;
+    // "PEX" (RNGRPS…): 0x0104 x33, SoC 0x0122, USB 0x0106, 12 V 0x0123. Beide: Temperatur 0x0104 (0,1 °C), AC-Ausgang
+    // 0x010C, Solar-/DC-Eingang 0x010F, AC-Eingang 0x0111, Restzeit 0x0112 (min, 0xFFFF keine), Leistungen in W.
+    // Ausgaenge in 0xE006, je ein Nibble von links: USB, 12 V, Wireless, AC (2 = an, 1 = aus); schalten wie die App:
+    // Wort lesen, Nibble aendern, mit FC 06 zurueckschreiben. Keine Akkuspannung.
+    int8_t wac = -1, wdc = -1, wusb = -1;
+    bool pex = false;
+    std::string nm;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (b) {
+        wac = b->want_ac;
+        wdc = b->want_dc;
+        wusb = b->want_usb;
+        nm = b->name;
+        pex = upper(b->name).rfind("RNGRPS", 0) == 0;
+      }
+    }
+    if (model_unread(mac, model) && renogy_rd(mac, wr, 0xFF, 12, 16, d, 1) && d.size() >= 32)
+      set_model_text(mac, renogy_text(d.substr(0, 32)));
+    const uint16_t base = pex ? 0x0104 : 0x0100;
+    bool got = renogy_rd(mac, wr, 0xFF, base, 33, d) && d.size() >= 66;
+    if (got) {
+      auto r = [&](uint16_t reg) -> uint16_t {
+        int x = 2 * (reg - base);
+        return (uint8_t)d[x] << 8 | (uint8_t)d[x + 1];
+      };
+      auto w = [&](uint16_t reg) -> float { return r(reg) == 0xFFFF ? 0.0f : (float)r(reg); };   // 0xFFFF = keine Angabe
+      if (pex) {
+        soc = std::min<int>(r(0x0122), 100);
+        ex.ps_dc_out = w(0x0106) + w(0x0123);
+      } else {
+        uint16_t full = r(0x0101), rest = r(0x0102);
+        if (full && full != 0xFFFF && rest != 0xFFFF) soc = std::min(100.0f, rest * 100.0f / full);
+        ex.ps_dc_out = w(0x0106) + w(0x0107) + w(0x0108) + w(0x0109);
+      }
+      temp = (int16_t)r(0x0104) / 10.0f;
+      ex.ps_ac_out = w(0x010C);
+      ex.ps_dc_in = w(0x010F) + (pex ? 0.0f : w(0x0110));   // Solar/Kfz (+ USB-C-Eingang bei Phoenix)
+      ex.ps_ac_in = w(0x0111);
+      ex.remain = r(0x0112) == 0xFFFF ? -1 : r(0x0112);
+      ex.ps_in = w(0x011E);    // Eingang gesamt
+      ex.ps_out = w(0x011F);   // Ausgang gesamt
+      ok = true;
+    }
+    auto nib = [](uint16_t v, int k) -> int { return (v >> (12 - 4 * k)) & 0xF; };   // k = 0..3 von links
+    if (got && renogy_rd(mac, wr, 0xFF, 0xE006, 1, d, 1) && d.size() >= 2) {
+      uint16_t o = (uint8_t)d[0] << 8 | (uint8_t)d[1];
+      if (wac >= 0 || wdc >= 0 || wusb >= 0) {
+        uint16_t n = o;
+        auto put = [&](int k, bool on) {
+          int s = 12 - 4 * k;
+          if (nib(n, k) == 1 || nib(n, k) == 2) n = (n & ~(0xF << s)) | ((on ? 2 : 1) << s);
+        };
+        if (wac >= 0) put(3, wac);   // AC
+        if (wdc >= 0) put(1, wdc);   // 12 V
+        if (wusb >= 0) put(0, wusb); // USB
+        if (n != o && renogy_wr(mac, wr, 0xFF, 0xE006, n)) {
+          delay(500);
+          if (renogy_rd(mac, wr, 0xFF, 0xE006, 1, d, 1) && d.size() >= 2) o = (uint8_t)d[0] << 8 | (uint8_t)d[1];
+        }
+        logf("%s: Ausgang geschaltet (AC %d, 12 V %d, USB %d), Ausgaenge jetzt 0x%04X", nm.c_str(), wac, wdc, wusb, o);
+        Lock l;
+        Bat *b = find_mac(mac);
+        if (b) {
+          if (b->want_ac == wac) b->want_ac = -1;
+          if (b->want_dc == wdc) b->want_dc = -1;
+          if (b->want_usb == wusb) b->want_usb = -1;
+        }
+      }
+      ex.ac_on = nib(o, 3) == 2;
+      ex.dc_on = nib(o, 1) == 2;
+      ex.usb_on = nib(o, 0) == 2;
     }
   } else if (model == BMS_RENOGY_INV) {
     // Wechselrichter (RNGRIU…/BTRIC…): Adresse 0x20 (sonst 0xFF). 4000 x10 Netz/Ausgang/Batterie/Temperatur, 4408 x6 Last,
@@ -4480,6 +4764,10 @@ void bms_poll_now() {
     bool got = renogy_rd(mac, wr, dev, 4000, 10, d) && d.size() >= 20;
     if (!got && !rid) {
       dev = 0xFF;
+      got = renogy_rd(mac, wr, dev, 4000, 10, d) && d.size() >= 20;
+    }
+    if (!got && !rid) {   // Renogy-App: Wechselrichter auch an Adresse 0x01
+      dev = 0x01;
       got = renogy_rd(mac, wr, dev, 4000, 10, d) && d.size() >= 20;
     }
     if (got && rid != dev) {
@@ -5343,8 +5631,10 @@ static BmsInfo info_of(const Bat &b) {
                    : NAN;
   i.ac_on = b.want_ac >= 0 ? b.want_ac : b.ex.ac_on;   // gewuenschter Zustand sofort anzeigen
   i.dc_on = b.want_dc >= 0 ? b.want_dc : b.ex.dc_on;
+  i.usb_on = b.want_usb >= 0 ? b.want_usb : b.ex.usb_on;
+  i.can_usb = b.model == BMS_RENOGY_PS && b.has;
   i.can_ac = i.can_dc =
-      (b.model == BMS_BLUETTI && b.rid) || ((b.model == BMS_ALLPOWERS || b.model == BMS_BRIGHTEMS || is_anker(b.model) || is_ecoflow(b.model)) && b.has);
+      (b.model == BMS_BLUETTI && b.rid) || ((b.model == BMS_ALLPOWERS || b.model == BMS_RENOGY_PS || b.model == BMS_BRIGHTEMS || is_anker(b.model) || is_ecoflow(b.model)) && b.has);
   i.remain_min = b.ex.remain;
   i.hum = b.hum;
   i.press = b.press;
@@ -5646,6 +5936,24 @@ bool bms_set_output(const std::string &mac, bool ac, bool on) {
   return true;
 }
 
+bool bms_set_usb(const std::string &mac, bool on) {
+  if (!s_mtx) return false;
+#if BMS_REMOTE
+  if (!is_local(mac))
+    return panelsat_dev_cmd(BMS_KEY_PREFIX + lower(mac), std::string("\"op\":\"out\",\"usb\":true,\"on\":") + (on ? "true" : "false"));
+#endif
+  Lock l;
+  Bat *b = find_mac(lower(mac));
+  if (!b || b->model != BMS_RENOGY_PS) return false;
+  b->want_usb = on ? 1 : 0;
+  uint32_t now = millis();
+  if (b->connected) b->next_poll = now;
+  else b->next_try = now;
+  s_ver++;
+  logf("%s: USB-Ausgang %s angefordert", b->name.c_str(), on ? "ein" : "aus");
+  return true;
+}
+
 // Dieselheizung bzw. Kuehlbox bedienen: Wunsch merken, gleich verbinden (wie bms_set_output)
 static bool want_now(Bat *b) {
   uint32_t now = millis();
@@ -5925,6 +6233,7 @@ std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b) {
       add("Batterie", fnum(b.volt, 2, "V"));
       add("Eingang", both(fnum(b.in_v, 1, "V"), fnum(b.in_w, 0, "W")));
       add("Solar", both(fnum(b.pv_w, 0, "W"), fnum(b.pv_v, 1, "V")));
+      add("Ladeleistung", fnum(b.load_w, 0, "W"));   // DC-DC: load_w = Ladeleistung
       add("Ladephase", victron_state_text(b.chg_state));
       add("Heute", today);
       add("Temperatur", temp);
@@ -5945,6 +6254,7 @@ std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b) {
       add("Ausgang", fnum(b.ps_out_w, 0, "W"));
       add("AC-Ausgang", both(fnum(b.ps_ac_out_w, 0, "W"), b.ac_on < 0 ? std::string("–") : sw(b.ac_on)));
       add("DC-Ausgang", both(fnum(b.ps_dc_out_w, 0, "W"), b.dc_on < 0 ? std::string("–") : sw(b.dc_on)));
+      if (b.usb_on >= 0) add("USB-Ausgang", sw(b.usb_on));
       add("AC-Eingang", fnum(b.ps_ac_in_w, 0, "W"));
       add("DC-Eingang", fnum(b.ps_dc_in_w, 0, "W"));
       if (b.remain_min > 0) {

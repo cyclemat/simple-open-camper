@@ -15,6 +15,8 @@
 #include "esp_heap_caps.h"
 #include "net.h"
 #include "zb_direct.h"
+#include "vswitch.h"
+#include <algorithm>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "ui/ui_internal.h"
@@ -505,6 +507,13 @@ void rules_loop() {
       TileModel m;
       if (ui_tile_model(k, m)) s_tiles.push_back({k, m.name});
     }
+    std::vector<ControlView> vs;   // virtuelle Schalter: auch ohne Kachel auf einer Seite
+    vsw_all(vs);
+    for (auto &v : vs)
+      if (std::find_if(s_tiles.begin(), s_tiles.end(), [&](const std::pair<std::string, std::string> &x) { return x.first == v.key; }) == s_tiles.end()) {
+        TileModel m;
+        s_tiles.push_back({v.key, ui_tile_model(v.key, m) ? m.name : v.name});
+      }
   }
   bool start_now = !s_started && now - s_boot_ms > 10000;   // nach dem Start: Kacheln und Werte sind dann da
   int mins = now_minutes();

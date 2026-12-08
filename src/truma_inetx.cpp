@@ -7,11 +7,16 @@
 // Senden von L Byte:   CMD <- 01 lo hi, warten auf CMD 81, DATA_W <- Rahmen, warten auf CMD F0 01 (F0 00 = abgelehnt)
 // Empfangen:           CMD 83 lo hi kuendigt L Byte an, wir CMD <- 03 00, DATA_R sammeln, dann CMD <- F0 01
 // Rahmen: [0-1] Ziel, [2-3] Quelle, [4-5] Laenge-7, [6] Steuerung, [7-15] 0, [16] Untertyp, [17] Korrelation, [18..] CBOR
-// Ablauf nach dem Verbinden: anmelden (Adresse holen), Themen abonnieren, Identitaet schreiben, Parameter abfragen.
+// Ablauf nach dem Verbinden: anmelden (Adresse holen), Themen abonnieren (je hoechstens 10), Identitaet schreiben,
+// Geraeteliste beim Vermittler holen (Steuerung 0x02) und jedes Geraet einzeln nach seinen Parametern fragen.
+// Abgleich 2026-12-08 mit omc69/Truma-Aventa2-HomeAssistant-Integration (MIT, Copyright (c) 2026 omc69):
+// Geraeteliste statt Rundruf (Rundruf-Abfrage begraebt die Verbindung unter Antworten), jede Benachrichtigung
+// quittieren (sonst meldet das Geraet alle 5 s F0 04), Ambiente-Licht. Eigene Umsetzung, Protokollwissen.
 #include "truma_inetx.h"
 #include "hymer.h"
 #include "i18n/i18n.h"
 #include "heat_ext.h"   // Truma Aventa (Klimaanlage) als eigene Klima-Kachel
+#include "z2m.h"        // ControlView (Ambiente-Licht der Aventa)
 
 #if !WITH_TRUMA_INETX
 void inetx_begin() {}
@@ -31,6 +36,13 @@ bool inetx_on_adv(const NimBLEAdvertisedDevice *) { return false; }
 void inetx_scan_wanted(bool &, bool &) {}
 bool inetx_want_connect() { return false; }
 void inetx_connect_now() {}
+bool inetx_light_is_key(const std::string &) { return false; }
+bool inetx_light_get(const std::string &, ControlView &) { return false; }
+void inetx_light_all(std::vector<ControlView> &) {}
+size_t inetx_light_count() { return 0; }
+void inetx_light_set_on(bool) {}
+void inetx_light_set_pct(int) {}
+uint32_t inetx_light_dev_version() { return 0; }
 #else
 
 #include <Arduino.h>
@@ -52,7 +64,7 @@ static const char *UUID_DATA_R = "fc314003-f3b2-11e8-8eb2-f2801f1b9fd1";
 static const uint16_t MANUFACTURER = 0x0C73;
 static const uint16_t ADDR_BROADCAST = 0xFFFF, ADDR_BROKER = 0x0000, ADDR_PANEL = 0x0101, ADDR_HEATER = 0x0201,
                       ADDR_APP = 0x0500;
-static const uint8_t C_REG = 0x01, C_MBP = 0x03;
+static const uint8_t C_REG = 0x01, C_DISC = 0x02, C_MBP = 0x03;
 static const uint8_t S_INFO = 0x00, S_WRITE = 0x01, S_SUBSCRIBE = 0x02, S_PDISC = 0x04, S_REG_RESP = 0x02, S_PDISC_RESP = 0x84;
 static const uint32_t PAIR_MS = 3 * 60 * 1000;
 static const size_t RX_MAX = 16384;
@@ -61,7 +73,8 @@ static const size_t RX_MAX = 16384;
 enum Param {
   P_ROOM_CUR, P_ROOM_TGT, P_HEAT_ACTIVE, P_HEAT_MODE, P_RC_MODE, P_W_ACTIVE, P_W_MODE, P_W_TEMP, P_W_FAST, P_EL_LEVEL,
   P_GAS_LEVEL, P_VBAT, P_TEMP_INT, P_EXT_TEMP, P_EL_PRIO,
-  P_RC_TGT, P_AC_MODE, P_AC_TEMP, P_AC_ACTIVE, P_ACH_MODE, P_ACH_ACTIVE, P_ACC_LEVEL, P_ACC_ACTIVE, P_ACD_ACTIVE, P_COUNT
+  P_RC_TGT, P_AC_MODE, P_AC_TEMP, P_AC_ACTIVE, P_ACH_MODE, P_ACH_ACTIVE, P_ACC_LEVEL, P_ACC_ACTIVE, P_ACD_ACTIVE,
+  P_AL_ACTIVE, P_AL_STEP, P_COUNT
 };
 static const struct { const char *tn, *pn; } PARAMS[P_COUNT] = {
     {"AirHeating", "Temp"},      {"AirHeating", "TgtTemp"},     {"AirHeating", "Active"},
@@ -76,6 +89,7 @@ static const struct { const char *tn, *pn; } PARAMS[P_COUNT] = {
     {"RoomClimate", "TgtTemp"},  {"AirCooling", "Mode"},        {"AirCooling", "Temp"},
     {"AirCooling", "Active"},    {"AcHeating", "Mode"},         {"AcHeating", "Active"},
     {"AcCirculation", "FanLevel"}, {"AcCirculation", "Active"}, {"AirDehumid", "Active"},
+    {"AmbientLight", "Active"}, {"AmbientLight", "LightStep"},   // Aventa: Ambiente-Licht (Stufe in %)
 };
 // Alde Compact 3020/3030 hinter dem iNet X (seit 0.2.28, Beta – Protokollwissen aus darenshaw/truma-inet-x-to-alde-3020,
 // GPL, nur nachgelesen): Geraet 0x0404 veroeffentlicht AirHeating/WaterHeating/EnergySrc wie eine Combi.
@@ -83,7 +97,7 @@ static const struct { const char *tn, *pn; } PARAMS[P_COUNT] = {
 static const uint16_t ADDR_ALDE = 0x0404;
 static const char *TOPICS[] = {"AirCirculation", "AirHeating", "EnergySrc", "ErrorReset", "RoomClimate", "WaterHeating",
                                "VBat", "System", "Temperature", "GasBtl", "SystemTime", "MobileIdentity",
-                               "AirCooling", "AirDehumid"};
+                               "AirCooling", "AirDehumid", "AmbientLight"};
 // Truma Aventa comfort/eco 2. Generation (seit 0.2.28, Beta – Protokollwissen aus omc69/Truma-Aventa2-HomeAssistant-
 // Integration, MIT): spricht selbst iNet X (eigene Bluetooth-Schnittstelle, wirbt mit fc310003) oder haengt an einem
 // iNet-X-Bedienteil. Klimageraet meist an 0x0801. RoomClimate.Mode: 0 aus, 1 Auto, 2 Kuehlen, 3 Heizen (Combi),
@@ -126,10 +140,12 @@ static NimBLEClient *s_client = nullptr;
 static NimBLERemoteCharacteristic *s_ch_cmd = nullptr, *s_ch_w = nullptr, *s_ch_r = nullptr;
 static volatile bool s_connected = false, s_ready = false;
 static uint16_t s_addr = 0;                        // vom Bedienteil zugewiesene Adresse
+static std::vector<uint16_t> s_devlist;            // Geraeteliste vom Vermittler (Steuerung 0x02)
+static volatile bool s_devlist_ok = false;
 static char s_status[64] = "Nicht gekoppelt";
 
 // Empfang (Benachrichtigungen laufen im NimBLE-Task, Auswertung im eigenen Task)
-enum EvKind : uint8_t { EV_CMD = 1, EV_FRAME, EV_UP, EV_DOWN };
+enum EvKind : uint8_t { EV_CMD = 1, EV_FRAME, EV_UP, EV_DOWN, EV_ACK };
 struct Ev { EvKind k; uint8_t n; uint8_t d[6]; };
 static QueueHandle_t s_ev;
 static uint8_t *s_rx = nullptr;                    // PSRAM
@@ -387,6 +403,20 @@ static void handle_frame(const uint8_t *f, size_t n) {
       else if (k != "addr") cr_skip(r);
     }
     log_i("iNet X: Adresse 0x%04X zugewiesen", s_addr);
+  } else if (ctrl == C_DISC && sub != 0x01) {   // Antwort (02) {"Devices":[...], "LastMessage":1}
+    int64_t m;
+    if (!cr_open(r, 5, m)) return;
+    for (int64_t i = 0; cr_more(r, m, i); i++) {
+      std::string k;
+      cr_str(r, k);
+      int64_t na;
+      if (k != "Devices" || !cr_open(r, 4, na)) { if (k != "Devices") cr_skip(r); continue; }
+      for (int64_t j = 0; cr_more(r, na, j); j++) {
+        double d;
+        if (cr_num(r, d) && d > 0 && d < 0x1000 && s_devlist.size() < 32) s_devlist.push_back((uint16_t)d);
+      }
+    }
+    s_devlist_ok = true;
   } else if (ctrl == C_MBP && sub == S_INFO) {
     parse_value_map(r, src, "");
   } else if (ctrl == C_MBP && sub == S_PDISC_RESP) {
@@ -411,7 +441,11 @@ static void on_cmd(NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) {
 }
 
 static void deliver(const uint8_t *d, size_t n) {
-  if (s_frame_busy) return;   // vorheriger Rahmen wird noch ausgewertet – sehr selten, dann verwerfen
+  if (s_frame_busy) {   // vorheriger Rahmen wird noch ausgewertet – sehr selten, dann verwerfen (aber quittieren)
+    Ev a{EV_ACK, 0, {0}};
+    xQueueSend(s_ev, &a, 0);
+    return;
+  }
   memcpy(s_frame, d, n);
   s_frame_len = n;
   s_frame_busy = true;
@@ -434,6 +468,9 @@ static void on_data(NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) {
     if (n <= RX_MAX) deliver(d, n);   // ohne Ankuendigung: eine Benachrichtigung = ein Rahmen
   } else if (done) {
     deliver(s_rx, s_rx_need);
+  } else {   // Teilstueck einer laengeren Nachricht: wie die App jede Benachrichtigung quittieren
+    Ev a{EV_ACK, 0, {0}};
+    xQueueSend(s_ev, &a, 0);
   }
 }
 
@@ -461,6 +498,9 @@ static void process(const Ev &e) {
     write_cmd(ack, 2);
     handle_frame(s_frame, s_frame_len);
     s_frame_busy = false;
+  } else if (e.k == EV_ACK) {
+    uint8_t ack[2] = {0xF0, 0x01};
+    write_cmd(ack, 2);
   }
 }
 
@@ -556,13 +596,18 @@ static bool startup() {
   if (!s_addr) return false;
 
   set_status("Abonniere Werte …");
-  c.clear();
-  cw_head(c, 5, 1);
-  cw_str(c, "tn");
-  cw_head(c, 4, sizeof(TOPICS) / sizeof(TOPICS[0]));
-  for (auto t : TOPICS) cw_str(c, t);
-  if (!tx(frame(ADDR_BROKER, C_MBP, S_SUBSCRIBE, 0, c, s_addr))) return false;
-  vTaskDelay(pdMS_TO_TICKS(500));
+  const size_t NT = sizeof(TOPICS) / sizeof(TOPICS[0]);
+  for (size_t i0 = 0; i0 < NT; i0 += 10) {   // wie die App: hoechstens 10 Themen je Anfrage
+    size_t k = NT - i0 < 10 ? NT - i0 : 10;
+    c.clear();
+    cw_head(c, 5, 1);
+    cw_str(c, "tn");
+    cw_head(c, 4, k);
+    for (size_t j = 0; j < k; j++) cw_str(c, TOPICS[i0 + j]);
+    if (!tx(frame(ADDR_BROKER, C_MBP, S_SUBSCRIBE, 0, c, s_addr))) return false;
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
+  vTaskDelay(pdMS_TO_TICKS(2500));   // das Geraet arbeitet das Abo ab; eine Abfrage obendrauf bliebe unbeantwortet
 
   time_t now = time(nullptr);
   if (now > 1700000000) write_param(ADDR_PANEL, "SystemTime", "Time", now);
@@ -573,13 +618,39 @@ static bool startup() {
   write_param(ADDR_PANEL, "MobileIdentity", "LastMessage", 1);
 
   set_status("Lese Werte …");
-  discover(ADDR_BROADCAST);
+  // Wer ist am Bus? Der Vermittler kennt die Adressen (Aventa z. B. 0x0801, Combi 0x0201, Alde 0x0404)
+  s_devlist.clear();
+  s_devlist_ok = false;
+  c.clear();
+  if (tx(frame(ADDR_BROKER, C_DISC, 0x01, 0x00, c, s_addr))) {
+    uint32_t until = millis() + 10000;
+    while (!s_devlist_ok && (int32_t)(until - millis()) > 0) {
+      Ev e;
+      if (xQueueReceive(s_ev, &e, pdMS_TO_TICKS(100)) != pdTRUE) continue;
+      if (e.k == EV_DOWN) return false;
+      process(e);
+    }
+  }
+  std::vector<uint16_t> list;
+  for (uint16_t a : s_devlist)
+    if (a != s_addr && a != ADDR_BROKER && (a >> 8) != 0x05) list.push_back(a);   // nicht uns selbst/andere Apps
+  if (!list.empty()) {
+    log_i("iNet X: %u Geraete am Bus", (unsigned)list.size());
+    for (uint16_t a : list) {   // einzeln und mit Pause, wie die App
+      if (!s_connected) return false;
+      discover(a);
+      vTaskDelay(pdMS_TO_TICKS(1300));
+    }
+    return s_connected;
+  }
+  // Keine Liste bekommen: bekannte Adressen der Reihe nach (wie bisher, aber ohne Rundruf)
+  log_i("iNet X: keine Geraeteliste – frage bekannte Adressen");
   static const uint16_t SEED[] = {0x0101, 0x0201, 0x0401, 0x0402, 0x0403, 0x0404, 0x0405, 0x0406,
                                   0x0601, 0x0602, 0x0603, 0x0604, 0x0801, 0x0802};   // 0x08xx: Aventa
   for (uint16_t a : SEED) {
     if (!s_connected) return false;
     discover(a);
-    vTaskDelay(pdMS_TO_TICKS(150));
+    vTaskDelay(pdMS_TO_TICKS(400));
   }
   return s_connected;
 }
@@ -982,6 +1053,60 @@ static uint32_t av_version() { return s_ver; }
 static const HeatExt AV_EXT = {INETX_AC_KEY, "Truma", "iNet X", av_get, av_version, av_set_heat, nullptr, nullptr,
                                nullptr, av_set_fan};
 void inetx_ac_register() { heat_ext_add(&AV_EXT); }
+
+// ---------------------------------------------------------------- Ambiente-Licht der Aventa (BETA)
+static const char *AV_LIGHT_KEY = "inetx:light";
+static bool s_light_seen = false;
+static uint32_t s_light_dev_ver = 1;
+bool inetx_light_is_key(const std::string &key) { return key == AV_LIGHT_KEY; }
+bool inetx_light_get(const std::string &key, ControlView &o) {
+  if (key != AV_LIGHT_KEY || !inetx_enabled() || !s_mtx) return false;
+  Lock l;
+  if (!s_ac_addr || !s_has[P_AL_ACTIVE]) return false;
+  if (!s_light_seen) { s_light_seen = true; s_light_dev_ver++; }
+  o = ControlView();
+  o.key = AV_LIGHT_KEY;
+  o.ieee = "inetx-light";
+  o.name = tr("Aventa-Licht");
+  o.model = "Truma Aventa";
+  o.vendor = "Truma";
+  o.kind = CTL_LIGHT;
+  o.has_bri = s_has[P_AL_STEP];
+  o.bri_max = 100;
+  o.known = true;
+  o.on = s_val[P_AL_ACTIVE] != 0;
+  o.bri = s_has[P_AL_STEP] ? (int)s_val[P_AL_STEP] : -1;
+  o.online = s_ready;
+  o.pending = uxQueueMessagesWaiting(s_wq) > 0;
+  return true;
+}
+void inetx_light_all(std::vector<ControlView> &out) {
+  ControlView v;
+  if (inetx_light_get(AV_LIGHT_KEY, v)) out.push_back(std::move(v));
+}
+size_t inetx_light_count() {
+  ControlView v;
+  return inetx_light_get(AV_LIGHT_KEY, v) ? 1 : 0;
+}
+static uint16_t av_dest() {
+  Lock l;
+  return s_ac_addr;
+}
+void inetx_light_set_on(bool on) {
+  uint16_t d = av_dest();
+  if (d) queue_write("AmbientLight", "Active", on ? 1 : 0, d);
+}
+void inetx_light_set_pct(int pct) {   // LightStep wurde in den Mitschnitten nie geschrieben – ungetestet
+  uint16_t d = av_dest();
+  if (!d) return;
+  queue_write("AmbientLight", "LightStep", pct < 1 ? 1 : pct > 100 ? 100 : pct, d);
+  queue_write("AmbientLight", "Active", 1, d);
+}
+uint32_t inetx_light_dev_version() {
+  ControlView v;
+  inetx_light_get(AV_LIGHT_KEY, v);   // setzt s_light_seen beim ersten Auftauchen
+  return s_light_dev_ver;
+}
 
 void inetx_pair_start() {
   {

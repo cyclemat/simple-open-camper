@@ -1,25 +1,28 @@
 # 🔋 Akkus (BMS)
 
-**Einstellungen → Akkus (BMS)** am Panel · Reiter **Akkus** im Editor. Power Stations haben einen eigenen Menüpunkt:
+**Einstellungen → Akkus (BMS)** am Panel · Reiter **Akkus & Energie** im Editor. Power Stations haben einen eigenen Menüpunkt:
 [Power Stations](Power-Stations). Victron-Geräte und Cerbo GX: [Victron](Victron), Votronic: [Votronic](Votronic).
 
 ## Bedienung
 
-- **Suchen:** Am Panel **Einstellungen → Akkus (BMS)** → „Suchen“, im Editor Reiter **Akkus** → „Suchen“. Gefundene
-  Akkus antippen bzw. „Hinzufügen“.
+- **Suchen:** Am Panel **Einstellungen → Akkus (BMS)** → „Suchen“. Im Editor gibt es dafür den Reiter
+  **Bluetooth-Suche** (seit 0.2.33): eine Suche für Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren,
+  Kühlboxen, Heizungen und Victron, nach Art gruppiert. Gefundene Geräte antippen bzw. „Hinzufügen“. Der Reiter
+  **Akkus & Energie** zeigt die eingerichteten Geräte, unterteilt in Akkus, Batteriewächter und Laden; „Geräte suchen“
+  springt von dort in die Bluetooth-Suche.
 - **App des Herstellers vorher schließen** – die meisten Akkus sprechen nur mit einem Gerät. Ausnahme: Akkus, die ihre
   Werte nur aussenden (Liontron mit EKOcast, Victron Smart Lithium) – da hört das Panel nur mit.
 - **PIN / Passwort:** Verlangt der Akku eine Kopplungs-PIN oder hat er in seiner App ein Passwort, dieses im Feld
   „PIN / Passwort“ eintragen. Das Panel zeigt an, wenn der Akku danach fragt.
-- **Nicht erkannt?** Bei der Suche im Editor steht er unter „Andere Bluetooth-Geräte in der Nähe“ – dort den passenden
-  Typ von Hand wählen. Viele Akkus anderer Marken haben innen ein JBD-, Daly- oder JK-BMS. Klappt es nicht: ein
+- **Nicht erkannt?** In der **Bluetooth-Suche** steht er unter „Nicht erkannte Bluetooth-Geräte in der Nähe“ – dort den
+  passenden Typ von Hand wählen. Viele Akkus anderer Marken haben innen ein JBD-, Daly- oder JK-BMS. Klappt es nicht: ein
   [Issue](https://github.com/cyclemat/simple-open-camper/issues) mit Name des Akkus und Debug-Log.
 - **Kachel:** Akku-Kachel aufs Panel ziehen. **Lange drücken** öffnet ein Fenster mit allen Werten, die der Akku
   liefert (Spannung, Strom, Leistung, Restzeit, Temperatur, Zyklen, Gesundheit, Kapazität, Alarme) und allen Zellen als
   Kästchen – die höchste orange, die niedrigste blau umrandet, dazu die Differenz (Δ).
 - **Nur lesen** – am Akku wird nichts geschaltet oder eingestellt.
 - **PIN ändern und Entfernen** gibt es nur in den Einstellungen, nicht im Fenster der Kachel.
-- **Fehlersuche:** In der Weboberfläche unter Akkus „Protokoll (für die Fehlersuche)“ und das Debug-Log
+- **Fehlersuche:** In der Weboberfläche im Reiter Bluetooth-Suche „Protokoll (für die Fehlersuche)“ und das Debug-Log
   ([Fehlersuche](Fehlersuche)).
 
 ## Unterstützte Geräte

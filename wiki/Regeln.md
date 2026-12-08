@@ -89,6 +89,11 @@ unten. Am Ende **Speichern** (oben rechts im Editor) – erst dann übernimmt da
 **Werte im Text:** In „Meldung auf dem Panel“ und „Nachricht aufs Handy“ wird `{Name einer Kachel}` durch ihren
 aktuellen Wert ersetzt, z. B. `Akku {Bordbatterie}` → „Akku 18 %“.
 
+**Virtuelle Schalter** *(Beta, seit 0.2.33)*: Schalter ohne Gerät, z. B. „Nachtmodus“ oder „Urlaub“ – angelegt im
+Editor unten in der Geräteliste ([Weboberfläche](Weboberflaeche)). In den Bausteinen „Gerät … ändert sich“,
+„Gerät …“ (Bedingung) und „Gerät … an / aus / umschalten“ stehen sie wie jedes andere Gerät zur Auswahl – auch ohne
+Kachel. So kann eine Regel z. B. nachts das Bewegungslicht dunkler schalten, solange „Nachtmodus“ an ist.
+
 ---
 
 ## Vorlagen

@@ -28,6 +28,7 @@
 #include "cerbo.h"
 #include "web_server.h"
 #include "board_crowpanel146.h"
+#include "bms.h"         // Befehl "renogy scan" (ohne Akkus leere Ersatzfunktion)
 #include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
 #if defined(BOARD_P4) && BOARD_P4
 // P4: WLAN und Bluetooth laufen im ESP32-C6 (ESP-Hosted). Dessen Firmware laesst sich vom P4 aus aktualisieren:
@@ -440,6 +441,8 @@ static void run(const char *cmd) {
     inetbox_debug_fan((uint16_t)atoi(cmd + 12));
   } else if (!strcmp(cmd, "inetbox")) {   // Truma iNet Box: alle Werte der Box roh (z. B. Lueften suchen)
     inetbox_debug();
+  } else if (!strcmp(cmd, "renogy scan")) {   // Renogy: Registerbereiche roh ins Debug-Log (Powerstation zuordnen)
+    bms_renogy_scan();
   } else if (!strcmp(cmd, "webpw")) {
     web_password_reset();
     log_printf("Zugangspasswort der Weboberflaeche ist wieder \"panelsat\" - beim naechsten Oeffnen ein neues festlegen.\n");
@@ -453,6 +456,7 @@ static void run(const char *cmd) {
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
+    if (WITH_BMS) log_printf("Renogy: renogy scan (Register des verbundenen Renogy-Geraets roh ins Log)\n");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28
     log_printf("Display: lcd (Stand), lcd takt 14, lcd puffer 20, lcd sync pclk 0, lcd speichern, lcd zurueck\n");
 #endif

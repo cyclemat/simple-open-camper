@@ -28,6 +28,8 @@
 #include "../zb_direct.h"
 #include "../shelly.h"
 #include "../wled.h"
+#include "../vswitch.h"
+#include "../truma_inetx.h"   // Ambiente-Licht der Aventa (kein MQTT)
 #include "../shelly_ble.h"
 #include "../ha_link.h"
 #include "../tailscale.h"
@@ -570,7 +572,7 @@ static void tile_event(lv_event_t *e) {
       ui_toast(ui_dev_gone_text(key));
       return;
     }
-    if (!zbd_is_key(key) && !z2m_connected()) {
+    if (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected()) {
       ui_toast("Keine Verbindung zum MQTT-Broker.");
       return;
     }
@@ -1274,7 +1276,7 @@ static std::string s_rc_key;              // Geraet mit offener Bedienseite ("" 
 static int s_rc_zone = 0;                 // Kuehlbox mit zwei Zonen: welche Zone (Wert antippen wechselt)
 static int s_rc_want = -1000;             // eingestellter, noch nicht gesendeter Wert
 static uint32_t s_rc_ms = 0, s_rc_act = 0;
-static lv_obj_t *s_rc_val = nullptr, *s_rc_sub = nullptr, *s_rc_cap = nullptr, *s_rc_btn[2] = {nullptr, nullptr};
+static lv_obj_t *s_rc_val = nullptr, *s_rc_sub = nullptr, *s_rc_cap = nullptr, *s_rc_btn[3] = {nullptr, nullptr, nullptr};
 
 // Victron-Geraet mit Schalter/Begrenzung (MultiPlus/Ladegeraet ueber den GX, Orion ueber den GX oder per Bluetooth)
 static bool rc_vic(const VictronInfo &v) {
@@ -1322,6 +1324,7 @@ static void rc_paint() {
     (lv_label_set_text)(s_rc_sub, sub.c_str());
     rc_btn_style(s_rc_btn[0], v.ac_on == 1, C_AMBER);
     rc_btn_style(s_rc_btn[1], v.dc_on == 1, C_AMBER);
+    rc_btn_style(s_rc_btn[2], v.usb_on == 1, C_AMBER);
     return;
   }
   if (rc_vic(v)) {
@@ -1387,7 +1390,7 @@ static void rc_step(int d) {
 
 static void rc_btn_cb(lv_event_t *e) {
   if (millis() - s_last_gesture < 400) return;
-  int x = (int)(intptr_t)lv_event_get_user_data(e);   // 0/1 Schalter (Ein/Aus bzw. AC/DC), 10 minus, 11 plus, 20 Zone
+  int x = (int)(intptr_t)lv_event_get_user_data(e);   // 0/1/2 Schalter (Ein/Aus bzw. AC/DC/USB), 10 minus, 11 plus, 20 Zone
   VictronInfo v;
   if (!ui_vic_get(s_rc_key, v)) return;
   s_rc_act = millis();
@@ -1405,6 +1408,7 @@ static void rc_btn_cb(lv_event_t *e) {
   }
   bool ok;
   if (rc_vic(v)) ok = v.can_mode && ui_vic_set_mode(s_rc_key, v.mode == 4 ? (v.mode_set == 0 ? 3 : v.mode_set == 2 ? 2 : 1) : 4);
+  else if (v.kind == VIC_PSTATION && x == 2) ok = bms_set_usb(v.mac, v.usb_on != 1);
   else if (v.kind == VIC_PSTATION) ok = bms_set_output(v.mac, x == 0, !((x == 0 ? v.ac_on : v.dc_on) == 1));
   else if (v.kind == VIC_HEATER) ok = bms_heater_cmd(v.mac, 0, v.ht_on == 1 ? 0 : 1);
   else ok = bms_fridge_cmd(v.mac, 0, v.fr_on == 1 ? 0 : 1);
@@ -1461,13 +1465,15 @@ static void round_ctl_build(const std::string &name) {
   lv_label_set_long_mode(s_rc_sub, LV_LABEL_LONG_DOT);
   lv_obj_set_style_text_align(s_rc_sub, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(s_rc_sub, LV_ALIGN_CENTER, 0, UI_RS(22));
-  s_rc_btn[0] = s_rc_btn[1] = nullptr;
+  s_rc_btn[0] = s_rc_btn[1] = s_rc_btn[2] = nullptr;
   if (v.kind == VIC_PSTATION) {
     lv_label_set_text(s_rc_cap, "Ladezustand");
-    if (v.can_ac) s_rc_btn[0] = rc_button(pg, "AC", UI_RS(104), UI_RS(56), 0, F_BODY);
-    if (v.can_dc) s_rc_btn[1] = rc_button(pg, "DC", UI_RS(104), UI_RS(56), 1, F_BODY);
-    if (s_rc_btn[0]) lv_obj_align(s_rc_btn[0], LV_ALIGN_CENTER, s_rc_btn[1] ? UI_RS(-58) : 0, UI_RS(82));
-    if (s_rc_btn[1]) lv_obj_align(s_rc_btn[1], LV_ALIGN_CENTER, s_rc_btn[0] ? UI_RS(58) : 0, UI_RS(82));
+    int nb = (v.can_ac ? 1 : 0) + (v.can_dc ? 1 : 0) + (v.can_usb ? 1 : 0), bw = nb > 2 ? 92 : 104, k = 0;
+    if (v.can_ac) s_rc_btn[0] = rc_button(pg, "AC", UI_RS(bw), UI_RS(56), 0, F_BODY);
+    if (v.can_dc) s_rc_btn[1] = rc_button(pg, "DC", UI_RS(bw), UI_RS(56), 1, F_BODY);
+    if (v.can_usb) s_rc_btn[2] = rc_button(pg, "USB", UI_RS(bw), UI_RS(56), 2, F_BODY);
+    for (lv_obj_t *b : s_rc_btn)   // nebeneinander, mittig
+      if (b) lv_obj_align(b, LV_ALIGN_CENTER, UI_RS((2 * k++ - (nb - 1)) * (bw + 8) / 2), UI_RS(82));
   } else if (rc_vic(v)) {
     if (v.can_limit) {
       lv_obj_align(rc_button(pg, "−", UI_RS(60), UI_RS(60), 10, F_TITLE), LV_ALIGN_CENTER, UI_RS(-118), UI_RS(-20));
@@ -2146,7 +2152,7 @@ bool ui_tile_set(const std::string &key, char what, int value) {
   }
 #endif
   ControlView v;
-  if (!z2m_get(key, v) || (!zbd_is_key(key) && !z2m_connected())) return false;
+  if (!z2m_get(key, v) || (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected())) return false;
   switch (what) {
     case 'b':
       if (!v.has_bri) return false;
@@ -2185,7 +2191,7 @@ bool ui_tile_action(const std::string &key, std::string *err) {
     if (err) *err = tr("Gerät nicht gefunden.");
     return false;
   }
-  if (!zbd_is_key(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul) braucht kein MQTT
+  if (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul), virtuelle Schalter: kein MQTT
     if (err) *err = tr("Keine Verbindung zum MQTT-Broker.");
     return false;
   }
@@ -2213,7 +2219,7 @@ bool ui_tile_switch(const std::string &key, bool on, std::string *err) {
     if (err) *err = tr("Gerät nicht gefunden.");
     return false;
   }
-  if (!zbd_is_key(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul) braucht kein MQTT
+  if (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul), virtuelle Schalter: kein MQTT
     if (err) *err = tr("Keine Verbindung zum MQTT-Broker.");
     return false;
   }
@@ -2587,7 +2593,7 @@ void ui_loop() {
 // Nur Geraete, die wirklich aus Zigbee2MQTT kommen, heissen "nicht in Zigbee2MQTT". Eingebautes Zigbee (H2-Modul),
 // Shelly (MQTT), Shelly per Bluetooth und WLED bekommen eigene Texte.
 static bool from_z2m(const std::string &key) {
-  return !zbd_is_key(key) && !shelly_is_key(key) && !shb_is_key(key) && !wled_is_key(key);
+  return !zbd_is_key(key) && !shelly_is_key(key) && !shb_is_key(key) && !wled_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key);
 }
 
 const char *ui_dev_missing_text(const std::string &key) {

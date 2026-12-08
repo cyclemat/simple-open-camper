@@ -3,6 +3,44 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.33 – 2026-12-08
+
+**Neu**
+- 🔋 **Renogy-Powerstations** (Renogy 500 „RPS5080AA-PCS-G1“ am BT-1/BT-2, Phoenix; RNGRPS…: PEX *(Beta)*): eigene
+  Geräteart unter **Power Stations** statt „Laderegler“ – Ladestand, Eingang/Ausgang gesamt, AC-/Solar-/USB-C-Eingang,
+  AC-/12-V-/USB-Ausgang, Restzeit, Temperatur. **AC, 12 V (DC) und USB schaltbar** (Panel, Web, Satellit). An einer
+  Renogy 500 getestet; schon eingerichtete Geräte stellen sich beim nächsten Abruf selbst um. Feldbelegung aus der
+  Renogy-App 1.10.86 (eigene Umsetzung).
+- 🔘 **Virtuelle Schalter** *(Beta)*: Schalter ohne Gerät (z. B. „Nachtmodus“), im Editor in der Geräteliste unter
+  **Virtuelle Schalter** anlegen, umbenennen und löschen (bis 16). Als Kachel antippbar, in **Regeln** als Auslöser,
+  Bedingung und Aktion (auch ohne Kachel), in Home Assistant als Schalter. Der Zustand bleibt nach einem Neustart erhalten.
+- 🔋 **Renogy Smart Shunt 500** (RNGSHUNT500…) *(Beta)*: Spannung, Strom, Ladestand, Kapazität, Temperatur, Zyklen.
+- 🔍 **Gemeinsame Bluetooth-Suche** im Editor *(Beta)*: neuer Reiter **Bluetooth-Suche** – eine Suche für Akkus,
+  Batteriewächter, Laderegler, Power Stations, Sensoren, Kühlboxen, Heizungen und Victron, nach Art gruppiert; nicht
+  erkannte Geräte dort von Hand zuordnen. Der Reiter **Akkus (BMS)** heißt jetzt **Akkus & Energie** und ist in
+  Akkus / Batteriewächter / Laden unterteilt; die Fachreiter zeigen nur noch die eingerichteten Geräte.
+- 💡 **Truma Aventa: Ambiente-Licht** *(Beta, an keiner Aventa getestet)*: als dimmbare Lampe „Aventa-Licht“ (Kachel,
+  Regeln, Home Assistant), sobald die Aventa ihr Licht meldet. Helligkeit (LightStep) ungeprüft.
+- 📖 Wiki: neue Seite **Renogy-Power-Stations**, Renogy-Seite um Smart Shunt 500 und Laderegler mit eigenem Bluetooth
+  ergänzt, Bluetooth-Suche, virtuelle Schalter (Weboberfläche, Regeln) und Aventa-Licht beschrieben (DE/EN).
+- 🔍 Serieller Befehl **`renogy scan`**: liest die Register eines Renogy-Geräts roh ins Protokoll (Diagnose für
+  unbekannte Geräte, bleibt dauerhaft drin).
+
+**Verbessert**
+- 🔋 **Renogy-Erkennung wie die Renogy-App** *(Beta)*: Laderegler und DC-DC-Lader mit eingebautem Bluetooth
+  (RNGRCC…, RNGRCB…, RNGRBC21…, REGO), Akkus mit eingebautem Bluetooth und alle Wechselrichter-Namen werden erkannt;
+  am BT-1/BT-2 ohne Modellantwort wird ein Wechselrichter gesucht (Adresse FF/01/20); alle RBC… gelten als DC-DC-Lader.
+- 🔋 Renogy-Akkus: Stromauflösung (0,1 A / 0,01 A) je Modell wie in der Renogy-App statt nach dem Namen *(Beta)*.
+- 🔋 Renogy-Laderegler: Ladephasen 9–14 (Bulk, Absorption, Ausgleich, Erhaltung …) werden angezeigt *(Beta)*.
+- 🔋 Renogy-DC-DC-Lader (DC-DC + MPPT): **Ladeleistung** aus Register 0x0109, Solarleistung aus Spannung × Strom *(Beta)*.
+- ❄️ **Truma iNet X / Aventa: stabilere Anmeldung** *(Beta)*: Geräteliste beim Vermittler holen und jedes Gerät einzeln
+  abfragen (statt Rundruf, der die Verbindung mit Antworten zuschüttet), Themen in Paketen zu 10 abonnieren, jede
+  Teil-Nachricht quittieren – nach den Erkenntnissen aus omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
+
+**Behoben**
+- 🔋 Bluetooth-Kacheln (Akkus, Renogy, Power Stations …) wurden bei jedem Abruf kurz halb durchsichtig („kein
+  Empfang“), bis der erste neue Wert kam – sie bleiben jetzt mit den letzten Werten deckend.
+
 ## 0.2.32 – 2026-12-08
 
 **Neu**

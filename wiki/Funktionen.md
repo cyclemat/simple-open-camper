@@ -60,6 +60,7 @@
   Cloud: Panel per Link-Anmeldung ins eigene Tailnet
 - 🧩 **[Regeln](Regeln)** *(Beta, P4, rundes Panel, Freenove 2,8")* – Automationen mit grafischen Bausteinen (Blockly) im
   Editor, z. B. Bewegungslicht, Licht per Taster, Dimmen per Taster, Akku-Warnung
+- 🔘 **Virtuelle Schalter** *(Beta)* – Schalter ohne Gerät (z. B. „Nachtmodus“) für Kacheln, Regeln und Home Assistant
 - 📱 **Nachrichten aufs Handy über ntfy** (am CrowPanel P4 getestet) – kostenlose App ohne Konto; was gemeldet wird,
   legen die [Regeln](Regeln#nachrichten-aufs-handy-ntfy) fest (Wiederholsperre, Nachtruhe)
 - 🚽 **Thetford iNDUS** *(Beta, ungetestet)* – Grau-/Schwarzwasser, Kartuschen und Meldungen per Bluetooth, siehe [Sensoren](Sensoren)

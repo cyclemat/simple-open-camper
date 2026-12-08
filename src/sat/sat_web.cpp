@@ -329,6 +329,7 @@ static void h_state() {
     o["sum"] = tr_parts(bms_value_text(x));
     if (x.can_ac) o["ac"] = x.ac_on;
     if (x.can_dc) o["dc"] = x.dc_on;
+    if (x.can_usb) o["usb"] = x.usb_on;
     if (x.dev == BMS_DEV_HEATER) {
       o["hon"] = x.ht_on;
       o["hmode"] = x.ht_mode;
@@ -546,7 +547,8 @@ static void h_bms() {
     return send_err("Das ging nicht");
   if (!d["fridge"].isNull() && !bms_fridge_cmd(d["fridge"]["mac"] | "", d["fridge"]["what"] | -1, d["fridge"]["value"] | 0))
     return send_err("Das ging nicht");
-  if (!d["output"].isNull() && !bms_set_output(d["output"]["mac"] | "", d["output"]["ac"] | true, d["output"]["on"] | false))
+  if (!d["output"].isNull() && !((d["output"]["usb"] | false) ? bms_set_usb(d["output"]["mac"] | "", d["output"]["on"] | false)
+                                      : bms_set_output(d["output"]["mac"] | "", d["output"]["ac"] | true, d["output"]["on"] | false)))
     return send_err("Dieses Gerät lässt sich nicht schalten");
   if (d["ef_uid"].is<const char *>()) bms_ef_set_uid(d["ef_uid"].as<const char *>());
   if (!d["ef_login"].isNull()) {

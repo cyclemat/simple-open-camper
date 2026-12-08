@@ -136,6 +136,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [Bluetti](PS-Bluetti)
   - [BrightEMS (Fossibot, AFERIY …)](PS-BrightEMS)
   - [EcoFlow](PS-EcoFlow)
+  - [Renogy](PS-Renogy)
 - **Sensoren**
   - [Bedienung und Geräteliste](Sensoren)
   - [BTHome](Sensor-BTHome)

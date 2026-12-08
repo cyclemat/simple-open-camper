@@ -465,6 +465,8 @@ bool victron_from_bms(const BmsInfo &b, VictronInfo &v) {
       v.dc_on = b.dc_on;
       v.can_ac = b.can_ac;
       v.can_dc = b.can_dc;
+      v.usb_on = b.usb_on;
+      v.can_usb = b.can_usb;
       v.remaining_min = b.remain_min;
       v.power_w = isfinite(b.ps_in_w) && isfinite(b.ps_out_w) ? b.ps_in_w - b.ps_out_w : NAN;
       return true;

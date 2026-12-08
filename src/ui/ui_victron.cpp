@@ -362,8 +362,8 @@ struct VicDlg {
   lv_obj_t *mode_btn[4] = {nullptr};
   int mode_val[4] = {0};
   int nmode = 0;
-  // Power Station: AC-/DC-Ausgang schalten (bms_set_output)
-  lv_obj_t *ps_btn[2][2] = {{nullptr, nullptr}, {nullptr, nullptr}};
+  // Power Station: AC-/DC-/USB-Ausgang schalten (bms_set_output, bms_set_usb)
+  lv_obj_t *ps_btn[3][2] = {{nullptr, nullptr}, {nullptr, nullptr}, {nullptr, nullptr}};
   // Dieselheizung/Kuehlbox: Ein/Aus-Knoepfe, Anzeige Stufe/Soll je Zeile (Heizung: 0 Stufe, 1 Temperatur; Box: Zonen)
   lv_obj_t *hf_pwr[2] = {nullptr, nullptr};
   lv_obj_t *hf_val[2] = {nullptr, nullptr};
@@ -516,7 +516,7 @@ static void ps_cb(lv_event_t *e) {
   int x = (int)(intptr_t)lv_event_get_user_data(e);   // Ausgang * 2 + (0 ein, 1 aus)
   int which = x / 2;
   bool on = (x % 2) == 0;
-  if (bms_set_output(s_v->mac, which == 0, on)) {
+  if (which == 2 ? bms_set_usb(s_v->mac, on) : bms_set_output(s_v->mac, which == 0, on)) {
     ps_show(which, on ? 1 : 0);
     ui_toast("Wird geschaltet – die Power Station meldet den neuen Zustand gleich.");
   } else {
@@ -525,9 +525,9 @@ static void ps_cb(lv_event_t *e) {
 }
 
 static void ps_build(lv_obj_t *card, const VictronInfo &v) {
-  const char *name[2] = {"AC-Ausgang", "DC-Ausgang"};
-  bool can[2] = {v.can_ac, v.can_dc};
-  for (int w = 0; w < 2; w++) {
+  const char *name[3] = {"AC-Ausgang", "DC-Ausgang", "USB-Ausgang"};
+  bool can[3] = {v.can_ac, v.can_dc, v.can_usb};
+  for (int w = 0; w < 3; w++) {
     if (!can[w]) continue;
     lv_obj_t *r = lv_obj_create(card);
     ui_plain(r);
@@ -541,6 +541,7 @@ static void ps_build(lv_obj_t *card, const VictronInfo &v) {
   }
   ps_show(0, v.ac_on);
   ps_show(1, v.dc_on);
+  ps_show(2, v.usb_on);
 }
 
 // ---------------------------------------------------------------- Dieselheizung / Kuehlbox bedienen
@@ -1203,6 +1204,7 @@ void ui_vic_update() {
   if (v.kind == VIC_PSTATION) {
     ps_show(0, v.ac_on);
     ps_show(1, v.dc_on);
+    ps_show(2, v.usb_on);
   }
   if (v.kind == VIC_HEATER || v.kind == VIC_FRIDGE) {
     hf_show(v);
