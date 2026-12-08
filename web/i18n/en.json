@@ -1803,5 +1803,6 @@
  "links": "left",
  "Relais an den NC-Kontakten (Ruhe = an, empfohlen)": "Relays on the NC contacts (rest = on, recommended)",
  "trocken": "dry",
- "nass": "wet"
+ "nass": "wet",
+ "H2-Steckplatz: bt-modul-h2-komplett.bin aus dem Beta-Bau per USB-C am Modul aufspielen; zurück zu Zigbee mit der Zigbee-Firmware.": "H2 slot: flash bt-modul-h2-komplett.bin from the beta build via USB-C on the module; back to Zigbee with the Zigbee firmware."
 }

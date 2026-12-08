@@ -2743,4 +2743,10 @@
 {"Kartusche fast leer", "Cartridge almost empty"},
 {"Kartuschen passen nicht zusammen", "Cartridges do not match"},
 {"Der Steckplatz ist dem BT-Modul zugewiesen – erst das BT-Modul ausschalten oder andere Pins wählen", "The slot is assigned to the BT module – switch the BT module off first or choose other pins"},  // src/webserver.cpp
+{"RX- und TX-Pin für das BT-Modul einstellen", "Set the RX and TX pin for the BT module"},  // src/btmod_hci.cpp
+{"Keine freie serielle Schnittstelle für das BT-Modul", "No free serial port for the BT module"},  // src/btmod_hci.cpp
+{"Serielle Schnittstelle für das BT-Modul lässt sich nicht öffnen", "Cannot open the serial port for the BT module"},  // src/btmod_hci.cpp
+{"Wartet auf den Start von Bluetooth", "Waiting for Bluetooth to start"},  // src/btmod_hci.cpp
+{"Keine Antwort vom Modul (UART%d, RX %d, TX %d) – Verdrahtung, Pins am Modul („pins“) und Firmware prüfen", "No answer from the module (UART%d, RX %d, TX %d) – check wiring, pins on the module (“pins”) and firmware"},  // src/btmod_hci.cpp
+{"%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche", "%s – UART%d, %lu packets received, %lu sent, %lu dropped, %lu resyncs"},  // src/btmod_hci.cpp
 // clang-format on

@@ -22,6 +22,7 @@
 #include "host/ble_hs_mbuf.h"
 #include "nimble/hci_common.h"
 #include "nimble/transport.h"
+#include "i18n/i18n.h"
 #include "rs485.h"
 #include "settings.h"
 
@@ -215,12 +216,12 @@ bool btmod_hci_begin(int8_t rx, int8_t tx) {
   if (s_failed) return false;
   s_failed = true;
   if (rx < 0 || tx < 0 || rx == tx) {
-    s_err = "RX- und TX-Pin für das BT-Modul einstellen";
+    s_err = tr("RX- und TX-Pin für das BT-Modul einstellen");
     return false;
   }
   int u = rs485_free_uart(rx, tx);
   if (u < 1) {
-    s_err = "Keine freie serielle Schnittstelle für das BT-Modul";
+    s_err = tr("Keine freie serielle Schnittstelle für das BT-Modul");
     return false;
   }
   uart_config_t c = {};
@@ -233,7 +234,7 @@ bool btmod_hci_begin(int8_t rx, int8_t tx) {
   if (uart_driver_install((uart_port_t)u, 4096, 2048, 0, nullptr, 0) != ESP_OK ||
       uart_param_config((uart_port_t)u, &c) != ESP_OK || uart_set_pin((uart_port_t)u, tx, rx, -1, -1) != ESP_OK) {
     uart_driver_delete((uart_port_t)u);
-    s_err = "Serielle Schnittstelle für das BT-Modul lässt sich nicht öffnen";
+    s_err = tr("Serielle Schnittstelle für das BT-Modul lässt sich nicht öffnen");
     return false;
   }
   gpio_set_pull_mode((gpio_num_t)rx, GPIO_PULLUP_ONLY);   // offene Leitung soll nicht rauschen
@@ -257,14 +258,14 @@ uint32_t btmod_hci_packets() { return s_rx_pk; }
 
 std::string btmod_hci_status() {
   if (s_failed) return s_err;
-  if (!s_on) return btm_boot() ? "Wartet auf den Start von Bluetooth" : "Aus";
+  if (!s_on) return btm_boot() ? tr("Wartet auf den Start von Bluetooth") : tr("Aus");
   char b[200];
   if (!s_rx_bytes) {
-    snprintf(b, sizeof(b), "Keine Antwort vom Modul (UART%d, RX %d, TX %d) – Verdrahtung, Pins am Modul („pins“) und Firmware prüfen",
+    snprintf(b, sizeof(b), tr("Keine Antwort vom Modul (UART%d, RX %d, TX %d) – Verdrahtung, Pins am Modul („pins“) und Firmware prüfen"),
              s_uart, s_rx, s_tx);
   } else {
-    snprintf(b, sizeof(b), "%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche",
-             ble_hs_synced() ? "Verbunden" : "Verbinde …", s_uart, (unsigned long)s_rx_pk.load(),
+    snprintf(b, sizeof(b), tr("%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche"),
+             ble_hs_synced() ? tr("Verbunden") : tr("Verbinde …"), s_uart, (unsigned long)s_rx_pk.load(),
              (unsigned long)s_tx_pk.load(), (unsigned long)s_drop.load(), (unsigned long)s_sync_lost.load());
   }
   return b;
