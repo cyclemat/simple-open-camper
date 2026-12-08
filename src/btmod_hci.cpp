@@ -1,11 +1,13 @@
 // Externes BT-Modul als Funkteil des Panels (Beta, Stufe 2) – Beschreibung in btmod.h.
 //
-// Der Bluetooth-Stack des Panels (NimBLE-Host im P4) gibt jedes Funkkommando ueber vier Funktionen an den Funkchip
-// weiter (ble_transport_ll_init/deinit, ble_transport_to_ll_cmd_impl/acl_impl, sonst in esp-hosted fuer den C6). Der
-// Linker leitet sie hierher um (-Wl,--wrap=..., p4/ und p4-sock32/platformio.ini). Ist das BT-Modul eingeschaltet
-// (Einstellung btm_on, wirkt nach Neustart), gehen die Pakete als HCI (H4) ueber eine normale UART-Leitung an den Mini,
-// sonst unveraendert an den C6. Damit laufen Suche UND Verbindungen (Akkus, Truma, Hymer, …) ueber das Modul, ohne dass
-// eine Geraete-Auswertung etwas davon merkt.
+// Der Bluetooth-Stack des Panels (NimBLE-Host) gibt jedes Funkkommando ueber vier Funktionen an den Funkteil weiter
+// (ble_transport_ll_init/deinit, ble_transport_to_ll_cmd_impl/acl_impl – beim P4 in esp-hosted fuer den C6, beim S3 an
+// den eingebauten Controller). Der Linker leitet sie hierher um (-Wl,--wrap=..., platformio.ini). Ist das BT-Modul
+// eingeschaltet (Einstellung btm_on, wirkt nach Neustart), gehen die Pakete als HCI (H4) ueber eine normale
+// UART-Leitung an das Modul, sonst unveraendert an den eigenen Funkteil. Damit laufen Suche UND Verbindungen (Akkus,
+// Truma, Hymer, …) ueber das Modul, ohne dass eine Geraete-Auswertung etwas davon merkt.
+// Panels mit eingebautem Controller (S3, BTMOD_HCI_CTRL): der Controller wird dann gar nicht gestartet und sein
+// Speicher freigegeben (esp_bt_controller_* und esp_nimble_hci_* ebenfalls umgeleitet).
 //
 // Empfangsteil nach dem Beispiel bleprph_host_only_uart/mcu_host/main/uart_driver.c aus espressif/esp-hosted-mcu
 // (SPDX-License-Identifier: Unlicense OR CC0-1.0), angepasst: Schnittstelle/Pins zur Laufzeit, Zaehler, kein assert.
@@ -25,6 +27,9 @@
 #include "i18n/i18n.h"
 #include "rs485.h"
 #include "settings.h"
+#if defined(BTMOD_HCI_CTRL)
+#include "esp_bt.h"
+#endif
 
 extern "C" {
 void __real_ble_transport_ll_init(void);
@@ -38,6 +43,13 @@ const uint8_t H4_CMD = 0x01, H4_ACL = 0x02, H4_EVT = 0x04;
 const int EVT_HDR = 2;
 const int H4_BUF = 1026;
 const int ACL_MAX = H4_BUF - 1 - BLE_HCI_DATA_HDR_SZ;
+// Mit eingebautem Controller (S3) haelt der Host vor jedem Befehl ein Byte fuer den H4-Typ frei (ble_hs_hci_cmd.c)
+#if defined(CONFIG_BT_CONTROLLER_ENABLED) && CONFIG_BT_CONTROLLER_ENABLED && \
+    !(defined(SOC_ESP_NIMBLE_CONTROLLER) && SOC_ESP_NIMBLE_CONTROLLER)
+const int CMD_OFS = 1;
+#else
+const int CMD_OFS = 0;
+#endif
 
 bool s_on = false;        // Modul ist der Funkteil (seit dem Start)
 bool s_failed = false;    // Start nicht moeglich (Pins/Schnittstelle) – Grund in s_err
@@ -180,9 +192,9 @@ extern "C" void __wrap_ble_transport_ll_deinit(void) {
 extern "C" int __wrap_ble_transport_to_ll_cmd_impl(void *buf) {
   if (!s_on) return __real_ble_transport_to_ll_cmd_impl(buf);
   uint8_t data[260];
-  int len = 3 + ((uint8_t *)buf)[2];
+  int len = 3 + ((uint8_t *)buf)[CMD_OFS + 2];
   data[0] = H4_CMD;
-  memcpy(data + 1, buf, len);
+  memcpy(data + 1, (uint8_t *)buf + CMD_OFS, len);
   send(data, len + 1);
 #if MYNEWT_VAL(MP_RUNTIME_ALLOC)
   ble_transport_free(BLE_HCI_CMD, buf);
@@ -238,6 +250,10 @@ bool btmod_hci_begin(int8_t rx, int8_t tx) {
     return false;
   }
   gpio_set_pull_mode((gpio_num_t)rx, GPIO_PULLUP_ONLY);   // offene Leitung soll nicht rauschen
+#if defined(BTMOD_HCI_CTRL)
+  // Eingebauter Controller bleibt aus (Umschalten wirkt ohnehin erst nach einem Neustart): Speicher freigeben
+  esp_bt_controller_mem_release(ESP_BT_MODE_BTDM);
+#endif
   s_uart = u;
   s_rx = rx;
   s_tx = tx;
@@ -270,8 +286,37 @@ std::string btmod_hci_status() {
   }
   return b;
 }
+#if defined(BTMOD_HCI_CTRL)
+// Eingebauter Controller (S3): mit Modul nicht starten – NimBLEDevice::init ruft diese Funktionen selbst auf
+extern "C" {
+esp_err_t __real_esp_bt_controller_init(esp_bt_controller_config_t *cfg);
+esp_err_t __real_esp_bt_controller_enable(esp_bt_mode_t mode);
+esp_err_t __real_esp_bt_controller_disable(void);
+esp_err_t __real_esp_bt_controller_deinit(void);
+esp_err_t __real_esp_nimble_hci_init(void);
+esp_err_t __real_esp_nimble_hci_deinit(void);
+esp_err_t __real_esp_ble_tx_power_set(esp_ble_power_type_t t, esp_power_level_t l);
+esp_power_level_t __real_esp_ble_tx_power_get(esp_ble_power_type_t t);
+esp_err_t __wrap_esp_bt_controller_init(esp_bt_controller_config_t *cfg) {
+  return s_on ? ESP_OK : __real_esp_bt_controller_init(cfg);
+}
+esp_err_t __wrap_esp_bt_controller_enable(esp_bt_mode_t mode) {
+  return s_on ? ESP_OK : __real_esp_bt_controller_enable(mode);
+}
+esp_err_t __wrap_esp_bt_controller_disable(void) { return s_on ? ESP_OK : __real_esp_bt_controller_disable(); }
+esp_err_t __wrap_esp_bt_controller_deinit(void) { return s_on ? ESP_OK : __real_esp_bt_controller_deinit(); }
+esp_err_t __wrap_esp_nimble_hci_init(void) { return s_on ? ESP_OK : __real_esp_nimble_hci_init(); }
+esp_err_t __wrap_esp_nimble_hci_deinit(void) { return s_on ? ESP_OK : __real_esp_nimble_hci_deinit(); }
+esp_err_t __wrap_esp_ble_tx_power_set(esp_ble_power_type_t t, esp_power_level_t l) {
+  return s_on ? ESP_OK : __real_esp_ble_tx_power_set(t, l);
+}
+esp_power_level_t __wrap_esp_ble_tx_power_get(esp_ble_power_type_t t) {
+  return s_on ? ESP_PWR_LVL_P9 : __real_esp_ble_tx_power_get(t);
+}
+}
+#endif
 #elif defined(BTMOD_HCI_WRAP)
-// Linker-Umleitung aktiv, aber ohne BT-Modul gebaut: alles unveraendert an den C6
+// Linker-Umleitung aktiv, aber ohne BT-Modul gebaut: alles unveraendert an den eigenen Funkteil
 struct os_mbuf;
 extern "C" {
 void __real_ble_transport_ll_init(void);
@@ -283,4 +328,25 @@ void __wrap_ble_transport_ll_deinit(void) { __real_ble_transport_ll_deinit(); }
 int __wrap_ble_transport_to_ll_cmd_impl(void *buf) { return __real_ble_transport_to_ll_cmd_impl(buf); }
 int __wrap_ble_transport_to_ll_acl_impl(struct os_mbuf *om) { return __real_ble_transport_to_ll_acl_impl(om); }
 }
+#if defined(BTMOD_HCI_CTRL)
+#include "esp_bt.h"
+extern "C" {
+esp_err_t __real_esp_bt_controller_init(esp_bt_controller_config_t *cfg);
+esp_err_t __real_esp_bt_controller_enable(esp_bt_mode_t mode);
+esp_err_t __real_esp_bt_controller_disable(void);
+esp_err_t __real_esp_bt_controller_deinit(void);
+esp_err_t __real_esp_nimble_hci_init(void);
+esp_err_t __real_esp_nimble_hci_deinit(void);
+esp_err_t __real_esp_ble_tx_power_set(esp_ble_power_type_t t, esp_power_level_t l);
+esp_power_level_t __real_esp_ble_tx_power_get(esp_ble_power_type_t t);
+esp_err_t __wrap_esp_bt_controller_init(esp_bt_controller_config_t *cfg) { return __real_esp_bt_controller_init(cfg); }
+esp_err_t __wrap_esp_bt_controller_enable(esp_bt_mode_t mode) { return __real_esp_bt_controller_enable(mode); }
+esp_err_t __wrap_esp_bt_controller_disable(void) { return __real_esp_bt_controller_disable(); }
+esp_err_t __wrap_esp_bt_controller_deinit(void) { return __real_esp_bt_controller_deinit(); }
+esp_err_t __wrap_esp_nimble_hci_init(void) { return __real_esp_nimble_hci_init(); }
+esp_err_t __wrap_esp_nimble_hci_deinit(void) { return __real_esp_nimble_hci_deinit(); }
+esp_err_t __wrap_esp_ble_tx_power_set(esp_ble_power_type_t t, esp_power_level_t l) { return __real_esp_ble_tx_power_set(t, l); }
+esp_power_level_t __wrap_esp_ble_tx_power_get(esp_ble_power_type_t t) { return __real_esp_ble_tx_power_get(t); }
+}
+#endif
 #endif
