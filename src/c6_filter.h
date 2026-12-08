@@ -18,7 +18,9 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#if __has_include("app_config.h")   // Victron Edition hat keine app_config.h
 #include "app_config.h"
+#endif
 
 #if defined(BOARD_P4) && BOARD_P4
 #define WITH_C6_FILTER 1

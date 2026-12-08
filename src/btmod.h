@@ -6,7 +6,9 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string>
+#if __has_include("app_config.h")   // Victron Edition hat keine app_config.h
 #include "app_config.h"
+#endif
 #include <ArduinoJson.h>
 
 struct BtAdv {

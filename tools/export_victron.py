@@ -28,7 +28,10 @@ FILES = [
     "src/fonts/font_icons_24.c",
     "src/ui/theme.h", "src/user_icons.h", "src/lv_psram_alloc.c",   # user_icons.h: theme.h bindet sie ein (im Display aus)
     # Power Stations (bms_ps.inc) mit EcoFlow-Verschluesselung (micro-ecc), Version, Updater, Satelliten-Kopfdateien
-    "src/bms_ps.inc", "src/soc_version.h", "src/updater_link.cpp", "src/updater_link.h", "src/panelsat_pair.h",
+    # truma.cpp/truma_inetx.cpp binden diese ein (im Display aus bzw. nur Kopfdatei mit Ersatzfunktionen)
+    "src/truma_inetbox.cpp", "src/truma_inetbox.h", "src/freshjet.h", "src/carawater.h", "src/seelevel.h", "src/blesens.h",
+    "src/c6_filter.h", "src/btmod.h", "src/heat_ext.h",
+    "src/bms_ps.inc", "src/bms_indus.inc", "src/soc_version.h", "src/updater_link.cpp", "src/updater_link.h", "src/panelsat_pair.h",
     "src/sat/sat_config.h", "src/sat/sat_io.h",
     "src/third_party/uecc_ef.c", "src/third_party/uecc_ef.h", "src/third_party/ecoflow/ef_keydata.h",
     "src/third_party/micro-ecc/LICENSE.txt", "src/third_party/README.md", "src/third_party/ecoflow/LICENSE-Apache-2.0.txt", "src/third_party/micro-ecc/curve-specific.inc",
@@ -159,12 +162,25 @@ build_flags = ${env:cyd-victron-en.build_flags}
     -DSAT_LCD_DEFAULT=3
 """
 
+# Waveshare 7" der Victron Edition: eigener Stand (export_victron_ws7.py), nicht die gemeinsame Versionsnummer
+WS7_VERSION = "0.2.11"
+
 GITIGNORE = """\
 .pio/
 .vscode/
 src/generated/
 *.log
 __pycache__/
+# lokale Kopien der zuletzt gebauten Firmware (tools/upload_wait.py)
+release/lokal/
+# Waveshare 7" (eigenes Projekt in waveshare/): beim Bauen erzeugt
+waveshare/src/generated/
+waveshare/release/lokal/
+waveshare/sdkconfig.*
+# vom ESP-Komponentenmanager beim Bauen geladen (wie im Hauptprojekt)
+waveshare/.dummy/
+waveshare/managed_components/
+waveshare/dependencies.lock
 """
 
 WORKFLOW = """\
@@ -366,7 +382,7 @@ def write_flasher():
                                ("manifest-ws7.json", "Simple Open Camper – Victron Edition 7\" (Waveshare ESP32-S3)", "victron-display-ws7.bin")):
         manifest = {
             "name": title,
-            "version": ver,
+            "version": WS7_VERSION if "ws7" in binf else ver,   # Waveshare 7" wird getrennt gepflegt
             "new_install_prompt_erase": True,
             "builds": [{"chipFamily": "ESP32-S3" if "ws7" in binf else "ESP32",
                         "parts": [{"path": "release/" + binf, "offset": 0}]}],

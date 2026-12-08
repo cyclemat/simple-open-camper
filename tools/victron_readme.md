@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Gas-Mopeka-2E7D32" alt="Mopeka">
   <img src="https://img.shields.io/badge/Cloud-keine-brightgreen" alt="Ohne Cloud">
   <img src="https://img.shields.io/badge/Lizenz-PolyForm%20Noncommercial-blue" alt="Lizenz PolyForm Noncommercial">
-  <img src="https://img.shields.io/badge/Version-0.2.7-F3A43B" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.33-F3A43B" alt="Version">
 </p>
 
 > Die schlanke Ausgabe von Simple Open Camper (S.O.C.) für alle, die **Victron, Gas und Akkus** sehen und bedienen
@@ -52,7 +52,7 @@ Beide laufen. Funktionen mit *(Beta)* sind eingebaut, aber **noch nicht an echte
 Rückmeldungen und Fotos sind sehr willkommen (siehe [Fehler und Wünsche](#-fehler-und-wünsche)).
 
 > ⚠️ **CYD: Der Speicher ist voll.** Das CYD (ESP32 ohne PSRAM) ist mit den jetzigen Funktionen am Limit – der
-> Programmspeicher ist zu 83 % belegt, im Betrieb bleiben nur rund 20 KB Arbeitsspeicher frei. **Neue Funktionen kommen
+> Programmspeicher ist zu 87 % belegt, im Betrieb bleiben nur rund 20 KB Arbeitsspeicher frei. **Neue Funktionen kommen
 > deshalb nicht mehr aufs CYD** (ein Versuch mit einer GX-Übersicht als eigene Seite ließ es neu starten). Es bekommt
 > weiter Fehlerbehebungen. Wer mehr will: das **Waveshare 7"** oder im großen Projekt
 > [Simple Open Camper](https://github.com/cyclemat/simple-open-camper) das **Freenove 2,8" Touch** (ESP32-S3 mit 8 MB PSRAM,
@@ -77,12 +77,14 @@ Rückmeldungen und Fotos sind sehr willkommen (siehe [Fehler und Wünsche](#-feh
 | 🌡️ **SwitchBot** *(Beta)* | Thermo-Hygrometer Meter, Meter Plus, Outdoor Meter per Bluetooth: Temperatur, Luftfeuchte, Batterie – **ungetestet** |
 | ⚖️ **Senso4s** *(Beta)* | Gasflaschen-Waage Basic/Plus per Bluetooth – Füllstand in % und kg – **ungetestet** |
 | 🛢️ **Mopeka** | Gasflaschen und Tanks per Bluetooth (Pro Check, Pro Plus, Pro Check Universal/H2O, Pro-200, TD40/TD200, Lippert BottleCheck, Check Standard/XL), bis zu 4 Sensoren |
-| 📶 **Victron Bluetooth** | SmartSolar, SmartShunt/BMV, Orion/DC-DC, Blue Smart/Phoenix Smart Ladegeräte – „Instant Readout“, auch ganz ohne Cerbo |
+| 📶 **Victron Bluetooth** | SmartSolar, SmartShunt/BMV, Orion/DC-DC, Blue Smart/Phoenix Smart Ladegeräte, Phoenix Inverter Smart *(Beta)* – „Instant Readout“, auch ganz ohne Cerbo |
 | 🔋 **Akkus per Bluetooth** | Super B, Power Quarry/Shentec, Daly/Bulltron, JBD/Xiaoxiang, CS-BATTERIES (Beta), JK-BMS, LiTime/Redodo/PowerQueen, Renogy, Eco-Worthy, ANT, Vatrer: Ladezustand, Spannung, Strom, Temperatur, Zellen – nur lesen |
 | ☀️ **Renogy per Bluetooth** | Laderegler (Rover/Wanderer/Adventurer mit BT-1/BT-2), DC-DC-Lader, Wechselrichter, Smart Shunt 300 – Solarleistung, Ladephase, Ertrag, Batterie – nur lesen |
 | 🔌 **Power Stations** (ungetestet) | Bluetti, Allpowers, Anker SOLIX, EcoFlow: Ladezustand, Leistung rein/raus – AC- und DC-Ausgang schaltbar |
 | 🎛️ **MultiPlus steuern** | Netzstrom-Begrenzung (− / +) und Schalter (Ein, Aus, Nur Laden, Nur Wechselrichter); eigenständige Ladegeräte: Begrenzung und Ein/Aus |
 | 🔌 **Orion bedienen** *(Beta)* | Orion XS / Orion Smart **ein- und ausschalten** und den **Ladestrom (max.)** einstellen – direkt per Bluetooth (PIN aus VictronConnect) oder über den Cerbo GX (Ein/Aus) – **ungetestet** |
+| 🔌 **Phoenix Inverter bedienen** *(Beta)* | Phoenix Inverter Smart **Ein / Aus / ECO** – direkt per Bluetooth (PIN aus VictronConnect) – **ungetestet** |
+| 💡 **Shelly per Bluetooth** *(Beta)* | Shelly Plus/Pro/Gen3/Gen4 **schalten** ohne WLAN (bis 8 Geräte); **Plus Uni** mit Spannung, Temperatur, Feuchte und Eingängen – ab Werk aus – **ungetestet** |
 | 🧩 **Nur echte Werte** | Kacheln entstehen automatisch – nur für Geräte, die wirklich Werte liefern. Keine leeren Kacheln |
 | 🚦 **Ampel-LED** | Die RGB-LED auf der Rückseite zeigt Batterie oder Gas: bis 10 % rot, bis 50 % orange, darüber grün |
 | 👆 **Bedienung** | 4 oder 2 Kacheln pro Seite, Wischen zum Blättern, Antippen zum Bedienen, Dimmen nach Wunsch |
@@ -470,6 +472,15 @@ und dem Wörterbuch `tools/i18n/vicdisp_en.json` (`tools/i18n_page.py`).
 Der erste Build lädt Framework und Werkzeuge in `.pio/packages` (eigener Paketordner) und dauert entsprechend.
 Eigenes Startbild: `splash_cyd.jpg` (320×240, JPEG „baseline“) in den Projektordner legen.
 
+**Waveshare 7" selbst bauen:** Der Quellcode liegt im Ordner [`waveshare/`](waveshare/), einem eigenen
+PlatformIO-Projekt mit eigenem Paketordner (`waveshare/.pio/packages`). Der erste Build lädt die Werkzeuge und baut
+das Arduino-Framework einmal neu, das dauert. Danach stören sich CYD und Waveshare nicht mehr: Ein Wechsel löst keinen
+Framework-Neubau aus.
+
+```
+pio run -d waveshare -t upload         # Waveshare 7" (nur Deutsch)
+```
+
 ## ❓ Häufige Fragen
 
 - **Seite öffnet sich nicht von selbst?** Am Handy das WLAN „SOC-Victron-…“ einmal *vergessen* und neu
@@ -500,7 +511,8 @@ bleibt das Log auch über einen Absturz oder Neustart hinweg erhalten; Waveshare
 
 **Simple Open Camper – Victron Edition**: lean firmware for the ESP32-2432S028R "Cheap Yellow Display" ([buy on Amazon](https://link.amazon/B00jjmvuF)) and the Waveshare 7" – shows all Victron values, gas levels and batteries as tiles –
 from a Cerbo GX via WiFi (MQTT on LAN, auto-discovery, optional), from Victron devices via Bluetooth (Instant
-Readout) and from Truma LevelControl and Mopeka gas/tank sensors via Bluetooth; SuperSense and Simarine STRx tank sensors (open or with the sensor's own key, no app key needed), Ruuvi and SwitchBot climate sensors as untested beta. Tap a
+Readout, incl. Phoenix Inverter Smart as beta – on/off/ECO via Bluetooth with the VictronConnect PIN); Shelly Plus/Pro/Gen3/Gen4 relays can be switched via Bluetooth
+(beta, off by default), the Shelly Plus Uni also shows voltage, temperature/humidity and inputs and from Truma LevelControl and Mopeka gas/tank sensors via Bluetooth; SuperSense and Simarine STRx tank sensors (open or with the sensor's own key, no app key needed), Ruuvi and SwitchBot climate sensors as untested beta. Tap a
 tile to set the MultiPlus input current limit and mode; Orion XS/Smart can be switched on/off and their maximum charging
 current set (beta, via Bluetooth with the VictronConnect PIN, default 000000, or on/off via the Cerbo GX). Note: the
 Instant Readout key only reads values; switching needs the Bluetooth pairing PIN (only enter it if you changed it in
@@ -508,7 +520,9 @@ VictronConnect). Setup: join WiFi `SOC-Victron-XXXXXX` (default password
 `panelsat`), the setup page opens automatically (captive portal, http://4.3.2.1/), set your own access password
 (web UI), then your WiFi. The setup WiFi password is separate (default `panelsat`, can be changed or switched off).
 Emergency: power-cycle 3× quickly = setup WiFi on, 5× = reset WiFi and both passwords. Build with
-PlatformIO: `pio run -t upload` (German) or `pio run -e cyd-victron-en -t upload` (English).
+PlatformIO: `pio run -t upload` (German) or `pio run -e cyd-victron-en -t upload` (English). Waveshare 7": source in
+`waveshare/` (separate PlatformIO project with its own package folder, so CYD and Waveshare builds don't trigger a
+framework rebuild of each other): `pio run -d waveshare -t upload`.
 
 **Home Assistant (planned):** the display will report its **local** Bluetooth devices to HA via MQTT discovery
 and show HA values as tiles. No data loop: values it already receives via MQTT (Cerbo GX) are not reported, values

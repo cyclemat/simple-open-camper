@@ -2,9 +2,9 @@
 
 Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet – Rückmeldungen willkommen.
 
-## 0.2.32 – 2026-12-08
+## 0.2.33 – 2026-12-08
 
-CYD 2,8" mit Firmware 0.2.32 (gleicher Stand wie Simple Open Camper). Das Waveshare 7" bleibt auf 0.2.11.
+CYD 2,8" mit Firmware 0.2.33 (gleicher Stand wie Simple Open Camper). Das Waveshare 7" bleibt auf 0.2.11.
 
 **Neu**
 - 📟 **Alternativ-Firmware für CYDs mit ST7789-Display** *(Beta)* – manche CYDs haben statt des ILI9341 einen ST7789
@@ -14,11 +14,16 @@ CYD 2,8" mit Firmware 0.2.32 (gleicher Stand wie Simple Open Camper). Das Wavesh
 **Verbessert**
 - 📟 **CYD mit USB-C („CYD2USB“)** – das Display wird beim Start erkannt; vorher war das Bild farblos, gespiegelt und
   gedreht. Am CYD2USB geprüft.
-- 🔋 Stand des Hauptprojekts 0.2.32: Verbesserungen und Fehlerbehebungen bei Akkus (BMS), Truma, Mopeka und Shelly per
+- 🔋 **Renogy** *(Beta, am Victron-Display nicht getestet)*: Renogy-Powerstations (Renogy 500 am BT-1/BT-2, PEX) mit
+  Ladestand und Leistungen, Smart Shunt 500, Erkennung wie die Renogy-App (Laderegler und DC-DC-Lader mit eigenem
+  Bluetooth).
+- 🔋 Stand des Hauptprojekts 0.2.33: Verbesserungen und Fehlerbehebungen bei Akkus (BMS), Mopeka und Shelly per
   Bluetooth – Einzelheiten im [Changelog von Simple Open Camper](https://github.com/cyclemat/simple-open-camper/blob/main/CHANGELOG.md).
   Am Victron-Display noch nicht getestet *(Beta)*.
 
 **Behoben**
+- 🔋 Akku- und Renogy-Werte galten bei jedem Abruf kurz als veraltet („kein Empfang“) – behoben wie in Simple Open
+  Camper 0.2.33.
 - 🛠️ **Selbst bauen brach ab** („mbedtls/aes.h: No such file or directory“): die Plattform „stable“ ist inzwischen
   Arduino 4.0. platformio.ini nimmt jetzt fest die getestete Version 55.03.312 (Issue #18).
 
