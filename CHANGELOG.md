@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## Nächste Version (in Arbeit)
+## 0.2.32 – 2026-12-08
 
 **Neu**
 - 🔌 **E-Block CBE DS-300 direkt am P4-Panel** *(Beta, an keinem Fahrzeug getestet)*: ersetzt das Bedienteil
