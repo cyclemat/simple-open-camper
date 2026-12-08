@@ -29,7 +29,7 @@ struct BtAdv {
 
 // Stufe 2 (btmod_hci.cpp, nur P4 mit Linker-Umleitung BTMOD_HCI_WRAP): das Modul ist der Funkteil des Panels – der
 // NimBLE-Host im P4 spricht HCI ueber UART mit dem Mini statt mit dem C6. Suche UND Verbindungen laufen darueber.
-#if WITH_BTMOD_PANEL && defined(BOARD_P4) && BOARD_P4 && defined(BTMOD_HCI_WRAP)
+#if WITH_BTMOD_PANEL && defined(BTMOD_HCI_WRAP)
 #define WITH_BTMOD_HCI 1
 #else
 #define WITH_BTMOD_HCI 0
