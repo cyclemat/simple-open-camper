@@ -1,0 +1,1 @@
+{"name": "Bluetooth-Modul ESP32-C3 Super Mini (Beta)", "version": "0.2.32", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-C3", "parts": [{"path": "../../../release/bt-modul-c3.bin", "offset": 0}]}]}

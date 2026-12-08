@@ -10,28 +10,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p4-release-komplett.json",
      "update": "m/p4-release-update.json"
     },
     {
      "key": "release-en",
      "label": "English (Englisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p4-release-en-komplett.json",
      "update": "m/p4-release-en-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p4-release-es-komplett.json",
      "update": "m/p4-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
     },
@@ -54,28 +54,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p45-release-komplett.json",
      "update": "m/p45-release-update.json"
     },
     {
      "key": "release-en",
      "label": "English (Englisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p45-release-en-komplett.json",
      "update": "m/p45-release-en-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p45-release-es-komplett.json",
      "update": "m/p45-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p45-release-fr-komplett.json",
      "update": "m/p45-release-fr-update.json"
     }
@@ -91,28 +91,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p49-release-komplett.json",
      "update": "m/p49-release-update.json"
     },
     {
      "key": "release-en",
      "label": "English (Englisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p49-release-en-komplett.json",
      "update": "m/p49-release-en-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p49-release-es-komplett.json",
      "update": "m/p49-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p49-release-fr-komplett.json",
      "update": "m/p49-release-fr-update.json"
     }
@@ -128,28 +128,28 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p410-release-komplett.json",
      "update": "m/p410-release-update.json"
     },
     {
      "key": "release-en",
      "label": "English (Englisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p410-release-en-komplett.json",
      "update": "m/p410-release-en-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p410-release-es-komplett.json",
      "update": "m/p410-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/p410-release-fr-komplett.json",
      "update": "m/p410-release-fr-update.json"
     }
@@ -165,21 +165,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws4c-release-komplett.json",
      "update": "m/ws4c-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws4c-release-es-komplett.json",
      "update": "m/ws4c-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws4c-release-fr-komplett.json",
      "update": "m/ws4c-release-fr-update.json"
     }
@@ -195,7 +195,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws4c1-release-komplett.json",
      "update": "m/ws4c1-release-update.json"
     }
@@ -211,7 +211,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws7-release-komplett.json",
      "update": "m/ws7-release-update.json"
     }
@@ -227,7 +227,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws43b-release-komplett.json",
      "update": "m/ws43b-release-update.json"
     }
@@ -243,7 +243,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws43ben-release-komplett.json",
      "update": "m/ws43ben-release-update.json"
     }
@@ -259,7 +259,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ws7800-release-komplett.json",
      "update": "m/ws7800-release-update.json"
     }
@@ -275,7 +275,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/ec7s3-release-komplett.json",
      "update": "m/ec7s3-release-update.json"
     }
@@ -291,21 +291,21 @@
     {
      "key": "release",
      "label": "Deutsch",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/rund-release-komplett.json",
      "update": "m/rund-release-update.json"
     },
     {
      "key": "release-es",
      "label": "Español (Spanisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/rund-release-es-komplett.json",
      "update": "m/rund-release-es-update.json"
     },
     {
      "key": "release-fr",
      "label": "Français (Französisch)",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/rund-release-fr-komplett.json",
      "update": "m/rund-release-fr-update.json"
     }
@@ -321,7 +321,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/fn28-release-komplett.json",
      "update": "m/fn28-release-update.json"
     }
@@ -337,7 +337,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/sat32-release-komplett.json",
      "update": "m/sat32-release-update.json"
     }
@@ -353,7 +353,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/satc3-release-komplett.json",
      "update": "m/satc3-release-update.json"
     }
@@ -369,7 +369,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/satc3o-release-komplett.json",
      "update": "m/satc3o-release-update.json"
     }
@@ -385,7 +385,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/satc6-release-komplett.json",
      "update": "m/satc6-release-update.json"
     }
@@ -401,7 +401,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/sats3-release-komplett.json",
      "update": "m/sats3-release-update.json"
     }
@@ -417,7 +417,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/relay-release-komplett.json",
      "update": "m/relay-release-update.json"
     }
@@ -433,7 +433,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/shunt-release-komplett.json",
      "update": "m/shunt-release-update.json"
     }
@@ -449,7 +449,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/satcyd-release-komplett.json",
      "update": "m/satcyd-release-update.json"
     }
@@ -465,9 +465,41 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/rdcyd-release-komplett.json",
      "update": "m/rdcyd-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "satcydst",
+   "sec": "sat",
+   "name": "CYD-Satellit 2,8\" – ST7789-Display",
+   "desc": "Alternativ-Firmware für CYDs mit ST7789- statt ILI9341-Display – nur, wenn das Bild mit der normalen Firmware nicht stimmt (blass, falsche Farben, auf dem Kopf). Der CYD2USB mit USB-C braucht sie nicht, den erkennt die normale Firmware selbst (Beta)",
+   "chip": "ESP32",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.32",
+     "komplett": "m/satcydst-release-komplett.json",
+     "update": "m/satcydst-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "rdcydst",
+   "sec": "sat",
+   "name": "Zusatzdisplay CYD 2,8\" – ST7789-Display",
+   "desc": "Alternativ-Firmware für CYDs mit ST7789-Display, zeigt Kacheln des Hauptpanels (Beta)",
+   "chip": "ESP32",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.32",
+     "komplett": "m/rdcydst-release-komplett.json",
+     "update": "m/rdcydst-release-update.json"
     }
    ]
   },
@@ -481,7 +513,7 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/rdrund-release-komplett.json",
      "update": "m/rdrund-release-update.json"
     }
@@ -497,8 +529,39 @@
     {
      "key": "release",
      "label": "Aktuelle Version",
-     "version": "0.2.31",
+     "version": "0.2.32",
      "komplett": "m/h2-release-komplett.json"
+    }
+   ]
+  },
+  {
+   "id": "btc3",
+   "sec": "sat",
+   "name": "Bluetooth-Modul ESP32-C3 Super Mini (Beta)",
+   "desc": "Wird zum Bluetooth-Funkteil eines Panels (P4 und S3): Suche und Verbindungen (Akkus, Truma, Hymer, Victron, Sensoren) laufen über eine normale RX/TX-Leitung direkt Pin an Pin, der eigene Funkteil des Panels bleibt aus – mehr Funkzeit und Speicher für das WLAN. Ab Werk RX 20 / TX 21, andere Pins per USB-Befehl „pins RX TX“. Im Editor → RS485 → „Externes Bluetooth-Modul“ die Panel-Pins eintragen und einschalten. Beta: am CrowPanel 7\" P4 getestet, an S3-Panels noch nicht",
+   "chip": "ESP32-C3",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.32",
+     "komplett": "m/btc3-release-komplett.json",
+     "update": "m/btc3-release-update.json"
+    }
+   ]
+  },
+  {
+   "id": "h2bt",
+   "sec": "sat",
+   "name": "Bluetooth-Funkmodul ESP32-H2 (Beta)",
+   "desc": "Statt der Zigbee-Firmware: das H2-Modul im Steckplatz des P4 macht dann das Bluetooth des Panels (Akkus, Truma, Sensoren), das WLAN hat den Funkchip C6 für sich. Über die USB-C-Buchse des Moduls aufspielen, danach im Editor → RS485 → „H2-Steckplatz“. Zigbee und BT-Modul gehen nur abwechselnd – zurück zu Zigbee mit der Zigbee-Firmware oben. Beta: an keinem Panel getestet",
+   "chip": "ESP32-H2",
+   "src": [
+    {
+     "key": "release",
+     "label": "Aktuelle Version",
+     "version": "0.2.32",
+     "komplett": "m/h2bt-release-komplett.json"
     }
    ]
   }
