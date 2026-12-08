@@ -84,7 +84,10 @@ void settings_load() {
   // Satelliten senden nur noch per UDP/MQTT (Bluetooth als Datenweg entfallen, 2026-11-15): alten Schalter loeschen
   g_settings.ble_protos &= ~BLE_P_SAT;
   g_settings.bt_off = prefs.getBool("bt_off", false);
-  s_bt_off_boot = g_settings.bt_off;
+  g_settings.btm_on = prefs.getBool("btm_on", false);
+  g_settings.btm_rx = prefs.getChar("btm_rx", -1);
+  g_settings.btm_tx = prefs.getChar("btm_tx", -1);
+  s_bt_off_boot = g_settings.bt_off || g_settings.btm_on;   // externes BT-Modul uebernimmt Bluetooth
 #if UI_LEDRING
   g_settings.ring_knob = prefs.getBool("rg_knob", true);
   g_settings.ring_warn = prefs.getBool("rg_warn", true);
@@ -163,6 +166,9 @@ void settings_save() {
   prefs.putUChar("ble", g_settings.ble_protos & 0xFF);
   prefs.putUChar("ble2", g_settings.ble_protos >> 8);
   prefs.putBool("bt_off", g_settings.bt_off);
+  prefs.putBool("btm_on", g_settings.btm_on);
+  prefs.putChar("btm_rx", g_settings.btm_rx);
+  prefs.putChar("btm_tx", g_settings.btm_tx);
 #if UI_LEDRING
   prefs.putBool("rg_knob", g_settings.ring_knob);
   prefs.putBool("rg_warn", g_settings.ring_warn);

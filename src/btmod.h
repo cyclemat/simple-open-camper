@@ -37,12 +37,19 @@ bool btmod_online();                                         // Modul hat sich i
 bool btmod_pop(BtAdv &a);
 NimBLEAdvertisedDevice *btmod_make_dev(const BtAdv &a);      // mit new – Aufrufer gibt frei
 void btmod_want(uint8_t mode, const uint8_t *macs, size_t n);   // 0 aus, 1 passiv, 2 aktiv; macs je 6 Byte
+// fuer die Weboberflaeche: Kennung ("" = keins), letzte Info des Moduls (JSON), Zahl der empfangenen Pakete
+std::string btmod_id();
+std::string btmod_info();
+uint32_t btmod_packets();
 // Diagnose (serieller Befehl "btmod")
 void btmod_debug(int lvl);
 std::string btmod_status();
 #else
 inline bool btmod_rx(const std::string &, JsonObjectConst) { return false; }
 inline bool btmod_online() { return false; }
+inline std::string btmod_id() { return ""; }
+inline std::string btmod_info() { return ""; }
+inline uint32_t btmod_packets() { return 0; }
 inline void btmod_debug(int) {}
 inline std::string btmod_status() { return "BT-Modul: Satelliten sind in dieser Firmware nicht enthalten"; }
 #endif

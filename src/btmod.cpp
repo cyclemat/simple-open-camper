@@ -93,8 +93,23 @@ bool btmod_rx(const std::string &sat, JsonObjectConst d) {
     for (JsonVariantConst x : d["log"].as<JsonArrayConst>()) log_i("BT-Modul: %s", x.as<const char *>());
     return true;
   }
-  return false;   // Info (Name, Version) und Ende gehen den normalen Weg
+  // Info: nur hier (das Modul ist kein Satellit mit Geraeten); nur "Ende" geht den normalen Weg (Abfrage fertig)
+  return !(d["end"] | 0);
 }
+
+std::string btmod_id() {
+  if (!s_mtx) return "";
+  Lk l;
+  return s_sat;
+}
+
+std::string btmod_info() {
+  if (!s_mtx) return "";
+  Lk l;
+  return s_info;
+}
+
+uint32_t btmod_packets() { return s_in.load(); }
 
 bool btmod_online() {
   uint32_t t = s_seen_ms;

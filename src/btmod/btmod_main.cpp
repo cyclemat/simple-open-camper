@@ -1,7 +1,7 @@
 // BT-Modul (Beta): eigene Satelliten-Firmware fuer einen kleinen ESP32 (ESP32-C3 Super Mini), der direkt an zwei GPIOs
 // des Panels haengt (Mini RX/TX an Panel TX/RX, ohne Wandler) und die Bluetooth-Arbeit des Funkchips im Panel
-// uebernimmt. Kein WLAN, keine Weboberflaeche, nichts einzurichten: Kabel ab Werk an (UART1, RX 20 / TX 21), Baudrate
-// sucht er selbst.
+// uebernimmt. Kein WLAN, keine Weboberflaeche: Kabel ab Werk an (UART1, RX 20 / TX 21), Baudrate sucht er selbst.
+// Andere Pins per USB-Befehl "pins RX TX" (gespeichert), dort auch "debug 0|1|2", "status" und "hilfe".
 //
 // Er hoert Bluetooth mit und reicht die Werbepakete ueber das Kabel ans Panel weiter (Satelliten-Protokoll, sat_proto.h:
 // das Panel fragt ab, das Modul antwortet). Welche Geraete, bestimmt das Panel ("cmd":{"bt":{"m":..,"f":..}}): m 0 = aus,
@@ -64,6 +64,9 @@ static char *s_line = nullptr;
 static size_t s_len = 0;
 static bool s_skip = false;
 static uint8_t s_dbg = 0;
+static int8_t s_rx = BTMOD_RX, s_tx = BTMOD_TX;   // Pins des Kabels (USB-Befehl "pins", NVS "btmod" rx/tx)
+// ESP32-C3: 11-17 Flash, 18/19 USB – frei sind 0-10, 20, 21
+static bool pin_ok(int g) { return (g >= 0 && g <= 10) || g == 20 || g == 21; }
 
 struct Slot {
   uint8_t a[6];
@@ -448,6 +451,104 @@ static void handle(char *l, size_t n) {
   if (d["poll"] | 0 || d["cmd"].is<JsonObjectConst>()) reply(d["all"] | 0);
 }
 
+// ---------------------------------------------------------------- USB-Befehle (Einrichten am Rechner)
+static void usb_status() {
+  uint32_t now = millis();
+  Serial.printf("BT-Modul %s, %s, Firmware %s
+", SOC_VERSION, s_id.c_str(), own_tag());
+  Serial.printf("Kabel: UART%d, RX %d (an TX des Panels), TX %d (an RX des Panels), %lu Baud
+", BTMOD_UART, s_rx, s_tx,
+                (unsigned long)s_baud);
+  if (s_polled_ms) Serial.printf("Panel: zuletzt gefragt vor %lu s
+", (unsigned long)((now - s_polled_ms) / 1000));
+  else Serial.printf("Panel: hat noch nicht gefragt (Verdrahtung, Pins, BT-Modul im Panel eingeschaltet?)
+");
+  Serial.printf("Suche: %s, Filter %d Adressen
+", s_mode_run == 2 ? "aktiv" : s_mode_run == 1 ? "passiv" : "aus", s_nfilt);
+  Serial.printf("Pakete: gehoert %u, durchgelassen %u, gesendet %u, verdraengt %u
+", (unsigned)s_seen, (unsigned)s_pass,
+                (unsigned)s_sent, (unsigned)s_drop);
+  Serial.printf("Diagnose %u, Heap %u, Laufzeit %lu s
+", s_dbg, (unsigned)ESP.getFreeHeap(), (unsigned long)(now / 1000));
+}
+static void usb_help() {
+  Serial.println("Befehle / commands:");
+  Serial.println("  pins RX TX   Pins zum Panel setzen und speichern (ab Werk 20 21), z. B. pins 20 21");
+  Serial.println("  debug 0|1|2  Diagnose aus / bis Neustart / dauerhaft (auch hier auf USB)");
+  Serial.println("  status       Stand anzeigen");
+  Serial.println("  neustart     Modul neu starten (restart)");
+}
+static void set_pins(int rx, int tx) {
+  if (!pin_ok(rx) || !pin_ok(tx) || rx == tx) {
+    Serial.println("Ungueltige Pins. Erlaubt: 0-10, 20, 21 (nicht 18/19 = USB), RX und TX verschieden.");
+    return;
+  }
+  Preferences p;
+  if (p.begin("btmod", false)) {
+    p.putChar("rx", (int8_t)rx);
+    p.putChar("tx", (int8_t)tx);
+    p.end();
+  }
+  if (p.begin("sat", false)) {   // auch fuer den Kabel-Updater
+    p.putChar("rsrx", (int8_t)rx);
+    p.putChar("rstx", (int8_t)tx);
+    p.end();
+  }
+  s_rx = rx;
+  s_tx = tx;
+  s_ser.end();
+  s_ser.setRxBufferSize(2048);
+  s_ser.begin(s_baud, SERIAL_8N1, s_rx, s_tx);
+  s_len = 0;
+  s_skip = false;
+  Serial.printf("Gespeichert: RX %d, TX %d
+", rx, tx);
+  if (rx == 2 || rx == 8 || rx == 9 || tx == 2 || tx == 8 || tx == 9)
+    Serial.println("Hinweis: 2, 8 und 9 sind Start-Pins (8 = LED, 9 = BOOT-Taste) – besser andere nehmen.");
+}
+static void usb_line(char *l) {
+  while (*l == ' ') l++;
+  int a = -1, b = -1;
+  if (!strncmp(l, "pins", 4)) {
+    if (sscanf(l + 4, "%d %d", &a, &b) == 2) set_pins(a, b);
+    else Serial.printf("Pins: RX %d, TX %d – aendern mit: pins RX TX
+", s_rx, s_tx);
+  } else if (!strncmp(l, "debug", 5)) {
+    if (sscanf(l + 5, "%d", &a) == 1 && a >= 0 && a <= 2) {
+      set_debug((uint8_t)a);
+      Serial.printf("Diagnose %d (0 aus, 1 bis Neustart, 2 dauerhaft)
+", a);
+    }
+    else Serial.printf("Diagnose %u – aendern mit: debug 0|1|2
+", s_dbg);
+  } else if (!strcmp(l, "status")) {
+    usb_status();
+  } else if (!strcmp(l, "neustart") || !strcmp(l, "restart")) {
+    Serial.println("Neustart ...");
+    delay(200);
+    ESP.restart();
+  } else if (*l) {
+    usb_help();
+  }
+}
+static void usb_poll() {
+  static char buf[48];
+  static uint8_t n = 0;
+  while (Serial.available()) {
+    int ch = Serial.read();
+    if (ch < 0) break;
+    if (ch == '
+' || ch == '
+') {
+      buf[n] = 0;
+      if (n) usb_line(buf);
+      n = 0;
+    } else if (n < sizeof(buf) - 1) {
+      buf[n++] = (char)ch;
+    }
+  }
+}
+
 // ---------------------------------------------------------------- Start
 void setup() {
   crash_check();
@@ -461,6 +562,11 @@ void setup() {
   uint32_t baud = 115200;
   if (p.begin("btmod", true)) {
     s_dbg = p.getUChar("dbg", 0) == 2 ? 2 : 0;
+    int8_t rx = p.getChar("rx", BTMOD_RX), tx = p.getChar("tx", BTMOD_TX);
+    if (pin_ok(rx) && pin_ok(tx) && rx != tx) {
+      s_rx = rx;
+      s_tx = tx;
+    }
     p.end();
   }
   // Kabel-Einstellung fuer den Kabel-Updater (liest NVS "sat" wie bei den Satelliten) – nur bei Aenderung schreiben
@@ -470,8 +576,8 @@ void setup() {
     if (p.getString("name", "") != "BT-Modul") p.putString("name", "BT-Modul");
     if (p.getUChar("modes", 0) != 0x08) p.putUChar("modes", 0x08);
     if (p.getChar("rsu", -2) != BTMOD_UART) p.putChar("rsu", BTMOD_UART);
-    if (p.getChar("rsrx", -2) != BTMOD_RX) p.putChar("rsrx", BTMOD_RX);
-    if (p.getChar("rstx", -2) != BTMOD_TX) p.putChar("rstx", BTMOD_TX);
+    if (p.getChar("rsrx", -2) != s_rx) p.putChar("rsrx", s_rx);
+    if (p.getChar("rstx", -2) != s_tx) p.putChar("rstx", s_tx);
     if (p.getChar("rsde", -2) != -1) p.putChar("rsde", -1);
     p.end();
   }
@@ -484,12 +590,12 @@ void setup() {
   s_baud = baud;
   for (int i = 0; i < NB; i++)
     if (BAUDS[i] == baud) s_bi = i;
-  s_ser.begin(s_baud, SERIAL_8N1, BTMOD_RX, BTMOD_TX);
+  s_ser.begin(s_baud, SERIAL_8N1, s_rx, s_tx);
   NimBLEDevice::init("");
   NimBLEScan *sc = NimBLEDevice::getScan();
   sc->setScanCallbacks(&s_cb, true);   // Duplikate: jede Aussendung zaehlt
   s_valid_ms = s_dwell_ms = millis();
-  dlog("Start %s, %s, %lu Baud", SOC_VERSION, s_id.c_str(), (unsigned long)s_baud);
+  dlog("Start %s, %s, RX %d / TX %d, %lu Baud", SOC_VERSION, s_id.c_str(), s_rx, s_tx, (unsigned long)s_baud);
 }
 
 void loop() {
@@ -521,6 +627,7 @@ void loop() {
     dlog("gehoert %u, durchgelassen %u, gesendet %u, verdraengt %u, Heap %u", (unsigned)s_seen, (unsigned)s_pass,
          (unsigned)s_sent, (unsigned)s_drop, (unsigned)ESP.getFreeHeap());
   }
+  usb_poll();
   while (s_ser.available()) {
     int ch = s_ser.read();
     if (ch < 0) break;

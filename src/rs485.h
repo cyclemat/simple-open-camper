@@ -35,7 +35,9 @@
 #endif
 #endif
 
-#define RS485_BUSES 2
+#define RS485_BUSES 2                 // Anschluesse auf der RS485-Seite
+#define RS485_BTMOD_BUS RS485_BUSES   // dahinter intern: externes Bluetooth-Modul (direkt per UART)
+#define RS485_NB (RS485_BUSES + 1)
 #define RS485_SAT_ID "RS485"          // Modbus-Relais: "satio:RS485/switch<n>"
 #define RS485_MB_DEVS 7               // Modbus-Geraete je Panel (Adressen 2 … 8)
 #define RS485_MB_CH 32                // Kanaele je Geraet (Punktnummer = Platz * 32 + Kanal + 1)
@@ -78,6 +80,7 @@ struct Rs485Dev {
 struct Rs485Sat {
   std::string id;
   bool online = false;
+  int8_t bus = -1;      // Anschluss (0/1), -1 = hat sich seit dem Start noch nicht gemeldet
   int32_t age_s = -1;   // seit der letzten Antwort
 };
 
@@ -111,6 +114,8 @@ bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::
 Rs485FwState rs485_sat_fw_state();
 // Baudrate: hoehere Raten der Reihe nach probieren, die schnellste saubere behalten (Ergebnis als Text)
 void rs485_baud_test(int bus);
+// Externes Bluetooth-Modul (eigener interner Anschluss, Schnittstelle waehlt das Panel selbst); Stand: rs485_status(RS485_BTMOD_BUS)
+void rs485_btmod_set(bool on, int8_t rx, int8_t tx);
 std::string rs485_baud_test_msg(int bus);
 // Modus Modbus
 std::vector<Rs485Dev> rs485_devices();
@@ -142,6 +147,7 @@ inline bool rs485_sat_fw_start(const std::string &, uint8_t *img, size_t, std::s
 }
 inline Rs485FwState rs485_sat_fw_state() { return Rs485FwState(); }
 inline void rs485_baud_test(int) {}
+inline void rs485_btmod_set(bool, int8_t, int8_t) {}
 inline std::string rs485_baud_test_msg(int) { return ""; }
 inline std::vector<Rs485Dev> rs485_devices() { return {}; }
 inline void rs485_dev_rename(uint8_t, const std::string &) {}

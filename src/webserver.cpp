@@ -63,6 +63,7 @@
 #include <unistd.h>   // unlink
 #include "user_icons.h"
 #include "c6_update.h"
+#include "btmod.h"   // Zusatz-Bluetooth-Modul (Stand in GET /api/rs485)
 #if defined(BOARD_P4) && BOARD_P4
 #include "board_p4.h"   // p4_board(): Vorgabe-Pins fuer das externe Bluetooth-Modul (RS485-Seite)
 #endif
@@ -2741,14 +2742,25 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
   d["sat_ok"] = (bool)WITH_SATELLITES;
   d["bms_ok"] = (bool)(WITH_BMS && BMS_RS485_ON);
   d["ports"] = RS485_PORTS;   // Board mit eigenem Hinweis zu den Buchsen (rundes CrowPanel: "c146")
+#if WITH_SATELLITES
+  {
+    // Externes Bluetooth-Modul (direkt per UART, Pins frei waehlbar): Einstellung + Stand. Vorgabe-Pins nur beim
+    // CrowPanel 7" V1.2 – dort sind GPIO 53/54 (frueher Funkmodul-Steckplatz) frei und liegen nebeneinander auf der
+    // Erweiterungsleiste. Andere P4-Boards brauchen 53/54 fuer den C6 (5": SDIO, Waveshare 4C: Reset).
+    int drx = -1, dtx = -1;
 #if defined(BOARD_P4) && BOARD_P4
-  // Externes Bluetooth-Modul (Satellit am Kabel, direkt per UART ohne Wandler): Vorgabe-Pins nur beim CrowPanel 7" V1.2 –
-  // dort sind GPIO 53/54 (frueher Funkmodul-Steckplatz) frei und liegen nebeneinander auf der Erweiterungsleiste.
-  // Andere P4-Boards brauchen 53/54 fuer den C6 (5": SDIO, Waveshare 4C: Reset) -> dort keine Vorgabe.
-  if (!strcmp(p4_board().id, "crowpanel7-v12")) {
+    if (!strcmp(p4_board().id, "crowpanel7-v12")) {
+      drx = 53;   // P4 empfaengt: an TX des Moduls
+      dtx = 54;   // P4 sendet: an RX des Moduls
+    }
+#endif
+    Settings st = settings_copy();
     JsonObject bm = d["btmod"].to<JsonObject>();
-    bm["rx"] = 53;   // P4 empfaengt: an TX des Moduls
-    bm["tx"] = 54;   // P4 sendet: an RX des Moduls
+    bm["on"] = st.btm_on;
+    bm["rx"] = st.btm_rx >= 0 ? st.btm_rx : drx;
+    bm["tx"] = st.btm_tx >= 0 ? st.btm_tx : dtx;
+    bm["bt_off_now"] = bt_panel_off();   // Stand seit dem Start (Umschalten wirkt nach Neustart)
+    bm["status"] = rs485_status(RS485_BTMOD_BUS);
   }
 #endif
   JsonArray ba = d["buses"].to<JsonArray>();
@@ -2770,10 +2782,21 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
   if (rs485_active()) rs485_search(15000);
   JsonArray sa = d["sats"].to<JsonArray>();
   std::vector<SatNode> nodes = panelsat_nodes();
+  std::string bm_id = btmod_id();
+  if (!bm_id.empty()) {   // Zusatz-Bluetooth-Modul: Stand fuer den Abschnitt "Externes Bluetooth-Modul"
+    JsonObject b = d["btmod_dev"].to<JsonObject>();
+    b["id"] = bm_id;
+    b["online"] = btmod_online();
+    b["packets"] = btmod_packets();
+    std::string inf = btmod_info();
+    if (!inf.empty()) b["info"] = serialized(inf);
+  }
   for (auto &x : rs485_sats()) {
     JsonObject o = sa.add<JsonObject>();
     o["id"] = x.id;
     o["online"] = x.online;
+    o["bus"] = x.bus;
+    if (x.id == bm_id) o["btmod"] = true;   // Zusatz-Bluetooth-Modul des Panels (eigener Abschnitt, kein Satellit)
     o["age"] = x.age_s;
     for (auto &n : nodes)
       if (n.id == x.id) {
@@ -2831,7 +2854,7 @@ static esp_err_t h_rs485_fw_post(httpd_req_t *req) {
   return send_ok(req);
 }
 
-// {"bus":0,"on","mode","uart","rx","tx","de","baud","opt"} | {"bus":0,"baudtest":true} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
+// {"bus":0,"on","mode","uart","rx","tx","de","baud","opt"} | {"bus":0,"baudtest":true} | {"btmod":{"on","rx","tx"}} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
 static esp_err_t h_rs485_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 1024, len);
@@ -2850,6 +2873,25 @@ static esp_err_t h_rs485_post(httpd_req_t *req) {
   }
   if (d["rename_dev"].is<int>()) {
     rs485_dev_rename((uint8_t)constrain((int)d["rename_dev"], 0, 255), d["name"] | "");
+    return send_ok(req);
+  }
+  if (d["btmod"].is<JsonObject>()) {   // externes Bluetooth-Modul: an/aus und Pins (Bluetooth am Panel: nach Neustart)
+    JsonObject bm = d["btmod"];
+    Settings *st = new Settings(settings_copy());
+    if (bm["on"].is<bool>()) st->btm_on = bm["on"].as<bool>();
+    if (bm["rx"].is<int>()) st->btm_rx = (int8_t)constrain((int)bm["rx"], -1, 60);
+    if (bm["tx"].is<int>()) st->btm_tx = (int8_t)constrain((int)bm["tx"], -1, 60);
+    bool on = st->btm_on;
+    int8_t rx = st->btm_rx, tx = st->btm_tx;
+    if (on && (rx < 0 || tx < 0 || rx == tx)) {
+      delete st;
+      return send_err(req, "400 Bad Request", "RX- und TX-Pin für das BT-Modul angeben");
+    }
+    if (!app_post(EV_SETTINGS_CHANGED, st)) {
+      delete st;
+      return send_err(req, "503 Service Unavailable", "Panel ist beschäftigt");
+    }
+    rs485_btmod_set(on, rx, tx);
     return send_ok(req);
   }
   int bus = d["bus"] | -1;
