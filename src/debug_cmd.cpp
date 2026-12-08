@@ -425,8 +425,7 @@ static void run(const char *cmd) {
     // 0 aus) – seine Zeilen erscheinen hier im Log als "BT-Modul: …"
     const char *a = cmd[5] ? cmd + 6 : "";
     if (!strncmp(a, "debug", 5)) btmod_debug(atoi(a + 5));
-    log_printf("%s
-", btmod_status().c_str());
+    log_printf("%s\n", btmod_status().c_str());
 #if WITH_ZB_DIRECT
   } else if (!strncmp(cmd, "zb", 2) && (cmd[2] == 0 || cmd[2] == ' ')) {
     zbd_debug(cmd + 2);   // zb | zb list | zb permit [s] | zb refresh | zb trace | zb diag | zb raw {"c":…}
