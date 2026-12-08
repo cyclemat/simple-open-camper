@@ -2823,7 +2823,13 @@ void bms_connect_now() {
       logf("%s: Kopplung mit PIN fehlgeschlagen, Fehler %d (%s)%s", copy.name.c_str(), e, NimBLEUtils::returnCodeToString(e),
            e == 0x504 || e == 0x50B ? " – PIN falsch?" : "");
       Lock l;
-      if (Bat *bb = find_mac(copy.mac)) bb->status = e == 0x504 || e == 0x50B ? "Kopplung abgelehnt – PIN pruefen" : "Kopplung fehlgeschlagen";
+      if (Bat *bb = find_mac(copy.mac)) {
+        bb->status = e == 0x504 || e == 0x50B ? "Kopplung abgelehnt – PIN pruefen" : "Kopplung fehlgeschlagen";
+        // Mit gespeicherter Kopplung gescheitert: der Akku kennt die Schluessel nicht mehr (z. B. Funkteil gewechselt –
+        // C6 <-> externes BT-Modul haben verschiedene Adressen; Super B bricht dann still ab, Grund 0x208) -> beim
+        // naechsten Versuch alte Kopplung loeschen und neu koppeln
+        if (bonded) bb->auth_fail = true;
+      }
     }
   }
   bool good = false;
