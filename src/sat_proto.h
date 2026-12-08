@@ -184,7 +184,17 @@ bool sat_cmd_open_light(const uint8_t *in, size_t len, const uint8_t key[16], co
 //   Satellit: {"sat":<id>,"fw":{"ok":bool,"off":<geschrieben>[,"err":<Text>]}}
 //             "off" ungleich dem Erwarteten (Quittung verloren) -> ok mit dem eigenen Stand, das Panel macht dort weiter.
 //             Erster Block: Abbild fuer den eigenen Chip? "end": MD5 und Abbild pruefen, dann Neustart in die neue Firmware.
+//   "begin" traegt "tag" (Firmware-Kennung aus dem Abbild, SOC_FW_TAG): passt sie nicht zum Satelliten -> Abbruch.
+//   Laeuft der Satellit mit Kabel-Updater (partitions_cab.csv), antwortet er auf "begin" mit {"ok":true,"reboot":1}
+//   und startet in den Updater (src/updcable/); das Panel wiederholt "begin", bis der Updater antwortet.
+// Baudrate: {"baud":<neu>} (ohne "to") – alle wechseln sofort. Satelliten, die 20 s lang keine gueltige Zeile hoeren,
+//   suchen die Rate selbst (SAT_RS485_BAUDS der Reihe nach). Das Panel testet hoehere Raten und faellt bei Fehlern zurueck.
 #define SAT_RS485_BAUD 115200
+#define SAT_RS485_BAUDS {921600, 460800, 230400, 115200}   // Suchreihenfolge der Satelliten (115200 = Rueckfall)
+#define SAT_RS485_HUNT_MS 20000   // so lange keine gueltige Zeile: Satellit sucht die Baudrate
+// Firmware-Kennung: steht als Text im Abbild ("SOC-FW-TAG:" + Art + ":" + Chip, z. B. "SOC-FW-TAG:sat:esp32c3").
+// Das Panel liest sie aus der Datei, Satellit bzw. Updater vergleichen mit der eigenen.
+#define SOC_FW_TAG_PREFIX "SOC-FW-TAG:"
 #define SAT_RS485_LINE_MAX 1200   // seit 0.2.27 (Akkus mit Zellen, Heizungen); vorher 700
 #define SAT_RS485_WHO_QUIET_MS 30000   // so lange nicht aufgerufen: der Satellit antwortet auf "who"
 #define SAT_RS485_WHO_SLOT_MS 80       // Zufallswartezeit vor der Antwort auf "who"

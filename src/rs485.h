@@ -109,6 +109,9 @@ void rs485_sat_forget(const std::string &sat);
 // bei Fehler (dann sofort freigegeben). Die Uebertragung laeuft im Bus-Task; die anderen Abfragen ruhen solange.
 bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::string &err);
 Rs485FwState rs485_sat_fw_state();
+// Baudrate: hoehere Raten der Reihe nach probieren, die schnellste saubere behalten (Ergebnis als Text)
+void rs485_baud_test(int bus);
+std::string rs485_baud_test_msg(int bus);
 // Modus Modbus
 std::vector<Rs485Dev> rs485_devices();
 void rs485_dev_rename(uint8_t slot, const std::string &name);
@@ -138,6 +141,8 @@ inline bool rs485_sat_fw_start(const std::string &, uint8_t *img, size_t, std::s
   return false;
 }
 inline Rs485FwState rs485_sat_fw_state() { return Rs485FwState(); }
+inline void rs485_baud_test(int) {}
+inline std::string rs485_baud_test_msg(int) { return ""; }
 inline std::vector<Rs485Dev> rs485_devices() { return {}; }
 inline void rs485_dev_rename(uint8_t, const std::string &) {}
 inline void rs485_dev_forget(uint8_t) {}

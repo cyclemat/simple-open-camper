@@ -4,6 +4,8 @@
 
 void sat_send_begin();            // nach WLAN-Start; Einstellungen aus g_sat
 void sat_send_loop();             // aus loop(), etwa jede Sekunde arbeiten
+void sat_fw_boot_check();         // ganz am Anfang von setup(): Absturz-Schutz (Kabel-Updater), Kennung merken
+void sat_fw_boot_loop();          // aus loop(): Start nach 60 s als gelungen werten
 void sat_send_reconfigure();      // nach geaenderten Einstellungen: Verbindungen neu aufbauen
 
 bool sat_mqtt_connected();

@@ -2764,6 +2764,8 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     o["baud"] = c.baud;
     o["opt"] = c.opt;
     o["status"] = rs485_status(b);
+    std::string bt = rs485_baud_test_msg(b);
+    if (!bt.empty()) o["btest"] = bt;
   }
   if (rs485_active()) rs485_search(15000);
   JsonArray sa = d["sats"].to<JsonArray>();
@@ -2829,7 +2831,7 @@ static esp_err_t h_rs485_fw_post(httpd_req_t *req) {
   return send_ok(req);
 }
 
-// {"bus":0,"on","mode","uart","rx","tx","de","baud","opt"} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
+// {"bus":0,"on","mode","uart","rx","tx","de","baud","opt"} | {"bus":0,"baudtest":true} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
 static esp_err_t h_rs485_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 1024, len);
@@ -2852,6 +2854,10 @@ static esp_err_t h_rs485_post(httpd_req_t *req) {
   }
   int bus = d["bus"] | -1;
   if (bus < 0 || bus >= RS485_BUSES) return send_err(req, "400 Bad Request", "Ungültiger Bus");
+  if (d["baudtest"] | false) {   // Satelliten-Bus: hoehere Baudraten probieren (Ergebnis in GET buses[].btest)
+    rs485_baud_test(bus);
+    return send_ok(req);
+  }
   Rs485Cfg c = rs485_cfg(bus);
   if (d["on"].is<bool>()) c.on = d["on"];
   if (d["mode"].is<int>()) {

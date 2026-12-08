@@ -120,8 +120,15 @@ jobs:
           PANEL_UPLOAD_NOWAIT: '1'
         run: |
           pio run -d satellite -e esp32-c3
+          pio run -d satellite -e esp32-c3-updcable
           mkdir -p dist
-          cp satellite/.pio/build/esp32-c3/{firmware,bootloader,partitions,firmware.factory}.bin dist/ 2>/dev/null || true
+          B=satellite/.pio/build
+          cp $B/esp32-c3/{firmware,bootloader,partitions}.bin dist/
+          cp $B/esp32-c3-updcable/firmware.bin dist/updater-kabel.bin
+          # Komplett-Abbild fuer den ersten USB-Flash (ab 0x0, loescht Einstellungen): Bootloader, Aufteilung,
+          # Firmware (app0 0x10000) und Kabel-Updater (app1 0x3A0000, partitions_cab.csv)
+          pip install -q "esptool>=4.7,<6"
+          python -m esptool --chip esp32c3 merge_bin -o dist/satellit-c3-komplett.bin --flash_mode dio --flash_size 4MB             0x0 dist/bootloader.bin 0x8000 dist/partitions.bin 0x10000 dist/firmware.bin 0x3A0000 dist/updater-kabel.bin
           ls -l dist
 
       - uses: actions/upload-artifact@v6

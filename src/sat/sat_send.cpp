@@ -17,9 +17,10 @@
 #include "rd_client.h"
 #include "esp_random.h"
 #include <ctype.h>
-#include <Update.h>             // Firmware-Update ueber das Kabel (RS485-Modus, "fw")
-#include "esp_ota_ops.h"
-#include "mbedtls/base64.h"
+#include <Preferences.h>
+#include "esp_ota_ops.h"          // Firmware-Update ueber das Kabel: Start des Kabel-Updaters
+#include "esp_partition.h"
+#include "esp_system.h"
 
 // ---------------------------------------------------------------- Momentaufnahme aller Geraete
 struct Snap {
@@ -915,90 +916,84 @@ static void rs_reply(HardwareSerial &ser, const std::vector<Snap> &snaps, std::m
 }
 
 // Firmware-Update ueber das Kabel (Protokoll siehe sat_proto.h, "fw"). Nur Zeilen mit "to" = eigene Kennung kommen
-// hier an – andere Satelliten am selben Bus flashen nicht mit. Schreibt wie das Update per Weboberflaeche (Update.h) in
-// den zweiten Firmware-Bereich; erst nach gepruefter MD5-Summe und gueltigem Abbild wird umgeschaltet.
-static bool s_fw_run = false;
-static size_t s_fw_off = 0;
-static uint8_t *s_fw_buf = nullptr;   // nur waehrend eines Updates (Base64 -> Bytes, ein Block)
-static const size_t FW_BUF = 800;
+// hier an – andere Satelliten am selben Bus flashen nicht mit. Geschrieben wird nicht hier, sondern im Kabel-Updater
+// (src/updcable/, app1 in partitions_cab.csv): "begin" prueft die Kennung, merkt sie fuer den Updater und startet ihn.
+// Der Updater schreibt app0 und startet die neue Firmware erst nach gepruefter MD5-Summe und gueltigem Abbild.
+#if SAT_REMOTE
+#define SAT_FW_KIND "satdisp:"
+#else
+#define SAT_FW_KIND "sat:"
+#endif
+__attribute__((used)) const char g_fw_tag[] = SOC_FW_TAG_PREFIX SAT_FW_KIND CONFIG_IDF_TARGET;
+static const char *own_tag() { return g_fw_tag + strlen(SOC_FW_TAG_PREFIX); }
 
-static void fw_stop() {
-  if (s_fw_run) Update.abort();
-  s_fw_run = false;
-  free(s_fw_buf);
-  s_fw_buf = nullptr;
+// Kabel-Updater vorhanden? (app1 klein – die 1-MB-Updater der Relaisplatine/des Shunts koennen nur WLAN)
+static const esp_partition_t *cable_updater() {
+  const esp_partition_t *p = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, nullptr);
+  esp_app_desc_t d;
+  if (!p || p->size > 0x80000 || esp_ota_get_partition_description(p, &d) != ESP_OK) return nullptr;
+  return p;
 }
 
-static std::string fw_reply(bool ok, const char *err) {
+static std::string fw_reply(bool ok, const char *err, bool reboot = false) {
   JsonDocument d;
   d["sat"] = g_sat.id.c_str();
   JsonObject f = d["fw"].to<JsonObject>();
   f["ok"] = ok;
-  f["off"] = (uint32_t)s_fw_off;
+  f["off"] = 0;
+  if (reboot) f["reboot"] = 1;
   if (err) f["err"] = err;
   std::string s;
   serializeJson(d, s);
   return s;
 }
 
-static std::string fw_handle(JsonObjectConst f, bool &restart) {
+static std::string fw_handle(JsonObjectConst f, bool &to_updater) {
   const char *op = f["op"] | "";
-  if (!strcmp(op, "begin")) {
-    fw_stop();
-    s_fw_off = 0;
-    size_t size = f["size"] | (uint32_t)0;
-    if (!esp_ota_get_next_update_partition(nullptr)) return fw_reply(false, "kein zweiter Firmware-Bereich – Update nur per USB");
-    s_fw_buf = (uint8_t *)malloc(FW_BUF);
-    if (!s_fw_buf) return fw_reply(false, "kein Speicher");
-    if (!size || !Update.begin(size)) {
-      fw_stop();
-      return fw_reply(false, "Firmware zu groß für den Firmware-Bereich");
+  if (!strcmp(op, "abort")) return fw_reply(true, nullptr);
+  if (strcmp(op, "begin")) return fw_reply(false, "kein Update begonnen");   // data/end gehen an den Updater
+  if (strcmp(f["tag"] | "", own_tag())) return fw_reply(false, "Firmware passt nicht zu diesem Satelliten (Kennung)");
+  const esp_partition_t *u = cable_updater();
+  if (!u) return fw_reply(false, "Update per Kabel braucht die Speicheraufteilung mit Kabel-Updater – einmal per USB komplett flashen");
+  if (esp_ota_set_boot_partition(u) != ESP_OK) return fw_reply(false, "Updater lässt sich nicht starten");
+  log_i("Firmware-Update per Kabel: starte den Updater");
+  to_updater = true;
+  return fw_reply(true, nullptr, true);
+}
+
+// Absturz-Schutz: dreimal hintereinander abgestuerzt (Panic/Watchdog) bevor die Firmware 60 s lief -> Kabel-Updater
+// starten, dort kann das Panel eine neue Firmware aufspielen. Zaehler im RTC-Speicher (uebersteht den Neustart).
+static RTC_NOINIT_ATTR uint32_t s_crash_magic, s_crash_n;
+static bool s_boot_ok = false;
+
+void sat_fw_boot_check() {
+  esp_reset_reason_t r = esp_reset_reason();
+  bool crash = r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT;
+  if (s_crash_magic != 0x50C0FA11 || !crash) s_crash_n = 0;
+  s_crash_magic = 0x50C0FA11;
+  if (crash) s_crash_n++;
+  if (s_crash_n >= 3) {
+    s_crash_n = 0;
+    const esp_partition_t *u = cable_updater();
+    if (u && esp_ota_set_boot_partition(u) == ESP_OK) {
+      log_w("Firmware dreimal abgestuerzt – starte den Kabel-Updater");
+      delay(100);
+      esp_restart();
     }
-    const char *md5 = f["md5"] | "";
-    if (strlen(md5) == 32) Update.setMD5(md5);
-    s_fw_run = true;
-    log_i("Firmware-Update per Kabel: %u Byte", (unsigned)size);
-    return fw_reply(true, nullptr);
   }
-  if (!strcmp(op, "data")) {
-    if (!s_fw_run) return fw_reply(false, "kein Update begonnen");
-    size_t off = f["off"] | (uint32_t)0;
-    if (off != s_fw_off) return fw_reply(true, nullptr);   // Wiederholung (Quittung verloren): Panel macht bei s_fw_off weiter
-    const char *b = f["d"] | "";
-    size_t n = 0;
-    if (mbedtls_base64_decode(s_fw_buf, FW_BUF, &n, (const unsigned char *)b, strlen(b)) || !n) {
-      fw_stop();
-      return fw_reply(false, "Datenfehler");
-    }
-    // erster Block: ESP-Abbild fuer genau diesen Chip? (Byte 0 = 0xE9, Chip-Kennung in Byte 12/13)
-    if (off == 0 && (n < 16 || s_fw_buf[0] != 0xE9 || (s_fw_buf[12] | s_fw_buf[13] << 8) != CONFIG_IDF_FIRMWARE_CHIP_ID)) {
-      fw_stop();
-      return fw_reply(false, "Firmware passt nicht zu diesem Chip");
-    }
-    if (Update.write(s_fw_buf, n) != n) {
-      fw_stop();
-      return fw_reply(false, "Schreiben fehlgeschlagen");
-    }
-    s_fw_off += n;
-    return fw_reply(true, nullptr);
+  // Kennung fuer den Updater merken (nur bei Aenderung schreiben)
+  Preferences p;
+  if (p.begin("satupd", false)) {
+    if (p.getString("tag", "") != own_tag()) p.putString("tag", own_tag());
+    p.end();
   }
-  if (!strcmp(op, "end")) {
-    if (!s_fw_run) return fw_reply(false, "kein Update begonnen");
-    s_fw_run = false;
-    bool ok = Update.end(true);   // prueft MD5 und Abbild, setzt erst dann den Startbereich um
-    std::string r = fw_reply(ok, ok ? nullptr : Update.errorString());
-    if (!ok) Update.abort();
-    free(s_fw_buf);
-    s_fw_buf = nullptr;
-    restart = ok;
-    log_i("Firmware-Update per Kabel: %s", ok ? "fertig, Neustart" : Update.errorString());
-    return r;
+}
+
+void sat_fw_boot_loop() {
+  if (!s_boot_ok && millis() > 60000) {
+    s_boot_ok = true;
+    s_crash_n = 0;
   }
-  if (!strcmp(op, "abort")) {
-    fw_stop();
-    return fw_reply(true, nullptr);
-  }
-  return fw_reply(false, "unbekannter Befehl");
 }
 
 static void rs_task(void *) {
@@ -1017,6 +1012,20 @@ static void rs_task(void *) {
   uint32_t seen_ver = 0, snap_ms = 0, info_ms = 0, who_at = 0;
   size_t len = 0;
   bool skip = false;
+  // Baudrate suchen (sat_proto.h): jede gueltige Zeile auf dem Bus zeigt, dass die Rate stimmt
+  static const uint32_t BAUDS[] = SAT_RS485_BAUDS;
+  const int NB = sizeof(BAUDS) / sizeof(BAUDS[0]);
+  int bi = NB - 1;
+  for (int i = 0; i < NB; i++)
+    if (BAUDS[i] == s_rs_baud) bi = i;
+  uint32_t valid_ms = millis(), dwell_ms = valid_ms;
+  auto set_baud = [&](uint32_t b) {
+    if (b == s_rs_baud) return;
+    s_rs_baud = b;
+    ser.updateBaudRate(b);
+    len = 0;
+    skip = false;
+  };
   auto refresh = [&]() {
     uint32_t ver = values_version();
     uint32_t now = millis();
@@ -1027,6 +1036,13 @@ static void rs_task(void *) {
     }
   };
   while (!s_rs_stop && line) {
+    uint32_t t = millis();
+    if (t - valid_ms > SAT_RS485_HUNT_MS && t - dwell_ms > (BAUDS[bi] == SAT_RS485_BAUD ? 30000u : 12000u)) {
+      bi = (bi + 1) % NB;
+      set_baud(BAUDS[bi]);
+      dwell_ms = t;
+      log_i("RS485: nichts Gueltiges gehoert – versuche %lu Baud", (unsigned long)BAUDS[bi]);
+    }
     if (!ser.available()) {
       // Antwort auf "who" nach der Zufallswartezeit – nur wenn gerade niemand anderes sendet
       if (who_at && (int32_t)(millis() - who_at) >= 0) {
@@ -1054,6 +1070,16 @@ static void rs_task(void *) {
       continue;
     }
     s_rs_lines = s_rs_lines + 1;
+    valid_ms = millis();
+    if (s_rs_baud != g_sat.rs_baud) {   // neue Rate funktioniert: merken (auch fuer den Kabel-Updater)
+      g_sat.rs_baud = s_rs_baud;
+      Preferences pr;
+      if (pr.begin("sat", false)) {
+        pr.putULong("rsbd", s_rs_baud);
+        pr.end();
+      }
+      log_i("RS485: %lu Baud", (unsigned long)s_rs_baud);
+    }
     JsonDocument d;
     if (deserializeJson(d, line, n)) continue;
     if (!d["sat"].isNull()) {   // Zeile eines anderen Satelliten (oder das eigene Echo)
@@ -1061,6 +1087,15 @@ static void rs_task(void *) {
       continue;
     }
     uint32_t now = millis();
+    if (!d["baud"].isNull() && d["to"].isNull()) {   // Panel stellt die Rate fuer alle um
+      uint32_t b = d["baud"] | (uint32_t)0;
+      for (int i = 0; i < NB; i++)
+        if (BAUDS[i] == b) {
+          bi = i;
+          set_baud(b);
+        }
+      continue;
+    }
     if (d["who"] | 0) {
       if (!s_rs_polled_ms || now - s_rs_polled_ms > SAT_RS485_WHO_QUIET_MS) {
         who_at = now + 2 + esp_random() % SAT_RS485_WHO_SLOT_MS;
@@ -1072,11 +1107,11 @@ static void rs_task(void *) {
     s_rs_polled_ms = now ? now : 1;
     who_at = 0;
     if (d["fw"].is<JsonObjectConst>()) {   // Firmware-Update (nur fuer diesen Satelliten, "to" ist oben geprueft)
-      bool restart = false;
-      std::string r = fw_handle(d["fw"].as<JsonObjectConst>(), restart);
+      bool to_updater = false;
+      std::string r = fw_handle(d["fw"].as<JsonObjectConst>(), to_updater);
       vTaskDelay(pdMS_TO_TICKS(2));
       rs_send(ser, r);
-      if (restart) {
+      if (to_updater) {
         delay(300);
         ESP.restart();
       }
