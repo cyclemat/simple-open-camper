@@ -454,22 +454,15 @@ static void handle(char *l, size_t n) {
 // ---------------------------------------------------------------- USB-Befehle (Einrichten am Rechner)
 static void usb_status() {
   uint32_t now = millis();
-  Serial.printf("BT-Modul %s, %s, Firmware %s
-", SOC_VERSION, s_id.c_str(), own_tag());
-  Serial.printf("Kabel: UART%d, RX %d (an TX des Panels), TX %d (an RX des Panels), %lu Baud
-", BTMOD_UART, s_rx, s_tx,
+  Serial.printf("BT-Modul %s, %s, Firmware %s\n", SOC_VERSION, s_id.c_str(), own_tag());
+  Serial.printf("Kabel: UART%d, RX %d (an TX des Panels), TX %d (an RX des Panels), %lu Baud\n", BTMOD_UART, s_rx, s_tx,
                 (unsigned long)s_baud);
-  if (s_polled_ms) Serial.printf("Panel: zuletzt gefragt vor %lu s
-", (unsigned long)((now - s_polled_ms) / 1000));
-  else Serial.printf("Panel: hat noch nicht gefragt (Verdrahtung, Pins, BT-Modul im Panel eingeschaltet?)
-");
-  Serial.printf("Suche: %s, Filter %d Adressen
-", s_mode_run == 2 ? "aktiv" : s_mode_run == 1 ? "passiv" : "aus", s_nfilt);
-  Serial.printf("Pakete: gehoert %u, durchgelassen %u, gesendet %u, verdraengt %u
-", (unsigned)s_seen, (unsigned)s_pass,
+  if (s_polled_ms) Serial.printf("Panel: zuletzt gefragt vor %lu s\n", (unsigned long)((now - s_polled_ms) / 1000));
+  else Serial.printf("Panel: hat noch nicht gefragt (Verdrahtung, Pins, BT-Modul im Panel eingeschaltet?)\n");
+  Serial.printf("Suche: %s, Filter %d Adressen\n", s_mode_run == 2 ? "aktiv" : s_mode_run == 1 ? "passiv" : "aus", s_nfilt);
+  Serial.printf("Pakete: gehoert %u, durchgelassen %u, gesendet %u, verdraengt %u\n", (unsigned)s_seen, (unsigned)s_pass,
                 (unsigned)s_sent, (unsigned)s_drop);
-  Serial.printf("Diagnose %u, Heap %u, Laufzeit %lu s
-", s_dbg, (unsigned)ESP.getFreeHeap(), (unsigned long)(now / 1000));
+  Serial.printf("Diagnose %u, Heap %u, Laufzeit %lu s\n", s_dbg, (unsigned)ESP.getFreeHeap(), (unsigned long)(now / 1000));
 }
 static void usb_help() {
   Serial.println("Befehle / commands:");
@@ -501,8 +494,7 @@ static void set_pins(int rx, int tx) {
   s_ser.begin(s_baud, SERIAL_8N1, s_rx, s_tx);
   s_len = 0;
   s_skip = false;
-  Serial.printf("Gespeichert: RX %d, TX %d
-", rx, tx);
+  Serial.printf("Gespeichert: RX %d, TX %d\n", rx, tx);
   if (rx == 2 || rx == 8 || rx == 9 || tx == 2 || tx == 8 || tx == 9)
     Serial.println("Hinweis: 2, 8 und 9 sind Start-Pins (8 = LED, 9 = BOOT-Taste) – besser andere nehmen.");
 }
@@ -511,16 +503,13 @@ static void usb_line(char *l) {
   int a = -1, b = -1;
   if (!strncmp(l, "pins", 4)) {
     if (sscanf(l + 4, "%d %d", &a, &b) == 2) set_pins(a, b);
-    else Serial.printf("Pins: RX %d, TX %d – aendern mit: pins RX TX
-", s_rx, s_tx);
+    else Serial.printf("Pins: RX %d, TX %d – aendern mit: pins RX TX\n", s_rx, s_tx);
   } else if (!strncmp(l, "debug", 5)) {
     if (sscanf(l + 5, "%d", &a) == 1 && a >= 0 && a <= 2) {
       set_debug((uint8_t)a);
-      Serial.printf("Diagnose %d (0 aus, 1 bis Neustart, 2 dauerhaft)
-", a);
+      Serial.printf("Diagnose %d (0 aus, 1 bis Neustart, 2 dauerhaft)\n", a);
     }
-    else Serial.printf("Diagnose %u – aendern mit: debug 0|1|2
-", s_dbg);
+    else Serial.printf("Diagnose %u – aendern mit: debug 0|1|2\n", s_dbg);
   } else if (!strcmp(l, "status")) {
     usb_status();
   } else if (!strcmp(l, "neustart") || !strcmp(l, "restart")) {
@@ -537,9 +526,7 @@ static void usb_poll() {
   while (Serial.available()) {
     int ch = Serial.read();
     if (ch < 0) break;
-    if (ch == '
-' || ch == '
-') {
+    if (ch == 13 || ch == 10) {   // CR oder LF beendet den Befehl
       buf[n] = 0;
       if (n) usb_line(buf);
       n = 0;
