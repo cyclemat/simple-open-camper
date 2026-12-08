@@ -37,7 +37,7 @@ struct Lk {
   ~Lk() { xSemaphoreGive(s_mtx); }
 };
 
-void init() {
+void bm_init() {
   if (s_mtx) return;
   s_mtx = xSemaphoreCreateMutex();
   s_q = xQueueCreate(64, sizeof(BtAdv));
@@ -65,7 +65,7 @@ uint32_t fnv(const uint8_t *p, size_t n, uint32_t h = 2166136261u) {
 
 bool btmod_rx(const std::string &sat, JsonObjectConst d) {
   if (!(d["btmod"] | 0)) return false;
-  init();
+  bm_init();
   s_seen_ms = millis() | 1;
   {
     Lk l;
@@ -143,7 +143,7 @@ NimBLEAdvertisedDevice *btmod_make_dev(const BtAdv &a) {
 }
 
 void btmod_want(uint8_t mode, const uint8_t *macs, size_t n) {
-  init();
+  bm_init();
   uint32_t h = fnv(macs ? macs : (const uint8_t *)"", macs ? n * 6 : 0, 2166136261u ^ mode);
   std::string sat;
   {
@@ -169,7 +169,7 @@ void btmod_want(uint8_t mode, const uint8_t *macs, size_t n) {
 }
 
 void btmod_debug(int lvl) {
-  init();
+  bm_init();
   std::string sat;
   {
     Lk l;
@@ -184,7 +184,7 @@ void btmod_debug(int lvl) {
 }
 
 std::string btmod_status() {
-  init();
+  bm_init();
   Lk l;
   if (s_sat.empty()) return "BT-Modul: keins gefunden";
   char b[200];
