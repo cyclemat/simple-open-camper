@@ -1118,6 +1118,17 @@ std::vector<std::pair<std::string, std::string>> ui_vic_rows(const VictronInfo &
   return out;
 }
 
+// Akku-Fenster neu aufbauen (neue Zeilen/Zellen gemeldet): nicht direkt aus ui_vic_update() heraus – ui_vic_open()
+// ruft selbst ui_vic_update() auf; die Verschachtelung open -> update -> open (je mit BmsInfo, Zeilen und Zellen-Text)
+// sprengte den Stapel des loopTask (8 KB, Absturz beim Antippen der Akku-Kachel). Deshalb im naechsten LVGL-Durchlauf.
+static bool s_reopen_pending = false;
+static void vic_reopen_cb(void *p) {
+  std::string *key = (std::string *)p;
+  s_reopen_pending = false;
+  if (s_v && s_v->key == *key) ui_vic_open(*key);   // Fenster inzwischen geschlossen/gewechselt: nichts tun
+  delete key;
+}
+
 void ui_vic_update() {
   if (!s_v) return;
   VictronInfo v;
@@ -1159,10 +1170,11 @@ void ui_vic_update() {
         val[n++] = r.second;
       }
     sig += "|Empfang";
-    if (sig != s_v->sig) {   // neue Werte oder Zellen gemeldet: Fenster neu aufbauen
-      std::string key = s_v->key;
-      lv_obj_del(s_v->ov);
-      ui_vic_open(key);
+    if (sig != s_v->sig) {   // neue Werte oder Zellen gemeldet: Fenster neu aufbauen (verzoegert, siehe vic_reopen_cb)
+      if (!s_reopen_pending) {
+        s_reopen_pending = true;
+        lv_async_call(vic_reopen_cb, new std::string(s_v->key));
+      }
       return;
     }
     val[n] = reception(v);
