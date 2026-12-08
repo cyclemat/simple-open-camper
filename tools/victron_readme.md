@@ -451,6 +451,11 @@ in `release/vorher/`:
   aktualisieren, ohne die Einstellungen zu verlieren: `esptool.py --chip esp32 write_flash 0x10000 ota/victron-display-cyd.bin`,
 - `release/ota/victron-display-cyd.bin` – für spätere **Updates über die Weboberfläche** (**Firmware → Hochladen**).
 - Englische Fassung: dieselben Dateien mit `-en` (`release/victron-display-cyd-en.bin`, `release/ota/victron-display-cyd-en.bin`).
+- **CYD mit ST7789-Display** *(Beta)*: Manche CYDs haben statt des ILI9341 einen ST7789. Stimmt das Bild mit der normalen
+  Firmware nicht (blass, falsche Farben, auf dem Kopf), die Alternativ-Firmware nehmen: im Web-Flasher Gerät
+  **„CYD ST7789“** bzw. die Dateien mit `-st7789` (`release/victron-display-cyd-st7789.bin`,
+  `release/ota/victron-display-cyd-st7789.bin`, englisch `…-cyd-en-st7789.bin`). Der CYD2USB mit USB-C braucht sie
+  nicht – den erkennt die normale Firmware selbst. Danke an ulrichhorn76 (Issue #18).
 
 **Selbst bauen** mit [PlatformIO](https://platformio.org/) (VS Code):
 
@@ -528,6 +533,10 @@ the whole camper (Zigbee, rules, Truma/Alde heating, Home Assistant, app, everyt
 **Install from the browser:** [web flasher](https://cyclemat.github.io/simply-open-camper-victron-beta/) – choose **English**,
 click “Install”. Ready-made files: `release/victron-display-cyd-en.bin` (first install via USB, address 0x0, erases
 settings) and `release/ota/victron-display-cyd-en.bin` (update via the web interface).
+**CYD with an ST7789 display** *(beta)*: some CYDs have an ST7789 instead of the ILI9341. If the picture is wrong with the
+normal firmware (pale, wrong colours, upside down), use the alternative firmware: device **“CYD ST7789”** in the web
+flasher, or the files `release/victron-display-cyd-en-st7789.bin` / `release/ota/victron-display-cyd-en-st7789.bin`.
+The CYD2USB with USB-C does not need it – the normal firmware detects it. Thanks to ulrichhorn76 (issue #18).
 
 If it helps you: **[☕ support CycleMat on PayPal](https://paypal.me/cyclemat)** – or with hardware from my **[🎁 Amazon wish list](https://www.amazon.de/hz/wishlist/ls/V9DTDQH5OGB7)**
 </details>

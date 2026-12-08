@@ -2,6 +2,17 @@
 
 Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet – Rückmeldungen willkommen.
 
+## Nächste Version (in Arbeit)
+
+**Neu**
+- 📟 **Alternativ-Firmware für CYDs mit ST7789-Display** *(Beta)* – manche CYDs haben statt des ILI9341 einen ST7789
+  (Bild blass, falsche Farben). Im Web-Flasher Gerät **„CYD ST7789“** wählen bzw. die Dateien mit `-st7789` nehmen.
+  Der CYD2USB mit USB-C wird von der normalen Firmware selbst erkannt. Danke an ulrichhorn76 (Issue #18).
+
+**Behoben**
+- 🛠️ **Selbst bauen brach ab** („mbedtls/aes.h: No such file or directory“): die Plattform „stable“ ist inzwischen
+  Arduino 4.0. platformio.ini nimmt jetzt fest die getestete Version 55.03.312 (Issue #18).
+
 ## 0.2.24 – 2026-12-02
 
 CYD 2,8" mit Firmware 0.2.24 (gleicher Stand wie Simple Open Camper). Das Waveshare 7" bleibt auf 0.2.11.

@@ -83,7 +83,7 @@ supersense = 1
 ; Sprache (de | en) – Englisch: Umgebung cyd-victron-en
 custom_lang = de
 custom_lang_flags = -DVD_PAGE_EN=0
-platform = https://github.com/pioarduino/platform-espressif32/releases/download/stable/platform-espressif32.zip
+platform = https://github.com/pioarduino/platform-espressif32/releases/download/55.03.312/platform-espressif32.zip
 framework = arduino
 board = esp32dev
 ; 1984 KB pro App (ohne SPIFFS) mit Platz fuer Updates ueber die Weboberflaeche
@@ -144,6 +144,18 @@ lib_deps =
 extends = env:cyd-victron
 custom_lang = en
 custom_lang_flags = -DVD_PAGE_EN=1 -DUI_DECIMAL_COMMA=0
+
+; Alternativ-Firmware fuer CYDs mit ST7789-Display statt ILI9341 (Bild ungedreht) – Issue #18
+; Alternative firmware for CYDs with an ST7789 display instead of the ILI9341
+[env:cyd-victron-st7789]
+extends = env:cyd-victron
+build_flags = ${env:cyd-victron.build_flags}
+    -DSAT_LCD_DEFAULT=3
+
+[env:cyd-victron-en-st7789]
+extends = env:cyd-victron-en
+build_flags = ${env:cyd-victron-en.build_flags}
+    -DSAT_LCD_DEFAULT=3
 """
 
 GITIGNORE = """\
@@ -181,7 +193,7 @@ jobs:
             .pio
           key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
       - name: Bauen
-        run: pio run -e cyd-victron -e cyd-victron-en
+        run: pio run -e cyd-victron -e cyd-victron-en -e cyd-victron-st7789 -e cyd-victron-en-st7789
       - name: Firmware ablegen
         uses: actions/upload-artifact@v4
         with:
@@ -191,6 +203,10 @@ jobs:
             .pio/build/cyd-victron/firmware.factory.bin
             .pio/build/cyd-victron-en/firmware.bin
             .pio/build/cyd-victron-en/firmware.factory.bin
+            .pio/build/cyd-victron-st7789/firmware.bin
+            .pio/build/cyd-victron-st7789/firmware.factory.bin
+            .pio/build/cyd-victron-en-st7789/firmware.bin
+            .pio/build/cyd-victron-en-st7789/firmware.factory.bin
 """
 
 # README: tools/victron_readme.md (mit Banner assets/banner_small.jpg)
@@ -342,6 +358,10 @@ def write_flasher():
     for fname, title, binf in (("manifest.json", "Simple Open Camper – Victron Edition (CYD 2,8\")", "victron-display-cyd.bin"),
                                ("manifest-en.json", "Simple Open Camper – Victron Edition (CYD 2.8\", English)",
                                 "victron-display-cyd-en.bin"),
+                               ("manifest-st7789.json", "Simple Open Camper – Victron Edition (CYD 2,8\" mit ST7789)",
+                                "victron-display-cyd-st7789.bin"),
+                               ("manifest-en-st7789.json", "Simple Open Camper – Victron Edition (CYD 2.8\" with ST7789, English)",
+                                "victron-display-cyd-en-st7789.bin"),
                                ("manifest-ws7.json", "Simple Open Camper – Victron Edition 7\" (Waveshare ESP32-S3)", "victron-display-ws7.bin")):
         manifest = {
             "name": title,

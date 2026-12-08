@@ -155,6 +155,12 @@ class CydDisplay : public lgfx::LGFX_Device {   // Name bleibt, damit der Rest d
 #ifndef SAT_ST7789_INVERT
 #define SAT_ST7789_INVERT 0   // ST7789 im CYD2USB: nicht invertiert (am Geraet verglichen 2026-12-04)
 #endif
+// Display-Chip ab Werk (solange in NVS "satdisp"/"lcd" nichts anderes steht): 0 = automatisch erkennen.
+// Alternativ-Firmware "ST7789": 3 = ST7789 ohne Drehung – CYD mit ST7789, das sonst wie der alte CYD aufgebaut ist
+// (Victron-Beta Issue #18: dort lief es mit Panel_ST7789 und sonst denselben Werten wie beim ILI9341).
+#ifndef SAT_LCD_DEFAULT
+#define SAT_LCD_DEFAULT 0
+#endif
 class CydDisplay : public lgfx::LGFX_Device {
   lgfx::Panel_ILI9341 panel_;
   lgfx::Panel_ST7789 panel_st_;
@@ -164,16 +170,21 @@ class CydDisplay : public lgfx::LGFX_Device {
 
  public:
   // ST7789 statt ILI9341 verwenden (vor init() aufrufen). Bus, Licht und Touch sind dieselben.
-  void use_st7789() {
+  // turn: um 180 Grad drehen (CYD2USB); ohne: gleiche Lage wie der ILI9341 (Alternativ-Firmware, Issue #18).
+  void use_st7789(bool turn) {
     panel_st_.setBus(&bus_);
     auto c = panel_.config();   // gleiche Pins und Groesse
-    c.invert = SAT_ST7789_INVERT;
-    c.rgb_order = false;
-    c.offset_rotation = 2;   // Bild stand auf dem Kopf (CYD2USB)
+    if (turn) {
+      c.invert = SAT_ST7789_INVERT;
+      c.rgb_order = false;
+      c.offset_rotation = 2;   // Bild stand auf dem Kopf (CYD2USB)
+    }
     panel_st_.config(c);
-    auto t = touch_.config();
-    t.offset_rotation = 2;   // LovyanGFX dreht den Touch mit dem Panel mit – zurueckdrehen, der Touch sitzt wie beim alten CYD
-    touch_.config(t);
+    if (turn) {
+      auto t = touch_.config();
+      t.offset_rotation = 2;   // LovyanGFX dreht den Touch mit dem Panel mit – zurueckdrehen, der Touch sitzt wie beim alten CYD
+      touch_.config(t);
+    }
     panel_st_.setLight(&light_);
     panel_st_.setTouch(&touch_);
     setPanel(&panel_st_);
@@ -257,9 +268,10 @@ static std::vector<uint8_t> s_pl; // Kacheln je Seite (Seite 1, 2, …) aus dem 
 static int s_lay = 0;            // Aufteilung, fuer die die Kacheln gerade angeordnet sind
 static uint8_t s_bright = 200;   // Helligkeit 20..255
 #if !SAT_BOARD_FN28
-static uint8_t s_lcd_mode = 0;   // Display-Chip: 0 automatisch, 1 ILI9341, 2 ST7789 (NVS "satdisp"/"lcd")
+static uint8_t s_lcd_mode = 0;   // Display-Chip: 0 automatisch, 1 ILI9341, 2 ST7789 (gedreht, CYD2USB), 3 ST7789 ungedreht
 static uint32_t s_lcd_id = 0;    // beim Start gelesene Kennung
 static bool s_lcd_st = false;    // ST7789 in Verwendung
+static bool s_lcd_plain = false; // ST7789 ohne Drehung und ohne eigene Gammakurve (Einstellung 3)
 #endif
 static uint16_t s_dim_min = 2;   // nach so vielen Minuten ohne Beruehrung dimmen, 0 = nie
 #if SAT_REMOTE
@@ -1980,8 +1992,8 @@ void sat_display_json(JsonObject o) {
   for (uint8_t v : s_pl) pl.add(v);
   o["bright"] = s_bright;
 #if !SAT_BOARD_FN28
-  o["lcd"] = s_lcd_mode;                          // 0 automatisch, 1 ILI9341, 2 ST7789 (gilt nach Neustart)
-  o["lcd_chip"] = s_lcd_st ? "ST7789" : "ILI9341";  // gerade verwendet
+  o["lcd"] = s_lcd_mode;                          // 0 automatisch, 1 ILI9341, 2 ST7789, 3 ST7789 ungedreht (gilt nach Neustart)
+  o["lcd_chip"] = s_lcd_plain ? "ST7789 (ungedreht)" : s_lcd_st ? "ST7789" : "ILI9341";  // gerade verwendet
   o["lcd_id"] = s_lcd_id;                         // gelesene Kennung (Fehlersuche)
 #endif
   o["dim"] = s_dim_min;
@@ -2091,7 +2103,7 @@ bool sat_display_apply(JsonObjectConst c) {
   if (c["bright"].is<int>()) s_bright = constrain(c["bright"].as<int>(), 20, 255);
 #if !SAT_BOARD_FN28
   if (c["lcd"].is<int>() && c["lcd"].as<int>() != s_lcd_mode) {   // Display-Chip: wirkt erst nach dem Neustart
-    s_lcd_mode = constrain(c["lcd"].as<int>(), 0, 2);
+    s_lcd_mode = constrain(c["lcd"].as<int>(), 0, 3);
     Preferences p;
     p.begin("satdisp", false);
     p.putUChar("lcd", s_lcd_mode);
@@ -2162,7 +2174,8 @@ bool sat_display_night() { return s_auto && s_night_on; }
 #if !SAT_BOARD_FN28
 // Display-Chip des CYD erkennen: Kennung (Befehl 0x04, RDDID) langsam per Hand ueber die Display-Pins lesen, bevor
 // LovyanGFX den SPI-Bus uebernimmt. ST7789 meldet 85 85 52 (nach einem Leer-Takt), der ILI9341 etwas anderes.
-// Einstellung "lcd" in NVS "satdisp": 0 = automatisch, 1 = ILI9341 erzwingen, 2 = ST7789 erzwingen.
+// Einstellung "lcd" in NVS "satdisp": 0 = automatisch, 1 = ILI9341 erzwingen, 2 = ST7789 erzwingen (gedreht wie
+// CYD2USB), 3 = ST7789 ungedreht. Ab Werk SAT_LCD_DEFAULT (Alternativ-Firmware: 3).
 static uint32_t cyd_read(uint8_t cmd) {   // 8 Bit Befehl, dann 32 Takte lesen (Daten bei steigender Flanke)
   const int SCK = 14, MOSI = 13, MISO = 12, CS = 15, DC = 2;
   pinMode(CS, OUTPUT);
@@ -2225,19 +2238,22 @@ void sat_display_begin() {
     p.begin("satdisp", true);
     s_lcd_mode = p.getUChar("lcd", 0);
     p.end();
+    if (s_lcd_mode > 3) s_lcd_mode = 0;
+    uint8_t mode = s_lcd_mode ? s_lcd_mode : SAT_LCD_DEFAULT;   // "automatisch" = so, wie die Firmware ab Werk eingestellt ist
     bool st = cyd_detect();
-    s_lcd_st = s_lcd_mode == 2 || (s_lcd_mode == 0 && st);
+    s_lcd_plain = mode == 3;
+    s_lcd_st = mode == 2 || mode == 3 || (mode == 0 && st);
     log_w("Display: Kennung 04=0x%08lX D3=0x%08lX -> %s erkannt, verwendet %s (Einstellung %s)", (unsigned long)s_lcd_id,
           (unsigned long)s_lcd_d3,
-          st ? "ST7789" : "ILI9341", s_lcd_st ? "ST7789" : "ILI9341",
-          s_lcd_mode == 1 ? "ILI9341" : s_lcd_mode == 2 ? "ST7789" : "automatisch");
-    if (s_lcd_st) s_lcd.use_st7789();
+          st ? "ST7789" : "ILI9341", s_lcd_plain ? "ST7789 ungedreht" : s_lcd_st ? "ST7789" : "ILI9341",
+          mode == 1 ? "ILI9341" : mode == 2 ? "ST7789" : mode == 3 ? "ST7789 ungedreht" : "automatisch");
+    if (s_lcd_st) s_lcd.use_st7789(!s_lcd_plain);
   }
 #endif
   s_lcd.init();
   s_lcd.setRotation(SAT_DISPLAY_ROTATION);
 #if !SAT_BOARD_FN28
-  if (s_lcd_st) {   // CYD2USB: ohne neu gesetzte Gammakurve wirkt das Bild blass (am Geraet verglichen, Variante "C")
+  if (s_lcd_st && !s_lcd_plain) {   // CYD2USB: ohne neu gesetzte Gammakurve wirkt das Bild blass (am Geraet verglichen, Variante "C")
     s_lcd.startWrite();
     s_lcd.writeCommand(0x26);   // GAMSET: erst Kurve 2, dann 1
     s_lcd.writeData(0x02);
