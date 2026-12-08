@@ -559,11 +559,26 @@ static void ble_init() {
     said = true;
     return;
   }
-#if CONFIG_ESP_HOSTED_ENABLED || BOARD_P4
-  // ESP32-P4: der Funk sitzt im ESP32-C6 (esp-hosted). Dessen Bluetooth-Controller erst einschalten – die
-  // Arduino-BLE-Bibliothek macht das selbst, esp-nimble-cpp nicht.
-  if (!hostedInitBLE()) log_e("Bluetooth ueber den C6 nicht verfuegbar (hostedInitBLE)");
+#if WITH_BTMOD_HCI
+  if (btm_boot()) {
+    // Externes BT-Modul ist der Funkteil (btmod_hci.cpp): der C6 bleibt ohne Bluetooth, NimBLE spricht ueber UART mit
+    // dem Modul. Geht der Start nicht (Pins, Schnittstelle), bleibt Bluetooth aus – Grund auf der RS485-Seite.
+    Settings st = settings_copy();
+    if (!btmod_hci_begin(st.btm_rx, st.btm_tx)) {
+      static bool said = false;
+      if (!said) log_e("BT-Modul: %s", btmod_hci_status().c_str());
+      said = true;
+      return;
+    }
+  } else
 #endif
+  {
+#if CONFIG_ESP_HOSTED_ENABLED || BOARD_P4
+    // ESP32-P4: der Funk sitzt im ESP32-C6 (esp-hosted). Dessen Bluetooth-Controller erst einschalten – die
+    // Arduino-BLE-Bibliothek macht das selbst, esp-nimble-cpp nicht.
+    if (!hostedInitBLE()) log_e("Bluetooth ueber den C6 nicht verfuegbar (hostedInitBLE)");
+#endif
+  }
   NimBLEDevice::init(BLE_DEVICE_NAME);
   if (inetx_enabled()) inetx_ble_setup();
   if (hymer_enabled()) hymer_ble_setup();
@@ -745,7 +760,7 @@ static uint32_t s_c6f_since = 0, s_c6f_adv0 = 0;
 static uint8_t s_c6f_buf[C6F_MAX * 6];
 
 static void c6_filter_scan(bool soft_ok) {
-  if (!s_ble_ready) return;
+  if (!s_ble_ready || btmod_hci_on()) return;   // BT-Modul als Funkteil: der C6 macht kein Bluetooth
   c6f_probe();   // einmalig: Filter-Firmware im C6?
   if (!c6f_present()) return;
   uint32_t now = millis();

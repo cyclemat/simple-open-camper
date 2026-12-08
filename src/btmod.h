@@ -1,8 +1,7 @@
-// Externes BT-Modul am Panel (Beta): eigene Satelliten-Firmware (src/btmod/) auf einem kleinen ESP32 direkt an zwei
-// GPIOs des Panels, Satelliten-Modus auf einem RS485-Anschluss (ohne Wandler). Bei "Bluetooth am Panel aus" uebernimmt
-// es die Bluetooth-Arbeit des Funkchips: Das Panel sagt ihm, was es hoeren soll (Suche aus/passiv/aktiv, Adressliste),
-// das Modul reicht die Werbepakete ueber das Kabel weiter, und das Panel wertet sie aus wie vom eigenen Funkchip.
-// Verbindungen (GATT) gehen noch nicht ueber das Modul.
+// Externes BT-Modul am Panel (Beta): eigene Firmware (src/btmod/) auf einem kleinen ESP32 (C3 Super Mini) direkt an zwei
+// frei waehlbaren GPIOs des Panels (normales RX/TX, kein RS485).
+// Stufe 2 (aktuell, P4): das Modul ist der Funkteil – HCI ueber UART, siehe WITH_BTMOD_HCI unten.
+// Stufe 1 (Rest unten, btmod.cpp): Satelliten-Protokoll, das Modul reicht nur Werbepakete weiter (ohne Verbindungen).
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
@@ -26,6 +25,27 @@ struct BtAdv {
 #define WITH_BTMOD_PANEL 1
 #else
 #define WITH_BTMOD_PANEL 0
+#endif
+
+// Stufe 2 (btmod_hci.cpp, nur P4 mit Linker-Umleitung BTMOD_HCI_WRAP): das Modul ist der Funkteil des Panels – der
+// NimBLE-Host im P4 spricht HCI ueber UART mit dem Mini statt mit dem C6. Suche UND Verbindungen laufen darueber.
+#if WITH_BTMOD_PANEL && defined(BOARD_P4) && BOARD_P4 && defined(BTMOD_HCI_WRAP)
+#define WITH_BTMOD_HCI 1
+#else
+#define WITH_BTMOD_HCI 0
+#endif
+#define BTMOD_HCI_BAUD 460800   // fest, gleich in src/btmod/btmod_main.cpp
+
+#if WITH_BTMOD_HCI
+bool btmod_hci_begin(int8_t rx, int8_t tx);   // vor NimBLEDevice::init (Bluetooth-Task); false = geht nicht (Status)
+bool btmod_hci_on();                          // Modul ist seit dem Start der Funkteil
+int btmod_hci_uart();                         // belegte Schnittstelle, -1 = keine
+bool btmod_hci_alive();                       // Host abgeglichen und Modul hat in der letzten Minute geantwortet
+uint32_t btmod_hci_packets();
+std::string btmod_hci_status();
+#else
+inline bool btmod_hci_on() { return false; }
+inline int btmod_hci_uart() { return -1; }
 #endif
 
 #if WITH_BTMOD_PANEL

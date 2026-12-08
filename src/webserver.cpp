@@ -2759,8 +2759,21 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     bm["on"] = st.btm_on;
     bm["rx"] = st.btm_rx >= 0 ? st.btm_rx : drx;
     bm["tx"] = st.btm_tx >= 0 ? st.btm_tx : dtx;
+#if WITH_BTMOD_HCI
+    // Stufe 2: Modul ist der Funkteil (Suche + Verbindungen); "bt_off_now" = Modul seit dem Start aktiv
+    bm["hci"] = true;
+    bm["bt_off_now"] = btm_boot();
+    bm["status"] = btmod_hci_status();
+    if (btmod_hci_on()) {
+      JsonObject b = d["btmod_dev"].to<JsonObject>();
+      b["hci"] = true;
+      b["online"] = btmod_hci_alive();
+      b["packets"] = btmod_hci_packets();
+    }
+#else
     bm["bt_off_now"] = bt_panel_off();   // Stand seit dem Start (Umschalten wirkt nach Neustart)
     bm["status"] = rs485_status(RS485_BTMOD_BUS);
+#endif
   }
 #endif
   JsonArray ba = d["buses"].to<JsonArray>();

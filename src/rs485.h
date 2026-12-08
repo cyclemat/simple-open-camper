@@ -116,6 +116,7 @@ Rs485FwState rs485_sat_fw_state();
 void rs485_baud_test(int bus);
 // Externes Bluetooth-Modul (eigener interner Anschluss, Schnittstelle waehlt das Panel selbst); Stand: rs485_status(RS485_BTMOD_BUS)
 void rs485_btmod_set(bool on, int8_t rx, int8_t tx);
+int rs485_free_uart(int8_t rx, int8_t tx);   // freie Schnittstelle (von oben) fuer den Funkteil des BT-Moduls, -1 = keine
 std::string rs485_baud_test_msg(int bus);
 // Modus Modbus
 std::vector<Rs485Dev> rs485_devices();
@@ -148,6 +149,7 @@ inline bool rs485_sat_fw_start(const std::string &, uint8_t *img, size_t, std::s
 inline Rs485FwState rs485_sat_fw_state() { return Rs485FwState(); }
 inline void rs485_baud_test(int) {}
 inline void rs485_btmod_set(bool, int8_t, int8_t) {}
+inline int rs485_free_uart(int8_t, int8_t) { return -1; }
 inline std::string rs485_baud_test_msg(int) { return ""; }
 inline std::vector<Rs485Dev> rs485_devices() { return {}; }
 inline void rs485_dev_rename(uint8_t, const std::string &) {}

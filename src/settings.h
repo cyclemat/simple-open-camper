@@ -80,5 +80,6 @@ bool settings_mqtt_auto_active();           // automatische Broker-Suche im Pane
 Settings settings_copy();                    // thread-sicher (fuer den Web-Task)
 void settings_apply(const Settings &s);      // uebernimmt + speichert (nur aus dem Haupt-Task)
 bool ble_proto_on(uint16_t p);               // thread-sicher, z. B. aus dem Bluetooth-Scan
-bool bt_panel_off();                         // Bluetooth am Panel aus – Stand beim Start (bt_off oder btm_on), thread-sicher
+bool bt_panel_off();                         // Bluetooth am Panel aus – Stand beim Start, thread-sicher
+bool btm_boot();                             // externes BT-Modul eingeschaltet – Stand beim Start (btmod.h)
 void ble_proto_set(uint16_t p, bool on);     // speichert sofort

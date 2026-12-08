@@ -1616,6 +1616,10 @@ void bus_apply(int bus) {
       return;
     }
   }
+  if (btmod_hci_uart() == c.uart) {   // Funkteil des BT-Moduls (btmod_hci.cpp)
+    set_status(bus, tr("Diese Schnittstelle nutzt schon das BT-Modul"));
+    return;
+  }
   if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart)) {
     set_status(bus, tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)"));
     return;
@@ -1663,7 +1667,8 @@ void rs485_begin() {
   {   // BT-Modul: aus den Einstellungen (Baudrate bleibt aus load_cfg – das Modul hat sie zuletzt bestaetigt)
     Settings st = settings_copy();
     Rs485Cfg &c = s_cfg[BTMOD_BUS];
-    c.on = st.btm_on && WITH_SATELLITES;
+    // Stufe 2 (P4): die Leitung gehoert dem Funkteil (btmod_hci.cpp) – kein Satelliten-Anschluss
+    c.on = st.btm_on && WITH_SATELLITES && !WITH_BTMOD_HCI;
     c.mode = RS485_M_SAT;
     c.rx = st.btm_rx;
     c.tx = st.btm_tx;
@@ -1674,8 +1679,15 @@ void rs485_begin() {
   for (int b = 0; b < RS485_NB; b++) bus_apply(b);
 }
 
+// Freie Schnittstelle fuer den Funkteil des BT-Moduls (btmod_hci.cpp), von oben gesucht; -1 = keine
+int rs485_free_uart(int8_t rx, int8_t tx) {
+  for (int u = rs485_uart_count() - 1; u >= 1; u--)
+    if (uart_free(-1, u, rx, tx)) return u;
+  return -1;
+}
+
 void rs485_btmod_set(bool on, int8_t rx, int8_t tx) {
-  if (!s_mtx) return;
+  if (!s_mtx || WITH_BTMOD_HCI) return;   // Stufe 2: Einstellung wirkt beim naechsten Start (btmod_hci.cpp)
   {
     Lock l;
     Rs485Cfg &c = s_cfg[BTMOD_BUS];
