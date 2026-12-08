@@ -2791,9 +2791,42 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     o["online"] = x.online;
     o["bits"] = x.bits;
   }
+  Rs485FwState fw = rs485_sat_fw_state();   // Firmware-Update eines Satelliten ueber das Kabel
+  if (fw.state) {
+    JsonObject o = d["satfw"].to<JsonObject>();
+    o["state"] = fw.state;
+    o["sat"] = fw.sat;
+    o["msg"] = fw.msg;
+    o["done"] = fw.done;
+    o["size"] = fw.size;
+  }
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
+}
+
+// POST /api/rs485/satfw?sat=<Kennung>, Inhalt = Firmware (.bin) des Satelliten: ins PSRAM, dann uebertraegt der
+// Bus-Task sie an genau diesen Satelliten (Stand in GET /api/rs485 "satfw")
+static esp_err_t h_rs485_fw_post(httpd_req_t *req) {
+  std::string sat = query(req, "sat");
+  if (sat.empty()) return send_err(req, "400 Bad Request", "Satellit fehlt");
+  if (req->content_len < 1024 || req->content_len > 3 * 1024 * 1024)
+    return send_err(req, "400 Bad Request", "Keine passende Firmware-Datei");
+  uint8_t *img = (uint8_t *)heap_caps_malloc(req->content_len, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!img) return send_err(req, "500 Internal Server Error", "Kein Speicher");
+  size_t got = 0;
+  while (got < req->content_len) {
+    int r = httpd_req_recv(req, (char *)img + got, std::min((size_t)8192, req->content_len - got));
+    if (r == HTTPD_SOCK_ERR_TIMEOUT) continue;
+    if (r <= 0) {
+      heap_caps_free(img);
+      return send_err(req, "500 Internal Server Error", "Übertragung abgebrochen");
+    }
+    got += r;
+  }
+  std::string err;
+  if (!rs485_sat_fw_start(sat, img, got, err)) return send_err(req, "400 Bad Request", err.c_str());   // img ist freigegeben
+  return send_ok(req);
 }
 
 // {"bus":0,"on","mode","uart","rx","tx","de","baud","opt"} | {"forget_sat":"<id>"} | {"forget_dev":<slot>} | {"rename_dev":<slot>,"name":".."}
@@ -3718,6 +3751,7 @@ void web_start() {
 #if WITH_RS485
   reg("/api/rs485", HTTP_GET, h_rs485_get);
   reg("/api/rs485", HTTP_POST, h_rs485_post);
+  reg("/api/rs485/satfw", HTTP_POST, h_rs485_fw_post);
 #endif
 #if WITH_CAN
   reg("/api/can", HTTP_GET, h_can_get);

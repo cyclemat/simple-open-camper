@@ -177,6 +177,13 @@ bool sat_cmd_open_light(const uint8_t *in, size_t len, const uint8_t key[16], co
 //             {"sat":<id>,"name":..,"type":..,"mac":..,"d":{..}} ...    wie die UDP-Pakete, je Geraet/Punkt eine Zeile
 //             {"sat":<id>,"end":1}                                      Ende der Antwort auf "poll"/"cmd"
 // Zeilen mit "sat" stammen von Satelliten, Zeilen ohne vom Panel – so stoert auch ein Echo des Wandlers nicht.
+// Firmware-Update ueber das Kabel (Beta) – nur der Satellit mit der Kennung "to" reagiert:
+//   Panel:    {"to":<id>,"fw":{"op":"begin","size":<Byte>,"md5":<32 Hex>}}
+//             {"to":<id>,"fw":{"op":"data","off":<Byte>,"d":<Base64, max. 768 Byte>}}   je Block, wartet auf Quittung
+//             {"to":<id>,"fw":{"op":"end"}}  |  {"to":<id>,"fw":{"op":"abort"}}
+//   Satellit: {"sat":<id>,"fw":{"ok":bool,"off":<geschrieben>[,"err":<Text>]}}
+//             "off" ungleich dem Erwarteten (Quittung verloren) -> ok mit dem eigenen Stand, das Panel macht dort weiter.
+//             Erster Block: Abbild fuer den eigenen Chip? "end": MD5 und Abbild pruefen, dann Neustart in die neue Firmware.
 #define SAT_RS485_BAUD 115200
 #define SAT_RS485_LINE_MAX 1200   // seit 0.2.27 (Akkus mit Zellen, Heizungen); vorher 700
 #define SAT_RS485_WHO_QUIET_MS 30000   // so lange nicht aufgerufen: der Satellit antwortet auf "who"

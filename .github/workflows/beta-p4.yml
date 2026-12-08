@@ -71,3 +71,61 @@ jobs:
           name: p4-7-de-beta
           path: dist/
           retention-days: 14
+
+  # Satelliten-Firmware fuer das externe Bluetooth-Modul (ESP32-C3 SuperMini) – zum Test des Updates per Kabel
+  sat-c3:
+    name: Satellit ESP32-C3
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Platz schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Plattform festhalten
+        run: |
+          find . -name platformio.ini -not -path "*/.pio/*" -exec sed -i 's#releases/download/stable/platform-espressif32.zip#releases/download/55.03.312/platform-espressif32.zip#' {} +
+
+      - name: PlatformIO installieren
+        run: |
+          python -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install "platformio==6.2.0" "pioarduino==6.2.0"
+          echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
+
+      # Gleicher Cache wie der grosse Bau (satelliten)
+      - name: Cache (Plattform, Pakete, Framework)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+            ~/.platformio/.cache
+            satellite/.pio
+          key: pio3-satelliten-${{ hashFiles('satellite/platformio.ini') }}-${{ github.sha }}
+          restore-keys: |
+            pio3-satelliten-${{ hashFiles('satellite/platformio.ini') }}-
+            pio3-satelliten-
+
+      - name: Bauen
+        env:
+          PANEL_UPLOAD_NOWAIT: '1'
+        run: |
+          pio run -d satellite -e esp32-c3
+          mkdir -p dist
+          cp satellite/.pio/build/esp32-c3/{firmware,bootloader,partitions,firmware.factory}.bin dist/ 2>/dev/null || true
+          ls -l dist
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: satellit-c3-beta
+          path: dist/
+          retention-days: 14

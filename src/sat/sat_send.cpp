@@ -17,6 +17,9 @@
 #include "rd_client.h"
 #include "esp_random.h"
 #include <ctype.h>
+#include <Update.h>             // Firmware-Update ueber das Kabel (RS485-Modus, "fw")
+#include "esp_ota_ops.h"
+#include "mbedtls/base64.h"
 
 // ---------------------------------------------------------------- Momentaufnahme aller Geraete
 struct Snap {
@@ -911,6 +914,93 @@ static void rs_reply(HardwareSerial &ser, const std::vector<Snap> &snaps, std::m
   rs_send(ser, p);
 }
 
+// Firmware-Update ueber das Kabel (Protokoll siehe sat_proto.h, "fw"). Nur Zeilen mit "to" = eigene Kennung kommen
+// hier an – andere Satelliten am selben Bus flashen nicht mit. Schreibt wie das Update per Weboberflaeche (Update.h) in
+// den zweiten Firmware-Bereich; erst nach gepruefter MD5-Summe und gueltigem Abbild wird umgeschaltet.
+static bool s_fw_run = false;
+static size_t s_fw_off = 0;
+static uint8_t *s_fw_buf = nullptr;   // nur waehrend eines Updates (Base64 -> Bytes, ein Block)
+static const size_t FW_BUF = 800;
+
+static void fw_stop() {
+  if (s_fw_run) Update.abort();
+  s_fw_run = false;
+  free(s_fw_buf);
+  s_fw_buf = nullptr;
+}
+
+static std::string fw_reply(bool ok, const char *err) {
+  JsonDocument d;
+  d["sat"] = g_sat.id.c_str();
+  JsonObject f = d["fw"].to<JsonObject>();
+  f["ok"] = ok;
+  f["off"] = (uint32_t)s_fw_off;
+  if (err) f["err"] = err;
+  std::string s;
+  serializeJson(d, s);
+  return s;
+}
+
+static std::string fw_handle(JsonObjectConst f, bool &restart) {
+  const char *op = f["op"] | "";
+  if (!strcmp(op, "begin")) {
+    fw_stop();
+    s_fw_off = 0;
+    size_t size = f["size"] | (uint32_t)0;
+    if (!esp_ota_get_next_update_partition(nullptr)) return fw_reply(false, "kein zweiter Firmware-Bereich – Update nur per USB");
+    s_fw_buf = (uint8_t *)malloc(FW_BUF);
+    if (!s_fw_buf) return fw_reply(false, "kein Speicher");
+    if (!size || !Update.begin(size)) {
+      fw_stop();
+      return fw_reply(false, "Firmware zu groß für den Firmware-Bereich");
+    }
+    const char *md5 = f["md5"] | "";
+    if (strlen(md5) == 32) Update.setMD5(md5);
+    s_fw_run = true;
+    log_i("Firmware-Update per Kabel: %u Byte", (unsigned)size);
+    return fw_reply(true, nullptr);
+  }
+  if (!strcmp(op, "data")) {
+    if (!s_fw_run) return fw_reply(false, "kein Update begonnen");
+    size_t off = f["off"] | (uint32_t)0;
+    if (off != s_fw_off) return fw_reply(true, nullptr);   // Wiederholung (Quittung verloren): Panel macht bei s_fw_off weiter
+    const char *b = f["d"] | "";
+    size_t n = 0;
+    if (mbedtls_base64_decode(s_fw_buf, FW_BUF, &n, (const unsigned char *)b, strlen(b)) || !n) {
+      fw_stop();
+      return fw_reply(false, "Datenfehler");
+    }
+    // erster Block: ESP-Abbild fuer genau diesen Chip? (Byte 0 = 0xE9, Chip-Kennung in Byte 12/13)
+    if (off == 0 && (n < 16 || s_fw_buf[0] != 0xE9 || (s_fw_buf[12] | s_fw_buf[13] << 8) != CONFIG_IDF_FIRMWARE_CHIP_ID)) {
+      fw_stop();
+      return fw_reply(false, "Firmware passt nicht zu diesem Chip");
+    }
+    if (Update.write(s_fw_buf, n) != n) {
+      fw_stop();
+      return fw_reply(false, "Schreiben fehlgeschlagen");
+    }
+    s_fw_off += n;
+    return fw_reply(true, nullptr);
+  }
+  if (!strcmp(op, "end")) {
+    if (!s_fw_run) return fw_reply(false, "kein Update begonnen");
+    s_fw_run = false;
+    bool ok = Update.end(true);   // prueft MD5 und Abbild, setzt erst dann den Startbereich um
+    std::string r = fw_reply(ok, ok ? nullptr : Update.errorString());
+    if (!ok) Update.abort();
+    free(s_fw_buf);
+    s_fw_buf = nullptr;
+    restart = ok;
+    log_i("Firmware-Update per Kabel: %s", ok ? "fertig, Neustart" : Update.errorString());
+    return r;
+  }
+  if (!strcmp(op, "abort")) {
+    fw_stop();
+    return fw_reply(true, nullptr);
+  }
+  return fw_reply(false, "unbekannter Befehl");
+}
+
 static void rs_task(void *) {
   HardwareSerial ser(s_rs_uart);
   ser.setRxBufferSize(1024);
@@ -981,6 +1071,17 @@ static void rs_task(void *) {
     if (strcmp(g_sat.id.c_str(), d["to"] | "")) continue;
     s_rs_polled_ms = now ? now : 1;
     who_at = 0;
+    if (d["fw"].is<JsonObjectConst>()) {   // Firmware-Update (nur fuer diesen Satelliten, "to" ist oben geprueft)
+      bool restart = false;
+      std::string r = fw_handle(d["fw"].as<JsonObjectConst>(), restart);
+      vTaskDelay(pdMS_TO_TICKS(2));
+      rs_send(ser, r);
+      if (restart) {
+        delay(300);
+        ESP.restart();
+      }
+      continue;
+    }
     if (d["cmd"].is<JsonObjectConst>()) handle_cmd_obj(d["cmd"].as<JsonObjectConst>());
     else if (!(d["poll"] | 0)) continue;
     vTaskDelay(pdMS_TO_TICKS(2));   // dem Wandler des Panels Zeit zum Umschalten auf Empfang geben

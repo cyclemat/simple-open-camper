@@ -81,6 +81,13 @@ struct Rs485Sat {
   int32_t age_s = -1;   // seit der letzten Antwort
 };
 
+// Firmware-Update eines Satelliten ueber das Kabel (z. B. externes Bluetooth-Modul): Stand fuer die Weboberflaeche
+struct Rs485FwState {
+  uint8_t state = 0;     // 0 nichts, 1 laeuft, 2 fertig (Satellit startet neu), 3 Fehler
+  std::string sat, msg;
+  uint32_t done = 0, size = 0;
+};
+
 #if WITH_RS485
 void rs485_begin();
 Rs485Cfg rs485_cfg(int bus);
@@ -97,6 +104,11 @@ std::vector<Rs485Sat> rs485_sats();
 bool rs485_sat_online(const std::string &sat);
 bool rs485_sat_cmd(const std::string &sat, const std::string &cmd_json);   // Befehl einreihen (mit Quittung/Wiederholung)
 void rs485_sat_forget(const std::string &sat);
+// Firmware (.bin des Satelliten) ueber das Kabel aufspielen – nur an den Satelliten mit dieser Kennung (jede Zeile
+// traegt "to":<sat>, die anderen am Bus ignorieren sie). img (heap_caps_malloc, PSRAM) gehoert ab hier dem Modul, auch
+// bei Fehler (dann sofort freigegeben). Die Uebertragung laeuft im Bus-Task; die anderen Abfragen ruhen solange.
+bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::string &err);
+Rs485FwState rs485_sat_fw_state();
 // Modus Modbus
 std::vector<Rs485Dev> rs485_devices();
 void rs485_dev_rename(uint8_t slot, const std::string &name);
@@ -120,6 +132,12 @@ inline std::vector<Rs485Sat> rs485_sats() { return {}; }
 inline bool rs485_sat_online(const std::string &) { return false; }
 inline bool rs485_sat_cmd(const std::string &, const std::string &) { return false; }
 inline void rs485_sat_forget(const std::string &) {}
+inline bool rs485_sat_fw_start(const std::string &, uint8_t *img, size_t, std::string &err) {
+  free(img);   // heap_caps_malloc-Speicher darf mit free() freigegeben werden
+  err = "RS485 ist in dieser Firmware nicht enthalten";
+  return false;
+}
+inline Rs485FwState rs485_sat_fw_state() { return Rs485FwState(); }
 inline std::vector<Rs485Dev> rs485_devices() { return {}; }
 inline void rs485_dev_rename(uint8_t, const std::string &) {}
 inline void rs485_dev_forget(uint8_t) {}

@@ -19,6 +19,8 @@
 #include "bms.h"
 #include "bms_wire.h"
 #include "i18n/i18n.h"
+#include "mbedtls/base64.h"   // Firmware-Update eines Satelliten: Bloecke als Base64 in der Textzeile
+#include "mbedtls/md5.h"      // Pruefsumme des ganzen Abbilds (der Satellit vergleicht nach dem Schreiben)
 
 namespace {
 
@@ -60,6 +62,19 @@ struct SatCmd {
   uint8_t tries = 0;
 };
 std::vector<SatCmd> s_cmds;
+
+// Firmware-Update eines Satelliten (Protokoll siehe sat_proto.h, "fw"): Auftrag wartet hier auf den Bus-Task
+const size_t FW_CHUNK = 768;              // je Zeile (Base64 1024 Zeichen, passt in SAT_RS485_LINE_MAX)
+const uint32_t FW_REPLY_MS = 3000;        // Quittung je Block (der Satellit loescht dabei Flash-Sektoren)
+const uint32_t FW_END_MS = 20000;         // Pruefen des ganzen Abbilds im Satelliten
+struct FwJob {
+  std::string sat;
+  uint8_t *img = nullptr;
+  size_t size = 0;
+  char md5[33] = {};
+};
+FwJob s_fw;
+Rs485FwState s_fw_st;
 
 // Modbus
 struct MbDev {
@@ -306,6 +321,123 @@ void sat_mark(const std::string &sat, bool ok) {
   }
 }
 
+// ---------------------------------------------------------------- Firmware-Update eines Satelliten
+void fw_set(uint8_t state, const std::string &msg, uint32_t done) {
+  Lock l;
+  s_fw_st.state = state;
+  s_fw_st.msg = msg;
+  s_fw_st.done = done;
+  s_ver++;
+}
+
+// Zeile senden und auf {"sat":<sat>,"fw":{..}} warten (andere Zeilen werden verworfen – waehrend des Updates fragt
+// das Panel niemanden sonst ab)
+bool fw_txn(Port &p, char *line, const std::string &sat, const JsonDocument &req, JsonDocument &resp, uint32_t wait_ms) {
+  sat_send_json(p, req);
+  uint32_t start = millis();
+  size_t len = 0;
+  bool skip = false;
+  while (millis() - start < wait_ms) {
+    if (!p.ser.available()) {
+      vTaskDelay(pdMS_TO_TICKS(1));
+      continue;
+    }
+    int ch = p.ser.read();
+    if (ch < 0) continue;
+    if (ch != '\n') {
+      if (len < SAT_RS485_LINE_MAX) line[len++] = (char)ch;
+      else skip = true;
+      continue;
+    }
+    size_t n = len;
+    bool bad = skip;
+    len = 0;
+    skip = false;
+    if (bad || !n || !sat_line_open(line, n)) continue;
+    resp.clear();
+    if (deserializeJson(resp, line, n)) continue;
+    std::string from = resp["sat"] | "";
+    if (from == sat && resp["fw"].is<JsonObjectConst>()) return true;
+  }
+  return false;
+}
+
+void fw_run(int bus, Port &p, char *line, const FwJob &j) {
+  logf("Firmware fuer %s: %u Byte", j.sat.c_str(), (unsigned)j.size);
+  JsonDocument q, r;
+  size_t off = 0;
+  auto fail = [&](const std::string &m) {
+    logf("Firmware fuer %s: %s (bei %u Byte)", j.sat.c_str(), m.c_str(), (unsigned)off);
+    JsonDocument a;
+    a["to"] = j.sat;
+    a["fw"]["op"] = "abort";
+    sat_send_json(p, a);
+    fw_set(3, m, off);
+  };
+  fw_set(1, tr("Starte …"), 0);
+  q["to"] = j.sat;
+  q["fw"]["op"] = "begin";
+  q["fw"]["size"] = (uint32_t)j.size;
+  q["fw"]["md5"] = j.md5;
+  if (!fw_txn(p, line, j.sat, q, r, FW_REPLY_MS)) return fail(tr("Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)"));
+  if (!(r["fw"]["ok"] | false)) return fail(r["fw"]["err"] | "abgelehnt");
+  char *b64 = (char *)malloc(1100);
+  if (!b64) return fail("kein Speicher");
+  uint8_t tries = 0;
+  uint32_t shown = 0;
+  while (off < j.size) {
+    if (s_stop[bus]) {
+      free(b64);
+      return fail(tr("abgebrochen (Anschluss ausgeschaltet)"));
+    }
+    size_t n = std::min(FW_CHUNK, j.size - off), olen = 0;
+    mbedtls_base64_encode((unsigned char *)b64, 1100, &olen, j.img + off, n);
+    b64[olen] = 0;
+    q.clear();
+    q["to"] = j.sat;
+    JsonObject f = q["fw"].to<JsonObject>();
+    f["op"] = "data";
+    f["off"] = (uint32_t)off;
+    f["d"] = (const char *)b64;
+    bool got = fw_txn(p, line, j.sat, q, r, FW_REPLY_MS);
+    if (!got) {   // Zeile oder Quittung verloren: gleichen Block noch einmal (der Satellit erkennt Wiederholungen)
+      if (++tries >= 6) {
+        free(b64);
+        return fail(tr("Verbindung abgerissen"));
+      }
+      continue;
+    }
+    if (!(r["fw"]["ok"] | false)) {
+      free(b64);
+      return fail(r["fw"]["err"] | "abgelehnt");
+    }
+    tries = 0;
+    size_t at = r["fw"]["off"] | (uint32_t)0;   // so weit hat der Satellit geschrieben (Wiederaufsetzen nach Verlust)
+    off = std::min(at, j.size);
+    if (off - shown >= j.size / 50 || off == j.size) {
+      shown = off;
+      fw_set(1, "", off);
+    }
+  }
+  free(b64);
+  fw_set(1, tr("Prüfe die Firmware im Satelliten …"), off);
+  q.clear();
+  q["to"] = j.sat;
+  q["fw"]["op"] = "end";
+  if (!fw_txn(p, line, j.sat, q, r, FW_END_MS)) return fail(tr("keine Antwort nach dem Prüfen"));
+  if (!(r["fw"]["ok"] | false)) return fail(r["fw"]["err"] | "Prüfung fehlgeschlagen");
+  logf("Firmware fuer %s: fertig, Satellit startet neu", j.sat.c_str());
+  fw_set(2, tr("Fertig – der Satellit startet neu."), j.size);
+  {
+    Lock l;
+    auto it = s_sats.find(j.sat);
+    if (it != s_sats.end()) {
+      it->second.all = true;   // nach dem Neustart alles neu abholen
+      it->second.next_ms = millis() + 3000;
+    }
+  }
+}
+
 void sat_task(void *arg) {
   int bus = (int)(intptr_t)arg;
   Rs485Cfg c;
@@ -325,6 +457,20 @@ void sat_task(void *arg) {
   }
   while (!s_stop[bus] && line) {
     uint32_t now = millis();
+    // 0. Firmware-Update eines Satelliten (blockiert die anderen Abfragen fuer die Dauer der Uebertragung)
+    FwJob job;
+    {
+      Lock l;
+      if (s_fw.img) {
+        job = s_fw;
+        s_fw = FwJob();
+      }
+    }
+    if (job.img) {
+      fw_run(bus, *p, line, job);
+      heap_caps_free(job.img);
+      continue;
+    }
     // 1. Befehle (Schalten/Dimmen) haben Vorrang; ohne Quittung bis zu dreimal
     SatCmd cmd;
     bool have = false;
@@ -1401,6 +1547,51 @@ void rs485_sat_forget(const std::string &sat) {
     s_ver++;
   }
   save_sats();
+}
+
+bool rs485_sat_fw_start(const std::string &sat, uint8_t *img, size_t size, std::string &err) {
+  auto drop = [&](const char *m) {
+    err = tr(m);
+    heap_caps_free(img);
+    return false;
+  };
+  if (!img) return drop("kein Speicher");
+#if !WITH_SATELLITES
+  return drop("Satelliten sind in dieser Firmware nicht enthalten.");
+#else
+  // ESP-Abbild: erstes Byte 0xE9; ob der Chip passt, prueft der Satellit selbst beim ersten Block
+  if (!s_mtx || size < 1024 || img[0] != 0xE9) return drop("Keine Firmware-Datei (.bin für ESP32)");
+  {
+    Lock l;
+    if (s_fw.img || s_fw_st.state == 1) return drop("Es läuft schon ein Update");
+    if (!s_sats.count(sat)) return drop("Satellit unbekannt");
+    bool bus = false;
+    for (int b = 0; b < RS485_BUSES; b++) bus |= s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_SAT;
+    if (!bus) return drop("Kein Anschluss im Modus „Satelliten“ eingeschaltet");
+  }
+  uint8_t d[16];
+  mbedtls_md5(img, size, d);
+  FwJob j;
+  j.sat = sat;
+  j.img = img;
+  j.size = size;
+  for (int i = 0; i < 16; i++) snprintf(j.md5 + i * 2, 3, "%02x", d[i]);
+  Lock l;
+  s_fw = j;
+  s_fw_st = Rs485FwState();
+  s_fw_st.state = 1;
+  s_fw_st.sat = sat;
+  s_fw_st.msg = tr("Warte auf den Anschluss …");
+  s_fw_st.size = size;
+  s_ver++;
+  return true;
+#endif
+}
+
+Rs485FwState rs485_sat_fw_state() {
+  if (!s_mtx) return Rs485FwState();
+  Lock l;
+  return s_fw_st;
 }
 
 // ---------------------------------------------------------------- Modbus
