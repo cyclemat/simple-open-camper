@@ -110,6 +110,7 @@ jobs:
             ~/.platformio/packages
             ~/.platformio/.cache
             satellite/.pio
+            h2-bt/.pio
           key: pio3-satelliten-${{ hashFiles('satellite/platformio.ini') }}-${{ github.sha }}
           restore-keys: |
             pio3-satelliten-${{ hashFiles('satellite/platformio.ini') }}-
@@ -134,6 +135,12 @@ jobs:
           mkdir -p dist/bt-modul
           cp $B/esp32-c3-btmod/firmware.bin dist/bt-modul/firmware.bin
           python -m esptool --chip esp32c3 merge_bin -o dist/bt-modul/bt-modul-c3-komplett.bin --flash_mode dio --flash_size 4MB             0x0 $B/esp32-c3-btmod/bootloader.bin 0x8000 $B/esp32-c3-btmod/partitions.bin 0x10000 dist/bt-modul/firmware.bin             0x3A0000 dist/updater-kabel.bin
+          # BT-Modul im H2-Steckplatz des P4 (eigenes Projekt h2-bt/, ESP-IDF, nur BLE-Controller mit HCI ueber UART):
+          # Komplett-Abbild per USB-C am Modul aufspielen (statt der Zigbee-Firmware)
+          pio run -d h2-bt
+          H=h2-bt/.pio/build/h2-bt
+          cp $H/firmware.bin dist/bt-modul/firmware-h2.bin
+          python -m esptool --chip esp32h2 merge_bin -o dist/bt-modul/bt-modul-h2-komplett.bin --flash_mode dio --flash_size 4MB             0x0 $H/bootloader.bin 0x8000 $H/partitions.bin 0x10000 $H/firmware.bin
           ls -l dist dist/bt-modul
 
       - uses: actions/upload-artifact@v6
