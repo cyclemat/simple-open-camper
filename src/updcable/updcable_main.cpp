@@ -7,6 +7,8 @@
 // Gestartet wird er (1) von der Satelliten-Firmware, wenn das Panel ein Update beginnt, (2) vom Absturz-Schutz der
 // Satelliten-Firmware (dreimal hintereinander abgestuerzt) oder (3) wenn app0 keine gueltige Firmware enthaelt.
 // Konstanten wie in sat_proto.h (dort die Beschreibung) – hier bewusst ohne die grossen Satelliten-Header.
+// Nur im Bau esp32-c3-updcable (SOC_UPDCABLE) – Panel- und Satelliten-Baus sammeln src/ mit ein.
+#ifdef SOC_UPDCABLE
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include <HardwareSerial.h>
@@ -18,7 +20,7 @@
 #include "mbedtls/base64.h"
 #include "../soc_version.h"
 
-static const size_t LINE_MAX = 1200;                  // SAT_RS485_LINE_MAX
+static const size_t UPD_LINE_MAX = 1200;                  // SAT_RS485_LINE_MAX
 static const uint32_t BAUDS[] = {921600, 460800, 230400, 115200};   // SAT_RS485_BAUDS
 static const int NB = sizeof(BAUDS) / sizeof(BAUDS[0]);
 static const uint32_t HUNT_MS = 20000;               // SAT_RS485_HUNT_MS
@@ -264,7 +266,7 @@ void setup() {
     back_to_firmware();
     for (;;) delay(1000);   // keine gueltige Firmware und kein Kabel: nur noch per USB
   }
-  s_line = (char *)malloc(LINE_MAX + 1);
+  s_line = (char *)malloc(UPD_LINE_MAX + 1);
   s_ser = new HardwareSerial(uart);
   s_ser->setRxBufferSize(2048);
   s_baud = baud;
@@ -296,7 +298,7 @@ void loop() {
     int ch = s_ser->read();
     if (ch < 0) break;
     if (ch != '\n') {
-      if (s_len < LINE_MAX) s_line[s_len++] = (char)ch;
+      if (s_len < UPD_LINE_MAX) s_line[s_len++] = (char)ch;
       else s_skip = true;
       continue;
     }
@@ -308,3 +310,4 @@ void loop() {
   }
   delay(1);
 }
+#endif   // SOC_UPDCABLE
