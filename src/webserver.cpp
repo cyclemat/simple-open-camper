@@ -1960,7 +1960,11 @@ static esp_err_t h_zbd_post(httpd_req_t *req) {
   DeserializationError e = deserializeJson(d, body, len);
   heap_caps_free(body);
   if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
-  if (d["on"].is<bool>()) zbd_set_enabled(d["on"].as<bool>());
+  if (d["on"].is<bool>()) {
+    if (d["on"].as<bool>() && btmod_hci_claims(ZBD_RX, ZBD_TX))
+      return send_err(req, "409 Conflict", tr("Der Steckplatz ist dem BT-Modul zugewiesen – erst das BT-Modul ausschalten oder andere Pins wählen"));
+    zbd_set_enabled(d["on"].as<bool>());
+  }
   if (d["permit"].is<int>()) zbd_permit(d["permit"].as<int>());
   // Geraete pflegen ohne Panel-Menue (rundes Panel): umbenennen, entfernen, Einstellungen lesen/schreiben
   if (d["rename"].is<JsonObject>()) zbd_rename(d["rename"]["ieee"] | "", d["rename"]["name"] | "");
@@ -2764,6 +2768,10 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     bm["hci"] = true;
     bm["bt_off_now"] = btm_boot();
     bm["status"] = btmod_hci_status();
+#if WITH_ZB_DIRECT
+    bm["h2_rx"] = ZBD_RX;   // Vorgabe "H2-Steckplatz": Leitung von Zigbee direkt (beide schliessen sich aus)
+    bm["h2_tx"] = ZBD_TX;
+#endif
     if (btmod_hci_on()) {
       JsonObject b = d["btmod_dev"].to<JsonObject>();
       b["hci"] = true;

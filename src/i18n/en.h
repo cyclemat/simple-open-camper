@@ -2742,4 +2742,5 @@
 {"Kartusche leer", "Cartridge empty"},
 {"Kartusche fast leer", "Cartridge almost empty"},
 {"Kartuschen passen nicht zusammen", "Cartridges do not match"},
+{"Der Steckplatz ist dem BT-Modul zugewiesen – erst das BT-Modul ausschalten oder andere Pins wählen", "The slot is assigned to the BT module – switch the BT module off first or choose other pins"},  // src/webserver.cpp
 // clang-format on

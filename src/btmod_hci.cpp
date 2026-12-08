@@ -246,6 +246,11 @@ bool btmod_hci_begin(int8_t rx, int8_t tx) {
   return true;
 }
 
+bool btmod_hci_claims(int a, int b) {
+  Settings st = settings_copy();
+  return st.btm_on && (st.btm_rx == a || st.btm_rx == b || st.btm_tx == a || st.btm_tx == b);
+}
+
 int btmod_hci_uart() { return s_on ? s_uart : -1; }
 bool btmod_hci_alive() { return s_on && s_last_ms && millis() - s_last_ms < 60000 && ble_hs_synced(); }
 uint32_t btmod_hci_packets() { return s_rx_pk; }

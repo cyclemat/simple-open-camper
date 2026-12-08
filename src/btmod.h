@@ -43,9 +43,12 @@ int btmod_hci_uart();                         // belegte Schnittstelle, -1 = kei
 bool btmod_hci_alive();                       // Host abgeglichen und Modul hat in der letzten Minute geantwortet
 uint32_t btmod_hci_packets();
 std::string btmod_hci_status();
+// Gespeicherte Einstellung: BT-Modul eingeschaltet und auf einem dieser Pins (z. B. H2-Steckplatz von Zigbee direkt)
+bool btmod_hci_claims(int a, int b);
 #else
 inline bool btmod_hci_on() { return false; }
 inline int btmod_hci_uart() { return -1; }
+inline bool btmod_hci_claims(int, int) { return false; }
 #endif
 
 #if WITH_BTMOD_PANEL
