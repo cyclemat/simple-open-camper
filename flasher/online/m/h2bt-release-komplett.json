@@ -1,1 +1,1 @@
-{"name": "Bluetooth-Funkmodul ESP32-H2 (Beta)", "version": "0.2.33", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-H2", "parts": [{"path": "../../../release/bt-modul-h2.bin", "offset": 0}]}]}
+{"name": "Bluetooth-Funkmodul ESP32-H2 (Beta)", "version": "0.2.34", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-H2", "parts": [{"path": "../../../release/bt-modul-h2.bin", "offset": 0}]}]}

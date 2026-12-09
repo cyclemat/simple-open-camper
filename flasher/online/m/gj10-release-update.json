@@ -1,0 +1,1 @@
+{"name": "Guition JC8012P4A1 10,1\" (Beta)", "version": "0.2.34", "new_install_prompt_erase": true, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../flasher/online/boot_app0.bin", "offset": 57344}, {"path": "../../../release/ota/panel-guition-jc8012.bin", "offset": 65536}]}]}
