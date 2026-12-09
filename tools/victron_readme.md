@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Gas-Mopeka-2E7D32" alt="Mopeka">
   <img src="https://img.shields.io/badge/Cloud-keine-brightgreen" alt="Ohne Cloud">
   <img src="https://img.shields.io/badge/Lizenz-PolyForm%20Noncommercial-blue" alt="Lizenz PolyForm Noncommercial">
-  <img src="https://img.shields.io/badge/Version-0.2.33-F3A43B" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.34-F3A43B" alt="Version">
 </p>
 
 > Die schlanke Ausgabe von Simple Open Camper (S.O.C.) für alle, die **Victron, Gas und Akkus** sehen und bedienen
@@ -52,7 +52,7 @@ Beide laufen. Funktionen mit *(Beta)* sind eingebaut, aber **noch nicht an echte
 Rückmeldungen und Fotos sind sehr willkommen (siehe [Fehler und Wünsche](#-fehler-und-wünsche)).
 
 > ⚠️ **CYD: Der Speicher ist voll.** Das CYD (ESP32 ohne PSRAM) ist mit den jetzigen Funktionen am Limit – der
-> Programmspeicher ist zu 87 % belegt, im Betrieb bleiben nur rund 20 KB Arbeitsspeicher frei. **Neue Funktionen kommen
+> Programmspeicher ist zu 88 % belegt, im Betrieb bleiben nur rund 20 KB Arbeitsspeicher frei. **Neue Funktionen kommen
 > deshalb nicht mehr aufs CYD** (ein Versuch mit einer GX-Übersicht als eigene Seite ließ es neu starten) – einzige
 > Ausnahme ist die Wasserwaage *(Beta)*. Es bekommt weiter Fehlerbehebungen. Wer mehr will: das **Waveshare 7"** oder im großen Projekt
 > [Simple Open Camper](https://github.com/cyclemat/simple-open-camper) das **Freenove 2,8" Touch** (ESP32-S3 mit 8 MB PSRAM,

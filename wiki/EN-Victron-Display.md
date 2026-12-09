@@ -18,7 +18,7 @@ MultiPlus and Orion XS/Smart can be controlled there too (Orion: on/off and char
 
 ---
 
-### 📐 Spirit level on the CYD *(from 0.2.35, beta, untested)*
+### 📐 Spirit level on the CYD *(from 0.2.34, beta, untested)*
 
 The only new feature the CYD still gets. Sensor: an **MPU-6050** (GY-521) directly on connector **CN1** or a
 **Ruuvi Tag** via Bluetooth.

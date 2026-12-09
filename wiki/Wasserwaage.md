@@ -18,10 +18,10 @@ Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
   Zustandsfarbe, darunter die Neigung längs/quer, die Draufsicht mit Zentimetern und die Libelle – praktisch beim
   Rangieren auf dem Stellplatz. Live-Ansicht und App zeigen dieselbe Seite mit Werten, die App hochkant mit Draufsicht
   und Libelle untereinander. Nur Panels ab 800 Pixel Breite (nicht rund).
-- **Ganze Seite drehen** *(ab 0.2.35, Beta)*: Ist das Panel quer oder kopfüber eingebaut, im Editor bei der Seite
+- **Ganze Seite drehen** *(ab 0.2.34, Beta)*: Ist das Panel quer oder kopfüber eingebaut, im Editor bei der Seite
   „Wasserwaage“ unter **„Libelle und Fahrzeug drehen“** 0°, 90°, 180° oder 270° (im Uhrzeigersinn) wählen. Draufsicht
   und Libelle drehen sich mit, damit man sieht, wohin sich das Fahrzeug wirklich neigt; die Schrift bleibt aufrecht.
-- **Im Victron-Display (CYD 2,8")** *(ab 0.2.35, Beta, ungetestet)*: mit einem **MPU-6050 direkt am Stecker CN1**
+- **Im Victron-Display (CYD 2,8")** *(ab 0.2.34, Beta, ungetestet)*: mit einem **MPU-6050 direkt am Stecker CN1**
   (3,3 V, GND, GPIO 27 = SDA, GPIO 22 = SCL) oder einem **Ruuvi Tag**. Kachel antippen = Vollbild mit Draufsicht und
   Libelle, drehbar. Einrichten in der Weboberfläche des Displays (Karte „Wasserwaage“) – siehe
   [Victron Edition](Victron-Display).

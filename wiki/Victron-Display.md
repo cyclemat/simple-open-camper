@@ -16,7 +16,7 @@ MultiPlus und Orion XS/Smart lassen sich dort auch bedienen (Orion: Ein/Aus und 
 - Code, Anleitung und fertige Dateien: [simply-open-camper-victron-beta](https://github.com/cyclemat/simply-open-camper-victron-beta)
 - Hier im Projekt: Umgebungen `satellite-cyd-victron` (Deutsch) und `satellite-cyd-victron-en` (Englisch)
 
-### 📐 Wasserwaage am CYD *(ab 0.2.35, Beta, ungetestet)*
+### 📐 Wasserwaage am CYD *(ab 0.2.34, Beta, ungetestet)*
 
 Die einzige neue Funktion, die das CYD noch bekommt. Sensor: ein **MPU-6050** (GY-521) direkt am Stecker **CN1** oder
 ein **Ruuvi Tag** per Bluetooth.
