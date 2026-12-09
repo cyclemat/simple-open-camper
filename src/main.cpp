@@ -40,6 +40,7 @@
 #include "lippert.h"
 #include "rvc.h"
 #include "cbe.h"
+#include "wsens.h"
 #include "seelevel.h"
 #include "blesens.h"
 #include "starlink.h"
@@ -266,6 +267,7 @@ void setup() {
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
   rvc_begin();         // RV-C am CAN-Bus – ab Werk aus
   cbe_begin();         // E-Block CBE DS-300 am I2C-Stecker (nur P4) – ab Werk aus
+  wsens_begin();       // Sensoren am Kabel (I2C/GPIO, Treiber wie am Satelliten) – ab Werk keiner
   level_begin();       // Wasserwaage (Satellit mit MPU-6050 oder Ruuvi Tag) – ab Werk aus
   audio_begin();       // Ton/Musik (nur P4, Verstaerker bleibt aus, bis etwas spielt) – ab Werk aus
   shb_begin();         // Shelly per Bluetooth (Gen2+, ab Werk aus)       // Hobby (HobbyConnect-Box / CI-BUS) – ab Werk aus, nur Einstellungen laden

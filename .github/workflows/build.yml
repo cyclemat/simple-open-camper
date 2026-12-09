@@ -66,9 +66,10 @@ jobs:
             dir: p4-sock32
             envs: guition-jc1060 guition-jc1060-en guition-jc8012 guition-jc8012-en
             artifact: p4-guition
-          - name: Waveshare 4C rund
+          # Chip-Revision 3 (eigenes Framework): Waveshare 4C und Guition 10,1" V3
+          - name: Waveshare 4C rund und Guition 10,1" V3
             dir: p4-rund4
-            envs: waveshare-p4-4c waveshare-p4-4c-es waveshare-p4-4c-fr
+            envs: waveshare-p4-4c waveshare-p4-4c-es waveshare-p4-4c-fr guition-jc8012-r3 guition-jc8012-r3-en
             artifact: p4-4c
           - name: Rundes Panel und Freenove
             dir: crowpanel146-sock32

@@ -62,6 +62,9 @@ ENVS = [
     ('guition-jc1060-en', 'p4-sock32', 'panel-guition-jc1060-en'),
     ('guition-jc8012', 'p4-sock32', 'panel-guition-jc8012'),
     ('guition-jc8012-en', 'p4-sock32', 'panel-guition-jc8012-en'),
+    # Guition JC8012P4A1 V3 (Chip-Revision 3, eigenes Framework in p4-rund4/)
+    ('guition-jc8012-r3', 'p4-rund4', 'panel-guition-jc8012-r3'),
+    ('guition-jc8012-r3-en', 'p4-rund4', 'panel-guition-jc8012-r3-en'),
     ('crowpanel-146-sock32', 'crowpanel146-sock32', 'panel-crowpanel-146'),
     ('crowpanel-146-sock32-es', 'crowpanel146-sock32', 'panel-crowpanel-146-es'),
     ('crowpanel-146-sock32-fr', 'crowpanel146-sock32', 'panel-crowpanel-146-fr'),

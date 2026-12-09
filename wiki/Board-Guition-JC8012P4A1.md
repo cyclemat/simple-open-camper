@@ -20,8 +20,9 @@ im [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/) „G
 Ab Werk ist die Firmware auf die **V2** eingestellt. Bei einer **V1** in der Weboberfläche unter
 **Einstellungen → Info → Board** umstellen (das WLAN läuft dabei weiter, das Panel startet neu).
 
-Die **V3** hat einen ESP32-P4 der neueren **Chip-Revision v3.x** – dafür braucht es eine eigene Firmware, die
-**noch nicht** fertig ist. Auf einer V3 startet `guition-jc8012` nicht.
+Die **V3** hat einen ESP32-P4 der neueren **Chip-Revision v3.x** und braucht eine eigene Firmware:
+**`guition-jc8012-r3`** (im Online-Flasher „Guition JC8012P4A1 10,1" V3“) *(Beta, ungetestet)*. Auf einer V3 startet
+`guition-jc8012` nicht – und umgekehrt. Für die Anzeige nimmt sie dieselben Werte wie die V2 (noch nicht geprüft).
 
 **Steht das Bild auf dem Kopf?** Die Drehrichtung ist noch nicht an einem Gerät geprüft – bitte melden.
 

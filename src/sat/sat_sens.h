@@ -1,5 +1,6 @@
 // Satellit: zusaetzliche Sensoren (bis SAT_SENS_MAX Steckplaetze, Weboberflaeche Karte "Weitere Sensoren", /api/sens).
-//   I2C (gemeinsamer Bus mit MPU-6050/OLED): BME280/BMP280, SHT3x, SHT4x, AHT20, SCD40/41 (CO2), INA219, INA226
+//   I2C (gemeinsamer Bus mit MPU-6050/OLED): BME280/BMP280, SHT3x, SHT4x, AHT20, SCD40/41 (CO2), INA219, INA226,
+//   ADS1115 (4 genaue Analogeingaenge, Spannung mit Faktor je Kanal)
 //   GPIO: DHT22, HX711 (Waegezelle), Durchfluss (YF-S201, Impulse)
 //   Tanks (erscheinen als Tank mit %): Ultraschall (JSN-SR04T, HC-SR04), Schwimmer mit Widerstandsgeber (Ohm, an
 //   einem Analog-Pin mit Vorwiderstand), Schwimmerschalter voll/leer
@@ -12,6 +13,19 @@
 #include <vector>
 #include "../sat_proto.h"
 
+#if !defined(PANEL_SATELLITE) || !PANEL_SATELLITE
+// Panel (seit 0.2.35, Beta): dieselben Treiber als "Sensoren am Kabel" (src/wsens.cpp). I2C am Stecker des P4 (wie
+// der E-Block) oder an eigenen Pins (zweiter I2C-Bus); ab Werk kein Sensor eingerichtet.
+#include "../app_config.h"
+#ifndef WITH_WSENS
+#if SOC_VICTRON_EDITION || BOARD_CROWPANEL146 || BOARD_FN28
+#define WITH_WSENS 0
+#else
+#define WITH_WSENS 1
+#endif
+#endif
+#define SAT_SENS WITH_WSENS
+#endif
 #ifndef SAT_SENS
 #define SAT_SENS 1
 #endif
@@ -29,7 +43,9 @@ String sat_sens_set(JsonObjectConst o);              // "" = gespeichert, sonst 
 String sat_sens_action(JsonObjectConst o);           // Tara, Kalibrieren, voll/leer uebernehmen, Zaehler zuruecksetzen
 // Belegte GPIOs (fuer die Pruefung in sat_io): pin, Bezeichnung, braucht Ausgang, braucht Analog
 void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &f);
+bool sat_sens_any();                                 // mindestens ein Sensor eingerichtet
 #else
+inline bool sat_sens_any() { return false; }
 inline void sat_sens_begin() {}
 inline void sat_sens_loop() {}
 inline uint32_t sat_sens_version() { return 0; }

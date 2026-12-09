@@ -123,7 +123,7 @@ button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.d{color:v
 )HTML";
 #if SAT_SENS
 static const char SAT_PAGE_SN_CARD[] PROGMEM = R"HTML(<div class="card" id="snCard" style="display:none"><h2>Weitere Sensoren</h2>
-<p class="hint">Klima (BME280, SHT, AHT20, DHT22, CO₂), Strom (INA219/226), Gewicht (HX711, z. B. Gasflasche), Durchfluss und Tanks (Ultraschall, Schwimmer mit Widerstandsgeber, Schwimmerschalter). Jeder Wert erscheint als eigene Kachel – der Name steht davor (z. B. „Bad Temperatur“). Tanks erscheinen als Tank mit %.</p>
+<p class="hint">Klima (BME280, SHT, AHT20, DHT22, CO₂), Strom (INA219/226), genaue Spannungen (ADS1115, 4 Kanäle – die Analogeingänge des ESP32 sind ungenau), Gewicht (HX711, z. B. Gasflasche), Durchfluss und Tanks (Ultraschall, Schwimmer mit Widerstandsgeber, Schwimmerschalter). Jeder Wert erscheint als eigene Kachel – der Name steht davor (z. B. „Bad Temperatur“). Tanks erscheinen als Tank mit %.</p>
 <div id="snBus"></div><div id="snBody"></div>
 <div class="row" style="margin-top:8px"><button id="bSnAdd" style="flex:none">+ Sensor</button><button id="bSnSave" style="flex:none">Speichern</button></div></div>)HTML";
 #endif
@@ -577,8 +577,8 @@ setInterval(()=>shLoad(),2000);shLoad();)HTML";
 #if SAT_SENS
 static const char SAT_PAGE_SN_JS[] PROGMEM = R"HTML(// ---------------- Weitere Sensoren
 let SN=null;
-const SNU={1:['°C','% rF','hPa'],2:['°C','','hPa'],3:['°C','% rF'],4:['°C','% rF'],5:['°C','% rF'],6:['ppm','°C','% rF'],7:['V','A','W'],8:['V','A','W'],9:['°C','% rF'],10:['kg','%'],11:['%'],12:['l/min','l'],13:['%'],14:['%']};
-const SND={7:{a:100},8:{a:100},10:{a:21000,b:0,c:0,d:11},11:{a:25,b:100},12:{a:450},13:{a:330,b:240,c:33}};
+const SNU={1:['°C','% rF','hPa'],2:['°C','','hPa'],3:['°C','% rF'],4:['°C','% rF'],5:['°C','% rF'],6:['ppm','°C','% rF'],7:['V','A','W'],8:['V','A','W'],9:['°C','% rF'],10:['kg','%'],11:['%'],12:['l/min','l'],13:['%'],14:['%'],15:['V','V','V','V']};
+const SND={7:{a:100},8:{a:100},10:{a:21000,b:0,c:0,d:11},11:{a:25,b:100},12:{a:450},13:{a:330,b:240,c:33},15:{a:1,b:1,c:1,d:1}};
 const CLIM=[1,2,3,4,5,6,9];
 function snPin(i,k,v,need,opt){return `<select data-sn="${i}.${k}" data-num>${opt?`<option value="-1" ${v<0?'selected':''}>– keiner –</option>`:''}${PINS.filter(p=>fits(p,need)).map(p=>`<option value="${p.pin}" ${p.pin==v?'selected':''}>${p.label||'GPIO '+p.pin}${p.note?' – '+esc(p.note):''}</option>`).join('')}</select>`}
 const snIn=(i,k,v,a)=>`<input data-sn="${i}.${k}" data-num type="number" value="${v==null?'':v}" ${a||''}>`;
@@ -597,8 +597,9 @@ function snRender(){if(!SN)return;$('#snCard').style.display='';
   if(t==12)h+=fld('Impuls an GPIO',snPin(i,'p1',c.p1,'in'))+fld('Impulse je Liter',snIn(i,'a',c.a,'step="1" min="1"'))+`<button class="s" style="flex:none;align-self:center" data-snact="${i}|reset">Zähler auf 0</button>`;
   if(t==13)h+=fld('Geber an Analog-Pin',snPin(i,'p1',c.p1,'adc'))+fld('Vorwiderstand (Ω)',snIn(i,'a',c.a,'step="1" min="1"'))+'</div><div class="row">'+fld('Ω bei leer',snIn(i,'b',c.b,'step="1"'))+fld('Ω bei voll',snIn(i,'c',c.c,'step="1"'))+`<button class="s" style="flex:none;align-self:center" data-snact="${i}|empty">jetzt = leer</button><button class="s" style="flex:none;align-self:center" data-snact="${i}|full">jetzt = voll</button>`;
   if(t==14)h+=fld('Schalter „voll“ an GPIO',snPin(i,'p1',c.p1,'in',1))+fld('Schalter „leer“ an GPIO',snPin(i,'p2',c.p2,'in',1))+`<label class="ck"><input type="checkbox" data-sn="${i}.inv" ${c.inv?'checked':''}>Kontakt meldet High (statt gegen Masse)</label>`;
+  if(t==15)['a','b','c','d'].forEach((k,ch)=>{h+='</div><div class="row">'+fld('A'+ch+': Faktor (0 = aus)',snIn(i,k,c[k],'step="0.001" min="0"'))+`<button class="s" style="flex:none;align-self:center" data-snact="${i}|vcal|${ch}">Abgleichen …</button>`});
   h+='</div>';
-  const H={9:'Daten-Pin mit 10 kΩ an 3,3 V (Module haben ihn meist schon).',10:'Wägezelle an E+/E−/A+/A−. Erst ohne Last „Tara“, dann ein bekanntes Gewicht auflegen und „Kalibrieren“. Für die Gasflasche: Leergewicht (steht auf der Flasche) und Inhalt (z. B. 11 kg) eintragen.',11:'JSN-SR04T/HC-SR04 mit 5 V versorgen; Echo über Spannungsteiler (z. B. 1 kΩ/2 kΩ) an den GPIO – 5 V nicht direkt anschließen! Der JSN-SR04T misst erst ab ca. 25 cm.',12:'YF-S201: Signal an den GPIO (interner Pull-up), 5 V und GND. Der Zähler wird jede Minute gesichert.',13:'3,3 V – Vorwiderstand – Pin – Geber – Masse. Übliche Geber: EU 240 Ω leer / 33 Ω voll, US 0 Ω leer / 190 Ω voll.',14:'Schalter gegen Masse (interner Pull-up). „voll“ meldet oben erreicht, „leer“ meldet unten unterschritten; dazwischen = 50 %.'};
+  const H={15:'Eingänge A0–A3 gegen Masse, höchstens so viel wie VDD (3,3 V) – nie mehr! Höhere Spannungen über einen Spannungsteiler, Faktor = (R1 + R2) / R2, z. B. 100 kΩ / 22 kΩ = 5,545 (bis ca. 18 V). „Abgleichen“: Spannung mit dem Multimeter messen und eintragen, der Faktor wird angepasst. Adresse: ADDR an GND = 0x48, an VDD = 0x49, an SDA = 0x4a, an SCL = 0x4b.',9:'Daten-Pin mit 10 kΩ an 3,3 V (Module haben ihn meist schon).',10:'Wägezelle an E+/E−/A+/A−. Erst ohne Last „Tara“, dann ein bekanntes Gewicht auflegen und „Kalibrieren“. Für die Gasflasche: Leergewicht (steht auf der Flasche) und Inhalt (z. B. 11 kg) eintragen.',11:'JSN-SR04T/HC-SR04 mit 5 V versorgen; Echo über Spannungsteiler (z. B. 1 kΩ/2 kΩ) an den GPIO – 5 V nicht direkt anschließen! Der JSN-SR04T misst erst ab ca. 25 cm.',12:'YF-S201: Signal an den GPIO (interner Pull-up), 5 V und GND. Der Zähler wird jede Minute gesichert.',13:'3,3 V – Vorwiderstand – Pin – Geber – Masse. Übliche Geber: EU 240 Ω leer / 33 Ω voll, US 0 Ω leer / 190 Ω voll.',14:'Schalter gegen Masse (interner Pull-up). „voll“ meldet oben erreicht, „leer“ meldet unten unterschritten; dazwischen = 50 %.'};
   if(H[t])h+=`<p class="hint">${H[t]}</p>`;
   h+='</div>'});
  $('#snBody').innerHTML=h||'<p class="hint">Noch kein Sensor – „+ Sensor“ wählen.</p>';
@@ -610,8 +611,9 @@ $('#snCard').addEventListener('change',e=>{const t=e.target;if(t.dataset.sntype!
 $('#snCard').addEventListener('input',e=>{if(SN&&e.target.dataset.sn)SN._dirty=1});
 $('#snCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sndel!=null){SN.list[+b.dataset.sndel]={type:0};SN._dirty=1;return snRender()}
- if(b.dataset.snact){const [i,a]=b.dataset.snact.split('|');if(SN._dirty)return toast('Erst speichern.',true);let kg;if(a=='cal'){kg=prompt('Bekanntes Gewicht, das jetzt auf der Waage liegt (kg)');if(!kg)return;kg=+kg.replace(',','.')}
-  post('/api/sens/action',{slot:+i,act:a,kg}).then(()=>{toast('Übernommen.');snLoad()}).catch(er=>toast(er.message,true))}});
+ if(b.dataset.snact){const [i,a,ch]=b.dataset.snact.split('|');if(SN._dirty)return toast('Erst speichern.',true);let kg,v;if(a=='cal'){kg=prompt('Bekanntes Gewicht, das jetzt auf der Waage liegt (kg)');if(!kg)return;kg=+kg.replace(',','.')}
+  if(a=='vcal'){v=prompt('Spannung, die das Multimeter jetzt an A'+ch+' bzw. vor dem Spannungsteiler misst (V)');if(!v)return;v=+v.replace(',','.')}
+  post('/api/sens/action',{slot:+i,act:a,kg,ch:ch==null?undefined:+ch,v}).then(()=>{toast('Übernommen.');snLoad()}).catch(er=>toast(er.message,true))}});
 $('#bSnAdd').onclick=()=>{const i=SN.list.findIndex(c=>!c.type);if(i<0)return;const ty=SN.types[0].id;SN.list[i]=Object.assign({type:ty,name:'',p1:-1,p2:-1,addr:0,a:0,b:0,c:0,d:0,inv:false},SND[ty]||{});SN._dirty=1;snRender()};
 $('#bSnSave').onclick=()=>post('/api/sens',{sda:SN.sda,scl:SN.scl,list:SN.list}).then(()=>{toast('Sensoren gespeichert.');SN._dirty=0;snLoad();setTimeout(load,1500)}).catch(e=>toast(e.message,true));
 setInterval(snLiveUpd,5000);

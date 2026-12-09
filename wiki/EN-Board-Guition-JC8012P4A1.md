@@ -20,8 +20,9 @@ in the [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/) 
 The firmware starts with the **V2** setting. On a **V1**, switch in the web interface under
 **Settings → Info → Board** (Wi-Fi keeps working, the panel restarts).
 
-The **V3** has an ESP32-P4 of the newer **chip revision v3.x** – it needs a separate firmware that is **not**
-finished yet. `guition-jc8012` does not start on a V3.
+The **V3** has an ESP32-P4 of the newer **chip revision v3.x** and needs its own firmware:
+**`guition-jc8012-r3`** (in the online flasher "Guition JC8012P4A1 10,1" V3") *(beta, untested)*. `guition-jc8012`
+does not start on a V3 – and vice versa. It uses the same display values as the V2 (not checked yet).
 
 **Picture upside down?** The rotation direction has not been checked on a device yet – please report.
 

@@ -36,6 +36,7 @@ LANGS = {
     'rund': [('es', 'panel-crowpanel-146-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-146-fr.bin', 'Français (Französisch)')],
     'gj7': [('en', 'panel-guition-jc1060-en.bin', 'English (Englisch)')],
     'gj10': [('en', 'panel-guition-jc8012-en.bin', 'English (Englisch)')],
+    'gj10r3': [('en', 'panel-guition-jc8012-r3-en.bin', 'English (Englisch)')],
     'ws4c': [('es', 'panel-waveshare-p4-4c-es.bin', 'Español (Spanisch)'), ('fr', 'panel-waveshare-p4-4c-fr.bin', 'Français (Französisch)')],
 }
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
@@ -92,9 +93,13 @@ DEVICES = [
      'ESP32-P4', 'panel-guition-jc1060.bin', 'guition-jc1060', False),
     ('gj10', 'panel', 'Guition JC8012P4A1 10,1" (Beta)', 'ESP32-P4, Oberfläche quer 1280 × 800 (das hochkant eingebaute '
      'Panel wird gedreht), Display JD9365, Touch GSL3680. Für V1 und V2 (ab Werk V2, V1 unter Einstellungen → Info → '
-     'Board); die V3 mit neuem Chip kommt später. Kein Zigbee-Steckplatz, Ton noch aus. Beta: an echter Hardware noch '
+     'Board); für die V3 (neuer Chip) den Eintrag darunter nehmen. Kein Zigbee-Steckplatz, Ton noch aus. Beta: an echter Hardware noch '
      'nicht getestet',
      'ESP32-P4', 'panel-guition-jc8012.bin', 'guition-jc8012', False),
+    ('gj10r3', 'panel', 'Guition JC8012P4A1 10,1" V3 (Beta)', 'Wie oben, aber für die Platine V3 mit ESP32-P4 der '
+     'Chip-Revision v3.x. Startet sie nicht, hat das Board den älteren Chip: dann den Eintrag darüber nehmen. Beta: an '
+     'echter Hardware noch nicht getestet',
+     'ESP32-P4', 'panel-guition-jc8012-r3.bin', 'guition-jc8012-r3', False),
     ('ws7', 'panel', 'Waveshare 7" (7B)', 'ESP32-S3, 1024 × 600. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt', 'ESP32-S3', 'panel-waveshare-7b.bin', 'waveshare-7b', False),
     ('ws43b', 'panel', 'Waveshare 4,3" (4.3B, Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 '
      '(GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet',

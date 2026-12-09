@@ -3,6 +3,22 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.35 – in Arbeit
+
+**Neu**
+- 🖥️ **Guition JC8012P4A1 V3** (10,1″, ESP32-P4 Chip-Revision 3) *(Beta, ungetestet)*: eigene Firmware
+  `guition-jc8012-r3` (Projekt `p4-rund4`), sonst wie `guition-jc8012`; Anzeige-Werte wie bei der V2 angenommen.
+  Im Online-Flasher als eigener Eintrag, Wiki ergänzt.
+- 📏 **ADS1115 als Zusatzsensor am Satelliten** *(Beta, ungetestet)*: vier genaue Analogeingänge (16 Bit) über I²C –
+  die eingebauten Analogeingänge des ESP32 sind ungenau. Je Kanal ein Faktor für den Spannungsteiler (0 = Kanal aus)
+  und „Abgleichen“ mit dem Multimeterwert. Build-Schalter `ads1115` in `satellite/platformio.ini`.
+- 🌡️ **Sensoren am Kabel jetzt auch direkt am Panel** *(Beta, ungetestet)*: dieselben Zusatzsensoren wie am Satelliten
+  (BME280/BMP280, SHT3x/4x, AHT20, SCD40/41, INA219/226, ADS1115, DHT22, HX711, Ultraschall, Durchfluss, Schwimmer) –
+  Weboberfläche → Einstellungen → Sensoren → „Sensoren am Kabel“. I²C beim P4 am I²C-Stecker (wie der E-Block) oder an
+  eigenen Pins (zweiter Bus), bei den S3-Panels an eigenen Pins. Werte erscheinen als Geräte unter „Sensoren“ (Kacheln,
+  Regeln, Home Assistant). Gemessen wird in einem kleinen eigenen Task, der erst startet, wenn ein Sensor eingerichtet
+  ist. Nicht im runden 1,46″, im Freenove 2,8″ und in den Victron-Ausgaben (Flash bzw. keine freien Pins).
+
 ## 0.2.34 – 2026-12-09
 
 **Neu**

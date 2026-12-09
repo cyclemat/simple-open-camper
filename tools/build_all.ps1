@@ -40,6 +40,8 @@ $jobs = @(
     @('p4-rund4', 'waveshare-p4-4c'),
     @('p4-rund4', 'waveshare-p4-4c-es'),
     @('p4-rund4', 'waveshare-p4-4c-fr'),
+    @('p4-rund4', 'guition-jc8012-r3'),
+    @('p4-rund4', 'guition-jc8012-r3-en'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32-es'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32-fr'),

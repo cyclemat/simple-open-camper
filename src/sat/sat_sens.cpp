@@ -6,8 +6,39 @@
 #include <Wire.h>
 #include <math.h>
 #include <algorithm>
+#if PANEL_SATELLITE
 #include "sat_io.h"
 #include "sat_oled.h"
+#define SENS_WIRE Wire
+#else
+// Panel: kein OLED/MPU/GPIO-Karte. I2C ueber den Stecker des P4 (board_i2c_*, gesperrt gegen Touch/Uhr) oder ueber
+// eigene Pins am zweiten Bus (Wire1), damit der Bus von Touch und Uhr unberuehrt bleibt.
+#include "../board.h"
+#define SAT_OLED 0
+#define SENS_WIRE Wire1
+namespace {
+bool s_w1 = false;   // true = eigene Pins (Wire1)
+int s_w1_sda = -1, s_w1_scl = -1;
+}
+static bool sat_i2c_begin(int sda, int scl) {
+  if (sda >= 0 && scl >= 0) {
+    s_w1 = true;
+    if (sda == s_w1_sda && scl == s_w1_scl) return true;
+    if (s_w1_sda >= 0) Wire1.end();
+    s_w1_sda = sda;
+    s_w1_scl = scl;
+    return Wire1.begin(sda, scl, 100000);
+  }
+  s_w1 = false;
+#if BOARD_P4
+  return true;   // ohne eigene Pins: I2C-Stecker des P4
+#else
+  return false;
+#endif
+}
+static bool sat_io_mpu_pins(int &, int &) { return false; }
+static String sat_io_pin_owner(int) { return ""; }
+#endif
 
 // Einzelne Typen im Build abschalten (satellite/platformio.ini, [sensors]) – abgeschaltete fehlen auch in der Auswahl
 #ifndef SENS_BME280
@@ -40,11 +71,14 @@
 #ifndef SENS_FLOAT
 #define SENS_FLOAT 1
 #endif
+#ifndef SENS_ADS1115
+#define SENS_ADS1115 1
+#endif
 
 namespace {
 enum SensType : uint8_t {
   ST_NONE = 0, ST_BME280 = 1, ST_BMP280 = 2, ST_SHT3X = 3, ST_SHT4X = 4, ST_AHT20 = 5, ST_SCD4X = 6, ST_INA219 = 7,
-  ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_COUNT = 15
+  ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_COUNT = 16
 };
 struct TypeInfo {
   uint8_t id;
@@ -68,6 +102,7 @@ const TypeInfo TYPES[] = {
     {ST_FLOW, "Durchfluss (YF-S201, Impulse)", SENS_FLOW, false, 0},
     {ST_OHM, "Tank: Schwimmer mit Widerstandsgeber (Ohm)", SENS_FLOAT, false, 0},
     {ST_FSW, "Tank: Schwimmerschalter voll/leer", SENS_FLOAT, false, 0},
+    {ST_ADS1115, "ADS1115 (4 genaue Analogeingänge, Spannung)", SENS_ADS1115, true, 0x48},
 };
 const TypeInfo *type_info(uint8_t t) {
   for (auto &x : TYPES)
@@ -105,6 +140,7 @@ void defaults(Cfg &c) {
     case ST_US: c.a = 25; c.b = 100; break;           // Abstand bei voll / leer (cm)
     case ST_FLOW: c.a = 450; break;                   // Impulse je Liter (YF-S201)
     case ST_OHM: c.a = 330; c.b = 240; c.c = 33; break;   // Vorwiderstand, Ohm bei leer, Ohm bei voll (EU-Geber)
+    case ST_ADS1115: c.a = c.b = c.c = c.d = 1; break;     // Faktor je Kanal A0–A3 (Spannungsteiler), 0 = Kanal aus
     default: break;
   }
 }
@@ -132,19 +168,29 @@ struct Lock {
 
 // ---------------------------------------------------------------- I2C
 int8_t bus_sda() {
-#if SAT_OLED
+#if !PANEL_SATELLITE
+  return s_all.sda;   // Panel: -1 = I2C-Stecker des P4
+#elif SAT_OLED
   return SAT_OLED_SDA;
 #else
   return s_all.sda >= 0 ? s_all.sda : SDA;
 #endif
 }
 int8_t bus_scl() {
-#if SAT_OLED
+#if !PANEL_SATELLITE
+  return s_all.scl;
+#elif SAT_OLED
   return SAT_OLED_SCL;
 #else
   return s_all.scl >= 0 ? s_all.scl : SCL;
 #endif
 }
+// Panel mit P4 ohne eigene Pins: ueber den I2C-Stecker des Boards (gesperrt gegen Touch und Uhr)
+#if !PANEL_SATELLITE && BOARD_P4
+#define SENS_BOARD_BUS (!s_w1)
+#else
+#define SENS_BOARD_BUS false
+#endif
 bool any_i2c(const All &a) {
   for (auto &c : a.s)
     if (c.type && type_info(c.type) && type_info(c.type)->i2c) return true;
@@ -152,23 +198,32 @@ bool any_i2c(const All &a) {
 }
 uint8_t addr_of(const Cfg &c) { return c.addr ? c.addr : (type_info(c.type) ? type_info(c.type)->addr : 0); }
 bool i2c_w(uint8_t a, const uint8_t *d, size_t n) {
-  Wire.beginTransmission(a);
-  Wire.write(d, n);
-  return Wire.endTransmission() == 0;
+#if !PANEL_SATELLITE && BOARD_P4
+  if (SENS_BOARD_BUS) return board_i2c_write(a, d, n);
+#endif
+  SENS_WIRE.beginTransmission(a);
+  SENS_WIRE.write(d, n);
+  return SENS_WIRE.endTransmission() == 0;
 }
 bool i2c_cmd16(uint8_t a, uint16_t cmd) {
   uint8_t b[2] = {(uint8_t)(cmd >> 8), (uint8_t)cmd};
   return i2c_w(a, b, 2);
 }
 bool i2c_r(uint8_t a, uint8_t *d, size_t n) {
-  if (Wire.requestFrom((int)a, (int)n) != (int)n) return false;
-  for (size_t i = 0; i < n; i++) d[i] = Wire.read();
+#if !PANEL_SATELLITE && BOARD_P4
+  if (SENS_BOARD_BUS) return board_i2c_read(a, -1, d, n);
+#endif
+  if (SENS_WIRE.requestFrom((int)a, (int)n) != (int)n) return false;
+  for (size_t i = 0; i < n; i++) d[i] = SENS_WIRE.read();
   return true;
 }
 bool reg_r(uint8_t a, uint8_t reg, uint8_t *d, size_t n) {
-  Wire.beginTransmission(a);
-  Wire.write(reg);
-  if (Wire.endTransmission(false) != 0) return false;
+#if !PANEL_SATELLITE && BOARD_P4
+  if (SENS_BOARD_BUS) return board_i2c_read(a, reg, d, n);
+#endif
+  SENS_WIRE.beginTransmission(a);
+  SENS_WIRE.write(reg);
+  if (SENS_WIRE.endTransmission(false) != 0) return false;
   return i2c_r(a, d, n);
 }
 bool reg_w8(uint8_t a, uint8_t reg, uint8_t v) {
@@ -347,6 +402,44 @@ bool ina_read(const Cfg &c, State &s) {
   s.v[1] = amp;
   s.v[2] = v * amp;
   s.ok = true;
+  return true;
+}
+#endif
+
+#if SENS_ADS1115
+// ADS1115: 16 Bit, Einzelmessung je Kanal gegen Masse (A0–A3), Messbereich +-4,096 V (Eingaenge aber nie ueber VDD),
+// 128 Messungen/s. Wert = Spannung am Eingang x Faktor (Spannungsteiler (R1+R2)/R2). Mittel aus 4 Messungen.
+const float *ads_fac(const Cfg &c, int ch) { return ch == 0 ? &c.a : ch == 1 ? &c.b : ch == 2 ? &c.c : &c.d; }
+bool ads_conv(uint8_t a, int ch, float &v) {
+  // OS=1 (starten), MUX=100+ch (AINx gegen GND), PGA=001 (+-4,096 V), MODE=1 (einzeln), DR=100 (128/s), Comparator aus
+  uint16_t cfg = 0x8000 | (uint16_t)(4 + ch) << 12 | 0x0200 | 0x0100 | 0x0080 | 0x0003;
+  if (!reg_w16(a, 0x01, cfg)) return false;
+  uint8_t b[2];
+  uint32_t t0 = millis();
+  do {   // warten, bis die Wandlung fertig ist (Bit 15 des Config-Registers = 1)
+    delay(2);
+    if (!reg_r(a, 0x01, b, 2)) return false;
+  } while (!(b[0] & 0x80) && millis() - t0 < 50);
+  if (!reg_r(a, 0x00, b, 2)) return false;
+  v = (int16_t)(b[0] << 8 | b[1]) * (4.096f / 32768.0f);
+  return true;
+}
+bool ads_read(const Cfg &c, State &s) {
+  uint8_t a = addr_of(c);
+  bool any = false;
+  for (int ch = 0; ch < 4; ch++) {
+    float f = *ads_fac(c, ch);
+    s.v[ch] = NAN;
+    if (f == 0) continue;
+    float sum = 0, v;
+    int n = 0;
+    for (int k = 0; k < 4; k++)
+      if (ads_conv(a, ch, v)) sum += v, n++;
+    if (!n) return false;
+    s.v[ch] = sum / n * f;
+    any = true;
+  }
+  s.ok = any;
   return true;
 }
 #endif
@@ -639,6 +732,9 @@ bool measure(int i) {
 #if SENS_FLOW
     case ST_FLOW: ok = flow_read(i, c, s); break;
 #endif
+#if SENS_ADS1115
+    case ST_ADS1115: ok = ads_read(c, s); break;
+#endif
     default: break;
   }
   if (ok) {
@@ -676,6 +772,12 @@ int values_of(const Cfg &c, Val *v) {
       v[1] = c.d > 0 ? Val{"Füllstand", SC_LEVEL, "%", 0} : Val{nullptr, 0, "", 0};
       return 2;
     case ST_FLOW: v[0] = {"Durchfluss", SC_FLOW, "l/min", 1}; v[1] = {"Verbrauch", SC_VOLUME, "l", 1}; return 2;
+    case ST_ADS1115: {
+      static const char *const CH[4] = {"A0", "A1", "A2", "A3"};
+      for (int ch = 0; ch < 4; ch++)
+        v[ch] = (ch == 0 ? c.a : ch == 1 ? c.b : ch == 2 ? c.c : c.d) != 0 ? Val{CH[ch], SC_VOLTAGE, "V", 3} : Val{nullptr, 0, "", 0};
+      return 4;
+    }
     default: return 0;
   }
 }
@@ -755,9 +857,19 @@ String validate(const All &a) {
       case ST_FSW:
         if (c.p1 < 0 && c.p2 < 0) return n + ": bitte mindestens einen Schalter (voll oder leer) wählen";
         break;
+      case ST_ADS1115:
+        if (c.a == 0 && c.b == 0 && c.c == 0 && c.d == 0) return n + ": alle Kanäle sind aus – mindestens einen Faktor eintragen";
+        break;
       default: break;
     }
   }
+#if !PANEL_SATELLITE
+  if (any_i2c(a) && (a.sda < 0) != (a.scl < 0)) return "I²C: bitte SDA und SCL eintragen (oder beide leer lassen)";
+#if !BOARD_P4
+  if (any_i2c(a) && a.sda < 0) return "I²C-Sensoren: bitte die Pins für SDA und SCL eintragen";
+#endif
+  if (any_i2c(a) && a.sda >= 0 && a.sda == a.scl) return "I²C: SDA und SCL müssen verschiedene Pins sein";
+#endif
   int ms = -1, mc = -1;
   if (any_i2c(a) && sat_io_mpu_pins(ms, mc)) {
 #if !SAT_OLED
@@ -837,6 +949,11 @@ void sat_sens_loop() {
 }
 
 uint32_t sat_sens_version() { return s_ver; }
+bool sat_sens_any() {
+  for (auto &c : s_all.s)
+    if (c.type) return true;
+  return false;
+}
 
 void sat_sens_points(std::vector<SatPoint> &out) {
   Lock l;
@@ -931,7 +1048,7 @@ String sat_sens_set(JsonObjectConst o) {
   return "";
 }
 
-// {"slot":n,"act":"tare"|"cal"|"full"|"empty"|"reset","kg":x}
+// {"slot":n,"act":"tare"|"cal"|"full"|"empty"|"reset"|"vcal","kg":x,"ch":0..3,"v":Volt}
 String sat_sens_action(JsonObjectConst o) {
   int i = o["slot"] | -1;
   String act = o["act"] | "";
@@ -940,7 +1057,18 @@ String sat_sens_action(JsonObjectConst o) {
   Cfg &c = s_all.s[i];
   State &s = s_st[i];
   measure(i);
-  if (act == "reset") {
+  if (act == "vcal") {   // ADS1115: Faktor eines Kanals aus der tatsaechlich gemessenen Spannung (Multimeter)
+    int ch = o["ch"] | -1;
+    float want = o["v"] | 0.0f;
+    if (c.type != ST_ADS1115 || ch < 0 || ch > 3) return "Kanal unbekannt";
+    float &f = ch == 0 ? c.a : ch == 1 ? c.b : ch == 2 ? c.c : c.d;
+    if (f == 0) return "Kanal ist aus (Faktor 0) – erst einen Faktor eintragen und speichern";
+    if (isnan(s.v[ch])) return "Noch kein Messwert – Anschluss prüfen";
+    float raw = s.v[ch] / f;   // Spannung direkt am Eingang
+    if (fabsf(raw) < 0.01f) return "Am Eingang liegen fast 0 V – Abgleich so nicht möglich";
+    if (want <= 0) return "Bitte die gemessene Spannung in V angeben";
+    f = want / raw;
+  } else if (act == "reset") {
 #if SENS_FLOW
     s_liters[i] = 0;
     flow_save(true);

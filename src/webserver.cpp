@@ -53,6 +53,7 @@
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
 #include "rvc.h"           // RV-C am CAN-Bus
 #include "cbe.h"           // E-Block CBE DS-300 (nur P4)
+#include "wsens.h"         // Sensoren am Kabel (Treiber wie am Satelliten)
 #include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
 #include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
 #include "blesens.h"       // Weitere Bluetooth-Geraete
@@ -310,6 +311,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["blesens"] = (bool)WITH_BLESENS;
   d["feat"]["starlink"] = (bool)WITH_STARLINK;
   d["feat"]["cbe"] = (bool)WITH_CBE;
+  d["feat"]["wsens"] = (bool)WITH_WSENS;
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
 #endif
@@ -2559,6 +2561,37 @@ static esp_err_t h_cbe_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_WSENS
+// Sensoren am Kabel: GET wie /api/sens des Satelliten (+ "p4bus"); POST {sda,scl,list} speichert,
+// {"act":{"slot":n,"act":..}} fuehrt eine Aktion aus (Tara, Kalibrieren, voll/leer, Zaehler, Abgleichen)
+static esp_err_t h_ws_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  JsonObject o = d.to<JsonObject>();
+  sat_sens_json(o);
+#if BOARD_P4
+  o["p4bus"] = true;
+#else
+  o["p4bus"] = false;
+#endif
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_ws_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 4096, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  String err = d["act"].is<JsonObjectConst>() ? sat_sens_action(d["act"].as<JsonObjectConst>()) : sat_sens_set(d.as<JsonObjectConst>());
+  if (!err.isEmpty()) return send_err(req, "400 Bad Request", err.c_str());
+  wsens_check();
+  return send_ok(req);
+}
+#endif
+
 #if WITH_BLESENS
 // Weitere Bluetooth-Geraete: {"devs":[..],"cands":[..],"search":bool}
 static esp_err_t h_bs_get(httpd_req_t *req) {
@@ -3866,6 +3899,10 @@ void web_start() {
 #if WITH_STARLINK
   reg("/api/starlink", HTTP_GET, h_sk_get);
   reg("/api/starlink", HTTP_POST, h_sk_post);
+#endif
+#if WITH_WSENS
+  reg("/api/wsens", HTTP_GET, h_ws_get);
+  reg("/api/wsens", HTTP_POST, h_ws_post);
 #endif
 #if WITH_CBE
   reg("/api/cbe", HTTP_GET, h_cbe_get);
