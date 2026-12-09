@@ -24,7 +24,8 @@ I18N = os.path.join(SRC, 'i18n')
 SKIP_DIRS = {'fonts', 'generated', 'i18n', 'sat', 'third_party', 'zb_h2', 'vicdisp', 'p4test', 'updater'}
 # Texte dieser Dateien erscheinen nicht auf dem Panel (Browser-Editor, Konfiguration)
 SKIP_FILES = {'webserver.cpp', 'app_config.h', 'backup.cpp', 'layout.cpp', 'sat_proto.cpp',
-              'debug_cmd.cpp', 'dbglog.cpp'}   # serielle Diagnose bzw. Debug-Log: nur Deutsch
+              'debug_cmd.cpp', 'dbglog.cpp',   # serielle Diagnose bzw. Debug-Log: nur Deutsch
+              'n2k_net.cpp'}                   # NMEA 0183 / Signal K: Protokolltexte, kein Oberflaechentext
 
 STR = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 ENTRY = re.compile(r'^\s*\{\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\},?\s*(//.*)?$')

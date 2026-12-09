@@ -72,6 +72,7 @@ Alle Funktionen im Einzelnen: **[Funktionen im Wiki](https://github.com/cyclemat
 | Panel | Chip | Bild | Stand |
 |---|---|---|---|
 | ⭐ [Elecrow CrowPanel Advanced 7" (auch 9" / 10,1")](https://github.com/cyclemat/simple-open-camper/wiki/Board-CrowPanel-Advanced-7-P4) | ESP32-P4 | 1024 × 600 | getestet (9"/10,1" Beta) |
+| ⛵ [CrowPanel P4 7"/9"/10,1" NMEA2K Boots-Edition](https://github.com/cyclemat/simple-open-camper/wiki/NMEA2000-Boote) – eigene Firmware für Boote (NMEA 2000, Bootsinstrumente, Ankeralarm) | ESP32-P4 | 1024 × 600 | *Beta* |
 | [Elecrow CrowPanel Advanced 5"](https://github.com/cyclemat/simple-open-camper/wiki/Board-CrowPanel-Advanced-5-P4) | ESP32-P4 | 800 × 480 | *Beta* |
 | [Waveshare P4 rund 4"](https://github.com/cyclemat/simple-open-camper/wiki/Board-Waveshare-P4-4C) | ESP32-P4 | 720 × 720 | *Beta* |
 | [Guition JC1060P470 7"](https://github.com/cyclemat/simple-open-camper/wiki/Board-Guition-JC1060P470) | ESP32-P4 | 1024 × 600 | *Beta* |

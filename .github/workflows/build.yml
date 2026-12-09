@@ -53,6 +53,15 @@ jobs:
             dir: p4-sock32
             envs: crowpanel-p4-sock32-es crowpanel-p4-sock32-fr
             artifact: p4-7-b
+          # Eigene Firmware mit NMEA 2000 (Boote, Beta): nur hier gebaut, die normalen Umgebungen bleiben ohne
+          - name: P4 NMEA2K Boots-Edition (de, en)
+            dir: p4-sock32
+            envs: crowpanel-p4-n2k crowpanel-p4-n2k-en
+            artifact: p4-n2k-a
+          - name: P4 NMEA2K Boots-Edition (es, fr)
+            dir: p4-sock32
+            envs: crowpanel-p4-n2k-es crowpanel-p4-n2k-fr
+            artifact: p4-n2k-b
           - name: P4 5" (de, en)
             dir: p4-sock32
             envs: crowpanel-p4-5 crowpanel-p4-5-en

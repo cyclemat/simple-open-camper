@@ -108,6 +108,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Solar/inverter (EPEVER, SRNE)](EN-Solar-Modbus)
   - [CAN bus](EN-CAN-Bus)
     - [RV-C](EN-Vehicle-RV-C)
+    - [NMEA 2000 (Boat Edition)](EN-NMEA2000-Boats)
 - **Batteries (BMS)**
   - [Operation and device list](EN-Batteries)
   - Via Bluetooth:

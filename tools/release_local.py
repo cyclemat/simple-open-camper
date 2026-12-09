@@ -46,6 +46,11 @@ ENVS = [
     ('crowpanel-p4-sock32-es', 'p4-sock32', 'panel-crowpanel-p4-es'),
     ('crowpanel-p4-sock32-fr', 'p4-sock32', 'panel-crowpanel-p4-fr'),
     ('crowpanel-p4-sock32-en', 'p4-sock32', 'panel-crowpanel-p4-en'),
+    # eigene Firmware mit NMEA 2000 (Boote, Beta) – nur im Release-Bau
+    ('crowpanel-p4-n2k', 'p4-sock32', 'panel-crowpanel-p4-n2k'),
+    ('crowpanel-p4-n2k-en', 'p4-sock32', 'panel-crowpanel-p4-n2k-en'),
+    ('crowpanel-p4-n2k-es', 'p4-sock32', 'panel-crowpanel-p4-n2k-es'),
+    ('crowpanel-p4-n2k-fr', 'p4-sock32', 'panel-crowpanel-p4-n2k-fr'),
     # CrowPanel Advanced 5" (Beta): eigene Firmware (800x480, RGB); 9"/10,1" nehmen die 7"-Dateien
     ('crowpanel-p4-5', 'p4-sock32', 'panel-crowpanel-p4-5'),
     ('crowpanel-p4-5-es', 'p4-sock32', 'panel-crowpanel-p4-5-es'),

@@ -129,6 +129,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | CARAWATER | ISP 10/15/20 (water pump) | BT connection | beta, untested | [CARAWATER](EN-Water-Pump-CARAWATER) |
 | Lippert | OneControl (Wi-Fi gateway) | Wi-Fi | beta, untested | [Lippert OneControl](EN-Vehicle-Lippert-OneControl) |
 | – | RV-C (RV CAN) | CAN | beta, untested | [RV-C](EN-Vehicle-RV-C) |
+| – | NMEA 2000 (boats: plotters, tanks, engines, wind, depth) | CAN, Boat Edition only (P4) | beta, untested | [NMEA 2000](EN-NMEA2000-Boats) |
 | Starlink | dish (local, no cloud) | Wi-Fi | beta, untested | [Starlink](EN-Vehicle-Starlink) |
 
 ## 💡 Lights, switches, smart home

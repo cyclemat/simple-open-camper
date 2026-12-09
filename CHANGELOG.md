@@ -18,6 +18,27 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   eigenen Pins (zweiter Bus), bei den S3-Panels an eigenen Pins. Werte erscheinen als Geräte unter „Sensoren“ (Kacheln,
   Regeln, Home Assistant). Gemessen wird in einem kleinen eigenen Task, der erst startet, wenn ein Sensor eingerichtet
   ist. Nicht im runden 1,46″, im Freenove 2,8″ und in den Victron-Ausgaben (Flash bzw. keine freien Pins).
+- ⛵ **NMEA 2000 für Boote – eigene Firmware `crowpanel-p4-n2k`** (CrowPanel Advanced 7″/9″/10,1″, Deutsch und
+  Englisch) *(Beta, an keinem Boot getestet)*: liest am CAN-Bus mit (CAN-Transceiver an zwei frei wählbaren Pins) –
+  Tanks, Batterien (Spannung, Strom, Ladestand, Restzeit), Motoren (Drehzahl, Temperaturen, Öldruck, Verbrauch,
+  Stunden), Tiefe, Fahrt, Kurs, Wind, Temperaturen, Luftfeuchte, Luftdruck und Schalterbänke (nur Anzeige). Die Werte
+  erscheinen als Gerät „NMEA 2000“ (Kacheln, Regeln, Home Assistant). Das Panel hört nur mit und sendet nichts. Im
+  Editor zeigt eine Liste, welche Nachrichten am Bus ankommen. Build-Schalter `custom_n2k` in
+  `p4-sock32/platformio.ini`; die normalen Firmwares bleiben ohne. Mehrteilige Nachrichten über die
+  NMEA2000-Bibliothek von Timo Lappalainen (MIT). Nicht NMEA-2000-zertifiziert.
+  - **Seite „Bootsinstrumente“** (Seiten-Art im Webeditor): Windrose mit scheinbarem und wahrem Wind (Bug oben,
+    Steuerbord grün, Backbord rot), dazu Tiefe, Fahrt, Kurs, wahrer Wind, Wassertemperatur/Luftdruck und Ruderlage.
+  - **Ankeralarm**: „Anker hier setzen“ nimmt die GPS-Position vom NMEA 2000 (129025/129029), Radius einstellbar
+    (Panel und Weboberfläche, auch „Abstand + 10 m“). Länger als 10 s außerhalb des Kreises oder 30 s ohne Position →
+    Alarmton alle 4 s, Hinweis und Handy-Nachricht (falls eingerichtet); Ton abstellbar, Anker bleibt nach einem
+    Neustart gesetzt. Punkte „Ankeralarm“ und „Abstand zum Anker“ für Regeln und Home Assistant.
+  - **Panel-Werte ins NMEA 2000 senden** (ab Werk aus, wirkt nach Neustart): das Panel meldet sich als Anzeigegerät
+    am Bus an (Address Claim) und sendet frei gewählte Panel-Werte alle 2,5 s als Tank (127505), Batterie
+    (127508/127506), Temperatur (130312/130316) oder Luftfeuchte (130313) – z. B. Bluetooth-Tanks oder den SmartShunt
+    für den Kartenplotter. Werte vom NMEA 2000 selbst werden nie zurückgesendet.
+  - **Weitergabe ins WLAN** (ab Werk aus): NMEA 0183 per TCP und UDP auf Port 10110 (OpenCPN, Navionics, Aqua Map,
+    Signal-K-Server) und ein Signal-K-Datenstrom (WebSocket auf Port 3000, z. B. WilhelmSK, KIP) mit Navigation,
+    Wind, Tiefe, Tanks und Batterien.
 
 ## 0.2.34 – 2026-12-09
 

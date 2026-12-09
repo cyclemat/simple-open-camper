@@ -72,6 +72,7 @@
   - [Solar/Wechselrichter (EPEVER, SRNE)](Solar-Modbus)
   - [CAN-Bus](CAN-Bus)
     - [RV-C](Fahrzeug-RV-C)
+    - [NMEA 2000 (Boots-Edition)](NMEA2000-Boote)
 - **Akkus (BMS)**
   - [Bedienung und Geräteliste](Akkus)
   - Per Bluetooth:

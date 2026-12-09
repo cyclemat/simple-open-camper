@@ -39,6 +39,7 @@
 #include "carawater.h"
 #include "lippert.h"
 #include "rvc.h"
+#include "n2k.h"
 #include "cbe.h"
 #include "wsens.h"
 #include "seelevel.h"
@@ -266,6 +267,7 @@ void setup() {
   lin_begin();         // Heizung am LIN-Bus (Truma CP Plus oder Alde) – ab Werk aus, nach RS485 (prueft die Pins)
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
   rvc_begin();         // RV-C am CAN-Bus – ab Werk aus
+  n2k_begin();         // NMEA 2000 am CAN-Bus (nur Firmware crowpanel-p4-n2k) – ab Werk aus
   cbe_begin();         // E-Block CBE DS-300 am I2C-Stecker (nur P4) – ab Werk aus
   wsens_begin();       // Sensoren am Kabel (I2C/GPIO, Treiber wie am Satelliten) – ab Werk keiner
   level_begin();       // Wasserwaage (Satellit mit MPU-6050 oder Ruuvi Tag) – ab Werk aus
@@ -303,6 +305,7 @@ void loop() {
   ui_loop();
   rules_loop();
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)
+  n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)
   static uint32_t gx_ms = 0;
   if (millis() - gx_ms >= 1000) {   // GX laenger weg (neue IP?) -> automatisch neu suchen
     gx_ms = millis();

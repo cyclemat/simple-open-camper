@@ -52,6 +52,7 @@
 #include "carawater.h"     // CARAWATER-Wasserpumpe (Bluetooth)
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
 #include "rvc.h"           // RV-C am CAN-Bus
+#include "n2k.h"           // NMEA 2000 am CAN-Bus (eigene Firmware)
 #include "cbe.h"           // E-Block CBE DS-300 (nur P4)
 #include "wsens.h"         // Sensoren am Kabel (Treiber wie am Satelliten)
 #include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
@@ -88,6 +89,7 @@
 #include "ui/ui_heatpage.h"   // WITH_HEATPAGE
 #include "ui/ui_levelpage.h"  // WITH_LEVELPAGE
 #include "ui/ui_ebpage.h"     // WITH_EBPAGE
+#include "ui/ui_boatpage.h"   // WITH_BOATPAGE
 #include "mqtt_broker.h"
 #include <Preferences.h>
 #include <atomic>
@@ -321,6 +323,9 @@ static esp_err_t h_info(httpd_req_t *req) {
 #if WITH_CAN
   d["feat"]["can"] = true;
 #endif
+#if WITH_N2K
+  d["feat"]["n2k"] = true;   // eigene Firmware mit NMEA 2000
+#endif
 #if WITH_LEVEL
   d["feat"]["level"] = true;
 #endif
@@ -336,6 +341,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["heatpage"] = (bool)WITH_HEATPAGE;   // Seiten-Art "Heizung" (ui/ui_heatpage.cpp)
   d["feat"]["levelpage"] = (bool)WITH_LEVELPAGE;   // Seiten-Art "Wasserwaage" (ui/ui_levelpage.cpp)
   d["feat"]["ebpage"] = (bool)WITH_EBPAGE;   // Seiten-Art "E-Block" (ui/ui_ebpage.cpp)
+  d["feat"]["boatpage"] = (bool)WITH_BOATPAGE;   // Seiten-Art "Bootsinstrumente" (ui/ui_boatpage.cpp)
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -2757,6 +2763,54 @@ static esp_err_t h_can_get(httpd_req_t *req) {
   d["rvc_sa"] = rc.sa;
   d["rvc_n"] = rvc_count();
 #endif
+#if WITH_N2K
+  d["n2k"] = n2k_cfg().on;
+  d["n2k_n"] = n2k_count();
+  JsonArray sa = d["n2k_seen"].to<JsonArray>();
+  for (auto &x : n2k_seen()) {
+    JsonObject o = sa.add<JsonObject>();
+    o["pgn"] = x.pgn;
+    o["src"] = x.src;
+    o["n"] = x.n;
+    o["used"] = x.used;
+  }
+  {   // Bootswerte und Ankeralarm (Weboberflaeche); nicht vorhandene Werte fehlen
+    N2kNav n = n2k_nav();
+    JsonObject nv = d["nav"].to<JsonObject>();
+    auto f = [&](const char *k, float v) { if (!isnan(v)) nv[k] = roundf(v * 10) / 10; };
+    f("depth", n.depth); f("stw", n.stw); f("sog", n.sog); f("cog", n.cog); f("hdg", n.hdg); f("rudder", n.rudder);
+    f("aws", n.aws); f("awa", n.awa); f("tws", n.tws); f("twa", n.twa); f("twd", n.twd); f("wtemp", n.wtemp); f("baro", n.baro);
+    if (!isnan(n.lat)) { nv["lat"] = n.lat; nv["lon"] = n.lon; }
+    N2kCfg nc = n2k_cfg();
+    d["n2k_tx"] = nc.tx;
+    d["n0183"] = nc.n0183;
+    d["sk"] = nc.sk;
+    JsonArray oa = d["n2k_out"].to<JsonArray>();
+    for (auto &o : nc.out) {
+      JsonObject x = oa.add<JsonObject>();
+      x["key"] = o.key;
+      x["what"] = o.what;
+      x["type"] = o.type;
+      x["inst"] = o.inst;
+    }
+    N2kTxState ts = n2k_tx_state();
+    d["n2k_node"] = ts.node;
+    d["n2k_restart"] = ts.restart;
+    d["n2k_sa"] = ts.sa;
+    d["n2k_sent"] = ts.sent;
+    d["n2k_failed"] = ts.failed;
+    N2kNetState ns = n2k_net_state();
+    d["n0183_n"] = ns.tcp_clients;
+    d["sk_n"] = ns.sk_clients;
+    JsonObject an = d["anchor"].to<JsonObject>();
+    an["on"] = n.anc;
+    an["r"] = n.anc_r;
+    an["alarm"] = n.anc_alarm;
+    an["quiet"] = n.anc_quiet;
+    if (!isnan(n.anc_dist)) an["dist"] = roundf(n.anc_dist);
+    if (!isnan(n.anc_brg)) an["brg"] = roundf(n.anc_brg);
+  }
+#endif
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -2764,12 +2818,23 @@ static esp_err_t h_can_get(httpd_req_t *req) {
 
 static esp_err_t h_can_post(httpd_req_t *req) {
   size_t len;
-  char *body = read_body(req, 512, len);
+  char *body = read_body(req, 4096, len);   // Sendeliste NMEA 2000: bis 12 Eintraege
   if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
   JsonDocument d(&s_ps);
   DeserializationError e = deserializeJson(d, body, len);
   heap_caps_free(body);
   if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+#if WITH_N2K
+  // Ankeralarm: {"anchor":"set|clear|quiet"} bzw. {"anc_r":30} – aendert nichts am CAN-Bus
+  if (d["anchor"].is<const char *>() || d["anc_r"].is<int>()) {
+    if (d["anc_r"].is<int>()) n2k_anchor_radius(d["anc_r"]);
+    std::string a = d["anchor"] | "", err;
+    if (a == "set" && !n2k_anchor_set(&err)) return send_err(req, "409 Conflict", err.c_str());
+    if (a == "clear") n2k_anchor_clear();
+    if (a == "quiet") n2k_anchor_quiet();
+    return send_ok(req);
+  }
+#endif
   CanConfig c = can_config();
   if (d["on"].is<bool>()) c.on = d["on"];
   if (d["bitrate"].is<int>()) {
@@ -2803,6 +2868,59 @@ static esp_err_t h_can_post(httpd_req_t *req) {
   }
   if (d["rvc_sa"].is<int>()) { rc.sa = (uint8_t)constrain((int)d["rvc_sa"], 1, 253); rc_ch = true; }
   if (rc_ch) rvc_set_cfg(rc);
+#endif
+#if WITH_N2K
+  // NMEA 2000: immer 250 kbit/s; ein Protokoll je Bus – RV-C geht beim Einschalten aus (und umgekehrt)
+  if (d["n2k"].is<bool>()) {
+    N2kCfg nc = n2k_cfg();
+    nc.on = d["n2k"];
+    if (nc.on) {
+      c.bitrate = 250000;
+#if WITH_RVC
+      RvcCfg r2 = rvc_cfg();
+      if (r2.on || r2.tx) {
+        r2.on = r2.tx = false;
+        rvc_set_cfg(r2);
+        if (!c.inv_reply) c.listen_only = true;
+      }
+#endif
+    }
+    n2k_set_cfg(nc);
+  }
+  {   // Senden (wirkt nach Neustart), Sendeliste, Weitergabe ins WLAN
+    N2kCfg nc = n2k_cfg();
+    bool ch = false;
+    if (d["n2k_tx"].is<bool>()) {
+      nc.tx = d["n2k_tx"];
+      c.listen_only = nc.tx ? false : !c.inv_reply;   // Senden braucht einen sendenden CAN-Bus
+      ch = true;
+    }
+    if (d["n0183"].is<bool>()) { nc.n0183 = d["n0183"]; ch = true; }
+    if (d["sk"].is<bool>()) { nc.sk = d["sk"]; ch = true; }
+    if (d["n2k_out"].is<JsonArrayConst>()) {
+      nc.out.clear();
+      const std::string own = std::string(SATIO_KEY_PREFIX) + N2K_SAT_ID + "/";
+      for (JsonObjectConst x : d["n2k_out"].as<JsonArrayConst>()) {
+        if (nc.out.size() >= N2K_OUT_MAX) break;
+        N2kOut o;
+        o.key = x["key"] | "";
+        if (o.key.empty() || o.key.rfind(own, 0) == 0 || o.key.find('\n') != std::string::npos) continue;
+        o.what = (uint8_t)constrain((int)(x["what"] | 0), 0, 3);
+        o.type = (uint8_t)constrain((int)(x["type"] | 0), 0, o.what == 0 ? 6 : o.what == 2 ? 15 : o.what == 3 ? 1 : 0);
+        o.inst = (uint8_t)constrain((int)(x["inst"] | 0), 0, o.what == 1 ? 252 : 15);
+        nc.out.push_back(o);
+      }
+      ch = true;
+    }
+    if (ch) n2k_set_cfg(nc);
+  }
+#if WITH_RVC
+  if (rvc_cfg().on && n2k_cfg().on) {
+    N2kCfg nc = n2k_cfg();
+    nc.on = false;
+    n2k_set_cfg(nc);
+  }
+#endif
 #endif
   can_set_config(c);
   return send_ok(req);

@@ -63,6 +63,7 @@ protocol analysis has no licence. This is not legal advice.
 | ArduinoJson 7 | [bblanchon/ArduinoJson](https://github.com/bblanchon/ArduinoJson) | MIT | JSON (MQTT, web API, settings) |
 | NimBLE-Arduino | [h2zero/NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) | Apache-2.0 | Bluetooth (Waveshare, round panel, satellites, Victron display) |
 | esp-nimble-cpp | [h2zero/esp-nimble-cpp](https://github.com/h2zero/esp-nimble-cpp) | Apache-2.0 | Bluetooth on the P4 (via the C6 radio chip) |
+| NMEA2000 (Timo Lappalainen) | [ttlappalainen/NMEA2000](https://github.com/ttlappalainen/NMEA2000) | MIT | NMEA 2000 – only in the `crowpanel-p4-n2k` firmware (boats) |
 | LovyanGFX | [lovyan03/LovyanGFX](https://github.com/lovyan03/LovyanGFX) | FreeBSD (BSD-2-Clause) | Display driver for round panel and CYD |
 | minimp3 | [lieff/minimp3](https://github.com/lieff/minimp3) | CC0 (public domain) | **included** in `src/third_party/minimp3/`: MP3 playback on the P4 |
 | micro-ecc | [kmackay/micro-ecc](https://github.com/kmackay/micro-ecc) | BSD-2-Clause | **included** in `src/third_party/`: EcoFlow key exchange, Bluetooth pairing on the P4 |

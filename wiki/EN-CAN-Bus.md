@@ -18,7 +18,7 @@ The same tab of the web interface (**RS485 / CAN**) has the **CAN bus** section 
 - **Waveshare 7"/7B:** the built-in CAN sits on the USB pins. While CAN is running, the **"USB"** port (the ESP32-S3's
   own USB) does not work – that's why the web interface asks before switching it on. Flashing and log still work via
   the **"UART"** port, updates also via the web interface.
-- Used for: [battery on the CAN bus](EN-Battery-CAN-Bus) (Pylontech/SMA/Victron protocol). More devices to come.
+- Used for: [battery on the CAN bus](EN-Battery-CAN-Bus) (Pylontech/SMA/Victron protocol), [RV-C](EN-Vehicle-RV-C) (RV CAN), [NMEA 2000](EN-NMEA2000-Boats) (boats, Boat Edition only).
 
 ---
 

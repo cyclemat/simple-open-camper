@@ -18,7 +18,7 @@ Im selben Reiter der Weboberfläche (**RS485 / CAN**) steht der Abschnitt **CAN-
 - **Waveshare 7"/7B:** Der eingebaute CAN liegt auf den USB-Pins. Solange CAN läuft, ist die Buchse **„USB“** (USB
   des ESP32-S3) ohne Funktion – deshalb fragt die Weboberfläche vor dem Einschalten nach. Flashen und Log gehen weiter
   über die Buchse **„UART“**, Updates auch über die Weboberfläche.
-- Wofür: [Akku am CAN-Bus](Akku-CAN-Bus) (Pylontech/SMA/Victron-Protokoll). Weitere Geräte folgen.
+- Wofür: [Akku am CAN-Bus](Akku-CAN-Bus) (Pylontech/SMA/Victron-Protokoll), [RV-C](Fahrzeug-RV-C) (Wohnmobil-CAN), [NMEA 2000](NMEA2000-Boote) (Boote, nur Boots-Edition).
 
 ---
 

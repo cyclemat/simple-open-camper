@@ -36,12 +36,13 @@ LANGS = {
     'rund': [('es', 'panel-crowpanel-146-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-146-fr.bin', 'Français (Französisch)')],
     'gj7': [('en', 'panel-guition-jc1060-en.bin', 'English (Englisch)')],
     'gj10': [('en', 'panel-guition-jc8012-en.bin', 'English (Englisch)')],
+    'p4n2k': [('en', 'panel-crowpanel-p4-n2k-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-n2k-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-n2k-fr.bin', 'Français (Französisch)')],
     'gj10r3': [('en', 'panel-guition-jc8012-r3-en.bin', 'English (Englisch)')],
     'ws4c': [('es', 'panel-waveshare-p4-4c-es.bin', 'Español (Spanisch)'), ('fr', 'panel-waveshare-p4-4c-fr.bin', 'Français (Französisch)')],
 }
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
 P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
-P4_IDS = ('p4', 'p45', 'p49', 'p410')   # alle P4-Panels: gleiche Speicheraufteilung
+P4_IDS = ('p4', 'p45', 'p49', 'p410', 'p4n2k')   # alle P4-Panels: gleiche Speicheraufteilung
 # Freenove 2,8" seit 0.2.24-Korrektur mit 2 x 6 MB (partitions_p4.csv): "Nur Firmware" schreibt die Partitionstabelle mit
 # (nvs bleibt an 0x9000 -> Einstellungen bleiben; Bootloader unveraendert)
 UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)], 'ws43ben': [('ws43b-en-partitionen.bin', 0x8000)]}
@@ -79,6 +80,12 @@ DEVICES = [
     ('p410', 'panel', 'CrowPanel Advanced 10,1" (Beta)', 'ESP32-P4, 1024 × 600 – nutzt die Firmware des 7" (laut Elecrow gleiche '
      'Platine V1.2). Beta: auf dem 10,1" noch nicht getestet',
      'ESP32-P4', 'panel-crowpanel-p4.bin', None, False),
+    ('p4n2k', 'panel', 'CrowPanel P4 7"/9"/10,1" NMEA2K Boots-Edition (Beta)', 'Eigene Firmware für Boote: alles '
+     'wie beim normalen P4-Panel, dazu NMEA 2000 am CAN-Bus – Tanks, Batterien, Motoren, Tiefe, Fahrt, Wind, Temperaturen, '
+     'Seite „Bootsinstrumente“ mit Windrose, Ankeralarm, Panel-Werte ins NMEA 2000 senden und Weitergabe ins WLAN '
+     '(NMEA 0183, Signal K). Dazu ein CAN-Transceiver an zwei freien Pins. Updates immer mit dieser Datei, sonst ist '
+     'NMEA 2000 wieder weg. Nicht NMEA-2000-zertifiziert. Beta: an keinem Boot getestet',
+     'ESP32-P4', 'panel-crowpanel-p4-n2k.bin', 'crowpanel-p4-n2k', False),
     ('ws4c', 'panel', 'Waveshare 4" rund (ESP32-P4, Beta)', 'ESP32-P4-WIFI6-Touch-LCD-4C, rund 720 × 720 – Oberfläche wie '
      'das runde Panel: eine große Kachel, links/rechts wischen = Gerät, hoch/runter = Werte; eingerichtet wird im Browser. '
      'Für Chip-Revision v3.x (darauf sind Waveshares Beispiele eingestellt). Startet sie nicht, hat das Board den älteren '

@@ -128,6 +128,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | CARAWATER | ISP 10/15/20 (Wasserpumpe) | BT Verbindung | Beta, ungetestet | [CARAWATER](Wasserpumpe-CARAWATER) |
 | Lippert | OneControl (WLAN-Gateway) | WLAN | Beta, ungetestet | [Lippert OneControl](Fahrzeug-Lippert-OneControl) |
 | – | RV-C (Wohnmobil-CAN) | CAN | Beta, ungetestet | [RV-C](Fahrzeug-RV-C) |
+| – | NMEA 2000 (Boote: Plotter, Tanks, Motoren, Wind, Tiefe) | CAN, nur Boots-Edition (P4) | Beta, ungetestet | [NMEA 2000](NMEA2000-Boote) |
 | Starlink | Schüssel (lokal, ohne Cloud) | WLAN | Beta, ungetestet | [Starlink](Fahrzeug-Starlink) |
 
 ## 💡 Licht, Schalter, Smart Home

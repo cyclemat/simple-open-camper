@@ -39,6 +39,7 @@
 #include "ui_heatpage.h"      // WITH_HEATPAGE: Seite "Heizung"
 #include "ui_levelpage.h"     // WITH_LEVELPAGE: Seite "Wasserwaage"
 #include "ui_ebpage.h"        // WITH_EBPAGE: Seite "E-Block"
+#include "ui_boatpage.h"      // WITH_BOATPAGE: Seite "Bootsinstrumente" (NMEA-2000-Firmware)
 // Victron-Edition: kein Zigbee-Text im Programm (Funktion dort nicht eingebaut)
 #if WITH_ZB_DIRECT
 #define ZBD_OFFLINE_TXT tr("Zigbee-Modul nicht verbunden")
@@ -858,13 +859,15 @@ static int onboard_mode() {
   bool gx_page = false;   // ganze Seiten (Victron-Übersicht, Heizung, Wasserwaage) brauchen keine Kacheln
   for (auto &p : s_lay.pages) {
     total += p.tiles.size();
-    gx_page |= (WITH_GXOV && p.kind == "gx") || (WITH_HEATPAGE && p.kind == "heat") || (WITH_LEVELPAGE && p.kind == "level") || (WITH_EBPAGE && p.kind == "eblock");
+    gx_page |= (WITH_GXOV && p.kind == "gx") || (WITH_HEATPAGE && p.kind == "heat") || (WITH_LEVELPAGE && p.kind == "level") || (WITH_EBPAGE && p.kind == "eblock") ||
+             (WITH_BOATPAGE && p.kind == "boat");
   }
   if (!SOC_VICTRON_EDITION && total == 0 && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
   if (total == 0 && !gx_page) return OB_EMPTY_ALL;
   if (s_page < (int)s_lay.pages.size() && s_lay.pages[s_page].tiles.empty() &&
       !(WITH_GXOV && s_lay.pages[s_page].kind == "gx") && !(WITH_HEATPAGE && s_lay.pages[s_page].kind == "heat") &&
-      !(WITH_LEVELPAGE && s_lay.pages[s_page].kind == "level") && !(WITH_EBPAGE && s_lay.pages[s_page].kind == "eblock"))
+      !(WITH_LEVELPAGE && s_lay.pages[s_page].kind == "level") && !(WITH_EBPAGE && s_lay.pages[s_page].kind == "eblock") &&
+      !(WITH_BOATPAGE && s_lay.pages[s_page].kind == "boat"))
     return OB_EMPTY_PAGE;
   return OB_NONE;
 }
@@ -1866,6 +1869,9 @@ void ui_main_rebuild() {
 #if WITH_EBPAGE
   ui_ebpage_forget();
 #endif
+#if WITH_BOATPAGE
+  ui_boatpage_forget();
+#endif
 
   const Page &pg = s_lay.pages[s_page];
   const lv_img_dsc_t *dsc = pg.bg ? bg_get(pg.id) : nullptr;
@@ -1905,6 +1911,12 @@ void ui_main_rebuild() {
 #if WITH_EBPAGE
   if (pg.kind == "eblock") {   // ganze Seite E-Block statt Kacheln
     ui_ebpage_build(s_content);
+    return;
+  }
+#endif
+#if WITH_BOATPAGE
+  if (pg.kind == "boat") {   // ganze Seite Bootsinstrumente statt Kacheln
+    ui_boatpage_build(s_content);
     return;
   }
 #endif

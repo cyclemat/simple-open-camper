@@ -16,7 +16,7 @@ struct Tile {
 struct Page {
   std::string id, name;
   bool bg = false;
-  std::string kind;   // "" = Kacheln, "gx" = ganze Seite Victron-Uebersicht (ui_gxov.cpp), "heat" = Heizung (ui_heatpage.cpp), "level" = Wasserwaage (ui_levelpage.cpp), "eblock" = E-Block (ui_ebpage.cpp); Kacheln bleiben gespeichert
+  std::string kind;   // "" = Kacheln, "gx" = ganze Seite Victron-Uebersicht (ui_gxov.cpp), "heat" = Heizung (ui_heatpage.cpp), "level" = Wasserwaage (ui_levelpage.cpp), "eblock" = E-Block (ui_ebpage.cpp), "boat" = Bootsinstrumente (ui_boatpage.cpp); Kacheln bleiben gespeichert
   std::vector<std::string> hide;   // nur "gx": im Webeditor abgewaehlte Tanks/Sensoren (Seite Fuellstaende)
   std::vector<Tile> tiles;
 };
