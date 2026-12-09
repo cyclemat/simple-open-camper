@@ -8,7 +8,15 @@
 #include "bms.h"
 #include "blesens.h"
 #include "panelsat.h"
+#include "level_mpu.h"
 #include "i18n/i18n.h"
+
+// Satelliten gibt es nur in den Panel-Firmwares (panelsat.cpp), nicht im Victron-Display
+#if WITH_SATELLITES && !PANEL_SATELLITE
+#define LEVEL_SATS 1
+#else
+#define LEVEL_SATS 0
+#endif
 
 namespace {
 std::mutex s_mtx;
@@ -37,6 +45,7 @@ static void save(const LevelCfg &c) {
   p.putInt("wb", c.wb_cm);
   p.putInt("rp", c.ramp_cm);
   p.putFloat("tol", c.tol);
+  p.putUChar("rot", c.rot);
   p.end();
 }
 
@@ -59,6 +68,7 @@ void level_begin() {
     c.wb_cm = p.getInt("wb", 380);
     c.ramp_cm = p.getInt("rp", 10);
     c.tol = p.getFloat("tol", 0.3f);
+    c.rot = p.getUChar("rot", 0) & 3;
     p.end();
   }
   std::lock_guard<std::mutex> l(s_mtx);
@@ -79,6 +89,7 @@ void level_set_cfg(const LevelCfg &in) {
   c.wb_cm = constrain(c.wb_cm, 150, 700);
   c.ramp_cm = constrain(c.ramp_cm, 2, 40);
   c.tol = constrain(c.tol, 0.1f, 2.0f);
+  c.rot &= 3;
   {
     std::lock_guard<std::mutex> l(s_mtx);
     if (c.src != s_cfg.src) {   // anderer Sensor: alter Nullpunkt gilt nicht mehr
@@ -104,7 +115,10 @@ uint32_t level_version() {
 
 std::vector<LevelSource> level_sources() {
   std::vector<LevelSource> r;
-#if WITH_SATELLITES
+#if WITH_LEVEL_MPU
+  r.push_back({LEVEL_MPU_KEY, tr("MPU-6050 am Stecker CN1")});
+#endif
+#if LEVEL_SATS
   std::vector<SatNode> nodes = panelsat_nodes();
   for (auto &p : panelsat_point_list()) {
     if (p.kind != SP_TILT || p.idx != 1 || p.key.size() < 5) continue;
@@ -129,7 +143,18 @@ std::vector<LevelSource> level_sources() {
 static bool read_src(const LevelCfg &c, bool &is_vec, float *val, int32_t *age_s) {
   is_vec = false;
   if (c.src.empty()) return false;
-#if WITH_SATELLITES
+#if WITH_LEVEL_MPU
+  if (c.src == LEVEL_MPU_KEY) {   // MPU-6050 am Geraet: Beschleunigung wie beim Ruuvi
+    float g[3];
+    if (!level_mpu_get(g, age_s)) return false;
+    float n = sqrtf(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+    if (n < 0.5f || n > 1.5f) return false;   // gerade bewegt oder Unsinn
+    for (int k = 0; k < 3; k++) val[k] = g[k] / n;
+    is_vec = true;
+    return true;
+  }
+#endif
+#if LEVEL_SATS
   if (panelsat_is_point_key(c.src)) {
     SatPoint a, b;
     if (!panelsat_point_get(c.src + "1", a) || !panelsat_point_get(c.src + "2", b)) return false;
@@ -318,6 +343,9 @@ bool level_get(const std::string &key, VictronInfo &v) {
   }
   if (!raw_of(c, a, b, &age)) {
     v.status = tr("Sensor liefert keine Neigung.");
+#if WITH_LEVEL_MPU
+    if (c.src == LEVEL_MPU_KEY && *level_mpu_status()) v.status = level_mpu_status();
+#endif
     return true;
   }
   v.has = true;

@@ -18,6 +18,7 @@
 #endif
 
 #if WITH_LEVELPAGE
-void ui_levelpage_build(lv_obj_t *parent);   // ganze Seite (LCD_H_RES x UI_CONTENT_H)
+// rot: Libelle und Fahrzeug gedreht, 0/1/2/3 = 0/90/180/270 Grad im Uhrzeigersinn (Panel quer bzw. verkehrt eingebaut)
+void ui_levelpage_build(lv_obj_t *parent, uint8_t rot = 0);   // ganze Seite (LCD_H_RES x UI_CONTENT_H)
 void ui_levelpage_forget();                  // parent wurde geleert – Zeiger und Timer vergessen
 #endif

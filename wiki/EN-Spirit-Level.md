@@ -19,7 +19,14 @@ Shows how unlevel the vehicle stands and **what to do**:
   under **Page content** on the right, then save. The panel then shows the next step large in the status colour, the
   tilt along/across, the top view with centimetres and the bubble level – handy while manoeuvring on the pitch. Live
   view and app show the same page with values; the app in portrait puts top view and bubble level below each other.
-  Panels with at least 800 pixels width only (not round, not the Victron edition).
+  Panels with at least 800 pixels width only (not round).
+- **Rotate the whole page** *(from 0.2.35, beta)*: if the panel is mounted sideways or upside down, pick 0°, 90°, 180°
+  or 270° (clockwise) under **"Rotate spirit level and vehicle"** for the spirit-level page in the editor. Top view and
+  bubble level rotate with it so you see which way the vehicle really leans; the text stays upright.
+- **In the Victron display (CYD 2.8")** *(from 0.2.35, beta, untested)*: with an **MPU-6050 directly on connector CN1**
+  (3.3 V, GND, GPIO 27 = SDA, GPIO 22 = SCL) or a **Ruuvi Tag**. Tap the tile for the full-screen view with top view and
+  bubble level (rotatable). Set it up in the display's web interface ("Spirit level" card) – see
+  [Victron Edition](EN-Victron-Display).
 
 **Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
 sensors; uses its accelerometer, data format 5). *From 0.2.31 (beta, untested):* a **SkyRC spirit level**

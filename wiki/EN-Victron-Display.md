@@ -18,4 +18,23 @@ MultiPlus and Orion XS/Smart can be controlled there too (Orion: on/off and char
 
 ---
 
+### 📐 Spirit level on the CYD *(from 0.2.35, beta, untested)*
+
+The only new feature the CYD still gets. Sensor: an **MPU-6050** (GY-521) directly on connector **CN1** or a
+**Ruuvi Tag** via Bluetooth.
+
+| CN1 on the CYD | MPU-6050 |
+|---|---|
+| 3.3 V | VCC |
+| GND | GND |
+| GPIO 27 | SDA |
+| GPIO 22 | SCL |
+
+Web interface → **Spirit level**: switch on, pick sensor and vehicle, enter the dimensions, set the **zero point** on
+level ground and let the **assistant** find the mounting position. **Rotate view** (0°/90°/180°/270°) if the display is
+mounted sideways or upside down. On the display, tap the "Spirit level" tile for the full-screen view with top view and
+bubble level; tap again to close. More: [Spirit level](EN-Spirit-Level).
+
+---
+
 ← Back to [Victron](EN-Victron)

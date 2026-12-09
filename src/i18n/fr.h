@@ -817,38 +817,41 @@
 {"TLS: SCU meldet Fehler %d", "TLS : la SCU signale l'erreur %d"},  // src/hymer_tls.cpp:321
 {"TLS: Nachricht zu groß", "TLS : message trop grand"},  // src/hymer_tls.cpp:332
 {"TLS: Datenstrom kaputt", "TLS : flux de données corrompu"},  // src/hymer_tls.cpp:358
-{"Satellit ", "Satellite "},  // src/level.cpp:114
-{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:114
-{"Ruuvi ", "Ruuvi "},  // src/level.cpp:119
-{"Wasserwaage ist ausgeschaltet.", "Le niveau est désactivé."},  // src/level.cpp:215
-{"Der Sensor liefert gerade keinen Wert.", "Le capteur ne fournit aucune valeur pour le moment."},  // src/level.cpp:218
-{"Sensor wurde gerade gewechselt.", "Le capteur vient d'être changé."},  // src/level.cpp:227
-{"Abgebrochen.", "Annulé."},  // src/level.cpp:246
-{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Montez maintenant les deux roues avant sur les cales (ou soulevez l'avant autrement), puis « Suivant »."},  // src/level.cpp:258
-{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Remontez maintenant bien la roue jockey (timon vers le haut), puis « Suivant »."},  // src/level.cpp:259
-{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Presque aucune inclinaison mesurée – soulevez un peu plus l'avant et appuyez encore sur « Suivant »."},  // src/level.cpp:264
-{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Le sens longitudinal est réglé. Facultatif : montez seulement les roues droites sur les cales, puis « Suivant » – ou « Terminé »."},  // src/level.cpp:271
-{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Le sens longitudinal est réglé. Facultatif : soulevez le côté droit (béquille/cale), puis « Suivant » – ou « Terminé »."},  // src/level.cpp:272
-{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Presque aucune inclinaison latérale mesurée – soulevez un peu plus le côté droit."},  // src/level.cpp:277
-{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Terminé – la position de montage est réglée. Remettez le véhicule à niveau et réglez le point zéro si besoin."},  // src/level.cpp:282
-{"Fertig – die Einbaulage ist eingestellt.", "Terminé – la position de montage est réglée."},  // src/level.cpp:287
-{"Bitte den Assistenten neu starten.", "Veuillez relancer l'assistant."},  // src/level.cpp:289
-{"Wasserwaage", "Niveau"},  // src/level.cpp:308
-{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "Aucun capteur choisi – à régler dans l'interface web."},  // src/level.cpp:316
-{"Sensor liefert keine Neigung.", "Le capteur ne fournit pas d'inclinaison."},  // src/level.cpp:320
-{"Ausgerichtet", "De niveau"},  // src/level.cpp:336
-{"Rechts ", "Côté droit "},  // src/level.cpp:339
-{"Links ", "Côté gauche "},  // src/level.cpp:339
-{" anheben", " plus haut"},  // src/level.cpp:339
-{"Stützrad ", "Roue jockey "},  // src/level.cpp:341
-{" hoch", " vers le haut"},  // src/level.cpp:342
-{" runter", " vers le bas"},  // src/level.cpp:342
-{"Vorne rechts", "Avant droite"},  // src/level.cpp:357
-{"Vorne links", "Avant gauche"},  // src/level.cpp:357
-{"Hinten rechts", "Arrière droite"},  // src/level.cpp:357
-{"Hinten links", "Arrière gauche"},  // src/level.cpp:357
-{" – Keile zu klein", " – cales trop petites"},  // src/level.cpp:361
-{" auffahren", " sur les cales"},  // src/level.cpp:361
+{"MPU-6050 am Stecker CN1", "MPU-6050 sur le connecteur CN1"},  // src/level.cpp:119
+{"Satellit ", "Satellite "},  // src/level.cpp:128
+{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:128
+{"Ruuvi ", "Ruuvi "},  // src/level.cpp:133
+{"Wasserwaage ist ausgeschaltet.", "Le niveau est désactivé."},  // src/level.cpp:240
+{"Der Sensor liefert gerade keinen Wert.", "Le capteur ne fournit aucune valeur pour le moment."},  // src/level.cpp:243
+{"Sensor wurde gerade gewechselt.", "Le capteur vient d'être changé."},  // src/level.cpp:252
+{"Abgebrochen.", "Annulé."},  // src/level.cpp:271
+{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Montez maintenant les deux roues avant sur les cales (ou soulevez l'avant autrement), puis « Suivant »."},  // src/level.cpp:283
+{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Remontez maintenant bien la roue jockey (timon vers le haut), puis « Suivant »."},  // src/level.cpp:284
+{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Presque aucune inclinaison mesurée – soulevez un peu plus l'avant et appuyez encore sur « Suivant »."},  // src/level.cpp:289
+{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Le sens longitudinal est réglé. Facultatif : montez seulement les roues droites sur les cales, puis « Suivant » – ou « Terminé »."},  // src/level.cpp:296
+{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Le sens longitudinal est réglé. Facultatif : soulevez le côté droit (béquille/cale), puis « Suivant » – ou « Terminé »."},  // src/level.cpp:297
+{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Presque aucune inclinaison latérale mesurée – soulevez un peu plus le côté droit."},  // src/level.cpp:302
+{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Terminé – la position de montage est réglée. Remettez le véhicule à niveau et réglez le point zéro si besoin."},  // src/level.cpp:307
+{"Fertig – die Einbaulage ist eingestellt.", "Terminé – la position de montage est réglée."},  // src/level.cpp:312
+{"Bitte den Assistenten neu starten.", "Veuillez relancer l'assistant."},  // src/level.cpp:314
+{"Wasserwaage", "Niveau"},  // src/level.cpp:333
+{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "Aucun capteur choisi – à régler dans l'interface web."},  // src/level.cpp:341
+{"Sensor liefert keine Neigung.", "Le capteur ne fournit pas d'inclinaison."},  // src/level.cpp:345
+{"Ausgerichtet", "De niveau"},  // src/level.cpp:364
+{"Rechts ", "Côté droit "},  // src/level.cpp:367
+{"Links ", "Côté gauche "},  // src/level.cpp:367
+{" anheben", " plus haut"},  // src/level.cpp:367
+{"Stützrad ", "Roue jockey "},  // src/level.cpp:369
+{" hoch", " vers le haut"},  // src/level.cpp:370
+{" runter", " vers le bas"},  // src/level.cpp:370
+{"Vorne rechts", "Avant droite"},  // src/level.cpp:385
+{"Vorne links", "Avant gauche"},  // src/level.cpp:385
+{"Hinten rechts", "Arrière droite"},  // src/level.cpp:385
+{"Hinten links", "Arrière gauche"},  // src/level.cpp:385
+{" – Keile zu klein", " – cales trop petites"},  // src/level.cpp:389
+{" auffahren", " sur les cales"},  // src/level.cpp:389
+{"MPU-6050 nicht gefunden – Anschluss an CN1 prüfen (SDA = GPIO 27, SCL = GPIO 22).", "MPU-6050 introuvable – vérifiez le branchement sur CN1 (SDA = GPIO 27, SCL = GPIO 22)."},  // src/level_mpu.cpp:79
+{"MPU-6050 antwortet nicht mehr.", "Le MPU-6050 ne répond plus."},  // src/level_mpu.cpp:87
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Ce port est déjà occupé (Hobby ou Votronic)"},  // src/lin_heat.cpp:117
 {"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Cette interface ou ces broches sont déjà utilisées par RS485"},  // src/lin_heat.cpp:124
 {"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Cette interface ou ces broches sont déjà utilisées par le module Zigbee"},  // src/lin_heat.cpp:129
@@ -2091,15 +2094,15 @@
 {"Brenner aus", "Brûleur éteint"},  // src/ui/ui_heatpage.cpp:476
 {"Störung zurücksetzen", "Réinitialiser le défaut"},  // src/ui/ui_heatpage.cpp:484
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
-{"Noch kein Wert vom Sensor.", ""},  // src/ui/ui_levelpage.cpp:82
-{"längs ", ""},  // src/ui/ui_levelpage.cpp:84
-{"quer ", ""},  // src/ui/ui_levelpage.cpp:84
-{" cm", " cm"},  // src/ui/ui_levelpage.cpp:96
-{"Stützrad", "Roue jockey"},  // src/ui/ui_levelpage.cpp:100
-{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", ""},  // src/ui/ui_levelpage.cpp:139
-{"Deichsel", "Timon"},  // src/ui/ui_levelpage.cpp:183
-{"Front", "Avant"},  // src/ui/ui_levelpage.cpp:193
-{"Heck", "Arrière"},  // src/ui/ui_levelpage.cpp:215
+{"Noch kein Wert vom Sensor.", ""},  // src/ui/ui_levelpage.cpp:127
+{"längs ", ""},  // src/ui/ui_levelpage.cpp:129
+{"quer ", ""},  // src/ui/ui_levelpage.cpp:129
+{" cm", " cm"},  // src/ui/ui_levelpage.cpp:140
+{"Stützrad", "Roue jockey"},  // src/ui/ui_levelpage.cpp:144
+{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", ""},  // src/ui/ui_levelpage.cpp:188
+{"Deichsel", "Timon"},  // src/ui/ui_levelpage.cpp:252
+{"Front", "Avant"},  // src/ui/ui_levelpage.cpp:265
+{"Heck", "Arrière"},  // src/ui/ui_levelpage.cpp:291
 {"Zigbee-Modul nicht verbunden", "Module Zigbee non connecté"},  // src/ui/ui_main.cpp:45
 {"Unbekanntes Gerät", "Appareil inconnu"},  // src/ui/ui_main.cpp:114
 {"nicht erreichbar", "injoignable"},  // src/ui/ui_main.cpp:149

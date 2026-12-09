@@ -35,6 +35,8 @@ struct LevelCfg {
   int wb_cm = 380;          // Reisemobil: Radstand
   int ramp_cm = 10;         // Reisemobil: hoechste Stufe der Auffahrkeile
   float tol = 0.3f;         // so wenig Neigung gilt als gerade (Grad)
+  uint8_t rot = 0;          // nur Victron-Display (CYD): Vollbild-Ansicht 0/1/2/3 = 0/90/180/270 Grad im Uhrzeigersinn
+                            // (die grossen Panels drehen je Seite, Layout "lrot")
 };
 
 struct LevelSource {

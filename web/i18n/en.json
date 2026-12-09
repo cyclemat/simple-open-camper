@@ -684,6 +684,8 @@
  "Messung angefordert. Der Sensor meldet sich nur alle paar Minuten.": "Measurement requested. The sensor only reports every few minutes.",
  "Ganze Seite: Bootsinstrumente": "Whole page: boat instruments",
  "Zeigt statt der Kacheln die Bootsinstrumente: Windrose (scheinbarer und wahrer Wind), Tiefe, Fahrt, Kurs, wahrer Wind, Wassertemperatur und Luftdruck, dazu den Ankeralarm (Anker-Karte antippen). Werte vom NMEA 2000. (Beta)": "Shows the boat instruments instead of tiles: wind rose (apparent and true wind), depth, speed, heading, true wind, water temperature and air pressure, plus the anchor alarm (tap the anchor card). Values from NMEA 2000. (Beta)",
+ "Libelle und Fahrzeug drehen": "Rotate spirit level and vehicle",
+ "Im Uhrzeigersinn. Für ein quer oder verkehrt herum eingebautes Panel: Draufsicht und Libelle drehen sich mit, damit die Anzeige zur Lage des Fahrzeugs passt.": "Clockwise. For a panel mounted sideways or upside down: the top view and the bubble level rotate with it, so the display matches how the vehicle sits.",
  "Ganze Seite: Wasserwaage": "Whole page: spirit level",
  "Zeigt statt der Kacheln die Wasserwaage groß: Draufsicht mit den Rädern (wie viele Zentimeter anheben bzw. welcher Keil) und die Libelle. Einrichten unter Einstellungen → Wasserwaage. (Beta)": "Shows the spirit level large instead of tiles: top view with the wheels (how many centimetres to raise, or which ramp) and the bubble level. Set it up under Settings → Spirit level. (Beta)",
  "Ganze Seite: E-Block": "Full page: E-block",

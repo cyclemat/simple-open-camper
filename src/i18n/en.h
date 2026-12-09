@@ -817,38 +817,41 @@
 {"TLS: SCU meldet Fehler %d", "TLS: SCU reports error %d"},  // src/hymer_tls.cpp:321
 {"TLS: Nachricht zu groß", "TLS: message too large"},  // src/hymer_tls.cpp:332
 {"TLS: Datenstrom kaputt", "TLS: data stream broken"},  // src/hymer_tls.cpp:358
-{"Satellit ", "Satellite "},  // src/level.cpp:114
-{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:114
-{"Ruuvi ", "Ruuvi "},  // src/level.cpp:119
-{"Wasserwaage ist ausgeschaltet.", "Spirit level is switched off."},  // src/level.cpp:215
-{"Der Sensor liefert gerade keinen Wert.", "The sensor is not sending a value right now."},  // src/level.cpp:218
-{"Sensor wurde gerade gewechselt.", "The sensor was just changed."},  // src/level.cpp:227
-{"Abgebrochen.", "Cancelled."},  // src/level.cpp:246
-{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Now drive both front wheels onto the ramps (or raise the front another way), then “Next”."},  // src/level.cpp:258
-{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Now wind the jockey wheel up a good bit (drawbar up), then “Next”."},  // src/level.cpp:259
-{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Hardly any tilt measured – please raise the front a bit more and press “Next” again."},  // src/level.cpp:264
-{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: drive only the right wheels onto ramps, then “Next” – or “Done”."},  // src/level.cpp:271
-{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: raise the right side (stabiliser/ramp), then “Next” – or “Done”."},  // src/level.cpp:272
-{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Hardly any sideways tilt measured – please raise the right side a bit more."},  // src/level.cpp:277
-{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Done – the mounting orientation is set. Level the vehicle again and set the zero point if needed."},  // src/level.cpp:282
-{"Fertig – die Einbaulage ist eingestellt.", "Done – the mounting orientation is set."},  // src/level.cpp:287
-{"Bitte den Assistenten neu starten.", "Please start the wizard again."},  // src/level.cpp:289
-{"Wasserwaage", "Spirit level"},  // src/level.cpp:308
-{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "No sensor selected – set it up in the web interface."},  // src/level.cpp:316
-{"Sensor liefert keine Neigung.", "Sensor does not report tilt."},  // src/level.cpp:320
-{"Ausgerichtet", "Level"},  // src/level.cpp:336
-{"Rechts ", "Right side "},  // src/level.cpp:339
-{"Links ", "Left side "},  // src/level.cpp:339
-{" anheben", " up"},  // src/level.cpp:339
-{"Stützrad ", "Jockey wheel "},  // src/level.cpp:341
-{" hoch", " up"},  // src/level.cpp:342
-{" runter", " down"},  // src/level.cpp:342
-{"Vorne rechts", "Front right"},  // src/level.cpp:357
-{"Vorne links", "Front left"},  // src/level.cpp:357
-{"Hinten rechts", "Rear right"},  // src/level.cpp:357
-{"Hinten links", "Rear left"},  // src/level.cpp:357
-{" – Keile zu klein", " – ramps too small"},  // src/level.cpp:361
-{" auffahren", " onto the ramp"},  // src/level.cpp:361
+{"MPU-6050 am Stecker CN1", "MPU-6050 on connector CN1"},  // src/level.cpp:119
+{"Satellit ", "Satellite "},  // src/level.cpp:128
+{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:128
+{"Ruuvi ", "Ruuvi "},  // src/level.cpp:133
+{"Wasserwaage ist ausgeschaltet.", "Spirit level is switched off."},  // src/level.cpp:240
+{"Der Sensor liefert gerade keinen Wert.", "The sensor is not sending a value right now."},  // src/level.cpp:243
+{"Sensor wurde gerade gewechselt.", "The sensor was just changed."},  // src/level.cpp:252
+{"Abgebrochen.", "Cancelled."},  // src/level.cpp:271
+{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Now drive both front wheels onto the ramps (or raise the front another way), then “Next”."},  // src/level.cpp:283
+{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Now wind the jockey wheel up a good bit (drawbar up), then “Next”."},  // src/level.cpp:284
+{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Hardly any tilt measured – please raise the front a bit more and press “Next” again."},  // src/level.cpp:289
+{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: drive only the right wheels onto ramps, then “Next” – or “Done”."},  // src/level.cpp:296
+{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: raise the right side (stabiliser/ramp), then “Next” – or “Done”."},  // src/level.cpp:297
+{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Hardly any sideways tilt measured – please raise the right side a bit more."},  // src/level.cpp:302
+{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Done – the mounting orientation is set. Level the vehicle again and set the zero point if needed."},  // src/level.cpp:307
+{"Fertig – die Einbaulage ist eingestellt.", "Done – the mounting orientation is set."},  // src/level.cpp:312
+{"Bitte den Assistenten neu starten.", "Please start the wizard again."},  // src/level.cpp:314
+{"Wasserwaage", "Spirit level"},  // src/level.cpp:333
+{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "No sensor selected – set it up in the web interface."},  // src/level.cpp:341
+{"Sensor liefert keine Neigung.", "Sensor does not report tilt."},  // src/level.cpp:345
+{"Ausgerichtet", "Level"},  // src/level.cpp:364
+{"Rechts ", "Right side "},  // src/level.cpp:367
+{"Links ", "Left side "},  // src/level.cpp:367
+{" anheben", " up"},  // src/level.cpp:367
+{"Stützrad ", "Jockey wheel "},  // src/level.cpp:369
+{" hoch", " up"},  // src/level.cpp:370
+{" runter", " down"},  // src/level.cpp:370
+{"Vorne rechts", "Front right"},  // src/level.cpp:385
+{"Vorne links", "Front left"},  // src/level.cpp:385
+{"Hinten rechts", "Rear right"},  // src/level.cpp:385
+{"Hinten links", "Rear left"},  // src/level.cpp:385
+{" – Keile zu klein", " – ramps too small"},  // src/level.cpp:389
+{" auffahren", " onto the ramp"},  // src/level.cpp:389
+{"MPU-6050 nicht gefunden – Anschluss an CN1 prüfen (SDA = GPIO 27, SCL = GPIO 22).", "MPU-6050 not found – check the wiring on CN1 (SDA = GPIO 27, SCL = GPIO 22)."},  // src/level_mpu.cpp:79
+{"MPU-6050 antwortet nicht mehr.", "MPU-6050 no longer responds."},  // src/level_mpu.cpp:87
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "This port is already in use (Hobby or Votronic)"},  // src/lin_heat.cpp:117
 {"Diese Schnittstelle oder diese Pins nutzt schon RS485", "This UART or these pins are already used by RS485"},  // src/lin_heat.cpp:124
 {"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "This UART or these pins are already used by the Zigbee module"},  // src/lin_heat.cpp:129
@@ -2091,15 +2094,15 @@
 {"Brenner aus", "Burner off"},  // src/ui/ui_heatpage.cpp:476
 {"Störung zurücksetzen", "Reset fault"},  // src/ui/ui_heatpage.cpp:484
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
-{"Noch kein Wert vom Sensor.", "No value from the sensor yet."},  // src/ui/ui_levelpage.cpp:82
-{"längs ", "pitch "},  // src/ui/ui_levelpage.cpp:84
-{"quer ", "roll "},  // src/ui/ui_levelpage.cpp:84
-{" cm", " cm"},  // src/ui/ui_levelpage.cpp:96
-{"Stützrad", "Jockey wheel"},  // src/ui/ui_levelpage.cpp:100
-{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", "Spirit level not set up – please set it up in the web interface (Settings, Spirit level)."},  // src/ui/ui_levelpage.cpp:139
-{"Deichsel", "Drawbar"},  // src/ui/ui_levelpage.cpp:183
-{"Front", "Front"},  // src/ui/ui_levelpage.cpp:193
-{"Heck", "Rear"},  // src/ui/ui_levelpage.cpp:215
+{"Noch kein Wert vom Sensor.", "No value from the sensor yet."},  // src/ui/ui_levelpage.cpp:127
+{"längs ", "pitch "},  // src/ui/ui_levelpage.cpp:129
+{"quer ", "roll "},  // src/ui/ui_levelpage.cpp:129
+{" cm", " cm"},  // src/ui/ui_levelpage.cpp:140
+{"Stützrad", "Jockey wheel"},  // src/ui/ui_levelpage.cpp:144
+{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", "Spirit level not set up – please set it up in the web interface (Settings, Spirit level)."},  // src/ui/ui_levelpage.cpp:188
+{"Deichsel", "Drawbar"},  // src/ui/ui_levelpage.cpp:252
+{"Front", "Front"},  // src/ui/ui_levelpage.cpp:265
+{"Heck", "Rear"},  // src/ui/ui_levelpage.cpp:291
 {"Zigbee-Modul nicht verbunden", "Zigbee module not connected"},  // src/ui/ui_main.cpp:45
 {"Unbekanntes Gerät", "Unknown device"},  // src/ui/ui_main.cpp:114
 {"nicht erreichbar", "not reachable"},  // src/ui/ui_main.cpp:149

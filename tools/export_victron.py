@@ -22,6 +22,7 @@ FILES = [
     # Orion per Bluetooth bedienen; votronic.h nur als leere Kopfdatei (truma.cpp bindet sie ein, im Display aus)
     "src/victron_ctl.cpp", "src/victron_ctl.h", "src/votronic.h", "src/can.h", "src/rs485.h", "src/bms_wire.h",   # bms.cpp bindet sie ein (CAN-/RS485-Akku, im Display aus)
     "src/shelly_ble.h", "src/shelly_ble.cpp", "src/z2m.h",
+    "src/level.cpp", "src/level.h", "src/level_mpu.cpp", "src/level_mpu.h", "src/panelsat.h",   # Wasserwaage (MPU-6050 an CN1, Ruuvi)
     "src/i18n/i18n.cpp", "src/i18n/i18n.h", "src/i18n/en.h", "src/dbglog.cpp", "src/dbglog.h",
     "src/fonts/fonts.h", "src/fonts/icons.h", "src/fonts/font_ui_16.c", "src/fonts/font_ui_20.c",
     "src/fonts/font_ui_26.c", "src/fonts/font_ui_40.c",
@@ -117,6 +118,8 @@ build_flags =
     -DSAT_BIG_FONT=1
     -DWITH_BMS=1
     -DWITH_TPMS=1                ; Reifendruck per Bluetooth (Beta), ab Werk aus (Weboberflaeche)
+    -DWITH_LEVEL=1               ; Wasserwaage (Beta), ab Werk aus: MPU-6050 an CN1 (SDA 27, SCL 22) oder Ruuvi Tag
+    -DWITH_LEVEL_MPU=1
     -DBMS_SUPERB_ON=${bms.superb}
     -DBMS_PQ_ON=${bms.power_quarry}
     -DBMS_DALY_ON=${bms.daly}

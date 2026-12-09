@@ -18,6 +18,7 @@ struct Page {
   bool bg = false;
   std::string kind;   // "" = Kacheln, "gx" = ganze Seite Victron-Uebersicht (ui_gxov.cpp), "heat" = Heizung (ui_heatpage.cpp), "level" = Wasserwaage (ui_levelpage.cpp), "eblock" = E-Block (ui_ebpage.cpp), "boat" = Bootsinstrumente (ui_boatpage.cpp); Kacheln bleiben gespeichert
   std::vector<std::string> hide;   // nur "gx": im Webeditor abgewaehlte Tanks/Sensoren (Seite Fuellstaende)
+  uint8_t lrot = 0;   // nur "level": Libelle und Fahrzeug gedreht, 0/1/2/3 = 0/90/180/270 Grad im Uhrzeigersinn (Panel quer eingebaut)
   std::vector<Tile> tiles;
 };
 struct Layout {

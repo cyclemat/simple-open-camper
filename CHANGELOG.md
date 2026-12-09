@@ -40,6 +40,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
     Signal-K-Server) und ein Signal-K-Datenstrom (WebSocket auf Port 3000, z. B. WilhelmSK, KIP) mit Navigation,
     Wind, Tiefe, Tanks und Batterien.
 
+- 📐 **Wasserwaage im Victron-Display (CYD)** *(Beta, ungetestet)*: Sensor MPU-6050 direkt am Stecker CN1 (3,3 V,
+  GND, GPIO 27 = SDA, GPIO 22 = SCL; neues Modul `level_mpu`, Build-Schalter `WITH_LEVEL_MPU`, ab Werk aus) oder Ruuvi
+  Tag. Kachel „Wasserwaage“, antippen = Vollbild mit Draufsicht und Libelle (drehbar), Einrichtung in der Weboberfläche
+  des Displays (Sensor, Fahrzeug, Maße, Nullpunkt, Assistent). Einzige Ausnahme von „keine neuen Funktionen fürs CYD“.
+
+**Verbessert**
+- 📐 **Wasserwaage als ganze Seite drehbar** *(Beta, ungetestet)*: Libelle und Fahrzeug-Draufsicht lassen sich um
+  0°, 90°, 180° oder 270° drehen (im Uhrzeigersinn) – für ein quer oder verkehrt herum eingebautes Panel, damit man
+  sieht, wohin sich das Fahrzeug wirklich neigt. Webeditor → Seite „Wasserwaage“ → „Libelle und Fahrzeug drehen“.
+  Hochkant wird die Draufsicht kleiner, die Beschriftungen bleiben aufrecht.
+
 ## 0.2.34 – 2026-12-09
 
 **Neu**

@@ -1904,7 +1904,7 @@ void ui_main_rebuild() {
 #endif
 #if WITH_LEVELPAGE
   if (pg.kind == "level") {   // ganze Seite Wasserwaage statt Kacheln
-    ui_levelpage_build(s_content);
+    ui_levelpage_build(s_content, pg.lrot);
     return;
   }
 #endif
