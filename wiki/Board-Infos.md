@@ -15,6 +15,8 @@ stammen. Was nur „laut Hersteller“ gilt, ist so gekennzeichnet – vor dem L
 | ⭐ Elecrow CrowPanel Advanced 7" (auch 9" und 10,1") | ESP32-P4 | 1024 × 600 | getestet (9"/10,1" Beta) | [CrowPanel Advanced 7" (P4)](Board-CrowPanel-Advanced-7-P4) |
 | Elecrow CrowPanel Advanced 5" | ESP32-P4 | 800 × 480 | *Beta* | [CrowPanel Advanced 5" (P4)](Board-CrowPanel-Advanced-5-P4) |
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4") | ESP32-P4 | 720 × 720 | *Beta* | [Waveshare P4 rund 4"](Board-Waveshare-P4-4C) |
+| Guition JC1060P470 (7") | ESP32-P4 | 1024 × 600 | *Beta* | [Guition JC1060P470](Board-Guition-JC1060P470) |
+| Guition JC8012P4A1 (10,1") | ESP32-P4 | 1280 × 800 | *Beta* | [Guition JC8012P4A1](Board-Guition-JC8012P4A1) |
 | Waveshare ESP32-S3-Touch-LCD-7B | ESP32-S3 | 1024 × 600 | getestet | [Waveshare 7B](Board-Waveshare-7B) |
 | Waveshare ESP32-S3-Touch-LCD-4.3B | ESP32-S3 | 800 × 480 | *Beta* | [Waveshare 4.3B](Board-Waveshare-43B) |
 | Waveshare ESP32-S3-Touch-LCD-7 (ohne B) | ESP32-S3 | 800 × 480 | *Beta* | [Waveshare 7" 800 × 480](Board-Waveshare-7-800) |

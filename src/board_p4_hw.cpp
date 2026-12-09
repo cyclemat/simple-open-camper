@@ -18,12 +18,20 @@
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_rgb.h"
 #include "esp_ldo_regulator.h"
+#include "esp_hosted_transport_config.h"
+#if defined(P4_GSL3680) && P4_GSL3680 && __has_include("generated/gsl3680_fw.h")
+#include "generated/gsl3680_fw.h"   // tools/fetch_gsl3680.py – nicht im Repository
+#define HAVE_GSL3680_FW 1
+#else
+#define HAVE_GSL3680_FW 0
+#endif
 #include "hal/axi_icm_ll.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
 static const P4BoardDef *B = nullptr;
 static esp_lcd_panel_handle_t s_panel = nullptr;
+static void *fb_raw();   // Bildspeicher in Panel-Lage (board_framebuffer: nur ungedreht)
 static lv_disp_draw_buf_t s_draw_buf;
 static lv_disp_drv_t s_disp_drv;
 static lv_indev_drv_t s_indev_drv;
@@ -285,7 +293,15 @@ void board_rtc_write(time_t utc) {
 }
 
 // ---------------------------------------------------------------- Touch GT911
+static bool gsl_init();
+static bool gsl_touch_read(int16_t *x, int16_t *y);
+static constexpr uint8_t GSL_ADDR_FWD = 0x40;
 static void touch_init() {
+  if (B->touch == P4_TOUCH_GSL3680) {
+    if (gsl_init()) s_gt_addr = GSL_ADDR_FWD;
+    log_i("Touch: %s", s_touch_info);
+    return;
+  }
   if (B->touch_rst >= 0 && B->touch_int >= 0) {   // Reset mit INT = Low -> Adresse 0x5D
     pinMode(B->touch_int, OUTPUT);
     pinMode(B->touch_rst, OUTPUT);
@@ -317,12 +333,140 @@ static void touch_init() {
   log_i("Touch: %s", s_touch_info);
 }
 
+// ---------------------------------------------------------------- Touch GSL3680 (Guition JC8012P4A1)
+// Ablauf nach dem Treiber guition/esp_lcd_touch_gsl3680 0.1.0 (MIT, Copyright (c) 2026 esp_lcd_touch_gsl3680
+// contributors – Lizenztext siehe JC1060P470 in board_p4_boards.cpp, gleicher MIT-Wortlaut), eigene Umsetzung mit Wire:
+// Reset, Register 0x88/0xE4/0xE0/0xBC, Firmware-Tabelle in Seiten (Register 0xF0 = Seite, sonst 4 Byte je Adresse),
+// Start, Pruefung 0xB0 = 5A 5A 5A 5A. Daten: Register 0x80, Byte 0 = Anzahl, je Punkt 4 Byte ab Byte 4
+// (Y 12 Bit, X 12 Bit; obere 4 Bit von Y gesetzt = Taste, kein Punkt). Rohbereich und Faktoren der Guition-Firmware:
+// X 26*64 (Faktor 4113/4096), Y 14*64 (4119/4096, Versatz 2) -> Panel 800 breit, 1280 hoch.
+static constexpr uint8_t GSL_ADDR = 0x40;
+static bool gsl_w(uint8_t reg, const uint8_t *d, size_t n) {
+  I2CLock l;
+  Wire.beginTransmission(GSL_ADDR);
+  Wire.write(reg);
+  Wire.write(d, n);
+  return Wire.endTransmission() == 0;
+}
+static bool gsl_w8(uint8_t reg, uint8_t v) { return gsl_w(reg, &v, 1); }
+static bool gsl_r(uint8_t reg, uint8_t *buf, size_t len) {
+  I2CLock l;
+  Wire.beginTransmission(GSL_ADDR);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(GSL_ADDR, (uint8_t)len) != len) return false;
+  for (size_t i = 0; i < len; i++) buf[i] = Wire.read();
+  return true;
+}
+[[maybe_unused]] static bool gsl_regs_reset() {
+  static const uint8_t z[4] = {0, 0, 0, 0};
+  bool ok = gsl_w8(0xE0, 0x88);
+  delay(10);
+  ok &= gsl_w8(0xE4, 0x04);
+  delay(10);
+  ok &= gsl_w(0xBC, z, 4);
+  delay(10);
+  return ok;
+}
+static bool gsl_init() {
+#if HAVE_GSL3680_FW
+  if (B->touch_rst >= 0) {
+    pinMode(B->touch_rst, OUTPUT);
+    digitalWrite(B->touch_rst, LOW);
+    delay(20);
+    digitalWrite(B->touch_rst, HIGH);
+    delay(20);
+  }
+  if (B->touch_int >= 0) pinMode(B->touch_int, INPUT);
+  if (!i2c_probe(GSL_ADDR)) {
+    snprintf(s_touch_info, sizeof(s_touch_info), "GSL3680 nicht gefunden");
+    return false;
+  }
+  bool ok = gsl_w8(0x88, 0x01);
+  delay(5);
+  ok &= gsl_w8(0xE4, 0x04);
+  delay(5);
+  ok &= gsl_w8(0xE0, 0x00);
+  delay(20);
+  ok &= gsl_regs_reset();
+  for (size_t i = 0; ok && i < GSL3680_FW_N; i++) {
+    uint32_t v = GSL3680_FW_VAL[i];
+    uint8_t b[4] = {(uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24)};
+    ok = gsl_w(GSL3680_FW_OFS[i], b, GSL3680_FW_OFS[i] == 0xF0 ? 1 : 4);
+  }
+  ok = ok && gsl_w8(0xE0, 0x00);
+  delay(10);
+  ok = ok && gsl_regs_reset() && gsl_w8(0xE0, 0x00);
+  delay(40);
+  uint8_t st[4] = {0};
+  ok = ok && gsl_r(0xB0, st, 4) && st[0] == 0x5A && st[1] == 0x5A && st[2] == 0x5A && st[3] == 0x5A;
+  snprintf(s_touch_info, sizeof(s_touch_info), ok ? "GSL3680 @0x40" : "GSL3680: Firmware laedt nicht");
+  return ok;
+#else
+  snprintf(s_touch_info, sizeof(s_touch_info), "GSL3680: Tabelle fehlt im Build");
+  return false;
+#endif
+}
+static uint16_t gsl_scale(int32_t raw, uint32_t gain, uint32_t range, uint16_t extent) {
+  if (raw < 0) raw = 0;
+  uint32_t p = (((uint32_t)raw * gain + 2048) / 4096) * extent / range;
+  return p >= extent ? extent - 1 : p;
+}
+// Panel-Koordinate (B->h_res x B->v_res, hochkant) -> Oberflaeche (LCD_H_RES x LCD_V_RES), passend zu flush_cb
+static void rot_point(int32_t px, int32_t py, int16_t *x, int16_t *y) {
+  if (B->rot == 90) {
+    *x = py;
+    *y = B->h_res - 1 - px;
+  } else if (B->rot == 270) {
+    *x = B->v_res - 1 - py;
+    *y = px;
+  } else {
+    *x = px;
+    *y = py;
+  }
+}
+static bool gsl_touch_read(int16_t *x, int16_t *y) {
+  static bool last = false;
+  static int16_t lx = 0, ly = 0;
+  uint8_t p[12];   // Anzahl + bis zu 2 Punkte
+  s_tn = 0;
+  bool pressed = false;
+  if (gsl_r(0x80, p, sizeof(p)) && p[0] > 0 && p[0] <= 10) {
+    uint8_t k = p[0] > 2 ? 2 : p[0];
+    for (uint8_t i = 0; i < k; i++) {
+      const uint8_t *q = p + 4 + 4 * i;
+      if (q[1] & 0xF0) continue;
+      int32_t ry = q[0] | ((q[1] & 0x0F) << 8), rx = q[2] | ((q[3] & 0x0F) << 8);
+      int32_t px = gsl_scale(ry - 2, 4119, 14 * 64, B->h_res), py = gsl_scale(rx, 4113, 26 * 64, B->v_res);
+      if (B->touch_swap) {
+        int32_t t = px * B->v_res / B->h_res;
+        px = py * B->h_res / B->v_res;
+        py = t;
+      }
+      if (B->touch_mx) px = B->h_res - 1 - px;
+      if (B->touch_my) py = B->v_res - 1 - py;
+      rot_point(px, py, &s_tx[s_tn], &s_ty[s_tn]);
+      s_tn++;
+    }
+    if (s_tn) {
+      lx = s_tx[0];
+      ly = s_ty[0];
+      pressed = true;
+    }
+  }
+  last = pressed;
+  *x = lx;
+  *y = ly;
+  return last;
+}
+
 void board_sd_select(bool) {}   // SD-Karte haengt am P4 direkt am SDMMC (kein Chip-Select)
 bool board_touch_ok() { return s_gt_addr != 0; }
 const char *board_touch_info() { return s_touch_info; }
 
 static bool touch_read(int16_t *x, int16_t *y) {
   if (!s_gt_addr) return false;
+  if (B->touch == P4_TOUCH_GSL3680) return gsl_touch_read(x, y);
   uint8_t st = 0;
   if (!gt_read(0x814E, &st, 1)) return false;
   static bool last_pressed = false;
@@ -347,6 +491,8 @@ static bool touch_read(int16_t *x, int16_t *y) {
         int32_t ry = (q[3] | (q[4] << 8)) * LCD_V_RES / s_gt_ymax;
         s_tx[i] = constrain(rx, 0, LCD_H_RES - 1);
         s_ty[i] = constrain(ry, 0, LCD_V_RES - 1);
+        if (B->touch_mx) s_tx[i] = LCD_H_RES - 1 - s_tx[i];   // z. B. Guition JC1060P470 V1, gelbe Platine
+        if (B->touch_my) s_ty[i] = LCD_V_RES - 1 - s_ty[i];
       }
       s_tn = k;
       lx = s_tx[0];
@@ -432,17 +578,59 @@ static const uint8_t JD9365_4C_INIT[][2] = {
     {0xE0, 0x00},
 };
 
+static void dcs_seq(esp_lcd_panel_io_handle_t io, const uint8_t *s, size_t len);
+
 static void jd9365_init(esp_lcd_panel_io_handle_t io) {
   // wie esp_lcd_jd9365 (Espressif): Seite 0, Ausrichtung, Farbformat RGB565 – dann die Herstellersequenz
+  // (aus dem Board-Eintrag, sonst die des Waveshare 4C)
   dcs(io, 0xE0, 0x00);
   dcs(io, 0x36, 0x00);
   dcs(io, 0x3A, 0x55);
-  for (const auto &c : JD9365_4C_INIT) dcs(io, c[0], c[1]);
+  if (B->init) {
+    dcs_seq(io, B->init, B->init_len);
+    dcs(io, 0xE0, 0x00);
+    dcs(io, 0x3A, 0x55);
+  } else {
+    for (const auto &c : JD9365_4C_INIT) dcs(io, c[0], c[1]);
+  }
   dcs(io, 0x11, 0x00);   // Sleep Out
   delay(120);
   dcs(io, 0x29, 0x00);   // Display On
   delay(20);
   dcs(io, 0x35, 0x00);   // Tearing Effect an
+}
+
+// Herstellersequenz aus der Board-Tabelle: {Befehl, Anzahl n, n Datenbytes} hintereinander
+static void dcs_seq(esp_lcd_panel_io_handle_t io, const uint8_t *s, size_t len) {
+  for (size_t i = 0; i + 1 < len;) {
+    uint8_t n = s[i + 1];
+    if (i + 2 + n > len) break;
+    esp_lcd_panel_io_tx_param(io, s[i], n ? s + i + 2 : nullptr, n);
+    i += 2 + n;
+  }
+}
+
+// JD9165 (Guition JC1060P470): Herstellersequenz endet auf Seite 0 – dann Farbformat RGB565, Sleep Out, Display On
+static void jd9165_init(esp_lcd_panel_io_handle_t io) {
+  if (B->init) dcs_seq(io, B->init, B->init_len);
+  dcs(io, 0x30, 0x00);   // Seite 0
+  dcs(io, 0x3A, 0x55);   // RGB565
+  esp_lcd_panel_io_tx_param(io, 0x11, nullptr, 0);   // Sleep Out
+  delay(120);
+  esp_lcd_panel_io_tx_param(io, 0x29, nullptr, 0);   // Display On
+  delay(20);
+}
+
+// SDIO-Takt zum C6 je Board: Das Arduino-Geruest (esp32-hal-hosted.c) uebergibt die Vorgabe aus dem Framework
+// (40 MHz); manche Boards (Guition JC1060P470) laufen nur langsamer stabil. Umgeleitet per -Wl,--wrap.
+extern "C" esp_hosted_transport_err_t __real_esp_hosted_sdio_set_config(struct esp_hosted_sdio_config *c);
+extern "C" esp_hosted_transport_err_t __wrap_esp_hosted_sdio_set_config(struct esp_hosted_sdio_config *c) {
+  const P4BoardDef &b = p4_board();
+  if (c && b.c6_sdio_khz) {
+    c->clock_freq_khz = b.c6_sdio_khz;
+    log_i("C6: SDIO %u kHz", (unsigned)b.c6_sdio_khz);
+  }
+  return __real_esp_hosted_sdio_set_config(c);
 }
 
 // DMA2D hat den Ausschnitt in den Bildspeicher kopiert -> LVGL darf den Zeichenpuffer wieder benutzen
@@ -492,7 +680,7 @@ static bool lcd_init_rgb() {
   }
   esp_lcd_panel_reset(s_panel);
   esp_lcd_panel_init(s_panel);
-  void *fb = board_framebuffer();
+  void *fb = fb_raw();
   if (fb) memset(fb, 0, (size_t)B->h_res * B->v_res * 2);   // schwarz, bevor das Licht angeht
   esp_lcd_rgb_panel_event_callbacks_t cbs = {};
   cbs.on_color_trans_done = on_rgb_trans_done;   // Zeichenpuffer kopiert -> LVGL darf ihn wieder benutzen
@@ -531,7 +719,7 @@ static bool lcd_init() {
     digitalWrite(B->lcd_rst, LOW);
     delay(10);
     digitalWrite(B->lcd_rst, HIGH);
-    delay(B->lcd == P4_LCD_JD9365 ? 120 : 20);   // JD9365 braucht nach dem Reset 120 ms
+    delay(B->lcd == P4_LCD_JD9365 || B->lcd == P4_LCD_JD9165 ? 120 : 20);   // JD9365/JD9165: 120 ms nach dem Reset
   }
 
   esp_lcd_dpi_panel_config_t pc = {};
@@ -567,9 +755,11 @@ static bool lcd_init() {
     delay(120);
   } else if (B->lcd == P4_LCD_JD9365) {
     jd9365_init(io);
+  } else if (B->lcd == P4_LCD_JD9165) {
+    jd9165_init(io);
   }
   if (esp_lcd_panel_init(s_panel) != ESP_OK) return false;
-  void *fb = board_framebuffer();
+  void *fb = fb_raw();
   if (fb) memset(fb, 0, (size_t)B->h_res * B->v_res * 2);   // schwarz, bevor das Licht angeht
   esp_lcd_dpi_panel_event_callbacks_t cbs = {};
   cbs.on_color_trans_done = on_trans_done;
@@ -578,7 +768,9 @@ static bool lcd_init() {
   return true;
 }
 
-void *board_framebuffer() {
+void *board_framebuffer() { return B && B->rot ? nullptr : fb_raw(); }
+
+static void *fb_raw() {
   void *fb = nullptr;
   if (!s_panel) return nullptr;
   if (B->lcd == P4_LCD_RGB) esp_lcd_rgb_panel_get_frame_buffer(s_panel, 1, &fb);
@@ -586,8 +778,32 @@ void *board_framebuffer() {
   return fb;
 }
 
+// Gedrehte Panels (B->rot): Ausschnitt in s_rot drehen, dann wie sonst per DMA2D in den Bildspeicher. s_rot ist bis
+// zum on_trans_done belegt – LVGL ruft flush_cb erst wieder, wenn der vorige Ausschnitt fertig gemeldet ist.
+static uint16_t *s_rot = nullptr;
+static void flush_rot(const lv_area_t *a, const uint16_t *src) {
+  int w = a->x2 - a->x1 + 1, h = a->y2 - a->y1 + 1, px0, py0;
+  uint16_t *d = s_rot;
+  if (B->rot == 90) {   // Panel-x = Breite-1-y, Panel-y = x
+    px0 = B->h_res - 1 - a->y2;
+    py0 = a->x1;
+    for (int j = 0; j < h; j++)
+      for (int i = 0; i < w; i++) d[i * h + (h - 1 - j)] = src[j * w + i];
+  } else {   // 270: Panel-x = y, Panel-y = Hoehe-1-x
+    px0 = a->y1;
+    py0 = B->v_res - 1 - a->x2;
+    for (int j = 0; j < h; j++)
+      for (int i = 0; i < w; i++) d[(w - 1 - i) * h + j] = src[j * w + i];
+  }
+  if (esp_lcd_panel_draw_bitmap(s_panel, px0, py0, px0 + h, py0 + w, d) != ESP_OK) lv_disp_flush_ready(&s_disp_drv);
+}
+
 static void flush_cb(lv_disp_drv_t *, const lv_area_t *a, lv_color_t *px) {
   // asynchron: on_trans_done meldet LVGL, wann der Puffer frei ist
+  if (s_rot) {
+    flush_rot(a, (const uint16_t *)px);
+    return;
+  }
   if (esp_lcd_panel_draw_bitmap(s_panel, a->x1, a->y1, a->x2 + 1, a->y2 + 1, px) != ESP_OK)
     lv_disp_flush_ready(&s_disp_drv);
 }
@@ -614,6 +830,10 @@ bool board_init() {
   lv_color_t *b1 = (lv_color_t *)heap_caps_aligned_alloc(64, bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
   lv_color_t *b2 = (lv_color_t *)heap_caps_aligned_alloc(64, bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
   if (!b1) return false;
+  if (B->rot) {   // Drehpuffer (gleiche Groesse wie ein Zeichenpuffer)
+    s_rot = (uint16_t *)heap_caps_aligned_alloc(64, bytes, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+    if (!s_rot) return false;
+  }
   lv_disp_draw_buf_init(&s_draw_buf, b1, b2, px);
   lv_disp_drv_init(&s_disp_drv);
   s_disp_drv.hor_res = LCD_H_RES;

@@ -74,6 +74,8 @@ Alle Funktionen im Einzelnen: **[Funktionen im Wiki](https://github.com/cyclemat
 | ⭐ [Elecrow CrowPanel Advanced 7" (auch 9" / 10,1")](https://github.com/cyclemat/simple-open-camper/wiki/Board-CrowPanel-Advanced-7-P4) | ESP32-P4 | 1024 × 600 | getestet (9"/10,1" Beta) |
 | [Elecrow CrowPanel Advanced 5"](https://github.com/cyclemat/simple-open-camper/wiki/Board-CrowPanel-Advanced-5-P4) | ESP32-P4 | 800 × 480 | *Beta* |
 | [Waveshare P4 rund 4"](https://github.com/cyclemat/simple-open-camper/wiki/Board-Waveshare-P4-4C) | ESP32-P4 | 720 × 720 | *Beta* |
+| [Guition JC1060P470 7"](https://github.com/cyclemat/simple-open-camper/wiki/Board-Guition-JC1060P470) | ESP32-P4 | 1024 × 600 | *Beta* |
+| [Guition JC8012P4A1 10,1"](https://github.com/cyclemat/simple-open-camper/wiki/Board-Guition-JC8012P4A1) | ESP32-P4 | 1280 × 800 | *Beta* |
 | [Waveshare 7B](https://github.com/cyclemat/simple-open-camper/wiki/Board-Waveshare-7B) | ESP32-S3 | 1024 × 600 | getestet |
 | [Waveshare 4.3B](https://github.com/cyclemat/simple-open-camper/wiki/Board-Waveshare-43B) | ESP32-S3 | 800 × 480 | *Beta* |
 | [Waveshare 7" ohne B](https://github.com/cyclemat/simple-open-camper/wiki/Board-Waveshare-7-800) | ESP32-S3 | 800 × 480 | *Beta* |

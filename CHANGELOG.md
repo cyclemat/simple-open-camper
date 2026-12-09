@@ -3,6 +3,30 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.34 – 2026-12-09
+
+**Neu**
+- 🖥️ **Guition JC1060P470** (7″, 1024 × 600, ESP32-P4) *(Beta, ungetestet)*: eigene Firmware `guition-jc1060`
+  (Display-Treiber JD9165, Touch GT911, WLAN/Bluetooth über den C6 mit gedrosseltem SDIO-Takt). Ab Werk für die V2;
+  V1 (schwarze Platine) und V1 mit gelber Platine (Touch gespiegelt) lassen sich in der Weboberfläche umstellen.
+  Kein Zigbee-Steckplatz, Ton noch aus. Display-Werte aus ESPHome (MIT).
+- 🖥️ **Guition JC8012P4A1** (10,1″, ESP32-P4) *(Beta, ungetestet)*: eigene Firmware `guition-jc8012`, Oberfläche
+  quer mit 1280 × 800 (das hochkant eingebaute Panel wird gedreht), Display-Treiber JD9365, Touch GSL3680. Ab Werk V2,
+  V1 in der Weboberfläche umstellbar; die V3 (neuer Chip) folgt später. Die Firmware-Tabelle des Touch-Chips wird
+  beim Bauen aus Guitions Paket geladen (ohne Lizenz, daher nicht im Repository). Victron-Übersicht als ganze Seite
+  gibt es in dieser Größe noch nicht.
+- ⚙️ **Board umstellen** in der Weboberfläche (Einstellungen → Info, nur P4) *(Beta)*: andere Revision derselben Platine
+  wählen (z. B. Guition V1/V2), wenn Bild oder Touch nicht passen; angeboten werden nur Boards mit gleichem Display-Format
+  und gleicher Funkchip-Anbindung, damit das WLAN nach dem Neustart weiterläuft.
+- 📶 **Zigbee-Sendeleistung einstellbar** (Einstellungen → Zigbee, H2-Funkmodul) *(Beta)*: Automatisch oder
+  20 … −24 dBm, Hinweis auf die EU-Grenze (mit der 3-dBi-Antenne höchstens 17 dBm). Braucht Modul-Firmware 1.0.1.
+- 📖 Wiki: neue Seiten **Guition JC1060P470** und **Guition JC8012P4A1** (DE/EN), Board-Infos und README ergänzt.
+
+**Behoben**
+- 📐 **Ganze Seite „Wasserwaage“ und „E-Block“ fehlten in Live-Ansicht, App und Editor** (Issue #10): Beim Laden des
+  Layouts hat die Weboberfläche die Seitenart verworfen – die Seite erschien als leere Kachelseite, und nach dem
+  nächsten Speichern im Editor auch am Panel. Seitenart einmal im Editor wieder einschalten, falls sie schon weg ist.
+
 ## 0.2.33 – 2026-12-08
 
 **Neu**

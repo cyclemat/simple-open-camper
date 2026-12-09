@@ -61,6 +61,11 @@ jobs:
             dir: p4-sock32
             envs: crowpanel-p4-5-es crowpanel-p4-5-fr waveshare-p4-4c-r1
             artifact: p4-5-b
+          # Guition (Beta): 7" JC1060P470 und 10,1" JC8012P4A1 (Touch-Tabelle laedt tools/fetch_gsl3680.py)
+          - name: P4 Guition 7"/10,1"
+            dir: p4-sock32
+            envs: guition-jc1060 guition-jc1060-en guition-jc8012 guition-jc8012-en
+            artifact: p4-guition
           - name: Waveshare 4C rund
             dir: p4-rund4
             envs: waveshare-p4-4c waveshare-p4-4c-es waveshare-p4-4c-fr

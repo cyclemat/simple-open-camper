@@ -57,6 +57,11 @@ ENVS = [
     ('waveshare-p4-4c-es', 'p4-rund4', 'panel-waveshare-p4-4c-es'),
     ('waveshare-p4-4c-fr', 'p4-rund4', 'panel-waveshare-p4-4c-fr'),
     ('waveshare-p4-4c-r1', 'p4-sock32', 'panel-waveshare-p4-4c-r1'),
+    # Guition JC1060P470 7" und JC8012P4A1 10,1" (Beta)
+    ('guition-jc1060', 'p4-sock32', 'panel-guition-jc1060'),
+    ('guition-jc1060-en', 'p4-sock32', 'panel-guition-jc1060-en'),
+    ('guition-jc8012', 'p4-sock32', 'panel-guition-jc8012'),
+    ('guition-jc8012-en', 'p4-sock32', 'panel-guition-jc8012-en'),
     ('crowpanel-146-sock32', 'crowpanel146-sock32', 'panel-crowpanel-146'),
     ('crowpanel-146-sock32-es', 'crowpanel146-sock32', 'panel-crowpanel-146-es'),
     ('crowpanel-146-sock32-fr', 'crowpanel146-sock32', 'panel-crowpanel-146-fr'),

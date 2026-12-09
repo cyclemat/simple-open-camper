@@ -263,6 +263,20 @@ static esp_err_t h_info(httpd_req_t *req) {
   if (pw.has_battery) d["battery_pct"] = pw.percent;
   d["power"] = power_src_text(pw.src);
   d["touch"] = board_touch_info();
+#if defined(BOARD_P4) && BOARD_P4
+  {   // P4-Board (Revision/Variante) umstellbar: nur Boards mit gleicher Bildschirmgroesse und gleichen Pins zum C6 –
+      // sonst ginge nach dem Neustart das WLAN nicht mehr und man kaeme nicht zurueck
+    const P4BoardDef &cur = p4_board();
+    d["board"]["id"] = cur.id;
+    JsonArray bl = d["board"]["list"].to<JsonArray>();
+    for (size_t i = 0; i < P4_BOARD_COUNT; i++)
+      if (p4_board_switchable(P4_BOARDS[i])) {
+        JsonObject o = bl.add<JsonObject>();
+        o["id"] = P4_BOARDS[i].id;
+        o["name"] = P4_BOARDS[i].name;
+      }
+  }
+#endif
   d["fs_used"] = (int)LittleFS.usedBytes();
   d["fs_total"] = (int)LittleFS.totalBytes();
   d["sd"]["ok"] = sd_ok();
@@ -1316,6 +1330,27 @@ static esp_err_t h_reboot(httpd_req_t *req) {
   app_post(EV_REBOOT);
   return ESP_OK;
 }
+
+#if defined(BOARD_P4) && BOARD_P4
+// P4-Board umstellen (Revision/Variante, z. B. Guition JC1060P470 V1/V2) – gilt nach dem Neustart
+static esp_err_t h_board_post(httpd_req_t *req) {
+  size_t len = 0;
+  char *body = read_body(req, 128, len);
+  bool ok = false;
+  if (body) {
+    JsonDocument d(&s_ps);
+    if (!deserializeJson(d, body, len)) {
+      const P4BoardDef *b = p4_board_find(d["id"] | "");
+      ok = b && p4_board_switchable(*b) && p4_board_select(b->id);
+    }
+    heap_caps_free(body);
+  }
+  if (!ok) return send_err(req, "400 Bad Request", "Board passt nicht zu dieser Firmware");
+  send_ok(req);
+  app_post(EV_REBOOT);
+  return ESP_OK;
+}
+#endif
 
 // ---------------------------------------------------------------- Truma LevelControl
 static esp_err_t h_truma_get(httpd_req_t *req) {
@@ -3777,6 +3812,9 @@ void web_start() {
   reg("/api/wifi", HTTP_GET, h_wifi_get);
   reg("/api/refresh", HTTP_POST, h_refresh);
   reg("/api/reboot", HTTP_POST, h_reboot);
+#if defined(BOARD_P4) && BOARD_P4
+  reg("/api/board", HTTP_POST, h_board_post);
+#endif
   reg("/api/ota", HTTP_POST, h_ota);
   reg("/api/time", HTTP_POST, h_time_post);
   reg("/api/saver", HTTP_POST, h_saver_preview);
