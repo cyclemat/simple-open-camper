@@ -156,6 +156,43 @@
    ]
   },
   {
+   "id": "p4n2k",
+   "sec": "panel",
+   "name": "CrowPanel P4 7\"/9\"/10,1\" NMEA2K Boots-Edition (Beta)",
+   "desc": "Eigene Firmware für Boote: alles wie beim normalen P4-Panel, dazu NMEA 2000 am CAN-Bus – Tanks, Batterien, Motoren, Tiefe, Fahrt, Wind, Temperaturen, Seite „Bootsinstrumente“ mit Windrose, Ankeralarm, Panel-Werte ins NMEA 2000 senden und Weitergabe ins WLAN (NMEA 0183, Signal K). Dazu ein CAN-Transceiver an zwei freien Pins. Updates immer mit dieser Datei, sonst ist NMEA 2000 wieder weg. Nicht NMEA-2000-zertifiziert. Beta: an keinem Boot getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Deutsch",
+     "version": "0.2.34",
+     "komplett": "m/p4n2k-release-komplett.json",
+     "update": "m/p4n2k-release-update.json"
+    },
+    {
+     "key": "release-en",
+     "label": "English (Englisch)",
+     "version": "0.2.34",
+     "komplett": "m/p4n2k-release-en-komplett.json",
+     "update": "m/p4n2k-release-en-update.json"
+    },
+    {
+     "key": "release-es",
+     "label": "Español (Spanisch)",
+     "version": "0.2.34",
+     "komplett": "m/p4n2k-release-es-komplett.json",
+     "update": "m/p4n2k-release-es-update.json"
+    },
+    {
+     "key": "release-fr",
+     "label": "Français (Französisch)",
+     "version": "0.2.34",
+     "komplett": "m/p4n2k-release-fr-komplett.json",
+     "update": "m/p4n2k-release-fr-update.json"
+    }
+   ]
+  },
+  {
    "id": "ws4c",
    "sec": "panel",
    "name": "Waveshare 4\" rund (ESP32-P4, Beta)",
@@ -228,7 +265,7 @@
    "id": "gj10",
    "sec": "panel",
    "name": "Guition JC8012P4A1 10,1\" (Beta)",
-   "desc": "ESP32-P4, Oberfläche quer 1280 × 800 (das hochkant eingebaute Panel wird gedreht), Display JD9365, Touch GSL3680. Für V1 und V2 (ab Werk V2, V1 unter Einstellungen → Info → Board); die V3 mit neuem Chip kommt später. Kein Zigbee-Steckplatz, Ton noch aus. Beta: an echter Hardware noch nicht getestet",
+   "desc": "ESP32-P4, Oberfläche quer 1280 × 800 (das hochkant eingebaute Panel wird gedreht), Display JD9365, Touch GSL3680. Für V1 und V2 (ab Werk V2, V1 unter Einstellungen → Info → Board); für die V3 (neuer Chip) den Eintrag darunter nehmen. Kein Zigbee-Steckplatz, Ton noch aus. Beta: an echter Hardware noch nicht getestet",
    "chip": "ESP32-P4",
    "src": [
     {
@@ -244,6 +281,29 @@
      "version": "0.2.34",
      "komplett": "m/gj10-release-en-komplett.json",
      "update": "m/gj10-release-en-update.json"
+    }
+   ]
+  },
+  {
+   "id": "gj10r3",
+   "sec": "panel",
+   "name": "Guition JC8012P4A1 10,1\" V3 (Beta)",
+   "desc": "Wie oben, aber für die Platine V3 mit ESP32-P4 der Chip-Revision v3.x. Startet sie nicht, hat das Board den älteren Chip: dann den Eintrag darüber nehmen. Beta: an echter Hardware noch nicht getestet",
+   "chip": "ESP32-P4",
+   "src": [
+    {
+     "key": "release",
+     "label": "Deutsch",
+     "version": "0.2.34",
+     "komplett": "m/gj10r3-release-komplett.json",
+     "update": "m/gj10r3-release-update.json"
+    },
+    {
+     "key": "release-en",
+     "label": "English (Englisch)",
+     "version": "0.2.34",
+     "komplett": "m/gj10r3-release-en-komplett.json",
+     "update": "m/gj10r3-release-en-update.json"
     }
    ]
   },
