@@ -114,6 +114,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   sieht, wohin sich das Fahrzeug wirklich neigt. Webeditor → Seite „Wasserwaage“ → „Libelle und Fahrzeug drehen“.
   Hochkant wird die Draufsicht kleiner, die Beschriftungen bleiben aufrecht.
 
+**Behoben**
+- 🛠️ **Firmware für Waveshare 4.3B und Waveshare 7" (800×480) ließ sich nicht bauen**: Einige Schalter standen in der
+  Bau-Konfiguration doppelt mit verschiedenen Werten; seit 0.2.35 bricht der Bau daran ab. Jetzt steht jeder Wert nur
+  noch einmal drin (gilt auch für CrowPanel S3 7" und die 4.3B-Victron-Edition).
+
 ## 0.2.34 – 2026-12-09
 
 **Neu**
