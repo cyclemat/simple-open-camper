@@ -1,0 +1,1 @@
+{"name": "Waveshare 7\" (7B)", "version": "0.2.35", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "../../../release/panel-waveshare-7b-fr.bin", "offset": 0}]}]}

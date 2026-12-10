@@ -1,0 +1,1 @@
+{"name": "Guition JC8012P4A1 10,1\" V3 (Beta)", "version": "0.2.35", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-guition-jc8012-r3-fr.bin", "offset": 0}]}]}

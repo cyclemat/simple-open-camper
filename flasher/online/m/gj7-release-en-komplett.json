@@ -1,1 +1,1 @@
-{"name": "Guition JC1060P470 7\" (Beta)", "version": "0.2.34", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-guition-jc1060-en.bin", "offset": 0}]}]}
+{"name": "Guition JC1060P470 7\" (Beta)", "version": "0.2.35", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-guition-jc1060-en.bin", "offset": 0}]}]}
