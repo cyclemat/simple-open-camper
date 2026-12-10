@@ -45,3 +45,6 @@ build_summary.txt
 
 # Truma-Fehlertext-DB nach Sprachen (eigene lokale Daten, nicht ins Repo)
 /tools/truma-db/
+
+# npm-Installationen fuer die Zigbee-Treiberliste (tools/zb_drivers_update.py)
+.z2m/

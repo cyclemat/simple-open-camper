@@ -26,6 +26,7 @@ void ui_detail_update();
 void ui_detail_close();
 bool ui_detail_is_open();
 void ui_dim_open(const std::string &key, const std::string &title);   // Dimmer am Satelliten: Ein/Aus und Helligkeit
+void ui_ctl_open(const std::string &key, const std::string &title);   // MQTT-Geraete: Rollo, Klima, Luefter, Zahl, Auswahl
 
 // ui_settings.cpp
 void ui_settings_open(int section);
@@ -139,6 +140,8 @@ bool ui_tile_action(const std::string &key, std::string *err);   // wie Antippen
 // Fest ein- bzw. ausschalten (Regeln): sendet ON/OFF statt umzuschalten – mehrfaches Ausloesen bleibt ohne Wirkung
 bool ui_tile_switch(const std::string &key, bool on, std::string *err);
 // Licht: 'b' Helligkeit %, 'h' hue*1000+sat, 'c' Mired; MultiPlus/Ladegeraet: 'm' Schalter, 'l' Begrenzung in 0,1 A
+// MQTT-Geraete: 'p' Rollo-Position/Luefter %, 'o'/'c'/'s' auf/zu/stopp, 'g' Sollwert in 0,1, 'v' Zahl in 0,001,
+// 'i' Auswahl bzw. 'm' Betriebsart als Nummer in der Liste
 bool ui_tile_set(const std::string &key, char what, int value);
 std::vector<std::string> ui_tile_keys();   // alle Kacheln aller Seiten (Reihenfolge der Seiten)
 // Alle Werte eines Geraets als (Bezeichnung, Wert) – Akku, Victron, Gas, Heizung, Zigbee (UI-Task); name = Anzeigename

@@ -16,9 +16,9 @@
 
 | Gerät | Was |
 |---|---|
-| Zigbee2MQTT | Lampen und Schalter, auch große Netze |
+| Zigbee2MQTT | Lampen und Schalter, auch große Netze; dazu Sensoren, Kontakte, Bewegungsmelder, Rollos, Thermostate, Lüfter, Schlösser und Einstellwerte (Gruppe „Zigbee2MQTT“ in der Geräteliste, *Beta*) |
 | Shelly (Gen1 und Gen2+) | über denselben Broker; ohne WLAN geht es per [Bluetooth](Shelly-Bluetooth) |
-| [ESPHome, Tasmota & Co.](ESPHome-Tasmota) | Sensoren, Binärsensoren, Schalter und Lampen per Home-Assistant-Discovery |
+| [ESPHome, Tasmota & Co.](ESPHome-Tasmota) | per Home-Assistant-Discovery bzw. Tasmota-Discovery: Sensoren, Schalter, Lampen mit Helligkeit/Farbe, Rollos, Klima, Lüfter, Schlösser, Knöpfe, Zahlen, Auswahlen |
 | [WLED](WLED) | LED-Streifen |
 
 ---

@@ -1,8 +1,8 @@
 # Waveshare ESP32-S3-Touch-LCD-4.3B
 
 Kürzel **WS-S3-4.3B** · Stand: ***Beta*, noch nicht an echter Hardware getestet** · Firmware `waveshare-43b`
-(englisch: `waveshare-43b-en`), im [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/)
-„Waveshare 4,3" (4.3B, Beta)“ · Bezugsquelle: [bei Amazon](https://link.amazon/B07nuFtvu)
+(auch `-en`/`-es`/`-fr`), im [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/)
+„Waveshare 4,3" (4.3B, Beta)“ mit Sprachauswahl · Bezugsquelle: [bei Amazon](https://link.amazon/B07nuFtvu)
 
 [← Board-Infos](Board-Infos)
 

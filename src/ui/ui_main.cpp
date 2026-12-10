@@ -288,10 +288,61 @@ struct SioText {
   bool dim = false;
 };
 
+// Text auf die Kachel kuerzen (UTF-8 nicht mitten im Zeichen trennen)
+static std::string sio_clip(const std::string &s, size_t n) {
+  if (s.size() <= n) return s;
+  size_t i = n;
+  while (i > 0 && ((unsigned char)s[i] & 0xC0) == 0x80) i--;
+  return s.substr(0, i) + "â¦";
+}
+
+// Fremde Geraete aus MQTT (SatPoint.ctl): Rollo, Klima, Luefter, Schloss, Knopf, Auswahl, Text; false = wie die Art
+static bool sio_ctl_text(const SatPoint &p, bool small, SioText &r) {
+  bool val = p.ok && !isnan(p.value);
+  const std::string pct = val ? std::to_string((int)lroundf(p.value)) + "â¯%" : std::string();
+  switch (p.ctl) {
+    case SPC_BUTTON:
+      r.icon = ICON_TOGGLE;
+      r.value = tr("Drücken");
+      r.accent = C_AMBER;
+      return true;
+    case SPC_COVER:
+      r.icon = ICON_UMBRELLA;
+      if (p.ok) r.value = val && p.value >= 0 ? pct : p.on ? tr("Offen") : tr("Zu");
+      r.accent = p.on ? C_AMBER : C_TEXT2;
+      return true;
+    case SPC_CLIMATE:
+      r.icon = p.unit == "%" ? ICON_DROP : ICON_THERMO;
+      if (val) r.value = ui_num(p.value, p.unit == "%" ? 0 : 1, p.unit.c_str());
+      else if (p.ok) r.value = p.on ? tr("An") : tr("Aus");
+      r.accent = p.on ? C_AMBER : C_TEXT2;
+      return true;
+    case SPC_FAN:
+      r.icon = ICON_FAN;
+      if (p.ok) r.value = !p.on ? std::string(tr("Aus")) : p.bri >= 0 ? std::to_string((int)p.bri) + "â¯%" : std::string(tr("An"));
+      r.accent = p.on ? C_AMBER : C_TEXT2;
+      return true;
+    case SPC_LOCK:
+      r.icon = ICON_LOCK;
+      if (p.ok) r.value = p.on ? tr("Verriegelt") : tr("Offen");
+      r.accent = p.on ? C_GREEN : C_AMBER;
+      return true;
+    case SPC_SELECT:
+    case SPC_TEXT:
+      r.icon = p.ctl == SPC_SELECT ? ICON_LIST : ICON_INFO;
+      if (p.ok && !p.status.empty() && p.status != tr("offline")) r.value = sio_clip(p.status, small ? 10 : 16);
+      r.accent = C_BLUE;
+      return true;
+    default:
+      return false;   // Zahl: wie ein Messwert
+  }
+}
+
 static SioText sio_text(const SatPoint &p, bool small) {
   SioText r;
   bool val = p.ok && !isnan(p.value);
-  switch (p.kind) {
+  if (p.ctl && sio_ctl_text(p, small, r)) {
+  } else switch (p.kind) {
     case SP_TANK: {
       r.icon = ICON_BATH;
       if (val) {
@@ -362,8 +413,9 @@ static SioText sio_text(const SatPoint &p, bool small) {
     r.value = "–";
     r.dim = true;
   }
-  if (!p.status.empty()) r.sub = tr(p.status.c_str());
-  if (p.status == tr(TXT_SAT_OFFLINE)) r.dim = true;
+  bool own_text = (p.ctl == SPC_SELECT || p.ctl == SPC_TEXT) && p.status != tr("offline");   // steht schon als Wert da
+  if (!p.status.empty() && !own_text) r.sub = tr(p.status.c_str());
+  if (p.status == tr(TXT_SAT_OFFLINE) || (p.ctl && p.status == tr("offline"))) r.dim = true;
   return r;
 }
 
@@ -409,6 +461,80 @@ static void sio_click(const std::string &key, bool long_press) {
     ui_toast("Der Satellit meldet diesen Anschluss gerade nicht.");
 #endif
     return;
+  }
+  if (p.ctl && !long_press) {   // fremde Geraete (MQTT): Knopf, Schloss, Rollo, Klima, Zahl, Auswahl, Text
+    auto nm = s_lay.names.find(key);
+    std::string title = nm != s_lay.names.end() && !nm->second.empty() ? nm->second : p.name;
+    std::string err;
+    PointCtl c;
+    bool has_ctl = panelsat_point_ctl(key, c);
+    switch (p.ctl) {
+      case SPC_BUTTON:
+        if (!panelsat_point_set(key, 'k', "", &err)) ui_toast(err.c_str());
+        else ui_toast(tr("Gesendet."));
+        return;
+      case SPC_LOCK:
+        if (p.on) {   // Entriegeln nur nach Rueckfrage
+          std::string txt = title + tr(" entriegeln?");
+          ui_confirm(title.c_str(), txt.c_str(), tr("Entriegeln"), true, [key]() {
+            std::string e;
+            if (!panelsat_switch(key, false, &e)) ui_toast(e.c_str());
+            tiles_update_one(key);
+          });
+        } else if (!panelsat_switch(key, true, &err)) {
+          ui_toast(err.c_str());
+        }
+        tiles_update_one(key);
+        return;
+      case SPC_TEXT:
+        if (has_ctl && c.settable) {
+          InputOptions o;
+          o.title = title;
+          o.initial = c.text;
+          o.max_len = std::max(1, std::min(255, (int)c.vmax));
+          o.on_ok = [key](const std::string &text, bool) {
+            std::string e;
+            if (!panelsat_point_set(key, 'v', text, &e)) ui_toast(e.c_str());
+            tiles_update_one(key);
+          };
+          ui_input_open(o);
+          return;
+        }
+        break;   // nur Anzeige: Kurzinfo
+      case SPC_FAN:   // Luefter: Tippen schaltet, lang druecken = Fenster
+        if (!panelsat_switch(key, !p.on, &err)) ui_toast(err.c_str());
+        tiles_update_one(key);
+        return;
+      case SPC_NUMBER:
+      case SPC_SELECT:
+      case SPC_COVER:
+      case SPC_CLIMATE:
+        if (!has_ctl || (!c.settable && p.ctl != SPC_COVER && p.ctl != SPC_CLIMATE)) break;
+#if UI_ROUND
+        if (p.ctl == SPC_COVER || p.ctl == SPC_CLIMATE) {   // rundes Panel: auf/zu bzw. an/aus
+          if (p.ctl == SPC_COVER && c.moving) panelsat_point_set(key, 's', "", &err);
+          else if (!panelsat_switch(key, !p.on, &err)) ui_toast(err.c_str());
+          tiles_update_one(key);
+          return;
+        }
+        break;
+#else
+        ui_ctl_open(key, title);
+        return;
+#endif
+      default:
+        break;
+    }
+  }
+  if (p.ctl == SPC_FAN && long_press) {
+#if !UI_ROUND
+    PointCtl c;
+    if (panelsat_point_ctl(key, c) && (c.has_pos || c.has_mode)) {
+      auto nm = s_lay.names.find(key);
+      ui_ctl_open(key, nm != s_lay.names.end() ? nm->second : std::string());
+      return;
+    }
+#endif
   }
   if (p.kind == SP_SWITCH && !long_press) {
     if (p.on && p.confirm_off) {   // z. B. 12-V-Hauptschalter am E-Block: nur nach Rueckfrage aus
@@ -2145,7 +2271,24 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
 bool ui_tile_set(const std::string &key, char what, int value) {
   if (panelsat_is_point_key(key)) {   // Dimmer am Satelliten (Schalter mit Helligkeit)
     SatPoint p;
-    if (!panelsat_point_get(key, p) || p.kind != SP_SWITCH || p.bri < 0) return false;
+    if (!panelsat_point_get(key, p)) return false;
+    if (p.ctl && p.ctl != SPC_FAN) {   // fremde Geraete (MQTT): Rollo, Klima, Zahl
+      char b[24];
+      bool ok = false;
+      if (what == 'b' || what == 'p') ok = panelsat_point_set(key, 'p', std::to_string(value));
+      else if (what == 'o' || what == 'c' || what == 's') ok = panelsat_point_set(key, what, "");
+      else if (what == 'g' || what == 'v') {   // Sollwert in 0,1 bzw. Zahl in 0,001
+        snprintf(b, sizeof(b), "%.3f", what == 'g' ? value / 10.0 : value / 1000.0);
+        ok = panelsat_point_set(key, what == 'g' ? 't' : 'v', b);
+      } else if (what == 'i' || what == 'm') {   // Auswahl bzw. Betriebsart als Nummer in der Liste
+        PointCtl c;
+        if (panelsat_point_ctl(key, c) && value >= 0 && value < (int)c.opts.size())
+          ok = panelsat_point_set(key, what == 'i' ? 'v' : 'm', c.opts[value]);
+      }
+      tiles_update_one(key);
+      return ok;
+    }
+    if (p.kind != SP_SWITCH || p.bri < 0) return false;
     bool ok;
     if (what == 'h' && p.lt >= SAT_LT_RGB) ok = panelsat_light(key, (value / 1000) % 360, std::min(100, value % 1000), -1);
     else if (what == 'c' && p.lt == SAT_LT_CCT) ok = panelsat_light(key, -1, -1, std::max(SAT_CT_MIN, std::min(SAT_CT_MAX, value)));
@@ -2460,11 +2603,20 @@ static void zb_auto_tiles() {
   static uint32_t last = 0, ver = 0;
   if (millis() - last < 3000) return;
   last = millis();
-  uint32_t v = zbd_devices_version();
+  uint32_t v = zbd_devices_version() + zbd_points_version() * 7919;
   if (v == ver) return;
   ver = v;
   std::vector<ControlView> all, add;
   zbd_all(all);
+  {   // Sensoren, Rollos, Thermostate … (ohne Lampen-/Schalterkachel): Hauptwert als Kachel
+    std::vector<std::string> keys;
+    zbd_main_points(keys);
+    for (auto &k : keys) {
+      ControlView c;
+      c.key = k;
+      all.push_back(c);
+    }
+  }
   if (all.empty()) return;
   Preferences p;
   if (!p.begin("zbtiles", false)) return;

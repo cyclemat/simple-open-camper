@@ -15,6 +15,10 @@ struct PtExt {
   uint32_t (*version)();                                   // aendert sich bei jeder neuen Meldung
   bool (*sw)(uint8_t idx, bool on, std::string *err);      // Schalter idx, nullptr = keine Schalter
   bool (*dim)(uint8_t idx, int pct, std::string *err) = nullptr;   // Dimmer 1..100 %, nullptr = nicht dimmbar
+  // Bedienfenster wie bei MQTT-Geraeten (Rollo, Klima, Luefter, Schloss, Zahl, Auswahl, Text, Knopf; SatPoint.ctl):
+  // ctl liefert, was sich einstellen laesst, cmd fuehrt es aus (what siehe PointCtl in sat_proto.h). nullptr = keins.
+  bool (*ctl)(SatPointKind k, uint8_t idx, PointCtl &out) = nullptr;
+  bool (*cmd)(SatPointKind k, uint8_t idx, char what, const std::string &value, std::string *err) = nullptr;
 };
 
 void pt_ext_add(const PtExt *e);                           // einmal beim Start

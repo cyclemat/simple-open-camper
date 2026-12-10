@@ -28,7 +28,10 @@ Shows how unlevel the vehicle stands and **what to do**:
   bubble level (rotatable). Set it up in the display's web interface ("Spirit level" card) – see
   [Victron Edition](EN-Victron-Display).
 
-**Sensor:** a **satellite with an MPU-6050** (tested successfully) or a **Ruuvi Tag** *(beta, untested)* (add it under
+**Sensor:** a **satellite with an MPU-6050** (tested successfully), an **MPU-6050 directly on the panel** *(from 0.2.35,
+beta, untested: add it under Settings → Sensors → Wired sensors as "MPU-6050 (tilt for the spirit level)", then pick
+"MPU-6050 (wired sensors)" here; on the CrowPanel P4 it goes to the I²C connector J13 – 1 SCL, 2 SDA, 3 3.3 V, 4 GND;
+any mounting position, even upright on a wall – set the zero point first, then run the assistant)* or a **Ruuvi Tag** *(beta, untested)* (add it under
 sensors; uses its accelerometer, data format 5). *From 0.2.31 (beta, untested):* a **SkyRC spirit level**
 (RVLevel/RVbalance) or a **Berger/HY leveling sensor** – add it under Sensors →
 [More Bluetooth devices](EN-Sensor-More-Bluetooth), then pick it here; the panel connects via Bluetooth and takes

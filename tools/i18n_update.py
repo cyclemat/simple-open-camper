@@ -94,7 +94,7 @@ def collect():
     for base, dirs, files in os.walk(SRC):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for fn in sorted(files):
-            if not fn.endswith(('.cpp', '.h', '.c')) or fn in SKIP_FILES:
+            if not fn.endswith(('.cpp', '.h', '.c', '.inc')) or fn in SKIP_FILES:
                 continue
             path = os.path.join(base, fn)
             rel = os.path.relpath(path, ROOT).replace(os.sep, '/')

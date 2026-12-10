@@ -1143,6 +1143,23 @@ static SatPoint mq_local(SatPoint p) {
   p.key = mq_prefix() + p.id;
   return p;
 }
+// Zigbee2MQTT-Geraete ausser Lampen/Schaltern (Sensoren, Rollos, Thermostate …): "satio:Zigbee2MQTT/<punkt>"
+static const std::string &mz_prefix() {
+  static const std::string p = std::string(SATIO_KEY_PREFIX) + MQD_Z2M_SAT_ID + "/";
+  return p;
+}
+static bool mz_key(const std::string &k) { return WITH_MQTT_DISCO && k.rfind(mz_prefix(), 0) == 0; }
+static SatPoint mz_local(SatPoint p) {
+  p.sat = MQD_Z2M_SAT_ID;
+  p.key = mz_prefix() + p.id;
+  return p;
+}
+// Quelle eines MQTT-Schluessels (MQD_DISCO/MQD_Z2M), -1 = kein MQTT-Punkt, -2 = Punkt unlesbar
+static int mq_parse(const std::string &key, SatPointKind &k, uint8_t &idx) {
+  if (mq_key(key)) return sat_point_parse(key.substr(mq_prefix().size()), k, idx) ? MQD_DISCO : -2;
+  if (mz_key(key)) return sat_point_parse(key.substr(mz_prefix().size()), k, idx) ? MQD_Z2M : -2;
+  return -1;
+}
 
 // ---------------------------------------------------------------- Home Assistant (bereitgestellte Entitaeten)
 static const std::string &ha_prefix() {
@@ -1318,7 +1335,8 @@ std::vector<SatPoint> panelsat_point_list() {
   if (gx_on())
     for (auto &p : cerbo_points()) r.push_back(gx_local(p));
   for (auto &p : hobby_points()) r.push_back(hb_local(p));
-  for (auto &p : mqd_points()) r.push_back(mq_local(p));
+  for (auto &p : mqd_points(MQD_DISCO)) r.push_back(mq_local(p));
+  for (auto &p : mqd_points(MQD_Z2M)) r.push_back(mz_local(p));
   for (auto &p : ha_link_points()) r.push_back(ha_local(p));
   for (auto &p : rs485_points()) r.push_back(rs_local(p));
   for (auto &p : dio_points()) r.push_back(p);
@@ -1361,9 +1379,17 @@ bool panelsat_point_get(const std::string &key, SatPoint &out) {
     return false;
   }
   if (mq_key(key)) {
-    for (auto &p : mqd_points())
+    for (auto &p : mqd_points(MQD_DISCO))
       if (mq_prefix() + p.id == key) {
         out = mq_local(p);
+        return true;
+      }
+    return false;
+  }
+  if (mz_key(key)) {
+    for (auto &p : mqd_points(MQD_Z2M))
+      if (mz_prefix() + p.id == key) {
+        out = mz_local(p);
         return true;
       }
     return false;
@@ -1410,7 +1436,13 @@ bool panelsat_dim(const std::string &key, int pct, std::string *err) {
     const PtExt *e = px_of(key, &rest);
     if (e && e->dim && sat_point_parse(rest, k, idx) && k == SP_SWITCH) return e->dim(idx, pct, err);
   }
-  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || gx_key(key) || hy_key(key) || px_of(key)) {
+  {
+    SatPointKind k;
+    uint8_t idx;
+    int src = mq_parse(key, k, idx);   // MQTT: Lampe, Luefter, Rollo
+    if (src >= 0) return mqd_dim(src, k, idx, pct, err);
+  }
+  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || mz_key(key) || gx_key(key) || hy_key(key) || px_of(key)) {
     if (err) *err = tr("Dieser Schalter ist nicht dimmbar.");
     return false;
   }
@@ -1418,7 +1450,13 @@ bool panelsat_dim(const std::string &key, int pct, std::string *err) {
 }
 
 bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::string *err) {
-  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || hb_key(key) || gx_key(key) || hy_key(key) || px_of(key)) {
+  {
+    SatPointKind k;
+    uint8_t idx;
+    int src = mq_parse(key, k, idx);
+    if (src >= 0) return mqd_light(src, k, idx, hue, sat, ct, err);
+  }
+  if (dio_key(key) || rs_key(key) || ha_key(key) || mq_key(key) || mz_key(key) || hb_key(key) || gx_key(key) || hy_key(key) || px_of(key)) {
     if (err) *err = tr("Dieses Licht kann das nicht.");
     return false;
   }
@@ -1449,6 +1487,34 @@ bool panelsat_ctl_get(const std::string &key, ControlView &v) {
   v.sat = p.hsat;
   v.cmode = v.has_ct ? "color_temp" : "hs";
   return true;
+}
+
+bool panelsat_point_ctl(const std::string &key, PointCtl &out) {
+  SatPointKind k;
+  uint8_t idx;
+  {
+    std::string rest;
+    if (const PtExt *e = px_of(key, &rest)) return e->ctl && sat_point_parse(rest, k, idx) && e->ctl(k, idx, out);
+  }
+  int src = mq_parse(key, k, idx);
+  return src >= 0 && mqd_ctl(src, k, idx, out);
+}
+
+bool panelsat_point_set(const std::string &key, char what, const std::string &value, std::string *err) {
+  SatPointKind k;
+  uint8_t idx;
+  {
+    std::string rest;
+    if (const PtExt *e = px_of(key, &rest)) {
+      if (e->cmd && sat_point_parse(rest, k, idx)) return e->cmd(k, idx, what, value, err);
+      if (err) *err = tr("Das kann dieses Gerät nicht.");
+      return false;
+    }
+  }
+  int src = mq_parse(key, k, idx);
+  if (src >= 0) return mqd_cmd(src, k, idx, what, value, err);
+  if (err) *err = tr("Das kann dieses Gerät nicht.");
+  return false;
 }
 
 bool panelsat_switch(const std::string &key, bool on, std::string *err) {
@@ -1483,9 +1549,10 @@ bool panelsat_switch(const std::string &key, bool on, std::string *err) {
     if (err) *err = tr("Home Assistant ist nicht verbunden.");
     return false;
   }
-  if (mq_key(key)) {
-    if (sat_point_parse(key.substr(mq_prefix().size()), k, idx) && k == SP_SWITCH) return mqd_switch(idx, on, err);
-    if (err) *err = tr("Nicht verbunden.");
+  if (mq_key(key) || mz_key(key)) {
+    int src = mq_parse(key, k, idx);
+    if (src >= 0 && k == SP_SWITCH) return mqd_switch(src, k, idx, on, err);
+    if (err) *err = tr("Schalter nicht gefunden.");
     return false;
   }
   if (hb_key(key)) {
@@ -1527,12 +1594,14 @@ std::string panelsat_via_text(const std::string &key) {
     if (sat_point_parse(key.substr(ha_prefix().size()), k, idx)) dn = ha_link_device_name(idx);
     return dn.empty() ? std::string("Home Assistant") : dn + " (HA)";
   }
-  if (mq_key(key)) {
+  if (mq_key(key) || mz_key(key)) {
     SatPointKind k;
     uint8_t idx;
     std::string dn;
-    if (sat_point_parse(key.substr(mq_prefix().size()), k, idx)) dn = mqd_device_name(idx);
-    return dn.empty() ? std::string("MQTT") : dn + " (MQTT)";
+    int src = mq_parse(key, k, idx);
+    if (src >= 0) dn = mqd_device_name(src, k, idx);
+    const char *via = src == MQD_Z2M ? "Zigbee2MQTT" : "MQTT";
+    return dn.empty() ? std::string(via) : dn + " (" + via + ")";
   }
   if (gx_key(key)) return tr("Victron GX (MQTT)");
   if (hy_key(key)) return tr("Hymer Connect (Bluetooth)");

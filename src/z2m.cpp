@@ -248,7 +248,8 @@ static void handle_message(const std::string &topic, char *payload, size_t len) 
   if (shelly_handle(topic, payload, len)) return;
   if (wled_handle(topic, payload, len)) return;
   if (panelsat_handle(topic, payload, len)) return;
-  if (mqd_handle(topic, payload, len)) return;   // ESPHome, Tasmota … (MQTT-Discovery)
+  // ESPHome, Tasmota … (MQTT-Discovery) und Zigbee2MQTT-Sensoren; dasselbe Topic kann auch ein Zigbee-Geraet hier sein
+  mqd_handle(topic, payload, len);
   int di = -1;
   TopicType t = T_STATE;
   {
@@ -615,10 +616,14 @@ static void parse_devices_inner(char *json, size_t len) {
   fd["vendor"] = true;
   fd["description"] = true;
   JsonObject fe = fd["exposes"][0].to<JsonObject>();
-  fe["type"] = true;
-  fe["endpoint"] = true;
+  // Lampen/Schalter hier, alles andere (Sensoren, Rollos, Thermostate …) in mqtt_disco.cpp
+  for (const char *k : {"type", "endpoint", "name", "property", "access", "unit", "value_on", "value_off", "value_min",
+                        "value_max", "value_step", "values", "category", "label"})
+    fe[k] = true;
   JsonObject ff = fe["features"][0].to<JsonObject>();
-  for (const char *k : {"name", "property", "value_on", "value_off", "value_toggle", "value_min", "value_max"}) ff[k] = true;
+  for (const char *k : {"type", "endpoint", "name", "property", "access", "unit", "value_on", "value_off", "value_toggle",
+                        "value_min", "value_max", "value_step", "values", "category", "label"})
+    ff[k] = true;
 
   JsonDocument doc(&s_psram);
   // Die Geraeteliste ist tief verschachtelt (z. B. Thermostat-Zeitplaene). Mit der Standardgrenze (10)
@@ -630,6 +635,10 @@ static void parse_devices_inner(char *json, size_t len) {
     snprintf(s_diag, sizeof(s_diag), tr("Geräteliste nicht lesbar (%s, %u KB)"), err.c_str(), (unsigned)(len / 1024));
     s_state_ver++;
     return;
+  }
+  {
+    JsonArrayConst all = doc.as<JsonArrayConst>();
+    mqd_z2m_devices(&all, s_base);   // Sensoren, Kontakte, Rollos, Thermostate, Luefter, Schloesser, Einstellwerte
   }
   std::vector<Device> devs;
   int total = 0, no_def = 0;
@@ -762,7 +771,7 @@ static void sync_device_topics(bool force) {
   {
     Lock l;
     for (auto &t : s_subscribed)
-      if (s_topic_idx.count(t) && !want.count(t)) drop.push_back(t);
+      if (s_topic_idx.count(t) && !want.count(t) && !mqd_wants_topic(t)) drop.push_back(t);   // Sensoren: mqtt_disco
   }
   for (auto &t : drop) unsubscribe(t);
   heap_caps_malloc_extmem_enable(16);   // Topic-Listen in den PSRAM
@@ -797,7 +806,8 @@ static void resubscribe_all() {
     rebuild_index_locked();   // Basis-Topic kann sich geaendert haben
   }
   // Ohne passenden Zwischenspeicher die Liste holen, sonst reicht er
-  if (!s_cache_loaded || s_cache_base != s_base) request_devices();
+  // Sensoren, Rollos, Thermostate … (mqtt_disco.cpp) brauchen ihren eigenen Zwischenspeicher (seit 0.2.35)
+  if (!s_cache_loaded || s_cache_base != s_base || !mqd_z2m_load(s_base)) request_devices();
   else s_got_devices = true;
   sync_device_topics(true);
 #endif
@@ -886,6 +896,7 @@ static void worker(void *) {
     if (s_connected) {
       std::vector<std::string> nt = mqd_take_new_topics();
       if (!nt.empty()) subscribe_many(nt);
+      mqd_after_subscribe();   // Zustand neu entdeckter Geraete abfragen
     }
     Job j;
     if (xQueueReceive(s_jobs, &j, pdMS_TO_TICKS(50)) == pdTRUE) {

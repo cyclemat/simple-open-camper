@@ -15,7 +15,8 @@
 
 #if !defined(PANEL_SATELLITE) || !PANEL_SATELLITE
 // Panel (seit 0.2.35, Beta): dieselben Treiber als "Sensoren am Kabel" (src/wsens.cpp). I2C am Stecker des P4 (wie
-// der E-Block) oder an eigenen Pins (zweiter I2C-Bus); ab Werk kein Sensor eingerichtet.
+// der E-Block) oder an eigenen Pins (zweiter I2C-Bus); ab Werk kein Sensor eingerichtet. Nur am Panel zusaetzlich,
+// was der Satellit auf seiner GPIO-Karte hat (sat_io): MPU-6050 (Wasserwaage), DS18B20, Analogeingang, Tanksonden.
 #include "../app_config.h"
 #ifndef WITH_WSENS
 #if SOC_VICTRON_EDITION || BOARD_CROWPANEL146 || BOARD_FN28
@@ -44,7 +45,14 @@ String sat_sens_action(JsonObjectConst o);           // Tara, Kalibrieren, voll/
 // Belegte GPIOs (fuer die Pruefung in sat_io): pin, Bezeichnung, braucht Ausgang, braucht Analog
 void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &f);
 bool sat_sens_any();                                 // mindestens ein Sensor eingerichtet
+// MPU-6050 (nur Panel, fuer die Wasserwaage): geglaettete Beschleunigung x/y/z in g; false = keiner/kein frischer Wert
+bool sat_sens_accel(float *g, int32_t *age_s);
+bool sat_sens_has_accel();                           // ein MPU-6050 ist eingerichtet
+uint32_t sat_sens_tick_ms();                         // Takt fuer sat_sens_loop: 20 ms mit Kontakten, sonst 200 ms
 #else
+inline uint32_t sat_sens_tick_ms() { return 200; }
+inline bool sat_sens_accel(float *, int32_t *) { return false; }
+inline bool sat_sens_has_accel() { return false; }
 inline bool sat_sens_any() { return false; }
 inline void sat_sens_begin() {}
 inline void sat_sens_loop() {}

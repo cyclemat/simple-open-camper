@@ -28,10 +28,15 @@ Zeigt auf dem Panel, wie schief das Fahrzeug steht und **was zu tun ist**:
 
 ## Sensor
 
-Zwei Möglichkeiten:
+Möglichkeiten:
 
 - **Satellit mit MPU-6050** (GY-521-Platine, wenige Euro) – erfolgreich getestet. Der Satellit glättet die Werte
   (Wackeln, Wind) und schickt sie ans Panel.
+- **MPU-6050 direkt am Panel** *(ab 0.2.35, Beta, ungetestet)* – unter **Einstellungen → Sensoren → Sensoren am Kabel**
+  als „MPU-6050 (Neigung für die Wasserwaage)“ anlegen, dann hier als Sensor „MPU-6050 (Sensoren am Kabel)“ wählen.
+  Beim **CrowPanel P4** kommt er an den I²C-Stecker **J13** (HY2.0: 1 SCL → SCL, 2 SDA → SDA, 3 3,3 V → VCC,
+  4 GND → GND), keine Pins einzutragen; Adresse 0x68 (AD0 an 3,3 V = 0x69). Bei den S3-Panels an zwei freie GPIOs.
+  Einbaulage beliebig, auch senkrecht an der Wand – dann **erst den Nullpunkt setzen, danach den Assistenten**.
 - **Ruuvi Tag** *(Beta, ungetestet)* – unter **Einstellungen → Sensoren** hinzufügen; die Wasserwaage nutzt seinen
   Beschleunigungssensor (Datenformat 5). Ohne Kabel.
 - **SkyRC-Wasserwaage** (RVLevel/RVbalance) oder **Berger/HY Nivellier-Kreisel** *(ab 0.2.31, Beta, ungetestet)* –

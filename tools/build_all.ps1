@@ -20,10 +20,21 @@ $sum = Join-Path $root 'build_summary.txt'
 # Teilprojekt, Umgebung - Reihenfolge: schnelle S3-Panels zuerst, die langen Framework-Neubauten danach
 $jobs = @(
     @('.', 'waveshare-7b'),
+    @('.', 'waveshare-7b-en'),
+    @('.', 'waveshare-7b-es'),
+    @('.', 'waveshare-7b-fr'),
     @('.', 'waveshare-43b'),
     @('.', 'waveshare-43b-en'),
+    @('.', 'waveshare-43b-es'),
+    @('.', 'waveshare-43b-fr'),
     @('.', 'waveshare-7-800'),
+    @('.', 'waveshare-7-800-en'),
+    @('.', 'waveshare-7-800-es'),
+    @('.', 'waveshare-7-800-fr'),
     @('.', 'crowpanel-s3-7'),
+    @('.', 'crowpanel-s3-7-en'),
+    @('.', 'crowpanel-s3-7-es'),
+    @('.', 'crowpanel-s3-7-fr'),
     @('p4-sock32', 'crowpanel-p4-sock32'),
     @('p4-sock32', 'crowpanel-p4-sock32-es'),
     @('p4-sock32', 'crowpanel-p4-sock32-fr'),
@@ -37,19 +48,33 @@ $jobs = @(
     @('p4-sock32', 'crowpanel-p4-5-fr'),
     @('p4-sock32', 'crowpanel-p4-5-en'),
     @('p4-sock32', 'waveshare-p4-4c-r1'),
+    @('p4-sock32', 'waveshare-p4-4c-r1-en'),
+    @('p4-sock32', 'waveshare-p4-4c-r1-es'),
+    @('p4-sock32', 'waveshare-p4-4c-r1-fr'),
     @('p4-sock32', 'guition-jc1060'),
     @('p4-sock32', 'guition-jc1060-en'),
+    @('p4-sock32', 'guition-jc1060-es'),
+    @('p4-sock32', 'guition-jc1060-fr'),
     @('p4-sock32', 'guition-jc8012'),
     @('p4-sock32', 'guition-jc8012-en'),
+    @('p4-sock32', 'guition-jc8012-es'),
+    @('p4-sock32', 'guition-jc8012-fr'),
     @('p4-rund4', 'waveshare-p4-4c'),
     @('p4-rund4', 'waveshare-p4-4c-es'),
     @('p4-rund4', 'waveshare-p4-4c-fr'),
+    @('p4-rund4', 'waveshare-p4-4c-en'),
     @('p4-rund4', 'guition-jc8012-r3'),
     @('p4-rund4', 'guition-jc8012-r3-en'),
+    @('p4-rund4', 'guition-jc8012-r3-es'),
+    @('p4-rund4', 'guition-jc8012-r3-fr'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32-es'),
     @('crowpanel146-sock32', 'crowpanel-146-sock32-fr'),
+    @('crowpanel146-sock32', 'crowpanel-146-sock32-en'),
     @('crowpanel146-sock32', 'freenove28-panel'),
+    @('crowpanel146-sock32', 'freenove28-panel-en'),
+    @('crowpanel146-sock32', 'freenove28-panel-es'),
+    @('crowpanel146-sock32', 'freenove28-panel-fr'),
     @('crowpanel146', 'crowpanel-146-remote')
 )
 if ($Satelliten) {
@@ -68,8 +93,8 @@ if ($Satelliten) {
         @('satellite', 'esp32-cyd-remote-st7789'),
         @('satellite', 'esp32-c3-btmod'),
         @('shunt', 'shunt-c3'),
-        @('h2', 'zigbee-h2'),
-        @('h2-bt', 'h2-bt')
+        @('h2-bt', 'h2-bt'),
+        @('h2', 'zigbee-h2')
     )
 }
 if ($Nur) {

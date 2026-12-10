@@ -4,7 +4,9 @@
 #if SAT_SENS
 #include <Preferences.h>
 #include <Wire.h>
+#include <driver/gpio.h>
 #include <math.h>
+#include <string.h>
 #include <algorithm>
 #if PANEL_SATELLITE
 #include "sat_io.h"
@@ -74,11 +76,28 @@ static String sat_io_pin_owner(int) { return ""; }
 #ifndef SENS_ADS1115
 #define SENS_ADS1115 1
 #endif
+// MPU-6050 (Wasserwaage): nur am Panel – der Satellit hat ihn schon auf seiner GPIO-Karte (sat_io)
+#ifndef SENS_MPU
+#if PANEL_SATELLITE
+#define SENS_MPU 0
+#else
+#define SENS_MPU 1
+#endif
+#endif
+// DS18B20, Analogeingang, Tanksonden: am Panel hier als Typen – der Satellit hat sie auf seiner GPIO-Karte (sat_io)
+#ifndef SENS_PANEL_IO
+#if PANEL_SATELLITE
+#define SENS_PANEL_IO 0
+#else
+#define SENS_PANEL_IO 1
+#endif
+#endif
+#define SENS_PROBES 5   // Tanksonden je Tank (wie SAT_IO_PROBES)
 
 namespace {
 enum SensType : uint8_t {
   ST_NONE = 0, ST_BME280 = 1, ST_BMP280 = 2, ST_SHT3X = 3, ST_SHT4X = 4, ST_AHT20 = 5, ST_SCD4X = 6, ST_INA219 = 7,
-  ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_COUNT = 16
+  ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_MPU6050 = 16, ST_DS18B20 = 17, ST_ANALOG = 18, ST_PROBE = 19, ST_INPUT = 20, ST_COUNT = 21
 };
 struct TypeInfo {
   uint8_t id;
@@ -103,6 +122,11 @@ const TypeInfo TYPES[] = {
     {ST_OHM, "Tank: Schwimmer mit Widerstandsgeber (Ohm)", SENS_FLOAT, false, 0},
     {ST_FSW, "Tank: Schwimmerschalter voll/leer", SENS_FLOAT, false, 0},
     {ST_ADS1115, "ADS1115 (4 genaue Analogeingänge, Spannung)", SENS_ADS1115, true, 0x48},
+    {ST_MPU6050, "MPU-6050 (Neigung für die Wasserwaage)", SENS_MPU, true, 0x68},
+    {ST_DS18B20, "DS18B20 (Temperatur, 1-Wire, bis 4 Fühler)", SENS_PANEL_IO, false, 0},
+    {ST_ANALOG, "Analogeingang (Spannung, frei umrechnen)", SENS_PANEL_IO, false, 0},
+    {ST_PROBE, "Tank: Sonden (Stangen, XKC-Y25 oder Widerstandsleiter)", SENS_PANEL_IO, false, 0},
+    {ST_INPUT, "Kontakt / Eingang (Tür, Schalter, Taster)", SENS_PANEL_IO, false, 0},
 };
 const TypeInfo *type_info(uint8_t t) {
   for (auto &x : TYPES)
@@ -113,16 +137,31 @@ bool type_ok(uint8_t t) {
   const TypeInfo *ti = type_info(t);
   return ti && ti->on;
 }
-bool is_tank(uint8_t t) { return t == ST_US || t == ST_OHM || t == ST_FSW; }
+bool is_tank(uint8_t t) { return t == ST_US || t == ST_OHM || t == ST_FSW || t == ST_PROBE; }
 
 struct Cfg {
   uint8_t type = ST_NONE;
   String name;
   int8_t p1 = -1, p2 = -1;   // DHT: Daten; HX711: DT/SCK; Ultraschall: Trig/Echo; Durchfluss: Impuls; Ohm: Analog;
-                             // Schwimmerschalter: Voll/Leer
+                             // Schwimmerschalter: Voll/Leer; DS18B20: Daten; Analogeingang: Pin;
+                             // Tanksonden: Masse-Stange (Modus 1) bzw. Analog-Pin (Modus 2)
   uint8_t addr = 0;          // I2C (0 = Standard des Typs)
   float a = 0, b = 0, c = 0, d = 0;   // je Typ, siehe defaults()
   bool inv = false;
+  // nur Analogeingang: Einheit; mode = Nachkommastellen. Tanksonden: mode 1 = Stangen je GPIO, 2 = Widerstandsleiter
+  // an einem Analog-Pin, 3 = kontaktlose Sensoren (XKC-Y25-NPN) je GPIO; je Sonde GPIO, Prozentstufe, Spannung (Modus 2)
+  String unit;
+  uint8_t mode = 1;
+  int8_t pins[SENS_PROBES];
+  uint8_t pct[SENS_PROBES];
+  uint16_t mv[SENS_PROBES];
+  Cfg() {
+    for (int k = 0; k < SENS_PROBES; k++) {
+      pins[k] = -1;
+      pct[k] = (uint8_t)((k + 1) * 20);
+      mv[k] = 0;
+    }
+  }
 };
 struct All {
   int8_t sda = -1, scl = -1;   // I2C (ohne OLED einstellbar; -1 = Standard des Boards)
@@ -141,6 +180,10 @@ void defaults(Cfg &c) {
     case ST_FLOW: c.a = 450; break;                   // Impulse je Liter (YF-S201)
     case ST_OHM: c.a = 330; c.b = 240; c.c = 33; break;   // Vorwiderstand, Ohm bei leer, Ohm bei voll (EU-Geber)
     case ST_ADS1115: c.a = c.b = c.c = c.d = 1; break;     // Faktor je Kanal A0–A3 (Spannungsteiler), 0 = Kanal aus
+    case ST_DS18B20: c.b = 1; break;                       // a = Korrektur (°C), b = Zahl der Fuehler (1..4)
+    case ST_ANALOG: c.c = 3000; c.d = 100; c.mode = 1; break;   // Punkt 1: a mV = b, Punkt 2: c mV = d; 1 Nachkommastelle
+    case ST_PROBE: c.mode = 1; break;                      // a = Spannung ohne Kontakt (Modus 2)
+    case ST_INPUT: c.a = 1; c.mode = 1; break;             // a = Pull-up an; mode 1 = zu/offen, 2 = an/aus
     default: break;
   }
 }
@@ -157,6 +200,12 @@ struct State {
   int16_t T2 = 0, T3 = 0, P2 = 0, P3 = 0, P4 = 0, P5 = 0, P6 = 0, P7 = 0, P8 = 0, P9 = 0, H2 = 0, H4 = 0, H5 = 0;
   uint8_t H1 = 0, H3 = 0;
   int8_t H6 = 0;
+#if SENS_PANEL_IO
+  uint8_t rom[4][8] = {};   // DS18B20: gefundene Fuehler (nach Adresse sortiert)
+  uint8_t nrom = 0;
+  uint32_t t_ms = 0;        // DS18B20: Messung gestartet; Tanksonden: letzte Messung
+  uint8_t in_cnt = 0;       // Kontakt: gleiche abweichende Lesungen (Entprellen)
+#endif
 };
 State s_st[SAT_SENS_MAX];
 uint32_t s_ver = 1, s_meas_ms = 0, s_fast_ms = 0;
@@ -444,6 +493,269 @@ bool ads_read(const Cfg &c, State &s) {
 }
 #endif
 
+#if SENS_MPU
+// MPU-6050 (auch MPU-6500/9250-Nachbauten): aufwecken, Tiefpass ~10 Hz, Messbereich +-2 g. Gemessen wird alle 0,2 s
+// (sat_sens_loop), Wert = geglaettete Beschleunigung x/y/z in g -> Wasserwaage (sat_sens_accel), keine Punkte.
+bool mpu_init(const Cfg &c, State &s) {
+  uint8_t a = addr_of(c), who = 0;
+  if (!reg_r(a, 0x75, &who, 1)) return false;   // WHO_AM_I: 0x68, Nachbauten 0x70/0x71/0x73 – nur Antwort zaehlt
+  s.v[0] = s.v[1] = s.v[2] = NAN;
+  return reg_w8(a, 0x6B, 0x00) && reg_w8(a, 0x1A, 0x05) && reg_w8(a, 0x1C, 0x00);
+}
+bool mpu_read(const Cfg &c, State &s) {
+  uint8_t b[6];
+  if (!reg_r(addr_of(c), 0x3B, b, 6)) return false;
+  for (int k = 0; k < 3; k++) {
+    float g = (int16_t)((b[2 * k] << 8) | b[2 * k + 1]) / 16384.0f;
+    s.v[k] = isnan(s.v[k]) ? g : s.v[k] + 0.2f * (g - s.v[k]);   // glaetten: Tueren, Schritte im Fahrzeug
+  }
+  s.ok = true;
+  return true;
+}
+#endif
+
+#if SENS_PANEL_IO
+// ---- DS18B20 am 1-Wire-Bus (eigene Umsetzung wie in sat_io.cpp, ohne Bibliothek). Nicht blockierend: jede Messung
+// liest das Ergebnis der vorigen Wandlung (750 ms) und startet die naechste – kein Warten mit gesperrtem Bus.
+int s_owp = -1;
+portMUX_TYPE s_ow_mux = portMUX_INITIALIZER_UNLOCKED;
+inline void ow_low() { gpio_set_level((gpio_num_t)s_owp, 0); }
+inline void ow_rel() { gpio_set_level((gpio_num_t)s_owp, 1); }
+inline int ow_rd() { return gpio_get_level((gpio_num_t)s_owp); }
+void ow_setup(int pin) {
+  s_owp = pin;
+  if (pin < 0) return;
+  gpio_reset_pin((gpio_num_t)pin);
+  gpio_set_direction((gpio_num_t)pin, GPIO_MODE_INPUT_OUTPUT_OD);
+  gpio_set_pull_mode((gpio_num_t)pin, GPIO_PULLUP_ONLY);
+  gpio_set_level((gpio_num_t)pin, 1);
+}
+bool ow_reset() {
+  if (s_owp < 0) return false;
+  ow_low();
+  delayMicroseconds(480);
+  portENTER_CRITICAL(&s_ow_mux);
+  ow_rel();
+  delayMicroseconds(70);
+  bool present = !ow_rd();
+  portEXIT_CRITICAL(&s_ow_mux);
+  delayMicroseconds(410);
+  return present;
+}
+void ow_wbit(bool b) {
+  portENTER_CRITICAL(&s_ow_mux);
+  ow_low();
+  delayMicroseconds(b ? 6 : 60);
+  ow_rel();
+  delayMicroseconds(b ? 64 : 10);
+  portEXIT_CRITICAL(&s_ow_mux);
+}
+bool ow_rbit() {
+  portENTER_CRITICAL(&s_ow_mux);
+  ow_low();
+  delayMicroseconds(3);
+  ow_rel();
+  delayMicroseconds(10);
+  bool r = ow_rd();
+  portEXIT_CRITICAL(&s_ow_mux);
+  delayMicroseconds(53);
+  return r;
+}
+void ow_write(uint8_t v) {
+  for (int i = 0; i < 8; i++) ow_wbit((v >> i) & 1);
+}
+uint8_t ow_read() {
+  uint8_t v = 0;
+  for (int i = 0; i < 8; i++)
+    if (ow_rbit()) v |= 1 << i;
+  return v;
+}
+uint8_t ow_crc(const uint8_t *d, int n) {
+  uint8_t c = 0;
+  while (n--) {
+    uint8_t b = *d++;
+    for (int i = 0; i < 8; i++) {
+      uint8_t mix = (c ^ b) & 1;
+      c >>= 1;
+      if (mix) c ^= 0x8C;
+      b >>= 1;
+    }
+  }
+  return c;
+}
+// Fuehler suchen (Maxim-Suchverfahren), nach Adresse sortiert – feste Reihenfolge "Temperatur 1..4"
+bool ds_init(const Cfg &c, State &s) {
+  ow_setup(c.p1);
+  s.nrom = 0;
+  s.t_ms = 0;
+  uint8_t rom[8] = {0}, found[8][8];
+  int n = 0, last_disc = 0;
+  for (int round = 0; round < 8; round++) {
+    if (!ow_reset()) break;
+    ow_write(0xF0);
+    int last_zero = 0;
+    bool fail = false;
+    for (int bit = 1; bit <= 64; bit++) {
+      bool a = ow_rbit(), b = ow_rbit();
+      if (a && b) {
+        fail = true;
+        break;
+      }
+      bool dir;
+      if (a != b) dir = a;
+      else {
+        if (bit < last_disc) dir = (rom[(bit - 1) / 8] >> ((bit - 1) % 8)) & 1;
+        else dir = bit == last_disc;
+        if (!dir) last_zero = bit;
+      }
+      if (dir) rom[(bit - 1) / 8] |= 1 << ((bit - 1) % 8);
+      else rom[(bit - 1) / 8] &= ~(1 << ((bit - 1) % 8));
+      ow_wbit(dir);
+    }
+    if (fail) break;
+    if (ow_crc(rom, 7) == rom[7] && (rom[0] == 0x28 || rom[0] == 0x10 || rom[0] == 0x22)) memcpy(found[n++], rom, 8);
+    last_disc = last_zero;
+    if (!last_disc) break;
+  }
+  if (!n) {
+    s.status = "kein Fühler gefunden (4,7 kΩ von Daten an 3,3 V?)";
+    return false;
+  }
+  for (int i = 0; i < n; i++)   // sortieren (wenige Eintraege)
+    for (int j = i + 1; j < n; j++)
+      if (memcmp(found[j], found[i], 8) < 0) {
+        uint8_t t[8];
+        memcpy(t, found[i], 8);
+        memcpy(found[i], found[j], 8);
+        memcpy(found[j], t, 8);
+      }
+  s.nrom = (uint8_t)std::min(n, 4);
+  for (int i = 0; i < s.nrom; i++) memcpy(s.rom[i], found[i], 8);
+  return true;
+}
+bool ds_one(const uint8_t *rom, float &t) {
+  if (!ow_reset()) return false;
+  ow_write(0x55);
+  for (int i = 0; i < 8; i++) ow_write(rom[i]);
+  ow_write(0xBE);
+  uint8_t b[9];
+  for (int i = 0; i < 9; i++) b[i] = ow_read();
+  if (ow_crc(b, 8) != b[8]) return false;
+  int16_t raw = (int16_t)(b[1] << 8 | b[0]);
+  t = rom[0] == 0x10 ? raw / 2.0f : raw / 16.0f;
+  return t > -56 && t < 126 && !(raw == 0x0550 && rom[0] != 0x10);   // 85 °C = Einschaltwert, noch nicht gemessen
+}
+bool ds_read(const Cfg &c, State &s) {
+  s_owp = c.p1;
+  int want = constrain((int)c.b, 1, 4);
+  bool any = false;
+  if (s.t_ms && millis() - s.t_ms >= 800) {
+    for (int j = 0; j < 4; j++) {
+      float t;
+      if (j < want && j < s.nrom && ds_one(s.rom[j], t)) {
+        s.v[j] = t + c.a;
+        any = true;
+      } else s.v[j] = NAN;
+    }
+    if (!any) {
+      s.init = false;   // beim naechsten Mal neu suchen
+      return false;
+    }
+    s.ok = true;
+  }
+  if (!ow_reset()) return any;
+  ow_write(0xCC);   // alle
+  ow_write(0x44);   // messen
+  s.t_ms = millis() ? millis() : 1;
+  return true;
+}
+
+// ---- Analogeingang: Mittel aus 16 Messungen, zwei Punkte (a mV = b, c mV = d), leicht geglaettet
+bool ana_read(const Cfg &c, State &s) {
+  uint32_t sum = 0;
+  for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(c.p1);
+  s.raw = sum / 16.0f;
+  if (c.c == c.a) {
+    s.status = "Punkt 1 und 2 brauchen verschiedene mV";
+    return false;
+  }
+  float v = c.b + (s.raw - c.a) * (c.d - c.b) / (c.c - c.a);
+  s.v[0] = isnan(s.v[0]) ? v : s.v[0] * 0.5f + v * 0.5f;
+  s.ok = true;
+  return true;
+}
+
+// ---- Tanksonden wie am Satelliten: hoechste Stufe mit Wasserkontakt. Nur alle 60 s und nur kurz bestromt (gegen
+// Korrosion); dazwischen bleibt der letzte Wert stehen.
+bool probe_read(const Cfg &c, State &s, bool force) {
+  if (!force && s.t_ms && millis() - s.t_ms < 60000) return s.ok;
+  s.t_ms = millis() ? millis() : 1;
+  uint8_t probes = 0, n = 0;
+  if (c.mode == 1 || c.mode == 3) {
+    if (c.mode == 1 && c.p1 >= 0) {
+      pinMode(c.p1, OUTPUT);
+      digitalWrite(c.p1, LOW);
+    }
+    const bool pd = c.mode == 1 && c.inv;
+    const int wet = c.inv ? HIGH : LOW;
+    for (int p = 0; p < SENS_PROBES; p++)
+      if (c.pins[p] >= 0) pinMode(c.pins[p], pd ? INPUT_PULLDOWN : INPUT_PULLUP);
+    delay(5);
+    uint8_t votes[SENS_PROBES] = {0};
+    for (int r = 0; r < 3; r++) {
+      for (int p = 0; p < SENS_PROBES; p++)
+        if (c.pins[p] >= 0 && digitalRead(c.pins[p]) == wet) votes[p]++;
+      delay(2);
+    }
+    for (int p = 0; p < SENS_PROBES; p++)
+      if (c.pins[p] >= 0) pinMode(c.pins[p], INPUT);   // stromlos bis zur naechsten Messung
+    if (c.mode == 1 && c.p1 >= 0) pinMode(c.p1, INPUT);
+    for (int p = 0; p < SENS_PROBES; p++) {
+      if (c.pins[p] < 0) continue;
+      n++;
+      if (votes[p] >= 2) probes |= 1 << p;
+    }
+  } else if (c.mode == 2 && c.p1 >= 0) {
+    uint32_t sum = 0;
+    for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(c.p1);
+    int mv = sum / 16;
+    s.raw = mv;
+    int best = -1, best_d = abs(mv - (int)c.a);
+    for (int p = 0; p < SENS_PROBES; p++) {
+      if (!c.pct[p] || !c.mv[p]) continue;
+      n++;
+      int d = abs(mv - (int)c.mv[p]);
+      if (d < best_d) {
+        best_d = d;
+        best = p;
+      }
+    }
+    if (best >= 0)
+      for (int p = 0; p < SENS_PROBES; p++)
+        if (c.pct[p] && c.mv[p] && c.pct[p] <= c.pct[best]) probes |= 1 << p;
+  }
+  if (!n) {
+    s.status = c.mode == 2 ? "noch keine Stufe eingelernt" : "keine Sonde eingetragen";
+    s.ok = false;
+    return false;
+  }
+  int pct = 0;
+  bool odd = false;
+  for (int p = 0; p < SENS_PROBES; p++)
+    if (probes & (1 << p)) pct = std::max(pct, (int)c.pct[p]);
+  for (int a = 0; a < SENS_PROBES; a++)
+    for (int b = 0; b < SENS_PROBES; b++) {
+      bool used_b = c.mode == 2 ? (c.pct[b] && c.mv[b]) : c.pins[b] >= 0;
+      if ((probes & (1 << a)) && used_b && !(probes & (1 << b)) && c.pct[b] < c.pct[a]) odd = true;
+    }
+  s.v[0] = pct;
+  s.ok = true;
+  s.status = odd ? "unplausibel: eine höhere Sonde ist nass, eine niedrigere trocken" : "";
+  if (c.mode == 2) s.status += (s.status.isEmpty() ? "" : " · ") + String((int)s.raw) + " mV";
+  return true;
+}
+#endif
+
 #if SENS_DHT22
 // DHT22: Start (Leitung 1-2 ms Low), dann 40 Bit; Laenge des High-Pulses = Bitwert. Zeitkritisch (~5 ms gesperrt).
 bool dht_read(const Cfg &c, State &s) {
@@ -660,6 +972,24 @@ void setup_all() {
 #endif
         break;
       case ST_OHM: analogSetPinAttenuation(c.p1, ADC_11db); break;
+#if SENS_PANEL_IO
+      case ST_ANALOG:
+        if (c.p1 >= 0) analogSetPinAttenuation(c.p1, ADC_11db);
+        break;
+      case ST_PROBE:   // alles stromlos bis zur ersten Messung
+        if (c.mode == 2 && c.p1 >= 0) analogSetPinAttenuation(c.p1, ADC_11db);
+        else if (c.p1 >= 0) pinMode(c.p1, INPUT);
+        for (int k = 0; k < SENS_PROBES; k++)
+          if (c.mode != 2 && c.pins[k] >= 0) pinMode(c.pins[k], INPUT);
+        break;
+      case ST_INPUT:   // Kontakt gegen Masse = an (inv dreht um)
+        if (c.p1 < 0) break;
+        pinMode(c.p1, c.a ? INPUT_PULLUP : INPUT);
+        s.v[0] = ((digitalRead(c.p1) == LOW) != c.inv) ? 1 : 0;
+        s.ok = true;
+        s.ms = millis();
+        break;
+#endif
       case ST_FSW:
         if (c.p1 >= 0) pinMode(c.p1, INPUT_PULLUP);
         if (c.p2 >= 0) pinMode(c.p2, INPUT_PULLUP);
@@ -688,6 +1018,12 @@ bool measure(int i) {
 #if SENS_INA
       case ST_INA219:
       case ST_INA226: s.init = ina_init(c, s); break;
+#endif
+#if SENS_MPU
+      case ST_MPU6050: s.init = mpu_init(c, s); break;
+#endif
+#if SENS_PANEL_IO
+      case ST_DS18B20: s.init = ds_init(c, s); break;
 #endif
       default: break;
     }
@@ -735,6 +1071,15 @@ bool measure(int i) {
 #if SENS_ADS1115
     case ST_ADS1115: ok = ads_read(c, s); break;
 #endif
+#if SENS_MPU
+    case ST_MPU6050: ok = mpu_read(c, s); break;
+#endif
+#if SENS_PANEL_IO
+    case ST_DS18B20: ok = ds_read(c, s); break;
+    case ST_ANALOG: ok = ana_read(c, s); break;
+    case ST_PROBE: ok = probe_read(c, s, false); break;
+    case ST_INPUT: ok = c.p1 >= 0; break;   // Zustand kommt aus der schnellen Abfrage (sat_sens_loop)
+#endif
     default: break;
   }
   if (ok) {
@@ -778,6 +1123,20 @@ int values_of(const Cfg &c, Val *v) {
         v[ch] = (ch == 0 ? c.a : ch == 1 ? c.b : ch == 2 ? c.c : c.d) != 0 ? Val{CH[ch], SC_VOLTAGE, "V", 3} : Val{nullptr, 0, "", 0};
       return 4;
     }
+    case ST_DS18B20: {
+      static const char *const T[4] = {"Temperatur 1", "Temperatur 2", "Temperatur 3", "Temperatur 4"};
+      int n = constrain((int)c.b, 1, 4);
+      for (int j = 0; j < 4; j++) v[j] = j < n ? Val{n == 1 ? "Temperatur" : T[j], SC_TEMP, "°C", 1} : Val{nullptr, 0, "", 0};
+      return 4;
+    }
+    case ST_ANALOG: {   // Klasse nach Einheit, Name ohne Zusatz (der Name des Steckplatzes sagt, was gemessen wird)
+      const String &u = c.unit;
+      uint8_t cls = u == "V" || u == "mV" ? SC_VOLTAGE : u == "A" ? SC_CURRENT : u == "°C" ? SC_TEMP : u == "%" ? SC_LEVEL
+                  : u == "bar" || u == "hPa" || u == "mbar" ? SC_PRESSURE : u == "W" ? SC_POWER : u == "kg" ? SC_WEIGHT
+                  : u == "l" ? SC_VOLUME : SC_NONE;
+      v[0] = {"", cls, c.unit.c_str(), (uint8_t)std::min<int>(c.mode, 3)};
+      return 1;
+    }
     default: return 0;
   }
 }
@@ -799,6 +1158,20 @@ void cfg_to_json(JsonObject o, const All &a) {
     x["c"] = c.c;
     x["d"] = c.d;
     x["inv"] = c.inv;
+    if (c.type == ST_ANALOG) {
+      x["unit"] = c.unit;
+      x["mode"] = c.mode;
+    }
+    if (c.type == ST_INPUT) x["mode"] = c.mode;
+    if (c.type == ST_PROBE) {
+      x["mode"] = c.mode;
+      JsonArray pi = x["pins"].to<JsonArray>(), pc = x["pct"].to<JsonArray>(), pm = x["mv"].to<JsonArray>();
+      for (int k = 0; k < SENS_PROBES; k++) {
+        pi.add(c.pins[k]);
+        pc.add(c.pct[k]);
+        pm.add(c.mv[k]);
+      }
+    }
   }
 }
 void cfg_from_json(JsonObjectConst o, All &a) {
@@ -825,6 +1198,15 @@ void cfg_from_json(JsonObjectConst o, All &a) {
       c.d = x["d"] | 0.0f;
     }
     c.inv = x["inv"] | false;
+    if (!x["mode"].isNull()) c.mode = x["mode"] | 1;
+    c.unit = (const char *)(x["unit"] | "");
+    c.unit = c.unit.substring(0, 8);
+    JsonArrayConst pi = x["pins"], pc = x["pct"], pm = x["mv"];
+    for (int k = 0; k < SENS_PROBES; k++) {
+      if (k < (int)pi.size()) c.pins[k] = pi[k] | -1;
+      if (k < (int)pc.size()) c.pct[k] = (uint8_t)constrain(pc[k] | 0, 0, 100);
+      if (k < (int)pm.size()) c.mv[k] = (uint16_t)constrain(pm[k] | 0, 0, 3300);
+    }
   }
 }
 void cfg_save() {
@@ -860,6 +1242,20 @@ String validate(const All &a) {
       case ST_ADS1115:
         if (c.a == 0 && c.b == 0 && c.c == 0 && c.d == 0) return n + ": alle Kanäle sind aus – mindestens einen Faktor eintragen";
         break;
+      case ST_DS18B20:
+      case ST_ANALOG:
+      case ST_INPUT:
+        if (c.p1 < 0) return n + ": bitte den GPIO wählen";
+        if (c.type == ST_ANALOG && c.a == c.c) return n + ": Punkt 1 und Punkt 2 brauchen verschiedene mV";
+        break;
+      case ST_PROBE: {
+        if (c.mode < 1 || c.mode > 3) return n + ": Art der Sonden wählen";
+        if (c.mode == 2 && c.p1 < 0) return n + ": bitte den Analog-Pin wählen";
+        bool any = false;
+        for (int k = 0; k < SENS_PROBES; k++) any |= c.pins[k] >= 0;
+        if (c.mode != 2 && !any) return n + ": bitte mindestens eine Sonde mit GPIO eintragen";
+        break;
+      }
       default: break;
     }
   }
@@ -892,8 +1288,10 @@ String validate(const All &a) {
     const Cfg &c = a.s[i];
     String n = c.name.length() ? c.name : "Sensor " + String(i + 1);
     if (!c.type || (type_info(c.type) && type_info(c.type)->i2c)) continue;
-    use(c.p1, n, true, c.type == ST_OHM);
+    use(c.p1, n, true, c.type == ST_OHM || c.type == ST_ANALOG || (c.type == ST_PROBE && c.mode == 2));
     use(c.p2, n, true, false);
+    if (c.type == ST_PROBE && c.mode != 2)
+      for (int k = 0; k < SENS_PROBES; k++) use(c.pins[k], n + " Sonde " + String(k + 1), true, false);
   }
 #if !SAT_OLED
   if (any_i2c(a) && !sat_io_mpu_pins(ms, mc)) {   // eigene I2C-Pins (ohne MPU-6050)
@@ -937,6 +1335,36 @@ void sat_sens_loop() {
         if (!(old == s_st[i].v[0])) s_ver++;
       }
   }
+#if SENS_PANEL_IO
+  // Kontakte: bei jedem Durchlauf (20 ms), entprellt – 3 gleiche abweichende Lesungen wie am Satelliten
+  {
+    Lock l;
+    for (int i = 0; i < SAT_SENS_MAX; i++) {
+      const Cfg &c = s_all.s[i];
+      if (c.type != ST_INPUT || c.p1 < 0) continue;
+      State &s = s_st[i];
+      bool v = (digitalRead(c.p1) == LOW) != c.inv;
+      if (v == (s.v[0] > 0.5f)) {
+        s.in_cnt = 0;
+      } else if (++s.in_cnt >= 3) {
+        s.v[0] = v ? 1 : 0;
+        s.in_cnt = 0;
+        s.ms = now;
+        s_ver++;
+      }
+    }
+  }
+#endif
+#if SENS_MPU
+  // MPU-6050 fuer die Wasserwaage alle 0,2 s (nur wenn eingerichtet; Suchen/Neuversuch im 10-s-Takt unten)
+  static uint32_t s_mpu_ms = 0;
+  if (now - s_mpu_ms >= 190) {
+    s_mpu_ms = now;
+    Lock l;
+    for (int i = 0; i < SAT_SENS_MAX; i++)
+      if (s_all.s[i].type == ST_MPU6050 && s_st[i].init) measure(i);
+  }
+#endif
   if (s_meas_ms && now - s_meas_ms < 10000) return;
   s_meas_ms = now ? now : 1;
   Lock l;
@@ -949,10 +1377,44 @@ void sat_sens_loop() {
 }
 
 uint32_t sat_sens_version() { return s_ver; }
+
+bool sat_sens_accel(float *g, int32_t *age_s) {
+#if SENS_MPU
+  if (!s_mtx) return false;
+  Lock l;
+  for (int i = 0; i < SAT_SENS_MAX; i++) {
+    const State &s = s_st[i];
+    if (s_all.s[i].type != ST_MPU6050 || !s.ok || isnan(s.v[0]) || !s.ms || millis() - s.ms > 3000) continue;
+    for (int k = 0; k < 3; k++) g[k] = s.v[k];
+    if (age_s) *age_s = (millis() - s.ms) / 1000;
+    return true;
+  }
+#else
+  (void)g;
+  (void)age_s;
+#endif
+  return false;
+}
+
+bool sat_sens_has_accel() {
+#if SENS_MPU
+  for (auto &c : s_all.s)
+    if (c.type == ST_MPU6050) return true;
+#endif
+  return false;
+}
 bool sat_sens_any() {
   for (auto &c : s_all.s)
     if (c.type) return true;
   return false;
+}
+
+uint32_t sat_sens_tick_ms() {
+#if SENS_PANEL_IO
+  for (auto &c : s_all.s)
+    if (c.type == ST_INPUT) return 20;   // Kontakte entprellt abfragen (auch kurze Tastendruecke)
+#endif
+  return 200;
 }
 
 void sat_sens_points(std::vector<SatPoint> &out) {
@@ -979,6 +1441,20 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       out.push_back(p);
       continue;
     }
+    if (c.type == ST_INPUT) {   // Kontakt: wie die Eingaenge eines Satelliten
+      SatPoint p;
+      p.kind = SP_INPUT;
+      p.idx = SENS_IDX_BASE + 1 + i * 4;
+      p.id = sat_point_id(p.kind, p.idx);
+      p.name = base.c_str();
+      p.cls = c.mode == 2 ? SC_ONOFF : SC_BINARY;
+      p.ok = s.ok;
+      p.on = s.v[0] > 0.5f;
+      p.value = p.on ? 1 : 0;
+      p.age_s = 0;
+      out.push_back(p);
+      continue;
+    }
     Val v[4];
     int n = values_of(c, v);
     for (int j = 0; j < n; j++) {
@@ -987,7 +1463,7 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       p.kind = SP_ANALOG;
       p.idx = SENS_IDX_BASE + 1 + i * 4 + j;
       p.id = sat_point_id(p.kind, p.idx);
-      p.name = (base + " " + v[j].suffix).c_str();
+      p.name = (*v[j].suffix ? base + " " + v[j].suffix : base).c_str();
       p.cls = v[j].cls;
       p.unit = v[j].unit;
       p.ok = s.ok && !isnan(s.v[j]);
@@ -1056,8 +1532,21 @@ String sat_sens_action(JsonObjectConst o) {
   Lock l;
   Cfg &c = s_all.s[i];
   State &s = s_st[i];
+#if SENS_PANEL_IO
+  if (c.type == ST_PROBE) s.t_ms = 0;   // Tanksonden: jetzt frisch messen (sonst nur alle 60 s)
+#endif
   measure(i);
-  if (act == "vcal") {   // ADS1115: Faktor eines Kanals aus der tatsaechlich gemessenen Spannung (Multimeter)
+  if (act == "lad") {   // Tanksonden an der Widerstandsleiter: Spannung jetzt = Stufe ch (0..4)
+    int ch = o["ch"] | -1;
+    if (c.type != ST_PROBE || c.mode != 2 || ch < 0 || ch >= SENS_PROBES) return "Stufe unbekannt";
+    if (isnan(s.raw)) return "Noch kein Messwert – Anschluss prüfen";
+    c.mv[ch] = (uint16_t)std::max(1.0f, s.raw);
+  } else if ((act == "pt1" || act == "pt2") && c.type == ST_ANALOG) {   // Analogeingang: Spannung jetzt = Punkt 1/2
+    if (isnan(s.raw)) return "Noch kein Messwert – Anschluss prüfen";
+    float m = roundf(s.raw);
+    if (m == (act == "pt1" ? c.c : c.a)) return "Punkt 1 und Punkt 2 brauchen verschiedene Spannungen";
+    (act == "pt1" ? c.a : c.c) = m;
+  } else if (act == "vcal") {   // ADS1115: Faktor eines Kanals aus der tatsaechlich gemessenen Spannung (Multimeter)
     int ch = o["ch"] | -1;
     float want = o["v"] | 0.0f;
     if (c.type != ST_ADS1115 || ch < 0 || ch > 3) return "Kanal unbekannt";
@@ -1085,7 +1574,7 @@ String sat_sens_action(JsonObjectConst o) {
   } else if (act == "full") {
     (c.type == ST_US ? c.a : c.c) = s.raw;   // Ultraschall: Abstand bei voll; Widerstandsgeber: Ohm bei voll
   } else if (act == "empty") {
-    c.b = s.raw;   // Abstand bzw. Ohm bei leer
+    (c.type == ST_PROBE ? c.a : c.b) = s.raw;   // Abstand bzw. Ohm bei leer; Tanksonden: Spannung ohne Kontakt
   } else {
     return "Unbekannte Aktion";
   }

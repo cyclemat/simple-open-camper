@@ -7,6 +7,34 @@ Zigbee-Geräte direkt am Panel – **ohne Zigbee2MQTT und ohne Broker** – übe
 - **CrowPanel P4:** Das Modul steckt im Steckplatz und nutzt **UART3 / GPIO 27/28** – diese Pins dann nicht anderweitig verwenden ([Board-Infos: CrowPanel Advanced 7"](Board-CrowPanel-Advanced-7-P4)).
 - **Rundes Panel 1,46":** Anschluss an die UART-Buchse hinten, siehe unten.
 
+## Was aufs Panel kommt *(Beta)*
+
+Das Modul erkennt die Geräte über die Geräteliste von Zigbee2MQTT (rund 4700 Geräte, davon gut 800 Tuya). Am Panel:
+
+| Gerät | Am Panel |
+|---|---|
+| Lampen, Steckdosen, Schalter | Kachel zum Schalten, Dimmen, Farbe; Leistung/Energie zusätzlich als eigene Werte |
+| Sensoren (Temperatur, Feuchte, Luftdruck, Helligkeit, CO₂ …) | jeder Wert als eigene Kachel |
+| Tür-/Fensterkontakt | Kachel „zu/offen“ |
+| Bewegung, Wasser, Rauch, Gas | Kachel „An/Aus“ |
+| Rollo / Markise | Kachel, antippen: Auf / Stopp / Zu und Position |
+| Heizkörperthermostat | Kachel mit Ist-Temperatur, antippen: Sollwert −/+ und Betriebsart; Temperatur auch als eigene Kachel |
+| Schloss | Kachel, Entriegeln nur nach Rückfrage |
+| Lüfter | Kachel, Tippen schaltet, lange drücken: Stufe |
+| Taster, Fernbedienungen | letzte Aktion als Wert (für Regeln) |
+| einstellbare Werte (Zahlen, Auswahlen) | Bedienfenster mit Schieber bzw. Liste |
+
+Alle Werte stehen in der Geräteliste unter **„Zigbee“** und lassen sich in Regeln und für Home Assistant nutzen.
+Neue Sensoren, Rollos und Thermostate bekommen beim Anlernen von selbst eine Kachel für ihren Hauptwert.
+Tuya-Geräte (die meisten Rollos und Heizkörperthermostate) laufen mit jeder Modul-Firmware; Standard-Zigbee-Rollos,
+-Thermostate, -Schlösser und -Lüfter brauchen die **Zigbee-Modul-Firmware ab 1.1.0** (Online-Flasher →
+„Funkmodul ESP32-H2 (Zigbee + Bluetooth)“, über die USB-C-Buchse des Moduls).
+
+**Aqara/Xiaomi** *(Beta, ohne Aqara-Gerät getestet)*: Ab Modul-Firmware 1.1.0 werden auch die Herstellerdaten der
+Aqara-Geräte gelesen (Akku, Temperatur/Feuchte/Luftdruck, Türkontakt, Wassermelder, Steckdosen-Leistung) und die
+Klicks der Aqara-Taster (einfach/doppelt/dreifach/halten). Ältere Aqara-Geräte fallen manchmal aus dem Netz, wenn sie
+über fremde Router laufen – dann nahe am Modul anlernen.
+
 ## Funkkanal *(Beta)*
 
 Ab Werk sucht sich das Modul beim Anlegen des Netzes selbst einen Kanal. Unter **Einstellungen → Zigbee → Funkkanal**
@@ -18,9 +46,10 @@ danach eventuell neu angelernt werden. Die Kanalwahl braucht die Zigbee-Firmware
 ## H2-Modul als Bluetooth-Funkteil statt Zigbee *(Beta)*
 
 Beim P4 kann das H2-Modul im Steckplatz statt Zigbee auch das **Bluetooth des Panels** übernehmen – das WLAN hat den
-Funkchip C6 dann für sich. Dafür bekommt das Modul eine eigene Firmware (Online-Flasher → Satelliten und Zubehör →
-„Bluetooth-Funkmodul ESP32-H2“, über die USB-C-Buchse des Moduls). **Zigbee und Bluetooth-Modul gehen nur
-abwechselnd** – zurück zu Zigbee mit der Zigbee-Firmware. Einrichten: [RS485 → Externes Bluetooth-Modul](RS485).
+Funkchip C6 dann für sich. Die Firmware „Funkmodul ESP32-H2 (Zigbee + Bluetooth)“ ab 1.1.0 enthält beides – einmal
+aufspielen, danach **schaltet das Panel das Modul selbst um**: BT-Modul auf dem H2-Steckplatz einschalten und neu
+starten = Bluetooth, ausschalten und neu starten = wieder Zigbee. Beides gleichzeitig geht nicht; angelernte
+Zigbee-Geräte bleiben im Modul gespeichert. Einrichten: [RS485 → Externes Bluetooth-Modul](RS485).
 
 ## Verkabelung am runden Panel
 

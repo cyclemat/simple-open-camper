@@ -21,7 +21,7 @@ const PtExt WS_EXT = {WSENS_SAT_ID, "Sensoren am Kabel", ws_points, ws_version, 
 void ws_task(void *) {
   for (;;) {
     sat_sens_loop();
-    vTaskDelay(pdMS_TO_TICKS(200));
+    vTaskDelay(pdMS_TO_TICKS(sat_sens_tick_ms()));   // 20 ms nur mit Kontakten (Entprellen), sonst 200 ms
   }
 }
 }  // namespace

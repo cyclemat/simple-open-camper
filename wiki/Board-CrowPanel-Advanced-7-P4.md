@@ -103,8 +103,10 @@ Pin-Nummern wie im Schaltplan (ungerade Reihe / gerade Reihe); maßgeblich ist d
 - **Hobby CI-BUS** und **Votronic Display-Link:** Einstellungen → Fahrzeug bzw. Votronic, UART und Pins wählen.
 - **RS485:** Wandler an die UART1-Buchse oder an freie Pins der Steckleiste J7, Pins in der Weboberfläche eintragen.
 - **CAN** *(Beta)*: über einen externen Transceiver (z. B. SN65HVD230, 3,3 V) an freien Pins – Pins in der Weboberfläche unter **RS485 / CAN** eintragen, ab Werk aus.
-- Eigene Sensoren (DS18B20, Tanksonden …) hängen an **[Satelliten](Satelliten)** – direkt am Panel gibt es dafür noch
-  keine Einstellung.
+- Eigene Sensoren (I²C-Sensoren, MPU-6050, DS18B20, Tanksonden, Analogeingänge, Kontakte …) *(ab 0.2.35, Beta)*:
+  direkt am Panel unter Einstellungen → Sensoren → **Sensoren am Kabel** – I²C am Stecker J13 (SDA/SCL leer lassen)
+  oder an zwei freien Pins der Steckleiste J7 (z. B. SDA = GPIO 2, SCL = GPIO 3), Analogwerte an GPIO 50–54.
+  Oder an einem **[Satelliten](Satelliten)**, wenn der Sensor weit vom Panel weg sitzt.
 
 ## Besonderheiten
 

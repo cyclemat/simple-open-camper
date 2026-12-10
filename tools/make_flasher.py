@@ -28,24 +28,23 @@ TESTS = {
 }
 
 # Sprachvarianten aus release/ (eigene Quelle je Sprache): Geraet -> [(Kuerzel, Datei, Bezeichnung)]
-LANGS = {
-    'p4': [('en', 'panel-crowpanel-p4-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
-    'p45': [('en', 'panel-crowpanel-p4-5-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-5-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-5-fr.bin', 'Français (Französisch)')],
-    'p49': [('en', 'panel-crowpanel-p4-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
-    'p410': [('en', 'panel-crowpanel-p4-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-fr.bin', 'Français (Französisch)')],
-    'rund': [('es', 'panel-crowpanel-146-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-146-fr.bin', 'Français (Französisch)')],
-    'gj7': [('en', 'panel-guition-jc1060-en.bin', 'English (Englisch)')],
-    'gj10': [('en', 'panel-guition-jc8012-en.bin', 'English (Englisch)')],
-    'p4n2k': [('en', 'panel-crowpanel-p4-n2k-en.bin', 'English (Englisch)'), ('es', 'panel-crowpanel-p4-n2k-es.bin', 'Español (Spanisch)'), ('fr', 'panel-crowpanel-p4-n2k-fr.bin', 'Français (Französisch)')],
-    'gj10r3': [('en', 'panel-guition-jc8012-r3-en.bin', 'English (Englisch)')],
-    'ws4c': [('es', 'panel-waveshare-p4-4c-es.bin', 'Español (Spanisch)'), ('fr', 'panel-waveshare-p4-4c-fr.bin', 'Français (Französisch)')],
-}
+# Sprachfassungen je Geraet: Datei = <Basis>-<sprache>.bin (fehlt sie in release/, erscheint der Eintrag nicht)
+_LN = (('en', 'English (Englisch)'), ('es', 'Español (Spanisch)'), ('fr', 'Français (Französisch)'))
+def _langs(base):
+    return [(k, '%s-%s.bin' % (base, k), l) for k, l in _LN]
+LANGS = {did: _langs(base) for did, base in (
+    ('p4', 'panel-crowpanel-p4'), ('p45', 'panel-crowpanel-p4-5'), ('p49', 'panel-crowpanel-p4'),
+    ('p410', 'panel-crowpanel-p4'), ('p4n2k', 'panel-crowpanel-p4-n2k'), ('rund', 'panel-crowpanel-146'),
+    ('gj7', 'panel-guition-jc1060'), ('gj10', 'panel-guition-jc8012'), ('gj10r3', 'panel-guition-jc8012-r3'),
+    ('ws4c', 'panel-waveshare-p4-4c'), ('ws4c1', 'panel-waveshare-p4-4c-r1'), ('ws7', 'panel-waveshare-7b'),
+    ('ws43b', 'panel-waveshare-43b'), ('ws7800', 'panel-waveshare-7-800'), ('ec7s3', 'panel-crowpanel-s3-7'),
+    ('fn28', 'panel-freenove-28'))}
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
 P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
 P4_IDS = ('p4', 'p45', 'p49', 'p410', 'p4n2k')   # alle P4-Panels: gleiche Speicheraufteilung
 # Freenove 2,8" seit 0.2.24-Korrektur mit 2 x 6 MB (partitions_p4.csv): "Nur Firmware" schreibt die Partitionstabelle mit
 # (nvs bleibt an 0x9000 -> Einstellungen bleiben; Bootloader unveraendert)
-UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)], 'ws43ben': [('ws43b-en-partitionen.bin', 0x8000)]}
+UPD_EXTRA = {'fn28': [('fn28-partitionen.bin', 0x8000)]}
 # Alle anderen S3-Panels seit 0.2.27 ebenfalls 2 x 6 MB (partitions_p4.csv): Partitionstabelle mitschreiben, das alte
 # Dateisystem zieht beim ersten Start um (src/fs_migrate.*)
 for _i in ('ws7', 'ws43b', 'ws7800', 'ec7s3', 'rund'):
@@ -111,11 +110,6 @@ DEVICES = [
     ('ws43b', 'panel', 'Waveshare 4,3" (4.3B, Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – läuft an 7–36 V, RS485 '
      '(GPIO 43/44), CAN und je 2 Ein-/Ausgänge. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet',
      'ESP32-S3', 'panel-waveshare-43b.bin', 'waveshare-43b', False),
-    ('ws43ben', 'panel', 'Waveshare 4.3" (4.3B) – English (Beta)', 'ESP32-S3-Touch-LCD-4.3B, 800 × 480 – full firmware in '
-     'English (translation not perfect yet). New memory layout (2 × 6 MB): "Firmware only" keeps your settings, but '
-     'back up the tile layout first. / Volle Firmware auf Englisch, neue Speicheraufteilung: Einstellungen bleiben, '
-     'Kachel-Anordnung vorher sichern. Beta: an echter Hardware noch nicht getestet',
-     'ESP32-S3', 'panel-waveshare-43b-en.bin', 'waveshare-43b-en', False),
     ('ws7800', 'panel', 'Waveshare 7" mit 800 × 480 (ohne B, Beta)', 'ESP32-S3-Touch-LCD-7 – das 7" OHNE „B“ (800 × 480). '
      'RS485 an GPIO 15/16, CAN an GPIO 19/20 statt der Buchse „USB“ (Flashen über „UART“). Für das 7B (1024 × 600) den '
      'Eintrag oben nehmen. Ab 0.2.27 neue Speicheraufteilung (2 × 6 MB): einmal „Nur Firmware“ hier im Online-Flasher – Einstellungen bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um (Beta). Updates über die App gehen danach wie gewohnt. Beta: an echter Hardware noch nicht getestet',
@@ -145,11 +139,9 @@ DEVICES = [
     ('rdcydst', 'sat', 'Zusatzdisplay CYD 2,8" – ST7789-Display', 'Alternativ-Firmware für CYDs mit ST7789-Display, zeigt Kacheln des Hauptpanels (Beta)', 'ESP32', 'zusatzdisplay-cyd-st7789.bin', 'esp32-cyd-remote-st7789', True),
     ('rdrund', 'sat', 'Zusatzdisplay rund 1,46"', 'CrowPanel 1,46" als Zusatzdisplay', 'ESP32-S3', 'zusatzdisplay-146.bin', 'crowpanel-146-remote', False),
     # Victron-Display: nicht im Hauptprojekt (eigenes Beta-Repo mit eigenem Online-Flasher)
-    ('h2', 'sat', 'Zigbee-Funkmodul ESP32-H2', 'Steckmodul für den P4 bzw. das runde Panel (eigener USB-Anschluss)', 'ESP32-H2',
+    ('h2', 'sat', 'Funkmodul ESP32-H2 (Zigbee + Bluetooth)', 'Steckmodul für den P4 bzw. das runde Panel (eigener USB-Anschluss). Eine Firmware für beides: ab Werk Zigbee direkt; am P4 lässt es sich stattdessen als Bluetooth-Funkteil des Panels nutzen (Editor → RS485 → „H2-Steckplatz“, Beta) – das Panel schaltet das Modul selbst um, kein neues Aufspielen nötig', 'ESP32-H2',
      'zigbee-modul-h2.bin', None, False),
     ('btc3', 'sat', 'Bluetooth-Modul ESP32-C3 Super Mini (Beta)', 'Wird zum Bluetooth-Funkteil eines Panels (P4 und S3): Suche und Verbindungen (Akkus, Truma, Hymer, Victron, Sensoren) laufen über eine normale RX/TX-Leitung direkt Pin an Pin, der eigene Funkteil des Panels bleibt aus – mehr Funkzeit und Speicher für das WLAN. Ab Werk RX 20 / TX 21, andere Pins per USB-Befehl „pins RX TX“. Im Editor → RS485 → „Externes Bluetooth-Modul“ die Panel-Pins eintragen und einschalten. Beta: am CrowPanel 7" P4 getestet, an S3-Panels noch nicht', 'ESP32-C3', 'bt-modul-c3.bin', 'esp32-c3-btmod', False),
-    ('h2bt', 'sat', 'Bluetooth-Funkmodul ESP32-H2 (Beta)', 'Statt der Zigbee-Firmware: das H2-Modul im Steckplatz des P4 macht dann das Bluetooth des Panels (Akkus, Truma, Sensoren), das WLAN hat den Funkchip C6 für sich. Über die USB-C-Buchse des Moduls aufspielen, danach im Editor → RS485 → „H2-Steckplatz“. Zigbee und BT-Modul gehen nur abwechselnd – zurück zu Zigbee mit der Zigbee-Firmware oben. Beta: an keinem Panel getestet', 'ESP32-H2',
-     'bt-modul-h2.bin', 'h2-bt', False),
 ]
 APP_OFFSET = 0x10000
 OTADATA_OFFSET = 0xE000

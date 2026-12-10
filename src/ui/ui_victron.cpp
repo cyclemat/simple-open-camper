@@ -694,9 +694,9 @@ static void lvl_build(lv_obj_t *card, const VictronInfo &v) {
   lv_obj_set_style_border_color(gz, C_GREEN, 0);
   lv_obj_center(gz);
   lv_obj_t *f = ui_label(lib, v.lv_type == 0 ? tr("Deichsel") : tr("Front"), F_SMALL, C_TEXT3);
-  lv_obj_align(f, LV_ALIGN_TOP_MID, 0, 6);
+  lv_obj_align(f, LV_ALIGN_LEFT_MID, 8, -12);   // wie die Draufsicht: Front links, Heck rechts (ueber der Linie)
   lv_obj_t *h = ui_label(lib, tr("Heck"), F_SMALL, C_TEXT3);
-  lv_obj_align(h, LV_ALIGN_BOTTOM_MID, 0, -6);
+  lv_obj_align(h, LV_ALIGN_RIGHT_MID, -8, -12);
   d->lv_bubble = lv_box(lib, 0, 0, 26, 26, LV_RADIUS_CIRCLE, C_GREEN);
   lv_obj_set_style_shadow_width(d->lv_bubble, 14, 0);
   lv_obj_set_style_shadow_opa(d->lv_bubble, LV_OPA_60, 0);
@@ -734,8 +734,10 @@ static void lvl_show(const VictronInfo &v) {
   }
   int bx = 0, by = 0;
   if (v.has) {
-    bx = (int)lroundf(std::max(-1.0f, std::min(1.0f, v.lv_roll / 3.0f)) * LV_BR);
-    by = (int)lroundf(std::max(-1.0f, std::min(1.0f, v.lv_pitch / 3.0f)) * LV_BR);
+    // Libelle liegt wie die Draufsicht daneben: Front links, rechte Seite oben. Die Blase wandert zur hoeheren Seite:
+    // Front tiefer (laengs +) -> nach rechts zum Heck, rechte Seite hoeher (quer +) -> nach oben
+    bx = (int)lroundf(std::max(-1.0f, std::min(1.0f, v.lv_pitch / 3.0f)) * LV_BR);
+    by = -(int)lroundf(std::max(-1.0f, std::min(1.0f, v.lv_roll / 3.0f)) * LV_BR);
   }
   lv_obj_align(d->lv_bubble, LV_ALIGN_CENTER, bx, by);
   lv_obj_set_style_bg_color(d->lv_bubble, v.has ? sc : C_TEXT3, 0);

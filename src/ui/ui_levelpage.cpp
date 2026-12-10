@@ -155,7 +155,8 @@ static void show() {
   if (has) {
     bx = (int)lroundf(fmaxf(-1.0f, fminf(1.0f, v.lv_roll / 3.0f)) * LEVP(LEV_BR));
     by = (int)lroundf(fmaxf(-1.0f, fminf(1.0f, v.lv_pitch / 3.0f)) * LEVP(LEV_BR));
-    for (uint8_t i = 0; i < s_l.rot; i++) {   // je 90 Grad im Uhrzeigersinn: (x, y) -> (-y, x)
+    // Libelle liegt wie die Draufsicht (ungedreht Front links = 270 Grad gegen "Front oben"), dazu die Drehung
+    for (uint8_t i = 0; i < ((s_l.rot + 3) & 3); i++) {   // je 90 Grad im Uhrzeigersinn: (x, y) -> (-y, x)
       int t = bx;
       bx = -by;
       by = t;
@@ -282,12 +283,14 @@ void ui_levelpage_build(lv_obj_t *parent, uint8_t rot) {
   lv_obj_set_style_border_width(gz, 2, 0);
   lv_obj_set_style_border_color(gz, C_GREEN, 0);
   lv_obj_center(gz);
-  // Beschriftung Front/Heck an der Seite, wohin die Libelle gedreht ist (oben, rechts, unten, links), nach innen gerueckt
+  // Beschriftung Front/Heck an der Seite, wo die Front in der Draufsicht liegt (ungedreht links), nach innen gerueckt;
+  // links/rechts etwas ueber der Mittellinie
   static const lv_align_t AL[4] = {LV_ALIGN_TOP_MID, LV_ALIGN_RIGHT_MID, LV_ALIGN_BOTTOM_MID, LV_ALIGN_LEFT_MID};
-  static const int8_t DX[4] = {0, -1, 0, 1}, DY[4] = {1, 0, -1, 0};
+  static const int8_t DX[4] = {0, -1, 0, 1}, DY[4] = {1, -2, -1, -2};
+  uint8_t fs = (s_l.rot + 3) & 3;
   lv_obj_t *f = ui_label(lib, s_l.type == 0 ? "Deichsel" : "Front", F_SMALL, C_TEXT3);
-  lv_obj_align(f, AL[s_l.rot], DX[s_l.rot] * LEVP(10), DY[s_l.rot] * LEVP(8));
-  uint8_t hs = (s_l.rot + 2) & 3;
+  lv_obj_align(f, AL[fs], DX[fs] * LEVP(10), DY[fs] * LEVP(8));
+  uint8_t hs = (fs + 2) & 3;
   lv_obj_t *h = ui_label(lib, "Heck", F_SMALL, C_TEXT3);
   lv_obj_align(h, AL[hs], DX[hs] * LEVP(10), DY[hs] * LEVP(8));
   s_l.bubble = box(lib, 0, 0, LEVP(26), LEVP(26), LV_RADIUS_CIRCLE, C_TEXT3);

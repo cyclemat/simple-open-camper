@@ -766,8 +766,9 @@ static esp_err_t h_devices(httpd_req_t *req) {
     auto it = lay.names.find(p.key);
     o["label"] = it != lay.names.end() && !it->second.empty() ? it->second : p.name;
     o["model"] = std::string(sat_kind_name(p.kind));
-    const bool mq = p.sat == MQD_SAT_ID;   // aus MQTT-Discovery (ESPHome …), kein echter Satellit
-    o["vendor"] = mq ? "MQTT" : "Satellit";
+    // aus MQTT-Discovery (ESPHome …) bzw. Zigbee2MQTT, kein echter Satellit
+    const bool mq = p.sat == MQD_SAT_ID || p.sat == MQD_Z2M_SAT_ID;
+    o["vendor"] = p.sat == MQD_Z2M_SAT_ID ? "Zigbee2MQTT" : mq ? "MQTT" : "Satellit";
     o["kind"] = "satio";
     o["sio"] = std::string(sat_kind_name(p.kind));
     if (p.sat == "CBE" || (p.sat == RS485_SAT_ID && std::find(ne_ids.begin(), ne_ids.end(), p.id) != ne_ids.end()))
@@ -781,6 +782,37 @@ static esp_err_t h_devices(httpd_req_t *req) {
     if (p.cls) st["class"] = std::string(sat_class_name(p.cls));
     st["on"] = p.on;
     if (p.confirm_off) st["confirm"] = true;   // Ausschalten nur nach Rueckfrage
+    if (p.ctl) {   // Bedienart fremder Geraete (SPC_*: Rollo, Klima …) und was sich einstellen laesst
+      st["ctl"] = p.ctl;
+      PointCtl c;
+      if (panelsat_point_ctl(p.key, c)) {
+        JsonObject pc = st["pc"].to<JsonObject>();
+        if (c.settable) pc["set"] = true;
+        if (c.has_pos) pc["hp"] = true;
+        if (c.has_stop) pc["hs"] = true;
+        if (c.has_target) pc["ht"] = true;
+        if (c.has_mode) pc["hm"] = true;
+        if (c.has_power) pc["hw"] = true;
+        if (!isnan(c.value)) pc["v"] = c.value;
+        if (!isnan(c.target)) pc["tg"] = c.target;
+        pc["min"] = c.vmin;
+        pc["max"] = c.vmax;
+        pc["step"] = c.step;
+        if (!c.unit.empty()) pc["u"] = c.unit;
+        if (c.pos >= 0) pc["pos"] = c.pos;
+        if (c.moving) pc["mv"] = c.moving;
+        if (!c.text.empty()) pc["tx"] = c.text;
+        if (!c.action.empty()) pc["ac"] = mqd_mode_text(c.action);
+        if (!c.opts.empty()) {   // [Wert, Anzeige]
+          JsonArray o = pc["o"].to<JsonArray>();
+          for (auto &x : c.opts) {
+            JsonArray e = o.add<JsonArray>();
+            e.add(x);
+            e.add(c.ctl == SPC_SELECT ? x : mqd_mode_text(x));
+          }
+        }
+      }
+    }
     if (p.kind == SP_TANK) {
       st["probes"] = p.probes;
       st["n"] = p.probes_n;
@@ -3468,6 +3500,14 @@ static esp_err_t h_sat_post(httpd_req_t *req) {
   if (d["pair"].is<const char *>()) {
     std::string err = satpair_start(d["pair"].as<const char *>());
     if (!err.empty()) return send_err(req, "409 Conflict", err.c_str());
+  }
+  // Fremde Geraete (MQTT): {"point":"satio:MQTT/switch5","set":"t","value":"21.5"} – Befehle siehe PointCtl (sat_proto.h)
+  if (d["point"].is<const char *>() && d["set"].is<const char *>()) {
+    std::string err, v;
+    if (d["value"].is<const char *>()) v = d["value"].as<const char *>();
+    else if (!d["value"].isNull()) serializeJson(d["value"], v);
+    if (!panelsat_point_set(d["point"].as<const char *>(), (d["set"].as<const char *>())[0], v, &err))
+      return send_err(req, "409 Conflict", err.empty() ? "Nicht möglich." : err.c_str());
   }
   // Schalter am Satelliten: {"switch":"satio:<sat>/switch1","on":true}; Dimmer: {"switch":..,"bri":40} (0 = aus)
   // Farblicht: {"switch":..,"hs":[30,80]} bzw. {"switch":..,"ct":250}

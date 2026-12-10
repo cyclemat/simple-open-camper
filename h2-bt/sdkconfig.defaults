@@ -3,15 +3,10 @@
 
 CONFIG_BT_ENABLED=y
 CONFIG_BT_CONTROLLER_ONLY=y
-CONFIG_BT_LE_HCI_INTERFACE_USE_UART=y
-CONFIG_BT_LE_UART_HCI_NO_DMA_MODE=y
-# UART1 auf den Pins der Leitung zum Panel (wie die Zigbee-Firmware: Modul-TX 24 -> P4 GPIO 28, Modul-RX 23 <- P4 GPIO 27)
-CONFIG_BT_LE_HCI_UART_PORT=1
-CONFIG_BT_LE_HCI_UART_TX_PIN=24
-CONFIG_BT_LE_HCI_UART_RX_PIN=23
-# gleich BTMOD_HCI_BAUD (src/btmod.h im Panel)
-CONFIG_BT_LE_HCI_UART_BAUD=460800
-# CONFIG_BT_LE_HCI_UART_FLOWCTRL is not set
+# HCI ueber VHCI: main.c reicht die Pakete selbst zwischen UART und Controller durch (sieht so den Umschaltbefehl
+# zurueck zur Zigbee-Firmware). UART1 TX 24 / RX 23, 460800 Baud stehen in main.c.
+CONFIG_BT_LE_HCI_INTERFACE_USE_RAM=y
+# CONFIG_BT_LE_HCI_INTERFACE_USE_UART is not set
 
 # GPIO 23/24 sind beim H2 auch die Pins von UART0 (Konsole): Konsole auf die USB-C-Buchse des Moduls und Bootloader
 # still, damit beim Start kein Text auf der HCI-Leitung landet

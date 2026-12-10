@@ -11,7 +11,8 @@ Vorher alle Umgebungen bauen und den Code committen: die Dateien bekommen "Versi
 Pro Board: release/<name>.bin = Komplettdatei (USB, Adresse 0x0, loescht Einstellungen), release/ota/<name>.bin = App
 (Update ueber die Weboberflaeche bzw. USB an 0x10000). Geaenderte Dateien wandern vorher nach release/vorher/.
 Victron-Display und Zusatzdisplay bekommen den Updater (0x2F0000) mit in die Komplettdatei, das Zigbee-Modul die
-Treiberliste (0x1F0000, release/zb_drivers.bin – erzeugt nur GitHub, bleibt sonst wie sie ist).
+Treiberliste (0x1F0000, release/zb_drivers.bin – vorher holt tools/zb_drivers_update.py die neueste
+zigbee-herdsman-converters-Version; --ohne-treiber laesst die Liste wie sie ist).
 """
 import os
 import re
@@ -33,13 +34,24 @@ for _i, _a in enumerate(sys.argv):
 # Umgebung -> (Teilprojekt, Dateiname in release/) – Namen wie in build.yml
 ENVS = [
     ('waveshare-7b', '.', 'panel-waveshare-7b'),
+    ('waveshare-7b-en', '.', 'panel-waveshare-7b-en'),
+    ('waveshare-7b-es', '.', 'panel-waveshare-7b-es'),
+    ('waveshare-7b-fr', '.', 'panel-waveshare-7b-fr'),
     # Waveshare 800x480 (Beta): ESP32-S3-Touch-LCD-4.3B und ESP32-S3-Touch-LCD-7 (ohne B)
     ('waveshare-43b', '.', 'panel-waveshare-43b'),
-    # 4.3B auf Englisch (volle Version, Aufteilung 2 x 6 MB wie der P4)
+    # Sprachfassungen aller Panels (seit 0.2.35): <datei>-en/-es/-fr
     ('waveshare-43b-en', '.', 'panel-waveshare-43b-en'),
+    ('waveshare-43b-es', '.', 'panel-waveshare-43b-es'),
+    ('waveshare-43b-fr', '.', 'panel-waveshare-43b-fr'),
     ('waveshare-7-800', '.', 'panel-waveshare-7-800'),
+    ('waveshare-7-800-en', '.', 'panel-waveshare-7-800-en'),
+    ('waveshare-7-800-es', '.', 'panel-waveshare-7-800-es'),
+    ('waveshare-7-800-fr', '.', 'panel-waveshare-7-800-fr'),
     # Elecrow CrowPanel Advance 7" mit ESP32-S3 (800x480, Beta)
     ('crowpanel-s3-7', '.', 'panel-crowpanel-s3-7'),
+    ('crowpanel-s3-7-en', '.', 'panel-crowpanel-s3-7-en'),
+    ('crowpanel-s3-7-es', '.', 'panel-crowpanel-s3-7-es'),
+    ('crowpanel-s3-7-fr', '.', 'panel-crowpanel-s3-7-fr'),
     # P4 und rundes Panel seit 0.2.8 aus den 32-Socket-Projekten (p4-sock32/, crowpanel146-sock32/); die Umgebungen
     # crowpanel-p4 / crowpanel-146 (16 Sockets) bleiben als Rueckfall baubar, werden aber nicht veroeffentlicht
     ('crowpanel-p4-sock32', 'p4-sock32', 'panel-crowpanel-p4'),
@@ -61,20 +73,34 @@ ENVS = [
     ('waveshare-p4-4c', 'p4-rund4', 'panel-waveshare-p4-4c'),
     ('waveshare-p4-4c-es', 'p4-rund4', 'panel-waveshare-p4-4c-es'),
     ('waveshare-p4-4c-fr', 'p4-rund4', 'panel-waveshare-p4-4c-fr'),
+    ('waveshare-p4-4c-en', 'p4-rund4', 'panel-waveshare-p4-4c-en'),
     ('waveshare-p4-4c-r1', 'p4-sock32', 'panel-waveshare-p4-4c-r1'),
+    ('waveshare-p4-4c-r1-en', 'p4-sock32', 'panel-waveshare-p4-4c-r1-en'),
+    ('waveshare-p4-4c-r1-es', 'p4-sock32', 'panel-waveshare-p4-4c-r1-es'),
+    ('waveshare-p4-4c-r1-fr', 'p4-sock32', 'panel-waveshare-p4-4c-r1-fr'),
     # Guition JC1060P470 7" und JC8012P4A1 10,1" (Beta)
     ('guition-jc1060', 'p4-sock32', 'panel-guition-jc1060'),
     ('guition-jc1060-en', 'p4-sock32', 'panel-guition-jc1060-en'),
+    ('guition-jc1060-es', 'p4-sock32', 'panel-guition-jc1060-es'),
+    ('guition-jc1060-fr', 'p4-sock32', 'panel-guition-jc1060-fr'),
     ('guition-jc8012', 'p4-sock32', 'panel-guition-jc8012'),
     ('guition-jc8012-en', 'p4-sock32', 'panel-guition-jc8012-en'),
+    ('guition-jc8012-es', 'p4-sock32', 'panel-guition-jc8012-es'),
+    ('guition-jc8012-fr', 'p4-sock32', 'panel-guition-jc8012-fr'),
     # Guition JC8012P4A1 V3 (Chip-Revision 3, eigenes Framework in p4-rund4/)
     ('guition-jc8012-r3', 'p4-rund4', 'panel-guition-jc8012-r3'),
     ('guition-jc8012-r3-en', 'p4-rund4', 'panel-guition-jc8012-r3-en'),
+    ('guition-jc8012-r3-es', 'p4-rund4', 'panel-guition-jc8012-r3-es'),
+    ('guition-jc8012-r3-fr', 'p4-rund4', 'panel-guition-jc8012-r3-fr'),
     ('crowpanel-146-sock32', 'crowpanel146-sock32', 'panel-crowpanel-146'),
     ('crowpanel-146-sock32-es', 'crowpanel146-sock32', 'panel-crowpanel-146-es'),
     ('crowpanel-146-sock32-fr', 'crowpanel146-sock32', 'panel-crowpanel-146-fr'),
+    ('crowpanel-146-sock32-en', 'crowpanel146-sock32', 'panel-crowpanel-146-en'),
     # Freenove 2,8" Touch (FNK0104B, Beta) als volles Panel – gleiches Framework wie das runde Panel
     ('freenove28-panel', 'crowpanel146-sock32', 'panel-freenove-28'),
+    ('freenove28-panel-en', 'crowpanel146-sock32', 'panel-freenove-28-en'),
+    ('freenove28-panel-es', 'crowpanel146-sock32', 'panel-freenove-28-es'),
+    ('freenove28-panel-fr', 'crowpanel146-sock32', 'panel-freenove-28-fr'),
     ('crowpanel-146-remote', 'crowpanel146', 'zusatzdisplay-146'),
     # Victron-Display (esp32-cyd-victron/-en) bewusst nicht: liegt nur im Beta-Repo
     ('esp32', 'satellite', 'satellit-esp32'),
@@ -91,10 +117,13 @@ ENVS = [
     # Bluetooth-Modul ESP32-C3 Super Mini (Funkteil eines Panels per RX/TX-Leitung) – Komplettdatei = firmware.factory.bin
     ('esp32-c3-btmod', 'satellite', 'bt-modul-c3'),
     ('shunt-c3', 'shunt', 'satellit-shunt-c3'),
+    # Funkmodul ESP32-H2: EINE Komplettdatei mit Zigbee (0x10000) UND Bluetooth-Programm (h2-bt, 0x130000) – das
+    # Panel schaltet um (seit H2 1.1.0 / 0.2.35). h2-bt wird mitgebaut, aber nicht mehr einzeln veroeffentlicht.
     ('zigbee-h2', 'h2', 'zigbee-modul-h2'),
-    # Bluetooth-Funkmodul ESP32-H2 (Steckplatz P4, statt Zigbee) – Komplettdatei = firmware.factory.bin
-    ('h2-bt', 'h2-bt', 'bt-modul-h2'),
 ]
+H2BT_APP = os.path.join(ROOT, 'h2-bt', '.pio', 'build', 'h2-bt', 'firmware.bin')
+OBSOLETE = ('bt-modul-h2.bin', 'ota/bt-modul-h2.bin',   # bis 0.2.34 eigene Bluetooth-Firmware fuer den H2
+            'ota/ws43b-en-partitionen.bin')   # 4.3B Englisch nimmt seit 0.2.35 s3-partitionen.bin
 WITH_UPDATER = {'esp32-cyd-remote', 'esp32-cyd-remote-st7789', 'esp32-relay16'}   # Relais-Platine: kein USB -> Updates per WLAN (Updater)
 # Seit 0.2.26: C3/C6-Satelliten und SmartShunt mit partitions_upd.csv – Komplettdatei mit dem Updater ihres Chips
 # Umgebung -> (Chip fuer esptool, Updater-Umgebung im Ordner satellite, Adresse des Updaters)
@@ -152,6 +181,9 @@ def main():
     if not os.path.exists(upd):
         upd = os.path.join(ROOT, 'release', 'lokal', 'esp32-updater@0x2F0000.bin')
     upd = upd if os.path.exists(upd) else None
+    # Zigbee-Treiberliste: bei jedem Release die neueste zigbee-herdsman-converters-Version holen (Wunsch 2026-12-10)
+    if not DRY and '--ohne-treiber' not in sys.argv and (not ONLY or 'zigbee-h2' in ONLY):
+        subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'zb_drivers_update.py')], cwd=ROOT)
     zbd = os.path.join(REL, 'zb_drivers.bin')
     zbd = zbd if os.path.exists(zbd) else None
     missing = []
@@ -176,8 +208,21 @@ def main():
             os.remove(os.path.join(new, 'ota', name + '.bin'))
             missing.append(env)
             continue
-        elif env == 'zigbee-h2' and zbd:
-            merge('esp32h2', out, [('0x0', fac), ('0x1F0000', zbd)])
+        elif env == 'zigbee-h2':
+            if not zbd or not os.path.exists(H2BT_APP):
+                print('FEHLER: zb_drivers.bin oder h2-bt (pio run -d h2-bt) fehlt – Funkmodul H2 nicht veroeffentlicht')
+                os.remove(os.path.join(new, 'ota', name + '.bin'))
+                missing.append(env)
+                continue
+            if os.path.getsize(H2BT_APP) > 0xC0000:   # Bereich bt (ota_1) in zigbee-h2/partitions_h2.csv
+                print('FEHLER: h2-bt ist groesser als 768 KB – Funkmodul H2 nicht veroeffentlicht')
+                os.remove(os.path.join(new, 'ota', name + '.bin'))
+                missing.append(env)
+                continue
+            merge('esp32h2', out, [('0x0', fac), ('0x130000', H2BT_APP), ('0x1F0000', zbd)])
+            # Umstieg ohne Netzverlust (USB): Partitionen 0x8000, Zigbee 0x10000, Bluetooth 0x130000
+            shutil.copyfile(H2BT_APP, os.path.join(new, 'ota', 'h2-bt-programm.bin'))
+            shutil.copyfile(os.path.join(d, 'partitions.bin'), os.path.join(new, 'ota', 'h2-partitionen.bin'))
         else:
             shutil.copyfile(fac, out)
     if upd:
@@ -211,10 +256,6 @@ def main():
     d = os.path.join(ROOT, '.pio', 'build', 'waveshare-7b', 'partitions.bin')
     if os.path.exists(d) and (not ONLY or 'waveshare-7b' in ONLY):
         shutil.copyfile(d, os.path.join(new, 'ota', 's3-partitionen.bin'))
-    # 4.3B Englisch (2 x 6 MB): ebenso die Partitionstabelle fuer "Nur Firmware"
-    d = os.path.join(ROOT, '.pio', 'build', 'waveshare-43b-en', 'partitions.bin')
-    if os.path.exists(d) and (not ONLY or 'waveshare-43b-en' in ONLY):
-        shutil.copyfile(d, os.path.join(new, 'ota', 'ws43b-en-partitionen.bin'))
     if missing:
         print('Nicht gebaut (bleiben wie sie sind):', ', '.join(missing))
 
@@ -246,6 +287,12 @@ def main():
     print(f'{len(changed)} Datei(en) neu:', ', '.join(changed) or '–')
     if DRY:
         return
+    if not ONLY:
+        for k in OBSOLETE:
+            if os.path.exists(os.path.join(REL, k)):
+                os.remove(os.path.join(REL, k))
+                cur.pop(k, None)
+                print('entfernt (veraltet):', k)
     with open(os.path.join(REL, 'versionen.txt'), 'w', encoding='utf-8', newline='\n') as fh:
         fh.writelines(f'{k} {cur[k]}\n' for k in sorted(cur))
     if not NO_PREV and prev:   # nichts ersetzt -> kein vorher/ (Ordner fehlt dann evtl.)
@@ -278,8 +325,10 @@ def main():
               f'`esptool.py --chip esp32p4 write_flash 0x2000 ota/{P4_BOOT} 0x8000 ota/{P4_PART} 0x10000 ota/panel-crowpanel-p4.bin`',
               '(bzw. Online-Flasher "Nur Firmware (Update)"). Das Dateisystem (Kachel-Anordnung, Regeln, Bilder) ist danach leer.']
     if zbd:
-        L += ['', f'**Zigbee-Modul (ESP32-H2):** [zb_drivers.bin](zb_drivers.bin) ({kb(zbd)}) = Geraetetreiber allein,',
-              'per USB nach `0x1F0000` – das Programm (`ota/zigbee-modul-h2.bin` nach `0x10000`) bleibt dabei unberuehrt.']
+        L += ['', '**Funkmodul ESP32-H2 (Zigbee + Bluetooth, umschaltbar am Panel):** `zigbee-modul-h2.bin` = alles (0x0).',
+              f'[zb_drivers.bin](zb_drivers.bin) ({kb(zbd)}) = Geraetetreiber allein, per USB nach `0x1F0000`.',
+              'Umstieg von einer aelteren H2-Firmware ohne Netzverlust (USB): `esptool --chip esp32h2 write-flash 0x8000',
+              'ota/h2-partitionen.bin 0x10000 ota/zigbee-modul-h2.bin 0x130000 ota/h2-bt-programm.bin` (Netz und Geraete bleiben).']
     # Android-App: eigenes Repository (seit 0.2.31), nicht mehr in release/
     L += ['', '**Android-App „S.O.C. Live“:** eigenes Repository [soc-live-android](https://github.com/cyclemat/soc-live-android) – Download unter',
           '[Releases](https://github.com/cyclemat/soc-live-android/releases) (Android 7 oder neuer, 64 Bit; Installation aus unbekannten Quellen erlauben).']

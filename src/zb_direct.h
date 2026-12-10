@@ -82,6 +82,10 @@ void zbd_all(std::vector<ControlView> &out);
 size_t zbd_count();
 uint32_t zbd_devices_version();   // aendert sich, wenn Kanaele dazukommen/wegfallen
 uint32_t zbd_state_version();     // aendert sich bei jedem neuen Wert
+// Alle Werte der Geraete als Punkte "satio:Zigbee/<punkt>" (zb_points.inc, ueber pt_ext.h): Hauptwert je Geraet ohne
+// Lampen-/Schalterkachel (fuer neue Kacheln nach dem Anlernen) und Zaehler fuer neue Punkte
+void zbd_main_points(std::vector<std::string> &keys);
+uint32_t zbd_points_version();
 void zbd_toggle(const std::string &key);   // fester Befehl nach dem bekannten Zustand (unbekannt: TOGGLE)
 void zbd_set_on(const std::string &key, bool on);
 void zbd_set_brightness_pct(const std::string &key, int pct);

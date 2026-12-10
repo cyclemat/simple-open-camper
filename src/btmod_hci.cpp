@@ -27,6 +27,7 @@
 #include "i18n/i18n.h"
 #include "rs485.h"
 #include "settings.h"
+#include "zb_direct.h"   // ZBD_RX/ZBD_TX: Pins des H2-Steckplatzes
 #if defined(BTMOD_HCI_CTRL)
 #include "esp_bt.h"
 #endif
@@ -59,6 +60,27 @@ int8_t s_rx = -1, s_tx = -1;
 TaskHandle_t s_task = nullptr;
 volatile bool s_stop = false;
 std::atomic<uint32_t> s_rx_bytes{0}, s_rx_pk{0}, s_tx_pk{0}, s_sync_lost{0}, s_drop{0}, s_last_ms{0};
+uint32_t s_open_ms = 0, s_kick_ms = 0, s_kicks = 0;
+
+// Funkmodul H2 mit beiden Programmen (ab 1.1.0): laeuft es noch als Zigbee-Modul, antwortet es nicht auf HCI. Dann
+// mit dessen Baudrate (115200) den JSON-Befehl zum Umschalten schicken – das Modul startet als Bluetooth-Funkteil neu
+// und meldet sich mit einem Hardware-Error-Event, der Host gleicht neu ab. Nur auf den Pins des H2-Steckplatzes.
+void kick_h2() {
+  if (s_rx != ZBD_RX || s_tx != ZBD_TX || ble_hs_synced()) return;
+  uint32_t now = millis();
+  if (!s_open_ms || now - s_open_ms < 6000 || (s_kick_ms && now - s_kick_ms < 20000)) return;
+  if (s_last_ms && now - s_last_ms < 20000) return;   // Modul spricht HCI (nur der Host gleicht gerade neu ab)
+  s_kick_ms = now;
+  s_kicks++;
+  static const char cmd[] = "\n{\"c\":\"mode\",\"m\":\"bt\"}\n";
+  uart_wait_tx_done((uart_port_t)s_uart, pdMS_TO_TICKS(100));
+  uart_set_baudrate((uart_port_t)s_uart, 115200);   // ZB_LINK_BAUD der Zigbee-Firmware
+  uart_write_bytes((uart_port_t)s_uart, cmd, sizeof cmd - 1);
+  uart_wait_tx_done((uart_port_t)s_uart, pdMS_TO_TICKS(100));
+  uart_set_baudrate((uart_port_t)s_uart, BTMOD_HCI_BAUD);
+  uart_flush_input((uart_port_t)s_uart);
+  log_i("BT-Modul: H2 antwortet nicht – Umschaltbefehl an die Zigbee-Firmware gesendet");
+}
 
 void to_host(uint8_t *data, uint32_t len) {
   s_rx_pk++;
@@ -108,6 +130,7 @@ void rx_task(void *) {
   while (!s_stop) {
     int n = uart_read_bytes((uart_port_t)s_uart, &buf[have], want, pdMS_TO_TICKS(100));
     if (n <= 0) {
+      kick_h2();
       if (have) {   // der Mini sendet ein Paket am Stueck – haengt es, fehlen Bytes
         sync_lost();
         st = 0;
@@ -170,6 +193,7 @@ void send(const uint8_t *p, size_t n) {
 void hci_open() {
   uart_flush_input((uart_port_t)s_uart);   // Abgleich: der Host hat noch kein Reset geschickt, nichts davor zaehlt
   s_stop = false;
+  s_open_ms = millis() | 1;
   if (!s_task) xTaskCreatePinnedToCore(rx_task, "btmodhci", 4096, nullptr, 19, &s_task, 0);
 }
 

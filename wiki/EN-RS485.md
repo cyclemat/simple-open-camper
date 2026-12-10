@@ -163,8 +163,9 @@ stays off: on the P4 the C6 radio chip has all its airtime for Wi-Fi, on the S3 
 start at all and frees its memory.
 
 - **Module:** ESP32-C3 Super Mini with the "BT module" firmware – online flasher → Satellites and accessories →
-  "Bluetooth module ESP32-C3 Super Mini". On the P4 the ESP32-H2 module in the Zigbee slot works too ("Bluetooth radio
-  module ESP32-H2", then without Zigbee).
+  "Bluetooth module ESP32-C3 Super Mini". On the P4 the ESP32-H2 module in the Zigbee slot works too: the firmware
+  "Radio module ESP32-H2" (1.1.0 or newer) contains Zigbee **and** Bluetooth, the panel switches the module itself after
+  the restart (then without Zigbee; paired Zigbee devices stay stored in the module). Back: BT module off, restart.
 - **Wiring:** panel RX pin to module TX, panel TX pin to module RX, plus GND and 3.3 V. No converter, fixed 460800
   baud. Which GPIOs are free depends on the panel (CrowPanel 7" P4: IO53/IO54 of the expansion header).
 - **Pins on the module:** RX 20 / TX 21 by default. Others via the module's USB console: `pins RX TX` (e.g.

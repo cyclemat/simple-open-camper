@@ -462,3 +462,349 @@ void ui_dim_open(const std::string &key, const std::string &title) {
   lv_slider_set_value(d->slider, LV_MAX(1, (int)p.bri), LV_ANIM_OFF);
   dim_show(p.on, LV_MAX(1, (int)p.bri));
 }
+
+// ---------------------------------------------------------------- Fremde Geraete (MQTT): Rollo, Klima, Luefter, Zahl, Auswahl
+// Ein Fenster fuer alles, was ueber MQTT-Discovery, Tasmota oder Zigbee2MQTT kommt und mehr als an/aus kann.
+// Zustand jede Sekunde neu; Schieber senden beim Loslassen, Knoepfe sofort.
+#include "../mqtt_disco.h"
+
+struct CtlWin {
+  std::string key;
+  PointCtl c;
+  lv_obj_t *overlay = nullptr, *card = nullptr, *state = nullptr, *val = nullptr, *slider = nullptr;
+  lv_obj_t *power = nullptr, *power_lbl = nullptr, *tgt = nullptr;
+  std::vector<lv_obj_t *> chips;
+  std::vector<std::string> chip_val;
+  lv_timer_t *tm = nullptr;
+  float num = NAN;          // Zahl bzw. Sollwert (zuletzt eingestellt)
+  uint32_t t_touch = 0;     // zuletzt bedient: Anzeige kurz nicht ueberschreiben
+};
+static CtlWin *s_cw = nullptr;
+
+static int cw_dec(float step) { return step >= 0.999f ? 0 : step >= 0.099f ? 1 : 2; }
+static std::string cw_numtxt(float v) {   // Befehlswert mit Punkt
+  char b[24];
+  snprintf(b, sizeof(b), "%.3f", v);
+  std::string s = b;
+  while (!s.empty() && s.back() == '0') s.pop_back();
+  if (!s.empty() && s.back() == '.') s.pop_back();
+  return s;
+}
+
+static void cw_send(char what, const std::string &v) {
+  if (!s_cw) return;
+  s_cw->t_touch = millis();
+  std::string err;
+  if (!panelsat_point_set(s_cw->key, what, v, &err)) ui_toast(err.empty() ? tr("Nicht möglich.") : err.c_str());
+}
+
+static void cw_refresh(bool force);
+
+static void cw_delete_cb(lv_event_t *e) {
+  CtlWin *w = (CtlWin *)lv_event_get_user_data(e);
+  if (w->tm) lv_timer_del(w->tm);
+  if (w == s_cw) s_cw = nullptr;
+  delete w;
+}
+static void cw_overlay_cb(lv_event_t *e) {
+  if (s_cw && lv_event_get_target(e) == lv_event_get_current_target(e)) lv_obj_del_async(s_cw->overlay);
+}
+static void cw_timer_cb(lv_timer_t *) { cw_refresh(false); }
+
+static lv_obj_t *cw_row(lv_obj_t *parent) {
+  lv_obj_t *r = lv_obj_create(parent);
+  ui_plain(r);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_style_pad_column(r, 10, 0);
+  lv_obj_set_style_pad_row(r, 10, 0);
+  return r;
+}
+
+// Knopf mit Text (translate = deutscher Text des Panels, sonst Text vom Geraet unveraendert)
+static lv_obj_t *cw_btn(lv_obj_t *parent, const std::string &txt, bool translate, lv_event_cb_t cb, intptr_t ud, bool grow) {
+  lv_obj_t *b = lv_obj_create(parent);
+  ui_plain(b);
+  lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_height(b, 56);
+  lv_obj_set_width(b, grow ? 0 : LV_SIZE_CONTENT);
+  if (grow) lv_obj_set_flex_grow(b, 1);
+  lv_obj_set_style_pad_hor(b, 20, 0);
+  lv_obj_set_style_radius(b, 28, 0);
+  lv_obj_set_style_bg_opa(b, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(b, C_FIELD, 0);
+  lv_obj_set_flex_flow(b, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(b, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_t *l = ui_label(b, "", F_BODY, C_TEXT);
+  if (translate) lv_label_set_text(l, txt.c_str());
+  else (lv_label_set_text)(l, txt.c_str());
+  lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, (void *)ud);
+  return b;
+}
+static void cw_btn_sel(lv_obj_t *b, bool sel) {
+  lv_obj_set_style_bg_color(b, sel ? C_AMBER : C_FIELD, 0);
+  lv_obj_t *l = lv_obj_get_child(b, 0);
+  if (l) lv_obj_set_style_text_color(l, sel ? C_INK : C_TEXT, 0);
+}
+
+static void cw_cover_cb(lv_event_t *e) { cw_send((char)(intptr_t)lv_event_get_user_data(e), ""); }
+
+static void cw_chip_cb(lv_event_t *e) {
+  if (!s_cw) return;
+  size_t i = (size_t)(intptr_t)lv_event_get_user_data(e);
+  if (i >= s_cw->chip_val.size()) return;
+  const std::string v = s_cw->chip_val[i];
+  cw_send(s_cw->c.ctl == SPC_SELECT ? 'v' : 'm', v);
+  s_cw->c.text = v;
+  for (size_t j = 0; j < s_cw->chips.size(); j++) cw_btn_sel(s_cw->chips[j], j == i);
+}
+
+static void cw_power_cb(lv_event_t *) {
+  if (!s_cw) return;
+  std::string err;
+  bool on = !s_cw->c.on;
+  s_cw->t_touch = millis();
+  if (!panelsat_switch(s_cw->key, on, &err)) {
+    ui_toast(err.c_str());
+    return;
+  }
+  s_cw->c.on = on;
+  cw_refresh(true);
+}
+
+// Schieber: Rollo-Position, Luefter-Prozent, Zahl (in Schritten)
+static float cw_slider_value(int v) {
+  const PointCtl &c = s_cw->c;
+  return c.ctl == SPC_NUMBER ? c.vmin + v * c.step : (float)v;
+}
+static void cw_show_slider_val(float v) {
+  if (!s_cw || !s_cw->val) return;
+  const PointCtl &c = s_cw->c;
+  std::string t = c.ctl == SPC_NUMBER ? ui_num(v, cw_dec(c.step), c.unit.c_str()) : std::to_string((int)v) + "\xE2\x80\xAF%";
+  (lv_label_set_text)(s_cw->val, t.c_str());
+}
+static void cw_slider_cb(lv_event_t *e) {
+  if (!s_cw) return;
+  float v = cw_slider_value(lv_slider_get_value(s_cw->slider));
+  s_cw->t_touch = millis();
+  cw_show_slider_val(v);
+  if (lv_event_get_code(e) != LV_EVENT_RELEASED) return;
+  if (s_cw->c.ctl == SPC_NUMBER) {
+    s_cw->num = v;
+    cw_send('v', cw_numtxt(v));
+  } else {
+    cw_send('p', std::to_string((int)v));
+  }
+}
+
+// − / +: Zahl bzw. Sollwert um einen Schritt
+static void cw_step_cb(lv_event_t *e) {
+  if (!s_cw) return;
+  int dir = (int)(intptr_t)lv_event_get_user_data(e);
+  PointCtl &c = s_cw->c;
+  float cur = !isnan(s_cw->num) ? s_cw->num : c.ctl == SPC_CLIMATE ? c.target : c.value;
+  if (isnan(cur)) cur = c.ctl == SPC_CLIMATE ? 20 : c.vmin;
+  float st = c.step > 0 ? c.step : 1;
+  float v = std::max(c.vmin, std::min(c.vmax, roundf((cur + dir * st) / st) * st));
+  s_cw->num = v;
+  s_cw->t_touch = millis();
+  if (c.ctl == SPC_CLIMATE) {
+    if (s_cw->tgt) (lv_label_set_text)(s_cw->tgt, ui_num(v, cw_dec(st), c.unit.c_str()).c_str());
+    cw_send('t', cw_numtxt(v));
+  } else {
+    if (s_cw->slider) lv_slider_set_value(s_cw->slider, (int)lroundf((v - c.vmin) / st), LV_ANIM_OFF);
+    cw_show_slider_val(v);
+    cw_send('v', cw_numtxt(v));
+  }
+}
+
+// Zeile − Wert +
+static lv_obj_t *cw_stepper(lv_obj_t *parent, lv_obj_t **val_out) {
+  lv_obj_t *r = lv_obj_create(parent);
+  ui_plain(r);
+  lv_obj_set_size(r, lv_pct(100), 64);
+  lv_obj_t *m = cw_btn(r, "\xE2\x88\x92", false, cw_step_cb, -1, false);
+  lv_obj_set_width(m, 88);
+  lv_obj_align(m, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t *p = cw_btn(r, "+", false, cw_step_cb, 1, false);
+  lv_obj_set_width(p, 88);
+  lv_obj_align(p, LV_ALIGN_RIGHT_MID, 0, 0);
+  *val_out = ui_label(r, "", F_TITLE, C_TEXT);
+  lv_obj_center(*val_out);
+  return r;
+}
+
+static std::string cw_state_text(const PointCtl &c) {
+  switch (c.ctl) {
+    case SPC_COVER:
+      if (c.moving > 0) return tr("öffnet …");
+      if (c.moving < 0) return tr("schließt …");
+      if (c.pos >= 0) return std::string(tr("Position")) + " " + std::to_string(c.pos) + "\xE2\x80\xAF%";
+      return c.on ? tr("Offen") : tr("Zu");
+    case SPC_CLIMATE: {
+      std::string s;
+      if (!isnan(c.value)) s = std::string(tr("Ist")) + " " + ui_num(c.value, c.unit == "%" ? 0 : 1, c.unit.c_str());
+      if (!c.action.empty()) s += (s.empty() ? "" : " · ") + mqd_mode_text(c.action);
+      else if (!c.has_mode) s += (s.empty() ? "" : " · ") + std::string(c.on ? tr("An") : tr("Aus"));
+      return s;
+    }
+    case SPC_FAN:
+      return std::string(c.on ? tr("An") : tr("Aus")) + (c.text.empty() ? "" : " · " + mqd_mode_text(c.text));
+    case SPC_SELECT:
+      return mqd_mode_text(c.text);
+    default:
+      return std::string();
+  }
+}
+
+static void cw_refresh(bool force) {
+  if (!s_cw) return;
+  PointCtl c;
+  if (!panelsat_point_ctl(s_cw->key, c)) return;
+  bool busy = millis() - s_cw->t_touch < 2500;   // gerade bedient: Rueckmeldung abwarten
+  if (busy && !force) {
+    c.on = s_cw->c.on;
+    c.text = s_cw->c.text;
+  }
+  s_cw->c.value = c.value;
+  s_cw->c.target = c.target;
+  s_cw->c.pos = c.pos;
+  s_cw->c.moving = c.moving;
+  s_cw->c.action = c.action;
+  s_cw->c.on = c.on;
+  s_cw->c.text = c.text;
+  if (s_cw->state) (lv_label_set_text)(s_cw->state, cw_state_text(c).c_str());
+  if (s_cw->power) {
+    lv_obj_set_style_bg_color(s_cw->power, c.on ? C_AMBER : C_FIELD, 0);
+    lv_obj_set_style_text_color(s_cw->power_lbl, c.on ? C_INK : C_TEXT, 0);
+    lv_label_set_text(s_cw->power_lbl, c.on ? "An" : "Aus");
+  }
+  if (!busy) {
+    s_cw->num = NAN;
+    if (s_cw->tgt && c.ctl == SPC_CLIMATE)
+      (lv_label_set_text)(s_cw->tgt, isnan(c.target) ? "–" : ui_num(c.target, cw_dec(c.step), c.unit.c_str()).c_str());
+    if (s_cw->slider && !lv_obj_has_state(s_cw->slider, LV_STATE_PRESSED)) {
+      float v = c.ctl == SPC_NUMBER ? c.value : (float)c.pos;
+      if (!isnan(v) && v >= (c.ctl == SPC_NUMBER ? c.vmin : 0)) {
+        int sv = c.ctl == SPC_NUMBER ? (int)lroundf((v - c.vmin) / (c.step > 0 ? c.step : 1)) : (int)v;
+        lv_slider_set_value(s_cw->slider, sv, LV_ANIM_OFF);
+        cw_show_slider_val(v);
+      }
+    }
+    for (size_t j = 0; j < s_cw->chips.size(); j++) cw_btn_sel(s_cw->chips[j], s_cw->chip_val[j] == c.text);
+  }
+}
+
+void ui_ctl_open(const std::string &key, const std::string &title) {
+  SatPoint p;
+  PointCtl c;
+  if (!panelsat_point_get(key, p) || !panelsat_point_ctl(key, c)) return;
+  if (s_cw) lv_obj_del(s_cw->overlay);
+  CtlWin *w = new CtlWin();
+  s_cw = w;
+  w->key = key;
+  w->c = c;
+  w->overlay = lv_obj_create(lv_layer_top());
+  ui_plain(w->overlay);
+  lv_obj_set_size(w->overlay, LV_HOR_RES, LV_VER_RES);
+  lv_obj_set_style_bg_color(w->overlay, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(w->overlay, LV_OPA_60, 0);
+  lv_obj_add_flag(w->overlay, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(w->overlay, cw_overlay_cb, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(w->overlay, cw_delete_cb, LV_EVENT_DELETE, w);
+
+  lv_obj_t *card = lv_obj_create(w->overlay);
+  w->card = card;
+  ui_plain(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_size(card, LV_MIN(600, LV_HOR_RES - 40), LV_SIZE_CONTENT);
+  lv_obj_set_style_max_height(card, LV_VER_RES - 40, 0);
+  lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(card, C_CARD, 0);
+  lv_obj_set_style_radius(card, 26, 0);
+  lv_obj_set_style_border_width(card, 1, 0);
+  lv_obj_set_style_border_color(card, C_LINE, 0);
+  lv_obj_set_style_pad_all(card, 28, 0);
+  lv_obj_set_style_pad_row(card, 20, 0);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_center(card);
+
+  lv_obj_t *t = ui_label(card, "", F_TITLE, C_TEXT);
+  (lv_label_set_text)(t, title.empty() ? p.name.c_str() : title.c_str());   // Geraetename: nicht uebersetzen
+  lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
+  lv_obj_set_width(t, lv_pct(100));
+  w->state = ui_label(card, "", F_BODY, C_TEXT2);
+
+  auto power_btn = [&]() {
+    w->power = lv_obj_create(card);
+    ui_plain(w->power);
+    lv_obj_add_flag(w->power, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_size(w->power, lv_pct(100), 64);
+    lv_obj_set_style_radius(w->power, 18, 0);
+    lv_obj_set_style_bg_opa(w->power, LV_OPA_COVER, 0);
+    lv_obj_add_event_cb(w->power, cw_power_cb, LV_EVENT_CLICKED, nullptr);
+    w->power_lbl = ui_label(w->power, "", F_BODY, C_TEXT);
+    lv_obj_center(w->power_lbl);
+  };
+  auto chips = [&](const char *icon, const char *head, bool translate) {
+    lv_obj_t *dummy;
+    section(card, icon, head, &dummy);
+    lv_obj_t *r = cw_row(card);
+    for (size_t i = 0; i < c.opts.size(); i++) {
+      std::string lbl = translate ? mqd_mode_text(c.opts[i]) : c.opts[i];
+      w->chips.push_back(cw_btn(r, lbl, false, cw_chip_cb, (intptr_t)i, false));
+      w->chip_val.push_back(c.opts[i]);
+    }
+  };
+
+  switch (c.ctl) {
+    case SPC_COVER: {
+      lv_obj_t *r = cw_row(card);
+      lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+      cw_btn(r, "Auf", true, cw_cover_cb, 'o', true);
+      if (c.has_stop) cw_btn(r, "Stopp", true, cw_cover_cb, 's', true);
+      cw_btn(r, "Zu", true, cw_cover_cb, 'c', true);
+      if (c.has_pos) {
+        lv_obj_t *box = section(card, ICON_UMBRELLA, "Position", &w->val);
+        w->slider = make_slider(box, 0, 100, cw_slider_cb, C_AMBER);
+      }
+      break;
+    }
+    case SPC_CLIMATE:
+      if (c.has_power) power_btn();
+      if (c.has_target) {
+        lv_obj_t *dummy;
+        section(card, c.unit == "%" ? ICON_DROP : ICON_THERMO, "Sollwert", &dummy);
+        cw_stepper(card, &w->tgt);
+      }
+      if (c.has_mode) chips(ICON_LIST, "Betriebsart", true);
+      break;
+    case SPC_FAN:
+      if (c.has_power) power_btn();
+      if (c.has_pos) {
+        lv_obj_t *box = section(card, ICON_FAN, "Stufe", &w->val);
+        w->slider = make_slider(box, 1, 100, cw_slider_cb, C_AMBER);
+      }
+      if (c.has_mode) chips(ICON_LIST, "Betriebsart", true);
+      break;
+    case SPC_NUMBER: {
+      float st = c.step > 0 ? c.step : 1;
+      int n = (int)lroundf((c.vmax - c.vmin) / st);
+      lv_obj_t *box = section(card, ICON_INFO, "Wert", &w->val);
+      if (n > 0 && n <= 2000) w->slider = make_slider(box, 0, n, cw_slider_cb, C_AMBER);
+      lv_obj_t *dummy;
+      cw_stepper(card, &dummy);
+      lv_obj_add_flag(dummy, LV_OBJ_FLAG_HIDDEN);   // Wert steht oben
+      break;
+    }
+    case SPC_SELECT:
+      chips(ICON_LIST, "Auswahl", false);
+      break;
+    default:
+      break;
+  }
+  cw_refresh(true);
+  if (c.ctl == SPC_NUMBER && w->val && !isnan(c.value)) cw_show_slider_val(c.value);
+  w->tm = lv_timer_create(cw_timer_cb, 1000, nullptr);
+}

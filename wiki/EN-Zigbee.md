@@ -7,6 +7,34 @@ Zigbee devices directly on the panel – **without Zigbee2MQTT and without a bro
 - **CrowPanel P4:** the module sits in the slot and uses **UART3 / GPIO 27/28** – don't use those pins for anything else ([Board info: CrowPanel Advanced 7"](EN-Board-CrowPanel-Advanced-7-P4)).
 - **Round panel 1.46":** connected to the UART socket on the back, see below.
 
+## What shows up on the panel *(beta)*
+
+The module identifies devices using the Zigbee2MQTT device database (about 4700 devices, over 800 of them Tuya). On the panel:
+
+| Device | On the panel |
+|---|---|
+| Lights, plugs, switches | tile to switch, dim, colour; power/energy also as separate values |
+| Sensors (temperature, humidity, pressure, illuminance, CO₂ …) | each value as its own tile |
+| Door/window contact | tile “closed/open” |
+| Motion, water, smoke, gas | tile “on/off” |
+| Cover / awning | tile, tap: open / stop / close and position |
+| Radiator thermostat | tile with current temperature, tap: setpoint −/+ and mode; temperature also as its own tile |
+| Lock | tile, unlocking only after confirmation |
+| Fan | tile, tap toggles, long press: speed |
+| Buttons, remotes | last action as a value (for rules) |
+| Adjustable values (numbers, selections) | control window with slider or list |
+
+All values are listed under **“Zigbee”** in the device list and can be used in rules and for Home Assistant.
+New sensors, covers and thermostats get a tile for their main value automatically when paired.
+Tuya devices (most covers and radiator thermostats) work with any module firmware; standard Zigbee covers,
+thermostats, locks and fans need **Zigbee module firmware 1.1.0 or later** (online flasher →
+“Funkmodul ESP32-H2 (Zigbee + Bluetooth)”, via the module's USB-C socket).
+
+**Aqara/Xiaomi** *(beta, not tested with an Aqara device)*: from module firmware 1.1.0 the manufacturer data of
+Aqara devices is read as well (battery, temperature/humidity/pressure, door contact, water leak, plug power) plus the
+clicks of Aqara buttons (single/double/triple/hold). Older Aqara devices sometimes drop off the network when routed
+through third-party routers – pair them close to the module.
+
 ## Radio channel *(beta)*
 
 By default the module picks a channel itself when it creates the network. Under **Settings → Zigbee → Radio channel**
@@ -18,9 +46,10 @@ channel needs Zigbee firmware 1.0.0 or later.
 ## H2 module as Bluetooth radio instead of Zigbee *(beta)*
 
 On the P4 the H2 module in the slot can take over the **panel's Bluetooth** instead of Zigbee – the Wi-Fi then has the
-C6 radio chip to itself. The module needs its own firmware (online flasher → Satelliten und Zubehör →
-"Bluetooth-Funkmodul ESP32-H2", via the module's USB-C socket). **Zigbee and Bluetooth module work only one at a
-time** – back to Zigbee with the Zigbee firmware. Setup: [RS485 → External Bluetooth module](EN-RS485).
+C6 radio chip to itself. The firmware "Funkmodul ESP32-H2 (Zigbee + Bluetooth)" 1.1.0 or newer contains both – flash
+it once, after that **the panel switches the module itself**: enable the BT module on the H2 slot and restart =
+Bluetooth, disable it and restart = Zigbee again. Both at the same time is not possible; paired Zigbee devices stay
+stored in the module. Setup: [RS485 → External Bluetooth module](EN-RS485).
 
 ## Wiring on the round panel
 

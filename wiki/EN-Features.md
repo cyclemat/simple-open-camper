@@ -10,7 +10,7 @@
   firmware update over Wi-Fi. Without a panel connection it starts with demo data.
 - 🔒 **Access password** for the editor and web interface – you set your own on first opening.
 - ⌨️ **Settings on the panel** with an on-screen keyboard (QWERTZ, ä ö ü ß).
-- 🌍 **UI in German, English, Spanish or French** – more languages are easy to add.
+- 🌍 **UI in German, English, Spanish or French** – ready-made for every panel in the online flasher (choose the language at the device), more languages are easy to add.
 - 🌙 **Screen saver**: dim, black (easiest on the LCD), dark clock or bouncing logo (your own PNG possible).
 - 💾 **Backup to SD card**: layout, names, all settings, sensors, logo and backgrounds.
 - 🕐 **Set the clock by hand** when there is no internet; otherwise via internet or browser.

@@ -393,6 +393,53 @@
 {", Laden aus", ", charging off"},  // src/bms.cpp:6316
 {", Entladen aus", ", discharging off"},  // src/bms.cpp:6317
 {"in Ordnung", "OK"},  // src/bms.cpp:6319
+{"Toilettenventil klemmt (Positionsschalter fehlen)", "Toilet valve stuck (position switches missing)"},  // src/bms_indus.inc:140
+{"Zerhacker blockiert", "Macerator blocked"},  // src/bms_indus.inc:141
+{"Toilettenventil klemmt", "Toilet valve stuck"},  // src/bms_indus.inc:142
+{"Spülwasser füllt nicht nach – Frischwasser prüfen", "Flush water does not refill – check fresh water"},  // src/bms_indus.inc:144
+{"Entleeren fertig", "Emptying finished"},  // src/bms_indus.inc:148
+{"Entleeren abgebrochen", "Emptying cancelled"},  // src/bms_indus.inc:148
+{"Entleeren mit Fehler abgebrochen", "Emptying stopped with an error"},  // src/bms_indus.inc:149
+{"Bereit für die Wintereinlagerung", "Ready for winter storage"},  // src/bms_indus.inc:151
+{"Einlagerung: alle Kartuschen entfernen", "Storage: remove all cartridges"},  // src/bms_indus.inc:151
+{"Einlagerung mit Fehler abgebrochen", "Storage stopped with an error"},  // src/bms_indus.inc:153
+{"Einlagerung abgebrochen", "Storage cancelled"},  // src/bms_indus.inc:153
+{"Grauwasser-Sensor nicht angeschlossen", "Grey water sensor not connected"},  // src/bms_indus.inc:155
+{"Schwarzwasser-Sensor nicht angeschlossen", "Black water sensor not connected"},  // src/bms_indus.inc:155
+{"Frischwasser-Sensor nicht angeschlossen", "Fresh water sensor not connected"},  // src/bms_indus.inc:156
+{"Grauwassertank fast voll", "Grey water tank almost full"},  // src/bms_indus.inc:157
+{"Grauwassertank voll", "Grey water tank full"},  // src/bms_indus.inc:157
+{"Schwarzwassertank fast voll", "Black water tank almost full"},  // src/bms_indus.inc:158
+{"Schwarzwassertank voll", "Black water tank full"},  // src/bms_indus.inc:158
+{"Keine Verbindung zum Tankmodul", "No connection to the tank module"},  // src/bms_indus.inc:159
+{"Keine Verbindung zum Dosiermodul", "No connection to the dosing module"},  // src/bms_indus.inc:159
+{"Keine Verbindung zum Frischwasser-Sensor", "No connection to the fresh water sensor"},  // src/bms_indus.inc:160
+{"Keine Verbindung zum Bedienfeld", "No connection to the control panel"},  // src/bms_indus.inc:160
+{"Keine Verbindung zum Entsorgungsmodul", "No connection to the discharge module"},  // src/bms_indus.inc:161
+{"Batteriespannung zu niedrig", "Battery voltage too low"},  // src/bms_indus.inc:162
+{"Frost – iNDUS gesperrt", "Frost – iNDUS locked"},  // src/bms_indus.inc:164
+{"Neue Kartusche eingesetzt", "New cartridge inserted"},  // src/bms_indus.inc:175
+{"Kartusche fehlt", "Cartridge missing"},  // src/bms_indus.inc:175
+{"Kartusche im falschen Steckplatz", "Cartridge in the wrong slot"},  // src/bms_indus.inc:175
+{"Kartusche leer", "Cartridge empty"},  // src/bms_indus.inc:176
+{"Kartusche fast leer", "Cartridge almost empty"},  // src/bms_indus.inc:176
+{"Kartuschen passen nicht zusammen", "Cartridges do not match"},  // src/bms_indus.inc:176
+{"Meldung ", "Message "},  // src/bms_indus.inc:183
+{"BrightEMS", "BrightEMS"},  // src/bms_ps.inc:373
+{"TZ", "TZ"},  // src/bms_ps.inc:710
+{"Token erneuern", "Renew token"},  // src/bms_ps.inc:1364
+{"Geraetefehler", "Device error"},  // src/bms_ps.inc:1364
+{"an ein anderes Konto gebunden", "bound to another account"},  // src/bms_ps.inc:1364
+{"erst in der App einrichten", "set it up in the app first"},  // src/bms_ps.inc:1365
+{"Sendefehler", "Send error"},  // src/bms_ps.inc:1365
+{"falscher Schluessel (Benutzer-ID?)", "wrong key (user ID?)"},  // src/bms_ps.inc:1365
+{"zu viele Geraete", "too many devices"},  // src/bms_ps.inc:1366
+{"Content-Type", "Content-Type"},  // src/bms_ps.inc:1455
+{"Accept", "Accept"},  // src/bms_ps.inc:1456
+{"EcoFlow-Server antwortet mit Fehler ", "EcoFlow server replied with error "},  // src/bms_ps.inc:1475
+{"EcoFlow-Server nicht erreichbar", "EcoFlow server not reachable"},  // src/bms_ps.inc:1475
+{"Angemeldet, Benutzer-ID gespeichert", "Signed in, user ID saved"},  // src/bms_ps.inc:1480
+{"Keine Benutzer-ID erhalten", "No user ID received"},  // src/bms_ps.inc:1484
 {"Daly", "Daly"},  // src/bms_wire.cpp:9
 {"kein Touch erkannt", "no touch detected"},  // src/board.cpp:29
 {" 0x%02X", " 0x%02X"},  // src/board.cpp:290
@@ -773,9 +820,7 @@
 {"Hymer", "Hymer"},  // src/hymer.h:24
 {"Basic ZWhnLXByb2QtbW9iaWxlLWFwcC10ZWNobmljYWwtdXNlcjpaez96Ois3bVFhNXZAb2VlNV0lZEVeUSpxeDh9WXIoYWw1eFNUaC05LERdYm48OzhWbzh1PGclc8OcLShOMyV5", "Basic ZWhnLXByb2QtbW9iaWxlLWFwcC10ZWNobmljYWwtdXNlcjpaez96Ois3bVFhNXZAb2VlNV0lZEVeUSpxeDh9WXIoYWw1eFNUaC05LERdYm48OzhWbzh1PGclc8OcLShOMyV5"},  // src/hymer_cloud.cpp:24
 {"Melde mich beim Hymer-Konto an …", "Logging in to the Hymer account …"},  // src/hymer_cloud.cpp:132
-{"Accept", "Accept"},  // src/hymer_cloud.cpp:135
 {"application/json, text/plain, */*", "application/json, text/plain, */*"},  // src/hymer_cloud.cpp:135
-{"Content-Type", "Content-Type"},  // src/hymer_cloud.cpp:136
 {"Authorization", "Authorization"},  // src/hymer_cloud.cpp:137
 {"User-Agent", "User-Agent"},  // src/hymer_cloud.cpp:138
 {"Hymer-Server nicht erreichbar – ist das WLAN mit Internet verbunden?", "Hymer server not reachable – is the Wi-Fi connected to the internet?"},  // src/hymer_cloud.cpp:141
@@ -817,39 +862,42 @@
 {"TLS: SCU meldet Fehler %d", "TLS: SCU reports error %d"},  // src/hymer_tls.cpp:321
 {"TLS: Nachricht zu groß", "TLS: message too large"},  // src/hymer_tls.cpp:332
 {"TLS: Datenstrom kaputt", "TLS: data stream broken"},  // src/hymer_tls.cpp:358
-{"MPU-6050 am Stecker CN1", "MPU-6050 on connector CN1"},  // src/level.cpp:119
-{"Satellit ", "Satellite "},  // src/level.cpp:128
-{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:128
-{"Ruuvi ", "Ruuvi "},  // src/level.cpp:133
-{"Wasserwaage ist ausgeschaltet.", "Spirit level is switched off."},  // src/level.cpp:240
-{"Der Sensor liefert gerade keinen Wert.", "The sensor is not sending a value right now."},  // src/level.cpp:243
-{"Sensor wurde gerade gewechselt.", "The sensor was just changed."},  // src/level.cpp:252
-{"Abgebrochen.", "Cancelled."},  // src/level.cpp:271
-{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Now drive both front wheels onto the ramps (or raise the front another way), then “Next”."},  // src/level.cpp:283
-{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Now wind the jockey wheel up a good bit (drawbar up), then “Next”."},  // src/level.cpp:284
-{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Hardly any tilt measured – please raise the front a bit more and press “Next” again."},  // src/level.cpp:289
-{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: drive only the right wheels onto ramps, then “Next” – or “Done”."},  // src/level.cpp:296
-{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: raise the right side (stabiliser/ramp), then “Next” – or “Done”."},  // src/level.cpp:297
-{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Hardly any sideways tilt measured – please raise the right side a bit more."},  // src/level.cpp:302
-{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Done – the mounting orientation is set. Level the vehicle again and set the zero point if needed."},  // src/level.cpp:307
-{"Fertig – die Einbaulage ist eingestellt.", "Done – the mounting orientation is set."},  // src/level.cpp:312
-{"Bitte den Assistenten neu starten.", "Please start the wizard again."},  // src/level.cpp:314
-{"Wasserwaage", "Spirit level"},  // src/level.cpp:333
-{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "No sensor selected – set it up in the web interface."},  // src/level.cpp:341
-{"Sensor liefert keine Neigung.", "Sensor does not report tilt."},  // src/level.cpp:345
-{"Ausgerichtet", "Level"},  // src/level.cpp:364
-{"Rechts ", "Right side "},  // src/level.cpp:367
-{"Links ", "Left side "},  // src/level.cpp:367
-{" anheben", " up"},  // src/level.cpp:367
-{"Stützrad ", "Jockey wheel "},  // src/level.cpp:369
-{" hoch", " up"},  // src/level.cpp:370
-{" runter", " down"},  // src/level.cpp:370
-{"Vorne rechts", "Front right"},  // src/level.cpp:385
-{"Vorne links", "Front left"},  // src/level.cpp:385
-{"Hinten rechts", "Rear right"},  // src/level.cpp:385
-{"Hinten links", "Rear left"},  // src/level.cpp:385
-{" – Keile zu klein", " – ramps too small"},  // src/level.cpp:389
-{" auffahren", " onto the ramp"},  // src/level.cpp:389
+{"MPU-6050 am Stecker CN1", "MPU-6050 on connector CN1"},  // src/level.cpp:130
+{"MPU-6050 (Sensoren am Kabel)", "MPU-6050 (wired sensors)"},  // src/level.cpp:132
+{"Satellit ", "Satellite "},  // src/level.cpp:141
+{" (MPU-6050)", " (MPU-6050)"},  // src/level.cpp:141
+{"Ruuvi ", "Ruuvi "},  // src/level.cpp:146
+{"Wasserwaage ist ausgeschaltet.", "Spirit level is switched off."},  // src/level.cpp:257
+{"Der Sensor liefert gerade keinen Wert.", "The sensor is not sending a value right now."},  // src/level.cpp:260
+{"Sensor wurde gerade gewechselt.", "The sensor was just changed."},  // src/level.cpp:269
+{"Abgebrochen.", "Cancelled."},  // src/level.cpp:288
+{"Jetzt mit beiden Vorderrädern auf die Keile fahren (oder die Front anders anheben), dann „Weiter“.", "Now drive both front wheels onto the ramps (or raise the front another way), then “Next”."},  // src/level.cpp:300
+{"Jetzt das Stützrad ein gutes Stück hochkurbeln (Deichsel hoch), dann „Weiter“.", "Now wind the jockey wheel up a good bit (drawbar up), then “Next”."},  // src/level.cpp:301
+{"Kaum Neigung gemessen – die Front bitte etwas mehr anheben und noch einmal „Weiter“.", "Hardly any tilt measured – please raise the front a bit more and press “Next” again."},  // src/level.cpp:306
+{"Längs passt jetzt. Optional: nur mit den rechten Rädern auf Keile fahren, dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: drive only the right wheels onto ramps, then “Next” – or “Done”."},  // src/level.cpp:313
+{"Längs passt jetzt. Optional: die rechte Seite anheben (Hubstütze/Keil), dann „Weiter“ – oder „Fertig“.", "Front/back is set now. Optional: raise the right side (stabiliser/ramp), then “Next” – or “Done”."},  // src/level.cpp:314
+{"Kaum Neigung zur Seite gemessen – die rechte Seite bitte etwas mehr anheben.", "Hardly any sideways tilt measured – please raise the right side a bit more."},  // src/level.cpp:319
+{"Fertig – die Einbaulage ist eingestellt. Jetzt wieder gerade hinstellen und bei Bedarf den Nullpunkt setzen.", "Done – the mounting orientation is set. Level the vehicle again and set the zero point if needed."},  // src/level.cpp:324
+{"Fertig – die Einbaulage ist eingestellt.", "Done – the mounting orientation is set."},  // src/level.cpp:329
+{"Bitte den Assistenten neu starten.", "Please start the wizard again."},  // src/level.cpp:331
+{"Wasserwaage", "Spirit level"},  // src/level.cpp:350
+{"Kein Sensor gewählt – in der Weboberfläche einstellen.", "No sensor selected – set it up in the web interface."},  // src/level.cpp:358
+{"Sensor liefert keine Neigung.", "Sensor does not report tilt."},  // src/level.cpp:362
+{"MPU-6050 antwortet nicht – Anschluss prüfen (Einstellungen → Sensoren → Sensoren am Kabel).", "MPU-6050 does not respond – check the wiring (Settings → Sensors → Wired sensors)."},  // src/level.cpp:368
+{"Erst in den Einstellungen unter Sensoren → Sensoren am Kabel einen MPU-6050 anlegen.", "First add an MPU-6050 in the settings under Sensors → Wired sensors."},  // src/level.cpp:369
+{"Ausgerichtet", "Level"},  // src/level.cpp:386
+{"Rechts ", "Right side "},  // src/level.cpp:389
+{"Links ", "Left side "},  // src/level.cpp:389
+{" anheben", " up"},  // src/level.cpp:389
+{"Stützrad ", "Jockey wheel "},  // src/level.cpp:391
+{" hoch", " up"},  // src/level.cpp:392
+{" runter", " down"},  // src/level.cpp:392
+{"Vorne rechts", "Front right"},  // src/level.cpp:407
+{"Vorne links", "Front left"},  // src/level.cpp:407
+{"Hinten rechts", "Rear right"},  // src/level.cpp:407
+{"Hinten links", "Rear left"},  // src/level.cpp:407
+{" – Keile zu klein", " – ramps too small"},  // src/level.cpp:411
+{" auffahren", " onto the ramp"},  // src/level.cpp:411
 {"MPU-6050 nicht gefunden – Anschluss an CN1 prüfen (SDA = GPIO 27, SCL = GPIO 22).", "MPU-6050 not found – check the wiring on CN1 (SDA = GPIO 27, SCL = GPIO 22)."},  // src/level_mpu.cpp:79
 {"MPU-6050 antwortet nicht mehr.", "MPU-6050 no longer responds."},  // src/level_mpu.cpp:87
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "This port is already in use (Hobby or Votronic)"},  // src/lin_heat.cpp:117
@@ -947,9 +995,95 @@
 {"Leer und voll liegen zu dicht beieinander", "Empty and full are too close together"},  // src/mopeka.cpp:672
 {"Ungültiger Inhalt", "Invalid capacity"},  // src/mopeka.cpp:673
 {"Sensor nicht gefunden", "Sensor not found"},  // src/mopeka.cpp:683
-{"MQTT-Gerät", "MQTT device"},  // src/mqtt_disco.cpp:265
-{"OFF", "OFF"},  // src/mqtt_disco.cpp:276
-{"Nicht verbunden.", "Not connected."},  // src/mqtt_disco.cpp:498
+{"None", ""},  // src/mqtt_disco.cpp:563
+{"MQTT-Gerät", "MQTT device"},  // src/mqtt_disco.cpp:802
+{"OFF", "OFF"},  // src/mqtt_disco.cpp:829
+{"LWT", ""},  // src/mqtt_disco.cpp:1043
+{"{{ value_json.", ""},  // src/mqtt_disco.cpp:1103
+{"Dimmer", ""},  // src/mqtt_disco.cpp:1109
+{"{{ value_json.Dimmer }}", ""},  // src/mqtt_disco.cpp:1110
+{"CT", ""},  // src/mqtt_disco.cpp:1113
+{"{{ value_json.CT }}", ""},  // src/mqtt_disco.cpp:1114
+{"HSBColor", ""},  // src/mqtt_disco.cpp:1118
+{"{{ value_json.HSBColor }}", ""},  // src/mqtt_disco.cpp:1119
+{"Shutter", ""},  // src/mqtt_disco.cpp:1130
+{"Rollo", "Cover"},  // src/mqtt_disco.cpp:1135
+{"ShutterOpen", ""},  // src/mqtt_disco.cpp:1136
+{"ShutterClose", ""},  // src/mqtt_disco.cpp:1137
+{"ShutterStop", ""},  // src/mqtt_disco.cpp:1138
+{"ShutterPosition", ""},  // src/mqtt_disco.cpp:1139
+{".Position }}", ""},  // src/mqtt_disco.cpp:1142
+{".Direction }}", ""},  // src/mqtt_disco.cpp:1143
+{"{{ value_json.StatusSNS.", ""},  // src/mqtt_disco.cpp:1145
+{"Temperature", ""},  // src/mqtt_disco.cpp:1165
+{"DewPoint", ""},  // src/mqtt_disco.cpp:1166
+{"Taupunkt", "Dew point"},  // src/mqtt_disco.cpp:1166
+{"Humidity", ""},  // src/mqtt_disco.cpp:1167
+{"Pressure", ""},  // src/mqtt_disco.cpp:1168
+{"SeaPressure", ""},  // src/mqtt_disco.cpp:1169
+{"Luftdruck (Meereshöhe)", "Air pressure (sea level)"},  // src/mqtt_disco.cpp:1169
+{"Illuminance", ""},  // src/mqtt_disco.cpp:1170
+{"Helligkeit", "Brightness"},  // src/mqtt_disco.cpp:1170
+{"CarbonDioxide", ""},  // src/mqtt_disco.cpp:1171
+{"CO₂", "CO₂"},  // src/mqtt_disco.cpp:1171
+{"eCO2", ""},  // src/mqtt_disco.cpp:1172
+{"VOC", "VOC"},  // src/mqtt_disco.cpp:1173
+{"Voltage", ""},  // src/mqtt_disco.cpp:1174
+{"Current", ""},  // src/mqtt_disco.cpp:1175
+{"Power", ""},  // src/mqtt_disco.cpp:1176
+{"ApparentPower", ""},  // src/mqtt_disco.cpp:1177
+{"Scheinleistung", "Apparent power"},  // src/mqtt_disco.cpp:1177
+{"VA", ""},  // src/mqtt_disco.cpp:1177
+{"ReactivePower", ""},  // src/mqtt_disco.cpp:1178
+{"Blindleistung", "Reactive power"},  // src/mqtt_disco.cpp:1178
+{"Factor", ""},  // src/mqtt_disco.cpp:1179
+{"Leistungsfaktor", "Power factor"},  // src/mqtt_disco.cpp:1179
+{"Frequency", ""},  // src/mqtt_disco.cpp:1180
+{"Today", ""},  // src/mqtt_disco.cpp:1181
+{"Energie heute", "Energy today"},  // src/mqtt_disco.cpp:1181
+{"kWh", "kWh"},  // src/mqtt_disco.cpp:1181
+{"Yesterday", ""},  // src/mqtt_disco.cpp:1182
+{"Energie gestern", "Energy yesterday"},  // src/mqtt_disco.cpp:1182
+{"Total", ""},  // src/mqtt_disco.cpp:1183
+{"Energie gesamt", "Energy total"},  // src/mqtt_disco.cpp:1183
+{"Distance", ""},  // src/mqtt_disco.cpp:1184
+{"Entfernung", "Distance"},  // src/mqtt_disco.cpp:1184
+{"Moisture", ""},  // src/mqtt_disco.cpp:1185
+{"Feuchte", "Moisture"},  // src/mqtt_disco.cpp:1185
+{"Weight", ""},  // src/mqtt_disco.cpp:1186
+{"PM2.5", ""},  // src/mqtt_disco.cpp:1187
+{"Feinstaub PM10", "Particulates PM10"},  // src/mqtt_disco.cpp:1188
+{"{{ value_json", ""},  // src/mqtt_disco.cpp:1197
+{"{{ value_json.StatusSNS", ""},  // src/mqtt_disco.cpp:1198
+{"Gerätetemperatur", "Device temperature"},  // src/mqtt_disco.cpp:1268
+{"Bodenfeuchte", "Soil moisture"},  // src/mqtt_disco.cpp:1270
+{"Energie", "Energy"},  // src/mqtt_disco.cpp:1276
+{"Kontakt", "Contact"},  // src/mqtt_disco.cpp:1282
+{"Anwesenheit", "Presence"},  // src/mqtt_disco.cpp:1284
+{"Wasser", "Water"},  // src/mqtt_disco.cpp:1285
+{"Rauch", "Smoke"},  // src/mqtt_disco.cpp:1286
+{"Gas", "Gas"},  // src/mqtt_disco.cpp:1287
+{"Vibration", "Vibration"},  // src/mqtt_disco.cpp:1288
+{"Sabotage", "Tamper"},  // src/mqtt_disco.cpp:1289
+{"Akku schwach", "Battery low"},  // src/mqtt_disco.cpp:1290
+{"Aktion", "Action"},  // src/mqtt_disco.cpp:1291
+{"\": \"{{ value }}\"}", ""},  // src/mqtt_disco.cpp:1325
+{"\": {{ value }}}", ""},  // src/mqtt_disco.cpp:1326
+{"Schloss", "Lock"},  // src/mqtt_disco.cpp:1430
+{"Thermostat", "Thermostat"},  // src/mqtt_disco.cpp:1439
+{"Lüfter", "Fan"},  // src/mqtt_disco.cpp:1468
+{"öffnet …", "opening …"},  // src/mqtt_disco.cpp:1873
+{"schließt …", "closing …"},  // src/mqtt_disco.cpp:1874
+{"verriegelt …", "locking …"},  // src/mqtt_disco.cpp:1894
+{"entriegelt …", "unlocking …"},  // src/mqtt_disco.cpp:1895
+{"Das kann dieses Gerät nicht.", "This device can't do that."},  // src/mqtt_disco.cpp:1917
+{"Nicht verbunden.", "Not connected."},  // src/mqtt_disco.cpp:1921
+{"Gerät nicht gefunden.", "Device not found."},  // src/mqtt_disco.cpp:1928
+{"{\"state\":\"ON\"", ""},  // src/mqtt_disco.cpp:1932
+{"{\"state\":\"ON\"}", ""},  // src/mqtt_disco.cpp:1949
+{"{\"state\":\"OFF\"}", ""},  // src/mqtt_disco.cpp:1949
+{"Dieser Schalter ist nicht dimmbar.", "This switch cannot be dimmed."},  // src/mqtt_disco.cpp:2031
+{"Text zu kurz.", "Text too short."},  // src/mqtt_disco.cpp:2214
 {"Kraftstoff %d", "Fuel %d"},  // src/n2k.cpp:186
 {"Frischwasser %d", "Fresh water %d"},  // src/n2k.cpp:187
 {"Grauwasser %d", "Grey water %d"},  // src/n2k.cpp:188
@@ -1066,30 +1200,27 @@
 {", Bluetooth", ", Bluetooth"},  // src/panelsat.cpp:653
 {", RS485", ", RS485"},  // src/panelsat.cpp:654
 {"Satellit unbekannt.", "Unknown satellite."},  // src/panelsat.cpp:750
-{"Dieser Schalter ist nicht dimmbar.", "This switch cannot be dimmed."},  // src/panelsat.cpp:754
 {"Der Satellit ist gerade nicht erreichbar.", "The satellite is currently not reachable."},  // src/panelsat.cpp:780
 {"Senden fehlgeschlagen.", "Sending failed."},  // src/panelsat.cpp:798
 {"Dieses Licht kann das nicht.", "This light cannot do that."},  // src/panelsat.cpp:833
-{"Gerät nicht gefunden.", "Device not found."},  // src/panelsat.cpp:969
 {"Befehl zu lang.", "Command too long."},  // src/panelsat.cpp:990
 {"GX", "GX"},  // src/panelsat.cpp:1121
-{"Klemme", "Terminal"},  // src/panelsat.cpp:1208
-{" DI", " DI"},  // src/panelsat.cpp:1245
-{"nicht lesbar", "not readable"},  // src/panelsat.cpp:1252
-{" DO", " DO"},  // src/panelsat.cpp:1262
-{"Hobby ist gerade nicht verbunden.", "Hobby is not connected right now."},  // src/panelsat.cpp:1403
-{"Warm-/Kaltweiß", "Warm/cold white"},  // src/panelsat.cpp:1435
-{"RGB", "RGB"},  // src/panelsat.cpp:1435
-{"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby is not connected right now (main switch only via cable)."},  // src/panelsat.cpp:1493
-{"Der GX ist nicht verbunden oder das Relais steht nicht auf „manuell“.", "The GX is not connected or the relay is not set to \"manual\"."},  // src/panelsat.cpp:1499
-{"Hymer ist gerade nicht verbunden.", "Hymer is not connected right now."},  // src/panelsat.cpp:1506
-{"Klemme (Ein-/Ausgänge)", "Terminal (inputs/outputs)"},  // src/panelsat.cpp:1515
-{" (RS485)", " (RS485)"},  // src/panelsat.cpp:1521
-{" (HA)", " (HA)"},  // src/panelsat.cpp:1528
-{" (MQTT)", " (MQTT)"},  // src/panelsat.cpp:1535
-{"Victron GX (MQTT)", "Victron GX (MQTT)"},  // src/panelsat.cpp:1537
-{"Hymer Connect (Bluetooth)", "Hymer Connect (Bluetooth)"},  // src/panelsat.cpp:1538
-{"Hobby (Bluetooth/CI-BUS)", "Hobby (Bluetooth/CI-BUS)"},  // src/panelsat.cpp:1539
+{"Klemme", "Terminal"},  // src/panelsat.cpp:1225
+{" DI", " DI"},  // src/panelsat.cpp:1262
+{"nicht lesbar", "not readable"},  // src/panelsat.cpp:1269
+{" DO", " DO"},  // src/panelsat.cpp:1279
+{"Hobby ist gerade nicht verbunden.", "Hobby is not connected right now."},  // src/panelsat.cpp:1429
+{"Warm-/Kaltweiß", "Warm/cold white"},  // src/panelsat.cpp:1473
+{"RGB", "RGB"},  // src/panelsat.cpp:1473
+{"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby is not connected right now (main switch only via cable)."},  // src/panelsat.cpp:1560
+{"Der GX ist nicht verbunden oder das Relais steht nicht auf „manuell“.", "The GX is not connected or the relay is not set to \"manual\"."},  // src/panelsat.cpp:1566
+{"Hymer ist gerade nicht verbunden.", "Hymer is not connected right now."},  // src/panelsat.cpp:1573
+{"Klemme (Ein-/Ausgänge)", "Terminal (inputs/outputs)"},  // src/panelsat.cpp:1582
+{" (RS485)", " (RS485)"},  // src/panelsat.cpp:1588
+{" (HA)", " (HA)"},  // src/panelsat.cpp:1595
+{"Victron GX (MQTT)", "Victron GX (MQTT)"},  // src/panelsat.cpp:1606
+{"Hymer Connect (Bluetooth)", "Hymer Connect (Bluetooth)"},  // src/panelsat.cpp:1607
+{"Hobby (Bluetooth/CI-BUS)", "Hobby (Bluetooth/CI-BUS)"},  // src/panelsat.cpp:1608
 {"WLAN ist am Panel aus – Satelliten lassen sich nur mit WLAN einrichten.", "Wi-Fi is off on the panel – satellites can only be set up with Wi-Fi."},  // src/panelsat_pair.cpp:117
 {"Am Panel ist noch kein Camp-WLAN eingerichtet.", "No campsite Wi-Fi set up on the panel yet."},  // src/panelsat_pair.cpp:119
 {"Es wird gerade schon ein Satellit eingerichtet.", "A satellite is already being set up."},  // src/panelsat_pair.cpp:149
@@ -1199,7 +1330,6 @@
 {"Last Strom", "Load current"},  // src/rs485.cpp:2020
 {"Last Leistung", "Load power"},  // src/rs485.cpp:2021
 {"Ertrag heute", "Yield today"},  // src/rs485.cpp:2022
-{"kWh", "kWh"},  // src/rs485.cpp:2022
 {"Ausgang Spannung", "Output voltage"},  // src/rs485.cpp:2023
 {"Ausgang Strom", "Output current"},  // src/rs485.cpp:2024
 {"Ausgang Leistung", "Output power"},  // src/rs485.cpp:2025
@@ -1267,7 +1397,7 @@
 {"RV-C", "RV-C"},  // src/rvc.h:15
 {"SOC-SAT-PAIR-ENC", "SOC-SAT-PAIR-ENC"},  // src/sat_pair_crypto.h:82
 {"SOC-SAT-PAIR-MAC", "SOC-SAT-PAIR-MAC"},  // src/sat_pair_crypto.h:83
-{"SOC-FW-TAG:", ""},  // src/sat_proto.h:197
+{"SOC-FW-TAG:", ""},  // src/sat_proto.h:224
 {"nicht geprüft", "not checked"},  // src/sdcard.cpp:25
 {"kein Kartenleser", "no card reader"},  // src/sdcard.cpp:35
 {"Karte nicht lesbar (FAT32 oder exFAT nötig)", "Card not readable (FAT32 or exFAT required)"},  // src/sdcard.cpp:53
@@ -1374,7 +1504,6 @@
 {"startet …", "starting …"},  // src/tailscale.cpp:192
 {"Tailscale ", "Tailscale "},  // src/tailscale.cpp:232
 {" Geräte)", " devices)"},  // src/tailscale.cpp:232
-{"Gas", "Gas"},  // src/thetford.cpp:173
 {"Störung Gas", "Gas fault"},  // src/thetford.cpp:181
 {"Störung 12-V-Heizung", "12 V heater fault"},  // src/thetford.cpp:182
 {"Störung 12 V", "12 V fault"},  // src/thetford.cpp:183
@@ -1673,57 +1802,70 @@
 {"Sensoren", "Sensors"},  // src/wsens.h:9
 {"Noch keine Geräteliste empfangen", "No device list received yet"},  // src/z2m.cpp:80
 {"Geräteliste empfangen (%u KB), wird ausgewertet …", "Device list received (%u KB), processing …"},  // src/z2m.cpp:213
-{"Zugang abgelehnt – Benutzer/Passwort prüfen", "Access denied – check user/password"},  // src/z2m.cpp:342
-{"Verbindung vom Broker abgelehnt", "Connection refused by the broker"},  // src/z2m.cpp:343
-{"Broker %s:%u nicht erreichbar", "Broker %s:%u not reachable"},  // src/z2m.cpp:345
-{"zu groß", "too large"},  // src/z2m.cpp:356
-{"zu wenig Speicher", "not enough memory"},  // src/z2m.cpp:362
-{"Geräteliste %s (%u KB, frei %u KB)", "Device list %s (%u KB, free %u KB)"},  // src/z2m.cpp:371
-{"MQTT ausgeschaltet", "MQTT switched off"},  // src/z2m.cpp:413
-{"%u Geräte mit Lampe/Schalter aus dem Zwischenspeicher – im Editor neu laden", "%u devices with light/switch from the cache – reload in the editor"},  // src/z2m.cpp:591
-{"Geräteliste nicht lesbar (%s, %u KB)", "Device list not readable (%s, %u KB)"},  // src/z2m.cpp:630
-{", einige ohne Gerätedefinition", ", some without device definition"},  // src/z2m.cpp:725
-{"Geräteliste wird geholt …", "Fetching device list …"},  // src/z2m.cpp:785
-{"Warte, bis sich der Hub mit dem Panel-WLAN verbindet …", "Waiting for the hub to connect to the panel Wi-Fi …"},  // src/z2m.cpp:828
-{"Suche MQTT-Broker im Panel-WLAN …", "Looking for MQTT broker in the panel Wi-Fi …"},  // src/z2m.cpp:831
-{"Kein Broker im Panel-WLAN gefunden – läuft Mosquitto auf dem Hub?", "No broker found in the panel Wi-Fi – is Mosquitto running on the hub?"},  // src/z2m.cpp:838
-{"Warte auf WLAN …", "Waiting for Wi-Fi …"},  // src/z2m.cpp:845
-{"Keine Geräteliste unter „%s/bridge/devices“ – Basis-Topic prüfen", "No device list at “%s/bridge/devices” – check the base topic"},  // src/z2m.cpp:850
-{"Keine Verbindung zu MQTT", "No connection to MQTT"},  // src/z2m.cpp:1202
-{"Name darf nicht leer sein", "Name must not be empty"},  // src/z2m.cpp:1206
-{"Die Zeichen # und + sind nicht erlaubt", "The characters # and + are not allowed"},  // src/z2m.cpp:1207
-{"Name darf nicht auf /Zahl enden", "Name must not end with /number"},  // src/z2m.cpp:1211
-{"Gerät nicht gefunden", "Device not found"},  // src/z2m.cpp:1218
-{"Modul gestartet", "Module started"},  // src/zb_direct.cpp:121
-{"Geraet angemeldet: ", "Device joined:"},  // src/zb_direct.cpp:155
-{" (bekannt)", " (known)"},  // src/zb_direct.cpp:155
-{" – wird abgefragt", " – being queried"},  // src/zb_direct.cpp:155
-{"Geraet abgemeldet: ", "Device left:"},  // src/zb_direct.cpp:165
-{"Nicht gesetzt: ", "Not set:"},  // src/zb_direct.cpp:206
-{"Treiber: ", "Driver:"},  // src/zb_direct.cpp:227
-{"Kein Treiber gefunden", "No driver found"},  // src/zb_direct.cpp:231
-{"Anlernen offen (", "Pairing open ("},  // src/zb_direct.cpp:236
-{"Anlernen geschlossen", "Pairing closed"},  // src/zb_direct.cpp:236
-{" % rF", " % rh"},  // src/zb_direct.cpp:471
-{" lx", " lx"},  // src/zb_direct.cpp:473
-{"kurz", "short"},  // src/zb_direct.cpp:483
-{"doppelt", "double"},  // src/zb_direct.cpp:483
-{"lang", "long"},  // src/zb_direct.cpp:483
-{"Taste ", "Button"},  // src/zb_direct.cpp:484
-{"An", "On"},  // src/zb_direct.cpp:494
-{"zu", "closed"},  // src/zb_direct.cpp:498
-{"ruhig", "calm"},  // src/zb_direct.cpp:499
-{"Wasser!", "Water!"},  // src/zb_direct.cpp:500
-{"trocken", "dry"},  // src/zb_direct.cpp:500
-{"Werte", "Values"},  // src/zb_direct.cpp:546
-{"Netz wird neu gebildet", "Network is being rebuilt"},  // src/zb_direct.cpp:618
-{"Zigbee: Anlernen %d s angefordert", "Zigbee: pairing %d s requested"},  // src/zb_direct.cpp:904
-{"Zigbee: Anlernen schliessen", "Zigbee: close pairing"},  // src/zb_direct.cpp:904
-{"Zigbee: Zustaende angefordert", "Zigbee: states requested"},  // src/zb_direct.cpp:909
-{"Zigbee: Mitschrift Schalten %s", "Zigbee: switch trace %s"},  // src/zb_direct.cpp:916
-{"Zigbee: Diagnose im Modul %s (Ausgabe mit \"zb\" unter log)", "Zigbee: diagnosis in the module %s (output with \"zb\" under log)"},  // src/zb_direct.cpp:924
-{"raw ", "raw "},  // src/zb_direct.cpp:927
-{"Zigbee: gesendet %s", "Zigbee: sent %s"},  // src/zb_direct.cpp:929
+{"Zugang abgelehnt – Benutzer/Passwort prüfen", "Access denied – check user/password"},  // src/z2m.cpp:343
+{"Verbindung vom Broker abgelehnt", "Connection refused by the broker"},  // src/z2m.cpp:344
+{"Broker %s:%u nicht erreichbar", "Broker %s:%u not reachable"},  // src/z2m.cpp:346
+{"zu groß", "too large"},  // src/z2m.cpp:357
+{"zu wenig Speicher", "not enough memory"},  // src/z2m.cpp:363
+{"Geräteliste %s (%u KB, frei %u KB)", "Device list %s (%u KB, free %u KB)"},  // src/z2m.cpp:372
+{"MQTT ausgeschaltet", "MQTT switched off"},  // src/z2m.cpp:414
+{"%u Geräte mit Lampe/Schalter aus dem Zwischenspeicher – im Editor neu laden", "%u devices with light/switch from the cache – reload in the editor"},  // src/z2m.cpp:592
+{"Geräteliste nicht lesbar (%s, %u KB)", "Device list not readable (%s, %u KB)"},  // src/z2m.cpp:635
+{", einige ohne Gerätedefinition", ", some without device definition"},  // src/z2m.cpp:734
+{"Geräteliste wird geholt …", "Fetching device list …"},  // src/z2m.cpp:794
+{"Warte, bis sich der Hub mit dem Panel-WLAN verbindet …", "Waiting for the hub to connect to the panel Wi-Fi …"},  // src/z2m.cpp:838
+{"Suche MQTT-Broker im Panel-WLAN …", "Looking for MQTT broker in the panel Wi-Fi …"},  // src/z2m.cpp:841
+{"Kein Broker im Panel-WLAN gefunden – läuft Mosquitto auf dem Hub?", "No broker found in the panel Wi-Fi – is Mosquitto running on the hub?"},  // src/z2m.cpp:848
+{"Warte auf WLAN …", "Waiting for Wi-Fi …"},  // src/z2m.cpp:855
+{"Keine Geräteliste unter „%s/bridge/devices“ – Basis-Topic prüfen", "No device list at “%s/bridge/devices” – check the base topic"},  // src/z2m.cpp:860
+{"Keine Verbindung zu MQTT", "No connection to MQTT"},  // src/z2m.cpp:1213
+{"Name darf nicht leer sein", "Name must not be empty"},  // src/z2m.cpp:1217
+{"Die Zeichen # und + sind nicht erlaubt", "The characters # and + are not allowed"},  // src/z2m.cpp:1218
+{"Name darf nicht auf /Zahl enden", "Name must not end with /number"},  // src/z2m.cpp:1222
+{"Gerät nicht gefunden", "Device not found"},  // src/z2m.cpp:1229
+{"Modul gestartet", "Module started"},  // src/zb_direct.cpp:139
+{"Geraet angemeldet: ", "Device joined:"},  // src/zb_direct.cpp:174
+{" (bekannt)", " (known)"},  // src/zb_direct.cpp:174
+{" – wird abgefragt", " – being queried"},  // src/zb_direct.cpp:174
+{"Geraet abgemeldet: ", "Device left:"},  // src/zb_direct.cpp:185
+{"Nicht gesetzt: ", "Not set:"},  // src/zb_direct.cpp:246
+{"Treiber: ", "Driver:"},  // src/zb_direct.cpp:281
+{"Kein Treiber gefunden", "No driver found"},  // src/zb_direct.cpp:290
+{"Anlernen offen (", "Pairing open ("},  // src/zb_direct.cpp:295
+{"Anlernen geschlossen", "Pairing closed"},  // src/zb_direct.cpp:295
+{" % rF", " % rh"},  // src/zb_direct.cpp:558
+{" lx", " lx"},  // src/zb_direct.cpp:560
+{"kurz", "short"},  // src/zb_direct.cpp:570
+{"doppelt", "double"},  // src/zb_direct.cpp:570
+{"lang", "long"},  // src/zb_direct.cpp:570
+{"Taste ", "Button"},  // src/zb_direct.cpp:571
+{"An", "On"},  // src/zb_direct.cpp:581
+{"zu", "closed"},  // src/zb_direct.cpp:585
+{"ruhig", "calm"},  // src/zb_direct.cpp:586
+{"Wasser!", "Water!"},  // src/zb_direct.cpp:587
+{"trocken", "dry"},  // src/zb_direct.cpp:587
+{"Werte", "Values"},  // src/zb_direct.cpp:633
+{"Netz wird neu gebildet", "Network is being rebuilt"},  // src/zb_direct.cpp:705
+{"Zigbee: Anlernen %d s angefordert", "Zigbee: pairing %d s requested"},  // src/zb_direct.cpp:991
+{"Zigbee: Anlernen schliessen", "Zigbee: close pairing"},  // src/zb_direct.cpp:991
+{"Zigbee: Zustaende angefordert", "Zigbee: states requested"},  // src/zb_direct.cpp:996
+{"Zigbee: Mitschrift Schalten %s", "Zigbee: switch trace %s"},  // src/zb_direct.cpp:1003
+{"Zigbee: Diagnose im Modul %s (Ausgabe mit \"zb\" unter log)", "Zigbee: diagnosis in the module %s (output with \"zb\" under log)"},  // src/zb_direct.cpp:1011
+{"raw ", "raw "},  // src/zb_direct.cpp:1014
+{"Zigbee: gesendet %s", "Zigbee: sent %s"},  // src/zb_direct.cpp:1016
+{"Formaldehyd", "Formaldehyde"},  // src/zb_points.inc:47
+{"Kohlenmonoxid", "Carbon monoxide"},  // src/zb_points.inc:54
+{"Schalter", "Switch"},  // src/zb_points.inc:59
+{"Position", "Position"},  // src/zb_points.inc:61
+{"Betriebsart", "Mode"},  // src/zb_points.inc:64
+{"Voreinstellung", "Preset"},  // src/zb_points.inc:66
+{"Kindersicherung", "Child lock"},  // src/zb_points.inc:67
+{"Verhalten nach Stromausfall", "Behaviour after power loss"},  // src/zb_points.inc:68
+{"Lüfterstufe", "Fan level"},  // src/zb_points.inc:70
+{"Wert nicht gefunden.", "Value not found."},  // src/zb_points.inc:501
+{"Zigbee-Modul nicht verbunden.", "Zigbee module not connected."},  // src/zb_points.inc:501
+{"Zigbee", "Zigbee"},  // src/zb_points.inc:839
+{"Zigbee-Modul", "Zigbee module"},  // src/zb_points.inc:839
 {"ESS Demo", "ESS demo"},  // src/gxmenu/gx_menu_data.h:24
 {"Boot/Wohnmobil Demo 1", "Boat/Motorhome demo 1"},  // src/gxmenu/gx_menu_data.h:25
 {"Boot/Wohnmobil Demo 2", "Boat/Motorhome demo 2"},  // src/gxmenu/gx_menu_data.h:26
@@ -1913,11 +2055,18 @@
 {"CampAmp", "CampAmp"},  // src/ui/ui_campamp.cpp:333
 {"Nicht erreichbar", "Not reachable"},  // src/ui/ui_detail.cpp:174
 {"  ·  Kanal ", "  ·  Channel"},  // src/ui/ui_detail.cpp:263
-{"Helligkeit", "Brightness"},  // src/ui/ui_detail.cpp:302
 {"Farbtemperatur", "Colour temperature"},  // src/ui/ui_detail.cpp:307
 {"Sättigung", "Saturation"},  // src/ui/ui_detail.cpp:317
 {"Schaltbares Gerät ohne weitere Einstellungen.", "Switchable device without further settings."},  // src/ui/ui_detail.cpp:351
 {"Diese Lampe lässt sich nur ein- und ausschalten.", "This light can only be switched on and off."},  // src/ui/ui_detail.cpp:352
+{"Nicht möglich.", "Not possible."},  // src/ui/ui_detail.cpp:498
+{"Offen", "Open"},  // src/ui/ui_detail.cpp:643
+{"Zu", "Closed"},  // src/ui/ui_detail.cpp:643
+{"Ist", "Current"},  // src/ui/ui_detail.cpp:646
+{"Auf", "Open"},  // src/ui/ui_detail.cpp:765
+{"Stopp", "Stop"},  // src/ui/ui_detail.cpp:766
+{"Wert", "Value"},  // src/ui/ui_detail.cpp:794
+{"Auswahl", "Selection"},  // src/ui/ui_detail.cpp:802
 {"CBE DS-300", "CBE DS-300"},  // src/ui/ui_ebpage.cpp:41
 {"E-Block", "E-block"},  // src/ui/ui_ebpage.cpp:51
 {" ausschalten? Alles an dieser Leitung geht aus.", " – switch off? Everything on this line will go off."},  // src/ui/ui_ebpage.cpp:97
@@ -2038,7 +2187,6 @@
 {"Entkoken starten?", "Start decoking?"},  // src/ui/ui_heat.cpp:566
 {"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", "The heater runs for 45 minutes on diesel at level „high“ at 30 °C and then switches off. Open a window or roof hatch if it gets too warm."},  // src/ui/ui_heat.cpp:567
 {"Starten", "Start"},  // src/ui/ui_heat.cpp:569
-{"Lüfter", "Fan"},  // src/ui/ui_heat.cpp:606
 {"Boiler", "Water heater"},  // src/ui/ui_heat.cpp:612
 {"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:616
 {"Heiß 60°", "Hot 60°"},  // src/ui/ui_heat.cpp:616
@@ -2049,7 +2197,6 @@
 {"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:640
 {"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:640
 {"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:640
-{"Energie", "Energy"},  // src/ui/ui_heat.cpp:646
 {"Mix 900 W", "Mix 900 W"},  // src/ui/ui_heat.cpp:649
 {"Mix 1800 W", "Mix 1800 W"},  // src/ui/ui_heat.cpp:649
 {"Elektro 900 W", "Electric 900 W"},  // src/ui/ui_heat.cpp:649
@@ -2080,7 +2227,6 @@
 {"Energie unbekannt", "Energy unknown"},  // src/ui/ui_heatpage.cpp:392
 {"Nicht eingeschaltet", "Not switched on"},  // src/ui/ui_heatpage.cpp:402
 {"Boiler ", "Boiler "},  // src/ui/ui_heatpage.cpp:426
-{"Lüfterstufe", "Fan level"},  // src/ui/ui_heatpage.cpp:429
 {"  ·  Boost noch %d min", "  ·  boost %d min left"},  // src/ui/ui_heatpage.cpp:433
 {"230 V vorhanden", "230 V present"},  // src/ui/ui_heatpage.cpp:440
 {"kein 230 V", "no 230 V"},  // src/ui/ui_heatpage.cpp:440
@@ -2099,10 +2245,10 @@
 {"quer ", "roll "},  // src/ui/ui_levelpage.cpp:129
 {" cm", " cm"},  // src/ui/ui_levelpage.cpp:140
 {"Stützrad", "Jockey wheel"},  // src/ui/ui_levelpage.cpp:144
-{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", "Spirit level not set up – please set it up in the web interface (Settings, Spirit level)."},  // src/ui/ui_levelpage.cpp:188
-{"Deichsel", "Drawbar"},  // src/ui/ui_levelpage.cpp:252
-{"Front", "Front"},  // src/ui/ui_levelpage.cpp:265
-{"Heck", "Rear"},  // src/ui/ui_levelpage.cpp:291
+{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", "Spirit level not set up – please set it up in the web interface (Settings, Spirit level)."},  // src/ui/ui_levelpage.cpp:189
+{"Deichsel", "Drawbar"},  // src/ui/ui_levelpage.cpp:253
+{"Front", "Front"},  // src/ui/ui_levelpage.cpp:266
+{"Heck", "Rear"},  // src/ui/ui_levelpage.cpp:294
 {"Zigbee-Modul nicht verbunden", "Zigbee module not connected"},  // src/ui/ui_main.cpp:45
 {"Unbekanntes Gerät", "Unknown device"},  // src/ui/ui_main.cpp:114
 {"nicht erreichbar", "not reachable"},  // src/ui/ui_main.cpp:149
@@ -2110,63 +2256,66 @@
 {"misst …", "measuring …"},  // src/ui/ui_main.cpp:215
 {"nicht eingerichtet", "not set up"},  // src/ui/ui_main.cpp:229
 {"in der Firmware ausgeschaltet", "disabled in the firmware"},  // src/ui/ui_main.cpp:261
-{"Sonden %d/%d", "Probes %d/%d"},  // src/ui/ui_main.cpp:305
-{"Sonden unplausibel", "Probes implausible"},  // src/ui/ui_main.cpp:307
-{"Der Satellit meldet diesen Anschluss gerade nicht.", "The satellite is currently not reporting this connection."},  // src/ui/ui_main.cpp:409
-{"Keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker."},  // src/ui/ui_main.cpp:577
-{"Noch keine Geräte – zuerst Victron, Cerbo GX, Gas oder Akkus einrichten.", "No devices yet – first set up Victron, Cerbo GX, gas or batteries."},  // src/ui/ui_main.cpp:881
-{"Noch keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker yet."},  // src/ui/ui_main.cpp:883
-{"Geräte wurden verteilt. Feinschliff im Browser-Editor.", "Devices have been arranged. Fine-tune in the browser editor."},  // src/ui/ui_main.cpp:888
-{"Willkommen", "Welcome"},  // src/ui/ui_main.cpp:911
-{"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Connect the panel to your Wi-Fi (where the Cerbo GX is). Victron devices, gas bottles and batteries via Bluetooth also work without Wi-Fi."},  // src/ui/ui_main.cpp:913
-{"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Connect the panel to your camp Wi-Fi – or let it open its own Wi-Fi for your Zigbee hub in router mode."},  // src/ui/ui_main.cpp:916
-{"Kein MQTT-Broker eingerichtet", "No MQTT broker set up"},  // src/ui/ui_main.cpp:922
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address, switch on the built-in broker or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:925
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:928
-{"Panel-WLAN ist bereit", "Panel Wi-Fi is ready"},  // src/ui/ui_main.cpp:935
-{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Connect the SMHUB Nano in its Wi-Fi menu to “%s”, password %s. The panel finds the MQTT broker on it automatically. Status: %s"},  // src/ui/ui_main.cpp:937
-{"Noch keine Geräte auf dem Panel", "No devices on the panel yet"},  // src/ui/ui_main.cpp:944
-{"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Set up Victron devices, the Cerbo GX, gas bottles or batteries – as soon as they deliver values, their tiles appear by themselves. Arrange them in the browser editor."},  // src/ui/ui_main.cpp:947
-{"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Arrange them in the browser: http://%s/ – or let all lights and switches be placed automatically."},  // src/ui/ui_main.cpp:950
-{"Diese Seite ist leer", "This page is empty"},  // src/ui/ui_main.cpp:957
-{"Zieh im Editor unter http://%s/ Geräte auf diese Seite.", "Drag devices onto this page in the editor at http://%s/."},  // src/ui/ui_main.cpp:958
-{"Netzwerk einrichten", "Set up network"},  // src/ui/ui_main.cpp:974
-{"MQTT einrichten", "Set up MQTT"},  // src/ui/ui_main.cpp:976
-{"Akkus", "Batteries"},  // src/ui/ui_main.cpp:981
-{"Automatisch anordnen", "Arrange automatically"},  // src/ui/ui_main.cpp:983
-{"Adresse anzeigen", "Show address"},  // src/ui/ui_main.cpp:984
-{"Füllstand", "Level"},  // src/ui/ui_main.cpp:1049
-{"Sensor-Batterie", "Sensor battery"},  // src/ui/ui_main.cpp:1058
-{"%d von 3", "%d of 3"},  // src/ui/ui_main.cpp:1059
-{"Verbindung", "Connection"},  // src/ui/ui_main.cpp:1074
-{"Modell", "Model"},  // src/ui/ui_main.cpp:1083
-{"WLAN: ", "Wi-Fi:"},  // src/ui/ui_main.cpp:1187
-{"Passwort: ", "Password:"},  // src/ui/ui_main.cpp:1187
-{"Einrichten im Browser:", "Set up in the browser:"},  // src/ui/ui_main.cpp:1194
-{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1201
-{"MQTT verbunden", "MQTT connected"},  // src/ui/ui_main.cpp:1205
-{"MQTT nicht verbunden", "MQTT not connected"},  // src/ui/ui_main.cpp:1205
-{"MQTT aus", "MQTT off"},  // src/ui/ui_main.cpp:1205
-{"  ·  raus ", "  ·  out"},  // src/ui/ui_main.cpp:1326
-{"Ladestrom (max.)", "Charging current (max.)"},  // src/ui/ui_main.cpp:1339
-{"Netzstrom-Begrenzung", "Input current limit"},  // src/ui/ui_main.cpp:1339
-{"Schalter", "Switch"},  // src/ui/ui_main.cpp:1339
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1353
-{"Fehler – nur Ausschalten", "Error – switch off only"},  // src/ui/ui_main.cpp:1357
-{"Soll rechts (antippen: links)", "Set right (tap: left)"},  // src/ui/ui_main.cpp:1358
-{"Soll links (antippen: rechts)", "Set left (tap: right)"},  // src/ui/ui_main.cpp:1358
-{"innen ", "inside "},  // src/ui/ui_main.cpp:1361
-{"jetzt ", "now "},  // src/ui/ui_main.cpp:1362
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "The heater reports an error – it can only be switched off."},  // src/ui/ui_main.cpp:1382
-{"Das ging nicht.", "That did not work."},  // src/ui/ui_main.cpp:1418
-{"USB", ""},  // src/ui/ui_main.cpp:1477
-{"Geste %s, Datenseiten %d, Seite %d", "Gesture %s, data pages %d, page %d"},  // src/ui/ui_main.cpp:1727
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "No Wi-Fi: %s  –  tap to choose a network"},  // src/ui/ui_main.cpp:1961
-{"Kein Schalter.", "No switch."},  // src/ui/ui_main.cpp:2190
-{"Nur Anzeige.", "Display only."},  // src/ui/ui_main.cpp:2198
-{"Neues Zigbee-Gerät – Kachel angelegt.", "New Zigbee device – tile created."},  // src/ui/ui_main.cpp:2486
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "New Zigbee devices – tiles created."},  // src/ui/ui_main.cpp:2486
-{"Dieses Gerät ist gerade nicht verfügbar.", "This device is currently not available."},  // src/ui/ui_main.cpp:2620
+{"Drücken", "Press"},  // src/ui/ui_main.cpp:306
+{"Sonden %d/%d", "Probes %d/%d"},  // src/ui/ui_main.cpp:356
+{"Sonden unplausibel", "Probes implausible"},  // src/ui/ui_main.cpp:358
+{"Der Satellit meldet diesen Anschluss gerade nicht.", "The satellite is currently not reporting this connection."},  // src/ui/ui_main.cpp:461
+{"Gesendet.", "Sent."},  // src/ui/ui_main.cpp:474
+{" entriegeln?", " – unlock?"},  // src/ui/ui_main.cpp:478
+{"Entriegeln", "Unlock"},  // src/ui/ui_main.cpp:479
+{"Keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker."},  // src/ui/ui_main.cpp:703
+{"Noch keine Geräte – zuerst Victron, Cerbo GX, Gas oder Akkus einrichten.", "No devices yet – first set up Victron, Cerbo GX, gas or batteries."},  // src/ui/ui_main.cpp:1007
+{"Noch keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker yet."},  // src/ui/ui_main.cpp:1009
+{"Geräte wurden verteilt. Feinschliff im Browser-Editor.", "Devices have been arranged. Fine-tune in the browser editor."},  // src/ui/ui_main.cpp:1014
+{"Willkommen", "Welcome"},  // src/ui/ui_main.cpp:1037
+{"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Connect the panel to your Wi-Fi (where the Cerbo GX is). Victron devices, gas bottles and batteries via Bluetooth also work without Wi-Fi."},  // src/ui/ui_main.cpp:1039
+{"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Connect the panel to your camp Wi-Fi – or let it open its own Wi-Fi for your Zigbee hub in router mode."},  // src/ui/ui_main.cpp:1042
+{"Kein MQTT-Broker eingerichtet", "No MQTT broker set up"},  // src/ui/ui_main.cpp:1048
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address, switch on the built-in broker or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1051
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1054
+{"Panel-WLAN ist bereit", "Panel Wi-Fi is ready"},  // src/ui/ui_main.cpp:1061
+{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Connect the SMHUB Nano in its Wi-Fi menu to “%s”, password %s. The panel finds the MQTT broker on it automatically. Status: %s"},  // src/ui/ui_main.cpp:1063
+{"Noch keine Geräte auf dem Panel", "No devices on the panel yet"},  // src/ui/ui_main.cpp:1070
+{"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Set up Victron devices, the Cerbo GX, gas bottles or batteries – as soon as they deliver values, their tiles appear by themselves. Arrange them in the browser editor."},  // src/ui/ui_main.cpp:1073
+{"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Arrange them in the browser: http://%s/ – or let all lights and switches be placed automatically."},  // src/ui/ui_main.cpp:1076
+{"Diese Seite ist leer", "This page is empty"},  // src/ui/ui_main.cpp:1083
+{"Zieh im Editor unter http://%s/ Geräte auf diese Seite.", "Drag devices onto this page in the editor at http://%s/."},  // src/ui/ui_main.cpp:1084
+{"Netzwerk einrichten", "Set up network"},  // src/ui/ui_main.cpp:1100
+{"MQTT einrichten", "Set up MQTT"},  // src/ui/ui_main.cpp:1102
+{"Akkus", "Batteries"},  // src/ui/ui_main.cpp:1107
+{"Automatisch anordnen", "Arrange automatically"},  // src/ui/ui_main.cpp:1109
+{"Adresse anzeigen", "Show address"},  // src/ui/ui_main.cpp:1110
+{"Füllstand", "Level"},  // src/ui/ui_main.cpp:1175
+{"Sensor-Batterie", "Sensor battery"},  // src/ui/ui_main.cpp:1184
+{"%d von 3", "%d of 3"},  // src/ui/ui_main.cpp:1185
+{"Verbindung", "Connection"},  // src/ui/ui_main.cpp:1200
+{"Modell", "Model"},  // src/ui/ui_main.cpp:1209
+{"WLAN: ", "Wi-Fi:"},  // src/ui/ui_main.cpp:1313
+{"Passwort: ", "Password:"},  // src/ui/ui_main.cpp:1313
+{"Einrichten im Browser:", "Set up in the browser:"},  // src/ui/ui_main.cpp:1320
+{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1327
+{"MQTT verbunden", "MQTT connected"},  // src/ui/ui_main.cpp:1331
+{"MQTT nicht verbunden", "MQTT not connected"},  // src/ui/ui_main.cpp:1331
+{"MQTT aus", "MQTT off"},  // src/ui/ui_main.cpp:1331
+{"  ·  raus ", "  ·  out"},  // src/ui/ui_main.cpp:1452
+{"Ladestrom (max.)", "Charging current (max.)"},  // src/ui/ui_main.cpp:1465
+{"Netzstrom-Begrenzung", "Input current limit"},  // src/ui/ui_main.cpp:1465
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1479
+{"Fehler – nur Ausschalten", "Error – switch off only"},  // src/ui/ui_main.cpp:1483
+{"Soll rechts (antippen: links)", "Set right (tap: left)"},  // src/ui/ui_main.cpp:1484
+{"Soll links (antippen: rechts)", "Set left (tap: right)"},  // src/ui/ui_main.cpp:1484
+{"innen ", "inside "},  // src/ui/ui_main.cpp:1487
+{"jetzt ", "now "},  // src/ui/ui_main.cpp:1488
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "The heater reports an error – it can only be switched off."},  // src/ui/ui_main.cpp:1508
+{"Das ging nicht.", "That did not work."},  // src/ui/ui_main.cpp:1544
+{"USB", ""},  // src/ui/ui_main.cpp:1603
+{"Geste %s, Datenseiten %d, Seite %d", "Gesture %s, data pages %d, page %d"},  // src/ui/ui_main.cpp:1853
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "No Wi-Fi: %s  –  tap to choose a network"},  // src/ui/ui_main.cpp:2087
+{"Kein Schalter.", "No switch."},  // src/ui/ui_main.cpp:2333
+{"Nur Anzeige.", "Display only."},  // src/ui/ui_main.cpp:2341
+{"Neues Zigbee-Gerät – Kachel angelegt.", "New Zigbee device – tile created."},  // src/ui/ui_main.cpp:2638
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "New Zigbee devices – tiles created."},  // src/ui/ui_main.cpp:2638
+{"Dieses Gerät ist gerade nicht verfügbar.", "This device is currently not available."},  // src/ui/ui_main.cpp:2772
 {"Sonntag", "Sunday"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Monday"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Tuesday"},  // src/ui/ui_saver.cpp:33
@@ -2508,7 +2657,6 @@
 {"Änderungen verwerfen?", "Discard changes?"},  // src/ui/ui_settings.cpp:2413
 {"Die geänderten Einstellungen wurden noch nicht gespeichert.", "The changed settings have not been saved yet."},  // src/ui/ui_settings.cpp:2413
 {"Verwerfen", "Discard"},  // src/ui/ui_settings.cpp:2413
-{"Zigbee-Modul nicht verbunden.", "Zigbee module not connected."},  // src/ui/ui_settings.cpp:2429
 {"Gesendet – das Gerät übernimmt die Einstellungen.", "Sent – the device takes over the settings."},  // src/ui/ui_settings.cpp:2433
 {"Name des Geräts", "Device name"},  // src/ui/ui_settings.cpp:2447
 {"z. B. „Bewegung Flur“ oder „Taster Bett“. Leer lassen = Modellname.", "e.g. \"Motion hallway\" or \"Button bed\". Leave empty = model name."},  // src/ui/ui_settings.cpp:2448
@@ -2530,9 +2678,7 @@
 {"Alle Geräte verlieren die Verbindung und müssen neu angelernt werden. Nur bei Störungen nötig.", "All devices lose the connection and must be paired again. Only needed in case of problems."},  // src/ui/ui_settings.cpp:2584
 {"Neu bilden", "Rebuild"},  // src/ui/ui_settings.cpp:2584
 {"Netz wird neu gebildet …", "Network is being rebuilt …"},  // src/ui/ui_settings.cpp:2587
-{"Zigbee", "Zigbee"},  // src/ui/ui_settings.cpp:2602
 {"Zigbee-Geräte (Lampen, Steckdosen, Sensoren) direkt am Panel – über das Funkmodul ESP32-H2 im Steckplatz auf der Rückseite, ohne Zigbee2MQTT und ohne Broker.", "Zigbee devices (lights, sockets, sensors) directly on the panel – via the ESP32-H2 radio module in the slot on the back, without Zigbee2MQTT and without broker."},  // src/ui/ui_settings.cpp:2602
-{"Zigbee-Modul", "Zigbee module"},  // src/ui/ui_settings.cpp:2611
 {"Funkmodul im Steckplatz verwenden", "Use radio module in the slot"},  // src/ui/ui_settings.cpp:2612
 {"Funkmodul", "Radio module"},  // src/ui/ui_settings.cpp:2622
 {"Modul", "Module"},  // src/ui/ui_settings.cpp:2624
@@ -2758,56 +2904,56 @@
 {"Soll links", "Target left"},  // src/ui/ui_victron.cpp:606
 {"rechts", "right"},  // src/ui/ui_victron.cpp:677
 {"links", "left"},  // src/ui/ui_victron.cpp:678
-{"Der Name gilt nur für dieses Panel. Leer lassen für den Standardnamen.", "The name only applies to this panel. Leave empty for the default name."},  // src/ui/ui_victron.cpp:768
-{"Victron-Gerät umbenennen", "Rename Victron device"},  // src/ui/ui_victron.cpp:780
-{"Zum Beispiel „Solar Dach“ oder „Bordbatterie“.", "For example “Solar roof” or “House battery”."},  // src/ui/ui_victron.cpp:781
-{"Schlüssel ändern", "Change key"},  // src/ui/ui_victron.cpp:803
-{"Schlüssel gespeichert.", "Key saved."},  // src/ui/ui_victron.cpp:808
-{"PIN zum Schalten", "PIN for switching"},  // src/ui/ui_victron.cpp:820
-{"Die PIN aus VictronConnect (ab Werk 000000, bei neueren Geräten steht sie auf dem Aufkleber). Nur zum Schalten nötig.", "The PIN from VictronConnect (default 000000; on newer devices it is on the label). Only needed for switching."},  // src/ui/ui_victron.cpp:821
-{"PIN gespeichert.", "PIN saved."},  // src/ui/ui_victron.cpp:827
-{"Das Panel wertet dieses Gerät dann nicht mehr aus. Die Kachel bleibt leer, bis du sie im Editor entfernst.", "The panel then no longer evaluates this device. The tile stays empty until you remove it in the editor."},  // src/ui/ui_victron.cpp:838
-{"Laststrom", "Load current"},  // src/ui/ui_victron.cpp:855
-{"Verbraucht", "Consumed"},  // src/ui/ui_victron.cpp:860
-{"Restlaufzeit", "Time remaining"},  // src/ui/ui_victron.cpp:860
-{"Zusatzeingang", "Aux input"},  // src/ui/ui_victron.cpp:860
-{"Eingang Spannung", "Input voltage"},  // src/ui/ui_victron.cpp:865
-{"Eingang Strom", "Input current"},  // src/ui/ui_victron.cpp:865
-{"Strombegrenzung", "Current limit"},  // src/ui/ui_victron.cpp:870
-{"Netzstrom (230 V)", "Grid power (230 V)"},  // src/ui/ui_victron.cpp:876
-{"Eingang gesamt", "Total input"},  // src/ui/ui_victron.cpp:890
-{"Ausgang gesamt", "Total output"},  // src/ui/ui_victron.cpp:890
-{"AC-Eingang (Netz)", "AC input (grid)"},  // src/ui/ui_victron.cpp:891
-{"DC-Eingang (Solar/Auto)", "DC input (solar/car)"},  // src/ui/ui_victron.cpp:891
-{"Balancer", "Balancer"},  // src/ui/ui_victron.cpp:896
-{"Titel", "Title"},  // src/ui/ui_victron.cpp:906
-{"Nummer", "Number"},  // src/ui/ui_victron.cpp:906
-{"Als Nächstes", "Next step"},  // src/ui/ui_victron.cpp:911
-{"Längs (Front/Heck)", "Front/back"},  // src/ui/ui_victron.cpp:911
-{"Quer (links/rechts)", "Side (left/right)"},  // src/ui/ui_victron.cpp:911
-{"Art", "Type"},  // src/ui/ui_victron.cpp:928
-{"noch nichts empfangen", "nothing received yet"},  // src/ui/ui_victron.cpp:946
-{"vor %d s", "%d s ago"},  // src/ui/ui_victron.cpp:948
-{"Cerbo GX verbunden", "Cerbo GX connected"},  // src/ui/ui_victron.cpp:952
-{", Signal ", ", signal"},  // src/ui/ui_victron.cpp:960
-{"Starterbatterie ", "Starter battery"},  // src/ui/ui_victron.cpp:980
-{"Mittelpunkt ", "Midpoint"},  // src/ui/ui_victron.cpp:981
-{"nicht belegt", "not used"},  // src/ui/ui_victron.cpp:983
-{"  ·  ein", "  ·  on"},  // src/ui/ui_victron.cpp:1030
-{"  ·  aus", "  ·  off"},  // src/ui/ui_victron.cpp:1030
-{"gleicht aus", "balancing"},  // src/ui/ui_victron.cpp:1048
-{"ja", "yes"},  // src/ui/ui_victron.cpp:1050
-{"nein", "no"},  // src/ui/ui_victron.cpp:1050
-{" von ", " of "},  // src/ui/ui_victron.cpp:1065
-{"  ·  Front tiefer", "  ·  front lower"},  // src/ui/ui_victron.cpp:1070
-{"  ·  Heck tiefer", "  ·  rear lower"},  // src/ui/ui_victron.cpp:1070
-{"  ·  links tiefer", "  ·  left lower"},  // src/ui/ui_victron.cpp:1071
-{"  ·  rechts tiefer", "  ·  right lower"},  // src/ui/ui_victron.cpp:1071
-{"|Empfang", "|Reception"},  // src/ui/ui_victron.cpp:1173
-{"Gerät meldet Fehler ", "Device reports fault"},  // src/ui/ui_victron.cpp:1201
-{" – Details in VictronConnect.", " – details in VictronConnect."},  // src/ui/ui_victron.cpp:1201
-{"Dieses Victron-Gerät ist nicht mehr eingerichtet.", "This Victron device is no longer set up."},  // src/ui/ui_victron.cpp:1224
-{"PIN", "PIN"},  // src/ui/ui_victron.cpp:1366
+{"Der Name gilt nur für dieses Panel. Leer lassen für den Standardnamen.", "The name only applies to this panel. Leave empty for the default name."},  // src/ui/ui_victron.cpp:770
+{"Victron-Gerät umbenennen", "Rename Victron device"},  // src/ui/ui_victron.cpp:782
+{"Zum Beispiel „Solar Dach“ oder „Bordbatterie“.", "For example “Solar roof” or “House battery”."},  // src/ui/ui_victron.cpp:783
+{"Schlüssel ändern", "Change key"},  // src/ui/ui_victron.cpp:805
+{"Schlüssel gespeichert.", "Key saved."},  // src/ui/ui_victron.cpp:810
+{"PIN zum Schalten", "PIN for switching"},  // src/ui/ui_victron.cpp:822
+{"Die PIN aus VictronConnect (ab Werk 000000, bei neueren Geräten steht sie auf dem Aufkleber). Nur zum Schalten nötig.", "The PIN from VictronConnect (default 000000; on newer devices it is on the label). Only needed for switching."},  // src/ui/ui_victron.cpp:823
+{"PIN gespeichert.", "PIN saved."},  // src/ui/ui_victron.cpp:829
+{"Das Panel wertet dieses Gerät dann nicht mehr aus. Die Kachel bleibt leer, bis du sie im Editor entfernst.", "The panel then no longer evaluates this device. The tile stays empty until you remove it in the editor."},  // src/ui/ui_victron.cpp:840
+{"Laststrom", "Load current"},  // src/ui/ui_victron.cpp:857
+{"Verbraucht", "Consumed"},  // src/ui/ui_victron.cpp:862
+{"Restlaufzeit", "Time remaining"},  // src/ui/ui_victron.cpp:862
+{"Zusatzeingang", "Aux input"},  // src/ui/ui_victron.cpp:862
+{"Eingang Spannung", "Input voltage"},  // src/ui/ui_victron.cpp:867
+{"Eingang Strom", "Input current"},  // src/ui/ui_victron.cpp:867
+{"Strombegrenzung", "Current limit"},  // src/ui/ui_victron.cpp:872
+{"Netzstrom (230 V)", "Grid power (230 V)"},  // src/ui/ui_victron.cpp:878
+{"Eingang gesamt", "Total input"},  // src/ui/ui_victron.cpp:892
+{"Ausgang gesamt", "Total output"},  // src/ui/ui_victron.cpp:892
+{"AC-Eingang (Netz)", "AC input (grid)"},  // src/ui/ui_victron.cpp:893
+{"DC-Eingang (Solar/Auto)", "DC input (solar/car)"},  // src/ui/ui_victron.cpp:893
+{"Balancer", "Balancer"},  // src/ui/ui_victron.cpp:898
+{"Titel", "Title"},  // src/ui/ui_victron.cpp:908
+{"Nummer", "Number"},  // src/ui/ui_victron.cpp:908
+{"Als Nächstes", "Next step"},  // src/ui/ui_victron.cpp:913
+{"Längs (Front/Heck)", "Front/back"},  // src/ui/ui_victron.cpp:913
+{"Quer (links/rechts)", "Side (left/right)"},  // src/ui/ui_victron.cpp:913
+{"Art", "Type"},  // src/ui/ui_victron.cpp:930
+{"noch nichts empfangen", "nothing received yet"},  // src/ui/ui_victron.cpp:948
+{"vor %d s", "%d s ago"},  // src/ui/ui_victron.cpp:950
+{"Cerbo GX verbunden", "Cerbo GX connected"},  // src/ui/ui_victron.cpp:954
+{", Signal ", ", signal"},  // src/ui/ui_victron.cpp:962
+{"Starterbatterie ", "Starter battery"},  // src/ui/ui_victron.cpp:982
+{"Mittelpunkt ", "Midpoint"},  // src/ui/ui_victron.cpp:983
+{"nicht belegt", "not used"},  // src/ui/ui_victron.cpp:985
+{"  ·  ein", "  ·  on"},  // src/ui/ui_victron.cpp:1032
+{"  ·  aus", "  ·  off"},  // src/ui/ui_victron.cpp:1032
+{"gleicht aus", "balancing"},  // src/ui/ui_victron.cpp:1050
+{"ja", "yes"},  // src/ui/ui_victron.cpp:1052
+{"nein", "no"},  // src/ui/ui_victron.cpp:1052
+{" von ", " of "},  // src/ui/ui_victron.cpp:1067
+{"  ·  Front tiefer", "  ·  front lower"},  // src/ui/ui_victron.cpp:1072
+{"  ·  Heck tiefer", "  ·  rear lower"},  // src/ui/ui_victron.cpp:1072
+{"  ·  links tiefer", "  ·  left lower"},  // src/ui/ui_victron.cpp:1073
+{"  ·  rechts tiefer", "  ·  right lower"},  // src/ui/ui_victron.cpp:1073
+{"|Empfang", "|Reception"},  // src/ui/ui_victron.cpp:1175
+{"Gerät meldet Fehler ", "Device reports fault"},  // src/ui/ui_victron.cpp:1203
+{" – Details in VictronConnect.", " – details in VictronConnect."},  // src/ui/ui_victron.cpp:1203
+{"Dieses Victron-Gerät ist nicht mehr eingerichtet.", "This Victron device is no longer set up."},  // src/ui/ui_victron.cpp:1226
+{"PIN", "PIN"},  // src/ui/ui_victron.cpp:1368
 {"Firmware passt nicht zu diesem Satelliten (Kennung)", ""},  // src/updcable/updcable_main.cpp:141
 {"Firmware zu groß für den Firmware-Bereich", ""},  // src/updcable/updcable_main.cpp:144
 {"kein Update begonnen", ""},  // src/updcable/updcable_main.cpp:151
@@ -2816,6 +2962,7 @@
 {"unbekannter Befehl", ""},  // src/updcable/updcable_main.cpp:191
 {"Satellite-%02X%02X%02X%02X%02X%02X", ""},  // src/updcable/updcable_main.cpp:247
 // --- nicht mehr im Quelltext gefunden ---
+{" (MQTT)", " (MQTT)"},
 {"  Satellit %s: %s, zuletzt vor %ld s, Aussetzer %u", "  Satellite %s: %s, last %ld s ago, dropouts %u"},
 {"12-V-Verbraucher ausschalten? Licht, Steckdosen und alles an dieser Leitung gehen aus.", "Switch off the 12 V loads? Lights, sockets and everything on this line will go off."},
 {"Messwandler antwortet nicht", "ADC not responding"},
@@ -2900,49 +3047,8 @@
 {"Laden aus", "charging off"},
 {"Entladen aus", "discharging off"},
 {"bereit zur Abfrage", "ready to query"},
-{"Geraetefehler", "Device error"},
-{"Token erneuern", "Renew token"},
-{"an ein anderes Konto gebunden", "bound to another account"},
-{"Sendefehler", "Send error"},
-{"erst in der App einrichten", "set it up in the app first"},
-{"falscher Schluessel (Benutzer-ID?)", "wrong key (user ID?)"},
-{"zu viele Geraete", "too many devices"},
-{"EcoFlow-Server nicht erreichbar", "EcoFlow server not reachable"},
-{"Angemeldet, Benutzer-ID gespeichert", "Signed in, user ID saved"},
-{"Keine Benutzer-ID erhalten", "No user ID received"},
 {"Router/GX", "Router/GX"},
 {"DC-Energiezaehler", "DC energy meter"},
 {"Reifen", "Tyre"},
-{"Toilettenventil klemmt (Positionsschalter fehlen)", "Toilet valve stuck (position switches missing)"},
-{"Zerhacker blockiert", "Macerator blocked"},
-{"Toilettenventil klemmt", "Toilet valve stuck"},
-{"Spülwasser füllt nicht nach – Frischwasser prüfen", "Flush water does not refill – check fresh water"},
-{"Entleeren fertig", "Emptying finished"},
-{"Entleeren abgebrochen", "Emptying cancelled"},
-{"Entleeren mit Fehler abgebrochen", "Emptying stopped with an error"},
-{"Bereit für die Wintereinlagerung", "Ready for winter storage"},
-{"Einlagerung: alle Kartuschen entfernen", "Storage: remove all cartridges"},
-{"Einlagerung mit Fehler abgebrochen", "Storage stopped with an error"},
-{"Einlagerung abgebrochen", "Storage cancelled"},
-{"Grauwasser-Sensor nicht angeschlossen", "Grey water sensor not connected"},
-{"Schwarzwasser-Sensor nicht angeschlossen", "Black water sensor not connected"},
-{"Frischwasser-Sensor nicht angeschlossen", "Fresh water sensor not connected"},
-{"Grauwassertank fast voll", "Grey water tank almost full"},
-{"Grauwassertank voll", "Grey water tank full"},
-{"Schwarzwassertank fast voll", "Black water tank almost full"},
-{"Schwarzwassertank voll", "Black water tank full"},
-{"Keine Verbindung zum Tankmodul", "No connection to the tank module"},
-{"Keine Verbindung zum Dosiermodul", "No connection to the dosing module"},
-{"Keine Verbindung zum Frischwasser-Sensor", "No connection to the fresh water sensor"},
-{"Keine Verbindung zum Bedienfeld", "No connection to the control panel"},
-{"Keine Verbindung zum Entsorgungsmodul", "No connection to the discharge module"},
-{"Batteriespannung zu niedrig", "Battery voltage too low"},
-{"Frost – iNDUS gesperrt", "Frost – iNDUS locked"},
-{"Neue Kartusche eingesetzt", "New cartridge inserted"},
-{"Kartusche fehlt", "Cartridge missing"},
-{"Kartusche im falschen Steckplatz", "Cartridge in the wrong slot"},
-{"Kartusche leer", "Cartridge empty"},
-{"Kartusche fast leer", "Cartridge almost empty"},
-{"Kartuschen passen nicht zusammen", "Cartridges do not match"},
 {"Der Steckplatz ist dem BT-Modul zugewiesen – erst das BT-Modul ausschalten oder andere Pins wählen", "The slot is assigned to the BT module – switch the BT module off first or choose other pins"},
 // clang-format on

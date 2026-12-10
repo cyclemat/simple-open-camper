@@ -35,10 +35,19 @@ jobs:
       matrix:
         include:
           # Reihenfolge der Umgebungen und Teilprojekte wie in tools/build_all.ps1 / tools/release_local.py
-          - name: Panels S3
+          # S3-Panels in allen Sprachen (de/en/es/fr) – aufgeteilt wegen der 6-Stunden-Grenze je Job
+          - name: Panels S3 7B
             dir: .
-            envs: waveshare-7b waveshare-43b waveshare-43b-en waveshare-7-800 crowpanel-s3-7
-            artifact: panels-s3
+            envs: waveshare-7b waveshare-7b-en waveshare-7b-es waveshare-7b-fr
+            artifact: panels-s3-7b
+          - name: Panels S3 4.3B
+            dir: .
+            envs: waveshare-43b waveshare-43b-en waveshare-43b-es waveshare-43b-fr
+            artifact: panels-s3-43b
+          - name: Panels S3 800x480
+            dir: .
+            envs: waveshare-7-800 waveshare-7-800-en waveshare-7-800-es waveshare-7-800-fr crowpanel-s3-7 crowpanel-s3-7-en crowpanel-s3-7-es crowpanel-s3-7-fr
+            artifact: panels-s3-800
           - name: Pruefbau alle Module
             dir: .
             envs: check-all
@@ -66,24 +75,40 @@ jobs:
             dir: p4-sock32
             envs: crowpanel-p4-5 crowpanel-p4-5-en
             artifact: p4-5-a
-          - name: P4 5" (es, fr) und 4C Rev. 1
+          - name: P4 5" (es, fr)
             dir: p4-sock32
-            envs: crowpanel-p4-5-es crowpanel-p4-5-fr waveshare-p4-4c-r1
+            envs: crowpanel-p4-5-es crowpanel-p4-5-fr
             artifact: p4-5-b
-          # Guition (Beta): 7" JC1060P470 und 10,1" JC8012P4A1 (Touch-Tabelle laedt tools/fetch_gsl3680.py)
-          - name: P4 Guition 7"/10,1"
+          - name: Waveshare 4C rund Rev. 1
             dir: p4-sock32
-            envs: guition-jc1060 guition-jc1060-en guition-jc8012 guition-jc8012-en
-            artifact: p4-guition
+            envs: waveshare-p4-4c-r1 waveshare-p4-4c-r1-en waveshare-p4-4c-r1-es waveshare-p4-4c-r1-fr
+            artifact: p4-4c-r1
+          # Guition (Beta): 7" JC1060P470 und 10,1" JC8012P4A1 (Touch-Tabelle laedt tools/fetch_gsl3680.py)
+          - name: P4 Guition 7"
+            dir: p4-sock32
+            envs: guition-jc1060 guition-jc1060-en guition-jc1060-es guition-jc1060-fr
+            artifact: p4-guition-7
+          - name: P4 Guition 10,1"
+            dir: p4-sock32
+            envs: guition-jc8012 guition-jc8012-en guition-jc8012-es guition-jc8012-fr
+            artifact: p4-guition-10
           # Chip-Revision 3 (eigenes Framework): Waveshare 4C und Guition 10,1" V3
-          - name: Waveshare 4C rund und Guition 10,1" V3
+          - name: Waveshare 4C rund
             dir: p4-rund4
-            envs: waveshare-p4-4c waveshare-p4-4c-es waveshare-p4-4c-fr guition-jc8012-r3 guition-jc8012-r3-en
+            envs: waveshare-p4-4c waveshare-p4-4c-en waveshare-p4-4c-es waveshare-p4-4c-fr
             artifact: p4-4c
-          - name: Rundes Panel und Freenove
+          - name: Guition 10,1" V3
+            dir: p4-rund4
+            envs: guition-jc8012-r3 guition-jc8012-r3-en guition-jc8012-r3-es guition-jc8012-r3-fr
+            artifact: p4-guition-r3
+          - name: Rundes Panel
             dir: crowpanel146-sock32
-            envs: crowpanel-146-sock32 crowpanel-146-sock32-es crowpanel-146-sock32-fr freenove28-panel
+            envs: crowpanel-146-sock32 crowpanel-146-sock32-en crowpanel-146-sock32-es crowpanel-146-sock32-fr
             artifact: rund
+          - name: Freenove 2,8"
+            dir: crowpanel146-sock32
+            envs: freenove28-panel freenove28-panel-en freenove28-panel-es freenove28-panel-fr
+            artifact: freenove
           - name: Zusatzdisplay rund
             dir: crowpanel146
             envs: crowpanel-146-remote
@@ -96,8 +121,9 @@ jobs:
             dir: shunt
             envs: shunt-c3
             artifact: shunt
-          # Bluetooth-Funkmodul ESP32-H2 (Steckplatz P4, statt Zigbee): eigenes ESP-IDF-Projekt h2-bt/
-          - name: BT-Modul H2
+          # Bluetooth-Programm des Funkmoduls ESP32-H2: eigenes ESP-IDF-Projekt h2-bt/ – release_local.py legt es
+          # an 0x130000 in die gemeinsame H2-Datei (Zigbee + Bluetooth, seit H2 1.1.0)
+          - name: BT-Programm H2
             dir: h2-bt
             envs: h2-bt
             artifact: h2-bt

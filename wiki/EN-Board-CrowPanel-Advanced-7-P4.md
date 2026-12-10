@@ -103,8 +103,10 @@ Pin numbers as in the schematic (odd row / even row); the silkscreen on the boar
 - **Hobby CI-BUS** and **Votronic Display Link:** Settings → Vehicle or Votronic, choose UART and pins.
 - **RS485:** converter on the UART1 socket or on free pins of header J7, enter the pins in the web interface.
 - **CAN** *(beta)*: via an external transceiver (e.g. SN65HVD230, 3.3 V) on free pins – enter the pins in the web interface under **RS485 / CAN**, off by default.
-- Your own sensors (DS18B20, tank probes …) go on **[satellites](EN-Satellites)** – there is no setting for them
-  directly on the panel yet.
+- Your own sensors (I²C sensors, MPU-6050, DS18B20, tank probes, analog inputs, contacts …) *(from 0.2.35, beta)*:
+  directly on the panel under Settings → Sensors → **Wired sensors** – I²C on connector J13 (leave SDA/SCL empty) or
+  on two free pins of header J7 (e.g. SDA = GPIO 2, SCL = GPIO 3), analog values on GPIO 50–54.
+  Or on a **[satellite](EN-Satellites)** when the sensor sits far from the panel.
 
 ## Notes
 

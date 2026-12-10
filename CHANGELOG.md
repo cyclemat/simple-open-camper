@@ -3,9 +3,38 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.35 – in Arbeit
+## 0.2.35 – 2026-12-10
 
 **Neu**
+- 📡 **Funkmodul ESP32-H2: Zigbee und Bluetooth in einer Firmware** *(Beta, ungetestet)*: Im Online-Flasher gibt es nur
+  noch „Funkmodul ESP32-H2 (Zigbee + Bluetooth)“. Das Panel schaltet das Modul selbst um – BT-Modul auf dem
+  H2-Steckplatz einschalten und neu starten = Bluetooth-Funkteil, ausschalten und neu starten = Zigbee. Kein neues
+  Aufspielen mehr beim Wechsel, angelernte Zigbee-Geräte bleiben im Modul. Einmal die neue Firmware aufspielen (neue
+  Speicheraufteilung mit zwei Programmbereichen). Startet das Bluetooth-Programm nicht sauber, kommt nach dem nächsten
+  Neustart von selbst wieder Zigbee.
+- 🖼️ **Hintergrundbild auch für ganze Seiten** (Heizung, Wasserwaage, Victron-Übersicht, E-Block, Boot): im Editor
+  Seite antippen → „Hintergrund“, mit demselben Regler „Abdunkeln“ wie bei Kachelseiten.
+- 🌍 **Alle Panels in allen Sprachen**: Jedes Panel gibt es jetzt auf Deutsch, Englisch, Spanisch und Französisch –
+  im Online-Flasher als eigene Auswahl je Gerät (neu u. a. Waveshare 7B/4.3B/7″ 800×480, CrowPanel S3 7″, Freenove 2,8″,
+  rundes 1,46″ Englisch, Guition, Waveshare 4C). Der Extra-Eintrag „Waveshare 4.3B – English“ entfällt, Englisch ist
+  jetzt eine Auswahl beim 4.3B.
+- 🐝 **Zigbee-Geräteliste bei jedem Release aktuell**: Die Treiberliste des Funkmoduls wird bei jedem Release aus der
+  neuesten Zigbee2MQTT-Version erzeugt (jetzt 26.141.0: 4759 Geräte statt 4672).
+- 🐝 **Zigbee direkt: alle Werte aufs Panel, Rollo/Thermostat/Schloss/Lüfter bedienen** *(Beta, ungetestet)*:
+  - Jeder Wert eines angelernten Geräts erscheint jetzt als eigener Punkt in der Geräteliste (Gruppe „Zigbee“) und
+    lässt sich als Kachel, in Regeln, in der Live-Ansicht und für Home Assistant nutzen: Temperatur, Feuchte,
+    Luftdruck, Helligkeit, CO₂, Leistung/Spannung/Strom/Energie von Steckdosen, Akku, Kontakte (zu/offen), Bewegung,
+    Wasser, Rauch, Aktionen von Tastern. Bisher gab es nur Kacheln für Lampen und Steckdosen.
+  - **Rollos, Thermostate, Schlösser und Lüfter** bekommen dieselben Bedienfenster wie bei Zigbee2MQTT (Auf/Stopp/Zu
+    und Position, Sollwert −/+ und Betriebsart, Stufe; Entriegeln nur nach Rückfrage). Einstellbare Werte (Zahlen,
+    Auswahlen, Ein/Aus) lassen sich am Panel ändern.
+  - Neu angelernte Sensoren, Rollos und Thermostate bekommen von selbst eine Kachel für ihren Hauptwert (einmal je
+    Gerät; nach dem Update auch die schon angelernten).
+  - Tuya-Geräte (die meisten Rollos und Heizkörperthermostate) gehen mit der bisherigen Zigbee-Modul-Firmware. Für
+    Standard-Zigbee-Geräte (Rollo, Thermostat, Schloss, Lüfter) braucht es die **Zigbee-Modul-Firmware 1.1.0**.
+  - **Aqara/Xiaomi** *(Beta, ohne Aqara-Gerät getestet)*: Das Funkmodul (1.1.0) liest jetzt die Herstellerdaten der
+    Aqara-Geräte – Akku, Temperatur/Feuchte/Luftdruck, Türkontakt, Wassermelder, Steckdosen-Leistung – und die Klicks
+    der Aqara-Taster (einfach/doppelt/dreifach/halten, beim Doppeltaster links/rechts/beide).
 - 🖥️ **Guition JC8012P4A1 V3** (10,1″, ESP32-P4 Chip-Revision 3) *(Beta, ungetestet)*: eigene Firmware
   `guition-jc8012-r3` (Projekt `p4-rund4`), sonst wie `guition-jc8012`; Anzeige-Werte wie bei der V2 angenommen.
   Im Online-Flasher als eigener Eintrag, Wiki ergänzt.
@@ -18,6 +47,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   eigenen Pins (zweiter Bus), bei den S3-Panels an eigenen Pins. Werte erscheinen als Geräte unter „Sensoren“ (Kacheln,
   Regeln, Home Assistant). Gemessen wird in einem kleinen eigenen Task, der erst startet, wenn ein Sensor eingerichtet
   ist. Nicht im runden 1,46″, im Freenove 2,8″ und in den Victron-Ausgaben (Flash bzw. keine freien Pins).
+  - 📐 **MPU-6050 für die Wasserwaage direkt am Panel** *(Beta, ungetestet)*: neuer Typ „MPU-6050 (Neigung für die
+    Wasserwaage)“ unter „Sensoren am Kabel“ – beim CrowPanel P4 einfach an den I²C-Stecker J13 (1 SCL, 2 SDA, 3 3,3 V,
+    4 GND). Danach bei der Wasserwaage als Sensor „MPU-6050 (Sensoren am Kabel)“ wählen. Einbaulage beliebig, auch
+    senkrecht an der Wand (erst Nullpunkt setzen, dann den Assistenten). Gelesen wird alle 0,2 s, nur wenn eingerichtet.
+  - 🌡️ **DS18B20, Analogeingänge, Tanksonden und Kontakte jetzt auch direkt am Panel** *(Beta, ungetestet)*: die Anschlüsse,
+    die es bisher nur auf der GPIO-Karte des Satelliten gab, als neue Typen unter „Sensoren am Kabel“ –
+    DS18B20 (bis 4 Fühler an einem Pin, nach Adresse sortiert, ohne Warten gemessen), Analogeingang (zwei Punkte
+    umrechnen, eigene Einheit, „jetzt = Punkt 1/2“) und Tank mit Sonden (Stangen je GPIO mit optionaler Masse-Stange,
+    kontaktlose XKC-Y25 oder Widerstandsleiter an einem Analog-Pin mit „übernehmen“ je Stufe; alle 60 s und nur kurz
+    bestromt), Kontakt/Eingang (Tür, Schalter, Taster gegen Masse, entprellt, Anzeige „zu/offen“ oder „an/aus“; dann
+    wird alle 20 ms abgefragt, sonst bleibt der Takt bei 0,2 s).
 - ⛵ **NMEA 2000 für Boote – eigene Firmware `crowpanel-p4-n2k`** (CrowPanel Advanced 7″/9″/10,1″, Deutsch und
   Englisch) *(Beta, an keinem Boot getestet)*: liest am CAN-Bus mit (CAN-Transceiver an zwei frei wählbaren Pins) –
   Tanks, Batterien (Spannung, Strom, Ladestand, Restzeit), Motoren (Drehzahl, Temperaturen, Öldruck, Verbrauch,
@@ -40,12 +80,35 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
     Signal-K-Server) und ein Signal-K-Datenstrom (WebSocket auf Port 3000, z. B. WilhelmSK, KIP) mit Navigation,
     Wind, Tiefe, Tanks und Batterien.
 
+- 🧩 **MQTT: alle Gerätearten der Discovery, Tasmota ohne Zusatzeinstellung, Zigbee2MQTT-Sensoren** *(Beta, ungetestet)*:
+  - **Discovery (ESPHome, Tasmota & Co.)** kennt jetzt neben Sensoren, Binärsensoren, Schaltern und Lampen auch
+    Knöpfe, Szenen, Zahlen, Auswahlen, Texte, Rollos/Markisen/Ventile, Klima/Heizung/Warmwasser/Luftbefeuchter,
+    Lüfter, Schlösser und Sirenen, dazu die geräteweise Discovery (`homeassistant/device/…`). Lampen lassen sich jetzt
+    auch dimmen und in Farbe/Farbtemperatur stellen (ESPHome JSON-Schema und Tasmota-Standardschema).
+  - **Tasmota** wird auch über seine eigene Discovery erkannt (Werkseinstellung, kein `SetOption19` nötig): Relais,
+    Lampen mit Helligkeit/Farbtemperatur/Farbe, Rollos (Shutter) und alle Sensoren.
+  - **Zigbee2MQTT**: neben Lampen und Schaltern erscheinen jetzt auch Sensoren (Temperatur, Feuchte, Akku …),
+    Tür-/Fensterkontakte, Bewegungs- und Wassermelder, Rollos, Thermostate, Lüfter, Schlösser und einstellbare Werte –
+    als Gruppe „Zigbee2MQTT“ in der Geräteliste. Beim ersten Start nach dem Update holt das Panel die Geräteliste
+    einmal neu.
+  - **Bedienfenster am Panel**: Rollo Auf/Stopp/Zu und Position, Klima An/Aus, Sollwert −/+ und Betriebsart, Lüfter
+    Stufe und Betriebsart, Zahl mit Schieber und −/+, Auswahl als Liste, Text über die Tastatur. Schloss: Entriegeln
+    nur nach Rückfrage. Kacheln zeigen Position, Ist-/Sollwert, Stufe bzw. Auswahl. Live-Ansicht/Zusatzdisplays/Regeln
+    können auf/zu bzw. an/aus; die Web-Schnittstelle nimmt Rollo-, Sollwert- und Auswahl-Befehle an
+    (`{"point":…,"set":…,"value":…}`).
+  - Die Sicherungen der Geräte bleiben aktiv – das Panel schickt dieselben Befehle wie Home Assistant.
 - 📐 **Wasserwaage im Victron-Display (CYD)** *(Beta, ungetestet)*: Sensor MPU-6050 direkt am Stecker CN1 (3,3 V,
   GND, GPIO 27 = SDA, GPIO 22 = SCL; neues Modul `level_mpu`, Build-Schalter `WITH_LEVEL_MPU`, ab Werk aus) oder Ruuvi
   Tag. Kachel „Wasserwaage“, antippen = Vollbild mit Draufsicht und Libelle (drehbar), Einrichtung in der Weboberfläche
   des Displays (Sensor, Fahrzeug, Maße, Nullpunkt, Assistent). Einzige Ausnahme von „keine neuen Funktionen fürs CYD“.
 
 **Verbessert**
+- 🧩 **Tür-/Fensterkontakte aus der MQTT-Discovery** zeigen jetzt richtig „offen/zu“ (in Home Assistant heißt „an“
+  bei Türen „offen“); andere Binärsensoren (Bewegung, Wasser …) zeigen „An/Aus“ statt „zu/offen“.
+- 📐 **Libelle liegt wie das Fahrzeug daneben** *(Beta)*: Steht die Deichsel bzw. das Fahrerhaus in der Draufsicht links,
+  zeigt jetzt auch die Libelle „Deichsel/Front“ links und „Heck“ rechts (bisher oben/unten) – die Blase wandert passend
+  dazu. Gilt für die ganze Wasserwaagen-Seite (auch gedreht 90°/180°/270°), das Kachel-Fenster, das Victron-CYD und die
+  Vorschau im Editor.
 - 📐 **Wasserwaage als ganze Seite drehbar** *(Beta, ungetestet)*: Libelle und Fahrzeug-Draufsicht lassen sich um
   0°, 90°, 180° oder 270° drehen (im Uhrzeigersinn) – für ein quer oder verkehrt herum eingebautes Panel, damit man
   sieht, wohin sich das Fahrzeug wirklich neigt. Webeditor → Seite „Wasserwaage“ → „Libelle und Fahrzeug drehen“.

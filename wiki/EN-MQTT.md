@@ -16,9 +16,9 @@
 
 | Device | What |
 |---|---|
-| Zigbee2MQTT | lights and switches, large networks too |
+| Zigbee2MQTT | lights and switches, large networks too; plus sensors, contacts, motion sensors, covers, thermostats, fans, locks and settings (group "Zigbee2MQTT" in the device list, *beta*) |
 | Shelly (Gen1 and Gen2+) | on the same broker; without Wi-Fi via [Bluetooth](EN-Shelly-Bluetooth) |
-| [ESPHome, Tasmota & co.](EN-ESPHome-Tasmota) | sensors, binary sensors, switches and lights via Home Assistant discovery |
+| [ESPHome, Tasmota & co.](EN-ESPHome-Tasmota) | via Home Assistant or Tasmota discovery: sensors, switches, lights with brightness/colour, covers, climate, fans, locks, buttons, numbers, selects |
 | [WLED](EN-WLED) | LED strips |
 
 ---

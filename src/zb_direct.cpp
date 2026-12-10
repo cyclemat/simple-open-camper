@@ -28,6 +28,18 @@ struct Val {
   std::string json;   // Wert als JSON (Zahl, Text, true/false)
   uint32_t ms = 0;
 };
+// Ein Wert laut Treiberliste ("drv": Name mit Endpunkt, Art, Einheit, Zugriff, Gruppe) – fuer Punkte/Kacheln
+struct ZExp {
+  std::string n, ep, u;             // Name ohne Endpunkt, Endpunkt ("l1" …, "" = keiner), Einheit
+  uint8_t ty = 0, acc = 1, g = 0;   // ZbdType, ZBD_A_*, ZbdGroup
+  std::string full() const { return ep.empty() ? n : n + "_" + ep; }   // wie im Zustand ("state_l1")
+};
+// Einstellbereich eines setzbaren Wertes (aus "config"): Grenzen bzw. Auswahl-/Ein-Aus-Werte
+struct ZMeta {
+  std::string n;
+  float mi = 0, ma = 0, st = 0;
+  std::vector<std::string> v;
+};
 struct ZDev {
   std::string ieee, mf, model, eps;   // eps: JSON-Liste aus dem Modul
   std::string zv, zm, desc;           // laut Treiberliste: Hersteller, Modell, Beschreibung
@@ -38,10 +50,15 @@ struct ZDev {
   bool done = false;
   uint32_t seen_ms = 0;
   std::map<std::string, Val> vals;    // "ep/cluster/attr" (hex) -> letzter Wert
+  std::vector<ZExp> exps;             // Werte laut Treiber (leer = keiner bzw. noch nicht geholt)
+  std::vector<ZMeta> meta;            // Einstellbereiche
+  bool drv_ok = false, meta_ok = false;   // Treiber bzw. Einstellbereiche vom Modul geholt
+  uint8_t drv_try = 0, meta_try = 0;
 };
 
 SemaphoreHandle_t s_mx = nullptr;
 uint32_t s_state_ver = 1, s_ctl_ver = 1;   // Kacheln: neue Werte bzw. neue schaltbare Kanaele
+uint32_t s_pt_ver = 1;                     // Punkte (alle Werte): neue Werte-Namen, Treiber oder Einstellbereiche
 bool s_on = ZBD_DEFAULT_ON, s_started = false;
 bool s_loaded = false, s_yield = false;   // s_yield: BT-Modul nutzt den H2-Steckplatz (gleiche Leitung) -> Zigbee bleibt aus
 std::vector<ZDev> s_devs;
@@ -68,6 +85,7 @@ struct Lock {
 };
 
 void controls_of(const ZDev &d, std::vector<ControlView> &out);
+void zbp_save_if_dirty();   // zb_points.inc: Nummern der Punkte speichern
 
 void add_log(const std::string &m) {
   s_log.push_back(m);
@@ -146,6 +164,7 @@ void on_line(const char *line) {
         d.zm = (const char *)(j["zm"] | "");
       }
       d.done = j["done"] | false;
+      s_pt_ver++;   // Name/Endpunkte/fertig abgefragt -> Punkte neu
       d.eps.clear();
       serializeJson(j["eps"], d.eps);
     } else if (t == "joined") {
@@ -160,6 +179,7 @@ void on_line(const char *line) {
       for (size_t i = 0; i < s_devs.size(); i++)
         if (s_devs[i].ieee == ieee) {
           s_devs.erase(s_devs.begin() + i);
+          s_pt_ver++;
           break;
         }
       add_log("Geraet abgemeldet: " + ieee);
@@ -180,11 +200,27 @@ void on_line(const char *line) {
           if (!hit && d.props.size() < 48) {
             d.props.push_back({kv.key().c_str(), v});
             if (!strncmp(kv.key().c_str(), "state", 5)) s_ctl_ver++;   // neuer Schaltkanal -> Kachel moeglich
+            s_pt_ver++;                                                // neuer Wert -> neuer Punkt
           }
           s_state_ver++;
         }
       }
     } else if (t == "cfg") {
+      if (ZDev *d = find(j["ieee"] | "")) {   // Einstellbereich fuer die Punkte merken
+        ZMeta m;
+        m.n = (const char *)(j["n"] | "");
+        m.mi = j["mi"] | 0.0f;
+        m.ma = j["ma"] | 0.0f;
+        m.st = j["st"] | 0.0f;
+        for (const char *v : j["v"].as<JsonArray>()) m.v.push_back(v ? v : "");
+        bool hit = false;
+        for (auto &x : d->meta)
+          if (x.n == m.n) {
+            x = m;
+            hit = true;
+          }
+        if (!hit && d->meta.size() < 48) d->meta.push_back(m);
+      }
       if (s_cfg_ieee == (const char *)(j["ieee"] | "")) {
         ZbdCfgItem it;
         it.name = (const char *)(j["n"] | "");
@@ -199,6 +235,10 @@ void on_line(const char *line) {
         s_cfg.push_back(it);
       }
     } else if (t == "cfg_end") {
+      if (ZDev *d = find(j["ieee"] | "")) {
+        d->meta_ok = true;
+        s_pt_ver++;
+      }
       if (s_cfg_ieee == (const char *)(j["ieee"] | "")) s_cfg_done = true;
     } else if (t == "set") {
       for (JsonPair kv : j["ok"].as<JsonObject>()) add_log(std::string("Gesetzt: ") + kv.key().c_str());
@@ -224,7 +264,26 @@ void on_line(const char *line) {
         d.zm = (const char *)(j["model"] | "");
         d.desc = (const char *)(j["desc"] | "");
         d.n_exp = j["exp"].size();
+        d.exps.clear();
+        for (JsonArray x : j["exp"].as<JsonArray>()) {   // [Name, Art, Einheit, Zugriff, Gruppe, Endpunkt?]
+          ZExp e;
+          e.n = (const char *)(x[0] | "");
+          if (e.n.empty()) continue;
+          if (x[5].is<const char *>()) e.ep = (const char *)x[5];
+          e.ty = x[1] | 0;
+          e.u = (const char *)(x[2] | "");
+          e.acc = x[3] | 1;
+          e.g = x[4] | 0;
+          d.exps.push_back(e);
+        }
+        d.drv_ok = true;
+        s_pt_ver++;
         add_log("Treiber: " + d.zv + " " + d.zm + (d.desc.empty() ? "" : " – " + d.desc));
+      } else if (!ieee.empty()) {   // kein Treiber fuer dieses Geraet: Punkte nur aus den gemeldeten Werten
+        if (ZDev *d = find(ieee)) {
+          d->drv_ok = true;
+          s_pt_ver++;
+        }
       } else if (ieee.empty()) {   // Antwort auf drv_lookup (Test)
         add_log((j["found"] | false) ? "Treiber gefunden: " + std::string(j["vendor"] | "") + " " +
                                            std::string(j["model"] | "") + " (" + std::to_string(j["exp"].size()) + " Werte)"
@@ -279,6 +338,30 @@ void rx_task(void *) {
         buf[n++] = c;
       }
     }
+    // Treiber und Einstellbereiche je Geraet einmal holen (fuer Punkte/Kacheln aller Werte) – eine Anfrage alle 1,5 s,
+    // nur aus dem Speicher des Moduls (fragt die Geraete selbst nicht, Batteriegeraete schlafen weiter)
+    static uint32_t last_meta = 0;
+    if (s_ready && millis() - last_meta > 1500) {
+      last_meta = millis();
+      std::string ask;
+      {
+        Lock l;
+        for (auto &d : s_devs) {
+          if (!d.done) continue;
+          if (!d.drv_ok && d.drv_try < 3) {
+            d.drv_try++;
+            ask = "{\"c\":\"driver\",\"ieee\":\"" + d.ieee + "\"}";
+            break;
+          }
+          if (!d.meta_ok && d.meta_try < 3 && (d.drv_ok || d.drv_try >= 3)) {
+            d.meta_try++;
+            ask = "{\"c\":\"config\",\"ieee\":\"" + d.ieee + "\"}";
+            break;
+          }
+        }
+      }
+      if (!ask.empty()) write_line(ask);
+    }
     // Lebenszeichen holen (Modul antwortet mit "info"); ohne Modul alle 30 s erneut fragen
     if (millis() - last_info > 30000) {
       last_info = millis();
@@ -292,6 +375,15 @@ void rx_task(void *) {
       if (!seen || millis() - seen > 90000) {
         uart_flush_input(ZBD_UART);
         n = 0;
+        // Funkmodul mit beiden Programmen (H2 ab 1.1.0) laeuft evtl. noch als Bluetooth-Funkteil (BT-Modul war vorher
+        // eingeschaltet): HCI-Herstellerbefehl "zurueck zu Zigbee" mit 460800 Baud. Die Zigbee-Firmware ignoriert die
+        // Bytes (keine JSON-Zeile).
+        static const uint8_t to_zb[] = {0x01, 0xF0, 0xFF, 0x04, 'S', 'O', 'C', 'Z'};
+        uart_wait_tx_done(ZBD_UART, pdMS_TO_TICKS(100));
+        uart_set_baudrate(ZBD_UART, 460800);
+        uart_write_bytes(ZBD_UART, to_zb, sizeof to_zb);
+        uart_wait_tx_done(ZBD_UART, pdMS_TO_TICKS(100));
+        uart_set_baudrate(ZBD_UART, ZB_LINK_BAUD);
       }
       send_simple("info");
       // Schaltbare Geraete ohne bekannten Zustand (z. B. nach einem Neustart des Moduls, wenn die Funkwege noch nicht
@@ -316,6 +408,7 @@ void rx_task(void *) {
         }
         if (!ask.empty()) write_line("{\"c\":\"refresh\",\"ieee\":\"" + ask + "\"}");
       }
+      zbp_save_if_dirty();
       static uint32_t last_time = 0;
       if (!last_time || millis() - last_time > 3600000UL) {
         last_time = millis();
@@ -354,6 +447,8 @@ void zbd_set_enabled(bool on) {
   if (on) zbd_begin();   // Ausschalten wirkt nach dem Neustart (Task/UART bleiben bis dahin)
 }
 
+static void zbp_register();   // zb_points.inc
+
 void zbd_begin() {
   if (s_started) return;
   load_on();
@@ -377,6 +472,7 @@ void zbd_begin() {
     return;
   }
   s_started = true;
+  zbp_register();   // alle Werte als Punkte (Kacheln, Regeln, HA)
   xTaskCreate(rx_task, "zbd", 4096, nullptr, 3, nullptr);
   send_simple("info");
   log_i("Zigbee direkt: UART %d, TX %d, RX %d", (int)ZBD_UART, ZBD_TX, ZBD_RX);
@@ -937,7 +1033,12 @@ void zbd_debug(const char *args) {
   log_printf("%s\n", s.c_str());
 }
 
+#include "zb_points.inc"   // alle Werte als Punkte, Bedienfenster fuer Rollo/Thermostat/Schloss/Luefter
+
 #else   // ohne WITH_ZB_DIRECT: leere Funktionen
+
+void zbd_main_points(std::vector<std::string> &) {}
+uint32_t zbd_points_version() { return 0; }
 
 void zbd_begin() {}
 bool zbd_enabled() { return false; }
