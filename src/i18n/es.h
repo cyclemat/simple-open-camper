@@ -1069,7 +1069,7 @@
 {"immer Modem", ""},  // src/modem.cpp:434
 {"Ersatz", ""},  // src/modem.cpp:434
 {"  %s – Modul %s, Netz %s, %d dBm, angemeldet %d, online %d (%s), Internet ueber Modem %d, seit %lu s, CMUX %d", ""},  // src/modem.cpp:435
-{"Mobilfunk-Modem ist in dieser Firmware nicht enthalten", ""},  // src/modem.h:64
+{"Mobilfunk-Modem ist in dieser Firmware nicht enthalten", ""},  // src/modem.h:72
 {"11 kg (Europa)", "11 kg (Europa)"},  // src/mopeka.cpp:44
 {"6 kg (Europa)", "6 kg (Europa)"},  // src/mopeka.cpp:45
 {"14 kg (Europa)", "14 kg (Europa)"},  // src/mopeka.cpp:46
