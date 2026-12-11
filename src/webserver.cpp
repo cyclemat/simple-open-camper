@@ -60,6 +60,7 @@
 #include "blesens.h"       // Weitere Bluetooth-Geraete
 #include "starlink.h"      // Starlink lokal
 #include "gps.h"           // GPS-Empfaenger am Kabel
+#include "serport.h"       // Zusatz-UARTs (SC16IS752) fuer GPS, Votronic, RS485
 #include "i18n/i18n.h"
 #include "backup.h"
 #include "sdcard.h"
@@ -112,6 +113,16 @@ struct WebPsramAlloc : ArduinoJson::Allocator {
 static WebPsramAlloc s_ps;
 
 // ---------------------------------------------------------------- Helfer
+// Zusatz-UARTs (SC16IS752, UART 10..19) fuer die Schnittstellen-Auswahl: "xu":[{"n":10,"name":"UART10 (…)"}]
+[[maybe_unused]] static void add_ext_uarts(JsonDocument &d) {
+  JsonArray a = d["xu"].to<JsonArray>();
+  for (int u : serport_ext_list()) {
+    JsonObject o = a.add<JsonObject>();
+    o["n"] = u;
+    o["name"] = serport_name(u);
+  }
+}
+
 static esp_err_t send_json(httpd_req_t *req, const std::string &s, const char *status = nullptr) {
   if (status) httpd_resp_set_status(req, status);
   httpd_resp_set_type(req, "application/json");
@@ -2526,6 +2537,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   o["radius"] = c.radius;
   o["push"] = c.push;
   d["uart_n"] = gps_uart_count();
+  add_ext_uarts(d);
 #if WITH_ZB_DIRECT
   d["zb_uart"] = zbd_enabled() ? (int)ZBD_UART : 0;
 #else
@@ -2578,7 +2590,7 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
     JsonObject o = d["cfg"];
     GpsCfg c = gps_cfg();
     if (o["on"].is<bool>()) c.on = o["on"];
-    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, 9);
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_EXT + 2 * SC16_MAX - 1);
     if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
     if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
     if (o["baud"].is<uint32_t>()) c.baud = o["baud"];
@@ -2701,7 +2713,7 @@ static esp_err_t h_ws_get(httpd_req_t *req) {
 }
 static esp_err_t h_ws_post(httpd_req_t *req) {
   size_t len;
-  char *body = read_body(req, 4096, len);
+  char *body = read_body(req, 8192, len);
   if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
   JsonDocument d(&s_ps);
   DeserializationError e = deserializeJson(d, body, len);
@@ -2776,6 +2788,7 @@ static esp_err_t h_votronic_get(httpd_req_t *req) {
   d["uart"] = c.uart;
   d["rx"] = c.rx;
   d["uart_n"] = votronic_uart_count();
+  add_ext_uarts(d);
 #if WITH_ZB_DIRECT
   d["zb_uart"] = zbd_enabled() ? (int)ZBD_UART : 0;
 #else
@@ -2824,7 +2837,7 @@ static esp_err_t h_votronic_post(httpd_req_t *req) {
   if (d["uart_on"].is<bool>()) c.uart_on = d["uart_on"];
   if (d["uart"].is<int>()) {
     int u = d["uart"];
-    if (u < 1 || u >= votronic_uart_count()) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
+    if ((u < 1 || u >= votronic_uart_count()) && !serport_ext_ok(u)) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
     c.uart = (int8_t)u;
   }
   if (d["rx"].is<int>()) c.rx = (int8_t)constrain((int)d["rx"], -1, 60);
@@ -3048,6 +3061,7 @@ static esp_err_t h_can_post(httpd_req_t *req) {
 static esp_err_t h_rs485_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   d["uart_n"] = rs485_uart_count();
+  add_ext_uarts(d);
   d["sat_ok"] = (bool)WITH_SATELLITES;
   d["bms_ok"] = (bool)(WITH_BMS && BMS_RS485_ON);
   d["ports"] = RS485_PORTS;   // Board mit eigenem Hinweis zu den Buchsen (rundes CrowPanel: "c146")
@@ -3236,7 +3250,7 @@ static esp_err_t h_rs485_post(httpd_req_t *req) {
   if (d["opt"].is<int>()) c.opt = (uint8_t)constrain((int)d["opt"], 0, 255);   // RS485_NE_* bzw. RS485_SOL_*
   if (d["uart"].is<int>()) {
     int u = d["uart"];
-    if (u < 1 || u >= rs485_uart_count()) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
+    if ((u < 1 || u >= rs485_uart_count()) && !serport_ext_ok(u)) return send_err(req, "400 Bad Request", "Ungültige Schnittstelle");
     c.uart = (int8_t)u;
   }
   if (d["rx"].is<int>()) c.rx = (int8_t)constrain((int)d["rx"], -1, 60);

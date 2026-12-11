@@ -93,6 +93,8 @@ static String sat_io_pin_owner(int) { return ""; }
 #endif
 #endif
 #define SENS_PROBES 5   // Tanksonden je Tank (wie SAT_IO_PROBES)
+#include "../serport.h"
+#define SENS_SC16 WITH_SC16   // Zusatz-UARTs (SC16IS752) am selben I2C-Bus, nur Panel
 
 namespace {
 enum SensType : uint8_t {
@@ -163,11 +165,20 @@ struct Cfg {
     }
   }
 };
+struct Sc16Cfg {
+  uint8_t addr = 0;            // 0 = kein Baustein an dieser Stelle (Stelle n = UART 10+2n / 11+2n)
+  float mhz = 14.7456f;        // Quarz
+};
 struct All {
   int8_t sda = -1, scl = -1;   // I2C (ohne OLED einstellbar; -1 = Standard des Boards)
   Cfg s[SAT_SENS_MAX];
+  Sc16Cfg sc[SC16_MAX];
 };
 All s_all;
+// Abbild der SC16IS752-Einstellung zum Lesen ohne Sperre (andere Tasks: GPS, Votronic, RS485)
+volatile uint8_t s_sc_addr[SC16_MAX];
+volatile uint32_t s_sc_hz[SC16_MAX];
+volatile bool s_bus_ok = false;   // I2C-Bus der Sensoren laeuft
 
 // Vorgaben je Typ (beim Anlegen): a/b/c/d
 void defaults(Cfg &c) {
@@ -240,10 +251,18 @@ int8_t bus_scl() {
 #else
 #define SENS_BOARD_BUS false
 #endif
+bool any_sc16(const All &a) {
+#if SENS_SC16
+  for (auto &x : a.sc)
+    if (x.addr) return true;
+#endif
+  (void)a;
+  return false;
+}
 bool any_i2c(const All &a) {
   for (auto &c : a.s)
     if (c.type && type_info(c.type) && type_info(c.type)->i2c) return true;
-  return false;
+  return any_sc16(a);
 }
 uint8_t addr_of(const Cfg &c) { return c.addr ? c.addr : (type_info(c.type) ? type_info(c.type)->addr : 0); }
 bool i2c_w(uint8_t a, const uint8_t *d, size_t n) {
@@ -946,7 +965,13 @@ void detach_all() {
 }
 void setup_all() {
   bool i2c = any_i2c(s_all);
+  s_bus_ok = false;
   if (i2c && !sat_i2c_begin(bus_sda(), bus_scl())) log_w("Sensoren: I2C startet nicht");
+  else s_bus_ok = i2c;
+  for (int k = 0; k < SC16_MAX; k++) {
+    s_sc_addr[k] = SENS_SC16 ? s_all.sc[k].addr : 0;
+    s_sc_hz[k] = (uint32_t)(s_all.sc[k].mhz * 1000000.0f + 0.5f);
+  }
   for (int i = 0; i < SAT_SENS_MAX; i++) {
     Cfg &c = s_all.s[i];
     State &s = s_st[i];
@@ -1144,6 +1169,14 @@ int values_of(const Cfg &c, Val *v) {
 void cfg_to_json(JsonObject o, const All &a) {
   o["sda"] = a.sda;
   o["scl"] = a.scl;
+#if SENS_SC16
+  JsonArray sc = o["sc16"].to<JsonArray>();
+  for (auto &x : a.sc) {
+    JsonObject y = sc.add<JsonObject>();
+    y["addr"] = x.addr;
+    y["mhz"] = x.mhz;
+  }
+#endif
   JsonArray l = o["list"].to<JsonArray>();
   for (auto &c : a.s) {
     JsonObject x = l.add<JsonObject>();
@@ -1177,6 +1210,15 @@ void cfg_to_json(JsonObject o, const All &a) {
 void cfg_from_json(JsonObjectConst o, All &a) {
   a.sda = o["sda"] | -1;
   a.scl = o["scl"] | -1;
+#if SENS_SC16
+  JsonArrayConst sc = o["sc16"];
+  for (int k = 0; k < SC16_MAX; k++) {
+    a.sc[k] = Sc16Cfg();
+    if (k >= (int)sc.size()) continue;
+    a.sc[k].addr = sc[k]["addr"] | 0;
+    a.sc[k].mhz = sc[k]["mhz"] | 14.7456f;
+  }
+#endif
   JsonArrayConst l = o["list"];
   for (int i = 0; i < SAT_SENS_MAX; i++) {
     Cfg &c = a.s[i];
@@ -1259,6 +1301,22 @@ String validate(const All &a) {
       default: break;
     }
   }
+#if SENS_SC16
+  for (int k = 0; k < SC16_MAX; k++) {
+    const Sc16Cfg &x = a.sc[k];
+    if (!x.addr) continue;
+    String n = "SC16IS752 " + String(k + 1);
+    if (x.addr < 0x48 || x.addr > 0x57) return n + ": Adresse 0x48 bis 0x57";
+    if (!(x.mhz >= 1.0f && x.mhz <= 24.0f)) return n + ": Quarz 1 bis 24 MHz";
+    for (int j = 0; j < k; j++)
+      if (a.sc[j].addr == x.addr) return n + ": Adresse 0x" + String(x.addr, HEX) + " hat schon SC16IS752 " + String(j + 1);
+    for (int i = 0; i < SAT_SENS_MAX; i++) {
+      const Cfg &c = a.s[i];
+      if (c.type && type_info(c.type) && type_info(c.type)->i2c && addr_of(c) == x.addr)
+        return n + ": Adresse 0x" + String(x.addr, HEX) + " hat schon Sensor " + String(i + 1);
+    }
+  }
+#endif
 #if !PANEL_SATELLITE
   if (any_i2c(a) && (a.sda < 0) != (a.scl < 0)) return "I²C: bitte SDA und SCL eintragen (oder beide leer lassen)";
 #if !BOARD_P4
@@ -1304,6 +1362,15 @@ String validate(const All &a) {
 }  // namespace
 
 // ---------------------------------------------------------------- oeffentlich
+bool sat_sens_sc16(int chip, uint8_t *addr, uint32_t *hz) {
+  if (chip < 0 || chip >= SC16_MAX || !s_sc_addr[chip]) return false;
+  if (addr) *addr = s_sc_addr[chip];
+  if (hz) *hz = s_sc_hz[chip];
+  return true;
+}
+bool sat_sens_i2c_write(uint8_t addr, const uint8_t *d, size_t n) { return s_bus_ok && i2c_w(addr, d, n); }
+bool sat_sens_i2c_read(uint8_t addr, uint8_t reg, uint8_t *d, size_t n) { return s_bus_ok && reg_r(addr, reg, d, n); }
+
 void sat_sens_begin() {
   if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
   Preferences p;
@@ -1480,6 +1547,11 @@ void sat_sens_json(JsonObject o) {
   Lock l;
   cfg_to_json(o, s_all);
   o["oled"] = (bool)SAT_OLED;
+#if SENS_SC16
+  o["sc16_max"] = SC16_MAX;
+  JsonArray scl = o["sc16_live"].to<JsonArray>();
+  for (int k = 0; k < SC16_MAX; k++) scl.add(sc16_status(k));
+#endif
   o["bus_sda"] = bus_sda();
   o["bus_scl"] = bus_scl();
   JsonArray t = o["types"].to<JsonArray>();

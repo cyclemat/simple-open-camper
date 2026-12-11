@@ -22,6 +22,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   wenn das Fahrzeug weiter als der eingestellte Radius wegbewegt wird. Baudrate wird automatisch gesucht; mit
   angeschlossenem TX-Pin erkennt das Panel den Modultyp und kann beim NEO-M8 Galileo einschalten. Ab Werk aus, nur
   Panels (nicht Satelliten/Victron Edition). Protokoll: `docs/protokolle/gps_nmea_ubx.md`.
+- 🔌 **Zusätzliche serielle Schnittstellen mit SC16IS752** *(Beta, ungetestet)*: bis zu 5 Bausteine am I²C-Bus der
+  „Sensoren am Kabel“ = 10 weitere UARTs (UART 10–19), Adresse und Quarz einstellbar. GPS, Votronic (Kabel) und RS485
+  können sie als Schnittstelle nutzen (bis 38400 Baud); die eingebauten UARTs bleiben wie bisher.
+  Protokoll: `docs/protokolle/sc16is752.md`.
+
+**Verbessert**
+- 📡 **Sensoren am Kabel: 16 statt 8 Sensoren** am Panel (Satelliten bleiben bei 8).
 
 **Behoben**
 - 🛰️ **Starlink ausschalten konnte die Weboberfläche hängen lassen:** Beim Beenden der Abfrage blieb eine interne

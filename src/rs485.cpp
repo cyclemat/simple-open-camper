@@ -4,7 +4,6 @@
 
 #if WITH_RS485
 #include <Arduino.h>
-#include <HardwareSerial.h>
 #include <Preferences.h>
 #include <algorithm>
 #include <map>
@@ -21,6 +20,7 @@
 #include "bms.h"
 #include "bms_wire.h"
 #include "i18n/i18n.h"
+#include "serport.h"
 #include "mbedtls/base64.h"   // Firmware-Update eines Satelliten: Bloecke als Base64 in der Textzeile
 #include "mbedtls/md5.h"      // Pruefsumme des ganzen Abbilds (der Satellit vergleicht nach dem Schreiben)
 
@@ -212,19 +212,34 @@ void save_mb(int i) {
 }
 
 // ---------------------------------------------------------------- Schnittstelle
+// Ersatz, falls die Schnittstelle nicht aufgeht (SC16IS752 zu langsam/nicht eingerichtet): bleibt stumm
+class NullPort : public SerPort {
+ public:
+  int available() override { return 0; }
+  int read() override { return -1; }
+  int peek() override { return -1; }
+  size_t write(const uint8_t *, size_t n) override { return n; }
+  void setBaud(uint32_t) override {}
+};
+SerPort *open_port(const Rs485Cfg &c, uint32_t baud) {
+  std::string err;
+  SerPort *p = serport_open(c.uart, c.rx, c.tx, baud, 1024, &err);
+  if (p) return p;
+  log_w("RS485: %s – %s", serport_name(c.uart).c_str(), err.c_str());
+  return new NullPort();
+}
 struct Port {
-  HardwareSerial ser;
+  SerPort *sp;
+  SerPort &ser;   // eingebauter UART oder SC16IS752 (serport.h)
   int8_t de;
-  Port(const Rs485Cfg &c, uint32_t baud) : ser(c.uart), de(c.de) {
-    ser.setRxBufferSize(1024);
-    ser.begin(baud, SERIAL_8N1, c.rx, c.tx);
+  Port(const Rs485Cfg &c, uint32_t baud) : sp(open_port(c, baud)), ser(*sp), de(c.de) {
     if (de >= 0) {
       pinMode(de, OUTPUT);
       digitalWrite(de, LOW);
     }
   }
   ~Port() {
-    ser.end();
+    delete sp;
     if (de >= 0) pinMode(de, INPUT);
   }
   void drain() {
@@ -495,7 +510,7 @@ void sat_set_baud(int bus, Port &p, uint32_t &cur, uint32_t nb, bool save) {
       sat_send_json(p, d);
       vTaskDelay(pdMS_TO_TICKS(15));
     }
-    p.ser.updateBaudRate(nb);
+    p.ser.setBaud(nb);
     cur = nb;
     logf("Bus %d: %lu Baud", bus + 1, (unsigned long)nb);
   }
@@ -636,14 +651,14 @@ void sat_task(void *arg) {
       if (now - probe_ms >= (!known ? PROBE_NEW_MS : online < known ? PROBE_LOST_MS : PROBE_MS)) {
         probe_ms = now;
         uint32_t ok0 = s_rx_ok[bus];
-        p->ser.updateBaudRate(SAT_RS485_BAUD);
+        p->ser.setBaud(SAT_RS485_BAUD);
         JsonDocument w;
         w["who"] = 1;
         for (int i = 0; i < 3 && s_rx_ok[bus] == ok0; i++) {
           sat_send_json(*p, w);
           sat_listen(bus, *p, line, "", SAT_RS485_WHO_SLOT_MS + 60);
         }
-        p->ser.updateBaudRate(baud);
+        p->ser.setBaud(baud);
         if (s_rx_ok[bus] != ok0 && !known) {   // erster Kontakt ueberhaupt: gleich dort bleiben (Baudraten-Test spaeter)
           logf("Bus %d: Antwort nur auf %d Baud – bleibe dort", bus + 1, SAT_RS485_BAUD);
           sat_set_baud(bus, *p, baud, SAT_RS485_BAUD, true);
@@ -1167,7 +1182,7 @@ void bw_task(void *arg) {
         uint32_t bd = c.baud ? c.baud : bms_wire_baud(q);
         if (bd != baud) {
           baud = bd;
-          p->ser.updateBaudRate(baud);
+          p->ser.setBaud(baud);
           vTaskDelay(pdMS_TO_TICKS(20));
         }
         BmsWireVals v;
@@ -1596,7 +1611,16 @@ void bus_apply(int bus) {
     Lock l;
     s_cfg[bus].uart = c.uart;
   }
-  if (c.rx < 0 || c.tx < 0 || c.uart < 1 || c.uart >= rs485_uart_count()) {
+  if (serport_is_ext(c.uart)) {   // SC16IS752 (UART 10..19): Pins haengen am Baustein
+    if (!serport_ext_ok(c.uart)) {
+      set_status(bus, tr("Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten"));
+      return;
+    }
+    if (bus == BTMOD_BUS || c.mode == RS485_M_SAT || c.baud > SERPORT_EXT_MAX_BAUD) {
+      set_status(bus, tr("Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)"));
+      return;
+    }
+  } else if (c.rx < 0 || c.tx < 0 || c.uart < 1 || c.uart >= rs485_uart_count()) {
     set_status(bus, tr(bus == BTMOD_BUS ? "RX- und TX-Pin für das BT-Modul einstellen" : "Schnittstelle, RX- und TX-Pin einstellen"));
     return;
   }
@@ -1611,7 +1635,8 @@ void bus_apply(int bus) {
       set_status(bus, tr(o == BTMOD_BUS ? "Diese Schnittstelle nutzt schon das BT-Modul" : "Diese Schnittstelle nutzt schon der andere Anschluss"));
       return;
     }
-    if (s_cfg[o].rx == c.rx || s_cfg[o].tx == c.tx || s_cfg[o].rx == c.tx || s_cfg[o].tx == c.rx) {
+    if (!serport_is_ext(c.uart) && !serport_is_ext(s_cfg[o].uart) &&
+        (s_cfg[o].rx == c.rx || s_cfg[o].tx == c.tx || s_cfg[o].rx == c.tx || s_cfg[o].tx == c.rx)) {
       set_status(bus, tr("Diese Pins nutzt schon ein anderer Anschluss"));
       return;
     }
@@ -1624,6 +1649,7 @@ void bus_apply(int bus) {
     set_status(bus, tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)"));
     return;
   }
+  if (serport_is_ext(c.uart)) c.rx = c.tx = -1;   // Pins des Panels bleiben frei
   if (lin_uses(c.uart, c.rx, c.tx) || (c.de >= 0 && lin_uses(-1, c.de, c.de))) {
     set_status(bus, tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)"));
     return;

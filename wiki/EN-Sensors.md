@@ -22,8 +22,8 @@
 ## Wired sensors directly on the panel *(from 0.2.35, beta, untested)*
 
 The same sensors as on a satellite can also be wired straight to the panel: **Settings → Sensors → Wired sensors** →
-"+ Sensor". Every value appears as its own device under "Sensors" (tiles, rules, Home Assistant). No sensor is set up
-by default; nothing is measured until one is added.
+"+ Sensor" (up to **16 sensors** from 0.2.36; 8 before). Every value appears as its own device under "Sensors" (tiles,
+rules, Home Assistant). No sensor is set up by default; nothing is measured until one is added.
 
 | Type | Connection |
 |---|---|
@@ -42,6 +42,29 @@ by default; nothing is measured until one is added.
 - **S3 panels:** I²C on two free GPIOs. The board's wiki page lists the free pins – pins used by display, touch, SD card
   or radio chip disturb the panel.
 - Not in the round 1.46″, the Freenove 2.8″ and the Victron editions (no room or no free pins).
+
+### Additional serial ports: SC16IS752 *(from 0.2.36, beta, untested)*
+
+Not enough UARTs? An **SC16IS752** on the same I²C bus adds two more – up to **5 chips = 10 UARTs** (UART 10–19).
+Set it up under **Wired sensors** → "+ SC16IS752": enter address and crystal, save. Afterwards **GPS**, **Votronic
+(cable)** and **RS485** additionally offer UART 10–19 under "Interface". The built-in UARTs stay usable as before.
+
+| Chip | Channel A | Channel B |
+|---|---|---|
+| 1 | UART 10 | UART 11 |
+| 2 | UART 12 | UART 13 |
+| 3 | UART 14 | UART 15 |
+| 4 | UART 16 | UART 17 |
+| 5 | UART 18 | UART 19 |
+
+- **Wiring:** VCC to 3.3 V, GND, SDA, SCL like the sensors. The device goes to TXA/RXA or TXB/RXB of the chip.
+- **Address** via A0/A1 (16 options, 0x48–0x57): both to VDD = 0x48, both to GND = 0x4d – table in
+  [docs/protokolle/sc16is752.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/sc16is752.md)
+  (German). Not the same address as a sensor (the ADS1115 also defaults to 0x48).
+- **Crystal:** most boards have 14.7456 MHz (printed on the crystal), some 1.8432 MHz.
+- **Up to 38400 baud.** The chip is polled over I²C and buffers only 64 bytes – not enough for fast data streams
+  (Hobby CI-BUS, RS485 satellites at 115200 baud); those stay on built-in UARTs.
+- RS485 converter with a direction pin: DE to a GPIO of the panel.
 
 ## Wired sensors (via a satellite)
 

@@ -30,9 +30,14 @@
 #ifndef SAT_SENS
 #define SAT_SENS 1
 #endif
+// Steckplaetze: Satellit 8 (analog51.. belegt der Shunt), Panel 16 (eigenes Geraet "Sensoren am Kabel")
+#if !defined(PANEL_SATELLITE) || !PANEL_SATELLITE
+#define SAT_SENS_MAX 16
+#else
 #define SAT_SENS_MAX 8
-#define SENS_IDX_BASE 10    // Werte: analog11 … analog42 (Steckplatz*4 + Wert); analog1–4 = eigene Analogeingaenge
-#define SENS_TANK_BASE 4    // Tanks: tank5 … tank12 (tank1–4 = Tanks mit Sonden)
+#endif
+#define SENS_IDX_BASE 10    // Werte: analog11 … (Steckplatz*4 + Wert, Panel bis analog74); analog1–4 = eigene Analogeingaenge
+#define SENS_TANK_BASE 4    // Tanks: tank5 … (Panel bis tank20; tank1–4 = Tanks mit Sonden)
 
 #if SAT_SENS
 void sat_sens_begin();
@@ -49,7 +54,15 @@ bool sat_sens_any();                                 // mindestens ein Sensor ei
 bool sat_sens_accel(float *g, int32_t *age_s);
 bool sat_sens_has_accel();                           // ein MPU-6050 ist eingerichtet
 uint32_t sat_sens_tick_ms();                         // Takt fuer sat_sens_loop: 20 ms mit Kontakten, sonst 200 ms
+// Zusatz-UARTs (SC16IS752, serport.h) am selben I2C-Bus: Baustein 0..4 eingerichtet? Adresse und Quarz (Hz).
+// Lesen ohne Sperre (aus beliebigem Task); I2C-Zugriff nur ueber den Bus der Sensoren.
+bool sat_sens_sc16(int chip, uint8_t *addr, uint32_t *hz);
+bool sat_sens_i2c_write(uint8_t addr, const uint8_t *d, size_t n);
+bool sat_sens_i2c_read(uint8_t addr, uint8_t reg, uint8_t *d, size_t n);
 #else
+inline bool sat_sens_sc16(int, uint8_t *, uint32_t *) { return false; }
+inline bool sat_sens_i2c_write(uint8_t, const uint8_t *, size_t) { return false; }
+inline bool sat_sens_i2c_read(uint8_t, uint8_t, uint8_t *, size_t) { return false; }
 inline uint32_t sat_sens_tick_ms() { return 200; }
 inline bool sat_sens_accel(float *, int32_t *) { return false; }
 inline bool sat_sens_has_accel() { return false; }

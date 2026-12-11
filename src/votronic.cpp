@@ -8,13 +8,13 @@
 
 #if WITH_VOTRONIC
 #include <Arduino.h>
-#include <HardwareSerial.h>
 #include <NimBLEDevice.h>
 #include <Preferences.h>
 #include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "i18n/i18n.h"
+#include "serport.h"
 
 namespace {
 
@@ -61,7 +61,7 @@ std::vector<VotronicCand> s_cands;
 bool s_pin_asked = false;
 
 // Kabel
-HardwareSerial *s_ser = nullptr;
+SerPort *s_ser = nullptr;   // eingebauter UART oder SC16IS752 (serport.h)
 TaskHandle_t s_ser_task = nullptr;
 volatile bool s_ser_stop = false;
 uint32_t s_ser_rx_ms = 0, s_ser_frames = 0, s_ser_bad = 0;
@@ -357,10 +357,15 @@ void ser_task(void *) {
     Lock l;
     c = s_cfg;
   }
-  s_ser = new HardwareSerial(c.uart);
-  s_ser->setRxBufferSize(256);
-  s_ser->begin(1000, SERIAL_8N1, c.rx, -1);
-  logf("Kabel: UART%d RX %d, 1000 Baud", c.uart, c.rx);
+  std::string err;
+  s_ser = serport_open(c.uart, c.rx, -1, 1000, 256, &err);
+  if (!s_ser) {
+    set_ser_status(err);
+    s_ser_task = nullptr;
+    vTaskDelete(nullptr);
+    return;
+  }
+  logf("Kabel: %s RX %d, 1000 Baud", serport_name(c.uart).c_str(), c.rx);
   set_ser_status(tr("Warte auf Daten …"));
   uint8_t buf[16];
   size_t at = 0;
@@ -395,7 +400,6 @@ void ser_task(void *) {
     cable_frame(buf);
     set_ser_status(tr("Verbunden"));
   }
-  s_ser->end();
   delete s_ser;
   s_ser = nullptr;
   set_ser_status("");
@@ -412,7 +416,8 @@ void ser_stop() {
 void ser_apply() {
   ser_stop();
   if (!s_cfg.uart_on) return;
-  if (s_cfg.rx < 0 || s_cfg.uart < 1 || s_cfg.uart >= votronic_uart_count()) {
+  if (serport_is_ext(s_cfg.uart) ? !serport_ext_ok(s_cfg.uart)
+                                 : (s_cfg.rx < 0 || s_cfg.uart < 1 || s_cfg.uart >= votronic_uart_count())) {
     set_ser_status(tr("RX-Pin und UART einstellen"));
     return;
   }

@@ -3,7 +3,6 @@
 #include "gps.h"
 #if WITH_GPS
 #include <Arduino.h>
-#include <HardwareSerial.h>
 #include <Preferences.h>
 #include <ctype.h>
 #include <math.h>
@@ -13,6 +12,7 @@
 #include "driver/gpio.h"
 #include "soc/soc_caps.h"
 #include "pt_ext.h"
+#include "serport.h"
 #include "sat_proto.h"
 #include "app.h"
 #include "audio.h"
@@ -275,7 +275,7 @@ struct Ubx {
   uint8_t buf[300];
 };
 
-void ubx_send(HardwareSerial &ser, uint8_t cls, uint8_t id, const uint8_t *p, uint16_t n) {
+void ubx_send(SerPort &ser, uint8_t cls, uint8_t id, const uint8_t *p, uint16_t n) {
   uint8_t h[6] = {0xB5, 0x62, cls, id, (uint8_t)n, (uint8_t)(n >> 8)};
   uint8_t a = 0, b = 0;
   for (int i = 2; i < 6; i++) b += (a += h[i]);
@@ -306,7 +306,7 @@ void on_monver(const uint8_t *p, uint16_t n) {
 }
 
 // UBX-CFG-GNSS (Antwort auf die Abfrage): Galileo (gnssId 2) einschalten, Signal E1 – nur im RAM des Moduls
-bool on_cfg_gnss(HardwareSerial &ser, uint8_t *p, uint16_t n) {
+bool on_cfg_gnss(SerPort &ser, uint8_t *p, uint16_t n) {
   if (n < 4) return false;
   uint8_t blocks = p[3];
   if (n < 4 + 8 * blocks) return false;
@@ -331,7 +331,7 @@ bool on_cfg_gnss(HardwareSerial &ser, uint8_t *p, uint16_t n) {
   return true;
 }
 
-void ubx_frame(HardwareSerial &ser, Ubx &u) {
+void ubx_frame(SerPort &ser, Ubx &u) {
   if (u.cls == 0x0A && u.id == 0x04) on_monver(u.buf, u.len);
   else if (u.cls == 0x06 && u.id == 0x3E) {
     if (on_cfg_gnss(ser, u.buf, u.len)) {
@@ -342,7 +342,7 @@ void ubx_frame(HardwareSerial &ser, Ubx &u) {
 }
 
 // ein Byte ausserhalb einer NMEA-Zeile: UBX-Rahmen B5 62 cls id lenL lenH payload ckA ckB
-void ubx_byte(HardwareSerial &ser, Ubx &u, uint8_t c) {
+void ubx_byte(SerPort &ser, Ubx &u, uint8_t c) {
   switch (u.st) {
     case 1: u.st = c == 0x62 ? 2 : 0; break;
     case 2: u.cls = c; u.ca = c; u.cb = c; u.st = 3; break;
@@ -375,11 +375,21 @@ void task(void *) {
     Lock l;
     c = s_cfg;
   }
-  HardwareSerial ser(c.uart);
-  ser.setRxBufferSize(512);
+  const bool ext = serport_is_ext(c.uart);   // SC16IS752: nur bis 38400 Baud
   int bi = 0;
   uint32_t baud = c.baud ? c.baud : BAUDS[0];
-  ser.begin(baud, SERIAL_8N1, c.rx, c.tx);
+  std::string err;
+  SerPort *sp = serport_open(c.uart, c.rx, c.tx, baud, 512, &err);
+  if (!sp) {
+    set_status(err);
+    {
+      Lock l;   // eigener Block: vTaskDelete kehrt nicht zurueck
+      s_task = nullptr;
+    }
+    vTaskDelete(nullptr);
+    return;
+  }
+  SerPort &ser = *sp;
   {
     Lock l;
     s.baud = 0;
@@ -443,9 +453,10 @@ void task(void *) {
     }
     // automatische Baudrate: ohne gueltige Zeilen die naechste Geschwindigkeit probieren
     if (!c.baud && good_since_baud < 2 && now - t_baud >= SCAN_MS) {
-      bi = (bi + 1) % (int)(sizeof(BAUDS) / sizeof(BAUDS[0]));
+      do bi = (bi + 1) % (int)(sizeof(BAUDS) / sizeof(BAUDS[0]));
+      while (ext && BAUDS[bi] > SERPORT_EXT_MAX_BAUD);
       baud = BAUDS[bi];
-      ser.updateBaudRate(baud);
+      ser.setBaud(baud);
       t_baud = now;
       good_since_baud = 0;
       in_line = false;
@@ -456,7 +467,7 @@ void task(void *) {
       t_baud = now;
     }
     // Modul fragen (nur u-blox, nur mit TX-Leitung): welches Modul, ggf. Galileo einschalten
-    if (c.tx >= 0 && data && now - t_ask >= 5000) {
+    if ((c.tx >= 0 || ext) && data && now - t_ask >= 5000) {
       uint8_t gen;
       bool gal_done;
       bool known;
@@ -481,7 +492,7 @@ void task(void *) {
     {
       Lock l;
       int vt = view_total();
-      if (c.rx < 0) st = tr("RX-Pin einstellen");
+      if (c.rx < 0 && !ext) st = tr("RX-Pin einstellen");
       else if (!data) {
         st = s.bad > 20 && !s.lines ? std::string(tr("Daten unlesbar – Baudrate und Pins prüfen"))
                                     : std::string(tr("Warte auf Daten vom GPS-Modul …")) + " (" + std::to_string(baud) + " Baud)";
@@ -496,7 +507,7 @@ void task(void *) {
     set_status(st);
   }
   delete u;
-  ser.end();
+  delete sp;
   {
     Lock l;   // eigener Block: vTaskDelete kehrt nicht zurueck, die Sperre muss vorher frei sein
     s_task = nullptr;
@@ -652,9 +663,15 @@ std::string gps_set(const GpsCfg &in) {
   for (uint32_t b : BAUDS) ok_baud |= c.baud == b;
   if (!ok_baud) return tr("Diese Baudrate gibt es hier nicht");
   if (c.on) {
-    if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
-    if (!GPIO_IS_VALID_GPIO(c.rx) || (c.tx >= 0 && (!GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.tx == c.rx)))
-      return tr("Diese Pins gibt es nicht oder sie sind doppelt");
+    if (serport_is_ext(c.uart)) {   // SC16IS752: Pins haengen am Baustein
+      if (!serport_ext_ok(c.uart)) return tr("Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten");
+      if (c.baud > SERPORT_EXT_MAX_BAUD) return tr("Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)");
+      c.rx = c.tx = -1;
+    } else {
+      if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
+      if (!GPIO_IS_VALID_GPIO(c.rx) || (c.tx >= 0 && (!GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.tx == c.rx)))
+        return tr("Diese Pins gibt es nicht oder sie sind doppelt");
+    }
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) ||
                                  pin_hit(lc.rx, c.tx) || pin_hit(lc.tx, c.tx) || pin_hit(lc.en, c.rx) || pin_hit(lc.en, c.tx)))

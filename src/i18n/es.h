@@ -663,42 +663,44 @@
 {"u-blox M10", ""},  // src/gps.cpp:300
 {"u-blox (HW ", ""},  // src/gps.cpp:300
 {"Die Firmware des Moduls kennt kein Galileo", ""},  // src/gps.cpp:330
-{"RX-Pin einstellen", ""},  // src/gps.cpp:484
-{"Daten unlesbar – Baudrate und Pins prüfen", ""},  // src/gps.cpp:486
-{"Warte auf Daten vom GPS-Modul …", ""},  // src/gps.cpp:487
-{" Baud)", ""},  // src/gps.cpp:487
-{"Position", "Posición"},  // src/gps.cpp:489
-{"Satelliten", "Satélites"},  // src/gps.cpp:489
-{"Sucht Position", ""},  // src/gps.cpp:491
-{"Satelliten sichtbar", ""},  // src/gps.cpp:491
-{"Sucht Satelliten – die Antenne braucht freie Sicht zum Himmel", ""},  // src/gps.cpp:493
-{"GPS-Position", ""},  // src/gps.cpp:553
-{"Fährt", ""},  // src/gps.cpp:555
-{"Wegfahr-Alarm", ""},  // src/gps.cpp:556
-{"ausgelöst", ""},  // src/gps.cpp:557
-{"Wegfahr-Alarm scharf", ""},  // src/gps.cpp:558
-{"Geschwindigkeit", ""},  // src/gps.cpp:559
-{"Höhe", ""},  // src/gps.cpp:560
-{"Fahrtrichtung", ""},  // src/gps.cpp:561
-{"GPS-Satelliten", ""},  // src/gps.cpp:563
-{"Abstand zum Abstellort", ""},  // src/gps.cpp:565
-{"GPS-Empfänger (Kabel)", ""},  // src/gps.cpp:575
-{"Diese Baudrate gibt es hier nicht", ""},  // src/gps.cpp:653
-{"Schnittstelle und RX-Pin einstellen", ""},  // src/gps.cpp:655
-{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/gps.cpp:657
-{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", ""},  // src/gps.cpp:661
-{"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/gps.cpp:663
-{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/gps.cpp:666
-{"Der GPS-Empfänger ist ausgeschaltet", ""},  // src/gps.cpp:727
-{"Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden", ""},  // src/gps.cpp:728
-{"Fahrzeug %.0f m vom Abstellort entfernt (Radius %u m)", ""},  // src/gps.cpp:777
-{"Wegfahr-Alarm vorbei – Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:793
-{"Wegfahr-Alarm vorbei", ""},  // src/gps.cpp:795
-{"Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:796
-{"GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d", ""},  // src/gps.cpp:815
-{"  %s – Zeilen %lu gueltig, %lu verworfen; Modul: %s; Systeme: %s", ""},  // src/gps.cpp:817
-{"  Fix %d, %.6f %.6f, Hoehe %.1f m, %.1f km/h, Sat %d/%d, HDOP %.1f, Alter %ld s, faehrt %d, Uhrzeit vom GPS %d", ""},  // src/gps.cpp:819
-{"  Wegfahr-Alarm: scharf %d, Abstellort %.6f %.6f, Abstand %.0f m, Radius %u m, ausgeloest %d", ""},  // src/gps.cpp:821
+{"RX-Pin einstellen", ""},  // src/gps.cpp:495
+{"Daten unlesbar – Baudrate und Pins prüfen", ""},  // src/gps.cpp:497
+{"Warte auf Daten vom GPS-Modul …", ""},  // src/gps.cpp:498
+{" Baud)", ""},  // src/gps.cpp:498
+{"Position", "Posición"},  // src/gps.cpp:500
+{"Satelliten", "Satélites"},  // src/gps.cpp:500
+{"Sucht Position", ""},  // src/gps.cpp:502
+{"Satelliten sichtbar", ""},  // src/gps.cpp:502
+{"Sucht Satelliten – die Antenne braucht freie Sicht zum Himmel", ""},  // src/gps.cpp:504
+{"GPS-Position", ""},  // src/gps.cpp:564
+{"Fährt", ""},  // src/gps.cpp:566
+{"Wegfahr-Alarm", ""},  // src/gps.cpp:567
+{"ausgelöst", ""},  // src/gps.cpp:568
+{"Wegfahr-Alarm scharf", ""},  // src/gps.cpp:569
+{"Geschwindigkeit", ""},  // src/gps.cpp:570
+{"Höhe", ""},  // src/gps.cpp:571
+{"Fahrtrichtung", ""},  // src/gps.cpp:572
+{"GPS-Satelliten", ""},  // src/gps.cpp:574
+{"Abstand zum Abstellort", ""},  // src/gps.cpp:576
+{"GPS-Empfänger (Kabel)", ""},  // src/gps.cpp:586
+{"Diese Baudrate gibt es hier nicht", ""},  // src/gps.cpp:664
+{"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", ""},  // src/gps.cpp:667
+{"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", ""},  // src/gps.cpp:668
+{"Schnittstelle und RX-Pin einstellen", ""},  // src/gps.cpp:671
+{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/gps.cpp:673
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", ""},  // src/gps.cpp:678
+{"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/gps.cpp:680
+{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/gps.cpp:683
+{"Der GPS-Empfänger ist ausgeschaltet", ""},  // src/gps.cpp:744
+{"Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden", ""},  // src/gps.cpp:745
+{"Fahrzeug %.0f m vom Abstellort entfernt (Radius %u m)", ""},  // src/gps.cpp:794
+{"Wegfahr-Alarm vorbei – Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:810
+{"Wegfahr-Alarm vorbei", ""},  // src/gps.cpp:812
+{"Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:813
+{"GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d", ""},  // src/gps.cpp:832
+{"  %s – Zeilen %lu gueltig, %lu verworfen; Modul: %s; Systeme: %s", ""},  // src/gps.cpp:834
+{"  Fix %d, %.6f %.6f, Hoehe %.1f m, %.1f km/h, Sat %d/%d, HDOP %.1f, Alter %ld s, faehrt %d, Uhrzeit vom GPS %d", ""},  // src/gps.cpp:836
+{"  Wegfahr-Alarm: scharf %d, Abstellort %.6f %.6f, Abstand %.0f m, Radius %u m, ausgeloest %d", ""},  // src/gps.cpp:838
 {"GPS ist in dieser Firmware nicht enthalten", ""},  // src/gps.h:73
 {"Prüfe ", "Comprobando "},  // src/gx_find.cpp:218
 {"Gefunden: ", "Encontrado: "},  // src/gx_find.cpp:224
@@ -1305,116 +1307,116 @@
 {"Akkubetrieb", "con batería"},  // src/power.cpp:62
 {"wird ermittelt …", "detectando …"},  // src/power.cpp:63
 {"[rs485] %s", ""},  // src/rs485.cpp:117
-{"neuer Satellit: %s", ""},  // src/rs485.cpp:272
-{"antwortet nicht mehr", ""},  // src/rs485.cpp:349
-{"Firmware fuer %s: %u Byte", ""},  // src/rs485.cpp:395
-{"Firmware fuer %s: %s (bei %u Byte)", ""},  // src/rs485.cpp:399
-{"Satellit startet in den Updater …", ""},  // src/rs485.cpp:419
-{"Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)", ""},  // src/rs485.cpp:428
-{"abgebrochen (Anschluss ausgeschaltet)", ""},  // src/rs485.cpp:437
-{"Verbindung abgerissen", ""},  // src/rs485.cpp:452
-{"Prüfe die Firmware im Satelliten …", ""},  // src/rs485.cpp:469
-{"keine Antwort nach dem Prüfen", ""},  // src/rs485.cpp:473
-{"Firmware fuer %s: fertig, Satellit startet neu", ""},  // src/rs485.cpp:475
-{"Fertig – der Satellit startet neu.", ""},  // src/rs485.cpp:476
-{"Bus %d: %lu Baud", ""},  // src/rs485.cpp:500
-{"Bus %d Satelliten: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:545
-{"Teste %lu Baud …", ""},  // src/rs485.cpp:569
-{"Kein Satellit verbunden – nichts zu testen.", ""},  // src/rs485.cpp:581
-{"Läuft schon mit der höchsten Rate.", ""},  // src/rs485.cpp:583
-{"Erfolgreich: läuft jetzt mit %lu Baud.", ""},  // src/rs485.cpp:599
-{"Bus %d: %lu Baud fehlerhaft (%u ok, %u Fehler, %u/%u verbunden)", ""},  // src/rs485.cpp:602
-{"Höhere Raten liefen nicht sauber – bleibt bei %lu Baud.", ""},  // src/rs485.cpp:609
-{"Bus %d: %u Fehler bei %lu Baud – eine Stufe langsamer", ""},  // src/rs485.cpp:623
-{"Bus %d: Antwort nur auf %d Baud – bleibe dort", ""},  // src/rs485.cpp:648
-{"Bus %d: ein Satellit hoert nur %d Baud – stelle eine Stufe langsamer", ""},  // src/rs485.cpp:651
-{"Suche Satelliten …", "Buscando satélites …"},  // src/rs485.cpp:733
-{"%d von %d Satelliten verbunden", "%d de %d satélites conectados"},  // src/rs485.cpp:736
-{"V%d.%02d", ""},  // src/rs485.cpp:862
-{"Relaisplatine %d", "Placa de relés %d"},  // src/rs485.cpp:886
-{"neue Relaisplatine: Adresse %d, %d Kanaele", ""},  // src/rs485.cpp:896
-{"Gestörte Antwort auf Adresse 1 – bitte nur EIN neues Gerät anstecken", "Respuesta dañada en la dirección 1: conecte solo UN dispositivo nuevo"},  // src/rs485.cpp:903
-{"Neues Gerät gefunden, aber alle Plätze sind belegt", "Dispositivo nuevo encontrado, pero no quedan plazas libres"},  // src/rs485.cpp:916
-{"Neues Gerät gefunden, die Adresse ließ sich aber nicht umstellen", "Dispositivo nuevo encontrado, pero no se pudo cambiar su dirección"},  // src/rs485.cpp:930
-{"Bus %d Modbus: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:942
-{"Warte auf eine neue Relaisplatine (Adresse 1) …", "Esperando una placa de relés nueva (dirección 1) …"},  // src/rs485.cpp:1024
-{"%d von %d Geräten verbunden", "%d de %d dispositivos conectados"},  // src/rs485.cpp:1027
-{"Bus %d Akku: UART%d RX %d TX %d DE %d, %s", "Bus %d batería: UART%d RX %d TX %d DE %d, %s"},  // src/rs485.cpp:1157
-{"feste Baudrate", "velocidad fija"},  // src/rs485.cpp:1158
-{"Baudrate je Protokoll", "velocidad según protocolo"},  // src/rs485.cpp:1158
-{"Suche Akku (JBD, Daly, JK) …", "Buscando batería (JBD, Daly, JK) …"},  // src/rs485.cpp:1165
-{"Bus %d: %s-Akku gefunden (%lu Baud), %.2f V, %d %%", "Bus %d: batería %s encontrada (%lu baudios), %.2f V, %d %%"},  // src/rs485.cpp:1178
-{"Kein Akku gefunden (JBD, Daly, JK probiert) – Kabel, A/B vertauscht, Baudrate?", "No se encontró batería (probado JBD, Daly, JK) – ¿cable, A/B invertidos, velocidad?"},  // src/rs485.cpp:1184
-{"Bus %d: %s-Akku antwortet nicht mehr", "Bus %d: la batería %s ya no responde"},  // src/rs485.cpp:1194
-{"%s-Akku: Antwort fehlt (%d×)", "Batería %s: sin respuesta (%d×)"},  // src/rs485.cpp:1199
-{"%s-Akku verbunden", "Batería %s conectada"},  // src/rs485.cpp:1199
-{"Zu wenig Speicher", "Memoria insuficiente"},  // src/rs485.cpp:1204
-{"Bus %d Nordelettronica: UART%d RX %d TX %d DE %d%s", ""},  // src/rs485.cpp:1274
-{", Senden erlaubt", ""},  // src/rs485.cpp:1275
-{", nur mithoeren", ""},  // src/rs485.cpp:1275
-{"Nordelettronica: keine Daten – A/B tauschen, Bedienteil eingeschaltet?", ""},  // src/rs485.cpp:1359
-{"Nordelettronica verbunden (Panel fragt selbst ab)", ""},  // src/rs485.cpp:1360
-{"Nordelettronica verbunden (hört mit)", ""},  // src/rs485.cpp:1361
-{"Bus %d Solar (%u) Adresse %u: UART%d RX %d TX %d", ""},  // src/rs485.cpp:1448
-{"Bus %d Solar: Ausgang %s %s", ""},  // src/rs485.cpp:1461
-{"Gerät antwortet", ""},  // src/rs485.cpp:1545
-{"Keine Antwort – Adresse, Baudrate und A/B prüfen", ""},  // src/rs485.cpp:1545
-{"Dieser Modus läuft schon am anderen Anschluss", "Este modo ya funciona en el otro puerto"},  // src/rs485.cpp:1607
-{"Diese Schnittstelle nutzt schon das BT-Modul", ""},  // src/rs485.cpp:1611
-{"Diese Schnittstelle nutzt schon der andere Anschluss", "Esta interfaz ya la usa el otro puerto"},  // src/rs485.cpp:1611
-{"Diese Pins nutzt schon ein anderer Anschluss", ""},  // src/rs485.cpp:1615
-{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "Esta interfaz o estos pines ya los usa la calefacción (LIN)"},  // src/rs485.cpp:1628
-{"Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten", "Las baterías por cable RS485 no están incluidas en este firmware"},  // src/rs485.cpp:1644
-{"Satelliten sind in dieser Firmware nicht enthalten", "Los satélites no están incluidos en este firmware"},  // src/rs485.cpp:1656
-{"RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s", ""},  // src/rs485.cpp:1762
-{"Modbus", ""},  // src/rs485.cpp:1763
-{"Nordelettronica", ""},  // src/rs485.cpp:1763
-{"  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu", ""},  // src/rs485.cpp:1765
-{"  Satellit %s: Anschluss %d, %s, zuletzt vor %ld s, Aussetzer %u", ""},  // src/rs485.cpp:1770
-{"  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx", ""},  // src/rs485.cpp:1775
-{"  Wandler-Echo: %s", ""},  // src/rs485.cpp:1777
-{"Satelliten sind in dieser Firmware nicht enthalten.", ""},  // src/rs485.cpp:1844
-{"Keine Firmware-Datei (.bin für ESP32)", ""},  // src/rs485.cpp:1847
-{"Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)", ""},  // src/rs485.cpp:1861
-{"Es läuft schon ein Update", ""},  // src/rs485.cpp:1864
-{"Satellit unbekannt", ""},  // src/rs485.cpp:1865
-{"Kein Anschluss im Modus „Satelliten“ eingeschaltet", ""},  // src/rs485.cpp:1868
-{"Warte auf den Anschluss …", ""},  // src/rs485.cpp:1883
-{"Aufbaubatterie", ""},  // src/rs485.cpp:1968
-{"Licht innen", ""},  // src/rs485.cpp:1971
-{"Licht außen", ""},  // src/rs485.cpp:1971
-{"PV Spannung", ""},  // src/rs485.cpp:2012
-{"PV Strom", ""},  // src/rs485.cpp:2013
-{"PV Leistung", ""},  // src/rs485.cpp:2014
-{"Batterie Leistung", ""},  // src/rs485.cpp:2017
-{"Last Spannung", ""},  // src/rs485.cpp:2019
-{"Last Strom", ""},  // src/rs485.cpp:2020
-{"Last Leistung", ""},  // src/rs485.cpp:2021
-{"Ertrag heute", "Rendimiento hoy"},  // src/rs485.cpp:2022
-{"Ausgang Spannung", "Tensión de salida"},  // src/rs485.cpp:2023
-{"Ausgang Strom", "Corriente de salida"},  // src/rs485.cpp:2024
-{"Ausgang Leistung", ""},  // src/rs485.cpp:2025
-{"Batterie Temperatur", ""},  // src/rs485.cpp:2029
-{"Gerät Temperatur", ""},  // src/rs485.cpp:2030
-{"Kühlkörper Temperatur", ""},  // src/rs485.cpp:2031
-{"Erhaltungsladung", ""},  // src/rs485.cpp:2035
-{"Hauptladung", ""},  // src/rs485.cpp:2035
-{"Ausgleichsladung", "Ecualización"},  // src/rs485.cpp:2035
-{"Startverzögerung", ""},  // src/rs485.cpp:2040
-{"Wartet", ""},  // src/rs485.cpp:2040
-{"Sanftanlauf", ""},  // src/rs485.cpp:2040
-{"Wechselrichterbetrieb", ""},  // src/rs485.cpp:2040
-{"Wechsel auf Netz", ""},  // src/rs485.cpp:2041
-{"Wechsel auf Wechselrichter", ""},  // src/rs485.cpp:2041
-{"Batterie wird aktiviert", ""},  // src/rs485.cpp:2041
-{"Aus (Benutzer)", ""},  // src/rs485.cpp:2041
-{"Laderegler lädt", ""},  // src/rs485.cpp:2045
-{"Wechselrichter läuft", ""},  // src/rs485.cpp:2045
-{"Last-Ausgang", ""},  // src/rs485.cpp:2048
-{"Schalten ist nicht erlaubt.", ""},  // src/rs485.cpp:2081
-{"Nordelettronica: keine Verbindung.", ""},  // src/rs485.cpp:2092
-{"Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).", ""},  // src/rs485.cpp:2096
-{"Die Relaisplatine ist gerade nicht erreichbar.", "La placa de relés no está accesible en este momento."},  // src/rs485.cpp:2115
+{"neuer Satellit: %s", ""},  // src/rs485.cpp:287
+{"antwortet nicht mehr", ""},  // src/rs485.cpp:364
+{"Firmware fuer %s: %u Byte", ""},  // src/rs485.cpp:410
+{"Firmware fuer %s: %s (bei %u Byte)", ""},  // src/rs485.cpp:414
+{"Satellit startet in den Updater …", ""},  // src/rs485.cpp:434
+{"Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)", ""},  // src/rs485.cpp:443
+{"abgebrochen (Anschluss ausgeschaltet)", ""},  // src/rs485.cpp:452
+{"Verbindung abgerissen", ""},  // src/rs485.cpp:467
+{"Prüfe die Firmware im Satelliten …", ""},  // src/rs485.cpp:484
+{"keine Antwort nach dem Prüfen", ""},  // src/rs485.cpp:488
+{"Firmware fuer %s: fertig, Satellit startet neu", ""},  // src/rs485.cpp:490
+{"Fertig – der Satellit startet neu.", ""},  // src/rs485.cpp:491
+{"Bus %d: %lu Baud", ""},  // src/rs485.cpp:515
+{"Bus %d Satelliten: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:560
+{"Teste %lu Baud …", ""},  // src/rs485.cpp:584
+{"Kein Satellit verbunden – nichts zu testen.", ""},  // src/rs485.cpp:596
+{"Läuft schon mit der höchsten Rate.", ""},  // src/rs485.cpp:598
+{"Erfolgreich: läuft jetzt mit %lu Baud.", ""},  // src/rs485.cpp:614
+{"Bus %d: %lu Baud fehlerhaft (%u ok, %u Fehler, %u/%u verbunden)", ""},  // src/rs485.cpp:617
+{"Höhere Raten liefen nicht sauber – bleibt bei %lu Baud.", ""},  // src/rs485.cpp:624
+{"Bus %d: %u Fehler bei %lu Baud – eine Stufe langsamer", ""},  // src/rs485.cpp:638
+{"Bus %d: Antwort nur auf %d Baud – bleibe dort", ""},  // src/rs485.cpp:663
+{"Bus %d: ein Satellit hoert nur %d Baud – stelle eine Stufe langsamer", ""},  // src/rs485.cpp:666
+{"Suche Satelliten …", "Buscando satélites …"},  // src/rs485.cpp:748
+{"%d von %d Satelliten verbunden", "%d de %d satélites conectados"},  // src/rs485.cpp:751
+{"V%d.%02d", ""},  // src/rs485.cpp:877
+{"Relaisplatine %d", "Placa de relés %d"},  // src/rs485.cpp:901
+{"neue Relaisplatine: Adresse %d, %d Kanaele", ""},  // src/rs485.cpp:911
+{"Gestörte Antwort auf Adresse 1 – bitte nur EIN neues Gerät anstecken", "Respuesta dañada en la dirección 1: conecte solo UN dispositivo nuevo"},  // src/rs485.cpp:918
+{"Neues Gerät gefunden, aber alle Plätze sind belegt", "Dispositivo nuevo encontrado, pero no quedan plazas libres"},  // src/rs485.cpp:931
+{"Neues Gerät gefunden, die Adresse ließ sich aber nicht umstellen", "Dispositivo nuevo encontrado, pero no se pudo cambiar su dirección"},  // src/rs485.cpp:945
+{"Bus %d Modbus: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:957
+{"Warte auf eine neue Relaisplatine (Adresse 1) …", "Esperando una placa de relés nueva (dirección 1) …"},  // src/rs485.cpp:1039
+{"%d von %d Geräten verbunden", "%d de %d dispositivos conectados"},  // src/rs485.cpp:1042
+{"Bus %d Akku: UART%d RX %d TX %d DE %d, %s", "Bus %d batería: UART%d RX %d TX %d DE %d, %s"},  // src/rs485.cpp:1172
+{"feste Baudrate", "velocidad fija"},  // src/rs485.cpp:1173
+{"Baudrate je Protokoll", "velocidad según protocolo"},  // src/rs485.cpp:1173
+{"Suche Akku (JBD, Daly, JK) …", "Buscando batería (JBD, Daly, JK) …"},  // src/rs485.cpp:1180
+{"Bus %d: %s-Akku gefunden (%lu Baud), %.2f V, %d %%", "Bus %d: batería %s encontrada (%lu baudios), %.2f V, %d %%"},  // src/rs485.cpp:1193
+{"Kein Akku gefunden (JBD, Daly, JK probiert) – Kabel, A/B vertauscht, Baudrate?", "No se encontró batería (probado JBD, Daly, JK) – ¿cable, A/B invertidos, velocidad?"},  // src/rs485.cpp:1199
+{"Bus %d: %s-Akku antwortet nicht mehr", "Bus %d: la batería %s ya no responde"},  // src/rs485.cpp:1209
+{"%s-Akku: Antwort fehlt (%d×)", "Batería %s: sin respuesta (%d×)"},  // src/rs485.cpp:1214
+{"%s-Akku verbunden", "Batería %s conectada"},  // src/rs485.cpp:1214
+{"Zu wenig Speicher", "Memoria insuficiente"},  // src/rs485.cpp:1219
+{"Bus %d Nordelettronica: UART%d RX %d TX %d DE %d%s", ""},  // src/rs485.cpp:1289
+{", Senden erlaubt", ""},  // src/rs485.cpp:1290
+{", nur mithoeren", ""},  // src/rs485.cpp:1290
+{"Nordelettronica: keine Daten – A/B tauschen, Bedienteil eingeschaltet?", ""},  // src/rs485.cpp:1374
+{"Nordelettronica verbunden (Panel fragt selbst ab)", ""},  // src/rs485.cpp:1375
+{"Nordelettronica verbunden (hört mit)", ""},  // src/rs485.cpp:1376
+{"Bus %d Solar (%u) Adresse %u: UART%d RX %d TX %d", ""},  // src/rs485.cpp:1463
+{"Bus %d Solar: Ausgang %s %s", ""},  // src/rs485.cpp:1476
+{"Gerät antwortet", ""},  // src/rs485.cpp:1560
+{"Keine Antwort – Adresse, Baudrate und A/B prüfen", ""},  // src/rs485.cpp:1560
+{"Dieser Modus läuft schon am anderen Anschluss", "Este modo ya funciona en el otro puerto"},  // src/rs485.cpp:1631
+{"Diese Schnittstelle nutzt schon das BT-Modul", ""},  // src/rs485.cpp:1635
+{"Diese Schnittstelle nutzt schon der andere Anschluss", "Esta interfaz ya la usa el otro puerto"},  // src/rs485.cpp:1635
+{"Diese Pins nutzt schon ein anderer Anschluss", ""},  // src/rs485.cpp:1640
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "Esta interfaz o estos pines ya los usa la calefacción (LIN)"},  // src/rs485.cpp:1654
+{"Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten", "Las baterías por cable RS485 no están incluidas en este firmware"},  // src/rs485.cpp:1670
+{"Satelliten sind in dieser Firmware nicht enthalten", "Los satélites no están incluidos en este firmware"},  // src/rs485.cpp:1682
+{"RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s", ""},  // src/rs485.cpp:1788
+{"Modbus", ""},  // src/rs485.cpp:1789
+{"Nordelettronica", ""},  // src/rs485.cpp:1789
+{"  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu", ""},  // src/rs485.cpp:1791
+{"  Satellit %s: Anschluss %d, %s, zuletzt vor %ld s, Aussetzer %u", ""},  // src/rs485.cpp:1796
+{"  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx", ""},  // src/rs485.cpp:1801
+{"  Wandler-Echo: %s", ""},  // src/rs485.cpp:1803
+{"Satelliten sind in dieser Firmware nicht enthalten.", ""},  // src/rs485.cpp:1870
+{"Keine Firmware-Datei (.bin für ESP32)", ""},  // src/rs485.cpp:1873
+{"Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)", ""},  // src/rs485.cpp:1887
+{"Es läuft schon ein Update", ""},  // src/rs485.cpp:1890
+{"Satellit unbekannt", ""},  // src/rs485.cpp:1891
+{"Kein Anschluss im Modus „Satelliten“ eingeschaltet", ""},  // src/rs485.cpp:1894
+{"Warte auf den Anschluss …", ""},  // src/rs485.cpp:1909
+{"Aufbaubatterie", ""},  // src/rs485.cpp:1994
+{"Licht innen", ""},  // src/rs485.cpp:1997
+{"Licht außen", ""},  // src/rs485.cpp:1997
+{"PV Spannung", ""},  // src/rs485.cpp:2038
+{"PV Strom", ""},  // src/rs485.cpp:2039
+{"PV Leistung", ""},  // src/rs485.cpp:2040
+{"Batterie Leistung", ""},  // src/rs485.cpp:2043
+{"Last Spannung", ""},  // src/rs485.cpp:2045
+{"Last Strom", ""},  // src/rs485.cpp:2046
+{"Last Leistung", ""},  // src/rs485.cpp:2047
+{"Ertrag heute", "Rendimiento hoy"},  // src/rs485.cpp:2048
+{"Ausgang Spannung", "Tensión de salida"},  // src/rs485.cpp:2049
+{"Ausgang Strom", "Corriente de salida"},  // src/rs485.cpp:2050
+{"Ausgang Leistung", ""},  // src/rs485.cpp:2051
+{"Batterie Temperatur", ""},  // src/rs485.cpp:2055
+{"Gerät Temperatur", ""},  // src/rs485.cpp:2056
+{"Kühlkörper Temperatur", ""},  // src/rs485.cpp:2057
+{"Erhaltungsladung", ""},  // src/rs485.cpp:2061
+{"Hauptladung", ""},  // src/rs485.cpp:2061
+{"Ausgleichsladung", "Ecualización"},  // src/rs485.cpp:2061
+{"Startverzögerung", ""},  // src/rs485.cpp:2066
+{"Wartet", ""},  // src/rs485.cpp:2066
+{"Sanftanlauf", ""},  // src/rs485.cpp:2066
+{"Wechselrichterbetrieb", ""},  // src/rs485.cpp:2066
+{"Wechsel auf Netz", ""},  // src/rs485.cpp:2067
+{"Wechsel auf Wechselrichter", ""},  // src/rs485.cpp:2067
+{"Batterie wird aktiviert", ""},  // src/rs485.cpp:2067
+{"Aus (Benutzer)", ""},  // src/rs485.cpp:2067
+{"Laderegler lädt", ""},  // src/rs485.cpp:2071
+{"Wechselrichter läuft", ""},  // src/rs485.cpp:2071
+{"Last-Ausgang", ""},  // src/rs485.cpp:2074
+{"Schalten ist nicht erlaubt.", ""},  // src/rs485.cpp:2107
+{"Nordelettronica: keine Verbindung.", ""},  // src/rs485.cpp:2118
+{"Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).", ""},  // src/rs485.cpp:2122
+{"Die Relaisplatine ist gerade nicht erreichbar.", "La placa de relés no está accesible en este momento."},  // src/rs485.cpp:2141
 {"RS485 ist in dieser Firmware nicht enthalten", ""},  // src/rs485.h:146
 {"Gerät fehlt: ", "Falta el dispositivo: "},  // src/rules.cpp:333
 {"Gerät lässt sich nicht schalten", "El dispositivo no se puede conmutar"},  // src/rules.cpp:340
@@ -1480,6 +1482,13 @@
 {"SeeLevel (Bluetooth)", ""},  // src/seelevel.cpp:161
 {"Suche SeeLevel …", ""},  // src/seelevel.cpp:187
 {"SeeLevel", ""},  // src/seelevel.h:17
+{"Ungültige Schnittstelle", ""},  // src/serport.cpp:202
+{" (SC16IS752 ", ""},  // src/serport.cpp:240
+{"Kanal", "Canal"},  // src/serport.cpp:240
+{"UART ", ""},  // src/serport.cpp:271
+{"antwortet nicht", ""},  // src/serport.cpp:272
+{"Adresse", "Dirección"},  // src/serport.cpp:272
+{"gefunden", ""},  // src/serport.cpp:273
 {"SOC-Panel-%04X", "SOC-Panel-%04X"},  // src/settings.cpp:127
 {"Gen2+", "Gen2+"},  // src/shelly.cpp:527
 {"Gen1", "Gen1"},  // src/shelly.cpp:527
@@ -1801,42 +1810,42 @@
 {"AES aktiv", "AES activo"},  // src/votronic.cpp:265
 {"Votronic", "Votronic"},  // src/votronic.cpp:276
 {"keine Daten mehr", "sin datos"},  // src/votronic.cpp:282
-{"Kabel: UART%d RX %d, 1000 Baud", "Cable: UART%d RX %d, 1000 baudios"},  // src/votronic.cpp:363
-{"Keine Daten mehr – Kabel prüfen", "Ya no llegan datos – revise el cable"},  // src/votronic.cpp:373
-{"Empfange Daten, aber keine gültigen Rahmen – RX-Pin/Pegel prüfen", "Llegan datos, pero ninguna trama válida – revise el pin RX/nivel"},  // src/votronic.cpp:374
-{"RX-Pin und UART einstellen", "Ajuste el pin RX y el UART"},  // src/votronic.cpp:416
-{"S-BC getrennt (Grund %d)", "S-BC desconectado (motivo %d)"},  // src/votronic.cpp:437
-{"Kopplung abgelehnt – PIN prüfen, Taste am S-BC kurz drücken", "Emparejamiento rechazado – revise el PIN, pulse brevemente la tecla del S-BC"},  // src/votronic.cpp:438
-{"S-BC verlangt PIN – gebe sie ein (%s)", "El S-BC pide el PIN – introduciéndolo (%s)"},  // src/votronic.cpp:448
-{"Kopplung %s (authentifiziert %d, gespeichert %d)", "Emparejamiento %s (autenticado %d, guardado %d)"},  // src/votronic.cpp:452
-{"Kein S-BC gewählt", "Ningún S-BC elegido"},  // src/votronic.cpp:541
-{"Suche S-BC …", "Buscando S-BC …"},  // src/votronic.cpp:543
-{"Nennkapazität", "Capacidad nominal"},  // src/votronic.cpp:597
-{"PV-Leistung", "Potencia FV"},  // src/votronic.cpp:601
-{"PV-Spannung", "Tensión FV"},  // src/votronic.cpp:602
-{"PV-Strom", "Corriente FV"},  // src/votronic.cpp:603
-{"Batteriespannung", "Tensión de batería"},  // src/votronic.cpp:604
-{"Regler", "Regulador"},  // src/votronic.cpp:606
-{"Reglertemperatur", "Temperatura del regulador"},  // src/votronic.cpp:607
-{"Geladen (seit Zurücksetzen)", "Cargado (desde el reinicio)"},  // src/votronic.cpp:608
-{"Energie (seit Zurücksetzen)", "Energía (desde el reinicio)"},  // src/votronic.cpp:609
-{"Lademodus", "Modo de carga"},  // src/votronic.cpp:610
-{"Batterie 2", "Batería 2"},  // src/votronic.cpp:614
-{"%s, vor %lu s", "%s, hace %lu s"},  // src/votronic.cpp:626
-{"Kabel", "Cable"},  // src/votronic.cpp:626
-{"Empfang", "Recepción"},  // src/votronic.cpp:627
-{"Votronic: nicht gestartet", "Votronic: no iniciado"},  // src/votronic.cpp:648
-{"Votronic: Bluetooth %s (S-BC %s) – %s", "Votronic: Bluetooth %s (S-BC %s) – %s"},  // src/votronic.cpp:652
-{"Votronic: Kabel %s (UART%d RX %d) – %s, %lu Rahmen, %lu verworfen, letzter Typ %02X", "Votronic: cable %s (UART%d RX %d) – %s, %lu tramas, %lu descartadas, último tipo %02X"},  // src/votronic.cpp:654
-{"  %-22s %-28s %s", "  %-22s %-28s %s"},  // src/votronic.cpp:656
-{"S-BC %s: Kopplung fehlgeschlagen, Fehler %d", "S-BC %s: error de emparejamiento %d"},  // src/votronic.cpp:744
-{"S-BC %s: kein Batteriecomputer angeschlossen?", "S-BC %s: ¿no hay ordenador de batería conectado?"},  // src/votronic.cpp:754
-{"S-BC %s: kein Solarregler angeschlossen?", "S-BC %s: ¿no hay regulador solar conectado?"},  // src/votronic.cpp:755
-{"S-BC %s: Dienst fehlt", "S-BC %s: falta el servicio"},  // src/votronic.cpp:757
-{"S-BC nicht erreichbar – in Reichweite? App getrennt?", "S-BC no accesible – ¿al alcance? ¿App desconectada?"},  // src/votronic.cpp:769
-{"S-BC antwortet nicht wie erwartet", "El S-BC no responde como se esperaba"},  // src/votronic.cpp:771
-{"S-BC %s: Verbindung fehlgeschlagen", "S-BC %s: conexión fallida"},  // src/votronic.cpp:772
-{"S-BC %s verbunden", "S-BC %s conectado"},  // src/votronic.cpp:780
+{"Kabel: %s RX %d, 1000 Baud", ""},  // src/votronic.cpp:368
+{"Keine Daten mehr – Kabel prüfen", "Ya no llegan datos – revise el cable"},  // src/votronic.cpp:378
+{"Empfange Daten, aber keine gültigen Rahmen – RX-Pin/Pegel prüfen", "Llegan datos, pero ninguna trama válida – revise el pin RX/nivel"},  // src/votronic.cpp:379
+{"RX-Pin und UART einstellen", "Ajuste el pin RX y el UART"},  // src/votronic.cpp:421
+{"S-BC getrennt (Grund %d)", "S-BC desconectado (motivo %d)"},  // src/votronic.cpp:442
+{"Kopplung abgelehnt – PIN prüfen, Taste am S-BC kurz drücken", "Emparejamiento rechazado – revise el PIN, pulse brevemente la tecla del S-BC"},  // src/votronic.cpp:443
+{"S-BC verlangt PIN – gebe sie ein (%s)", "El S-BC pide el PIN – introduciéndolo (%s)"},  // src/votronic.cpp:453
+{"Kopplung %s (authentifiziert %d, gespeichert %d)", "Emparejamiento %s (autenticado %d, guardado %d)"},  // src/votronic.cpp:457
+{"Kein S-BC gewählt", "Ningún S-BC elegido"},  // src/votronic.cpp:546
+{"Suche S-BC …", "Buscando S-BC …"},  // src/votronic.cpp:548
+{"Nennkapazität", "Capacidad nominal"},  // src/votronic.cpp:602
+{"PV-Leistung", "Potencia FV"},  // src/votronic.cpp:606
+{"PV-Spannung", "Tensión FV"},  // src/votronic.cpp:607
+{"PV-Strom", "Corriente FV"},  // src/votronic.cpp:608
+{"Batteriespannung", "Tensión de batería"},  // src/votronic.cpp:609
+{"Regler", "Regulador"},  // src/votronic.cpp:611
+{"Reglertemperatur", "Temperatura del regulador"},  // src/votronic.cpp:612
+{"Geladen (seit Zurücksetzen)", "Cargado (desde el reinicio)"},  // src/votronic.cpp:613
+{"Energie (seit Zurücksetzen)", "Energía (desde el reinicio)"},  // src/votronic.cpp:614
+{"Lademodus", "Modo de carga"},  // src/votronic.cpp:615
+{"Batterie 2", "Batería 2"},  // src/votronic.cpp:619
+{"%s, vor %lu s", "%s, hace %lu s"},  // src/votronic.cpp:631
+{"Kabel", "Cable"},  // src/votronic.cpp:631
+{"Empfang", "Recepción"},  // src/votronic.cpp:632
+{"Votronic: nicht gestartet", "Votronic: no iniciado"},  // src/votronic.cpp:653
+{"Votronic: Bluetooth %s (S-BC %s) – %s", "Votronic: Bluetooth %s (S-BC %s) – %s"},  // src/votronic.cpp:657
+{"Votronic: Kabel %s (UART%d RX %d) – %s, %lu Rahmen, %lu verworfen, letzter Typ %02X", "Votronic: cable %s (UART%d RX %d) – %s, %lu tramas, %lu descartadas, último tipo %02X"},  // src/votronic.cpp:659
+{"  %-22s %-28s %s", "  %-22s %-28s %s"},  // src/votronic.cpp:661
+{"S-BC %s: Kopplung fehlgeschlagen, Fehler %d", "S-BC %s: error de emparejamiento %d"},  // src/votronic.cpp:749
+{"S-BC %s: kein Batteriecomputer angeschlossen?", "S-BC %s: ¿no hay ordenador de batería conectado?"},  // src/votronic.cpp:759
+{"S-BC %s: kein Solarregler angeschlossen?", "S-BC %s: ¿no hay regulador solar conectado?"},  // src/votronic.cpp:760
+{"S-BC %s: Dienst fehlt", "S-BC %s: falta el servicio"},  // src/votronic.cpp:762
+{"S-BC nicht erreichbar – in Reichweite? App getrennt?", "S-BC no accesible – ¿al alcance? ¿App desconectada?"},  // src/votronic.cpp:774
+{"S-BC antwortet nicht wie erwartet", "El S-BC no responde como se esperaba"},  // src/votronic.cpp:776
+{"S-BC %s: Verbindung fehlgeschlagen", "S-BC %s: conexión fallida"},  // src/votronic.cpp:777
+{"S-BC %s verbunden", "S-BC %s conectado"},  // src/votronic.cpp:785
 {"Virtueller Schalter", "Interruptor virtual"},  // src/vswitch.cpp:77
 {"Höchstens 16 virtuelle Schalter.", "Como máximo 16 interruptores virtuales."},  // src/vswitch.cpp:142
 {"Nachlauf", ""},  // src/wbus.cpp:105
@@ -2459,7 +2468,6 @@
 {" (folgt dem Camp-WLAN)", " (sigue al Wi-Fi de casa)"},  // src/ui/ui_settings.cpp:410
 {"Name", "Nombre"},  // src/ui/ui_settings.cpp:411
 {"Passwort", "Contraseña"},  // src/ui/ui_settings.cpp:412
-{"Kanal", "Canal"},  // src/ui/ui_settings.cpp:413
 {"Mit dem Handy dieses WLAN wählen – der Editor ist dann unter http://192.168.4.1/ erreichbar.", "Elija este WiFi con el móvil – el editor estará en http://192.168.4.1/."},  // src/ui/ui_settings.cpp:415
 {"Am SMHUB Nano unter Einstellungen > WLAN dieses Netz wählen (2,4 GHz). Der Editor ist dann unter http://192.168.4.1/ erreichbar, wenn dein Handy ebenfalls verbunden ist.", "En el SMHUB Nano elija esta red en Ajustes > Wi-Fi (2,4 GHz). El editor estará en http://192.168.4.1/ si su móvil también está conectado."},  // src/ui/ui_settings.cpp:419
 {"Camp-WLAN", "Wi-Fi de casa"},  // src/ui/ui_settings.cpp:427
@@ -2666,7 +2674,6 @@
 {"HobbyConnect-Box", "Caja HobbyConnect"},  // src/ui/ui_settings.cpp:1962
 {"Box im Fahrzeug per Bluetooth verbinden", "Conectar la caja del vehículo por Bluetooth"},  // src/ui/ui_settings.cpp:1962
 {"Box (Bluetooth)", "Caja (Bluetooth)"},  // src/ui/ui_settings.cpp:1965
-{"Adresse", "Dirección"},  // src/ui/ui_settings.cpp:1967
 {"Suche läuft … Die Box muss eingeschaltet und in Reichweite sein; die Hobby-App auf dem Handy vorher trennen.", "Búsqueda en curso … La caja debe estar encendida y al alcance; desconecte antes la app Hobby del móvil."},  // src/ui/ui_settings.cpp:1972
 {"HobbyConnect", "HobbyConnect"},  // src/ui/ui_settings.cpp:1982
 {"CI-BUS am LSG (Kabel)", "CI-BUS en la centralita (cable)"},  // src/ui/ui_settings.cpp:1988
@@ -3022,6 +3029,7 @@
 {"unbekannter Befehl", ""},  // src/updcable/updcable_main.cpp:191
 {"Satellite-%02X%02X%02X%02X%02X%02X", ""},  // src/updcable/updcable_main.cpp:247
 // --- nicht mehr im Quelltext gefunden ---
+{"Kabel: UART%d RX %d, 1000 Baud", "Cable: UART%d RX %d, 1000 baudios"},
 {" mV", " mV"},
 {" (MQTT)", " (MQTT)"},
 {"Keine Werte – Akku in Reichweite?", "Sin valores – ¿batería al alcance?"},

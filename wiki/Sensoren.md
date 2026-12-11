@@ -22,8 +22,9 @@
 ## Sensoren am Kabel direkt am Panel *(ab 0.2.35, Beta, ungetestet)*
 
 Dieselben Sensoren wie am Satelliten lassen sich auch direkt ans Panel hängen: **Einstellungen → Sensoren → Sensoren am
-Kabel** → „+ Sensor“. Jeder Wert erscheint als eigenes Gerät unter „Sensoren“ (Kacheln, Regeln, Home Assistant). Ab Werk
-ist kein Sensor eingerichtet; gemessen wird erst, wenn einer eingetragen ist.
+Kabel** → „+ Sensor“ (bis zu **16 Sensoren**, ab 0.2.36; vorher 8). Jeder Wert erscheint als eigenes Gerät unter
+„Sensoren“ (Kacheln, Regeln, Home Assistant). Ab Werk ist kein Sensor eingerichtet; gemessen wird erst, wenn einer
+eingetragen ist.
 
 | Typ | Anschluss |
 |---|---|
@@ -42,6 +43,30 @@ ist kein Sensor eingerichtet; gemessen wird erst, wenn einer eingetragen ist.
 - **S3-Panels:** I²C an zwei freien GPIOs. Welche Pins frei sind, steht auf der Wiki-Seite des Boards – belegte Pins von
   Display, Touch, SD-Karte oder Funkchip stören das Panel.
 - Nicht im runden 1,46″, im Freenove 2,8″ und in den Victron-Ausgaben (dort kein Platz bzw. keine freien Pins).
+
+### Zusätzliche serielle Schnittstellen: SC16IS752 *(ab 0.2.36, Beta, ungetestet)*
+
+Zu wenig UARTs? Ein **SC16IS752** am selben I²C-Bus bringt zwei weitere – bis zu **5 Bausteine = 10 UARTs**
+(UART 10–19). Einrichten unter **Sensoren am Kabel** → „+ SC16IS752“: Adresse und Quarz eintragen, speichern. Danach
+gibt es bei **GPS**, **Votronic (Kabel)** und **RS485** in der Auswahl „Schnittstelle“ zusätzlich UART 10–19. Die
+eingebauten UARTs bleiben wie bisher nutzbar.
+
+| Baustein | Kanal A | Kanal B |
+|---|---|---|
+| 1 | UART 10 | UART 11 |
+| 2 | UART 12 | UART 13 |
+| 3 | UART 14 | UART 15 |
+| 4 | UART 16 | UART 17 |
+| 5 | UART 18 | UART 19 |
+
+- **Anschluss:** VCC an 3,3 V, GND, SDA, SCL wie die Sensoren. Das Gerät an TXA/RXA bzw. TXB/RXB des Bausteins.
+- **Adresse** über A0/A1 (16 Möglichkeiten, 0x48–0x57): beide an VDD = 0x48, beide an GND = 0x4d – Tabelle in
+  [docs/protokolle/sc16is752.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/sc16is752.md).
+  Nicht dieselbe Adresse wie ein Sensor (ADS1115 hat ab Werk auch 0x48).
+- **Quarz:** die meisten Platinen haben 14,7456 MHz (auf dem Quarz aufgedruckt), manche 1,8432 MHz.
+- **Bis 38400 Baud.** Der Baustein wird über I²C abgefragt und puffert nur 64 Byte – für schnelle Datenströme
+  (Hobby CI-BUS, RS485-Satelliten mit 115200 Baud) reicht das nicht, die bleiben an eingebauten UARTs.
+- RS485-Wandler mit Richtungs-Pin: DE an einen GPIO des Panels.
 
 ## Sensoren per Kabel (über einen Satelliten)
 
