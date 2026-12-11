@@ -59,8 +59,10 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | JK | JK BMS | BT connection · RS485 | test status open | [JK BMS](EN-Battery-JK) |
 | LiTime, Redodo, PowerQueen | LiTime BMS | BT connection | beta, untested | [LiTime](EN-Battery-LiTime) |
 | Liontron | EKOcast (new) · older (JBD) | BT listen · BT connection | beta, untested | [Liontron](EN-Battery-Liontron) |
+| Offgridtec (Topband) | batteries with the "Offgridtec Akku Viewer" app | BT connection (assign by hand) | beta, untested | [Offgridtec](EN-Battery-Offgridtec) |
 | Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
 | Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | beta, untested | [Renogy](EN-Battery-Renogy) |
+| SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app) | BT connection | beta, untested | [SmartBat](EN-Battery-SmartBat) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |
 | all (Pylontech/SMA/Victron protocol) | batteries on the CAN bus | CAN | beta, untested | [Battery on the CAN bus](EN-Battery-CAN-Bus) |

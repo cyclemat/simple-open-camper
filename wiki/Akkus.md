@@ -38,8 +38,10 @@
 | [JK-BMS](Akku-JK) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [LiTime / Redodo / PowerQueen](Akku-LiTime) | Bluetooth, Verbindung | – | Beta, an keinem Akku getestet |
 | [Liontron](Akku-Liontron) | Bluetooth, nur mithören (EKOcast) · ältere: JBD | ✓ | Beta, an keinem Akku getestet |
+| [Offgridtec](Akku-Offgridtec) (App „Offgridtec Akku Viewer“, Topband) | Bluetooth, Verbindung, nur zuhören | ✓ | Beta, an keinem Akku getestet |
 | [Power Quarry / Shentec](Akku-Power-Quarry) | Bluetooth, Verbindung ohne Kopplung | ✓ | getestet am VB037 (2026-11-13), andere Modelle Beta |
 | [Renogy](Akku-Renogy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Gerät getestet |
+| [SmartBat](Akku-SmartBat) (App „LiFePO4 Power“) | Bluetooth, Verbindung | ✓ (Typ B) | Beta, an keinem Akku getestet |
 | [Super B](Akku-Super-B) | Bluetooth, Verbindung mit Kopplung | – | Beta, an keinem Akku getestet |
 | [Vatrer](Akku-Vatrer) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [Akku am CAN-Bus](Akku-CAN-Bus) | CAN-Kabel, alle Hersteller | – | Beta, an keinem Akku getestet |

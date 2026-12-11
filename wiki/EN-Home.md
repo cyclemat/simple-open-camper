@@ -121,8 +121,10 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [JK-BMS](EN-Battery-JK)
     - [LiTime / Redodo / PowerQueen](EN-Battery-LiTime)
     - [Liontron](EN-Battery-Liontron)
+    - [Offgridtec](EN-Battery-Offgridtec)
     - [Power Quarry / Shentec](EN-Battery-Power-Quarry)
     - [Renogy](EN-Battery-Renogy)
+    - [SmartBat](EN-Battery-SmartBat)
     - [Super B](EN-Battery-Super-B)
     - [Vatrer](EN-Battery-Vatrer)
   - Wired:

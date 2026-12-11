@@ -1,0 +1,64 @@
+# Offgridtec / Topband – Bluetooth-Protokoll
+
+Akkus von Offgridtec mit der App „Offgridtec Akku Viewer“ (Bluetooth-Teil von Topband, App intern „LiFePo4 Smart Pro“).
+Andere Marken mit Topband-BMS nutzen vermutlich dasselbe Protokoll.
+Umgesetzt in `src/bms.cpp` als `BMS_OFFGRIDTEC` (Typ 45, Schalter `BMS_OFFGRIDTEC_ON`). **Beta, an keinem Akku getestet.**
+
+Quelle: Auswertung der Hersteller-App (nicht frei lizenziert) – nur Protokollwissen, eigene Umsetzung.
+
+## Erkennen
+
+- Einziges Merkmal ist die Dienst-UUID `0xFFE0` im Werbepaket. Kein fester Name, keine Hersteller-ID.
+- `FFE0` nutzen auch andere Akkus (JK, ANT, LiTime, eine JBD-Variante) und einfache BLE-UART-Module.
+- Darum ordnet man den Akku **von Hand** zu (Bluetooth-Suche → „Nicht erkannte Bluetooth-Geräte“ → Typ
+  „Offgridtec / Topband“). Danach gilt die MAC-Adresse. Der Name kann sich ändern, er ist umbenennbar.
+
+## GATT
+
+| UUID | Rolle |
+|---|---|
+| `FFE0` | Dienst |
+| `FFE4` | Notify: Messwerte vom Akku |
+| `FFE6` | Schreiben: Umbenennen (vom Panel nicht benutzt) |
+
+Kein Pairing, keine Anmeldung. Der Akku sendet nach dem Abonnieren von FFE4 von selbst; es gibt keine Abfragebefehle.
+
+## Rahmen
+
+Text, jedes Datenbyte als zwei Hex-Zeichen (Großbuchstaben). Ein Rahmen ist länger als eine Notification und muss
+zusammengesetzt werden.
+
+| Byte im Rahmen | Inhalt |
+|---|---|
+| 0 | `m` (0x6D) – Start |
+| 1 … 108 | 54 Byte Nutzdaten als Hex-Text |
+| 109 … 112 | Prüfsumme, 4 Hex-Zeichen, Big-Endian = Summe der 54 Nutzdaten-Bytes (16 Bit) |
+| 113 … 119 | ungenutzt |
+| 120 | `0x03` – Ende |
+
+Die App lässt auch Rahmen mit 66 und 88 Zeichen zu, prüft die Prüfsumme aber immer an Stelle 109. Praktisch kommen
+nur 121-Zeichen-Rahmen an. Das Panel sucht `m`, prüft die Prüfsumme und ignoriert das Endzeichen.
+
+## Nutzdaten (Little-Endian)
+
+| Offset | Typ | Inhalt |
+|---|---|---|
+| 0 | u32 | Spannung mV |
+| 4 | i32 | Strom mA, + = Laden, − = Entladen |
+| 8 | u32 | Kapazität mAh (ob Rest- oder Nennkapazität, ist unklar) |
+| 12 | u16 | Zyklen |
+| 14 | u16 | Ladezustand % |
+| 16 | u16 | Temperatur in 0,1 K (°C = (Wert − 2731) / 10) |
+| 18 | u8 | Schutzbits: 0 HTC, 1 HTD, 2 LTC, 3 LTD, 4 OCD, 5 OCC, 6 LV, 7 HV |
+| 20 | u8 | AFE-Status, Bit 5 = Kurzschluss |
+| 22 + 2·n | u16 | Zelle n+1 in mV (n = 0 … 15), 0 = nicht vorhanden |
+
+Schutzbits: HTC/HTD = Übertemperatur beim Laden/Entladen, LTC/LTD = Untertemperatur beim Laden/Entladen,
+OCD/OCC = Überstrom beim Entladen/Laden, LV/HV = Unter-/Überspannung.
+Das Panel legt sie als Alarmcode ab: Bits 0–7 wie oben, Bit 8 = Kurzschluss.
+
+## Ablauf im Panel
+
+Kurz verbinden (wie die anderen Akkus alle 20 s), FFE4 abonnieren, bis 8 s auf einen gültigen Rahmen warten, trennen.
+Mit eingeschaltetem Debug-Log schreibt das Panel die Nutzdaten als Hex mit, oder die Rohzeichen, wenn kein gültiger
+Rahmen kam.

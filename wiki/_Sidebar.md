@@ -85,8 +85,10 @@
     - [JK-BMS](Akku-JK)
     - [LiTime / Redodo / PowerQueen](Akku-LiTime)
     - [Liontron](Akku-Liontron)
+    - [Offgridtec](Akku-Offgridtec)
     - [Power Quarry / Shentec](Akku-Power-Quarry)
     - [Renogy](Akku-Renogy)
+    - [SmartBat](Akku-SmartBat)
     - [Super B](Akku-Super-B)
     - [Vatrer](Akku-Vatrer)
   - Per Kabel:

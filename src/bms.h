@@ -144,6 +144,26 @@
 #define BMS_INDUS_ON 1
 #endif
 #endif
+// Offgridtec-Akku (App "Offgridtec Akku Viewer", Bluetooth-Teil von Topband): Akku sendet von selbst ASCII-Hex-Rahmen
+// 'm' … 0x03 auf FFE4, das Panel hoert nur zu (sendet nichts). Kein fester Name -> nur von Hand zuzuordnen.
+// BETA, UNGETESTET. docs/protokolle/offgridtec_topband.md. Nicht im Mini-Display (Platz, keine Auswahl von Hand).
+#ifndef BMS_OFFGRIDTEC_ON
+#if PANEL_SATELLITE
+#define BMS_OFFGRIDTEC_ON 0
+#else
+#define BMS_OFFGRIDTEC_ON 1
+#endif
+#endif
+// SmartBat-Akkus (Name "SmartBat-A…"/"SmartBat-B…", App "LiFePO4 Power"): Befehle "+R<Adr><Reg><Anzahl>" und Antworten
+// "+RD,<Reg><Daten>" als Text, jedes Byte mit einem Schluessel aus dem Namen XOR-verknuepft; Typ B = Smart-Battery-
+// Standard (Adresse 16), Typ A = Adresse AA. BETA, UNGETESTET. docs/protokolle/smartbat.md. Nicht im Mini-Display.
+#ifndef BMS_SMARTBAT_ON
+#if PANEL_SATELLITE
+#define BMS_SMARTBAT_ON 0
+#else
+#define BMS_SMARTBAT_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -204,7 +224,9 @@ enum BmsModel : uint8_t {
   BMS_ENGEL = 41,     // Engel MT35/MT45 (Kuehlbox, Dienst 0x1000)
   BMS_BERGER = 42,    // Berger-Akku, ASCII ":…~" (App "Berger"; nur von Hand zuzuordnen)
   BMS_RENOGY_PS = 43, // Renogy-Powerstation (BT-TH-… mit Modell RPS…-PCS-…: "Phoenix"; RNGRPS…: "PEX"), BETA
-  BMS_RENOGY_SHUNT500 = 44  // Renogy Smart Shunt 500 (RNGSHUNT500…, Modbus), BETA
+  BMS_RENOGY_SHUNT500 = 44, // Renogy Smart Shunt 500 (RNGSHUNT500…, Modbus), BETA
+  BMS_OFFGRIDTEC = 45, // Offgridtec / Topband (ASCII-Hex 'm'…0x03 auf FFE4, nur zuhoeren; nur von Hand zuzuordnen), BETA
+  BMS_SMARTBAT = 46    // "SmartBat-A…"/"SmartBat-B…" (App "LiFePO4 Power"): XOR-Schluessel aus dem Namen, Register einzeln, BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

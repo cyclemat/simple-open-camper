@@ -58,8 +58,10 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | JK | JK-BMS | BT Verbindung · RS485 | Teststand offen | [JK-BMS](Akku-JK) |
 | LiTime, Redodo, PowerQueen | LiTime-BMS | BT Verbindung | Beta, ungetestet | [LiTime](Akku-LiTime) |
 | Liontron | EKOcast (neu) · ältere (JBD) | BT mithören · BT Verbindung | Beta, ungetestet | [Liontron](Akku-Liontron) |
+| Offgridtec (Topband) | Akkus mit App „Offgridtec Akku Viewer“ | BT Verbindung (von Hand zuordnen) | Beta, ungetestet | [Offgridtec](Akku-Offgridtec) |
 | Power Quarry / Shentec | CBT-BMS (binär und ASCII) | BT Verbindung | VB037 getestet, andere Beta | [Power Quarry](Akku-Power-Quarry) |
 | Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | Beta, ungetestet | [Renogy](Akku-Renogy) |
+| SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“) | BT Verbindung | Beta, ungetestet | [SmartBat](Akku-SmartBat) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |
 | alle (Pylontech-/SMA-/Victron-Protokoll) | Akkus am CAN-Bus | CAN | Beta, ungetestet | [Akku am CAN-Bus](Akku-CAN-Bus) |

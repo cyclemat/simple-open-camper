@@ -61,6 +61,8 @@ const char *bms_model_text(BmsModel m) {
     case BMS_CFX: return "Dometic CFX";
     case BMS_ENGEL: return "Engel";
     case BMS_BERGER: return "Berger (ASCII)";
+    case BMS_OFFGRIDTEC: return "Offgridtec / Topband";
+    case BMS_SMARTBAT: return "SmartBat";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -790,6 +792,96 @@ static bool berger_frame(const std::string &rx, std::string &out) {
   return true;
 }
 
+#if BMS_OFFGRIDTEC_ON || BMS_SMARTBAT_ON
+static int ogt_hex(char c) {   // ein Hex-Zeichen (gross oder klein), sonst -1
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  return -1;
+}
+#endif
+#if BMS_OFFGRIDTEC_ON
+// Offgridtec / Topband (BETA): Rahmen 121 Byte = 'm' (0x6D) · 108 Hex-Zeichen (54 Byte Nutzdaten) · 4 Hex-Zeichen
+// Pruefsumme (Summe der 54 Bytes, 16 Bit, Big-Endian) · 7 Zeichen ungenutzt · 0x03. Liefert die 54 Nutzdaten-Bytes.
+// Die App liest nur Grossbuchstaben; wir nehmen auch Kleinbuchstaben. Das Endzeichen pruefen wir nicht (die
+// Pruefsumme reicht), damit ein abweichendes Ende den Rahmen nicht verwirft.
+static bool ogt_frame(const std::string &rx, std::string &out) {
+  for (size_t a = rx.find('m'); a != std::string::npos && a + 113 <= rx.size(); a = rx.find('m', a + 1)) {
+    std::string p;
+    unsigned sum = 0;
+    bool good = true;
+    for (size_t k = 0; k < 54 && good; k++) {
+      int h = ogt_hex(rx[a + 1 + 2 * k]), l = ogt_hex(rx[a + 2 + 2 * k]);
+      if (h < 0 || l < 0) good = false;
+      else {
+        p.push_back((char)(h << 4 | l));
+        sum += (unsigned)(h << 4 | l);
+      }
+    }
+    if (!good) continue;
+    unsigned cs = 0;
+    for (size_t k = 0; k < 4 && good; k++) {
+      int x = ogt_hex(rx[a + 109 + k]);
+      if (x < 0) good = false;
+      else cs = cs << 4 | (unsigned)x;
+    }
+    if (!good || (sum & 0xFFFF) != cs) continue;
+    out = p;
+    return true;
+  }
+  return false;
+}
+#endif
+
+#if BMS_SMARTBAT_ON
+// SmartBat (BETA): Schluessel aus den letzten 6 Zeichen des Namens ("B04711"): Ziffern dezimal -> Hex (mind. 4 Stellen),
+// je Hex-Ziffer Wert aus der Tabelle summieren, + 5 (Typ A) bzw. + 8 (sonst). Ohne "smartbat-a/-b" im Namen: 0.
+static std::string sb_lower(std::string s) {
+  for (auto &ch : s) ch = (char)tolower((unsigned char)ch);
+  return s;
+}
+static uint8_t sb_key(std::string name) {
+  while (!name.empty() && (name.back() == ' ' || name.back() == 0)) name.pop_back();
+  std::string ln = sb_lower(name);
+  if ((ln.find("smartbat-a") == std::string::npos && ln.find("smartbat-b") == std::string::npos) || name.size() < 6) return 0;
+  static const uint8_t T[16] = {2, 5, 4, 3, 1, 4, 1, 6, 8, 3, 7, 2, 5, 8, 9, 3};
+  std::string tail = name.substr(name.size() - 6);
+  char hex[16];
+  snprintf(hex, sizeof(hex), "%04lx", strtoul(tail.c_str() + 1, nullptr, 10));
+  int sum = 0;
+  for (const char *p = hex; *p; p++) sum += T[(isdigit((unsigned char)*p) ? *p - '0' : *p - 'a' + 10) & 0x0F];
+  return (uint8_t)(sum + (toupper((unsigned char)tail[0]) == 'A' ? 5 : 8));
+}
+static uint8_t s_sb_key = 0, s_sb_n = 2;   // Schluessel und erwartete Datenbytes der laufenden Anfrage
+// Antwort "+RD,<Reg><Daten-Hex>" (nach XOR) zum Register reg; "ERR" = Register unbekannt -> true mit leerem out
+static bool sb_frame(const std::string &rx, uint8_t reg, std::string &out) {
+  std::string s = rx;
+  for (auto &ch : s) ch = (char)(ch ^ s_sb_key);
+  if (s.find("ERR") != std::string::npos || s.find("err") != std::string::npos) {
+    out.clear();
+    return true;
+  }
+  auto hx = [&](size_t i) -> int {
+    int h = ogt_hex(s[i]), l = ogt_hex(s[i + 1]);
+    return h < 0 || l < 0 ? -1 : h << 4 | l;
+  };
+  for (size_t a = s.find("+RD,"); a != std::string::npos; a = s.find("+RD,", a + 1)) {
+    if (a + 6 + 2 * (size_t)s_sb_n > s.size()) return false;   // noch nicht alles da
+    if (hx(a + 4) != reg) continue;
+    std::string d;
+    for (size_t k = 0; k < s_sb_n; k++) {
+      int v = hx(a + 6 + 2 * k);
+      if (v < 0) break;
+      d.push_back((char)v);
+    }
+    if (d.empty()) continue;
+    out = d;
+    return true;
+  }
+  return false;
+}
+#endif
+
 // ASCII: "~" … "\r", Pruefsumme und Laenge pruefen, INFO als Bytes
 static bool pq_ascii_frame(const std::string &rx, std::string &info) {
   size_t a = rx.find('~');
@@ -929,6 +1021,9 @@ static bool pq_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const
       case 4: got = jk_frame(b->rx, out); break;
       case 7: got = ant_frame(b->rx, out); break;
       case 8: got = berger_frame(b->rx, out); break;
+#if BMS_SMARTBAT_ON
+      case 9: got = sb_frame(b->rx, cmd, out); break;
+#endif
       case 5: {   // LiTime: kein Rahmen, feste Laenge – warten bis genug da ist und 150 ms nichts mehr kommt
         static size_t last_n = 0;
         static uint32_t last_ms = 0;
@@ -2521,6 +2616,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
     if (model == BMS_UNKNOWN && mid == 0xB5B5) model = ecoflow_detect(dev->getManufacturerData(), ef_sn, ef_enc);
 #endif
     if (model == BMS_UNKNOWN && (un.rfind("ECO-WORTHY", 0) == 0 || un.rfind("DCHOUSE", 0) == 0)) model = BMS_ECOWORTHY;
+    if (model == BMS_UNKNOWN && un.find("SMARTBAT") != std::string::npos) model = BMS_SMARTBAT;   // App "LiFePO4 Power"
 #if BMS_HEATER_ON
     // Dieselheizung (wie homeassistant-diesel-heater): Namen bzw. Hersteller-ID 0xFF0E
     if (model == BMS_UNKNOWN &&
@@ -2654,6 +2750,8 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_CFX: on = BMS_CFX_ON; break;
       case BMS_ENGEL: on = BMS_ENGEL_ON; break;
       case BMS_BERGER: on = BMS_BERGER_ON; break;
+      case BMS_OFFGRIDTEC: on = BMS_OFFGRIDTEC_ON; break;
+      case BMS_SMARTBAT: on = BMS_SMARTBAT_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -2945,6 +3043,12 @@ void bms_connect_now() {
 #endif
 #if BMS_BERGER_ON
     case BMS_BERGER: good = berger_connect(copy, c); break;
+#endif
+#if BMS_OFFGRIDTEC_ON
+    case BMS_OFFGRIDTEC: good = generic_connect(copy, c, 0xFFE0, 0xFFE4, 0xFFE4, "Offgridtec FFE0/FFE4"); break;
+#endif
+#if BMS_SMARTBAT_ON
+    case BMS_SMARTBAT: good = generic_connect(copy, c, 0xFFF0, 0xFFF4, 0xFFF6, "SmartBat FFF0"); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -5349,6 +5453,121 @@ void bms_poll_now() {
       ok = v > 5 && v < 70 && soc <= 100;
     }
 #endif
+#if BMS_OFFGRIDTEC_ON
+  } else if (model == BMS_OFFGRIDTEC) {
+    // Nichts senden: der Akku schickt von selbst (die App fragt nie). Puffer leeren (alte Rahmen der letzten
+    // Verbindung), dann bis 8 s auf einen Rahmen mit gueltiger Pruefsumme warten. Nutzdaten Little-Endian:
+    // 0 mV (u32) · 4 mA (i32, + laden) · 8 Kapazitaet mAh (u32; ob Rest oder Nenn ist unklar) · 12 Zyklen · 14 SoC % ·
+    // 16 Temperatur 0,1 K · 18 Schutzbits (HTC HTD LTC LTD OCD OCC LV HV) · 20 AFE (Bit 5 Kurzschluss) · ab 22 Zellen mV
+    {
+      Lock l;
+      if (Bat *b = find_mac(mac)) b->rx.clear();
+    }
+    bool got = false;
+    for (uint32_t t0 = millis(); !got && millis() - t0 < 8000;) {
+      delay(50);
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) break;
+      got = ogt_frame(b->rx, d);
+      if (!got && b->rx.size() > 400) b->rx.erase(0, b->rx.size() - 130);   // Puffer (max. 600) nicht volllaufen lassen
+    }
+    if (!got) {
+      Lock l;
+      Bat *b = find_mac(mac);
+      logf("%s: kein Offgridtec-Rahmen in 8 s (%u Zeichen empfangen)", mac.c_str(), b ? (unsigned)b->rx.size() : 0u);
+      if (b && dbglog_on() && !b->rx.empty()) log_w("BMS %s: Offgridtec roh: %.160s", mac.c_str(), b->rx.c_str());
+    } else if (d.size() == 54) {
+      const uint8_t *q = (const uint8_t *)d.data();
+      auto u16 = [&](int x) -> uint16_t { return q[x] | q[x + 1] << 8; };
+      auto u32 = [&](int x) -> uint32_t { return q[x] | q[x + 1] << 8 | q[x + 2] << 16 | (uint32_t)q[x + 3] << 24; };
+      if (dbglog_on()) {
+        char hx[109];
+        for (int k = 0; k < 54; k++) snprintf(hx + 2 * k, 3, "%02X", q[k]);
+        log_w("BMS %s: Offgridtec-Nutzdaten %s", mac.c_str(), hx);
+      }
+      v = u32(0) / 1000.0f;
+      a = (int32_t)u32(4) / 1000.0f;
+      uint32_t mah = u32(8);
+      if (mah > 0 && mah < 2000000UL) cap = (int)lroundf(mah / 1000.0f);
+      cyc = u16(12);
+      soc = u16(14);
+      uint16_t tk = u16(16);
+      if (tk > 2000 && tk < 4000) temp = ((int)tk - 2731) / 10.0f;
+      alarms = q[18] | ((q[20] & 0x20) ? 0x100u : 0u);
+      for (int k = 0; k < 16; k++) {
+        uint16_t mv = u16(22 + 2 * k);
+        if (mv > 0) cmv.push_back(mv);
+      }
+      ok = v > 5 && v < 70 && soc <= 100;
+    }
+#endif
+#if BMS_SMARTBAT_ON
+  } else if (model == BMS_SMARTBAT) {
+    // Register einzeln abfragen: "+R<Adr><Reg><Anzahl>" XOR Schluessel, Antwort "+RD,<Reg><Daten>" (Little-Endian,
+    // bei Anzahl 3 drittes Byte = Faktor). Typ und Schluessel aus dem urspruenglichen Bluetooth-Namen (in serial
+    // gespeichert, falls der Akku im Panel umbenannt wurde). Typ B = Smart-Battery-Standard, Typ A = Adresse AA.
+    std::string nm;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      nm = b->serial.empty() ? b->name : b->serial;
+    }
+    bool ta = sb_lower(nm).find("smartbat-a") != std::string::npos;
+    uint8_t key = sb_key(nm);
+    uint8_t rb[3];
+    // -1 keine Antwort, 0 ERR/leer, sonst Anzahl Bytes in rb
+    auto rd = [&](uint8_t reg, uint8_t n) -> int {
+      char t[9];
+      snprintf(t, sizeof(t), "+R%s%02X%02X", ta ? "AA" : "16", reg, n);
+      uint8_t q[8];
+      for (int k = 0; k < 8; k++) q[k] = (uint8_t)t[k] ^ key;
+      s_sb_key = key;
+      s_sb_n = n;
+      for (int attempt = 0; attempt < 3; attempt++)
+        if (pq_ask(mac, wr, q, 8, 9, reg, d, 400)) {
+          if (d.empty()) return 0;
+          for (size_t k = 0; k < d.size() && k < 3; k++) rb[k] = (uint8_t)d[k];
+          return (int)d.size();
+        }
+      return -1;
+    };
+    auto w16 = [&](int got) -> int { return got >= 2 ? rb[0] | rb[1] << 8 : got == 1 ? rb[0] : -1; };
+    auto s16 = [](int w) -> int { return w >= 0x8000 ? w - 0x10000 : w; };
+    auto fac = [&](int got) -> int { return got >= 3 && rb[2] ? rb[2] : 1; };
+    if (!ta) {
+      int g = rd(0x09, 2);
+      if (g >= 2) v = w16(g) / 1000.0f;
+      if ((g = rd(0x0A, 3)) >= 2) a = s16(w16(g)) * fac(g) / 1000.0f;
+      if ((g = rd(0x0D, 1)) >= 1) soc = rb[0];
+      if (full) {
+        if ((g = rd(0x08, 2)) >= 2 && w16(g) > 2000 && w16(g) < 4000) temp = (w16(g) - 2731) / 10.0f;
+        if ((g = rd(0x17, 2)) >= 2) cyc = w16(g);
+        if ((g = rd(0x18, 3)) >= 2 && w16(g) > 0) cap = (int)lroundf(w16(g) * fac(g) / 1000.0f);
+        for (uint8_t r = 0x3F; r >= 0x31; r--) {   // Zelle 1 = 0x3F … Zelle 15 = 0x31; 0/ERR = keine weitere Zelle
+          g = rd(r, 2);
+          if (g < 2 || w16(g) == 0) break;
+          cmv.push_back((uint16_t)w16(g));
+        }
+      }
+    } else {
+      int g = rd(0x02, 2);
+      if (g >= 1) soc = rb[0];
+      int f = -1;
+      if ((g = rd(0x0A, 3)) >= 3) f = rb[2];   // Faktor fuer den Strom (sonst kein Strom, wie die App)
+      if ((g = rd(0x08, 2)) >= 2) v = w16(g) / 1000.0f;
+      if (f > 0 && (g = rd(0x10, 2)) >= 2) a = s16(w16(g)) * f / 1000.0f;
+      if (full) {
+        if ((g = rd(0x0C, 2)) >= 2 && w16(g) > 2000 && w16(g) < 4000) temp = (w16(g) - 2731) / 10.0f;
+        if ((g = rd(0x2C, 2)) >= 2) cyc = w16(g);
+        if ((g = rd(0x3C, 3)) >= 2 && w16(g) > 0) cap = (int)lroundf(w16(g) * fac(g) / 1000.0f);
+      }
+    }
+    if (dbglog_on())
+      log_w("BMS %s: SmartBat Typ %c Schluessel 0x%02X: %.3f V %.3f A %.0f %%", mac.c_str(), ta ? 'A' : 'B', key, v, a, soc);
+    ok = v > 5 && v < 70 && soc >= 0 && soc <= 100;
+#endif
 #if BMS_HEATER_ON
   } else if (model == BMS_HEATER) {
     ok = heater_poll(mac, wr);
@@ -5836,6 +6055,14 @@ std::string bms_add(const std::string &mac_in, uint8_t addr_type, const std::str
         b.ef_enc = f.enc;
       }
     if (b.serial.size() < 8) return "EcoFlow bitte über „Power Stations suchen“ hinzufügen (Seriennummer nötig)";
+  }
+  if (b.model == BMS_SMARTBAT) {   // Schluessel haengt am Bluetooth-Namen -> Originalnamen merken (Umbenennen erlaubt)
+    std::string orig = name;
+    for (auto &f : s_found)
+      if (f.mac == mac && !f.name.empty()) orig = f.name;
+    for (auto &x : s_seen)
+      if (x.mac == mac && !x.name.empty()) orig = x.name;
+    b.serial = orig.substr(0, 32);
   }
   b.next_try = millis() + 2000;
   s_bats.push_back(b);

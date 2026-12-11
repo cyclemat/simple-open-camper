@@ -3,6 +3,19 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.36 – in Arbeit
+
+**Neu**
+- 🔋 **Offgridtec-Akkus** (App „Offgridtec Akku Viewer“, BMS von Topband) *(Beta, ungetestet)*: Ladezustand, Spannung,
+  Strom, Temperatur, Zyklen, Kapazität, Zellspannungen (bis 16) und Alarme (Temperatur, Überstrom, Spannung,
+  Kurzschluss). Das Panel hört nur zu, der Akku sendet von selbst. Der Akku hat keinen festen Namen – in der
+  Bluetooth-Suche unter „Nicht erkannte Bluetooth-Geräte“ als „Offgridtec / Topband“ zuordnen. Nicht im Mini-Display
+  (CYD). Protokoll: `docs/protokolle/offgridtec_topband.md`.
+- 🔋 **SmartBat-Akkus** („SmartBat-A…“/„SmartBat-B…“, App „LiFePO4 Power“) *(Beta, ungetestet)*: werden am Namen
+  erkannt. Ladezustand, Spannung, Strom, Temperatur, Zyklen, Nennkapazität, bei „SmartBat-B“ auch die Zellspannungen.
+  Die Verschlüsselung leitet das Panel aus dem Namen ab, kein Passwort nötig. Nicht im Mini-Display (CYD).
+  Protokoll: `docs/protokolle/smartbat.md`.
+
 ## 0.2.35 – 2026-12-10
 
 **Neu**
