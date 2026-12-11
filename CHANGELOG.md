@@ -30,6 +30,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 📡 **Neue Sensoren am Kabel** *(Beta, ungetestet)*: **BME680** (Temperatur, Feuchte, Druck, Gaswiderstand – ohne
   den IAQ-Index der geschlossenen Bosch-Bibliothek), **BH1750 / GY-302** (Helligkeit), **AGS10** (Luftqualität TVOC;
   verträgt nur langsamen I²C, an eigenen Pins läuft der Bus dann mit 10 kHz). Vorerst nur am Panel.
+- 📻 **Funkmodul CC1101** (z. B. EBYTE E07-M1101D, 433 MHz) *(Beta, ungetestet, nur Grundlage)*: Editor → Einstellungen →
+  Sensoren. Das Panel erkennt das Modul am SPI-Bus (eigene Pins), stellt die Frequenz ein (315/433,92/868,3/915 MHz) und
+  hält es im Empfang; angezeigt werden Signalstärke und Flanken am GDO0 als Lebenszeichen. Geräte auswerten und Senden
+  kommen später auf dieser Grundlage. Ab Werk aus, serieller Befehl `cc1101`. Protokoll: `docs/protokolle/cc1101.md`.
 
 **Verbessert**
 - 📡 **Sensoren am Kabel: 16 statt 8 Sensoren** am Panel (Satelliten bleiben bei 8).

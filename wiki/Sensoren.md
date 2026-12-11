@@ -69,6 +69,26 @@ eingebauten UARTs bleiben wie bisher nutzbar.
   (Hobby CI-BUS, RS485-Satelliten mit 115200 Baud) reicht das nicht, die bleiben an eingebauten UARTs.
 - RS485-Wandler mit Richtungs-Pin: DE an einen GPIO des Panels.
 
+### Funkmodul CC1101 *(ab 0.2.36, Beta, ungetestet – nur Grundlage)*
+
+Ein CC1101-Funkmodul (z. B. **EBYTE E07-M1101D**, 433 MHz) lässt sich schon anschließen und einrichten:
+Editor → Einstellungen → **Sensoren** → „Funkmodul CC1101“. Bisher erkennt das Panel das Modul, stellt die Frequenz ein
+und hält es im Empfang (ASK/OOK). Als Lebenszeichen zeigt es die **Signalstärke** und die **Flanken am GDO0** – drückt
+man in der Nähe eine Funk-Fernbedienung, steigen beide. **Geräte auswerten (Funksteckdosen, Wettersensoren …) und
+Senden kommen später** auf dieser Grundlage.
+
+| Modul | Panel |
+|---|---|
+| VCC | **3,3 V** (nicht 5 V!) |
+| GND | GND |
+| SCK, MISO (SO), MOSI (SI), CSN | freie GPIOs (eigener SPI-Bus) |
+| GDO0 | freier GPIO (Empfangsdaten) |
+| GDO2 | frei lassen (für später) |
+
+- Frequenz 315 / 433,92 / 868,3 / 915 MHz – das E07-M1101D ist nur für **433 MHz** abgestimmt (Antenne).
+- Ab Werk aus; Diagnose über den seriellen Befehl `cc1101`. Details:
+  [docs/protokolle/cc1101.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cc1101.md).
+
 ## Sensoren per Kabel (über einen Satelliten)
 
 Temperaturfühler, Tanksonden, Kontakte, Analogwerte und der Lagesensor für die Wasserwaage können auch an einem

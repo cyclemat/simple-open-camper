@@ -67,6 +67,26 @@ Set it up under **Wired sensors** → "+ SC16IS752": enter address and crystal, 
   (Hobby CI-BUS, RS485 satellites at 115200 baud); those stay on built-in UARTs.
 - RS485 converter with a direction pin: DE to a GPIO of the panel.
 
+### CC1101 radio module *(from 0.2.36, beta, untested – groundwork only)*
+
+A CC1101 radio module (e.g. **EBYTE E07-M1101D**, 433 MHz) can already be connected and set up:
+editor → Settings → **Sensors** → “CC1101 radio module”. So far the panel detects the module, sets the frequency and
+keeps it receiving (ASK/OOK). As a sign of life it shows the **signal strength** and the **edges on GDO0** – pressing
+a radio remote nearby raises both. **Decoding devices (radio sockets, weather sensors …) and transmitting come
+later** on this basis.
+
+| Module | Panel |
+|---|---|
+| VCC | **3.3 V** (not 5 V!) |
+| GND | GND |
+| SCK, MISO (SO), MOSI (SI), CSN | free GPIOs (own SPI bus) |
+| GDO0 | free GPIO (receive data) |
+| GDO2 | leave open (for later) |
+
+- Frequency 315 / 433.92 / 868.3 / 915 MHz – the E07-M1101D is tuned for **433 MHz** only (antenna).
+- Off by default; diagnostics via the serial command `cc1101`. Details (German):
+  [docs/protokolle/cc1101.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cc1101.md).
+
 ## Wired sensors (via a satellite)
 
 Temperature sensors, tank probes, contacts, analog values and the tilt sensor for the spirit level can also be connected

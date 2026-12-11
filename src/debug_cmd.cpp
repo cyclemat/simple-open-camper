@@ -19,6 +19,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "gps.h"
+#include "cc1101.h"
 #include "rs485.h"
 #include "can.h"
 #include <lwip/sockets.h>
@@ -325,6 +326,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "gps")) {
     gps_debug();
 #endif
+#if WITH_CC1101
+  } else if (!strcmp(cmd, "cc1101")) {
+    cc1101_debug();
+#endif
 #if WITH_RS485
   } else if (!strcmp(cmd, "rs485")) {
     rs485_print_debug();
@@ -456,8 +461,8 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s, btmod [debug 0|1|2], webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s\n",
-               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s, btmod [debug 0|1|2], webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s\n",
+               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_CC1101 ? ", cc1101" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");

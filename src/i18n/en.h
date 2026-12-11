@@ -556,6 +556,19 @@
 {"E-Block ist nicht eingerichtet.", "E-block is not set up."},  // src/cbe.cpp:376
 {"Relaisbaustein (PCF8574) antwortet nicht.", "Relay module (PCF8574) not responding."},  // src/cbe.cpp:384
 {"CBE", "CBE"},  // src/cbe.h:20
+{"Kein CC1101 erkannt", "No CC1101 detected"},  // src/cc1101.cpp:157
+{"Modul antwortet nicht – Verdrahtung prüfen", "Module does not respond – check the wiring"},  // src/cc1101.cpp:157
+{"Empfang", "Reception"},  // src/cc1101.cpp:180
+{"Diese Frequenz kann der CC1101 nicht (300–348, 387–464, 779–928 MHz)", "The CC1101 cannot use this frequency (300–348, 387–464, 779–928 MHz)"},  // src/cc1101.cpp:230
+{"SCK, MISO, MOSI und CS einstellen", "Set SCK, MISO, MOSI and CS"},  // src/cc1101.cpp:234
+{"Diese Pins gibt es nicht oder sie sind doppelt", "These pins do not exist or are used twice"},  // src/cc1101.cpp:238
+{"Diese Pins nutzt schon der GPS-Empfänger", "These pins are already used by the GPS receiver"},  // src/cc1101.cpp:250
+{"Diese Pins nutzt schon die Heizung am Kabel", "These pins are already used by the wired heater"},  // src/cc1101.cpp:253
+{"Dieser Pin ist schon belegt:", "This pin is already in use:"},  // src/cc1101.cpp:258
+{"CC1101: %s, SCK %d MISO %d MOSI %d CS %d GDO0 %d GDO2 %d, %lu kHz", ""},  // src/cc1101.cpp:299
+{"  %s – PARTNUM 0x%02X VERSION 0x%02X, MARCSTATE 0x%02X, RSSI %d dBm, eingestellt %lu kHz, Flanken %lu (%.0f/s)", ""},  // src/cc1101.cpp:301
+{"  Register:", ""},  // src/cc1101.cpp:306
+{"CC1101 ist in dieser Firmware nicht enthalten", ""},  // src/cc1101.h:53
 {"Nicht eingerichtet", "Not set up"},  // src/cerbo.cpp:185
 {"Verbunden, warte auf Daten …", "Connected, waiting for data …"},  // src/cerbo.cpp:544
 {"Getrennt, verbinde neu …", "Disconnected, reconnecting …"},  // src/cerbo.cpp:555
@@ -687,7 +700,6 @@
 {"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", "Set up this SC16IS752 under “Wired sensors”"},  // src/gps.cpp:667
 {"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", "The SC16IS752 is too slow for this speed (up to 38400 baud)"},  // src/gps.cpp:668
 {"Schnittstelle und RX-Pin einstellen", "Set the interface and RX pin"},  // src/gps.cpp:671
-{"Diese Pins gibt es nicht oder sie sind doppelt", "These pins do not exist or are used twice"},  // src/gps.cpp:673
 {"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", "This interface or these pins are already used by the wired heater"},  // src/gps.cpp:678
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "This port is already in use (Hobby or Votronic)"},  // src/gps.cpp:680
 {"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "This UART or these pins are already used by the Zigbee module"},  // src/gps.cpp:683
@@ -1002,21 +1014,21 @@
 {"OneControl ist gerade nicht verbunden.", "OneControl is not connected right now."},  // src/lippert.cpp:376
 {"OneControl (WLAN)", "OneControl (WLAN)"},  // src/lippert.cpp:383
 {"OneControl", "OneControl"},  // src/lippert.h:20
-{"MQTT ", "MQTT"},  // src/main.cpp:128
-{" · Cerbo ", " · Cerbo"},  // src/main.cpp:129
-{" · Hobby ", " · Hobby"},  // src/main.cpp:131
-{" · Votronic ", " · Votronic "},  // src/main.cpp:134
-{" · GPS ", ""},  // src/main.cpp:137
-{" · Hymer ", " · Hymer"},  // src/main.cpp:140
-{" · Zigbee-Modul ", " · Zigbee module"},  // src/main.cpp:143
-{" · Panel-WLAN ", " · Panel Wi-Fi"},  // src/main.cpp:147
-{" Teilnehmer", " clients"},  // src/main.cpp:147
-{" · Sockets ", " · Sockets"},  // src/main.cpp:151
-{" (TCP ", " (TCP "},  // src/main.cpp:151
-{", UDP ", ", UDP "},  // src/main.cpp:152
-{"Sockets fast voll (", "Sockets almost full ("},  // src/main.cpp:166
-{"nach 10 s", "after 10 s"},  // src/main.cpp:302
-{"nach 60 s", "after 60 s"},  // src/main.cpp:303
+{"MQTT ", "MQTT"},  // src/main.cpp:129
+{" · Cerbo ", " · Cerbo"},  // src/main.cpp:130
+{" · Hobby ", " · Hobby"},  // src/main.cpp:132
+{" · Votronic ", " · Votronic "},  // src/main.cpp:135
+{" · GPS ", ""},  // src/main.cpp:138
+{" · Hymer ", " · Hymer"},  // src/main.cpp:141
+{" · Zigbee-Modul ", " · Zigbee module"},  // src/main.cpp:144
+{" · Panel-WLAN ", " · Panel Wi-Fi"},  // src/main.cpp:148
+{" Teilnehmer", " clients"},  // src/main.cpp:148
+{" · Sockets ", " · Sockets"},  // src/main.cpp:152
+{" (TCP ", " (TCP "},  // src/main.cpp:152
+{", UDP ", ", UDP "},  // src/main.cpp:153
+{"Sockets fast voll (", "Sockets almost full ("},  // src/main.cpp:167
+{"nach 10 s", "after 10 s"},  // src/main.cpp:304
+{"nach 60 s", "after 60 s"},  // src/main.cpp:305
 {"11 kg (Europa)", "11 kg (Europe)"},  // src/mopeka.cpp:44
 {"6 kg (Europa)", "6 kg (Europe)"},  // src/mopeka.cpp:45
 {"14 kg (Europa)", "14 kg (Europe)"},  // src/mopeka.cpp:46
@@ -1833,7 +1845,6 @@
 {"Batterie 2", "Battery 2"},  // src/votronic.cpp:619
 {"%s, vor %lu s", "%s, %lu s ago"},  // src/votronic.cpp:631
 {"Kabel", "Cable"},  // src/votronic.cpp:631
-{"Empfang", "Reception"},  // src/votronic.cpp:632
 {"Votronic: nicht gestartet", "Votronic: not started"},  // src/votronic.cpp:653
 {"Votronic: Bluetooth %s (S-BC %s) – %s", "Votronic: Bluetooth %s (S-BC %s) – %s"},  // src/votronic.cpp:657
 {"Votronic: Kabel %s (UART%d RX %d) – %s, %lu Rahmen, %lu verworfen, letzter Typ %02X", "Votronic: cable %s (UART%d RX %d) – %s, %lu frames, %lu discarded, last type %02X"},  // src/votronic.cpp:659

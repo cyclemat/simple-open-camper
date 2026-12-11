@@ -46,6 +46,7 @@
 #include "blesens.h"
 #include "starlink.h"
 #include "gps.h"
+#include "cc1101.h"
 #include "rs485.h"
 #include "can.h"
 #include "level.h"
@@ -265,6 +266,7 @@ void setup() {
   lippert_begin();     // Lippert OneControl (WLAN-Gateway) – ab Werk aus
   seelevel_begin();    // Garnet SeeLevel (Bluetooth-Werbung) – ab Werk aus
   starlink_begin();    // Starlink lokal (gRPC) – ab Werk aus
+  cc1101_begin();      // Funkmodul CC1101 (Grundlage, Beta) – ab Werk aus
   gps_begin();         // GPS-Empfaenger am Kabel (NEO-6/7/M8) – ab Werk aus
   blesens_begin();     // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate) – ab Werk keine
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus

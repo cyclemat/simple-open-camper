@@ -556,6 +556,19 @@
 {"E-Block ist nicht eingerichtet.", ""},  // src/cbe.cpp:376
 {"Relaisbaustein (PCF8574) antwortet nicht.", ""},  // src/cbe.cpp:384
 {"CBE", ""},  // src/cbe.h:20
+{"Kein CC1101 erkannt", ""},  // src/cc1101.cpp:157
+{"Modul antwortet nicht – Verdrahtung prüfen", ""},  // src/cc1101.cpp:157
+{"Empfang", "Réception"},  // src/cc1101.cpp:180
+{"Diese Frequenz kann der CC1101 nicht (300–348, 387–464, 779–928 MHz)", ""},  // src/cc1101.cpp:230
+{"SCK, MISO, MOSI und CS einstellen", ""},  // src/cc1101.cpp:234
+{"Diese Pins gibt es nicht oder sie sind doppelt", "Ces broches n'existent pas ou sont en double"},  // src/cc1101.cpp:238
+{"Diese Pins nutzt schon der GPS-Empfänger", ""},  // src/cc1101.cpp:250
+{"Diese Pins nutzt schon die Heizung am Kabel", ""},  // src/cc1101.cpp:253
+{"Dieser Pin ist schon belegt:", ""},  // src/cc1101.cpp:258
+{"CC1101: %s, SCK %d MISO %d MOSI %d CS %d GDO0 %d GDO2 %d, %lu kHz", ""},  // src/cc1101.cpp:299
+{"  %s – PARTNUM 0x%02X VERSION 0x%02X, MARCSTATE 0x%02X, RSSI %d dBm, eingestellt %lu kHz, Flanken %lu (%.0f/s)", ""},  // src/cc1101.cpp:301
+{"  Register:", ""},  // src/cc1101.cpp:306
+{"CC1101 ist in dieser Firmware nicht enthalten", ""},  // src/cc1101.h:53
 {"Nicht eingerichtet", "Non configuré"},  // src/cerbo.cpp:185
 {"Verbunden, warte auf Daten …", "Connecté, en attente des données …"},  // src/cerbo.cpp:544
 {"Getrennt, verbinde neu …", "Déconnecté, reconnexion …"},  // src/cerbo.cpp:555
@@ -687,7 +700,6 @@
 {"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", ""},  // src/gps.cpp:667
 {"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", ""},  // src/gps.cpp:668
 {"Schnittstelle und RX-Pin einstellen", ""},  // src/gps.cpp:671
-{"Diese Pins gibt es nicht oder sie sind doppelt", "Ces broches n'existent pas ou sont en double"},  // src/gps.cpp:673
 {"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", ""},  // src/gps.cpp:678
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Ce port est déjà occupé (Hobby ou Votronic)"},  // src/gps.cpp:680
 {"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Cette interface ou ces broches sont déjà utilisées par le module Zigbee"},  // src/gps.cpp:683
@@ -1002,21 +1014,21 @@
 {"OneControl ist gerade nicht verbunden.", ""},  // src/lippert.cpp:376
 {"OneControl (WLAN)", ""},  // src/lippert.cpp:383
 {"OneControl", ""},  // src/lippert.h:20
-{"MQTT ", "MQTT "},  // src/main.cpp:128
-{" · Cerbo ", " · Cerbo "},  // src/main.cpp:129
-{" · Hobby ", " · Hobby "},  // src/main.cpp:131
-{" · Votronic ", " · Votronic "},  // src/main.cpp:134
-{" · GPS ", ""},  // src/main.cpp:137
-{" · Hymer ", " · Hymer "},  // src/main.cpp:140
-{" · Zigbee-Modul ", " · Module Zigbee "},  // src/main.cpp:143
-{" · Panel-WLAN ", " · Wi-Fi du panneau "},  // src/main.cpp:147
-{" Teilnehmer", " participants"},  // src/main.cpp:147
-{" · Sockets ", ""},  // src/main.cpp:151
-{" (TCP ", ""},  // src/main.cpp:151
-{", UDP ", ""},  // src/main.cpp:152
-{"Sockets fast voll (", ""},  // src/main.cpp:166
-{"nach 10 s", "après 10 s"},  // src/main.cpp:302
-{"nach 60 s", "après 60 s"},  // src/main.cpp:303
+{"MQTT ", "MQTT "},  // src/main.cpp:129
+{" · Cerbo ", " · Cerbo "},  // src/main.cpp:130
+{" · Hobby ", " · Hobby "},  // src/main.cpp:132
+{" · Votronic ", " · Votronic "},  // src/main.cpp:135
+{" · GPS ", ""},  // src/main.cpp:138
+{" · Hymer ", " · Hymer "},  // src/main.cpp:141
+{" · Zigbee-Modul ", " · Module Zigbee "},  // src/main.cpp:144
+{" · Panel-WLAN ", " · Wi-Fi du panneau "},  // src/main.cpp:148
+{" Teilnehmer", " participants"},  // src/main.cpp:148
+{" · Sockets ", ""},  // src/main.cpp:152
+{" (TCP ", ""},  // src/main.cpp:152
+{", UDP ", ""},  // src/main.cpp:153
+{"Sockets fast voll (", ""},  // src/main.cpp:167
+{"nach 10 s", "après 10 s"},  // src/main.cpp:304
+{"nach 60 s", "après 60 s"},  // src/main.cpp:305
 {"11 kg (Europa)", "11 kg (Europe)"},  // src/mopeka.cpp:44
 {"6 kg (Europa)", "6 kg (Europe)"},  // src/mopeka.cpp:45
 {"14 kg (Europa)", "14 kg (Europe)"},  // src/mopeka.cpp:46
@@ -1833,7 +1845,6 @@
 {"Batterie 2", "Batterie 2"},  // src/votronic.cpp:619
 {"%s, vor %lu s", "%s, il y a %lu s"},  // src/votronic.cpp:631
 {"Kabel", "Câble"},  // src/votronic.cpp:631
-{"Empfang", "Réception"},  // src/votronic.cpp:632
 {"Votronic: nicht gestartet", "Votronic : non démarré"},  // src/votronic.cpp:653
 {"Votronic: Bluetooth %s (S-BC %s) – %s", "Votronic : Bluetooth %s (S-BC %s) – %s"},  // src/votronic.cpp:657
 {"Votronic: Kabel %s (UART%d RX %d) – %s, %lu Rahmen, %lu verworfen, letzter Typ %02X", "Votronic : câble %s (UART%d RX %d) – %s, %lu trames, %lu rejetées, dernier type %02X"},  // src/votronic.cpp:659
