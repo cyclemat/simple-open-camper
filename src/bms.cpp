@@ -6347,7 +6347,7 @@ std::string bms_cells_text(const BmsInfo &b) {
   if (b.cells_mv.empty()) return "";
   std::string s = fnum(lo / 1000.0f, 3, "");
   while (!s.empty() && s.back() == ' ') s.pop_back();
-  return s + "–" + fnum(hi / 1000.0f, 3, "V") + "  ·  Î " + std::to_string(hi - lo) + " mV";
+  return s + "–" + fnum(hi / 1000.0f, 3, "V") + "  ·  " + std::to_string(hi - lo) + " mV";
 }
 
 // Jede Zelle einzeln ("Zelle 1", "3,312 V (min)") – fuer Uebersichten mit Zeilen (CYD, rundes Panel)

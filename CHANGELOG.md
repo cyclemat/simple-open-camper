@@ -16,6 +16,15 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Die Verschlüsselung leitet das Panel aus dem Namen ab, kein Passwort nötig. Nicht im Mini-Display (CYD).
   Protokoll: `docs/protokolle/smartbat.md`.
 
+**Behoben**
+- 🖥️ **Lange Namen auf Kacheln überdeckten Symbol und Wert** (Issue #9, Fotos vom Waveshare 7″ 800×480): Namen wie
+  „Liontron EKOcast“ oder „Kühlschrank Feuchte“ brachen in eine zweite Zeile um und wuchsen nach oben über Symbol und
+  großen Wert. Der Name bleibt jetzt einzeilig und endet bei Platzmangel mit „…“ (alle Panels mit Kacheln).
+- 🔋 **Akku-Fenster, Zeile „Zellen“: Kästchen statt Zeichen** – ein doppelt kodiertes Δ (das es in der Schrift ohnehin
+  nicht gibt). Jetzt „3,350–3,352 V · 2 mV“. Ebenso repariert: „…“ und „ %“ bei Geräten aus MQTT (Rollo, Lüfter).
+- 🧩 **Automatisch anordnen auf 800×480** (Waveshare 7″/4.3B, CrowPanel 5″): 4 Kacheln je Reihe statt 3 – rechts
+  blieb ein Viertel des Bildschirms leer. Gilt für neu angeordnete Seiten; vorhandene Layouts bleiben, wie sie sind.
+
 ## 0.2.35 – 2026-12-10
 
 **Neu**

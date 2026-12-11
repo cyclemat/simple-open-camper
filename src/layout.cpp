@@ -242,10 +242,11 @@ std::string layout_label(const Layout &l, const ControlView &v) {
 }
 
 void layout_auto_arrange(const std::vector<ControlView> &all, bool only_missing) {
-  // Raster aus der Bildschirmgroesse: 1024x600 -> 5 x 4, 800x480 -> 3 x 3 (rundes Panel: wie bisher 5 x 4, dort zaehlt
-  // nur die Reihenfolge)
-  const int W = 184, H = 116, GX = 16, GY = 16, MX = 20, MY = 16;
-  const int COLS = UI_ROUND ? 5 : std::max(1, (LCD_H_RES - 2 * MX + GX) / (W + GX));
+  // Raster aus der Bildschirmgroesse: 1024x600 -> 5 x 4 (184 px breit), 800x480 -> 4 x 3 (178 px; vorher 3 Spalten,
+  // rechts blieb ein Viertel leer) – rundes Panel: wie bisher 5 x 4, dort zaehlt nur die Reihenfolge
+  const int MIN_W = 172, H = 116, GX = 16, GY = 16, MX = 20, MY = 16;
+  const int COLS = UI_ROUND ? 5 : std::max(1, (LCD_H_RES - 2 * MX + GX) / (MIN_W + GX));
+  const int W = UI_ROUND ? 184 : std::min(184, (LCD_H_RES - 2 * MX - (COLS - 1) * GX) / COLS);
   const int ROWS = UI_ROUND ? 4 : std::max(1, (UI_CONTENT_H - 2 * MY + GY) / (H + GY));
   Lock lk;
   Layout l = s_layout;

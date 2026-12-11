@@ -293,13 +293,13 @@ static std::string sio_clip(const std::string &s, size_t n) {
   if (s.size() <= n) return s;
   size_t i = n;
   while (i > 0 && ((unsigned char)s[i] & 0xC0) == 0x80) i--;
-  return s.substr(0, i) + "â¦";
+  return s.substr(0, i) + "…";
 }
 
 // Fremde Geraete aus MQTT (SatPoint.ctl): Rollo, Klima, Luefter, Schloss, Knopf, Auswahl, Text; false = wie die Art
 static bool sio_ctl_text(const SatPoint &p, bool small, SioText &r) {
   bool val = p.ok && !isnan(p.value);
-  const std::string pct = val ? std::to_string((int)lroundf(p.value)) + "â¯%" : std::string();
+  const std::string pct = val ? std::to_string((int)lroundf(p.value)) + " %" : std::string();
   switch (p.ctl) {
     case SPC_BUTTON:
       r.icon = ICON_TOGGLE;
@@ -319,7 +319,7 @@ static bool sio_ctl_text(const SatPoint &p, bool small, SioText &r) {
       return true;
     case SPC_FAN:
       r.icon = ICON_FAN;
-      if (p.ok) r.value = !p.on ? std::string(tr("Aus")) : p.bri >= 0 ? std::to_string((int)p.bri) + "â¯%" : std::string(tr("An"));
+      if (p.ok) r.value = !p.on ? std::string(tr("Aus")) : p.bri >= 0 ? std::to_string((int)p.bri) + " %" : std::string(tr("An"));
       r.accent = p.on ? C_AMBER : C_TEXT2;
       return true;
     case SPC_LOCK:
@@ -631,6 +631,8 @@ static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, 
   tu.name = ui_label(o, "", tu.big ? F_TITLE : F_BODY, C_TEXT);
   tu.sub = ui_label(o, "", F_SMALL, C_TEXT2);
   lv_label_set_long_mode(tu.name, LV_LABEL_LONG_DOT);
+  // eine Zeile: LONG_DOT kuerzt nur bei fester Hoehe – sonst bricht ein langer Name um und waechst ueber Symbol und Wert
+  lv_obj_set_height(tu.name, lv_font_get_line_height(tu.big ? F_TITLE : F_BODY));
   if (tu.small) {
     lv_obj_align(tu.icon, LV_ALIGN_LEFT_MID, 14, 0);
     lv_obj_set_width(tu.name, t.w - 64 - 70);
@@ -874,6 +876,8 @@ static void create_tile(const Tile &t) {
   tu.name = ui_label(o, "", tu.big ? F_TITLE : F_BODY, C_TEXT);
   tu.sub = ui_label(o, "", F_SMALL, C_TEXT2);
   lv_label_set_long_mode(tu.name, LV_LABEL_LONG_DOT);
+  // eine Zeile: LONG_DOT kuerzt nur bei fester Hoehe – sonst bricht ein langer Name um und waechst ueber Symbol und Wert
+  lv_obj_set_height(tu.name, lv_font_get_line_height(tu.big ? F_TITLE : F_BODY));
 
   if (tu.small) {
     // Kompakt: Icon links, Name und Zustand rechts daneben
