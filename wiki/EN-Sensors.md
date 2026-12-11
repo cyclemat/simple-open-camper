@@ -27,7 +27,8 @@ rules, Home Assistant). No sensor is set up by default; nothing is measured unti
 
 | Type | Connection |
 |---|---|
-| Climate: BME280/BMP280, SHT3x/4x, AHT20, SCD40/41 (CO₂) | I²C |
+| Climate: BME280/BMP280, SHT3x/4x (also SHT31-D), AHT20/AHT25/AHT30, SCD40/41 (CO₂) | I²C |
+| **BME680** (temperature, humidity, pressure, gas resistance – no Bosch IAQ index) · **AGS10** (air quality TVOC, needs its own I²C pins, bus then 10 kHz) · **BH1750 / GY-302** (illuminance in lx) *(from 0.2.36)* | I²C |
 | Current: INA219/INA226 · precise voltages: ADS1115 | I²C |
 | **MPU-6050** (tilt for the [spirit level](EN-Spirit-Level)) | I²C |
 | DHT22 · HX711 load cell · flow (YF-S201) | GPIO |
@@ -35,7 +36,7 @@ rules, Home Assistant). No sensor is set up by default; nothing is measured unti
 | **Analog input** (voltage, free two-point conversion, own unit) | analog pin |
 | Tank: ultrasonic, float with resistive sender, float switches | GPIO / analog pin |
 | **Tank: probes** – rods per GPIO, contactless XKC-Y25 or resistor ladder on one analog pin (measured every 60 s) | GPIO / analog pin |
-| **Contact / input** – door, window, switch, push button to GND (shown as "closed/open" or "on/off"). Voltages such as 12 V only through an optocoupler! | GPIO |
+| **Contact / input** – door, window, switch, push button to GND (shown as "closed/open" or "on/off"), also the **TTP223** touch button (pull-up off, "Invert" on). Voltages such as 12 V only through an optocoupler! | GPIO |
 
 - **CrowPanel P4:** I²C sensors go to the I²C connector **J13** (HY2.0: 1 SCL, 2 SDA, 3 3.3 V, 4 GND) – leave SDA/SCL
   empty. Or enter your own pins (second bus).

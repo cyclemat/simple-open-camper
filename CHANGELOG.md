@@ -27,8 +27,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   können sie als Schnittstelle nutzen (bis 38400 Baud); die eingebauten UARTs bleiben wie bisher.
   Protokoll: `docs/protokolle/sc16is752.md`.
 
+- 📡 **Neue Sensoren am Kabel** *(Beta, ungetestet)*: **BME680** (Temperatur, Feuchte, Druck, Gaswiderstand – ohne
+  den IAQ-Index der geschlossenen Bosch-Bibliothek), **BH1750 / GY-302** (Helligkeit), **AGS10** (Luftqualität TVOC;
+  verträgt nur langsamen I²C, an eigenen Pins läuft der Bus dann mit 10 kHz). Vorerst nur am Panel.
+
 **Verbessert**
 - 📡 **Sensoren am Kabel: 16 statt 8 Sensoren** am Panel (Satelliten bleiben bei 8).
+- 📡 Typ „AHT20“ heißt jetzt „AHT20/AHT25/AHT30“ (gleicher Treiber); Hinweis zum Touch-Taster TTP223 beim Typ
+  „Kontakt / Eingang“.
 
 **Behoben**
 - 🛰️ **Starlink ausschalten konnte die Weboberfläche hängen lassen:** Beim Beenden der Abfrage blieb eine interne

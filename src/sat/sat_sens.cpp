@@ -76,6 +76,22 @@ static String sat_io_pin_owner(int) { return ""; }
 #ifndef SENS_ADS1115
 #define SENS_ADS1115 1
 #endif
+// BME680, BH1750 (GY-302), AGS10 (seit 0.2.36, Beta): ab Werk nur am Panel – im Satelliten ist der Flash knapp
+// (bei Bedarf in satellite/platformio.ini [sensors] einschalten)
+#if PANEL_SATELLITE
+#define SENS_NEW_DEFAULT 0
+#else
+#define SENS_NEW_DEFAULT 1
+#endif
+#ifndef SENS_BME680
+#define SENS_BME680 SENS_NEW_DEFAULT
+#endif
+#ifndef SENS_BH1750
+#define SENS_BH1750 SENS_NEW_DEFAULT
+#endif
+#ifndef SENS_AGS10
+#define SENS_AGS10 SENS_NEW_DEFAULT
+#endif
 // MPU-6050 (Wasserwaage): nur am Panel – der Satellit hat ihn schon auf seiner GPIO-Karte (sat_io)
 #ifndef SENS_MPU
 #if PANEL_SATELLITE
@@ -99,7 +115,8 @@ static String sat_io_pin_owner(int) { return ""; }
 namespace {
 enum SensType : uint8_t {
   ST_NONE = 0, ST_BME280 = 1, ST_BMP280 = 2, ST_SHT3X = 3, ST_SHT4X = 4, ST_AHT20 = 5, ST_SCD4X = 6, ST_INA219 = 7,
-  ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_MPU6050 = 16, ST_DS18B20 = 17, ST_ANALOG = 18, ST_PROBE = 19, ST_INPUT = 20, ST_COUNT = 21
+  ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_MPU6050 = 16, ST_DS18B20 = 17, ST_ANALOG = 18, ST_PROBE = 19, ST_INPUT = 20,
+  ST_BME680 = 21, ST_BH1750 = 22, ST_AGS10 = 23, ST_COUNT = 24
 };
 struct TypeInfo {
   uint8_t id;
@@ -113,7 +130,7 @@ const TypeInfo TYPES[] = {
     {ST_BMP280, "BMP280 (Temperatur, Druck)", SENS_BME280, true, 0x76},
     {ST_SHT3X, "SHT3x (Temperatur, Feuchte)", SENS_SHT, true, 0x44},
     {ST_SHT4X, "SHT4x (Temperatur, Feuchte)", SENS_SHT, true, 0x44},
-    {ST_AHT20, "AHT20 (Temperatur, Feuchte)", SENS_AHT20, true, 0x38},
+    {ST_AHT20, "AHT20/AHT25/AHT30 (Temperatur, Feuchte)", SENS_AHT20, true, 0x38},
     {ST_SCD4X, "SCD40/41 (CO₂, Temperatur, Feuchte)", SENS_SCD4X, true, 0x62},
     {ST_INA219, "INA219 (Spannung, Strom, Leistung)", SENS_INA, true, 0x40},
     {ST_INA226, "INA226 (Spannung, Strom, Leistung)", SENS_INA, true, 0x40},
@@ -129,6 +146,9 @@ const TypeInfo TYPES[] = {
     {ST_ANALOG, "Analogeingang (Spannung, frei umrechnen)", SENS_PANEL_IO, false, 0},
     {ST_PROBE, "Tank: Sonden (Stangen, XKC-Y25 oder Widerstandsleiter)", SENS_PANEL_IO, false, 0},
     {ST_INPUT, "Kontakt / Eingang (Tür, Schalter, Taster)", SENS_PANEL_IO, false, 0},
+    {ST_BME680, "BME680 (Temperatur, Feuchte, Druck, Gas)", SENS_BME680, true, 0x77},
+    {ST_BH1750, "BH1750 / GY-302 (Helligkeit)", SENS_BH1750, true, 0x23},
+    {ST_AGS10, "AGS10 (Luftqualität TVOC)", SENS_AGS10, true, 0x1A},
 };
 const TypeInfo *type_info(uint8_t t) {
   for (auto &x : TYPES)
@@ -319,6 +339,144 @@ float temp_hum_ok(State &s, float t, float h, float off) {   // Werte setzen, li
 }
 
 // ---------------------------------------------------------------- Treiber
+#if SENS_BH1750
+// BH1750 (GY-302): einschalten, Dauermessung hohe Aufloesung (1 lx, 120 ms), Wert / 1,2 = lx
+bool bh_init(const Cfg &c, State &) {
+  uint8_t on = 0x01, cont = 0x10;
+  return i2c_w(addr_of(c), &on, 1) && i2c_w(addr_of(c), &cont, 1);
+}
+bool bh_read(const Cfg &c, State &s) {
+  uint8_t b[2];
+  if (!i2c_r(addr_of(c), b, 2)) return false;
+  s.v[0] = ((b[0] << 8) | b[1]) / 1.2f;
+  s.ok = true;
+  return true;
+}
+#endif
+
+#if SENS_AGS10
+// AGS10: Register 0x00 = Status, TVOC (24 Bit, ppb), CRC-8 (0x31, Start 0xFF). Braucht I2C bis 15 kHz.
+bool ags_read(const Cfg &c, State &s) {
+  uint8_t a = addr_of(c), reg = 0x00, b[5];
+  if (!i2c_w(a, &reg, 1)) {
+    s.status = "antwortet nicht – braucht langsamen I²C: eigene Pins für SDA/SCL eintragen";
+    return false;
+  }
+  delay(30);
+  if (!i2c_r(a, b, 5)) return false;
+  uint8_t crc = 0xFF;
+  for (int i = 0; i < 4; i++) {
+    crc ^= b[i];
+    for (int k = 0; k < 8; k++) crc = crc & 0x80 ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
+  }
+  if (crc != b[4]) {
+    s.status = "Prüfsumme falsch – I²C zu schnell?";
+    return false;
+  }
+  if (b[0] & 0x01) {
+    s.status = "heizt vor (ca. 2 min)";
+    return false;
+  }
+  s.v[0] = (float)((uint32_t)b[1] << 16 | b[2] << 8 | b[3]);
+  s.ok = true;
+  return true;
+}
+#endif
+
+#if SENS_BME680
+// BME680: Formeln (Gleitkomma) aus dem Bosch-Datenblatt, eigene Umsetzung. Einzelmessung (forced) mit Heizplatte
+// 320 °C / 150 ms. Kein IAQ-Index (der braucht die geschlossene Bosch-Bibliothek BSEC) – nur der Gaswiderstand.
+struct B68 {
+  float t1, t2, t3, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, h1, h2, h3, h4, h5, h6, h7, g1, g2, g3;
+  int heat_range, heat_val, sw_err;
+  uint8_t res_heat;
+};
+B68 *s_b68[SAT_SENS_MAX];   // Kalibrierung, erst beim Einrichten angelegt
+bool b68_init(int i, const Cfg &c, State &s) {
+  uint8_t a = addr_of(c), id = 0;
+  if (!reg_r(a, 0xD0, &id, 1)) return false;
+  if (id != 0x61) {
+    s.status = "unbekannter Chip " + String(id, HEX) + (id == 0x60 ? " (BME280 – Typ BME280 wählen)" : "");
+    return false;
+  }
+  reg_w8(a, 0xE0, 0xB6);   // Reset
+  delay(10);
+  uint8_t c1[25], c2[16], x[5];
+  if (!reg_r(a, 0x89, c1, 25) || !reg_r(a, 0xE1, c2, 16) || !reg_r(a, 0x00, x, 5)) return false;
+  auto R = [&](int reg) -> uint8_t { return reg >= 0xE1 ? c2[reg - 0xE1] : c1[reg - 0x89]; };
+  auto U16 = [&](int lsb) -> float { return (float)(uint16_t)(R(lsb) | R(lsb + 1) << 8); };
+  auto S16 = [&](int lsb) -> float { return (float)(int16_t)(R(lsb) | R(lsb + 1) << 8); };
+  auto S8 = [&](int reg) -> float { return (float)(int8_t)R(reg); };
+  if (!s_b68[i]) s_b68[i] = new B68();
+  B68 &k = *s_b68[i];
+  k.t1 = U16(0xE9); k.t2 = S16(0x8A); k.t3 = S8(0x8C);
+  k.p1 = U16(0x8E); k.p2 = S16(0x90); k.p3 = S8(0x92); k.p4 = S16(0x94); k.p5 = S16(0x96);
+  k.p6 = S8(0x99); k.p7 = S8(0x98); k.p8 = S16(0x9C); k.p9 = S16(0x9E); k.p10 = (float)R(0xA0);
+  k.h1 = (float)((R(0xE3) << 4) | (R(0xE2) & 0x0F));
+  k.h2 = (float)((R(0xE1) << 4) | (R(0xE2) >> 4));
+  k.h3 = S8(0xE4); k.h4 = S8(0xE5); k.h5 = S8(0xE6); k.h6 = (float)R(0xE7); k.h7 = S8(0xE8);
+  k.g1 = S8(0xED); k.g2 = S16(0xEB); k.g3 = S8(0xEE);
+  k.heat_val = (int8_t)x[0];
+  k.heat_range = (x[2] & 0x30) >> 4;
+  k.sw_err = ((int8_t)(x[4] & 0xF0)) >> 4;
+  // Heizwiderstand fuer 320 °C bei 25 °C Umgebung
+  float v1 = k.g1 / 16.0f + 49.0f, v2 = (k.g2 / 32768.0f) * 0.0005f + 0.00235f, v3 = k.g3 / 1024.0f;
+  float v5 = v1 * (1.0f + v2 * 320.0f) + v3 * 25.0f;
+  int rh = (int)(3.4f * ((v5 * (4.0f / (4.0f + k.heat_range)) * (1.0f / (1.0f + k.heat_val * 0.002f))) - 25));
+  k.res_heat = (uint8_t)constrain(rh, 0, 255);
+  return true;
+}
+bool b68_read(int i, const Cfg &c, State &s) {
+  if (!s_b68[i]) return false;
+  const B68 &k = *s_b68[i];
+  uint8_t a = addr_of(c);
+  // Feuchte x1, Heizplatte, Wartezeit 150 ms (0x65), Gasmessung an, dann Temperatur x2 / Druck x4 / Einzelmessung
+  if (!reg_w8(a, 0x72, 0x01) || !reg_w8(a, 0x5A, k.res_heat) || !reg_w8(a, 0x64, 0x65) || !reg_w8(a, 0x71, 0x10) ||
+      !reg_w8(a, 0x74, (2 << 5) | (3 << 2) | 1))
+    return false;
+  uint8_t d[15];
+  uint32_t t0 = millis();
+  do {
+    delay(30);
+    if (!reg_r(a, 0x1D, d, 15)) return false;
+  } while (!(d[0] & 0x80) && millis() - t0 < 600);
+  if (!(d[0] & 0x80)) return false;
+  double tadc = (double)((uint32_t)d[5] << 12 | d[6] << 4 | d[7] >> 4);
+  double padc = (double)((uint32_t)d[2] << 12 | d[3] << 4 | d[4] >> 4);
+  double hadc = (double)(d[8] << 8 | d[9]);
+  int gadc = d[13] << 2 | d[14] >> 6, gr = d[14] & 0x0F;
+  bool gok = (d[14] & 0x30) == 0x30;   // gueltig + Heizplatte stabil
+  double v1 = (tadc / 16384.0 - k.t1 / 1024.0) * k.t2;
+  double v2 = (tadc / 131072.0 - k.t1 / 8192.0) * (tadc / 131072.0 - k.t1 / 8192.0) * (k.t3 * 16.0);
+  double tf = v1 + v2, t = tf / 5120.0;
+  v1 = tf / 2.0 - 64000.0;
+  v2 = v1 * v1 * (k.p6 / 131072.0) + v1 * k.p5 * 2.0;
+  v2 = v2 / 4.0 + k.p4 * 65536.0;
+  v1 = ((k.p3 * v1 * v1) / 16384.0 + k.p2 * v1) / 524288.0;
+  v1 = (1.0 + v1 / 32768.0) * k.p1;
+  double p = NAN;
+  if (v1 != 0) {
+    p = (1048576.0 - padc - v2 / 4096.0) * 6250.0 / v1;
+    double w1 = k.p9 * p * p / 2147483648.0, w2 = p * (k.p8 / 32768.0), q = p / 256.0;
+    p += (w1 + w2 + q * q * q * (k.p10 / 131072.0) + k.p7 * 128.0) / 16.0;
+  }
+  double hv1 = hadc - (k.h1 * 16.0 + (k.h3 / 2.0) * t);
+  double hv2 = hv1 * ((k.h2 / 262144.0) * (1.0 + (k.h4 / 16384.0) * t + (k.h5 / 1048576.0) * t * t));
+  double h = hv2 + (k.h6 / 16384.0 + (k.h7 / 2097152.0) * t) * hv2 * hv2;
+  static const float K1[16] = {0, 0, 0, 0, 0, -1, 0, -0.8f, 0, 0, -0.2f, -0.5f, 0, -1, 0, 0};
+  static const float K2[16] = {0, 0, 0, 0, 0.1f, 0.7f, 0, -0.8f, -0.1f, 0, 0, 0, 0, 0, 0, 0};
+  double g = NAN;
+  if (gok) {
+    double gv1 = 1340.0 + 5.0 * k.sw_err, gv2 = gv1 * (1.0 + K1[gr] / 100.0), gv3 = 1.0 + K2[gr] / 100.0;
+    g = 1.0 / (gv3 * 0.000000125 * (double)(1u << gr) * ((gadc - 512.0) / gv2 + 1.0));
+  }
+  temp_hum_ok(s, (float)t, constrain((float)h, 0.0f, 100.0f), c.a);
+  s.v[2] = isnan(p) ? NAN : (float)(p / 100.0);
+  s.v[3] = isnan(g) ? NAN : (float)(g / 1000.0);   // kOhm
+  return true;
+}
+#endif
+
 #if SENS_BME280
 bool bme_init(const Cfg &c, State &s) {
   uint8_t a = addr_of(c), id = 0, b[26];
@@ -968,6 +1126,12 @@ void setup_all() {
   s_bus_ok = false;
   if (i2c && !sat_i2c_begin(bus_sda(), bus_scl())) log_w("Sensoren: I2C startet nicht");
   else s_bus_ok = i2c;
+#if !PANEL_SATELLITE
+  // AGS10 vertraegt nur bis 15 kHz: an eigenen Pins dann den ganzen Bus langsam
+  bool slow = false;
+  for (auto &c : s_all.s) slow |= c.type == ST_AGS10;
+  if (i2c && s_w1) Wire1.setClock(slow ? 10000 : 100000);
+#endif
   for (int k = 0; k < SC16_MAX; k++) {
     s_sc_addr[k] = SENS_SC16 ? s_all.sc[k].addr : 0;
     s_sc_hz[k] = (uint32_t)(s_all.sc[k].mhz * 1000000.0f + 0.5f);
@@ -1047,6 +1211,12 @@ bool measure(int i) {
 #if SENS_MPU
       case ST_MPU6050: s.init = mpu_init(c, s); break;
 #endif
+#if SENS_BME680
+      case ST_BME680: s.init = b68_init(i, c, s); break;
+#endif
+#if SENS_BH1750
+      case ST_BH1750: s.init = bh_init(c, s); break;
+#endif
 #if SENS_PANEL_IO
       case ST_DS18B20: s.init = ds_init(c, s); break;
 #endif
@@ -1099,6 +1269,15 @@ bool measure(int i) {
 #if SENS_MPU
     case ST_MPU6050: ok = mpu_read(c, s); break;
 #endif
+#if SENS_BME680
+    case ST_BME680: ok = b68_read(i, c, s); break;
+#endif
+#if SENS_BH1750
+    case ST_BH1750: ok = bh_read(c, s); break;
+#endif
+#if SENS_AGS10
+    case ST_AGS10: ok = ags_read(c, s); break;
+#endif
 #if SENS_PANEL_IO
     case ST_DS18B20: ok = ds_read(c, s); break;
     case ST_ANALOG: ok = ana_read(c, s); break;
@@ -1142,6 +1321,12 @@ int values_of(const Cfg &c, Val *v) {
       v[1] = c.d > 0 ? Val{"Füllstand", SC_LEVEL, "%", 0} : Val{nullptr, 0, "", 0};
       return 2;
     case ST_FLOW: v[0] = {"Durchfluss", SC_FLOW, "l/min", 1}; v[1] = {"Verbrauch", SC_VOLUME, "l", 1}; return 2;
+    case ST_BME680:
+      v[0] = {"Temperatur", SC_TEMP, "°C", 1}; v[1] = {"Feuchte", SC_HUMIDITY, "%", 0}; v[2] = {"Luftdruck", SC_PRESSURE, "hPa", 0};
+      v[3] = {"Gaswiderstand", SC_NONE, "kΩ", 0};
+      return 4;
+    case ST_BH1750: v[0] = {"Helligkeit", SC_NONE, "lx", 0}; return 1;
+    case ST_AGS10: v[0] = {"TVOC", SC_NONE, "ppb", 0}; return 1;
     case ST_ADS1115: {
       static const char *const CH[4] = {"A0", "A1", "A2", "A3"};
       for (int ch = 0; ch < 4; ch++)

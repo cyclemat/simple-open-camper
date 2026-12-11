@@ -28,7 +28,8 @@ eingetragen ist.
 
 | Typ | Anschluss |
 |---|---|
-| Klima: BME280/BMP280, SHT3x/4x, AHT20, SCD40/41 (CO₂) | I²C |
+| Klima: BME280/BMP280, SHT3x/4x (auch SHT31-D), AHT20/AHT25/AHT30, SCD40/41 (CO₂) | I²C |
+| **BME680** (Temperatur, Feuchte, Druck, Gaswiderstand – ohne Bosch-IAQ-Index) · **AGS10** (Luftqualität TVOC, braucht eigene I²C-Pins, Bus dann 10 kHz) · **BH1750 / GY-302** (Helligkeit in lx) *(ab 0.2.36)* | I²C |
 | Strom: INA219/INA226 · genaue Spannungen: ADS1115 | I²C |
 | **MPU-6050** (Neigung für die [Wasserwaage](Wasserwaage)) | I²C |
 | DHT22 · HX711-Wägezelle · Durchfluss (YF-S201) | GPIO |
@@ -36,7 +37,7 @@ eingetragen ist.
 | **Analogeingang** (Spannung, über zwei Punkte frei umrechnen, eigene Einheit) | Analog-Pin |
 | Tank: Ultraschall, Schwimmer mit Widerstandsgeber, Schwimmerschalter | GPIO / Analog-Pin |
 | **Tank: Sonden** – Stangen je GPIO, kontaktlose XKC-Y25 oder Widerstandsleiter an einem Analog-Pin (alle 60 s gemessen) | GPIO / Analog-Pin |
-| **Kontakt / Eingang** – Tür, Fenster, Schalter, Taster gegen GND (Anzeige „zu/offen“ oder „an/aus“). Spannungen wie 12 V nur über Optokoppler! | GPIO |
+| **Kontakt / Eingang** – Tür, Fenster, Schalter, Taster gegen GND (Anzeige „zu/offen“ oder „an/aus“), auch Touch-Taster **TTP223** (Pull-up aus, „Umkehren“ an). Spannungen wie 12 V nur über Optokoppler! | GPIO |
 
 - **CrowPanel P4:** I²C-Sensoren an den I²C-Stecker **J13** (HY2.0: 1 SCL, 2 SDA, 3 3,3 V, 4 GND) – SDA/SCL leer lassen.
   Oder eigene Pins eintragen (zweiter Bus).
