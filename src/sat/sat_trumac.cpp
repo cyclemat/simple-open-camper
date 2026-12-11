@@ -6,10 +6,10 @@
 //   7 "Winter" (vom Schalter, nur Winter)   8 Boiler 40/60 °C   9 + 10 Versorgung von der Heizung (gebrueckt)
 // Original-Schalter S1 (2x E-A-E): S1A verbindet X2-9/10 mit X2-4 (Sommer + Winter), S1B mit X2-7 (nur Winter).
 //   -> Relais K1 "Ein" = X2-9/10 an X2-4, Relais K2 "Winter" = X2-9/10 an X2-7.
-// Sollwert: X2-7 -> R6 (Drehknopf 4k7) -> R7 4k99 -> X2-5 -> R8 14k -> X2-1. Wir ersetzen R6 durch vier Widerstaende
-//   in Reihe (ab Werk 330/680/1200/2400 Ohm), jeder von einem PhotoMOS ueberbrueckbar; die Firmware waehlt je Stufe
-//   die Kombination, deren Summe dem Zielwert am naechsten kommt. Zielwert = gemessener Widerstand X2-7/X2-5 des alten
-//   Bedienteils minus R7 (4990 Ohm).
+// Sollwert: X2-7 -> R6 (Drehknopf 4k7, Skala 5–30 °C) -> R7 4k99 -> X2-5 -> R8 14k -> X2-1. Wir ersetzen R6 durch
+//   fuenf Widerstaende in Reihe (ab Werk 150/300/620/1200/2400 Ohm), jeder von einem PhotoMOS ueberbrueckbar. Der Nutzer
+//   misst am alten Bedienteil X2-7/X2-5 bei den Skalenstrichen 5, 10, 15, 20, 25, 30 °C; die Firmware rechnet dazwischen
+//   linear und waehlt die Kombination, deren Summe dem Ziel (Messwert minus R7 4990 Ohm) am naechsten kommt.
 // Boiler: X2-4 -> R4 22k6 -> R5 10k5 -> X2-8; PhotoMOS ueber R5 geschlossen = 40 °C, offen = 60 °C.
 // Lampen ueber Optokoppler (Ausgang zieht den GPIO nach Masse, interner Pull-up):
 //   gruen = Spannung an X2-4 (X2-4 -> 2k7 -> PC817 -> X2-1), gelb = X2-4 -> 2k7 -> PC817 -> X2-2 (10k parallel zur
@@ -38,25 +38,28 @@ struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
   Lock &operator=(const Lock &) = delete;
 };
 
-enum { P_ON, P_WIN, P_BOIL, P_L0, P_L1, P_L2, P_L3, P_GRN, P_YEL, P_RED, P_N };
-const int LADDER = 4;
+enum { P_ON, P_WIN, P_BOIL, P_L0, P_L1, P_L2, P_L3, P_L4, P_GRN, P_YEL, P_RED, P_N };
+const int LADDER = 5;
 const char *const PIN_NAMES[P_N] = {"Relais K1 Ein",  "Relais K2 Winter", "PhotoMOS Boiler 40 °C",
                                     "PhotoMOS R11",   "PhotoMOS R12",     "PhotoMOS R13",
-                                    "PhotoMOS R14",   "Spannung X2-4",    "Lampe gelb",
-                                    "Lampe rot"};
-const bool PIN_OUT[P_N] = {true, true, true, true, true, true, true, false, false, false};
-const bool PIN_NEED[P_N] = {true, true, false, false, false, false, false, false, false, false};
+                                    "PhotoMOS R14",   "PhotoMOS R15",     "Spannung X2-4",
+                                    "Lampe gelb",     "Lampe rot"};
+const bool PIN_OUT[P_N] = {true, true, true, true, true, true, true, true, false, false, false};
+const bool PIN_NEED[P_N] = {true, true, false, false, false, false, false, false, false, false, false};
 #if CONFIG_IDF_TARGET_ESP32C3
-// Vorschlag fuer den ESP32-C3 Super Mini: GPIO 0, 8, 9 (Boot/LED) und 18, 19 (USB) bleiben frei. GPIO 2 ist ein
+// Vorschlag fuer den ESP32-C3 Super Mini: GPIO 8, 9 (Boot/LED) und 18, 19 (USB) bleiben frei (GPIO 0 ist beim C3 frei). GPIO 2 ist ein
 // Strapping-Pin und GPIO 21 (TX) sendet beim Booten – dort nur Eingaenge, deren Optokoppler beim Start sicher aus
 // sind (X2-4 spannungslos, weil K1 offen ist): gruen und gelb. Rot an GPIO 20 (RX).
-const int8_t C3_PINS[P_N] = {3, 4, 5, 6, 7, 10, 1, 2, 21, 20};
+const int8_t C3_PINS[P_N] = {3, 4, 5, 6, 7, 10, 1, 0, 2, 21, 20};
 #endif
 const uint16_t R7_OHM = 4990;
-const uint16_t RV_DEF[LADDER] = {330, 680, 1200, 2400};
-// Messwerte X2-7 gegen X2-5 je Stufe (R6 + R7) – nur Beispiel, gleichmaessig ueber den Drehknopf; durch eigene
-// Messwerte ersetzen (Richtung des Drehknopfs unbekannt)
-const uint16_t M_DEF[TRUMAC_STEPS] = {4990, 5578, 6165, 6753, 7340, 7928, 8515, 9103, 9690};
+const uint16_t RV_DEF[LADDER] = {150, 300, 620, 1200, 2400};
+// Skalenstriche des Drehknopfs und Messwerte X2-7 gegen X2-5 dort (R6 + R7). Ab Werk nur eine Schaetzung: linear,
+// 30 °C = R6 ganz heraus (kleinerer Widerstand = hoehere Spannung an X2-5). Richtung NICHT belegt – messen!
+const int MARKS = 6;
+const uint8_t MARK_C[MARKS] = {5, 10, 15, 20, 25, 30};
+const uint16_t M_DEF[MARKS] = {9690, 8750, 7810, 6870, 5930, 4990};
+const uint8_t T_MIN = 5, T_MAX = 30;
 const uint32_t RED_WINDOW_MS = 3000, LAMP_HOLD_MS = 500, NO_VOLT_MS = 5000, HINT_MS = 20000, SWITCH_MS = 50;
 
 struct Cfg {
@@ -66,7 +69,7 @@ struct Cfg {
   bool restore = false;    // nach einem Neustart den letzten Zustand wieder einschalten
   bool m_own = false;      // Messwerte selbst eingetragen
   uint16_t rv[LADDER];     // Widerstaende der Kette in Ohm
-  uint16_t m[TRUMAC_STEPS];   // Messwert X2-7/X2-5 je Stufe in Ohm
+  uint16_t m[MARKS];       // Messwert X2-7/X2-5 je Skalenstrich in Ohm
   Cfg() {
     for (auto &p : pin) p = -1;
     memcpy(rv, RV_DEF, sizeof(rv));
@@ -77,14 +80,14 @@ struct State {
   bool heat = false;    // Winter (Raumheizung + Boiler)
   bool water = false;   // Boiler gewuenscht (ohne Heizung = Sommer)
   bool hot = false;     // 60 °C statt 40 °C
-  uint8_t stufe = 5;    // 1..9
+  uint8_t temp = 20;    // Soll °C (5..30)
 };
 
 Cfg s_cfg;
 State s_st;
 bool s_run = false;
 String s_err;
-volatile int8_t s_used[P_N] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};   // belegte Pins, ohne Sperre lesbar
+volatile int8_t s_used[P_N] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};   // belegte Pins, ohne Sperre lesbar
 bool s_self = false;    // waehrend der eigenen Pruefung: eigene Pins nicht als belegt melden
 bool s_out_on = false, s_out_win = false;
 uint8_t s_mask = 0;     // ueberbrueckte Widerstaende der Kette (Bit i = PhotoMOS i geschlossen)
@@ -101,19 +104,19 @@ void load() {
   Preferences p;
   if (!p.begin("sattrumac", true)) return;
   s_cfg.on = p.getBool("on", false);
-  if (p.getBytesLength("pin2") == sizeof(s_cfg.pin)) p.getBytes("pin2", s_cfg.pin, sizeof(s_cfg.pin));
+  if (p.getBytesLength("pin3") == sizeof(s_cfg.pin)) p.getBytes("pin3", s_cfg.pin, sizeof(s_cfg.pin));
   s_cfg.rel_low = p.getBool("rl", false);
   s_cfg.restore = p.getBool("rs", false);
   s_cfg.m_own = p.getBool("mo", false);
-  if (p.getBytesLength("rv") == sizeof(s_cfg.rv)) p.getBytes("rv", s_cfg.rv, sizeof(s_cfg.rv));
-  if (p.getBytesLength("m") == sizeof(s_cfg.m)) p.getBytes("m", s_cfg.m, sizeof(s_cfg.m));
+  if (p.getBytesLength("rv5") == sizeof(s_cfg.rv)) p.getBytes("rv5", s_cfg.rv, sizeof(s_cfg.rv));
+  if (p.getBytesLength("mc") == sizeof(s_cfg.m)) p.getBytes("mc", s_cfg.m, sizeof(s_cfg.m));
   uint8_t st[4];
   if (p.getBytesLength("st") == sizeof(st)) {
     p.getBytes("st", st, sizeof(st));
     s_st.heat = st[0];
     s_st.water = st[1];
     s_st.hot = st[2];
-    s_st.stufe = st[3] >= 1 && st[3] <= TRUMAC_STEPS ? st[3] : 5;
+    s_st.temp = st[3] >= T_MIN && st[3] <= T_MAX ? st[3] : 20;
   }
   p.end();
 }
@@ -121,16 +124,16 @@ void save_cfg() {
   Preferences p;
   if (!p.begin("sattrumac", false)) return;
   p.putBool("on", s_cfg.on);
-  p.putBytes("pin2", s_cfg.pin, sizeof(s_cfg.pin));
+  p.putBytes("pin3", s_cfg.pin, sizeof(s_cfg.pin));
   p.putBool("rl", s_cfg.rel_low);
   p.putBool("rs", s_cfg.restore);
   p.putBool("mo", s_cfg.m_own);
-  p.putBytes("rv", s_cfg.rv, sizeof(s_cfg.rv));
-  p.putBytes("m", s_cfg.m, sizeof(s_cfg.m));
+  p.putBytes("rv5", s_cfg.rv, sizeof(s_cfg.rv));
+  p.putBytes("mc", s_cfg.m, sizeof(s_cfg.m));
   p.end();
 }
 void save_state() {   // nur bei Befehlen (Panel, Weboberflaeche) – kein Dauerschreiben
-  uint8_t st[4] = {s_st.heat, s_st.water, s_st.hot, s_st.stufe};
+  uint8_t st[4] = {s_st.heat, s_st.water, s_st.hot, s_st.temp};
   Preferences p;
   if (!p.begin("sattrumac", false)) return;
   uint8_t old[4] = {0, 0, 0, 0};
@@ -147,8 +150,16 @@ uint32_t ladder_r(const Cfg &c, uint8_t mask) {
     if (!(mask & (1 << i)) || c.pin[P_L0 + i] < 0) r += c.rv[i];
   return r;
 }
-uint8_t ladder_mask(const Cfg &c, uint8_t stufe) {
-  long want = (long)c.m[stufe - 1] - R7_OHM;
+// Messwert (X2-7/X2-5) fuer eine Temperatur: linear zwischen den Skalenstrichen
+long meas_for(const Cfg &c, int t) {
+  if (t <= MARK_C[0]) return c.m[0];
+  for (int i = 1; i < MARKS; i++)
+    if (t <= MARK_C[i])
+      return c.m[i - 1] + ((long)c.m[i] - c.m[i - 1]) * (t - MARK_C[i - 1]) / (MARK_C[i] - MARK_C[i - 1]);
+  return c.m[MARKS - 1];
+}
+uint8_t ladder_mask(const Cfg &c, int t) {
+  long want = meas_for(c, t) - R7_OHM;
   if (want < 0) want = 0;
   uint8_t best = 0;
   long dbest = LONG_MAX;
@@ -176,7 +187,7 @@ void out(int i, bool closed) {
 void apply() {
   if (!s_run) return;
   // Sollwert und Boiler zuerst, damit die Heizung beim Einschalten gleich die richtigen Werte sieht
-  uint8_t mask = ladder_mask(s_cfg, s_st.stufe);
+  uint8_t mask = ladder_mask(s_cfg, s_st.temp);
   for (int i = 0; i < LADDER; i++) out(P_L0 + i, mask & (1 << i));
   s_mask = mask;
   out(P_BOIL, !s_st.hot);
@@ -203,7 +214,7 @@ void hw_stop() {
   if (s_run) {
     out(P_WIN, false);
     out(P_ON, false);
-    for (int i = P_BOIL; i <= P_L3; i++) out(i, false);
+    for (int i = P_BOIL; i <= P_L4; i++) out(i, false);
   }
   for (int i = 0; i < P_N; i++) {
     if (s_run && s_cfg.pin[i] >= 0) gpio_reset_pin((gpio_num_t)s_cfg.pin[i]);
@@ -310,8 +321,7 @@ bool tc_get(TrumaHeatInfo &o) {
   o.connected = true;
   o.has = true;
   o.heat_on = s_st.heat;
-  o.room_target = s_st.stufe;
-  o.steps = TRUMAC_STEPS;
+  o.room_target = s_st.temp;
   bool on = s_st.heat || s_st.water;
   o.water = on ? (s_st.hot ? TW_HOT : TW_ECO) : TW_OFF;
   o.water_boost = false;
@@ -329,8 +339,8 @@ bool tc_get(TrumaHeatInfo &o) {
 uint32_t tc_version() { return s_ver; }
 void tc_set_heat(bool on, float t, uint8_t) {
   Lock l;
-  // Nur Stufen 1..9 uebernehmen – andere Werte (z. B. °C eines aelteren Panels) lassen die Stufe, wie sie ist
-  if (!isnan(t) && t >= 0.5f && t < TRUMAC_STEPS + 0.5f) s_st.stufe = (uint8_t)lroundf(t);
+  // Skala des Drehknopfs: 5..30 °C in ganzen Grad
+  if (!isnan(t)) s_st.temp = (uint8_t)constrain((int)lroundf(t), (int)T_MIN, (int)T_MAX);
   s_st.heat = on;
   apply();
   save_state();
@@ -413,9 +423,11 @@ void sat_trumac_json(JsonObject o) {
   JsonArray ma = o["m"].to<JsonArray>();
   for (uint16_t r : s_cfg.m) ma.add(r);
   o["r7"] = R7_OHM;
-  // erreichbarer Messwert je Stufe mit der aktuellen Kette (Kontrolle in der Weboberflaeche)
+  JsonArray ka = o["mk"].to<JsonArray>();
+  for (uint8_t t : MARK_C) ka.add(t);
+  // erreichbarer Messwert je Skalenstrich mit der aktuellen Kette (Kontrolle in der Weboberflaeche)
   JsonArray ga = o["got"].to<JsonArray>();
-  for (int i = 1; i <= TRUMAC_STEPS; i++) ga.add(ladder_r(s_cfg, ladder_mask(s_cfg, i)) + R7_OHM);
+  for (uint8_t t : MARK_C) ga.add(ladder_r(s_cfg, ladder_mask(s_cfg, t)) + R7_OHM);
 #if CONFIG_IDF_TARGET_ESP32C3
   JsonArray da = o["def"].to<JsonArray>();
   for (int8_t p : C3_PINS) da.add(p);
@@ -427,7 +439,7 @@ void sat_trumac_json(JsonObject o) {
   st["heat"] = s_st.heat;
   st["water"] = s_st.water;
   st["hot"] = s_st.hot;
-  st["stufe"] = s_st.stufe;
+  st["temp"] = s_st.temp;
   st["k1"] = s_out_on;
   st["k2"] = s_out_win;
   st["mask"] = s_mask;
@@ -440,7 +452,7 @@ void sat_trumac_json(JsonObject o) {
 }
 
 String sat_trumac_set(JsonObjectConst d) {
-  // Ausprobieren von der Weboberflaeche: {"op":"off"|"summer"|"winter"|"eco"|"hot"|"stufe","v":n}
+  // Ausprobieren von der Weboberflaeche: {"op":"off"|"summer"|"winter"|"eco"|"hot"|"temp","v":°C}
   if (d["op"].is<const char *>()) {
     String op = d["op"].as<const char *>();
     Lock l;
@@ -455,10 +467,10 @@ String sat_trumac_set(JsonObjectConst d) {
       s_st.heat = true;
     } else if (op == "eco" || op == "hot") {
       s_st.hot = op == "hot";
-    } else if (op == "stufe") {
+    } else if (op == "temp") {
       int v = d["v"] | 0;
-      if (v < 1 || v > TRUMAC_STEPS) return "Stufe 1 bis 9";
-      s_st.stufe = v;
+      if (v < T_MIN || v > T_MAX) return "Temperatur 5 bis 30 °C";
+      s_st.temp = v;
     } else {
       return "Unbekannter Befehl";
     }
@@ -481,7 +493,7 @@ String sat_trumac_set(JsonObjectConst d) {
   if (d["rs"].is<bool>()) n.restore = d["rs"].as<bool>();
   if (d["rv"].is<JsonArrayConst>()) {
     JsonArrayConst a = d["rv"].as<JsonArrayConst>();
-    if (a.size() != LADDER) return "Bitte alle 4 Widerstände der Kette eintragen";
+    if (a.size() != LADDER) return "Bitte alle 5 Widerstände der Kette eintragen";
     for (int i = 0; i < LADDER; i++) {
       int v = a[i] | -1;
       if (v < 0 || v > 20000) return "R1" + String(i + 1) + ": Widerstand in Ohm (0 bis 20000)";
@@ -490,11 +502,11 @@ String sat_trumac_set(JsonObjectConst d) {
   }
   if (d["m"].is<JsonArrayConst>()) {
     JsonArrayConst a = d["m"].as<JsonArrayConst>();
-    if (a.size() != TRUMAC_STEPS) return "Bitte für alle 9 Stufen einen Messwert eintragen";
+    if (a.size() != MARKS) return "Bitte für alle 6 Skalenstriche einen Messwert eintragen";
     bool chg = false;
-    for (int i = 0; i < TRUMAC_STEPS; i++) {
+    for (int i = 0; i < MARKS; i++) {
       int v = a[i] | -1;
-      if (v < 0 || v > 65000) return "Stufe " + String(i + 1) + ": Messwert in Ohm (0 bis 65000)";
+      if (v < 0 || v > 65000) return String(MARK_C[i]) + " °C: Messwert in Ohm (0 bis 65000)";
       if (n.m[i] != (uint16_t)v) chg = true;
       n.m[i] = (uint16_t)v;
     }

@@ -740,45 +740,45 @@ $('#bIrSave').onclick=()=>{const v=$('#irPin').value;post('/api/ir',{pin:v===''?
 #if !defined(WITH_SAT_TRUMAC) || WITH_SAT_TRUMAC
 // Truma Trumatic C (Bedienteil-Ersatz, sat_trumac.cpp): Einstellungen und Ausprobieren; bedient wird am Panel
 static const char SAT_PAGE_TC_CARD[] PROGMEM = R"HTML(<div class="card" id="tcCard"><h2>Truma Trumatic C (Bedienteil-Ersatz, Beta)</h2>
-<p class="hint">Ersetzt das analoge Bedienteil der Trumatic C 3402, C 4002, C 6002 und C 6002 EH – Belegung nach Trumas Schnittstellenbeschreibung: Relais K1 „Ein“ (X2-9/10 an X2-4, Sommer und Winter), Relais K2 „Winter“ (X2-9/10 an X2-7), PhotoMOS für Boiler 40 °C und die Widerstandskette statt Drehknopf, Optokoppler für die Lampen. Am Panel erscheint eine Heizungskachel (Stufe 1–9). Schaltplan und Messungen: Wiki-Seite „Heizung Trumatic C“. Vorher am alten Bedienteil nachmessen, nur spannungslos verdrahten. Beta, an keiner Heizung getestet. Ab Werk aus.</p>
+<p class="hint">Ersetzt das analoge Bedienteil der Trumatic C 3402, C 4002, C 6002 und C 6002 EH – Belegung nach Trumas Schnittstellenbeschreibung: Relais K1 „Ein“ (X2-9/10 an X2-4, Sommer und Winter), Relais K2 „Winter“ (X2-9/10 an X2-7), PhotoMOS für Boiler 40 °C und die Widerstandskette statt Drehknopf, Optokoppler für die Lampen. Am Panel erscheint eine Heizungskachel (Soll 5–30 °C wie die Skala des Drehknopfs). Schaltplan und Messungen: Wiki-Seite „Heizung Trumatic C“. Vorher am alten Bedienteil nachmessen, nur spannungslos verdrahten. Beta, an keiner Heizung getestet. Ab Werk aus.</p>
 <div class="row"><label class="ck"><input type="checkbox" id="tcOn">Trumatic C einschalten</label></div>
 <div class="row" id="tcPins"></div>
 <div class="row" id="tcDefRow" style="display:none"><button id="bTcDef" style="flex:none">Belegung aus dem Wiki (ESP32-C3 Super Mini)</button></div>
 <div class="row"><label class="ck"><input type="checkbox" id="tcRl">Relaismodul schaltet bei Low (Jumper L)</label><label class="ck"><input type="checkbox" id="tcRs">Nach einem Neustart letzten Zustand wieder einschalten</label></div>
-<p class="hint">Widerstände der Kette R11–R14 (Ohm, wie bestückt):</p>
+<p class="hint">Widerstände der Kette R11–R15 (Ohm, wie bestückt):</p>
 <div class="row" id="tcRv"></div>
-<p class="hint">Messwert X2-7 gegen X2-5 am alten Bedienteil je Stufe (Ohm; Stecker abgezogen, Schalter auf Aus, Drehknopf auf die Stufe gestellt):</p>
+<p class="hint">Messwert X2-7 gegen X2-5 am alten Bedienteil (Ohm; Stecker abgezogen, Schalter auf Aus, Drehknopf auf den Skalenstrich gestellt):</p>
 <div class="row" id="tcM"></div>
 <p class="hint" id="tcMh"></p>
 <div class="row"><button class="p" id="bTcSave" style="flex:none">Speichern</button></div>
 <h2 style="margin-top:16px">Ausprobieren</h2>
-<p class="hint">Erst ohne gesteckten Stecker X2 prüfen: Relais klicken, Durchgang X2-9/10–X2-4 bzw. –X2-7 messen, Widerstand X2-7–X2-5 je Stufe messen.</p>
+<p class="hint">Erst ohne gesteckten Stecker X2 prüfen: Relais klicken, Durchgang X2-9/10–X2-4 bzw. –X2-7 messen, Widerstand X2-7–X2-5 je Temperatur messen.</p>
 <p class="hint" id="tcStat"></p>
 <div class="row"><button data-tc="off" style="flex:none">Aus</button><button data-tc="summer" style="flex:none">Sommer</button><button data-tc="winter" style="flex:none">Winter</button><button data-tc="eco" style="flex:none">Boiler 40 °C</button><button data-tc="hot" style="flex:none">Boiler 60 °C</button></div>
-<div class="row"><label class="f"><span>Stufe</span><select id="tcSt"></select></label></div></div>
+<div class="row"><label class="f"><span>Raumtemperatur</span><select id="tcSt"></select></label></div></div>
 )HTML";
 static const char SAT_PAGE_TC_JS[] PROGMEM = R"HTML(// ---------------- Truma Trumatic C
-const TC_PINS=['Relais K1 Ein','Relais K2 Winter','PhotoMOS Boiler 40 °C (-1 = ohne)','PhotoMOS R11','PhotoMOS R12','PhotoMOS R13','PhotoMOS R14','Spannung X2-4 (-1 = ohne)','Lampe gelb (-1 = ohne)','Lampe rot (-1 = ohne)'];
-const TC9=[1,2,3,4,5,6,7,8,9];
+const TC_PINS=['Relais K1 Ein','Relais K2 Winter','PhotoMOS Boiler 40 °C (-1 = ohne)','PhotoMOS R11','PhotoMOS R12','PhotoMOS R13','PhotoMOS R14','PhotoMOS R15','Spannung X2-4 (-1 = ohne)','Lampe gelb (-1 = ohne)','Lampe rot (-1 = ohne)'];
+const TC6=[5,10,15,20,25,30],TC5=[1,2,3,4,5];
 let tcFilled=false;
 $('#tcPins').innerHTML=TC_PINS.map((n,i)=>'<label class="f"><span>'+n+' (GPIO)</span><input id="tcP'+i+'" type="number" min="-1" max="48" style="width:110px"></label>').join('');
-$('#tcRv').innerHTML=[1,2,3,4].map(i=>'<label class="f"><span>R1'+i+'</span><input id="tcV'+i+'" type="number" min="0" max="20000" style="width:90px"></label>').join('');
-$('#tcM').innerHTML=TC9.map(i=>'<label class="f"><span>Stufe '+i+'</span><input id="tcM'+i+'" type="number" min="0" max="65000" style="width:90px"></label>').join('');
-{const s=$('#tcSt');for(const i of TC9)s.add(new Option(i,i))}
+$('#tcRv').innerHTML=TC5.map(i=>'<label class="f"><span>R1'+i+'</span><input id="tcV'+i+'" type="number" min="0" max="20000" style="width:90px"></label>').join('');
+$('#tcM').innerHTML=TC6.map(i=>'<label class="f"><span>'+i+' °C</span><input id="tcM'+i+'" type="number" min="0" max="65000" style="width:90px"></label>').join('');
+{const s=$('#tcSt');for(let i=5;i<=30;i++)s.add(new Option(i+' °C',i))}
 function tcRender(){const T=S.tc;if(!T)return;
  if(!tcFilled){tcFilled=true;T.pin.forEach((p,i)=>$('#tcP'+i).value=p);$('#tcOn').checked=T.on;$('#tcRl').checked=T.rl;$('#tcRs').checked=T.rs;
-  T.rv.forEach((r,i)=>$('#tcV'+(i+1)).value=r);T.m.forEach((r,i)=>$('#tcM'+(i+1)).value=r);$('#tcDefRow').style.display=T.def?'':'none';if(T.st)$('#tcSt').value=T.st.stufe}
- $('#tcMh').textContent=(T.mo?'':'Noch Beispielwerte – bitte eigene Messwerte eintragen. ')+'Erreicht mit der Kette (inkl. R7 '+T.r7+' Ω): '+T.got.map((g,i)=>(i+1)+': '+g).join(' · ')+' Ω';
+  T.rv.forEach((r,i)=>$('#tcV'+(i+1)).value=r);T.m.forEach((r,i)=>$('#tcM'+TC6[i]).value=r);$('#tcDefRow').style.display=T.def?'':'none';if(T.st)$('#tcSt').value=T.st.temp}
+ $('#tcMh').textContent=(T.mo?'':'Noch geschätzte Werte (Richtung des Drehknopfs unbekannt) – bitte eigene Messwerte eintragen. ')+'Erreicht mit der Kette (inkl. R7 '+T.r7+' Ω): '+T.got.map((g,i)=>T.mk[i]+' °C: '+g).join(' · ')+' Ω';
  const st=T.st;$('#tcStat').textContent=!T.on?'Aus.':T.err?'Fehler: '+T.err:!st?'Nicht bereit':
-  (st.heat?'Winter':st.water?'Sommer':'Aus')+' (K1 '+(st.k1?'zu':'offen')+', K2 '+(st.k2?'zu':'offen')+') · Stufe '+st.stufe+' · Boiler '+(st.hot?'60':'40')+' °C · Lampen: '+[st.grn?'X2-4 hat Spannung':'',st.yel?'gelb':'',st.red?'rot':'',st.blink?'rot blinkt':''].filter(x=>x).join(', ')+(st.grn||st.yel||st.red||st.blink?'':'keine')+' · '+st.status}
+  (st.heat?'Winter':st.water?'Sommer':'Aus')+' (K1 '+(st.k1?'zu':'offen')+', K2 '+(st.k2?'zu':'offen')+') · Soll '+st.temp+' °C · Boiler '+(st.hot?'60':'40')+' °C · Lampen: '+[st.grn?'X2-4 hat Spannung':'',st.yel?'gelb':'',st.red?'rot':'',st.blink?'rot blinkt':''].filter(x=>x).join(', ')+(st.grn||st.yel||st.red||st.blink?'':'keine')+' · '+st.status}
 {const r3=render;render=function(){r3();tcRender()}}
 $('#bTcDef').onclick=()=>{(S.tc.def||[]).forEach((p,i)=>$('#tcP'+i).value=p);toast('Eingetragen – noch speichern.')};
 $('#bTcSave').onclick=()=>{const pin=TC_PINS.map((n,i)=>{const v=$('#tcP'+i).value;return v===''?-1:+v});
- const rv=[1,2,3,4].map(i=>+$('#tcV'+i).value),m=TC9.map(i=>+$('#tcM'+i).value);
+ const rv=TC5.map(i=>+$('#tcV'+i).value),m=TC6.map(i=>+$('#tcM'+i).value);
  post('/api/trumac',{on:$('#tcOn').checked,pin,rl:$('#tcRl').checked,rs:$('#tcRs').checked,rv,m})
  .then(()=>{toast('Gespeichert.');tcFilled=false;load()}).catch(e=>{toast(e.message,true);tcFilled=false;load()})};
 $('#tcCard').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>post('/api/trumac',{op:b.dataset.tc}).then(load).catch(e=>toast(e.message,true)));
-$('#tcSt').onchange=()=>post('/api/trumac',{op:'stufe',v:+$('#tcSt').value}).then(load).catch(e=>toast(e.message,true));
+$('#tcSt').onchange=()=>post('/api/trumac',{op:'temp',v:+$('#tcSt').value}).then(load).catch(e=>toast(e.message,true));
 )HTML";
 #endif
 static const char SAT_PAGE_END[] PROGMEM = R"HTML(load();ioLoad();setInterval(load,3000);

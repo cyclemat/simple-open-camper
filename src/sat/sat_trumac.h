@@ -5,12 +5,12 @@
 // Der Satellit baut das Bedienteil nach, alles galvanisch getrennt vom ESP32:
 //   - Betriebsart: zwei Relais statt Schiebeschalter S1 (2x E-A-E): K1 "Ein" verbindet X2-9/10 mit X2-4 (Sommer und
 //     Winter), K2 "Winter" zusaetzlich X2-9/10 mit X2-7.
-//   - Raumtemperatur: statt Drehknopf R6 (4k7 als Stellwiderstand) eine Kette aus vier Widerstaenden, jeder von einem
+//   - Raumtemperatur: statt Drehknopf R6 (4k7 als Stellwiderstand) eine Kette aus fuenf Widerstaenden, jeder von einem
 //     PhotoMOS ueberbrueckbar (dahinter R7 4k99 an X2-5 und R8 14k nach X2-1 – wie im Original).
 //   - Boiler 40/60 °C: PhotoMOS ueberbrueckt R5 (10k5) in R4+R5 zwischen X2-4 und X2-8 (geschlossen = 40 °C).
 //   - Kontrolllampen gelb (X2-4 -> X2-2) und rot (X2-3 -> Masse) ueber Optokoppler, optional gruen (Spannung an X2-4).
-// Die Heizung erscheint am Panel als Heizungskachel (heat_ext.h, Schluessel "trumaheat:trumac"); Sollwert als Stufe
-// 1–9 (TrumaHeatInfo.steps), je Stufe der am alten Drehknopf gemessene Widerstand X2-7 gegen X2-5.
+// Die Heizung erscheint am Panel als Heizungskachel (heat_ext.h, Schluessel "trumaheat:trumac"); Sollwert 5–30 °C wie
+// die Skala des Drehknopfs, umgerechnet ueber die am alten Drehknopf gemessenen Widerstaende X2-7/X2-5.
 //
 // Sicherheit: Flammenueberwachung, Uebertemperatur-Abschaltung usw. bleiben in der Heizungselektronik – der Satellit
 // ersetzt nur Schalter und Drehknopf. Nach einem Neustart bleibt die Heizung aus, ausser "nach Neustart
@@ -24,7 +24,6 @@
 #endif
 
 #define TRUMAC_KEY "trumaheat:trumac"
-#define TRUMAC_STEPS 9
 
 #if WITH_SAT_TRUMAC
 void sat_trumac_begin();                     // Einstellungen laden, Ausgaenge sicher aus, Kachel anmelden

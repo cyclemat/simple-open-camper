@@ -16,7 +16,8 @@ Truma Combi.
 ## Was geht
 
 - **Winter** (Heizung + Boiler), **Sommer** (nur Boiler), **Aus** – wie am Schiebeschalter.
-- **Raumtemperatur als Stufe 1–9** statt Drehknopf. Die Widerstände je Stufe misst du am alten Drehknopf.
+- **Raumtemperatur 5–30 °C** in ganzen Grad – wie die Skala des Drehknopfs. Dafür misst du den alten Drehknopf an
+  seinen Skalenstrichen 5, 10, 15, 20, 25 und 30 °C; dazwischen rechnet die Firmware.
 - **Boiler 40 °C / 60 °C** (Eco / Heiß an der Kachel).
 - Anzeige: **Boiler heizt auf** (gelbe Lampe), **Störung** (rot dauerhaft), **Unterspannung** (rot blinkt) und
   ob an X2-4 Spannung ankommt.
@@ -55,8 +56,9 @@ Damit Pin-Nummern und Zählrichtung des Steckers sicher stimmen:
 2. **Stecker abgezogen**, am Bedienteil messen:
    - **X2-6 ↔ X2-1:** ca. 10 kΩ bei 25 °C (Raumfühler).
    - **X2-4 ↔ X2-8**, Schalter auf **Aus**: ca. 22,6 kΩ bei 40 °C, ca. 33,1 kΩ bei 60 °C.
-   - **X2-7 ↔ X2-5**, Schalter auf **Aus**: Drehknopf auf 9 Stellungen verteilt drehen (Stufe 1–9) und jeden Wert
-     notieren (etwa 5,0 bis 9,7 kΩ). Das sind die **Messwerte je Stufe** für die Weboberfläche.
+   - **X2-7 ↔ X2-5**, Schalter auf **Aus**: Drehknopf nacheinander auf die Striche **5, 10, 15, 20, 25 und 30 °C**
+     stellen und jeden Wert notieren (zu erwarten etwa 5,0 bis 9,7 kΩ). Das sind die **Messwerte** für die
+     Weboberfläche. Wichtig ist auch, in welche Richtung der Wert steigt – das steht nirgends.
 
 Stimmt etwas nicht mit der Tabelle überein: nicht anschließen, sondern im [Discord](https://discord.gg/wvPvU5Mc6G) bzw. in einem
 Issue melden – vermutlich ist dein Bedienteil eine andere Baureihe.
@@ -67,10 +69,11 @@ Issue melden – vermutlich ist dein Bedienteil eine andere Baureihe.
 
 - **Relais K1 „Ein“** (X2-9/10 → X2-4) und **K2 „Winter“** (X2-9/10 → X2-7) ersetzen die beiden Schalterebenen.
   Sommer = nur K1, Winter = K1 + K2.
-- **Drehknopf:** vier Widerstände R11–R14 in Reihe (330 Ω, 680 Ω, 1,2 kΩ, 2,4 kΩ), jeder von einem PhotoMOS
-  (AQY212EH) überbrückbar. Dahinter **R7 4,99 kΩ** und **R8 14 kΩ** wie im Original. Die Firmware wählt je Stufe die
-  Kombination, die deinem Messwert am nächsten kommt (Abstand höchstens etwa 165 Ω).
-- **Boiler:** R4 22,6 kΩ + R5 10,5 kΩ zwischen X2-4 und X2-8, PhotoMOS U5 überbrückt R5 → 40 °C.
+- **Drehknopf:** fünf Widerstände R11–R15 in Reihe (150 Ω, 300 Ω, 620 Ω, 1,2 kΩ, 2,4 kΩ), jeder von einem PhotoMOS
+  (AQY212EH) überbrückbar – 0 bis 4,67 kΩ in Schritten von etwa 150 Ω (≈ 0,8 °C). Dahinter **R7 4,99 kΩ** und
+  **R8 14 kΩ** wie im Original. Die Firmware rechnet aus deinen Messwerten den Widerstand für die gewünschte
+  Temperatur und wählt die Kombination, die am nächsten liegt.
+- **Boiler:** R4 22,6 kΩ + R5 10,5 kΩ zwischen X2-4 und X2-8, PhotoMOS U6 überbrückt R5 → 40 °C.
 - **Lampen:** statt der LEDs je ein Optokoppler PC817 mit 2,7 kΩ davor. Gelb wie im Original mit 10 kΩ parallel.
 - **Raumfühler:** NTC aus dem alten Bedienteil ausbauen und im Wohnraum an X2-6/X2-1 weiterverwenden.
 
@@ -82,14 +85,14 @@ Issue melden – vermutlich ist dein Bedienteil eine andere Baureihe.
 |---|---|
 | GPIO 3 | Relaismodul IN1 (K1 „Ein“) |
 | GPIO 4 | Relaismodul IN2 (K2 „Winter“) |
-| GPIO 5 | 330 Ω → U5 (Boiler 40 °C) |
-| GPIO 6, 7, 10, 1 | je 330 Ω → U1–U4 (R11–R14 überbrücken) |
-| GPIO 2 | U6 Kollektor (Spannung an X2-4) |
-| GPIO 21 | U7 Kollektor (gelb) |
-| GPIO 20 | U8 Kollektor (rot) |
+| GPIO 5 | 330 Ω → U6 (Boiler 40 °C) |
+| GPIO 6, 7, 10, 1, 0 | je 330 Ω → U1–U5 (R11–R15 überbrücken) |
+| GPIO 2 | U7 Kollektor (Spannung an X2-4) |
+| GPIO 21 | U8 Kollektor (gelb) |
+| GPIO 20 | U9 Kollektor (rot) |
 | 5V / GND | LM2596 (5,0 V), Relaismodul, Emitter der PC817, Pin 2 der AQY212EH |
 
-- GPIO 0, 8, 9, 18, 19 bleiben frei (Boot, LED, USB). GPIO 2 und 21 sind beim Start sicher aus, weil K1 dann offen ist.
+- GPIO 8, 9, 18, 19 bleiben frei (Boot, LED, USB); GPIO 0 ist beim C3 ein normaler Pin. GPIO 2 und 21 sind beim Start sicher aus, weil K1 dann offen ist.
 - Andere Pins gehen auch – sie werden in der Weboberfläche eingetragen.
 - Relaismodul nehmen, das sicher mit 3,3 V schaltet (High-Trigger bzw. 3,3-V-Ausführung). Schaltet es bei Low:
   Häkchen „Relaismodul schaltet bei Low“.
@@ -101,12 +104,12 @@ Issue melden – vermutlich ist dein Bedienteil eine andere Baureihe.
 |---|---|
 | ESP32-C3 Super Mini | 1 |
 | 2-Kanal-Relaismodul 5 V (3,3-V-tauglich) | 1 |
-| PhotoMOS AQY212EH | 5 |
+| PhotoMOS AQY212EH | 6 |
 | Optokoppler PC817 | 3 |
-| Widerstände 330 Ω (LED-Vorwiderstände) | 5 |
-| R11 330 Ω, R12 680 Ω, R13 1,2 kΩ, R14 2,4 kΩ (1 %) | je 1 |
+| Widerstände 330 Ω (LED-Vorwiderstände) | 6 |
+| R11 150 Ω, R12 300 Ω, R13 620 Ω, R14 1,2 kΩ, R15 2,4 kΩ (1 %) | je 1 |
 | R7 4,99 kΩ, R8 14 kΩ, R4 22,6 kΩ, R5 10,5 kΩ (1 %) | je 1 |
-| 2,7 kΩ (Lampen), 10 kΩ (parallel zu U7) | 3 + 1 |
+| 2,7 kΩ (Lampen), 10 kΩ (parallel zu U8) | 3 + 1 |
 | LM2596-Modul, Feinsicherung 1 A, Diode 1N5819 | je 1 |
 | Gegenstück zum Stecker X2 bzw. Kabel zur Heizung | – |
 
@@ -115,17 +118,17 @@ Issue melden – vermutlich ist dein Bedienteil eine andere Baureihe.
 1. Satellit mit Firmware 0.2.37 oder neuer, Panel ebenfalls 0.2.37.
 2. Satelliten-Weboberfläche → Karte **„Truma Trumatic C“** → **Trumatic C einschalten**.
 3. **„Belegung aus dem Wiki (ESP32-C3 Super Mini)“** – oder eigene GPIOs eintragen.
-4. Widerstände **R11–R14** so eintragen, wie bestückt.
-5. **Messwerte X2-7 ↔ X2-5 je Stufe** vom alten Bedienteil eintragen. Darunter zeigt die Karte, welchen Wert die Kette
-   je Stufe tatsächlich erreicht.
+4. Widerstände **R11–R15** so eintragen, wie bestückt.
+5. **Messwerte X2-7 ↔ X2-5 bei 5, 10, 15, 20, 25, 30 °C** vom alten Bedienteil eintragen. Ab Werk stehen dort nur
+   geschätzte Werte. Darunter zeigt die Karte, welchen Wert die Kette je Skalenstrich tatsächlich erreicht.
 6. **Speichern**.
 7. **Ausprobieren, ohne dass X2 gesteckt ist:** Sommer/Winter/Aus drücken, Relais klicken hören, Durchgang
-   X2-9/10 → X2-4 bzw. → X2-7 messen; Stufen wählen und X2-7 ↔ X2-5 an deiner Platine messen.
+   X2-9/10 → X2-4 bzw. → X2-7 messen; Temperaturen wählen und X2-7 ↔ X2-5 an deiner Platine messen.
 8. Erst dann die Heizung anschließen. Am Panel erscheint die Kachel **„Truma“** (Gerät des Satelliten).
 
 ## Bedienung am Panel
 
-- **Heizung an** = Winter, **Stufe −/+** = Raumtemperatur 1–9.
+- **Heizung an** = Winter, **−/+** = Raumtemperatur 5–30 °C.
 - **Boiler** Eco = 40 °C, Heiß = 60 °C, Aus. Boiler ohne Heizung = Sommer.
 - Im Winter heizt der Boiler immer mit (wie am Original). „Boiler aus“ wirkt erst, wenn die Heizung ausgeht.
 - Störung: aus- und wieder einschalten setzt sie zurück (wie am Original).
@@ -133,8 +136,10 @@ Issue melden – vermutlich ist dein Bedienteil eine andere Baureihe.
 
 ## Gut zu wissen
 
-- Die Richtung des Drehknopfs (welche Stellung „wärmer“ ist) kennt die Firmware nicht – sie übernimmt einfach deine
-  Messwerte. Stufe 1 = was du als Stufe 1 gemessen hast.
+- Die °C sind die Skala des Original-Drehknopfs, kein gemessener Wert: Die Heizung regelt wie vorher über ihren
+  NTC-Fühler. Eine Raumtemperatur in °C zeigt die Kachel deshalb nicht an.
+- Ohne eigene Messwerte rechnet die Firmware mit einer Schätzung (30 °C = Drehknopf-Widerstand 0) – die Richtung ist
+  nicht belegt. Darum unbedingt messen.
 - Der Schalter am C 6002 EH für den elektrischen Heizstab gehört nicht zu diesem Bedienteil und wird nicht ersetzt.
 - Die Verdrahtung ist ein Vorschlag nach dem Truma-Schaltplan; sie ist noch an keiner Heizung erprobt. Rückmeldungen
   bitte als Issue.

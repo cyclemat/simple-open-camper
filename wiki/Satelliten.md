@@ -27,7 +27,7 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 | 🔋 Akkus, Power Stations, Renogy, Sensoren *(Beta)* | per Bluetooth, bis 6 Geräte | dasselbe Akku-Modul wie im Panel: alle Werte, Power-Station-Ausgänge schaltbar. Nur ESP32-C3, -C6 und -S3 (beim klassischen ESP32 reicht der interne Speicher nicht) |
 | 🔥 Dieselheizung, ❄️ Kühlbox *(Beta)* | per Bluetooth | am Panel bedienbar (Ein/Aus, Stufe bzw. Soll); gehört zum Akku-Modul, also nur ESP32-C3, -C6 und -S3 |
 | 🔥 Heizung am LIN-Bus *(Beta)* | Truma CP Plus, Truma Combi direkt, Alde Compact | LIN-Transceiver an einer seriellen Schnittstelle; am Panel Heizungskachel mit Bedienseite |
-| 🔥 [Truma Trumatic C](Heizung-Trumatic-C) *(Beta, seit 0.2.37)* | analoges Bedienteil ersetzen: Winter/Sommer/Aus, Stufe 1–9, Boiler 40/60 °C, Lampen | Relais, PhotoMOS und Optokoppler am Bedienteil-Stecker X2; am Panel Heizungskachel |
+| 🔥 [Truma Trumatic C](Heizung-Trumatic-C) *(Beta, seit 0.2.37)* | analoges Bedienteil ersetzen: Winter/Sommer/Aus, Raumtemperatur 5–30 °C, Boiler 40/60 °C, Lampen | Relais, PhotoMOS und Optokoppler am Bedienteil-Stecker X2; am Panel Heizungskachel |
 | 💧 [Tanksonden](Satelliten-Tanksonden) | bis 4 Tanks, je bis 5 Sonden oder 8 Füllstandssensoren | Stangen verschiedener Länge oder kontaktlose Sensoren (XKC-Y25, Beta), jede mit eigener Prozentstufe |
 | 🌡️ DS18B20 | bis 8 Fühler an einem GPIO | 1-Wire, Fühler per Knopf suchen, Korrektur je Fühler |
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe [Chips](Satelliten-Platinen)) | zwei Punkte zum Umrechnen von mV in den Wert |
