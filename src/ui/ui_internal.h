@@ -84,6 +84,7 @@ std::string ui_temp_text(float c);              // "21,5 °C", NAN -> "–"
 const char *ui_water_text(TrumaWater w);
 std::string ui_heat_label(const Layout &lay, const TrumaHeatInfo &h);
 std::string ui_heat_sub(const TrumaHeatInfo &h, bool small);
+std::string ui_heat_target_text(const TrumaHeatInfo &h, float t);   // "21 °C" bzw. "Stufe 5" (Drehknopf)
 void ui_heat_open(const std::string &key);
 void ui_heat_update();
 void ui_heat_close();

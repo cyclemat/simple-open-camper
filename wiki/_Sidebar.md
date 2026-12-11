@@ -61,6 +61,7 @@
     - [Dieselheizung](Heizung-Diesel)
     - [Autoterm / Planar](Heizung-Autoterm)
     - [Webasto (W-Bus)](Heizung-Webasto)
+    - [Truma Trumatic C (Bedienteil-Ersatz)](Heizung-Trumatic-C)
   - [Klimaanlage](Klimaanlage)
 - **[Bluetooth-Suche](Bluetooth-Suche)**
 - **Victron**

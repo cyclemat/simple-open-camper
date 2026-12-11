@@ -28,6 +28,7 @@
 | [Dieselheizung](Heizung-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | Beta, ungetestet |
 | [Autoterm Air 2D/4D (Planar)](Heizung-Autoterm) | Kabel (UART, 5 V) | Beta, ungetestet |
 | [Webasto (Thermo Top, Air Top)](Heizung-Webasto) | Kabel (W-Bus) | Beta, ungetestet |
+| [Truma Trumatic C 3402/4002/6002](Heizung-Trumatic-C) (analoges Bedienteil ersetzen) | Kabel am Bedienteil-Stecker, nur Satellit | Beta, ungetestet |
 
 ---
 

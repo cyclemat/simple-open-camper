@@ -970,6 +970,7 @@ void sat_to_json(JsonObject o, const TrumaHeatInfo &h) {
   puts_(o, "status", h.status);
   o["on"] = h.heat_on;
   put(o, "tgt", h.room_target, 10);
+  puti(o, "stp", h.steps, 0);        // Sollwert als Stufe (Trumatic C, seit 0.2.37)
   put(o, "room", h.room_actual, 10);
   o["mode"] = h.heat_mode;
   JsonArray m = o["modes"].to<JsonArray>();
@@ -1014,6 +1015,7 @@ void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h) {
   h.status = o["status"] | "";
   h.heat_on = o["on"] | false;
   h.room_target = getf(o, "tgt");
+  h.steps = o["stp"] | 0;
   h.room_actual = getf(o, "room");
   h.heat_mode = o["mode"] | 0;
   h.mode_count = 0;

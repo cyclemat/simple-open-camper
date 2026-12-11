@@ -18,6 +18,7 @@
 #include "../bms.h"
 #include "../lin_heat.h"
 #include "sat_ir.h"
+#include "sat_trumac.h"
 #include "../autoterm.h"
 #include "../wbus.h"
 #include "sat_heat.h"
@@ -87,6 +88,9 @@ static const char *vic_type(VicKind k) { return k == VIC_SOLAR ? "solar" : k == 
 static void h_state() {
   JsonDocument d;
   sat_ir_json(d["ir"].to<JsonObject>());   // IR-Sender (MaxxFan …)
+#if WITH_SAT_TRUMAC
+  sat_trumac_json(d["tc"].to<JsonObject>());   // Truma Trumatic C
+#endif
   d["id"] = g_sat.id;
   d["name"] = g_sat.name;
   d["fw"] = SAT_FW_VERSION;
@@ -763,6 +767,16 @@ void sat_web_begin() {
              if (!e.isEmpty()) return send_err(e.c_str());
              send_ok();
            }));
+#if WITH_SAT_TRUMAC
+  // Truma Trumatic C: Einstellungen bzw. {"op":..} zum Ausprobieren
+  s_srv.on("/api/trumac", HTTP_POST, G([] {
+             JsonDocument d;
+             if (!body(d)) return;
+             String e = sat_trumac_set(d.as<JsonObjectConst>());
+             if (!e.isEmpty()) return send_err(e.c_str());
+             send_ok();
+           }));
+#endif
   s_srv.on("/api/io", HTTP_GET, G(h_io_get));
 #if SAT_REMOTE
   // Zusatzdisplay: Kachelliste beim Hauptpanel holen (nur durchreichen, nichts speichern) und Auswahl dort ablegen

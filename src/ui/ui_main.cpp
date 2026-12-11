@@ -1213,7 +1213,8 @@ RoundRows ui_tile_rows(const std::string &key, std::string *name) {
   if (truma_heat_is_key(key) && ui_heat_get(key, h)) {
     if (name) *name = ui_heat_label(s_lay, h);
     r.push_back({tr("Raum"), ui_num(h.room_actual, 1, "°C")});
-    r.push_back({tr("Solltemperatur"), ui_num(h.room_target, 1, "°C")});
+    if (h.steps) r.push_back({tr("Stufe"), ui_heat_target_text(h, h.room_target)});
+    else r.push_back({tr("Solltemperatur"), ui_num(h.room_target, 1, "°C")});
     r.push_back({tr(TXT_HEAT), round_onoff(h.heat_on)});
     if (!isnan(h.water_actual)) r.push_back({tr("Boiler"), ui_num(h.water_actual, 0, "°C")});
     if (!isnan(h.outdoor)) r.push_back({tr("Außen"), ui_num(h.outdoor, 1, "°C")});

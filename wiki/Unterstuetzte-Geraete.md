@@ -36,6 +36,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 |---|---|---|---|---|
 | Truma | Combi/VarioHeat über CP Plus | LIN | Beta (Anmeldung und Bedienung getestet) | [CP Plus am LIN-Bus](Truma-CP-Plus-LIN) |
 | Truma | Combi ohne CP Plus | LIN | Beta, ungetestet | [Combi direkt](Truma-Combi-direkt) |
+| Truma | Trumatic C 3402, C 4002, C 6002 (EH) – analoges Bedienteil ersetzen | Kabel am Bedienteil (Satellit) | Beta, ungetestet | [Trumatic C](Heizung-Trumatic-C) |
 | Truma | iNet Box · iNet X | BT Verbindung | iNet Box Beta, iNet X freigegeben | [iNet Box](Truma-iNet-Box), [iNet X](Truma-iNet-X) |
 | Truma | Aventa / Saphir (Klima) | über CP Plus (LIN) · Aventa 2. Gen. auch BT · Saphir auch IR | Beta | [Klimaanlage](Klimaanlage) |
 | Alde | Compact 3020, 3030, 3030 Plus | LIN | Beta | [Alde](Heizung-Alde) |

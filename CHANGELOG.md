@@ -14,6 +14,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Kalibrieren bleiben in der Weboberfläche.
   **Auch für Waagen an einem Satelliten:** Das Panel schickt den Befehl per MQTT, UDP oder RS485 (nicht über
   Bluetooth), die neuen Werte kommen mit der nächsten Meldung des Satelliten. Panel **und** Satellit brauchen 0.2.37.
+- 🔥 **Truma Trumatic C (C 3402, C 4002, C 6002, C 6002 EH): analoges Bedienteil durch einen Satelliten ersetzen**
+  *(Beta, an keiner Heizung getestet)*: Belegung nach Trumas Schnittstellenbeschreibung des Bedienteils (34000-10100).
+  Relais K1 „Ein“ (X2-9/10 → X2-4) und K2 „Winter“ (→ X2-7) statt Schiebeschalter, Raumtemperatur als **Stufe 1–9**
+  über vier per PhotoMOS überbrückte Widerstände statt Drehknopf (Werte je Stufe am alten Bedienteil messen),
+  Boiler 40/60 °C per PhotoMOS, gelbe/rote Lampe und „Spannung an X2-4“ über Optokoppler. Am Panel eine
+  Heizungskachel (Winter = Heizung an, Boiler Eco 40 °C / Heiß 60 °C, Sommer = nur Boiler). Ab Werk aus; nach einem
+  Neustart bleibt die Heizung aus. Wiki-Seite „Heizung Trumatic C“ mit Schaltplänen und Messanleitung. Nicht in den
+  CYD-Satelliten, der Relaisplatine und dem SmartShunt (Platz). Panel **und** Satellit brauchen 0.2.37.
+- 🔥 **Heizungskachel mit Stufen statt °C** (für Heizungen ohne Temperatur-Soll, zuerst Trumatic C): Kachel,
+  Bedienseite, Editor und Live-Ansicht zeigen „Stufe N“ und stellen in ganzen Stufen.
 
 **Behoben**
 - 📝 **Debug-Log: Speicher-Übersicht abgeschnitten** (Issue #12, Log von Maik): Die einmalige Übersicht „Interner RAM

@@ -37,6 +37,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 |---|---|---|---|---|
 | Truma | Combi/VarioHeat via CP Plus | LIN | beta (login and control tested) | [CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN) |
 | Truma | Combi without CP Plus | LIN | beta, untested | [Combi direct](EN-Truma-Combi-Direct) |
+| Truma | Trumatic C 3402, C 4002, C 6002 (EH) – replace analogue control panel | cable at the control panel (satellite) | beta, untested | [Trumatic C](EN-Heater-Trumatic-C) |
 | Truma | iNet Box · iNet X | BT connection | iNet Box beta, iNet X released | [iNet Box](EN-Truma-iNet-Box), [iNet X](EN-Truma-iNet-X) |
 | Truma | Aventa / Saphir (air con) | via CP Plus (LIN) · Aventa 2nd gen. also BT · Saphir also IR | beta | [Air conditioning](EN-Air-Conditioning) |
 | Alde | Compact 3020, 3030, 3030 Plus | LIN | beta | [Alde](EN-Heater-Alde) |

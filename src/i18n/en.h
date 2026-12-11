@@ -2309,51 +2309,52 @@
 {"Oben/unten tippen = blättern", "Tap top/bottom = scroll"},  // src/ui/ui_gxov.cpp:2292
 {"Heiß", "Hot"},  // src/ui/ui_heat.cpp:64
 {"Klima", "Air con"},  // src/ui/ui_heat.cpp:73
-{"Klima aus", "Air con off"},  // src/ui/ui_heat.cpp:81
-{"Heizung aus", "Heating off"},  // src/ui/ui_heat.cpp:81
-{"Ziel ", "Target"},  // src/ui/ui_heat.cpp:83
-{"  ·  Boiler ", "  ·  Water heater "},  // src/ui/ui_heat.cpp:87
-{"  ·  Lüfter ", "  ·  fan "},  // src/ui/ui_heat.cpp:88
-{"Lüften Stufe %d", "Ventilation level %d"},  // src/ui/ui_heat.cpp:144
-{"nach Neustart abgebrochen", "cancelled after restart"},  // src/ui/ui_heat.cpp:223
-{"Entkoken nicht möglich – Heizung nicht erreichbar.", "Decoking not possible – heater not reachable."},  // src/ui/ui_heat.cpp:239
-{"Entkoken fertig – Heizung aus.", "Decoking done – heater off."},  // src/ui/ui_heat.cpp:277
-{"Was tun", "What to do"},  // src/ui/ui_heat.cpp:351
-{"Für die Werkstatt", "For the workshop"},  // src/ui/ui_heat.cpp:355
-{"Quelle: %s auf der SD-Karte", "Source: %s on the SD card"},  // src/ui/ui_heat.cpp:359
-{"Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung.", "%s on the SD card has no description for this number yet."},  // src/ui/ui_heat.cpp:363
-{"Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“.", "tools/truma_fehlertexte.py creates the complete file – see wiki “Truma error texts”."},  // src/ui/ui_heat.cpp:365
-{"Diese Nummer steht nicht in %s auf der SD-Karte.", "This number is not in %s on the SD card."},  // src/ui/ui_heat.cpp:369
-{"Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No SD card – the error texts are a file on the SD card (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:373
-{"Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No error text file on the SD card (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:378
-{"Suche auf der SD-Karte …", "Searching the SD card …"},  // src/ui/ui_heat.cpp:433
-{"Suche konnte nicht gestartet werden.", "Search could not be started."},  // src/ui/ui_heat.cpp:437
-{"Noch kein Status vom Bedienteil – bitte kurz warten.", "No status from the control panel yet – please wait a moment."},  // src/ui/ui_heat.cpp:465
-{"Entkoken starten?", "Start decoking?"},  // src/ui/ui_heat.cpp:566
-{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", "The heater runs for 45 minutes on diesel at level „high“ at 30 °C and then switches off. Open a window or roof hatch if it gets too warm."},  // src/ui/ui_heat.cpp:567
-{"Starten", "Start"},  // src/ui/ui_heat.cpp:569
-{"Boiler", "Water heater"},  // src/ui/ui_heat.cpp:612
-{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:616
-{"Heiß 60°", "Hot 60°"},  // src/ui/ui_heat.cpp:616
-{"Entkoken", "Decoking"},  // src/ui/ui_heat.cpp:622
-{"Läuft – noch %d min", "Running – %d min left"},  // src/ui/ui_heat.cpp:626
-{"45 min starten", "Start 45 min"},  // src/ui/ui_heat.cpp:630
-{"Elektro", "Electric"},  // src/ui/ui_heat.cpp:639
-{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:640
-{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:640
-{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:640
-{"Mix 900 W", "Mix 900 W"},  // src/ui/ui_heat.cpp:649
-{"Mix 1800 W", "Mix 1800 W"},  // src/ui/ui_heat.cpp:649
-{"Elektro 900 W", "Electric 900 W"},  // src/ui/ui_heat.cpp:649
-{"Elektro 1800 W", "Electric 1800 W"},  // src/ui/ui_heat.cpp:649
-{"Elektro aus", "Electric off"},  // src/ui/ui_heat.cpp:654
-{"Innen ", "Inside"},  // src/ui/ui_heat.cpp:669
-{"   ·   Außen ", "   ·   Outside"},  // src/ui/ui_heat.cpp:670
-{"   ·   Wasser ", "   ·   Water"},  // src/ui/ui_heat.cpp:671
-{"   ·   Glykol ", "   ·   Glycol"},  // src/ui/ui_heat.cpp:672
-{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:675
-{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "This heating is not switched on (web interface: Gas/Heating)."},  // src/ui/ui_heat.cpp:701
-{"Was bedeutet das?", "What does this mean?"},  // src/ui/ui_heat.cpp:759
+{"Stufe %d", "Level %d"},  // src/ui/ui_heat.cpp:83
+{"Klima aus", "Air con off"},  // src/ui/ui_heat.cpp:90
+{"Heizung aus", "Heating off"},  // src/ui/ui_heat.cpp:90
+{"Ziel ", "Target"},  // src/ui/ui_heat.cpp:92
+{"  ·  Boiler ", "  ·  Water heater "},  // src/ui/ui_heat.cpp:96
+{"  ·  Lüfter ", "  ·  fan "},  // src/ui/ui_heat.cpp:97
+{"Lüften Stufe %d", "Ventilation level %d"},  // src/ui/ui_heat.cpp:153
+{"nach Neustart abgebrochen", "cancelled after restart"},  // src/ui/ui_heat.cpp:232
+{"Entkoken nicht möglich – Heizung nicht erreichbar.", "Decoking not possible – heater not reachable."},  // src/ui/ui_heat.cpp:248
+{"Entkoken fertig – Heizung aus.", "Decoking done – heater off."},  // src/ui/ui_heat.cpp:286
+{"Was tun", "What to do"},  // src/ui/ui_heat.cpp:360
+{"Für die Werkstatt", "For the workshop"},  // src/ui/ui_heat.cpp:364
+{"Quelle: %s auf der SD-Karte", "Source: %s on the SD card"},  // src/ui/ui_heat.cpp:368
+{"Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung.", "%s on the SD card has no description for this number yet."},  // src/ui/ui_heat.cpp:372
+{"Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“.", "tools/truma_fehlertexte.py creates the complete file – see wiki “Truma error texts”."},  // src/ui/ui_heat.cpp:374
+{"Diese Nummer steht nicht in %s auf der SD-Karte.", "This number is not in %s on the SD card."},  // src/ui/ui_heat.cpp:378
+{"Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No SD card – the error texts are a file on the SD card (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:382
+{"Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No error text file on the SD card (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:387
+{"Suche auf der SD-Karte …", "Searching the SD card …"},  // src/ui/ui_heat.cpp:442
+{"Suche konnte nicht gestartet werden.", "Search could not be started."},  // src/ui/ui_heat.cpp:446
+{"Noch kein Status vom Bedienteil – bitte kurz warten.", "No status from the control panel yet – please wait a moment."},  // src/ui/ui_heat.cpp:474
+{"Entkoken starten?", "Start decoking?"},  // src/ui/ui_heat.cpp:575
+{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", "The heater runs for 45 minutes on diesel at level „high“ at 30 °C and then switches off. Open a window or roof hatch if it gets too warm."},  // src/ui/ui_heat.cpp:576
+{"Starten", "Start"},  // src/ui/ui_heat.cpp:578
+{"Boiler", "Water heater"},  // src/ui/ui_heat.cpp:621
+{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:625
+{"Heiß 60°", "Hot 60°"},  // src/ui/ui_heat.cpp:625
+{"Entkoken", "Decoking"},  // src/ui/ui_heat.cpp:631
+{"Läuft – noch %d min", "Running – %d min left"},  // src/ui/ui_heat.cpp:635
+{"45 min starten", "Start 45 min"},  // src/ui/ui_heat.cpp:639
+{"Elektro", "Electric"},  // src/ui/ui_heat.cpp:648
+{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:649
+{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:649
+{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:649
+{"Mix 900 W", "Mix 900 W"},  // src/ui/ui_heat.cpp:658
+{"Mix 1800 W", "Mix 1800 W"},  // src/ui/ui_heat.cpp:658
+{"Elektro 900 W", "Electric 900 W"},  // src/ui/ui_heat.cpp:658
+{"Elektro 1800 W", "Electric 1800 W"},  // src/ui/ui_heat.cpp:658
+{"Elektro aus", "Electric off"},  // src/ui/ui_heat.cpp:663
+{"Innen ", "Inside"},  // src/ui/ui_heat.cpp:678
+{"   ·   Außen ", "   ·   Outside"},  // src/ui/ui_heat.cpp:679
+{"   ·   Wasser ", "   ·   Water"},  // src/ui/ui_heat.cpp:680
+{"   ·   Glykol ", "   ·   Glycol"},  // src/ui/ui_heat.cpp:681
+{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:684
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "This heating is not switched on (web interface: Gas/Heating)."},  // src/ui/ui_heat.cpp:710
+{"Was bedeutet das?", "What does this mean?"},  // src/ui/ui_heat.cpp:768
 {"Zum Zurücksetzen lange drücken.", "Press and hold to reset."},  // src/ui/ui_heatpage.cpp:117
 {"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Resetting fault – the Combi is briefly off for this."},  // src/ui/ui_heatpage.cpp:122
 {"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No heater switched on – set it up in the web interface under Gas/Heating."},  // src/ui/ui_heatpage.cpp:256
@@ -2435,34 +2436,34 @@
 {"Füllstand", "Level"},  // src/ui/ui_main.cpp:1197
 {"Sensor-Batterie", "Sensor battery"},  // src/ui/ui_main.cpp:1206
 {"%d von 3", "%d of 3"},  // src/ui/ui_main.cpp:1207
-{"Verbindung", "Connection"},  // src/ui/ui_main.cpp:1222
-{"Modell", "Model"},  // src/ui/ui_main.cpp:1231
-{"WLAN: ", "Wi-Fi:"},  // src/ui/ui_main.cpp:1335
-{"Passwort: ", "Password:"},  // src/ui/ui_main.cpp:1335
-{"Einrichten im Browser:", "Set up in the browser:"},  // src/ui/ui_main.cpp:1342
-{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1349
-{"MQTT verbunden", "MQTT connected"},  // src/ui/ui_main.cpp:1353
-{"MQTT nicht verbunden", "MQTT not connected"},  // src/ui/ui_main.cpp:1353
-{"MQTT aus", "MQTT off"},  // src/ui/ui_main.cpp:1353
-{"  ·  raus ", "  ·  out"},  // src/ui/ui_main.cpp:1499
-{"Ladestrom (max.)", "Charging current (max.)"},  // src/ui/ui_main.cpp:1512
-{"Netzstrom-Begrenzung", "Input current limit"},  // src/ui/ui_main.cpp:1512
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1526
-{"Fehler – nur Ausschalten", "Error – switch off only"},  // src/ui/ui_main.cpp:1530
-{"Soll rechts (antippen: links)", "Set right (tap: left)"},  // src/ui/ui_main.cpp:1531
-{"Soll links (antippen: rechts)", "Set left (tap: right)"},  // src/ui/ui_main.cpp:1531
-{"innen ", "inside "},  // src/ui/ui_main.cpp:1534
-{"jetzt ", "now "},  // src/ui/ui_main.cpp:1535
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "The heater reports an error – it can only be switched off."},  // src/ui/ui_main.cpp:1555
-{"Das ging nicht.", "That did not work."},  // src/ui/ui_main.cpp:1591
-{"USB", ""},  // src/ui/ui_main.cpp:1650
-{"Geste %s, Datenseiten %d, Seite %d", "Gesture %s, data pages %d, page %d"},  // src/ui/ui_main.cpp:1901
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "No Wi-Fi: %s  –  tap to choose a network"},  // src/ui/ui_main.cpp:2135
-{"Kein Schalter.", "No switch."},  // src/ui/ui_main.cpp:2381
-{"Nur Anzeige.", "Display only."},  // src/ui/ui_main.cpp:2389
-{"Neues Zigbee-Gerät – Kachel angelegt.", "New Zigbee device – tile created."},  // src/ui/ui_main.cpp:2686
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "New Zigbee devices – tiles created."},  // src/ui/ui_main.cpp:2686
-{"Dieses Gerät ist gerade nicht verfügbar.", "This device is currently not available."},  // src/ui/ui_main.cpp:2821
+{"Verbindung", "Connection"},  // src/ui/ui_main.cpp:1223
+{"Modell", "Model"},  // src/ui/ui_main.cpp:1232
+{"WLAN: ", "Wi-Fi:"},  // src/ui/ui_main.cpp:1336
+{"Passwort: ", "Password:"},  // src/ui/ui_main.cpp:1336
+{"Einrichten im Browser:", "Set up in the browser:"},  // src/ui/ui_main.cpp:1343
+{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1350
+{"MQTT verbunden", "MQTT connected"},  // src/ui/ui_main.cpp:1354
+{"MQTT nicht verbunden", "MQTT not connected"},  // src/ui/ui_main.cpp:1354
+{"MQTT aus", "MQTT off"},  // src/ui/ui_main.cpp:1354
+{"  ·  raus ", "  ·  out"},  // src/ui/ui_main.cpp:1500
+{"Ladestrom (max.)", "Charging current (max.)"},  // src/ui/ui_main.cpp:1513
+{"Netzstrom-Begrenzung", "Input current limit"},  // src/ui/ui_main.cpp:1513
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1527
+{"Fehler – nur Ausschalten", "Error – switch off only"},  // src/ui/ui_main.cpp:1531
+{"Soll rechts (antippen: links)", "Set right (tap: left)"},  // src/ui/ui_main.cpp:1532
+{"Soll links (antippen: rechts)", "Set left (tap: right)"},  // src/ui/ui_main.cpp:1532
+{"innen ", "inside "},  // src/ui/ui_main.cpp:1535
+{"jetzt ", "now "},  // src/ui/ui_main.cpp:1536
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "The heater reports an error – it can only be switched off."},  // src/ui/ui_main.cpp:1556
+{"Das ging nicht.", "That did not work."},  // src/ui/ui_main.cpp:1592
+{"USB", ""},  // src/ui/ui_main.cpp:1651
+{"Geste %s, Datenseiten %d, Seite %d", "Gesture %s, data pages %d, page %d"},  // src/ui/ui_main.cpp:1902
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "No Wi-Fi: %s  –  tap to choose a network"},  // src/ui/ui_main.cpp:2136
+{"Kein Schalter.", "No switch."},  // src/ui/ui_main.cpp:2382
+{"Nur Anzeige.", "Display only."},  // src/ui/ui_main.cpp:2390
+{"Neues Zigbee-Gerät – Kachel angelegt.", "New Zigbee device – tile created."},  // src/ui/ui_main.cpp:2687
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "New Zigbee devices – tiles created."},  // src/ui/ui_main.cpp:2687
+{"Dieses Gerät ist gerade nicht verfügbar.", "This device is currently not available."},  // src/ui/ui_main.cpp:2822
 {"Sonntag", "Sunday"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Monday"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Tuesday"},  // src/ui/ui_saver.cpp:33

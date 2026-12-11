@@ -1068,7 +1068,7 @@ const WATER_TXT = {off: 'aus', eco: 'Eco', hot: 'Heiß', boost: 'Boost'};
 const heatSub = st => !st.has ? (st.status || T('Warte auf Status …')) : st.error ? st.status
   : st.aircon ? (st.on ? ((st.modes || [])[st.mode] ? st.modes[st.mode] + ' · ' : '') + T('Ziel ') + tempText(st.target) : T('Klima aus'))
     + ((st.fans || [])[st.fan] ? T('  ·  Lüfter ') + st.fans[st.fan] : '')
-  : (st.on ? T('Ziel ') + tempText(st.target) : T('Heizung aus')) + (st.has_water === false ? '' : T('  ·  Boiler ') + T(st.water_hot === false && st.water === 'eco' ? 'an' : (WATER_TXT[st.water] || '–')));
+  : (st.on ? T('Ziel ') + (st.steps ? T('Stufe') + ' ' + (st.target ?? '–') : tempText(st.target)) : T('Heizung aus')) + (st.has_water === false ? '' : T('  ·  Boiler ') + T(st.water_hot === false && st.water === 'eco' ? 'an' : (WATER_TXT[st.water] || '–')));
 function heatTileHTML(t, i, overlap) {
   const d = S.dev.get(t.key);
   const st = (d && d.state) || {};
@@ -1107,7 +1107,7 @@ function heatInspectorHTML(name, d, st) {
       <p class="sub">${esc(d.vendor || 'Truma')} ${esc(d.model)}</p>
       <div class="readout">
         <div><span>Innen</span><b>${tempText(st.room)}</b></div>
-        <div><span>Ziel</span><b>${!st.on ? 'aus' : venting ? `Lüften ${st.vent}` : tempText(st.target)}</b></div>
+        <div><span>Ziel</span><b>${!st.on ? 'aus' : venting ? `Lüften ${st.vent}` : st.steps ? T('Stufe') + ' ' + (st.target ?? '–') : tempText(st.target)}</b></div>
         ${st.outdoor != null ? `<div><span>Außen</span><b>${tempText(st.outdoor)}</b></div>` : ''}
         ${st.has_water === false ? '' : `<div><span>Wasser</span><b>${tempText(st.water_temp)}</b></div>`}
         ${st.fluid != null ? `<div><span>Glykol</span><b>${tempText(st.fluid)}</b></div>` : ''}
@@ -1118,6 +1118,7 @@ function heatInspectorHTML(name, d, st) {
       <p class="hint">${esc(st.status && st.status !== 'OK' ? st.status : '')}</p>
       ${st.has ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${b('data-hon', 1, st.aircon ? 'Klima an' : 'Heizung an', !!st.on)}${b('data-hon', 0, st.aircon ? 'Klima aus' : 'Heizung aus', !st.on)}
           ${venting ? b('data-hvent', -1, 'Stufe −1', false) + b('data-hvent', 1, 'Stufe +1', false)
+            : st.steps ? b('data-hstep', -1, 'Stufe −1', false) + b('data-hstep', 1, 'Stufe +1', false)
             : b('data-hstep', -tstep, '−' + tstepTxt + '°', false) + b('data-hstep', tstep, '+' + tstepTxt + '°', false)}</div>
         ${(st.modes || []).length > 1 ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${st.modes.map((m, i) => b('data-hmode', i, esc(m), st.on && st.mode === i)).join('')}</div>` : ''}
         ${(st.fans || []).length ? `<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${st.fans.map((f, i) => b('data-hfan', i, esc(f), st.fan === i)).join('')}</div>` : ''}
@@ -1134,7 +1135,9 @@ function heatBind(el, key, gst, after) {
   el.querySelectorAll('[data-hon]').forEach(b => b.onclick = () => heatPost({heat: {on: b.dataset.hon === '1', target: gst.target ?? 20, mode: gst.mode || 0}}));
   el.querySelectorAll('[data-hstep]').forEach(b => b.onclick = () => {
     const d = +b.dataset.hstep, s = Math.abs(d);   // auf das Raster des Bedienteils (Truma 1°, Alde 0,5°)
-    const tg = Math.min(30, Math.max(5, Math.round((gst.target ?? 20) / s) * s + d));
+    // Heizung mit Drehknopf (Trumatic C): Stufe 1..steps statt °C
+    const tg = gst.steps ? Math.min(gst.steps, Math.max(1, Math.round(gst.target ?? 5) + d))
+      : Math.min(30, Math.max(5, Math.round((gst.target ?? 20) / s) * s + d));
     gst.target = tg;
     heatPost({heat: {on: true, target: tg, mode: gst.mode || 0}});
   });

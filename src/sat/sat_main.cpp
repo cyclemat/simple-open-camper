@@ -29,6 +29,7 @@
 #include "../bms.h"
 #include "../lin_heat.h"
 #include "sat_ir.h"
+#include "sat_trumac.h"
 #include "../dbglog.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
@@ -114,6 +115,7 @@ void setup() {
   truma_begin();
   sat_io_begin();
   sat_ir_begin();       // IR-Sender (MaxxFan …) – ab Werk aus (kein Pin)
+  sat_trumac_begin();   // Truma Trumatic C (Bedienteil-Ersatz) – ab Werk aus
   lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)
   wifi_begin();
@@ -140,6 +142,7 @@ void loop() {
   sat_sens_loop();      // Zusatzsensoren (nur mit SAT_SENS)
   sat_shunt_loop();     // SmartShunt (nur mit SAT_SHUNT)
   sat_ir_loop();        // IR-Tasten anlernen (nur waehrend des Anlernens)
+  sat_trumac_loop();    // Trumatic C: Kontrolllampen (nur wenn eingeschaltet)
   sat_web_loop();
   sat_send_loop();
   sat_fw_boot_loop();   // nach 60 s Laufzeit gilt der Start als gelungen

@@ -422,6 +422,7 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
   st["energy_style"] = h.energy_style == HES_ALDE ? "alde" : h.energy_style == HES_INETX ? "inetx" : h.energy_style == HES_NONE ? "none" : "truma";
   st["has_el"] = h.has_el;   // Combi direkt ohne E: keine Energieauswahl
   st["tstep"] = truma_heat_step(h);   // Schrittweite der Solltemperatur: 1 (Truma) bzw. 0,5 (Alde)
+  if (h.steps) st["steps"] = h.steps;   // Sollwert ist eine Stufe 1..steps statt °C (Trumatic C)
   if (h.vent_mode >= 0) {      // Lueften (Combi direkt): Index des Modus und Stufe 1..10
     st["vent_mode"] = h.vent_mode;
     st["vent"] = h.vent_level;

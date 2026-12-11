@@ -99,6 +99,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
     - [Dieselheizung](Heizung-Diesel)
     - [Autoterm / Planar](Heizung-Autoterm)
     - [Webasto (W-Bus)](Heizung-Webasto)
+    - [Truma Trumatic C (Bedienteil-Ersatz)](Heizung-Trumatic-C)
   - [Klimaanlage](Klimaanlage) (Truma Aventa, Dometic FreshJet, MaxxFan)
 - **[Bluetooth-Suche](Bluetooth-Suche)**
 - **Victron**

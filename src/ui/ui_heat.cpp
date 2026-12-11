@@ -75,12 +75,21 @@ std::string ui_heat_label(const Layout &lay, const TrumaHeatInfo &h) {
   return base;
 }
 
+// Sollwert als Text: Temperatur bzw. Stufe (Heizungen mit Drehknopf, z. B. Trumatic C)
+std::string ui_heat_target_text(const TrumaHeatInfo &h, float t) {
+  if (!h.steps) return ui_temp_text(t);
+  if (isnan(t)) return "–";
+  char b[32];
+  snprintf(b, sizeof(b), tr("Stufe %d"), (int)lroundf(t));
+  return b;
+}
+
 // Zeile unter dem Namen auf der Kachel
 std::string ui_heat_sub(const TrumaHeatInfo &h, bool small) {
   if (!h.connected && !h.has) return h.status;
   std::string s = !h.heat_on ? std::string(h.aircon ? tr("Klima aus") : tr("Heizung aus"))
                  : truma_heat_venting(h) ? ui_vent_text(h.vent_level)
-                                         : tr("Ziel ") + ui_temp_text(h.room_target);
+                                         : tr("Ziel ") + ui_heat_target_text(h, h.room_target);
   if (h.aircon && h.heat_on && h.heat_mode < h.mode_count && h.mode_names[h.heat_mode])
     s = std::string(h.mode_names[h.heat_mode]) + " · " + s;
   if (!small && h.has_water)
@@ -590,7 +599,7 @@ static void build_controls(const TrumaHeatInfo &h) {
   ui_button(r, ICON_POWER, h.heat_on ? "An" : "Aus", h.heat_on, h_onoff_cb, nullptr);
   ui_icon_button(r, ICON_LEFT, h_step_cb, (void *)(intptr_t)-1, 52);
   float t = !isnan(s_h->target) ? s_h->target : truma_heat_venting(h) ? h.vent_level : h.room_target;
-  std::string tt = truma_heat_venting(h) ? ui_vent_text((int)t) : ui_temp_text(t);
+  std::string tt = truma_heat_venting(h) ? ui_vent_text((int)t) : ui_heat_target_text(h, t);
   lv_obj_t *tl = ui_label(r, tt.c_str(), F_TITLE, isnan(s_h->target) ? C_TEXT : C_AMBER);
   lv_obj_set_width(tl, 120);
   lv_obj_set_style_text_align(tl, LV_TEXT_ALIGN_CENTER, 0);

@@ -2309,51 +2309,52 @@
 {"Oben/unten tippen = blättern", ""},  // src/ui/ui_gxov.cpp:2292
 {"Heiß", "Caliente"},  // src/ui/ui_heat.cpp:64
 {"Klima", ""},  // src/ui/ui_heat.cpp:73
-{"Klima aus", ""},  // src/ui/ui_heat.cpp:81
-{"Heizung aus", "Calefacción apagada"},  // src/ui/ui_heat.cpp:81
-{"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:83
-{"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:87
-{"  ·  Lüfter ", ""},  // src/ui/ui_heat.cpp:88
-{"Lüften Stufe %d", "Ventilación nivel %d"},  // src/ui/ui_heat.cpp:144
-{"nach Neustart abgebrochen", ""},  // src/ui/ui_heat.cpp:223
-{"Entkoken nicht möglich – Heizung nicht erreichbar.", ""},  // src/ui/ui_heat.cpp:239
-{"Entkoken fertig – Heizung aus.", ""},  // src/ui/ui_heat.cpp:277
-{"Was tun", "Qué hacer"},  // src/ui/ui_heat.cpp:351
-{"Für die Werkstatt", "Para el taller"},  // src/ui/ui_heat.cpp:355
-{"Quelle: %s auf der SD-Karte", "Fuente: %s en la tarjeta SD"},  // src/ui/ui_heat.cpp:359
-{"Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung.", "%s en la tarjeta SD aún no tiene descripción para este número."},  // src/ui/ui_heat.cpp:363
-{"Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“.", "tools/truma_fehlertexte.py crea el archivo completo – ver wiki «Truma error texts»."},  // src/ui/ui_heat.cpp:365
-{"Diese Nummer steht nicht in %s auf der SD-Karte.", "Este número no está en %s de la tarjeta SD."},  // src/ui/ui_heat.cpp:369
-{"Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "Sin tarjeta SD – los textos de error están en un archivo de la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:373
-{"Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No hay archivo de textos de error en la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:378
-{"Suche auf der SD-Karte …", "Buscando en la tarjeta SD …"},  // src/ui/ui_heat.cpp:433
-{"Suche konnte nicht gestartet werden.", "No se pudo iniciar la búsqueda."},  // src/ui/ui_heat.cpp:437
-{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:465
-{"Entkoken starten?", ""},  // src/ui/ui_heat.cpp:566
-{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", ""},  // src/ui/ui_heat.cpp:567
-{"Starten", ""},  // src/ui/ui_heat.cpp:569
-{"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:612
-{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:616
-{"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:616
-{"Entkoken", ""},  // src/ui/ui_heat.cpp:622
-{"Läuft – noch %d min", ""},  // src/ui/ui_heat.cpp:626
-{"45 min starten", ""},  // src/ui/ui_heat.cpp:630
-{"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:639
-{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:640
-{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:640
-{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:640
-{"Mix 900 W", "Mixto 900 W"},  // src/ui/ui_heat.cpp:649
-{"Mix 1800 W", "Mixto 1800 W"},  // src/ui/ui_heat.cpp:649
-{"Elektro 900 W", "Eléctrico 900 W"},  // src/ui/ui_heat.cpp:649
-{"Elektro 1800 W", "Eléctrico 1800 W"},  // src/ui/ui_heat.cpp:649
-{"Elektro aus", "Eléctrico apagado"},  // src/ui/ui_heat.cpp:654
-{"Innen ", "Interior"},  // src/ui/ui_heat.cpp:669
-{"   ·   Außen ", "   ·   Exterior"},  // src/ui/ui_heat.cpp:670
-{"   ·   Wasser ", "   ·   Agua"},  // src/ui/ui_heat.cpp:671
-{"   ·   Glykol ", "   ·   Glicol"},  // src/ui/ui_heat.cpp:672
-{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:675
-{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp:701
-{"Was bedeutet das?", "¿Qué significa esto?"},  // src/ui/ui_heat.cpp:759
+{"Stufe %d", "Nivel %d"},  // src/ui/ui_heat.cpp:83
+{"Klima aus", ""},  // src/ui/ui_heat.cpp:90
+{"Heizung aus", "Calefacción apagada"},  // src/ui/ui_heat.cpp:90
+{"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:92
+{"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:96
+{"  ·  Lüfter ", ""},  // src/ui/ui_heat.cpp:97
+{"Lüften Stufe %d", "Ventilación nivel %d"},  // src/ui/ui_heat.cpp:153
+{"nach Neustart abgebrochen", ""},  // src/ui/ui_heat.cpp:232
+{"Entkoken nicht möglich – Heizung nicht erreichbar.", ""},  // src/ui/ui_heat.cpp:248
+{"Entkoken fertig – Heizung aus.", ""},  // src/ui/ui_heat.cpp:286
+{"Was tun", "Qué hacer"},  // src/ui/ui_heat.cpp:360
+{"Für die Werkstatt", "Para el taller"},  // src/ui/ui_heat.cpp:364
+{"Quelle: %s auf der SD-Karte", "Fuente: %s en la tarjeta SD"},  // src/ui/ui_heat.cpp:368
+{"Zu dieser Nummer steht in %s auf der SD-Karte noch keine Beschreibung.", "%s en la tarjeta SD aún no tiene descripción para este número."},  // src/ui/ui_heat.cpp:372
+{"Die vollständige Datei erzeugt tools/truma_fehlertexte.py – siehe Wiki „Truma-Fehlertexte“.", "tools/truma_fehlertexte.py crea el archivo completo – ver wiki «Truma error texts»."},  // src/ui/ui_heat.cpp:374
+{"Diese Nummer steht nicht in %s auf der SD-Karte.", "Este número no está en %s de la tarjeta SD."},  // src/ui/ui_heat.cpp:378
+{"Keine SD-Karte – die Fehlertexte liegen als Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "Sin tarjeta SD – los textos de error están en un archivo de la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:382
+{"Keine Fehlertext-Datei auf der SD-Karte (panel/truma-fehler-%s.txt).", "No hay archivo de textos de error en la tarjeta SD (panel/truma-fehler-%s.txt)."},  // src/ui/ui_heat.cpp:387
+{"Suche auf der SD-Karte …", "Buscando en la tarjeta SD …"},  // src/ui/ui_heat.cpp:442
+{"Suche konnte nicht gestartet werden.", "No se pudo iniciar la búsqueda."},  // src/ui/ui_heat.cpp:446
+{"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:474
+{"Entkoken starten?", ""},  // src/ui/ui_heat.cpp:575
+{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", ""},  // src/ui/ui_heat.cpp:576
+{"Starten", ""},  // src/ui/ui_heat.cpp:578
+{"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:621
+{"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:625
+{"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:625
+{"Entkoken", ""},  // src/ui/ui_heat.cpp:631
+{"Läuft – noch %d min", ""},  // src/ui/ui_heat.cpp:635
+{"45 min starten", ""},  // src/ui/ui_heat.cpp:639
+{"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:648
+{"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:649
+{"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:649
+{"3 kW", "3 kW"},  // src/ui/ui_heat.cpp:649
+{"Mix 900 W", "Mixto 900 W"},  // src/ui/ui_heat.cpp:658
+{"Mix 1800 W", "Mixto 1800 W"},  // src/ui/ui_heat.cpp:658
+{"Elektro 900 W", "Eléctrico 900 W"},  // src/ui/ui_heat.cpp:658
+{"Elektro 1800 W", "Eléctrico 1800 W"},  // src/ui/ui_heat.cpp:658
+{"Elektro aus", "Eléctrico apagado"},  // src/ui/ui_heat.cpp:663
+{"Innen ", "Interior"},  // src/ui/ui_heat.cpp:678
+{"   ·   Außen ", "   ·   Exterior"},  // src/ui/ui_heat.cpp:679
+{"   ·   Wasser ", "   ·   Agua"},  // src/ui/ui_heat.cpp:680
+{"   ·   Glykol ", "   ·   Glicol"},  // src/ui/ui_heat.cpp:681
+{"   ·   %.1f V", "   ·   %.1f V"},  // src/ui/ui_heat.cpp:684
+{"Diese Heizung ist nicht eingeschaltet (Weboberfläche: Gas/Heizung).", "Esta calefacción no está activada (interfaz web: Gas/Calefacción)."},  // src/ui/ui_heat.cpp:710
+{"Was bedeutet das?", "¿Qué significa esto?"},  // src/ui/ui_heat.cpp:768
 {"Zum Zurücksetzen lange drücken.", "Mantenga pulsado para restablecer."},  // src/ui/ui_heatpage.cpp:117
 {"Störung wird zurückgesetzt – die Combi ist dafür kurz aus.", "Restableciendo la avería – la Combi se apaga brevemente."},  // src/ui/ui_heatpage.cpp:122
 {"Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.", "No hay calefacción activada – configúrela en la interfaz web en Gas/Calefacción."},  // src/ui/ui_heatpage.cpp:256
@@ -2435,34 +2436,34 @@
 {"Füllstand", "Nivel"},  // src/ui/ui_main.cpp:1197
 {"Sensor-Batterie", "Batería del sensor"},  // src/ui/ui_main.cpp:1206
 {"%d von 3", "%d de 3"},  // src/ui/ui_main.cpp:1207
-{"Verbindung", "Conexión"},  // src/ui/ui_main.cpp:1222
-{"Modell", "Modelo"},  // src/ui/ui_main.cpp:1231
-{"WLAN: ", "WiFi: "},  // src/ui/ui_main.cpp:1335
-{"Passwort: ", "Contraseña: "},  // src/ui/ui_main.cpp:1335
-{"Einrichten im Browser:", "Configurar en el navegador:"},  // src/ui/ui_main.cpp:1342
-{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1349
-{"MQTT verbunden", "MQTT conectado"},  // src/ui/ui_main.cpp:1353
-{"MQTT nicht verbunden", "MQTT no conectado"},  // src/ui/ui_main.cpp:1353
-{"MQTT aus", "MQTT apagado"},  // src/ui/ui_main.cpp:1353
-{"  ·  raus ", "  ·  salida "},  // src/ui/ui_main.cpp:1499
-{"Ladestrom (max.)", "Corriente de carga (máx.)"},  // src/ui/ui_main.cpp:1512
-{"Netzstrom-Begrenzung", "Límite de corriente de red"},  // src/ui/ui_main.cpp:1512
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1526
-{"Fehler – nur Ausschalten", "Error – solo apagar"},  // src/ui/ui_main.cpp:1530
-{"Soll rechts (antippen: links)", "Objetivo derecha (tocar: izquierda)"},  // src/ui/ui_main.cpp:1531
-{"Soll links (antippen: rechts)", "Objetivo izquierda (tocar: derecha)"},  // src/ui/ui_main.cpp:1531
-{"innen ", "dentro "},  // src/ui/ui_main.cpp:1534
-{"jetzt ", "ahora "},  // src/ui/ui_main.cpp:1535
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "La calefacción informa de un error – solo se puede apagar."},  // src/ui/ui_main.cpp:1555
-{"Das ging nicht.", "No funcionó."},  // src/ui/ui_main.cpp:1591
-{"USB", ""},  // src/ui/ui_main.cpp:1650
-{"Geste %s, Datenseiten %d, Seite %d", "Gesto %s, páginas de datos %d, página %d"},  // src/ui/ui_main.cpp:1901
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Sin Wi-Fi: %s  –  toque para elegir una red"},  // src/ui/ui_main.cpp:2135
-{"Kein Schalter.", "No es un interruptor."},  // src/ui/ui_main.cpp:2381
-{"Nur Anzeige.", "Solo visualización."},  // src/ui/ui_main.cpp:2389
-{"Neues Zigbee-Gerät – Kachel angelegt.", "Nuevo dispositivo Zigbee – mosaico creado."},  // src/ui/ui_main.cpp:2686
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nuevos dispositivos Zigbee – mosaicos creados."},  // src/ui/ui_main.cpp:2686
-{"Dieses Gerät ist gerade nicht verfügbar.", "Este dispositivo no está disponible ahora."},  // src/ui/ui_main.cpp:2821
+{"Verbindung", "Conexión"},  // src/ui/ui_main.cpp:1223
+{"Modell", "Modelo"},  // src/ui/ui_main.cpp:1232
+{"WLAN: ", "WiFi: "},  // src/ui/ui_main.cpp:1336
+{"Passwort: ", "Contraseña: "},  // src/ui/ui_main.cpp:1336
+{"Einrichten im Browser:", "Configurar en el navegador:"},  // src/ui/ui_main.cpp:1343
+{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1350
+{"MQTT verbunden", "MQTT conectado"},  // src/ui/ui_main.cpp:1354
+{"MQTT nicht verbunden", "MQTT no conectado"},  // src/ui/ui_main.cpp:1354
+{"MQTT aus", "MQTT apagado"},  // src/ui/ui_main.cpp:1354
+{"  ·  raus ", "  ·  salida "},  // src/ui/ui_main.cpp:1500
+{"Ladestrom (max.)", "Corriente de carga (máx.)"},  // src/ui/ui_main.cpp:1513
+{"Netzstrom-Begrenzung", "Límite de corriente de red"},  // src/ui/ui_main.cpp:1513
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1527
+{"Fehler – nur Ausschalten", "Error – solo apagar"},  // src/ui/ui_main.cpp:1531
+{"Soll rechts (antippen: links)", "Objetivo derecha (tocar: izquierda)"},  // src/ui/ui_main.cpp:1532
+{"Soll links (antippen: rechts)", "Objetivo izquierda (tocar: derecha)"},  // src/ui/ui_main.cpp:1532
+{"innen ", "dentro "},  // src/ui/ui_main.cpp:1535
+{"jetzt ", "ahora "},  // src/ui/ui_main.cpp:1536
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "La calefacción informa de un error – solo se puede apagar."},  // src/ui/ui_main.cpp:1556
+{"Das ging nicht.", "No funcionó."},  // src/ui/ui_main.cpp:1592
+{"USB", ""},  // src/ui/ui_main.cpp:1651
+{"Geste %s, Datenseiten %d, Seite %d", "Gesto %s, páginas de datos %d, página %d"},  // src/ui/ui_main.cpp:1902
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "Sin Wi-Fi: %s  –  toque para elegir una red"},  // src/ui/ui_main.cpp:2136
+{"Kein Schalter.", "No es un interruptor."},  // src/ui/ui_main.cpp:2382
+{"Nur Anzeige.", "Solo visualización."},  // src/ui/ui_main.cpp:2390
+{"Neues Zigbee-Gerät – Kachel angelegt.", "Nuevo dispositivo Zigbee – mosaico creado."},  // src/ui/ui_main.cpp:2687
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "Nuevos dispositivos Zigbee – mosaicos creados."},  // src/ui/ui_main.cpp:2687
+{"Dieses Gerät ist gerade nicht verfügbar.", "Este dispositivo no está disponible ahora."},  // src/ui/ui_main.cpp:2822
 {"Sonntag", "Domingo"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Lunes"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Martes"},  // src/ui/ui_saver.cpp:33

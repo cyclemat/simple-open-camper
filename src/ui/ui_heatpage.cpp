@@ -343,7 +343,7 @@ static void build_controls(const TrumaHeatInfo &h) {
   lv_obj_t *r = ctl_line(c, true);
   ui_icon_button(r, ICON_LEFT, step_cb, (void *)(intptr_t)-1, GS(50));
   float t = !isnan(s_p.target) ? s_p.target : truma_heat_venting(h) ? h.vent_level : h.room_target;
-  std::string tt = truma_heat_venting(h) ? ui_vent_text((int)t) : ui_temp_text(t);
+  std::string tt = truma_heat_venting(h) ? ui_vent_text((int)t) : ui_heat_target_text(h, t);
   lv_obj_t *tl = ui_label(r, tt.c_str(), F_TITLE, isnan(s_p.target) ? C_TEXT : C_AMBER);
   lv_obj_set_style_min_width(tl, GS(110), 0);
   lv_obj_set_style_text_align(tl, LV_TEXT_ALIGN_CENTER, 0);
@@ -415,7 +415,7 @@ void ui_heatpage_update() {
   CombiExtra cx;
   bool combi = h.key == TRUMA_HEAT_KEY_CPPLUS && cpplus_is_combi() && combi_extra(cx) && cx.valid;
   lv_label_set_text(s_p.room_v, ui_temp_text(h.room_actual).c_str());
-  std::string rs = h.heat_on ? tr("Ziel ") + ui_temp_text(h.room_target)
+  std::string rs = h.heat_on ? tr("Ziel ") + ui_heat_target_text(h, h.room_target)
                              : std::string(h.aircon ? tr("Klima aus") : tr("Heizung aus"));
   if (h.heat_on && h.mode_count > 1 && h.heat_mode < h.mode_count) rs += std::string("  ·  ") + tr(h.mode_names[h.heat_mode]);
   if (truma_heat_venting(h)) rs = ui_vent_text(h.vent_level);

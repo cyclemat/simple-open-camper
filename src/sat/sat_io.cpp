@@ -1,6 +1,7 @@
 #include "sat_io.h"
 #include "../hymer.h"
 #include "sat_ir.h"
+#include "sat_trumac.h"
 #include <Preferences.h>
 #include <Wire.h>
 #include "sat_oled.h"
@@ -1140,6 +1141,10 @@ bool sat_io_mpu_pins(int &sda, int &scl) {
 
 String sat_io_pin_owner(int pin) {
   if (pin < 0) return "";
+  {
+    String tc = sat_trumac_owner(pin);   // Truma Trumatic C
+    if (!tc.isEmpty()) return tc;
+  }
 #if SAT_OLED
   if (pin == SAT_OLED_SDA || pin == SAT_OLED_SCL) return "OLED (I²C)";
 #endif
