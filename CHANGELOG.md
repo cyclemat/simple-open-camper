@@ -3,6 +3,23 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.37 – in Arbeit
+
+**Neu**
+- ⚖️ **Gasflaschen-Waage am Panel bedienen** (HX711 unter „Sensoren am Kabel“) *(Beta, ungetestet)*: Kachel der Waage
+  antippen öffnet ein Fenster mit Füllstand, Gasmenge, Gewicht und Leergewicht. **Flaschengröße** wählen (5, 8, 11,
+  33 kg oder eigene), **„Flasche gewechselt“** mit der neuen vollen Flasche drücken – das Panel misst das Gewicht und
+  merkt sich daraus das Leergewicht. Für eine angebrochene Flasche **„Leergewicht …“** von Hand eingeben (steht auf der
+  Flasche). Mehrere Waagen (z. B. zwei Flaschen) gehen – jede mit eigenen Pins und eigenem Fenster. Tara und
+  Kalibrieren bleiben in der Weboberfläche.
+  **Auch für Waagen an einem Satelliten:** Das Panel schickt den Befehl per MQTT, UDP oder RS485 (nicht über
+  Bluetooth), die neuen Werte kommen mit der nächsten Meldung des Satelliten. Panel **und** Satellit brauchen 0.2.37.
+
+**Behoben**
+- 📝 **Debug-Log: Speicher-Übersicht abgeschnitten** (Issue #12, Log von Maik): Die einmalige Übersicht „Interner RAM
+  beim Start“ und die Taskliste (rund 5 KB) liefen durch einen Zwischenpuffer von 1 KB – mitten in der Tabelle fehlten
+  Zeilen, die Zustandszeile meldete „… Zeichen verloren“. Der Block geht jetzt direkt ins Log. *(am Gerät ungetestet)*
+
 ## 0.2.36 – 2026-12-11
 
 **Neu**

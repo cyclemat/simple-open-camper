@@ -38,6 +38,7 @@ char *s_ring = nullptr;
 size_t s_ring_cfg = 8192, s_ring_sz = 0, s_ring_pos = 0;
 bool s_ring_full = false;
 std::string s_dir, s_file;
+std::string s_direct;   // dbglog_text(): laengere Bloecke, die der Zwischenpuffer (1-2 KB) nicht fasst
 
 const char *(*s_storage)() = nullptr;
 std::string (*s_status)() = nullptr;
@@ -230,15 +231,29 @@ void task(void *) {
     memcpy(s_take, s_stage, n);
     s_stage_n = 0;
     portEXIT_CRITICAL(&s_mux);
-    for (size_t i = 0; i < n; i++) {
-      char c = s_take[i];
-      if (c == '\r') continue;
-      if (line_start) {
-        out += stamp();
-        line_start = false;
+    auto feed = [&](const char *p, size_t len) {
+      for (size_t i = 0; i < len; i++) {
+        char c = p[i];
+        if (c == '\r') continue;
+        if (line_start) {
+          out += stamp();
+          line_start = false;
+        }
+        out += c;
+        if (c == '\n') line_start = true;
       }
-      out += c;
-      if (c == '\n') line_start = true;
+    };
+    feed(s_take, n);
+    std::string direct;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    direct.swap(s_direct);
+    xSemaphoreGive(s_lock);
+    if (!direct.empty()) {
+      if (!line_start) {
+        out += '\n';
+        line_start = true;
+      }
+      feed(direct.data(), direct.size());
     }
     uint32_t now = millis();
     if (now - t_status >= STATUS_MS) {
@@ -355,6 +370,7 @@ void stop() {
   s_ring_sz = s_ring_pos = 0;
   s_dir.clear();
   s_file.clear();
+  std::string().swap(s_direct);
   xSemaphoreGive(s_lock);
 }
 
@@ -395,6 +411,14 @@ void dbglog_set_status(std::string (*fn)()) { s_status = fn; }
 void dbglog_note(const char *text) {
   stage_write(text, strlen(text));
   stage_write("\n", 1);
+}
+
+void dbglog_text(const std::string &text) {
+  if (!s_run || !s_lock) return;
+  xSemaphoreTake(s_lock, portMAX_DELAY);
+  if (s_direct.size() + text.size() <= 16384) s_direct += text;
+  else s_lost += text.size();
+  xSemaphoreGive(s_lock);
 }
 
 std::string dbglog_ring() {

@@ -4,6 +4,8 @@
 #include "debug_cmd.h"
 #include <Arduino.h>
 #include <ctype.h>
+#include <stdarg.h>
+#include <string>
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
@@ -64,18 +66,31 @@ void debug_mark(const char *name) {
                          (uint32_t)(heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM) / 1024)};
 }
 
+// Ausgabe der Startschritte/Tasks: seriell (Befehl) oder gesammelt direkt ins Debug-Log (Block von ~5 KB passt nicht
+// in den Zwischenpuffer des Logs, dort gingen sonst Zeilen verloren)
+static std::string *s_sink = nullptr;
+static void outf(const char *fmt, ...) {
+  char b[192];
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(b, sizeof(b), fmt, ap);
+  va_end(ap);
+  if (s_sink) *s_sink += b;
+  else log_printf("%s", b);
+}
+
 static void print_boot() {
-  log_printf("\nInterner RAM beim Start (frei nach dem Schritt, Verbrauch des Schritts, Tiefstwert bis dahin):\n");
+  outf("\nInterner RAM beim Start (frei nach dem Schritt, Verbrauch des Schritts, Tiefstwert bis dahin):\n");
   uint32_t prev = 0;
   for (uint8_t i = 0; i < s_nmarks; i++) {
     const Mark &m = s_marks[i];
     long used = i ? (long)prev - (long)m.free_int : 0;
-    log_printf("  %6lu ms  %-14s frei %4u KB  Verbrauch %6ld B  Tiefstwert %4u KB  PSRAM-Tiefstwert %5u KB\n",
+    outf("  %6lu ms  %-14s frei %4u KB  Verbrauch %6ld B  Tiefstwert %4u KB  PSRAM-Tiefstwert %5u KB\n",
                (unsigned long)m.ms, m.name, (unsigned)(m.free_int / 1024), used, (unsigned)(m.min_int / 1024),
                (unsigned)m.min_ps);
     prev = m.free_int;
   }
-  log_printf("  jetzt              frei %4u KB, Tiefstwert %u KB\n\n",
+  outf("  jetzt              frei %4u KB, Tiefstwert %u KB\n\n",
              (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
              (unsigned)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024));
 }
@@ -86,13 +101,13 @@ static void print_tasks() {
   TaskStatus_t *t = (TaskStatus_t *)heap_caps_malloc(n * sizeof(TaskStatus_t), MALLOC_CAP_SPIRAM);
   if (!t) return;
   n = uxTaskGetSystemState(t, n, nullptr);
-  log_printf("\n%u Tasks (Reserve = nie benutzter Stack in Byte):\n", (unsigned)n);
+  outf("\n%u Tasks (Reserve = nie benutzter Stack in Byte):\n", (unsigned)n);
   for (UBaseType_t i = 0; i < n; i++) {
     int core = t[i].xCoreID == tskNO_AFFINITY ? -1 : (int)t[i].xCoreID;
-    log_printf("  %-16s Prio %2u  Kern %2d  Reserve %6u\n", t[i].pcTaskName, (unsigned)t[i].uxCurrentPriority, core,
+    outf("  %-16s Prio %2u  Kern %2d  Reserve %6u\n", t[i].pcTaskName, (unsigned)t[i].uxCurrentPriority, core,
                (unsigned)(t[i].usStackHighWaterMark * sizeof(StackType_t)));
   }
-  log_printf("\n");
+  outf("\n");
   heap_caps_free(t);
 }
 
@@ -523,7 +538,11 @@ void debug_poll() {
   s_was_on = on;
   if (on && !s_mem_done && millis() > 65000) {   // nach der Marke "nach 60 s" (main.cpp)
     s_mem_done = true;
+    std::string txt;
+    s_sink = &txt;
     print_boot();
     print_tasks();
+    s_sink = nullptr;
+    dbglog_text(txt);
   }
 }

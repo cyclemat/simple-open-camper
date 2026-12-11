@@ -472,6 +472,12 @@ bool panelsat_on_adv(const std::string &sender, const uint8_t *md, size_t len, i
         sp.hsat = x.p.hsat;
         sp.ct = x.p.ct;
       }
+      if (isnan(sp.sc_cap) && !isnan(x.p.sc_cap)) {   // Waagen-Daten kommen nur per MQTT/UDP: behalten
+        sp.sc_cap = x.p.sc_cap;
+        sp.sc_tare = x.p.sc_tare;
+        sp.sc_kg = x.p.sc_kg;
+        sp.sc_cal = x.p.sc_cal;
+      }
       x.p = sp;
       if (keep) x.p.on = on;
       else x.pending_ms = 0;
@@ -965,7 +971,7 @@ bool panelsat_dev_cmd(const std::string &key, const std::string &fields, std::st
   {
     Lock l;
     const Dev *x = dev_of_key(key);
-    if (!x || (x->type != SAT_T_BMS && x->type != SAT_T_HEAT) || x->sat.empty()) {
+    if (!x || (x->type != SAT_T_BMS && x->type != SAT_T_HEAT && x->type != SAT_T_SENSOR) || x->sat.empty()) {
       if (err) *err = tr("Gerät nicht gefunden.");
       return false;
     }
@@ -981,7 +987,8 @@ bool panelsat_dev_cmd(const std::string &key, const std::string &fields, std::st
     nonce = n.sw_nonce;
     has_nonce = n.has_nonce;
     memcpy(key16, s_key, 16);
-    json = std::string("{\"dev\":\"") + (x->type == SAT_T_BMS ? "bms" : "heat") + "\",\"id\":\"" + x->mac + "\"," + fields + "}";
+    json = std::string("{\"dev\":\"") + (x->type == SAT_T_BMS ? "bms" : x->type == SAT_T_SENSOR ? "sens" : "heat") + "\",\"id\":\"" +
+           x->mac + "\"," + fields + "}";
     if (n.mqtt_online == 1 && z2m_connected()) via |= 1;
     if ((x->via & VIA_UDP) && !ip.empty() && !ble.empty() && has_nonce) via |= 2;
     if ((x->via & VIA_RS485) && rs485_sat_online(sat)) via |= 4;

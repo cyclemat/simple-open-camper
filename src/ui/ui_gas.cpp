@@ -12,6 +12,7 @@
 #include "../z2m.h"
 #include <Arduino.h>
 #include <math.h>
+#include <algorithm>
 
 lv_color_t ui_gas_color(int pct) {
   if (pct >= 40) return C_GREEN;
@@ -490,3 +491,359 @@ void ui_gas_open(const std::string &key) {
   for (uint32_t i = 0; i < lv_obj_get_child_cnt(rm); i++) lv_obj_set_style_text_color(lv_obj_get_child(rm, i), C_RED, 0);
   ui_gas_update();
 }
+
+// ---------------------------------------------------------------- Gasflaschen-Waage (HX711 am Kabel, Beta)
+// Kachel eines HX711-Werts antippen – am Panel ("Sensoren am Kabel") oder an einem Satelliten: Inhalt, Flaschengroesse
+// waehlen, "Flasche gewechselt" (neue volle Flasche -> Leergewicht aus dem Gewicht) oder Leergewicht von Hand.
+// Satellit: Befehl {"dev":"sens","op":"bottle"} ueber MQTT/UDP/RS485 (nicht ueber Bluetooth), die Werte kommen mit
+// seiner naechsten Meldung. Tara/Kalibrieren bleibt in der Weboberflaeche (Panel bzw. Satellit).
+#include "../wsens.h"
+#if WITH_WSENS
+static const float SCALE_SIZES[] = {5, 8, 11, 33};
+static const int SCALE_N = sizeof(SCALE_SIZES) / sizeof(SCALE_SIZES[0]);
+
+struct ScaleDlg {
+  std::string key;
+  float custom = 0;   // Groesse ausserhalb der Liste (steht dann vor "Andere …")
+  float shown_cap = -1;   // Auswahl nur neu fuellen, wenn sich die Groesse aendert (sonst klappt die Liste zu)
+  lv_obj_t *ov = nullptr, *hdr_bg = nullptr, *hdr_icon = nullptr, *title = nullptr, *pct = nullptr, *bar = nullptr;
+  lv_obj_t *rows[4] = {nullptr};
+  lv_obj_t *dd = nullptr, *status = nullptr;
+};
+static ScaleDlg *s_sc = nullptr;
+
+static int scale_slot(const std::string &key) {
+  static const std::string pre = std::string(SATIO_KEY_PREFIX) + WSENS_SAT_ID + "/";
+  if (key.compare(0, pre.size(), pre) != 0) return -1;
+  SatPointKind k;
+  uint8_t idx;
+  if (!sat_point_parse(key.substr(pre.size()), k, idx) || k != SP_ANALOG) return -1;
+  return sat_sens_slot_of(idx);
+}
+
+// Waage am Panel (remote = false) oder an einem Satelliten (Werte aus dessen Meldung)
+static bool scale_get(const std::string &key, SensScale &o, bool *remote = nullptr) {
+  if (sat_sens_scale(scale_slot(key), o)) {
+    if (remote) *remote = false;
+    return true;
+  }
+  SatPoint p;
+  if (!panelsat_is_point_key(key) || !panelsat_point_get(key, p) || p.kind != SP_ANALOG || isnan(p.sc_cap)) return false;
+  o = SensScale();
+  o.name = p.name.c_str();
+  o.cal = p.sc_cal;
+  o.cap = p.sc_cap;
+  o.tare = isnan(p.sc_tare) ? 0 : p.sc_tare;
+  o.ok = p.ok && o.cal && !isnan(p.sc_kg);
+  o.total = o.ok ? p.sc_kg : NAN;
+  if (o.ok && o.cap > 0) {
+    o.net = o.total - o.tare;
+    o.pct = (int)lroundf(std::min(100.0f, std::max(0.0f, o.net / o.cap * 100)));
+  }
+  o.age_s = p.age_s;
+  o.status = p.status.c_str();
+  if (remote) *remote = true;
+  return true;
+}
+
+bool ui_scale_is_key(const std::string &key) {
+  SensScale s;
+  return scale_get(key, s);
+}
+
+static void sc_close() {
+  if (s_sc && s_sc->ov) lv_obj_del_async(s_sc->ov);
+}
+static void sc_delete_cb(lv_event_t *e) {
+  ScaleDlg *d = (ScaleDlg *)lv_event_get_user_data(e);
+  if (d == s_sc) s_sc = nullptr;
+  delete d;
+}
+static void sc_ov_click(lv_event_t *e) {
+  if (lv_event_get_target(e) == lv_event_get_current_target(e)) sc_close();
+}
+static void sc_close_cb(lv_event_t *) { sc_close(); }
+
+static float parse_kg(const std::string &t) {
+  std::string s = t;
+  for (auto &ch : s)
+    if (ch == ',') ch = '.';
+  return atof(s.c_str());
+}
+static std::string kg_plain(float kg) {   // "11" bzw. "13,5" (ohne Einheit, fuer Eingabefelder)
+  char b[16];
+  snprintf(b, sizeof(b), "%g", roundf(kg * 10) / 10);
+  for (char *p = b; *p; p++)
+    if (*p == '.') *p = ',';
+  return b;
+}
+
+static void sc_apply(const std::string &key, float cap, float tare, bool from_full) {
+  int slot = scale_slot(key);
+  SensScale s;
+  if (sat_sens_scale(slot, s)) {   // Waage am Panel
+    std::string err = sat_sens_bottle(slot, cap, tare, from_full).c_str();
+    ui_toast(err.empty() ? (from_full ? tr("Flasche übernommen – Leergewicht gemessen.") : tr("Gespeichert.")) : tr(err));
+  } else {   // Waage am Satelliten
+    if (!(cap > 0 && cap <= 100)) {
+      ui_toast(tr("Bitte die Füllmenge der Flasche in kg angeben"));
+      return;
+    }
+    char f[96];
+    snprintf(f, sizeof(f), "\"op\":\"bottle\",\"cap\":%.1f,\"tare\":%.1f,\"full\":%s", cap, tare,
+             from_full ? "true" : "false");
+    std::string err;
+    if (panelsat_dev_cmd(key, f, &err)) ui_toast(tr("An den Satelliten geschickt – die neuen Werte kommen mit seiner nächsten Meldung."));
+    else ui_toast(err.empty() ? tr("Der Satellit ist gerade nicht erreichbar.") : err.c_str());
+  }
+  ui_scale_update();
+}
+
+// Groessen fuer die Auswahl: feste Liste, eigene Groesse davor, zuletzt "Andere …"
+static std::string sc_options(float cap, float &custom, int &sel) {
+  std::string o;
+  sel = -1;
+  custom = 0;
+  int n = 0;
+  for (int i = 0; i < SCALE_N; i++, n++) {
+    if (fabsf(cap - SCALE_SIZES[i]) < 0.05f) sel = n;
+    o += kg_plain(SCALE_SIZES[i]) + "\xE2\x80\xAFkg\n";
+  }
+  if (cap > 0 && sel < 0) {
+    custom = cap;
+    sel = n++;
+    o += kg_plain(cap) + "\xE2\x80\xAFkg\n";
+  }
+  o += tr("Andere …");
+  if (sel < 0) sel = n;   // keine Groesse eingestellt
+  return o;
+}
+
+static void sc_size_cb(lv_event_t *e) {
+  if (!s_sc) return;
+  int sel = (int)lv_dropdown_get_selected(lv_event_get_target(e));
+  std::string key = s_sc->key;
+  float cap = sel < SCALE_N ? SCALE_SIZES[sel] : (sel == SCALE_N && s_sc->custom > 0 ? s_sc->custom : 0);
+  if (cap > 0) {
+    sc_apply(key, cap, -1, false);
+    return;
+  }
+  SensScale s;
+  scale_get(key, s);
+  InputOptions o;
+  o.title = tr("Füllmenge der Flasche (kg)");
+  o.hint = tr("Gasmenge einer vollen Flasche, z. B. 11. Steht auf der Flasche.");
+  o.initial = s.cap > 0 ? kg_plain(s.cap) : "";
+  o.numeric = true;
+  o.max_len = 5;
+  o.on_ok = [key](const std::string &t, bool) { sc_apply(key, parse_kg(t), -1, false); };
+  sc_close();
+  ui_input_open(o);
+}
+
+static void sc_swap_cb(lv_event_t *) {
+  if (!s_sc) return;
+  std::string key = s_sc->key;
+  SensScale s;
+  if (!scale_get(key, s)) return;
+  if (s.cap <= 0) {
+    ui_toast(tr("Bitte zuerst die Flaschengröße wählen."));
+    return;
+  }
+  if (!s.cal) {
+    ui_toast(tr("Waage noch nicht kalibriert – erst in der Weboberfläche „Tara“ und „Kalibrieren“"));
+    return;
+  }
+  float cap = s.cap;
+  char txt[200];
+  snprintf(txt, sizeof(txt),
+           tr("Steht die neue, volle %s-Flasche auf der Waage? Das Panel misst jetzt das Gewicht und merkt sich daraus "
+              "das Leergewicht."),
+           (kg_plain(cap) + "\xE2\x80\xAFkg").c_str());
+  ui_confirm(tr("Flasche gewechselt"), txt, tr("Übernehmen"), false, [key, cap] { sc_apply(key, cap, 0, true); });
+}
+
+static void sc_tare_cb(lv_event_t *) {
+  if (!s_sc) return;
+  std::string key = s_sc->key;
+  SensScale s;
+  if (!scale_get(key, s)) return;
+  if (s.cap <= 0) {
+    ui_toast(tr("Bitte zuerst die Flaschengröße wählen."));
+    return;
+  }
+  float cap = s.cap;
+  InputOptions o;
+  o.title = tr("Leergewicht der Flasche (kg)");
+  o.hint = tr("Steht auf der Flasche (z. B. „TG 14,5 kg“ oder „Leergewicht“). Für eine nicht ganz volle Flasche.");
+  o.initial = s.tare > 0 ? kg_plain(s.tare) : "";
+  o.numeric = true;
+  o.max_len = 5;
+  o.on_ok = [key, cap](const std::string &t, bool) {
+    float kg = parse_kg(t);
+    if (kg <= 0) {
+      ui_toast(tr("Bitte das Leergewicht in kg angeben."));
+      return;
+    }
+    sc_apply(key, cap, kg, false);
+  };
+  sc_close();
+  ui_input_open(o);
+}
+
+void ui_scale_update() {
+  if (!s_sc) return;
+  SensScale s;
+  bool remote = false;
+  if (!scale_get(s_sc->key, s, &remote)) {
+    sc_close();
+    return;
+  }
+  Layout lay = layout_get();
+  auto nm = lay.names.find(s_sc->key);
+  std::string name = nm != lay.names.end() && !nm->second.empty() ? nm->second
+                     : s.name.length()                            ? std::string(s.name.c_str())
+                                                                  : std::string(tr("Gasflasche"));
+  (lv_label_set_text)(s_sc->title, name.c_str());
+  bool has = s.pct >= 0;
+  lv_color_t col = has ? ui_gas_color(s.pct) : C_TEXT3;
+  lv_obj_set_style_bg_color(s_sc->hdr_bg, has ? col : C_FIELD, 0);
+  lv_obj_set_style_text_color(s_sc->hdr_icon, has ? C_INK : C_TEXT2, 0);
+  char b[48];
+  if (has) {
+    snprintf(b, sizeof(b), "%d\xE2\x80\xAF%%", s.pct);
+    lv_label_set_text(s_sc->pct, b);
+    lv_bar_set_value(s_sc->bar, s.pct, LV_ANIM_ON);
+    lv_obj_set_style_bg_color(s_sc->bar, col, LV_PART_INDICATOR);
+  } else {
+    lv_label_set_text(s_sc->pct, "–");
+    lv_bar_set_value(s_sc->bar, 0, LV_ANIM_OFF);
+  }
+  lv_label_set_text(s_sc->rows[0], !isnan(s.net) ? ui_kg_text(std::max(0.0f, s.net)).c_str() : "–");
+  lv_label_set_text(s_sc->rows[1], !isnan(s.total) ? ui_kg_text(s.total).c_str() : "–");
+  lv_label_set_text(s_sc->rows[2], s.cap > 0 ? ui_kg_text(s.tare).c_str() : "–");
+  lv_label_set_text(s_sc->rows[3], ui_age_text(s.age_s).c_str());
+  if (s.cap != s_sc->shown_cap) {
+    s_sc->shown_cap = s.cap;
+    int sel;
+    std::string opts = sc_options(s.cap, s_sc->custom, sel);
+    lv_dropdown_set_options(s_sc->dd, opts.c_str());
+    lv_dropdown_set_selected(s_sc->dd, sel);
+  }
+  std::string st;
+  if (!s.cal) st = tr("Waage noch nicht kalibriert: Weboberfläche → Einstellungen → Sensoren, „Tara“ ohne Last, dann ein bekanntes Gewicht auflegen und „Kalibrieren“.");
+  else if (s.cap <= 0) st = tr("Flaschengröße wählen, dann mit voller Flasche „Flasche gewechselt“ drücken.");
+  else if (!s.ok) st = s.status.c_str();
+  else if (s.net < -0.5f) st = tr("Weniger als das Leergewicht – keine Flasche auf der Waage?");
+  if (remote && st.empty()) st = std::string(tr("Waage am Satelliten: ")) + panelsat_via_text(s_sc->key);
+  lv_label_set_text(s_sc->status, st.c_str());
+}
+
+void ui_scale_open(const std::string &key) {
+  SensScale s;
+  if (!scale_get(key, s)) return;
+  if (s_sc) lv_obj_del(s_sc->ov);
+  ScaleDlg *d = s_sc = new ScaleDlg();
+  d->key = key;
+
+  d->ov = lv_obj_create(lv_layer_top());
+  ui_plain(d->ov);
+  lv_obj_set_size(d->ov, LV_HOR_RES, LV_VER_RES);
+  lv_obj_set_style_bg_color(d->ov, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(d->ov, LV_OPA_60, 0);
+  lv_obj_add_flag(d->ov, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(d->ov, sc_ov_click, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(d->ov, sc_delete_cb, LV_EVENT_DELETE, d);
+
+  int w = LV_HOR_RES < 640 ? LV_HOR_RES - 24 : 600;
+  lv_obj_t *card = lv_obj_create(d->ov);
+  ui_plain(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);   // 480 px hohe Panels: Karte scrollt statt abzuschneiden
+  lv_obj_set_size(card, w, LV_SIZE_CONTENT);
+  lv_obj_set_style_max_height(card, LV_VER_RES - 24, 0);
+  lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(card, C_CARD, 0);
+  lv_obj_set_style_radius(card, 26, 0);
+  lv_obj_set_style_border_width(card, 1, 0);
+  lv_obj_set_style_border_color(card, C_LINE, 0);
+  lv_obj_set_style_pad_all(card, 24, 0);
+  lv_obj_set_style_pad_row(card, 8, 0);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_center(card);
+
+  lv_obj_t *hdr = lv_obj_create(card);
+  ui_plain(hdr);
+  lv_obj_set_size(hdr, lv_pct(100), 64);
+  d->hdr_bg = lv_obj_create(hdr);
+  ui_plain(d->hdr_bg);
+  lv_obj_set_size(d->hdr_bg, 64, 64);
+  lv_obj_set_style_radius(d->hdr_bg, 20, 0);
+  lv_obj_set_style_bg_opa(d->hdr_bg, LV_OPA_COVER, 0);
+  d->hdr_icon = ui_icon(d->hdr_bg, ICON_GAS, F_ICON_M, C_TEXT2);
+  lv_obj_center(d->hdr_icon);
+  d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
+  lv_label_set_long_mode(d->title, LV_LABEL_LONG_DOT);
+  lv_obj_set_width(d->title, w - 48 - 64 - 20 - 72);
+  lv_obj_align(d->title, LV_ALIGN_LEFT_MID, 84, 0);
+  lv_obj_t *xb = ui_icon_button(hdr, ICON_CLOSE, sc_close_cb, nullptr, 56);
+  lv_obj_align(xb, LV_ALIGN_RIGHT_MID, 0, 0);
+
+  d->pct = ui_label(card, "", F_BIG, C_TEXT);
+  d->bar = lv_bar_create(card);
+  lv_obj_set_size(d->bar, lv_pct(100), 18);
+  lv_bar_set_range(d->bar, 0, 100);
+  lv_obj_set_style_bg_color(d->bar, C_FIELD, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(d->bar, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_radius(d->bar, 9, LV_PART_MAIN);
+  lv_obj_set_style_radius(d->bar, 9, LV_PART_INDICATOR);
+
+  lv_obj_t *grp = lv_obj_create(card);
+  ui_plain(grp);
+  lv_obj_set_size(grp, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(grp, LV_FLEX_FLOW_COLUMN);
+  const char *titles[4] = {"Gasmenge", "Gewicht auf der Waage", "Leergewicht der Flasche", "Letzte Messung"};
+  for (int i = 0; i < 4; i++) {
+    d->rows[i] = ui_row(grp, titles[i], "", nullptr, nullptr, false);
+    lv_obj_set_width(d->rows[i], 220);
+    lv_obj_set_height(lv_obj_get_parent(d->rows[i]), 44);
+  }
+
+  lv_obj_t *row = lv_obj_create(card);
+  ui_plain(row);
+  lv_obj_set_size(row, lv_pct(100), 56);
+  lv_obj_t *t = ui_label(row, "Flaschengröße", F_BODY, C_TEXT);
+  lv_obj_align(t, LV_ALIGN_LEFT_MID, 4, 0);
+  d->dd = lv_dropdown_create(row);
+  lv_obj_set_width(d->dd, 200);
+  lv_obj_set_style_text_font(d->dd, F_BODY, 0);
+  lv_obj_set_style_bg_color(d->dd, C_FIELD, 0);
+  lv_obj_set_style_border_width(d->dd, 0, 0);
+  lv_obj_set_style_radius(d->dd, 12, 0);
+  lv_obj_set_style_pad_ver(d->dd, 12, 0);
+  lv_obj_set_style_text_font(lv_dropdown_get_list(d->dd), F_BODY, 0);
+  lv_obj_set_style_bg_color(lv_dropdown_get_list(d->dd), C_CARD, 0);
+  lv_obj_align(d->dd, LV_ALIGN_RIGHT_MID, 0, 0);
+
+  d->status = ui_label(card, "", F_SMALL, C_TEXT2);
+  lv_label_set_long_mode(d->status, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(d->status, lv_pct(100));
+
+  lv_obj_t *btns = lv_obj_create(card);
+  ui_plain(btns);
+  lv_obj_set_size(btns, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_pad_top(btns, 8, 0);
+  lv_obj_set_style_pad_column(btns, 12, 0);
+  lv_obj_set_flex_flow(btns, LV_FLEX_FLOW_ROW);
+  ui_button(btns, ICON_REFRESH, "Flasche gewechselt", true, sc_swap_cb, nullptr);
+  ui_button(btns, ICON_PENCIL, "Leergewicht …", false, sc_tare_cb, nullptr);
+
+  ui_scale_update();
+  // erst nach dem Fuellen anmelden: lv_dropdown_set_selected loest kein VALUE_CHANGED aus, sicher ist sicher
+  lv_obj_add_event_cb(d->dd, sc_size_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+}
+#else
+bool ui_scale_is_key(const std::string &) { return false; }
+void ui_scale_open(const std::string &) {}
+void ui_scale_update() {}
+#endif

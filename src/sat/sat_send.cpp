@@ -2,6 +2,7 @@
 #include "sat_config.h"
 #include "sat_io.h"
 #include "sat_heat.h"
+#include "sat_sens.h"   // Befehl "Flasche gewechselt" an die Gasflaschen-Waage
 #include "../sat_proto.h"
 #include "../truma.h"
 #include "../mopeka.h"
@@ -186,6 +187,17 @@ static bool dev_cmd(JsonObjectConst d) {
   }
 #endif
   if (dev == "heat") ok = sat_heat_cmd(d);
+#if SAT_SENS
+  if (dev == "sens" && op == "bottle") {   // Gasflaschen-Waage: Flaschengroesse / Flasche gewechselt
+    SatPointKind k;
+    uint8_t idx;
+    if (sat_point_parse(id, k, idx) && k == SP_ANALOG) {
+      String e = sat_sens_bottle(sat_sens_slot_of(idx), d["cap"] | 0.0f, d["tare"] | -1.0f, d["full"] | false);
+      ok = e.isEmpty();
+      if (!ok) log_w("Flasche: %s", e.c_str());
+    }
+  }
+#endif
   log_i("Geraete-Befehl %s/%s %s: %s", dev.c_str(), id.c_str(), op.c_str(), ok ? "ausgefuehrt" : "abgelehnt");
   return ok;
 }

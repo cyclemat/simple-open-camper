@@ -1310,33 +1310,33 @@
 {"Neigung quer", "Tilt crosswise"},  // src/panelsat.cpp:175
 {"Schalter %d", "Switch %d"},  // src/panelsat.cpp:177
 {"Sensor", "Sensor"},  // src/panelsat.cpp:178
-{"Satellit", "Satellite"},  // src/panelsat.cpp:496
-{"UDP", "UDP"},  // src/panelsat.cpp:652
-{", UDP", ", UDP"},  // src/panelsat.cpp:652
-{", Bluetooth", ", Bluetooth"},  // src/panelsat.cpp:653
-{", RS485", ", RS485"},  // src/panelsat.cpp:654
-{"Satellit unbekannt.", "Unknown satellite."},  // src/panelsat.cpp:750
-{"Der Satellit ist gerade nicht erreichbar.", "The satellite is currently not reachable."},  // src/panelsat.cpp:780
-{"Senden fehlgeschlagen.", "Sending failed."},  // src/panelsat.cpp:798
-{"Dieses Licht kann das nicht.", "This light cannot do that."},  // src/panelsat.cpp:833
-{"Befehl zu lang.", "Command too long."},  // src/panelsat.cpp:990
-{"GX", "GX"},  // src/panelsat.cpp:1121
-{"Klemme", "Terminal"},  // src/panelsat.cpp:1225
-{" DI", " DI"},  // src/panelsat.cpp:1262
-{"nicht lesbar", "not readable"},  // src/panelsat.cpp:1269
-{" DO", " DO"},  // src/panelsat.cpp:1279
-{"Hobby ist gerade nicht verbunden.", "Hobby is not connected right now."},  // src/panelsat.cpp:1429
-{"Warm-/Kaltweiß", "Warm/cold white"},  // src/panelsat.cpp:1473
-{"RGB", "RGB"},  // src/panelsat.cpp:1473
-{"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby is not connected right now (main switch only via cable)."},  // src/panelsat.cpp:1560
-{"Der GX ist nicht verbunden oder das Relais steht nicht auf „manuell“.", "The GX is not connected or the relay is not set to \"manual\"."},  // src/panelsat.cpp:1566
-{"Hymer ist gerade nicht verbunden.", "Hymer is not connected right now."},  // src/panelsat.cpp:1573
-{"Klemme (Ein-/Ausgänge)", "Terminal (inputs/outputs)"},  // src/panelsat.cpp:1582
-{" (RS485)", " (RS485)"},  // src/panelsat.cpp:1588
-{" (HA)", " (HA)"},  // src/panelsat.cpp:1595
-{"Victron GX (MQTT)", "Victron GX (MQTT)"},  // src/panelsat.cpp:1606
-{"Hymer Connect (Bluetooth)", "Hymer Connect (Bluetooth)"},  // src/panelsat.cpp:1607
-{"Hobby (Bluetooth/CI-BUS)", "Hobby (Bluetooth/CI-BUS)"},  // src/panelsat.cpp:1608
+{"Satellit", "Satellite"},  // src/panelsat.cpp:502
+{"UDP", "UDP"},  // src/panelsat.cpp:658
+{", UDP", ", UDP"},  // src/panelsat.cpp:658
+{", Bluetooth", ", Bluetooth"},  // src/panelsat.cpp:659
+{", RS485", ", RS485"},  // src/panelsat.cpp:660
+{"Satellit unbekannt.", "Unknown satellite."},  // src/panelsat.cpp:756
+{"Der Satellit ist gerade nicht erreichbar.", "The satellite is currently not reachable."},  // src/panelsat.cpp:786
+{"Senden fehlgeschlagen.", "Sending failed."},  // src/panelsat.cpp:804
+{"Dieses Licht kann das nicht.", "This light cannot do that."},  // src/panelsat.cpp:839
+{"Befehl zu lang.", "Command too long."},  // src/panelsat.cpp:997
+{"GX", "GX"},  // src/panelsat.cpp:1128
+{"Klemme", "Terminal"},  // src/panelsat.cpp:1232
+{" DI", " DI"},  // src/panelsat.cpp:1269
+{"nicht lesbar", "not readable"},  // src/panelsat.cpp:1276
+{" DO", " DO"},  // src/panelsat.cpp:1286
+{"Hobby ist gerade nicht verbunden.", "Hobby is not connected right now."},  // src/panelsat.cpp:1436
+{"Warm-/Kaltweiß", "Warm/cold white"},  // src/panelsat.cpp:1480
+{"RGB", "RGB"},  // src/panelsat.cpp:1480
+{"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby is not connected right now (main switch only via cable)."},  // src/panelsat.cpp:1567
+{"Der GX ist nicht verbunden oder das Relais steht nicht auf „manuell“.", "The GX is not connected or the relay is not set to \"manual\"."},  // src/panelsat.cpp:1573
+{"Hymer ist gerade nicht verbunden.", "Hymer is not connected right now."},  // src/panelsat.cpp:1580
+{"Klemme (Ein-/Ausgänge)", "Terminal (inputs/outputs)"},  // src/panelsat.cpp:1589
+{" (RS485)", " (RS485)"},  // src/panelsat.cpp:1595
+{" (HA)", " (HA)"},  // src/panelsat.cpp:1602
+{"Victron GX (MQTT)", "Victron GX (MQTT)"},  // src/panelsat.cpp:1613
+{"Hymer Connect (Bluetooth)", "Hymer Connect (Bluetooth)"},  // src/panelsat.cpp:1614
+{"Hobby (Bluetooth/CI-BUS)", "Hobby (Bluetooth/CI-BUS)"},  // src/panelsat.cpp:1615
 {"WLAN ist am Panel aus – Satelliten lassen sich nur mit WLAN einrichten.", "Wi-Fi is off on the panel – satellites can only be set up with Wi-Fi."},  // src/panelsat_pair.cpp:117
 {"Am Panel ist noch kein Camp-WLAN eingerichtet.", "No campsite Wi-Fi set up on the panel yet."},  // src/panelsat_pair.cpp:119
 {"Es wird gerade schon ein Satellit eingerichtet.", "A satellite is already being set up."},  // src/panelsat_pair.cpp:149
@@ -1518,7 +1518,7 @@
 {"RV-C", "RV-C"},  // src/rvc.h:15
 {"SOC-SAT-PAIR-ENC", "SOC-SAT-PAIR-ENC"},  // src/sat_pair_crypto.h:82
 {"SOC-SAT-PAIR-MAC", "SOC-SAT-PAIR-MAC"},  // src/sat_pair_crypto.h:83
-{"SOC-FW-TAG:", ""},  // src/sat_proto.h:224
+{"SOC-FW-TAG:", ""},  // src/sat_proto.h:228
 {"nicht geprüft", "not checked"},  // src/sdcard.cpp:25
 {"kein Kartenleser", "no card reader"},  // src/sdcard.cpp:35
 {"Karte nicht lesbar (FAT32 oder exFAT nötig)", "Card not readable (FAT32 or exFAT required)"},  // src/sdcard.cpp:53
@@ -2197,49 +2197,71 @@
 {"Ausschalten", "Switch off"},  // src/ui/ui_ebpage.cpp:98
 {"Sonden widersprüchlich", "Probes contradict each other"},  // src/ui/ui_ebpage.cpp:137
 {"Kein E-Block eingerichtet – Einstellungen, E-Block (CBE) bzw. RS485 (Nordelettronica).", "No e-block set up – Settings, E-block (CBE) or RS485 (Nordelettronica)."},  // src/ui/ui_ebpage.cpp:171
-{"Zeitpunkt unbekannt", "Time unknown"},  // src/ui/ui_gas.cpp:32
-{"gerade eben", "just now"},  // src/ui/ui_gas.cpp:33
-{"vor %ld Min.", "%ld min ago"},  // src/ui/ui_gas.cpp:34
-{"vor %ld Std.", "%ld h ago"},  // src/ui/ui_gas.cpp:35
-{"vor %ld %s", "%ld %s ago"},  // src/ui/ui_gas.cpp:36
-{"Tag", "day"},  // src/ui/ui_gas.cpp:36
-{"Tagen", "days"},  // src/ui/ui_gas.cpp:36
-{"Truma LevelControl", "Truma LevelControl"},  // src/ui/ui_gas.cpp:46
-{"Mopeka ", "Mopeka "},  // src/ui/ui_gas.cpp:64
-{"Messung beim Satelliten angefordert.", "Measurement requested from the satellite."},  // src/ui/ui_gas.cpp:221
-{"Messen geht nur, wenn der Satellit per MQTT verbunden ist.", "Measuring only works when the satellite is connected via MQTT."},  // src/ui/ui_gas.cpp:222
-{"Messung angefordert. Der Sensor meldet sich nur alle paar Minuten – das kann etwas dauern.", "Measurement requested. The sensor only reports every few minutes – this can take a while."},  // src/ui/ui_gas.cpp:227
-{"Umbenennen", "Rename"},  // src/ui/ui_gas.cpp:238
-{"Der Name gilt nur für dieses Panel. Leer lassen für den Namen vom Satelliten.", "The name only applies to this panel. Leave empty for the satellite's name."},  // src/ui/ui_gas.cpp:240
-{"Name gespeichert.", "Name saved."},  // src/ui/ui_gas.cpp:246
-{"Tank umbenennen", "Rename tank"},  // src/ui/ui_gas.cpp:253
-{"Gasflasche umbenennen", "Rename gas bottle"},  // src/ui/ui_gas.cpp:253
-{"Zum Beispiel „Frischwasser“.", "For example “Fresh water”."},  // src/ui/ui_gas.cpp:254
-{"Zum Beispiel „Flasche links“ oder „Reserve“.", "For example “Left bottle” or “Reserve”."},  // src/ui/ui_gas.cpp:254
-{"Sensor entfernen?", "Remove sensor?"},  // src/ui/ui_gas.cpp:270
-{"Das Panel wertet diesen Sensor dann nicht mehr aus. Die Kachel bleibt leer, bis du sie im Editor entfernst.", "The panel will no longer read this sensor. The tile stays empty until you remove it in the editor."},  // src/ui/ui_gas.cpp:270
-{"Entfernen", "Remove"},  // src/ui/ui_gas.cpp:271
-{"Füllhöhe bei leer (mm)", "Level when empty (mm)"},  // src/ui/ui_gas.cpp:283
-{"Sensor misst von oben: Abstand zur Oberfläche, wenn der Tank leer ist – also etwa die Tankhöhe.", "Sensor measures from the top: distance to the surface when the tank is empty – roughly the tank height."},  // src/ui/ui_gas.cpp:284
-{"Messwert, wenn die Flasche leer ist. Bei Gasflaschen meist 38 mm.", "Reading when the bottle is empty. Usually 38 mm for gas bottles."},  // src/ui/ui_gas.cpp:285
-{"Füllhöhe bei voll (mm)", "Level when full (mm)"},  // src/ui/ui_gas.cpp:292
-{"Abstand zur Oberfläche, wenn der Tank voll ist.", "Distance to the surface when the tank is full."},  // src/ui/ui_gas.cpp:293
-{"Messwert bei voller Flasche (bei Gas: 80 % Füllung).", "Reading with a full bottle (gas: 80 % filled)."},  // src/ui/ui_gas.cpp:293
-{"Gasmenge bei voll (kg)", "Gas amount when full (kg)"},  // src/ui/ui_gas.cpp:300
-{"Inhalt bei voll (Liter)", "Capacity when full (litres)"},  // src/ui/ui_gas.cpp:300
-{"0 = keine Menge anzeigen, nur Prozent.", "0 = don't show an amount, percent only."},  // src/ui/ui_gas.cpp:301
-{"Gespeichert.", "Saved."},  // src/ui/ui_gas.cpp:312
-{"Flasche", "Bottle"},  // src/ui/ui_gas.cpp:374
-{"Eigene Werte …", "Custom values …"},  // src/ui/ui_gas.cpp:378
-{"Dieser Sensor ist nicht mehr eingerichtet.", "This sensor is no longer set up."},  // src/ui/ui_gas.cpp:398
-{"Gasmenge", "Gas amount"},  // src/ui/ui_gas.cpp:464
-{"Akku des Sensors", "Sensor battery"},  // src/ui/ui_gas.cpp:464
-{"Temperatur am Sensor", "Temperature at sensor"},  // src/ui/ui_gas.cpp:464
-{"Messqualität", "Measurement quality"},  // src/ui/ui_gas.cpp:464
-{"Letzter Empfang", "Last received"},  // src/ui/ui_gas.cpp:465
-{"Letzte Messung", "Last measurement"},  // src/ui/ui_gas.cpp:465
-{"Füllhöhe", "Fill height"},  // src/ui/ui_gas.cpp:465
-{"Jetzt messen", "Measure now"},  // src/ui/ui_gas.cpp:488
+{"Zeitpunkt unbekannt", "Time unknown"},  // src/ui/ui_gas.cpp:33
+{"gerade eben", "just now"},  // src/ui/ui_gas.cpp:34
+{"vor %ld Min.", "%ld min ago"},  // src/ui/ui_gas.cpp:35
+{"vor %ld Std.", "%ld h ago"},  // src/ui/ui_gas.cpp:36
+{"vor %ld %s", "%ld %s ago"},  // src/ui/ui_gas.cpp:37
+{"Tag", "day"},  // src/ui/ui_gas.cpp:37
+{"Tagen", "days"},  // src/ui/ui_gas.cpp:37
+{"Truma LevelControl", "Truma LevelControl"},  // src/ui/ui_gas.cpp:47
+{"Mopeka ", "Mopeka "},  // src/ui/ui_gas.cpp:65
+{"Messung beim Satelliten angefordert.", "Measurement requested from the satellite."},  // src/ui/ui_gas.cpp:222
+{"Messen geht nur, wenn der Satellit per MQTT verbunden ist.", "Measuring only works when the satellite is connected via MQTT."},  // src/ui/ui_gas.cpp:223
+{"Messung angefordert. Der Sensor meldet sich nur alle paar Minuten – das kann etwas dauern.", "Measurement requested. The sensor only reports every few minutes – this can take a while."},  // src/ui/ui_gas.cpp:228
+{"Umbenennen", "Rename"},  // src/ui/ui_gas.cpp:239
+{"Der Name gilt nur für dieses Panel. Leer lassen für den Namen vom Satelliten.", "The name only applies to this panel. Leave empty for the satellite's name."},  // src/ui/ui_gas.cpp:241
+{"Name gespeichert.", "Name saved."},  // src/ui/ui_gas.cpp:247
+{"Tank umbenennen", "Rename tank"},  // src/ui/ui_gas.cpp:254
+{"Gasflasche umbenennen", "Rename gas bottle"},  // src/ui/ui_gas.cpp:254
+{"Zum Beispiel „Frischwasser“.", "For example “Fresh water”."},  // src/ui/ui_gas.cpp:255
+{"Zum Beispiel „Flasche links“ oder „Reserve“.", "For example “Left bottle” or “Reserve”."},  // src/ui/ui_gas.cpp:255
+{"Sensor entfernen?", "Remove sensor?"},  // src/ui/ui_gas.cpp:271
+{"Das Panel wertet diesen Sensor dann nicht mehr aus. Die Kachel bleibt leer, bis du sie im Editor entfernst.", "The panel will no longer read this sensor. The tile stays empty until you remove it in the editor."},  // src/ui/ui_gas.cpp:271
+{"Entfernen", "Remove"},  // src/ui/ui_gas.cpp:272
+{"Füllhöhe bei leer (mm)", "Level when empty (mm)"},  // src/ui/ui_gas.cpp:284
+{"Sensor misst von oben: Abstand zur Oberfläche, wenn der Tank leer ist – also etwa die Tankhöhe.", "Sensor measures from the top: distance to the surface when the tank is empty – roughly the tank height."},  // src/ui/ui_gas.cpp:285
+{"Messwert, wenn die Flasche leer ist. Bei Gasflaschen meist 38 mm.", "Reading when the bottle is empty. Usually 38 mm for gas bottles."},  // src/ui/ui_gas.cpp:286
+{"Füllhöhe bei voll (mm)", "Level when full (mm)"},  // src/ui/ui_gas.cpp:293
+{"Abstand zur Oberfläche, wenn der Tank voll ist.", "Distance to the surface when the tank is full."},  // src/ui/ui_gas.cpp:294
+{"Messwert bei voller Flasche (bei Gas: 80 % Füllung).", "Reading with a full bottle (gas: 80 % filled)."},  // src/ui/ui_gas.cpp:294
+{"Gasmenge bei voll (kg)", "Gas amount when full (kg)"},  // src/ui/ui_gas.cpp:301
+{"Inhalt bei voll (Liter)", "Capacity when full (litres)"},  // src/ui/ui_gas.cpp:301
+{"0 = keine Menge anzeigen, nur Prozent.", "0 = don't show an amount, percent only."},  // src/ui/ui_gas.cpp:302
+{"Gespeichert.", "Saved."},  // src/ui/ui_gas.cpp:313
+{"Flasche", "Bottle"},  // src/ui/ui_gas.cpp:375
+{"Eigene Werte …", "Custom values …"},  // src/ui/ui_gas.cpp:379
+{"Dieser Sensor ist nicht mehr eingerichtet.", "This sensor is no longer set up."},  // src/ui/ui_gas.cpp:399
+{"Gasmenge", "Gas amount"},  // src/ui/ui_gas.cpp:465
+{"Akku des Sensors", "Sensor battery"},  // src/ui/ui_gas.cpp:465
+{"Temperatur am Sensor", "Temperature at sensor"},  // src/ui/ui_gas.cpp:465
+{"Messqualität", "Measurement quality"},  // src/ui/ui_gas.cpp:465
+{"Letzter Empfang", "Last received"},  // src/ui/ui_gas.cpp:466
+{"Letzte Messung", "Last measurement"},  // src/ui/ui_gas.cpp:466
+{"Füllhöhe", "Fill height"},  // src/ui/ui_gas.cpp:466
+{"Jetzt messen", "Measure now"},  // src/ui/ui_gas.cpp:489
+{"Flasche übernommen – Leergewicht gemessen.", "Bottle applied – empty weight measured."},  // src/ui/ui_gas.cpp:586
+{"Bitte die Füllmenge der Flasche in kg angeben", "Please enter the bottle capacity in kg"},  // src/ui/ui_gas.cpp:589
+{"An den Satelliten geschickt – die neuen Werte kommen mit seiner nächsten Meldung.", "Sent to the satellite – the new values arrive with its next report."},  // src/ui/ui_gas.cpp:596
+{"Andere …", "Other …"},  // src/ui/ui_gas.cpp:617
+{"Füllmenge der Flasche (kg)", "Bottle capacity (kg)"},  // src/ui/ui_gas.cpp:634
+{"Gasmenge einer vollen Flasche, z. B. 11. Steht auf der Flasche.", "Gas in a full bottle, e.g. 11. It is printed on the bottle."},  // src/ui/ui_gas.cpp:635
+{"Bitte zuerst die Flaschengröße wählen.", "Please choose the bottle size first."},  // src/ui/ui_gas.cpp:650
+{"Waage noch nicht kalibriert – erst in der Weboberfläche „Tara“ und „Kalibrieren“", "Scale not calibrated yet – first use “Tare” and “Calibrate” in the web interface"},  // src/ui/ui_gas.cpp:654
+{"Steht die neue, volle %s-Flasche auf der Waage? Das Panel misst jetzt das Gewicht und merkt sich daraus das Leergewicht.", "Is the new, full %s bottle on the scale? The panel now measures the weight and works out the empty weight from it."},  // src/ui/ui_gas.cpp:660
+{"Flasche gewechselt", "Bottle changed"},  // src/ui/ui_gas.cpp:663
+{"Übernehmen", "Apply"},  // src/ui/ui_gas.cpp:663
+{"Leergewicht der Flasche (kg)", "Empty weight of the bottle (kg)"},  // src/ui/ui_gas.cpp:677
+{"Steht auf der Flasche (z. B. „TG 14,5 kg“ oder „Leergewicht“). Für eine nicht ganz volle Flasche.", "Printed on the bottle (e.g. “TG 14.5 kg” or “tare weight”). For a bottle that is not completely full."},  // src/ui/ui_gas.cpp:678
+{"Bitte das Leergewicht in kg angeben.", "Please enter the empty weight in kg."},  // src/ui/ui_gas.cpp:685
+{"Waage noch nicht kalibriert: Weboberfläche → Einstellungen → Sensoren, „Tara“ ohne Last, dann ein bekanntes Gewicht auflegen und „Kalibrieren“.", "Scale not calibrated yet: web interface → Settings → Sensors, “Tare” without load, then place a known weight and “Calibrate”."},  // src/ui/ui_gas.cpp:734
+{"Flaschengröße wählen, dann mit voller Flasche „Flasche gewechselt“ drücken.", "Choose the bottle size, then press “Bottle changed” with a full bottle."},  // src/ui/ui_gas.cpp:735
+{"Weniger als das Leergewicht – keine Flasche auf der Waage?", "Less than the empty weight – no bottle on the scale?"},  // src/ui/ui_gas.cpp:737
+{"Waage am Satelliten: ", "Scale on satellite: "},  // src/ui/ui_gas.cpp:738
+{"Gewicht auf der Waage", "Weight on the scale"},  // src/ui/ui_gas.cpp:805
+{"Leergewicht der Flasche", "Empty weight of the bottle"},  // src/ui/ui_gas.cpp:805
+{"Flaschengröße", "Bottle size"},  // src/ui/ui_gas.cpp:815
+{"Leergewicht …", "Empty weight …"},  // src/ui/ui_gas.cpp:839
 {"Cerbo GX", "Cerbo GX"},  // src/ui/ui_gxov.cpp:52
 {"von", "of"},  // src/ui/ui_gxov.cpp:56
 {"Restzeit über 10 Tage", "Time left over 10 days"},  // src/ui/ui_gxov.cpp:224
@@ -2272,7 +2294,6 @@
 {"Einstellung ändern?", "Change setting?"},  // src/ui/ui_gxov.cpp:1228
 {"Ändern", "Change"},  // src/ui/ui_gxov.cpp:1228
 {"Abbrechen", "Cancel"},  // src/ui/ui_gxov.cpp:1354
-{"Übernehmen", "Apply"},  // src/ui/ui_gxov.cpp:1356
 {"Der GX liefert für diese Seite (noch) keine Werte.", "The GX does not provide values for this page (yet)."},  // src/ui/ui_gxov.cpp:1426
 {"Keine Verbindung zum Cerbo GX.", "No connection to the Cerbo GX."},  // src/ui/ui_gxov.cpp:1427
 {"Kein Cerbo GX eingerichtet. Die Einstellungen des GX gibt es nur mit Verbindung zum GX – einrichten in den Panel-Einstellungen unter Victron, Cerbo GX.", "No Cerbo GX set up. The GX settings are only available with a connection to the GX – set it up in the panel settings under Victron, Cerbo GX."},  // src/ui/ui_gxov.cpp:1489
@@ -2383,65 +2404,65 @@
 {"Drücken", "Press"},  // src/ui/ui_main.cpp:306
 {"Sonden %d/%d", "Probes %d/%d"},  // src/ui/ui_main.cpp:356
 {"Sonden unplausibel", "Probes implausible"},  // src/ui/ui_main.cpp:358
-{"Der Satellit meldet diesen Anschluss gerade nicht.", "The satellite is currently not reporting this connection."},  // src/ui/ui_main.cpp:461
-{"Gesendet.", "Sent."},  // src/ui/ui_main.cpp:474
-{" entriegeln?", " – unlock?"},  // src/ui/ui_main.cpp:478
-{"Entriegeln", "Unlock"},  // src/ui/ui_main.cpp:479
-{"Keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker."},  // src/ui/ui_main.cpp:707
-{"  \xC2\xB7  ", ""},  // src/ui/ui_main.cpp:941
-{" \xC2\xB7 ", ""},  // src/ui/ui_main.cpp:941
-{"Noch keine Geräte – zuerst Victron, Cerbo GX, Gas oder Akkus einrichten.", "No devices yet – first set up Victron, Cerbo GX, gas or batteries."},  // src/ui/ui_main.cpp:1025
-{"Noch keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker yet."},  // src/ui/ui_main.cpp:1027
-{"Geräte wurden verteilt. Feinschliff im Browser-Editor.", "Devices have been arranged. Fine-tune in the browser editor."},  // src/ui/ui_main.cpp:1032
-{"Willkommen", "Welcome"},  // src/ui/ui_main.cpp:1055
-{"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Connect the panel to your Wi-Fi (where the Cerbo GX is). Victron devices, gas bottles and batteries via Bluetooth also work without Wi-Fi."},  // src/ui/ui_main.cpp:1057
-{"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Connect the panel to your camp Wi-Fi – or let it open its own Wi-Fi for your Zigbee hub in router mode."},  // src/ui/ui_main.cpp:1060
-{"Kein MQTT-Broker eingerichtet", "No MQTT broker set up"},  // src/ui/ui_main.cpp:1066
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address, switch on the built-in broker or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1069
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1072
-{"Panel-WLAN ist bereit", "Panel Wi-Fi is ready"},  // src/ui/ui_main.cpp:1079
-{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Connect the SMHUB Nano in its Wi-Fi menu to “%s”, password %s. The panel finds the MQTT broker on it automatically. Status: %s"},  // src/ui/ui_main.cpp:1081
-{"Noch keine Geräte auf dem Panel", "No devices on the panel yet"},  // src/ui/ui_main.cpp:1088
-{"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Set up Victron devices, the Cerbo GX, gas bottles or batteries – as soon as they deliver values, their tiles appear by themselves. Arrange them in the browser editor."},  // src/ui/ui_main.cpp:1091
-{"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Arrange them in the browser: http://%s/ – or let all lights and switches be placed automatically."},  // src/ui/ui_main.cpp:1094
-{"Diese Seite ist leer", "This page is empty"},  // src/ui/ui_main.cpp:1101
-{"Zieh im Editor unter http://%s/ Geräte auf diese Seite.", "Drag devices onto this page in the editor at http://%s/."},  // src/ui/ui_main.cpp:1102
-{"Netzwerk einrichten", "Set up network"},  // src/ui/ui_main.cpp:1118
-{"MQTT einrichten", "Set up MQTT"},  // src/ui/ui_main.cpp:1120
-{"Akkus", "Batteries"},  // src/ui/ui_main.cpp:1125
-{"Automatisch anordnen", "Arrange automatically"},  // src/ui/ui_main.cpp:1127
-{"Adresse anzeigen", "Show address"},  // src/ui/ui_main.cpp:1128
-{"Füllstand", "Level"},  // src/ui/ui_main.cpp:1193
-{"Sensor-Batterie", "Sensor battery"},  // src/ui/ui_main.cpp:1202
-{"%d von 3", "%d of 3"},  // src/ui/ui_main.cpp:1203
-{"Verbindung", "Connection"},  // src/ui/ui_main.cpp:1218
-{"Modell", "Model"},  // src/ui/ui_main.cpp:1227
-{"WLAN: ", "Wi-Fi:"},  // src/ui/ui_main.cpp:1331
-{"Passwort: ", "Password:"},  // src/ui/ui_main.cpp:1331
-{"Einrichten im Browser:", "Set up in the browser:"},  // src/ui/ui_main.cpp:1338
-{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1345
-{"MQTT verbunden", "MQTT connected"},  // src/ui/ui_main.cpp:1349
-{"MQTT nicht verbunden", "MQTT not connected"},  // src/ui/ui_main.cpp:1349
-{"MQTT aus", "MQTT off"},  // src/ui/ui_main.cpp:1349
-{"  ·  raus ", "  ·  out"},  // src/ui/ui_main.cpp:1495
-{"Ladestrom (max.)", "Charging current (max.)"},  // src/ui/ui_main.cpp:1508
-{"Netzstrom-Begrenzung", "Input current limit"},  // src/ui/ui_main.cpp:1508
-{"E%d", "E%d"},  // src/ui/ui_main.cpp:1522
-{"Fehler – nur Ausschalten", "Error – switch off only"},  // src/ui/ui_main.cpp:1526
-{"Soll rechts (antippen: links)", "Set right (tap: left)"},  // src/ui/ui_main.cpp:1527
-{"Soll links (antippen: rechts)", "Set left (tap: right)"},  // src/ui/ui_main.cpp:1527
-{"innen ", "inside "},  // src/ui/ui_main.cpp:1530
-{"jetzt ", "now "},  // src/ui/ui_main.cpp:1531
-{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "The heater reports an error – it can only be switched off."},  // src/ui/ui_main.cpp:1551
-{"Das ging nicht.", "That did not work."},  // src/ui/ui_main.cpp:1587
-{"USB", ""},  // src/ui/ui_main.cpp:1646
-{"Geste %s, Datenseiten %d, Seite %d", "Gesture %s, data pages %d, page %d"},  // src/ui/ui_main.cpp:1897
-{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "No Wi-Fi: %s  –  tap to choose a network"},  // src/ui/ui_main.cpp:2131
-{"Kein Schalter.", "No switch."},  // src/ui/ui_main.cpp:2377
-{"Nur Anzeige.", "Display only."},  // src/ui/ui_main.cpp:2385
-{"Neues Zigbee-Gerät – Kachel angelegt.", "New Zigbee device – tile created."},  // src/ui/ui_main.cpp:2682
-{"Neue Zigbee-Geräte – Kacheln angelegt.", "New Zigbee devices – tiles created."},  // src/ui/ui_main.cpp:2682
-{"Dieses Gerät ist gerade nicht verfügbar.", "This device is currently not available."},  // src/ui/ui_main.cpp:2816
+{"Der Satellit meldet diesen Anschluss gerade nicht.", "The satellite is currently not reporting this connection."},  // src/ui/ui_main.cpp:465
+{"Gesendet.", "Sent."},  // src/ui/ui_main.cpp:478
+{" entriegeln?", " – unlock?"},  // src/ui/ui_main.cpp:482
+{"Entriegeln", "Unlock"},  // src/ui/ui_main.cpp:483
+{"Keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker."},  // src/ui/ui_main.cpp:711
+{"  \xC2\xB7  ", ""},  // src/ui/ui_main.cpp:945
+{" \xC2\xB7 ", ""},  // src/ui/ui_main.cpp:945
+{"Noch keine Geräte – zuerst Victron, Cerbo GX, Gas oder Akkus einrichten.", "No devices yet – first set up Victron, Cerbo GX, gas or batteries."},  // src/ui/ui_main.cpp:1029
+{"Noch keine Verbindung zum MQTT-Broker.", "No connection to the MQTT broker yet."},  // src/ui/ui_main.cpp:1031
+{"Geräte wurden verteilt. Feinschliff im Browser-Editor.", "Devices have been arranged. Fine-tune in the browser editor."},  // src/ui/ui_main.cpp:1036
+{"Willkommen", "Welcome"},  // src/ui/ui_main.cpp:1059
+{"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Connect the panel to your Wi-Fi (where the Cerbo GX is). Victron devices, gas bottles and batteries via Bluetooth also work without Wi-Fi."},  // src/ui/ui_main.cpp:1061
+{"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Connect the panel to your camp Wi-Fi – or let it open its own Wi-Fi for your Zigbee hub in router mode."},  // src/ui/ui_main.cpp:1064
+{"Kein MQTT-Broker eingerichtet", "No MQTT broker set up"},  // src/ui/ui_main.cpp:1070
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address, switch on the built-in broker or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1073
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1076
+{"Panel-WLAN ist bereit", "Panel Wi-Fi is ready"},  // src/ui/ui_main.cpp:1083
+{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Connect the SMHUB Nano in its Wi-Fi menu to “%s”, password %s. The panel finds the MQTT broker on it automatically. Status: %s"},  // src/ui/ui_main.cpp:1085
+{"Noch keine Geräte auf dem Panel", "No devices on the panel yet"},  // src/ui/ui_main.cpp:1092
+{"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Set up Victron devices, the Cerbo GX, gas bottles or batteries – as soon as they deliver values, their tiles appear by themselves. Arrange them in the browser editor."},  // src/ui/ui_main.cpp:1095
+{"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Arrange them in the browser: http://%s/ – or let all lights and switches be placed automatically."},  // src/ui/ui_main.cpp:1098
+{"Diese Seite ist leer", "This page is empty"},  // src/ui/ui_main.cpp:1105
+{"Zieh im Editor unter http://%s/ Geräte auf diese Seite.", "Drag devices onto this page in the editor at http://%s/."},  // src/ui/ui_main.cpp:1106
+{"Netzwerk einrichten", "Set up network"},  // src/ui/ui_main.cpp:1122
+{"MQTT einrichten", "Set up MQTT"},  // src/ui/ui_main.cpp:1124
+{"Akkus", "Batteries"},  // src/ui/ui_main.cpp:1129
+{"Automatisch anordnen", "Arrange automatically"},  // src/ui/ui_main.cpp:1131
+{"Adresse anzeigen", "Show address"},  // src/ui/ui_main.cpp:1132
+{"Füllstand", "Level"},  // src/ui/ui_main.cpp:1197
+{"Sensor-Batterie", "Sensor battery"},  // src/ui/ui_main.cpp:1206
+{"%d von 3", "%d of 3"},  // src/ui/ui_main.cpp:1207
+{"Verbindung", "Connection"},  // src/ui/ui_main.cpp:1222
+{"Modell", "Model"},  // src/ui/ui_main.cpp:1231
+{"WLAN: ", "Wi-Fi:"},  // src/ui/ui_main.cpp:1335
+{"Passwort: ", "Password:"},  // src/ui/ui_main.cpp:1335
+{"Einrichten im Browser:", "Set up in the browser:"},  // src/ui/ui_main.cpp:1342
+{"Tailscale: ", "Tailscale: "},  // src/ui/ui_main.cpp:1349
+{"MQTT verbunden", "MQTT connected"},  // src/ui/ui_main.cpp:1353
+{"MQTT nicht verbunden", "MQTT not connected"},  // src/ui/ui_main.cpp:1353
+{"MQTT aus", "MQTT off"},  // src/ui/ui_main.cpp:1353
+{"  ·  raus ", "  ·  out"},  // src/ui/ui_main.cpp:1499
+{"Ladestrom (max.)", "Charging current (max.)"},  // src/ui/ui_main.cpp:1512
+{"Netzstrom-Begrenzung", "Input current limit"},  // src/ui/ui_main.cpp:1512
+{"E%d", "E%d"},  // src/ui/ui_main.cpp:1526
+{"Fehler – nur Ausschalten", "Error – switch off only"},  // src/ui/ui_main.cpp:1530
+{"Soll rechts (antippen: links)", "Set right (tap: left)"},  // src/ui/ui_main.cpp:1531
+{"Soll links (antippen: rechts)", "Set left (tap: right)"},  // src/ui/ui_main.cpp:1531
+{"innen ", "inside "},  // src/ui/ui_main.cpp:1534
+{"jetzt ", "now "},  // src/ui/ui_main.cpp:1535
+{"Die Heizung meldet einen Fehler – nur Ausschalten ist möglich.", "The heater reports an error – it can only be switched off."},  // src/ui/ui_main.cpp:1555
+{"Das ging nicht.", "That did not work."},  // src/ui/ui_main.cpp:1591
+{"USB", ""},  // src/ui/ui_main.cpp:1650
+{"Geste %s, Datenseiten %d, Seite %d", "Gesture %s, data pages %d, page %d"},  // src/ui/ui_main.cpp:1901
+{"Kein WLAN: %s  –  antippen, um ein Netz zu wählen", "No Wi-Fi: %s  –  tap to choose a network"},  // src/ui/ui_main.cpp:2135
+{"Kein Schalter.", "No switch."},  // src/ui/ui_main.cpp:2381
+{"Nur Anzeige.", "Display only."},  // src/ui/ui_main.cpp:2389
+{"Neues Zigbee-Gerät – Kachel angelegt.", "New Zigbee device – tile created."},  // src/ui/ui_main.cpp:2686
+{"Neue Zigbee-Geräte – Kacheln angelegt.", "New Zigbee devices – tiles created."},  // src/ui/ui_main.cpp:2686
+{"Dieses Gerät ist gerade nicht verfügbar.", "This device is currently not available."},  // src/ui/ui_main.cpp:2821
 {"Sonntag", "Sunday"},  // src/ui/ui_saver.cpp:33
 {"Montag", "Monday"},  // src/ui/ui_saver.cpp:33
 {"Dienstag", "Tuesday"},  // src/ui/ui_saver.cpp:33
@@ -3176,4 +3197,8 @@
 {"DC-Energiezaehler", "DC energy meter"},
 {"Reifen", "Tyre"},
 {"Der Steckplatz ist dem BT-Modul zugewiesen – erst das BT-Modul ausschalten oder andere Pins wählen", "The slot is assigned to the BT module – switch the BT module off first or choose other pins"},
+{"Zu wenig Gewicht für eine volle Flasche dieser Größe – steht sie auf der Waage?", "Too little weight for a full bottle of this size – is it on the scale?"},
+{"Leergewicht zu groß", "Empty weight too large"},
+{"Noch kein Messwert – Anschluss prüfen", "No reading yet – check the wiring"},
+{"Sensor unbekannt", "Unknown sensor"},
 // clang-format on

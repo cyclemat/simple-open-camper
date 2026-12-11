@@ -455,6 +455,10 @@ static void sio_paint(TileUi &t, bool force) {
 }
 
 static void sio_click(const std::string &key, bool long_press) {
+  if (!long_press && ui_scale_is_key(key)) {   // Gasflaschen-Waage (HX711 am Kabel): Flaschengroesse, Flasche gewechselt
+    ui_scale_open(key);
+    return;
+  }
   SatPoint p;
   if (!panelsat_point_get(key, p)) {
 #if WITH_SATELLITES
@@ -2756,6 +2760,7 @@ void ui_loop() {
       ui_settings_tick_hymer();                // Status, Kopplung und Werte von Hymer Connect
       tiles_update(false);
       ui_gas_update();
+      ui_scale_update();
       ui_vic_update();
       ui_settings_tick_sat();
     }

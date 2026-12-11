@@ -39,6 +39,21 @@
 #define SENS_IDX_BASE 10    // Werte: analog11 … (Steckplatz*4 + Wert, Panel bis analog74); analog1–4 = eigene Analogeingaenge
 #define SENS_TANK_BASE 4    // Tanks: tank5 … (Panel bis tank20; tank1–4 = Tanks mit Sonden)
 
+// Gasflaschen-Waage (HX711): Zustand fuer das Fenster am Panel. pct -1 = keine Flaschengroesse eingestellt.
+struct SensScale {
+  String name;
+  bool cal = false;          // kalibriert (Tara + bekanntes Gewicht)
+  bool ok = false;           // Messwert vorhanden
+  float total = NAN;         // Gewicht auf der Waage (kg)
+  float net = NAN;           // Inhalt = Gewicht - Leergewicht (nur mit Flaschengroesse)
+  float cap = 0, tare = 0;   // Fuellmenge voll, Leergewicht der Flasche (kg)
+  int pct = -1;
+  int32_t age_s = -1;
+  String status;
+};
+// Steckplatz zu einem Wert-Punkt "analog<idx>" der Sensoren am Kabel (-1 = kein Sensorwert)
+inline int sat_sens_slot_of(uint8_t idx) { return idx > SENS_IDX_BASE ? (idx - SENS_IDX_BASE - 1) / 4 : -1; }
+
 #if SAT_SENS
 void sat_sens_begin();
 void sat_sens_loop();
@@ -47,6 +62,10 @@ void sat_sens_points(std::vector<SatPoint> &out);
 void sat_sens_json(JsonObject o);                    // Einstellungen, Typen und Live-Werte fuer die Weboberflaeche
 String sat_sens_set(JsonObjectConst o);              // "" = gespeichert, sonst Fehlertext
 String sat_sens_action(JsonObjectConst o);           // Tara, Kalibrieren, voll/leer uebernehmen, Zaehler zuruecksetzen
+bool sat_sens_scale(int slot, SensScale &out);       // false = in diesem Steckplatz keine HX711-Waage
+// Flasche gewechselt bzw. Groesse geaendert: cap = Fuellmenge (kg). from_full = neue Flasche ist voll -> Leergewicht
+// aus dem jetzt gemessenen Gewicht; sonst tare = Leergewicht (kg, < 0 = bisheriges behalten). "" = gespeichert.
+String sat_sens_bottle(int slot, float cap, float tare, bool from_full);
 // Belegte GPIOs (fuer die Pruefung in sat_io): pin, Bezeichnung, braucht Ausgang, braucht Analog
 void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &f);
 bool sat_sens_any();                                 // mindestens ein Sensor eingerichtet
@@ -74,5 +93,7 @@ inline void sat_sens_points(std::vector<SatPoint> &) {}
 inline void sat_sens_json(JsonObject) {}
 inline String sat_sens_set(JsonObjectConst) { return "Diese Firmware hat keine Zusatzsensoren"; }
 inline String sat_sens_action(JsonObjectConst) { return "Diese Firmware hat keine Zusatzsensoren"; }
+inline bool sat_sens_scale(int, SensScale &) { return false; }
+inline String sat_sens_bottle(int, float, float, bool) { return "Diese Firmware hat keine Zusatzsensoren"; }
 inline void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &) {}
 #endif

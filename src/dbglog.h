@@ -33,6 +33,7 @@ bool dbglog_on();
 void dbglog_set(bool on);                         // speichern und sofort an- bzw. ausschalten
 void dbglog_set_status(std::string (*fn)());      // Zusatz fuer die Zustandszeile (z. B. "MQTT verbunden · …")
 void dbglog_note(const char *text);               // eigene Zeile ins Log (z. B. "Debug-Log eingeschaltet")
+void dbglog_text(const std::string &text);        // laengerer Text direkt ins Log (am Zwischenpuffer vorbei)
 std::string dbglog_ring();                        // Inhalt des Ringpuffers (aelteste Zeile zuerst)
 std::string dbglog_dir();                         // Ordner der Dateien ("" = keine)
 std::string dbglog_current();                     // Name der aktuellen Datei
@@ -50,6 +51,7 @@ inline bool dbglog_on() { return false; }
 inline void dbglog_set(bool) {}
 inline void dbglog_set_status(std::string (*)()) {}
 inline void dbglog_note(const char *) {}
+inline void dbglog_text(const std::string &) {}
 inline std::string dbglog_ring() { return std::string(); }
 inline std::string dbglog_dir() { return std::string(); }
 inline std::string dbglog_current() { return std::string(); }

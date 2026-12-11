@@ -71,6 +71,10 @@ std::string ui_kg_text(float kg);
 std::string ui_age_text(int32_t age_s);
 std::string ui_gas_label(const Layout &lay, const GasView &g);
 std::vector<ControlView> ui_arrange_items();   // Zigbee-Geraete + Gasflaschen fuer "automatisch anordnen"
+// Gasflaschen-Waage (HX711 unter "Sensoren am Kabel"): Fenster mit Flaschengroesse und "Flasche gewechselt"
+bool ui_scale_is_key(const std::string &key);
+void ui_scale_open(const std::string &key);
+void ui_scale_update();
 
 // ui_heat.cpp (Truma-Heizung: CP Plus per LIN, iNet X per Bluetooth)
 bool ui_heat_get(const std::string &key, TrumaHeatInfo &out);

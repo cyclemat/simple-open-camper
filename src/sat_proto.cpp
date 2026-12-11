@@ -219,6 +219,12 @@ void sat_to_json(JsonObject o, const SatPoint &p) {
       o["sat"] = p.hsat;
     }
   }
+  if (!isnan(p.sc_cap)) {   // Gasflaschen-Waage
+    o["scap"] = roundf(p.sc_cap * 10) / 10;
+    if (!isnan(p.sc_tare)) o["stare"] = roundf(p.sc_tare * 10) / 10;
+    if (!isnan(p.sc_kg)) o["skg"] = roundf(p.sc_kg * 100) / 100;
+    o["scal"] = p.sc_cal;
+  }
   if (!p.status.empty()) o["status"] = p.status;
   o["age"] = p.age_s;
 }
@@ -272,6 +278,10 @@ void sat_from_json(JsonObjectConst o, SatPoint &p) {
   p.hue = (int16_t)std::max(-1, std::min(359, (int)(o["hue"] | -1)));
   p.hsat = (int8_t)std::max(-1, std::min(100, (int)(o["sat"] | -1)));
   p.ct = (int16_t)std::max(-1, std::min(1000, (int)(o["ct"] | -1)));
+  p.sc_cap = o["scap"].is<float>() ? o["scap"].as<float>() : NAN;
+  p.sc_tare = o["stare"].is<float>() ? o["stare"].as<float>() : NAN;
+  p.sc_kg = o["skg"].is<float>() ? o["skg"].as<float>() : NAN;
+  p.sc_cal = o["scal"] | false;
   p.status = o["status"] | "";
   p.age_s = o["age"] | -1;
 }

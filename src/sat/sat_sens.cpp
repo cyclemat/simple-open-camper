@@ -1723,6 +1723,12 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       p.value = p.ok ? roundf(s.v[j] / st) * st : NAN;
       if (!p.ok) p.status = s.status.c_str();
       p.age_s = age;
+      if (c.type == ST_HX711) {   // Gasflaschen-Waage: fuer das Fenster am Panel ("Flasche gewechselt")
+        p.sc_cap = c.d;
+        p.sc_tare = c.c;
+        p.sc_cal = c.a != 0;
+        p.sc_kg = s.ok && c.a && !isnan(s.raw) ? (s.raw - c.b) / c.a : NAN;
+      }
       out.push_back(p);
     }
   }
@@ -1835,6 +1841,52 @@ String sat_sens_action(JsonObjectConst o) {
   } else {
     return "Unbekannte Aktion";
   }
+  cfg_save();
+  measure(i);
+  s_ver++;
+  return "";
+}
+
+bool sat_sens_scale(int i, SensScale &o) {
+  if (i < 0 || i >= SAT_SENS_MAX) return false;
+  Lock l;
+  const Cfg &c = s_all.s[i];
+  if (c.type != ST_HX711) return false;
+  const State &s = s_st[i];
+  o.name = c.name;
+  o.cal = c.a != 0;
+  o.cap = c.d;
+  o.tare = c.c;
+  o.ok = s.ok && o.cal && !isnan(s.raw);
+  o.total = o.ok ? (s.raw - c.b) / c.a : NAN;
+  o.net = o.ok && c.d > 0 ? s.v[0] : NAN;
+  o.pct = o.ok && c.d > 0 && !isnan(s.v[1]) ? (int)lroundf(s.v[1]) : -1;
+  o.age_s = s.ms ? (int32_t)((millis() - s.ms) / 1000) : -1;
+  o.status = s.status;
+  return true;
+}
+
+String sat_sens_bottle(int i, float cap, float tare, bool from_full) {
+  if (i < 0 || i >= SAT_SENS_MAX) return "Sensor unbekannt";
+  if (!(cap > 0 && cap <= 100)) return "Bitte die Füllmenge der Flasche in kg angeben";
+  Lock l;
+  Cfg &c = s_all.s[i];
+  if (c.type != ST_HX711) return "Sensor unbekannt";
+  if (from_full) {
+    if (!c.a) return "Waage noch nicht kalibriert – erst in der Weboberfläche „Tara“ und „Kalibrieren“";
+    measure(i);   // frisch messen: die neue Flasche steht gerade erst drauf
+    const State &s = s_st[i];
+    if (!s.ok || isnan(s.raw)) return "Noch kein Messwert – Anschluss prüfen";
+    float t = (s.raw - c.b) / c.a - cap;
+    if (t < 0.5f) return "Zu wenig Gewicht für eine volle Flasche dieser Größe – steht sie auf der Waage?";
+    tare = t;
+  } else if (tare < 0) {
+    tare = c.c;
+  } else if (tare > 100) {
+    return "Leergewicht zu groß";
+  }
+  c.d = cap;
+  c.c = roundf(tare * 10) / 10;
   cfg_save();
   measure(i);
   s_ver++;
