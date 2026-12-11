@@ -14,6 +14,10 @@
 #include <math.h>
 
 static const int32_t STALE_S = 120;  // so lange ohne Paket gilt ein Geraet als nicht erreichbar
+// Klimasensoren (BTHome, Ruuvi, SwitchBot) senden oft nur alle paar Minuten (Xiaomi mit BTHome z. B. alle 5 min) –
+// mit 120 s standen sie die meiste Zeit auf "kein Empfang" (Victron-Beta #15)
+static const int32_t STALE_CLIMATE_S = 900;
+static int32_t stale_s(const VictronInfo &v) { return v.kind == VIC_CLIMATE ? STALE_CLIMATE_S : STALE_S; }
 
 bool ui_vic_get(const std::string &key, VictronInfo &out) {
   if (victron_get(key, out)) return true;   // Panel-Bluetooth und Cerbo GX
@@ -119,7 +123,7 @@ static std::string cm_bare(float v) {
 VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
   VicTileText t;
   t.accent = C_TEXT3;
-  t.stale = v.has && (v.age_s < 0 || v.age_s > STALE_S);
+  t.stale = v.has && (v.age_s < 0 || v.age_s > stale_s(v));
   if (!v.has) {
     t.value = "…";
     t.sub = v.status;
@@ -311,7 +315,7 @@ VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
 
 std::string ui_vic_summary(const VictronInfo &v) {
   if (!v.has) return v.status;
-  if (v.age_s < 0 || v.age_s > STALE_S) return "kein Empfang";
+  if (v.age_s < 0 || v.age_s > stale_s(v)) return "kein Empfang";
   switch (v.kind) {
     case VIC_SOLAR: return ui_num(v.pv_w, 0, "W") + ", " + ui_num(v.bat_v, 2, "V") + ", " + victron_state_text(v.state);
     case VIC_SHUNT:

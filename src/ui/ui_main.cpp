@@ -640,17 +640,19 @@ static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, 
     lv_obj_align(tu.sub, LV_ALIGN_TOP_LEFT, 50, t.h / 2 + 2);
     lv_obj_align(tu.pct, LV_ALIGN_RIGHT_MID, -14, 0);
   } else {
-    int pad = tu.big ? 18 : 14;
+    // Raster (Freenove 320x240, Kachel ~151x104): weniger Rand, Name und Zeile tiefer – sonst liegt der Name unter
+    // dem Symbol (Victron-Beta #15)
+    int pad = tu.big ? 18 : (UI_GRID > 1 ? 10 : 14);
     lv_obj_align(tu.icon, LV_ALIGN_TOP_LEFT, pad, pad - 2);
     lv_obj_align(tu.pct, LV_ALIGN_TOP_RIGHT, -pad, pad - 4);
     lv_obj_set_width(tu.name, t.w - 2 * pad);
-    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, -16);
-    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad, -38);
+    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -9 : -16);
+    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -29 : -38);
   }
   if (vic || heat || sio) {
     // Victron-/Heizungszeilen koennen lang werden ("Wiederholte Absorption · 13,4 V")
     lv_label_set_long_mode(tu.sub, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(tu.sub, tu.small ? t.w - 64 - 70 : t.w - 2 * (tu.big ? 18 : 14));
+    lv_obj_set_width(tu.sub, tu.small ? t.w - 64 - 70 : t.w - 2 * (tu.big ? 18 : (UI_GRID > 1 ? 10 : 14)));
     lv_obj_set_height(tu.sub, lv_font_get_line_height(F_SMALL));   // eine Zeile, sonst bricht sie um und ueberdeckt den Namen
   }
   size_t idx = s_tiles.size();
@@ -886,11 +888,11 @@ static void create_tile(const Tile &t) {
     lv_obj_align(tu.name, LV_ALIGN_TOP_LEFT, 50, t.h / 2 - 24);
     lv_obj_align(tu.sub, LV_ALIGN_TOP_LEFT, 50, t.h / 2 + 2);
   } else {
-    int pad = tu.big ? 18 : 14;
+    int pad = tu.big ? 18 : (UI_GRID > 1 ? 10 : 14);   // Raster: wie create_gas_tile, Balken bleibt ganz unten
     lv_obj_align(tu.icon, LV_ALIGN_TOP_LEFT, pad, pad - 2);
     lv_obj_set_width(tu.name, t.w - 2 * pad);
-    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, -16);
-    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad, -38);
+    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -13 : -16);
+    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -33 : -38);
     if (t.h >= 100) {
       tu.track = lv_obj_create(o);
       ui_plain(tu.track);
@@ -917,9 +919,10 @@ static void create_tile(const Tile &t) {
 // Name und Unterzeile auf eine Zeile kuerzen, Zeichen fuer Zeichen mit "…" am Ende. LVGL kuerzt mit LONG_DOT erst
 // nach dem Umbruch: ohne feste Hoehe bricht der Name in eine zweite Zeile um und schiebt sich ueber Symbol und Wert,
 // mit fester Hoehe endet die Zeile am Wortende ("Externe…" statt "Externe Steue…"). Auf kleinen Displays (Freenove
-// 320x240, 2x2-Raster) faellt das auf (Victron-Beta #15). Runde Displays haben eigene Regeln (round_fit).
+// 320x240, 2x2-Raster) faellt das auf (Victron-Beta #15). Runde Displays haben eigene Regeln (round_fit), das
+// Raster (UI_GRID) nutzt die normalen Kacheln und kuerzt deshalb hier mit.
 static void fit_line(lv_obj_t *l) {
-#if UI_ROUND
+#if UI_ROUND && UI_GRID <= 1
   (void)l;
 #else
   if (!l) return;
@@ -933,9 +936,20 @@ static void fit_line(lv_obj_t *l) {
   lv_point_t sz;
   lv_txt_get_size(&sz, txt, f, ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
   if (sz.x <= w) return;
+  std::string s(txt);
+  // zuerst die breiten Trenner "  ·  " schmal machen – oft passt dann alles ("13,77 V · −45 W" statt "13,77 V · …")
+  static const std::string WIDE = "  \xC2\xB7  ", NARROW = " \xC2\xB7 ";
+  bool narrowed = false;
+  for (size_t p; (p = s.find(WIDE)) != std::string::npos; narrowed = true) s.replace(p, WIDE.size(), NARROW);
+  if (narrowed) {
+    lv_txt_get_size(&sz, s.c_str(), f, ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    if (sz.x <= w) {
+      (lv_label_set_text)(l, s.c_str());   // Text ist schon uebersetzt
+      return;
+    }
+  }
   lv_font_glyph_dsc_t g;
   const char *dots = lv_font_get_glyph_dsc(f, &g, 0x2026, 0) ? "\xE2\x80\xA6" : "...";
-  std::string s(txt);
   while (!s.empty()) {
     size_t n = s.size() - 1;
     while (n > 0 && ((uint8_t)s[n] & 0xC0) == 0x80) n--;   // nie ein halbes UTF-8-Zeichen stehen lassen
@@ -1373,7 +1387,29 @@ static void round_data_click(lv_event_t *) {
   ui_main_rebuild();
 }
 
+// Datenseite: grosser Wert so gross wie moeglich, aber in der Breite – lange Texte ("vor 3 Min., Signal schwach")
+// liefen in F_BIG ueber drei Zeilen unten aus dem Bild (Victron-Beta #15). Notfalls F_BODY mit Umbruch.
+static void rd_fit_value(lv_obj_t *l) {
+  if (!l) return;
+  lv_coord_t maxw = lv_obj_get_style_width(l, LV_PART_MAIN);
+  const lv_font_t *f = F_BODY;
+  for (const lv_font_t *c : {F_BIG, F_TITLE}) {
+    lv_point_t sz;
+    lv_txt_get_size(&sz, lv_label_get_text(l), c, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    if (sz.x <= maxw) {
+      f = c;
+      break;
+    }
+  }
+  if (lv_obj_get_style_text_font(l, 0) != f) lv_obj_set_style_text_font(l, f, 0);
+}
+
 static void round_data(const std::string &name, const RoundRows &rows) {
+  // Raster (320x240): UI_RS rechnet nach der kurzen Seite (240 px) – Bezeichnung und Wert bekaemen nur 2/3 der
+  // Breite ("Netzstrom (230 V)" brach um). Dort die ganze Breite nehmen.
+  const int WN = UI_GRID > 1 ? LCD_H_RES - 16 : UI_RS(220);
+  const int WL = UI_GRID > 1 ? LCD_H_RES - 16 : UI_RS(260);
+  const int WV = UI_GRID > 1 ? LCD_H_RES - 16 : UI_RS(290);
   lv_obj_t *pg = lv_obj_create(s_content);
   ui_plain(pg);
   lv_obj_set_size(pg, LCD_H_RES, LCD_V_RES);
@@ -1383,22 +1419,25 @@ static void round_data(const std::string &name, const RoundRows &rows) {
   lv_obj_t *n = ui_label(pg, "", F_SMALL, C_TEXT2);
   (lv_label_set_text)(n, name.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(n, UI_RS(220));
+  lv_obj_set_width(n, WN);
+  if (UI_GRID > 1) lv_obj_set_height(n, lv_font_get_line_height(F_SMALL));   // eine Zeile
   lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(n, LV_ALIGN_TOP_MID, 0, UI_RS(62));
   s_rd_lab = ui_label(pg, "", F_BODY, C_TEXT2);
   lv_label_set_long_mode(s_rd_lab, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(s_rd_lab, UI_RS(260));
+  lv_obj_set_width(s_rd_lab, WL);
+  if (UI_GRID > 1) lv_obj_set_height(s_rd_lab, lv_font_get_line_height(F_BODY));
   lv_obj_set_style_text_align(s_rd_lab, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(s_rd_lab, LV_ALIGN_CENTER, 0, UI_RS(-46));
   s_rd_val = ui_label(pg, "", F_BIG, C_TEXT);
   lv_label_set_long_mode(s_rd_val, LV_LABEL_LONG_WRAP);
-  lv_obj_set_width(s_rd_val, UI_RS(290));
+  lv_obj_set_width(s_rd_val, WV);
   lv_obj_set_style_text_align(s_rd_val, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(s_rd_val, LV_ALIGN_TOP_MID, 0, LCD_V_RES / 2 - UI_RS(18));
   const auto &row = rows[s_rd - 1];
   (lv_label_set_text)(s_rd_lab, row.first.c_str());   // schon uebersetzt
   (lv_label_set_text)(s_rd_val, row.second.c_str());
+  rd_fit_value(s_rd_val);
 }
 
 
@@ -1689,6 +1728,7 @@ static void round_data_refresh() {
   if (s_rd > 0 && s_rd_val) {
     (lv_label_set_text)(s_rd_lab, rows[s_rd - 1].first.c_str());
     (lv_label_set_text)(s_rd_val, rows[s_rd - 1].second.c_str());
+    rd_fit_value(s_rd_val);
   }
 }
 

@@ -24,6 +24,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   nicht gibt). Jetzt „3,350–3,352 V · 2 mV“. Ebenso repariert: „…“ und „ %“ bei Geräten aus MQTT (Rollo, Lüfter).
 - 🧩 **Automatisch anordnen auf 800×480** (Waveshare 7″/4.3B, CrowPanel 5″): 4 Kacheln je Reihe statt 3 – rechts
   blieb ein Viertel des Bildschirms leer. Gilt für neu angeordnete Seiten; vorhandene Layouts bleiben, wie sie sind.
+- 🖥️ **Freenove 2,8″ (2×2-Raster), Victron-Beta Issue #15** *(am Gerät ungetestet)*:
+  - Unterzeilen wurden wortweise gekürzt: Die Akku-Kachel zeigte „13,77 V · …“ statt der (negativen) Leistung, das
+    Thermometer „86 % · Tür…“. Jetzt werden zuerst die Trenner schmaler, dann wird Zeichen für Zeichen gekürzt (auf
+    allen Panels mit Kacheln).
+  - Das Symbol lag über dem Namen (z. B. Ladegerät „Hero Charger“). Der Name sitzt jetzt tiefer, der Rand ist schmaler.
+  - Datenseiten: Bezeichnungen wie „Netzstrom (230 V)“ brachen um, lange Werte wie „vor 3 Min., Signal schwach“
+    liefen unten aus dem Bild. Jetzt gilt die volle Breite, und der Wert wird bei Bedarf kleiner.
+- 🌐 **Live-Ansicht beim Freenove:** Antippen jeder Kachel öffnete immer die Werte der ersten Kachel links oben.
+- 🌡️ **Klimasensoren (BTHome, Ruuvi, SwitchBot) zeigten zwischendurch „kein Empfang“:** Viele senden nur alle paar
+  Minuten (z. B. Xiaomi mit BTHome alle 5 min). Als „kein Empfang“ gelten sie jetzt erst nach 15 min ohne Wert
+  (vorher 2 min).
 
 ## 0.2.35 – 2026-12-10
 

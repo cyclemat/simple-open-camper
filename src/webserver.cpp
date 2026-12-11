@@ -668,7 +668,7 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["vendor"] = "Victron";
     o["kind"] = "victron";
     o["vtype"] = vic_type(v.kind);
-    o["online"] = v.has && v.age_s >= 0 && v.age_s < 120;
+    o["online"] = v.has && v.age_s >= 0 && v.age_s < (v.kind == VIC_CLIMATE ? 900 : 120);   // Klimasensoren senden selten
     vic_state(o["state"].to<JsonObject>(), v);
   }
   // Akkus mit BMS (Bluetooth): wie ein Batteriewaechter
@@ -751,7 +751,7 @@ static esp_err_t h_devices(httpd_req_t *req) {
       o["kind"] = "victron";
       o["vtype"] = vic_type(v.kind);
       o["sat"] = panelsat_via_text(v.key);
-      o["online"] = v.has && v.age_s >= 0 && v.age_s < 120;
+      o["online"] = v.has && v.age_s >= 0 && v.age_s < (v.kind == VIC_CLIMATE ? 900 : 120);   // Klimasensoren senden selten
       vic_state(o["state"].to<JsonObject>(), v);
     }
   }

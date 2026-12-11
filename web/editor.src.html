@@ -2937,7 +2937,10 @@ let liveHold = null;
 function liveKeyAt(el) {
   const tEl = el.closest('.tile');
   if (!tEl) return null;
-  if (ROUND) { const a = roundList(), c = a[S.rIdx || 0]; return c ? S.layout.pages[c.pi].tiles[c.ti].key : null; }
+  if (ROUND) {   // Raster (Freenove): die angetippte Kachel (data-r), nicht die erste des Bildschirms (Victron-Beta #15)
+    const a = roundList(), rEl = RGRID ? tEl.closest('[data-r]') : null, c = a[rEl ? +rEl.dataset.r : (S.rIdx || 0)];
+    return c ? S.layout.pages[c.pi].tiles[c.ti].key : null;
+  }
   const t = page().tiles[+tEl.dataset.i];
   return t ? t.key : null;
 }
