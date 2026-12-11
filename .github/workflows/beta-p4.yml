@@ -1,6 +1,9 @@
-# Testbau: nur P4 7"/9"/10,1" (Deutsch), bei jedem Push auf den Zweig "beta".
+# Testbau: nur P4 7"/9"/10,1" (Deutsch) + Satellit ESP32-C3, bei jedem Push auf den Zweig "beta".
 # Veroeffentlicht nichts (kein release/, kein Flasher, kein Discord) – nur ein Artifact zum Testen.
 # Schritte wie in build.yml.
+# Sind beide Bauten gruen, wird main auf genau diesen Stand vorgespult (nur Fast-Forward, kein weiterer Bau;
+# Release nur auf Ansage ueber build.yml). Ablauf (Wunsch des Nutzers 2026-12-11): auf main arbeiten,
+# "git push origin main:beta", GitHub prueft und uebernimmt nach main.
 name: Beta-Testbau P4
 
 on:
@@ -148,3 +151,35 @@ jobs:
           name: satellit-c3-beta
           path: dist/
           retention-days: 14
+
+  # Beide Bauten gruen -> main auf diesen Stand vorspulen. Nur wenn main ein Vorfahr ist (sonst haette main eigene
+  # Commits, z. B. einen Release-Commit -> beta erst auf main aktualisieren). Aenderungen an .github/workflows/ darf
+  # der Workflow-Schluessel nicht nach main schieben -> dann von Hand pushen.
+  nach-main:
+    name: Nach main übernehmen
+    needs: [build, sat-c3]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: main vorspulen
+        run: |
+          git fetch origin main
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "main enthält diesen Stand schon – nichts zu tun." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
+            echo "::error::main hat eigene Commits, die beta nicht hat – beta auf main aktualisieren (rebase) und neu pushen."
+            exit 1
+          fi
+          if git diff --name-only origin/main "$GITHUB_SHA" | grep -q '^\.github/workflows/'; then
+            echo "::error::Der Stand ändert Workflow-Dateien – das darf der Workflow nicht nach main schieben. Bitte von Hand: git push origin ${GITHUB_SHA}:main"
+            exit 1
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/main"
+          echo "main vorgespult auf ${GITHUB_SHA::7} (Bau grün)." >> "$GITHUB_STEP_SUMMARY"
