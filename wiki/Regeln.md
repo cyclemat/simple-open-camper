@@ -83,11 +83,22 @@ unten. Am Ende **Speichern** (oben rechts im Editor) – erst dann übernimmt da
 | **Regel** … ein / aus / umschalten | eine andere Regel aktivieren oder stilllegen |
 | **Meldung auf dem Panel** | Hinweis auf dem Bildschirm |
 | **Nachricht aufs Handy** (Titel, Text, Wichtigkeit) | Push-Nachricht über ntfy – siehe unten |
+| **Meshtastic-Nachricht an** … (Text) | Nachricht übers LoRa-Mesh, ohne Internet – siehe [Meshtastic](Meshtastic) *(Beta)* |
 | **Ton abspielen** (Gong / Piep / Alarm oder Ansage) | nur P4 mit Lautsprecher, siehe [Ton & Musik](Ton-und-Musik) |
 | **Musik** abspielen / Pause / weiter / Lautstärke | nur P4 mit Lautsprecher |
 
-**Werte im Text:** In „Meldung auf dem Panel“ und „Nachricht aufs Handy“ wird `{Name einer Kachel}` durch ihren
-aktuellen Wert ersetzt, z. B. `Akku {Bordbatterie}` → „Akku 18 %“.
+**Werte im Text:** In „Meldung auf dem Panel“, „Nachricht aufs Handy“ und „Meshtastic-Nachricht“ wird
+`{Name einer Kachel}` durch ihren aktuellen Wert ersetzt, z. B. `Akku {Bordbatterie}` → „Akku 18 %“. Seit 0.2.36 außerdem:
+
+| Platzhalter | wird zu |
+|---|---|
+| `{GPS}` | Position `52.52000,13.40500` (GPS-Empfänger am Kabel), ohne Empfang „kein GPS-Empfang“ |
+| `{GPS-Karte}` | Kartenlink (OpenStreetMap) zur Position |
+| `{GPS-Tempo}`, `{GPS-Höhe}` | Geschwindigkeit in km/h, Höhe in m |
+| `{Uhrzeit}`, `{Datum}` | z. B. „14:05“, „11.12.2026“ |
+| `{Schlüssel}` | Wert eines Geräts, das **nicht** als Kachel auf dem Panel liegt – mit seinem internen Schlüssel (für Fortgeschrittene: Feld `key` in `http://<panel>/api/devices`) |
+
+Beispiel: Wegfahr-Alarm → Nachricht aufs Handy „Camper bewegt sich! {GPS-Karte}“.
 
 **Virtuelle Schalter** *(Beta, seit 0.2.33)*: Schalter ohne Gerät, z. B. „Nachtmodus“ oder „Urlaub“ – angelegt im
 Editor unten in der Geräteliste ([Weboberfläche](Weboberflaeche)). In den Bausteinen „Gerät … ändert sich“,

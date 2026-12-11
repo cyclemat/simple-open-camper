@@ -56,6 +56,8 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Operation: Wi-Fi and access](EN-Network)
   - [Tailscale – remote access](EN-Tailscale)
   - [Home Assistant](EN-Home-Assistant)
+  - [Cellular modem (LTE)](EN-Mobile-Modem)
+  - [Meshtastic (LoRa)](EN-Meshtastic)
 - **MQTT**
   - [Operation: broker](EN-MQTT)
   - [ESPHome, Tasmota & co.](EN-ESPHome-Tasmota)

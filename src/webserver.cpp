@@ -61,6 +61,8 @@
 #include "starlink.h"      // Starlink lokal
 #include "gps.h"           // GPS-Empfaenger am Kabel
 #include "cc1101.h"        // Funkmodul CC1101 (Grundlage)
+#include "meshtastic.h"    // Meshtastic-Funkgeraet
+#include "modem.h"         // Mobilfunk-Modem (LTE)
 #include "serport.h"       // Zusatz-UARTs (SC16IS752) fuer GPS, Votronic, RS485
 #include "i18n/i18n.h"
 #include "backup.h"
@@ -327,6 +329,8 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["starlink"] = (bool)WITH_STARLINK;
   d["feat"]["gps"] = (bool)WITH_GPS;
   d["feat"]["cc1101"] = (bool)WITH_CC1101;
+  d["feat"]["mesh"] = (bool)WITH_MESHTASTIC;
+  d["feat"]["modem"] = (bool)WITH_MODEM;
   d["feat"]["cbe"] = (bool)WITH_CBE;
   d["feat"]["wsens"] = (bool)WITH_WSENS;
 #if WITH_VOTRONIC
@@ -1596,7 +1600,7 @@ static esp_err_t h_hymer_post(httpd_req_t *req) {
     return send_ok(req);
   }
   if (!d["login"].isNull()) {
-    if (!net_connected()) return send_err(req, "400 Bad Request", "Das Panel hat kein Internet – Camp-WLAN mit Internet nötig");
+    if (!net_connected() && !modem_online()) return send_err(req, "400 Bad Request", "Das Panel hat kein Internet – Camp-WLAN oder Mobilfunk-Modem nötig");
     HymerCloudReq r;
     r.user = d["login"]["user"] | "";
     r.pass = d["login"]["pass"] | "";
@@ -2602,6 +2606,157 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
     err = gps_set(c);
   }
   if (err.empty() && d["arm"].is<bool>()) err = gps_arm(d["arm"].as<bool>());
+  if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  return send_ok(req);
+}
+#endif
+
+#if WITH_MODEM
+// Mobilfunk-Modem (Beta): {"cfg":{.. ohne PIN, has_pin},"st":{..},"uart_n":n}
+static esp_err_t h_modem_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  ModemCfg c = modem_cfg();
+  JsonObject o = d["cfg"].to<JsonObject>();
+  o["on"] = c.on;
+  o["model"] = c.model;
+  o["uart"] = c.uart;
+  o["rx"] = c.rx;
+  o["tx"] = c.tx;
+  o["rts"] = c.rts;
+  o["cts"] = c.cts;
+  o["rst"] = c.rst;
+  o["pwr"] = c.pwr;
+  o["pwr_hi"] = c.pwr_hi;
+  o["baud"] = c.baud;
+  o["apn"] = c.apn;
+  o["has_pin"] = !c.pin.empty();
+  o["prio"] = c.prio;
+  d["uart_n"] = SOC_UART_HP_NUM;
+  ModemInfo i = modem_info();
+  JsonObject st = d["st"].to<JsonObject>();
+  st["status"] = i.status;
+  st["attached"] = i.attached;
+  st["online"] = i.online;
+  st["default"] = i.is_default;
+  if (i.rssi > -999) st["rssi"] = i.rssi;
+  st["op"] = i.op;
+  st["name"] = i.name;
+  st["ip"] = i.ip;
+  st["up"] = i.up_s;
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// POST {"cfg":{… fehlende Felder bleiben; "pin":"" loescht die PIN}}
+static esp_err_t h_modem_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 1024, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (!d["cfg"].is<JsonObject>()) return send_err(req, "400 Bad Request", "cfg fehlt");
+  JsonObject o = d["cfg"];
+  ModemCfg c = modem_cfg();
+  auto pin = [&](const char *k, int8_t &v) { if (o[k].is<int>()) v = (int8_t)constrain((int)o[k], -1, 60); };
+  if (o["on"].is<bool>()) c.on = o["on"];
+  if (o["model"].is<int>()) c.model = (uint8_t)constrain((int)o["model"], 0, 3);
+  if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, 9);
+  pin("rx", c.rx);
+  pin("tx", c.tx);
+  pin("rts", c.rts);
+  pin("cts", c.cts);
+  pin("rst", c.rst);
+  pin("pwr", c.pwr);
+  if (o["pwr_hi"].is<bool>()) c.pwr_hi = o["pwr_hi"];
+  if (o["baud"].is<uint32_t>()) c.baud = o["baud"];
+  if (o["apn"].is<const char *>()) c.apn = std::string(o["apn"].as<const char *>()).substr(0, 63);
+  if (o["pin"].is<const char *>()) c.pin = std::string(o["pin"].as<const char *>()).substr(0, 8);
+  if (o["prio"].is<int>()) c.prio = (uint8_t)constrain((int)o["prio"], 0, 1);
+  std::string err = modem_set(c);
+  if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  return send_ok(req);
+}
+#endif
+
+#if WITH_MESHTASTIC
+// Meshtastic (Beta): {"cfg":{..},"st":{..},"nodes":[..],"uart_n":n,"xu":[..]}
+static esp_err_t h_mesh_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  MeshCfg c = mesh_cfg();
+  JsonObject o = d["cfg"].to<JsonObject>();
+  o["on"] = c.on;
+  o["via"] = c.via;
+  o["uart"] = c.uart;
+  o["rx"] = c.rx;
+  o["tx"] = c.tx;
+  o["baud"] = c.baud;
+  o["host"] = c.host;
+  o["port"] = c.port;
+  o["ch"] = c.ch;
+  o["to"] = c.to;
+  d["uart_n"] = gps_uart_count();
+  add_ext_uarts(d);
+  MeshInfo i = mesh_info();
+  JsonObject st = d["st"].to<JsonObject>();
+  st["status"] = i.status;
+  st["conn"] = i.connected;
+  if (i.my_num) {
+    char b[12];
+    snprintf(b, sizeof b, "!%08lx", (unsigned long)i.my_num);
+    st["my_id"] = b;
+    st["my_name"] = i.my_name;
+  }
+  st["sent"] = i.sent;
+  st["dropped"] = i.dropped;
+  st["last"] = i.last_sent;
+  st["err"] = i.last_err;
+  if (i.last_rx_age >= 0) {
+    st["rx"] = i.last_rx;
+    st["rx_from"] = i.last_rx_from;
+    st["rx_age"] = i.last_rx_age;
+  }
+  JsonArray na = d["nodes"].to<JsonArray>();
+  for (auto &n : i.nodes) {
+    if (n.num == i.my_num) continue;
+    JsonObject x = na.add<JsonObject>();
+    char b[12];
+    snprintf(b, sizeof b, "!%08lx", (unsigned long)n.num);
+    x["id"] = b;
+    x["l"] = n.lname;
+    x["s"] = n.sname;
+  }
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// POST {"cfg":{… fehlende Felder bleiben}} | {"test":"Text","to":"…"}
+static esp_err_t h_mesh_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 1024, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err;
+  if (d["cfg"].is<JsonObject>()) {
+    JsonObject o = d["cfg"];
+    MeshCfg c = mesh_cfg();
+    if (o["on"].is<bool>()) c.on = o["on"];
+    if (o["via"].is<int>()) c.via = (uint8_t)constrain((int)o["via"], 0, 1);
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_EXT + 2 * SC16_MAX - 1);
+    if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
+    if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
+    if (o["baud"].is<uint32_t>()) c.baud = o["baud"];
+    if (o["host"].is<const char *>()) c.host = std::string(o["host"].as<const char *>()).substr(0, 63);
+    if (o["port"].is<int>()) c.port = (uint16_t)constrain((int)o["port"], 1, 65535);
+    if (o["ch"].is<int>()) c.ch = (uint8_t)constrain((int)o["ch"], 0, 7);
+    if (o["to"].is<const char *>()) c.to = std::string(o["to"].as<const char *>()).substr(0, 40);
+    err = mesh_set(c);
+  }
+  if (err.empty() && d["test"].is<const char *>()) mesh_send(d["test"].as<const char *>(), d["to"] | "", -1, &err);
   if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
   return send_ok(req);
 }
@@ -4107,7 +4262,7 @@ void web_start() {
   if (s_srv) return;
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
   cfg.stack_size = 10240;
-  cfg.max_uri_handlers = 112;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
+  cfg.max_uri_handlers = 128;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.
   cfg.max_open_sockets = 3;
@@ -4217,6 +4372,14 @@ void web_start() {
 #if WITH_GPS
   reg("/api/gps", HTTP_GET, h_gps_get);
   reg("/api/gps", HTTP_POST, h_gps_post);
+#endif
+#if WITH_MODEM
+  reg("/api/modem", HTTP_GET, h_modem_get);
+  reg("/api/modem", HTTP_POST, h_modem_post);
+#endif
+#if WITH_MESHTASTIC
+  reg("/api/mesh", HTTP_GET, h_mesh_get);
+  reg("/api/mesh", HTTP_POST, h_mesh_post);
 #endif
 #if WITH_CC1101
   reg("/api/cc1101", HTTP_GET, h_cc_get);

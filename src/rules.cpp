@@ -22,6 +22,9 @@
 #include "ui/ui_internal.h"
 #include "audio.h"
 #include "notify.h"
+#include "meshtastic.h"
+#include "gps.h"
+#include "i18n/i18n.h"
 
 namespace {
 
@@ -74,6 +77,35 @@ SemaphoreHandle_t s_qmx = nullptr;
 
 // "{Kachelname}" (oder Kachel-Schluessel) im Text durch den aktuellen Wert der Kachel ersetzen – fuer Meldungen.
 // Unbekannte Namen bleiben stehen. Laeuft im UI-Task (rules_loop), dort ist ui_tile_model erlaubt.
+// Feste Platzhalter: {GPS} Position, {GPS-Karte} Kartenlink, {GPS-Tempo}, {GPS-Höhe}, {Uhrzeit}, {Datum}
+static bool fill_special(const std::string &n, std::string &o) {
+  char b[160];
+  auto is = [&](const char *x) { return !strcasecmp(n.c_str(), x); };
+  if (is("Uhrzeit") || is("Datum")) {
+    time_t now = time(nullptr);
+    struct tm tm;
+    localtime_r(&now, &tm);
+    if (tm.tm_year < 120) o += "–";
+    else {
+      strftime(b, sizeof b, is("Uhrzeit") ? "%H:%M" : "%d.%m.%Y", &tm);
+      o += b;
+    }
+    return true;
+  }
+  if (!is("GPS") && !is("GPS-Position") && !is("GPS-Karte") && !is("GPS-Tempo") && !is("GPS-Höhe")) return false;
+  GpsInfo g = gps_info();
+  if (!g.fix || isnan(g.lat) || isnan(g.lon)) {
+    o += tr("kein GPS-Empfang");
+    return true;
+  }
+  if (is("GPS-Karte")) snprintf(b, sizeof b, "https://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=16/%.5f/%.5f", g.lat, g.lon, g.lat, g.lon);
+  else if (is("GPS-Tempo")) snprintf(b, sizeof b, "%.0f km/h", isnan(g.kmh) ? 0.0 : (double)g.kmh);
+  else if (is("GPS-Höhe")) snprintf(b, sizeof b, "%.0f m", isnan(g.alt) ? 0.0 : (double)g.alt);
+  else snprintf(b, sizeof b, "%.5f,%.5f", g.lat, g.lon);
+  o += b;
+  return true;
+}
+
 static std::string fill_vals(const std::string &t) {
   if (t.find('{') == std::string::npos) return t;
   std::vector<std::pair<std::string, TileModel>> tiles;
@@ -97,8 +129,11 @@ static std::string fill_vals(const std::string &t) {
         hit = &x.second;
         break;
       }
-    if (!hit) o += t.substr(a, b - a + 1);
-    else if (!hit->value.empty()) o += hit->value;
+    TileModel direct;   // Geraet, das nicht als Kachel auf dem Panel liegt: {Schluessel}, z. B. {satio:GPS/3}
+    if (!hit && n.find(':') != std::string::npos && ui_tile_model(n, direct)) hit = &direct;
+    if (!hit) {
+      if (!fill_special(n, o)) o += t.substr(a, b - a + 1);
+    } else if (!hit->value.empty()) o += hit->value;
     else if (hit->fill >= 0) o += std::to_string(hit->fill) + " %";
     else o += hit->lit ? "an" : "aus";
     i = b + 1;
@@ -381,6 +416,9 @@ void run_steps(int i) {
 #else
       s.err = "Diese Firmware kann keine Handy-Nachrichten senden";
 #endif
+    } else if (k == "mesh") {   // Textnachricht ins Meshtastic-Netz (Ziel leer = eingestelltes Standard-Ziel)
+      std::string err;
+      if (!mesh_send(fill_vals(a["text"] | ""), a["to"] | "", a["ch"] | -1, &err)) trace("  Meshtastic-Nachricht nicht gesendet: " + err);
 #if WITH_AUDIO
     } else if (k == "sound") {   // Hinweiston bzw. Ansage (unterbricht Musik kurz)
       std::string f = a["file"] | "";

@@ -509,18 +509,18 @@
 {" (es gab Fehler)", ""},  // src/c6_filter.cpp:126
 {"C6-Vorfilter: Filter-Firmware v%u, laesst alles durch%s%s", ""},  // src/c6_filter.cpp:128
 {" (per Befehl aus)", ""},  // src/c6_filter.cpp:129
-{"Datei ", ""},  // src/c6_update.cpp:70
-{" nicht gefunden (SD-Karte eingesteckt?)", ""},  // src/c6_update.cpp:70
-{" ist keine Firmware für den ESP32-C6", ""},  // src/c6_update.cpp:81
-{"Funkchip nicht bereit", ""},  // src/c6_update.cpp:86
-{"Schreiben in den Funkchip fehlgeschlagen", ""},  // src/c6_update.cpp:102
-{"Download oder Schreiben fehlgeschlagen – WLAN mit Internet? Einzelheiten im seriellen Log", ""},  // src/c6_update.cpp:112
-{"Funkmodul aktualisiert – Panel startet neu.", ""},  // src/c6_update.cpp:117
-{"Funkmodul-Update fehlgeschlagen: %s", ""},  // src/c6_update.cpp:121
-{"Das Update läuft schon", ""},  // src/c6_update.cpp:128
-{"Keine Datei c6.bin auf der SD-Karte", ""},  // src/c6_update.cpp:136
-{"Kein WLAN – das Update kommt aus dem Internet", ""},  // src/c6_update.cpp:140
-{"Kein Speicher für den Update-Task", ""},  // src/c6_update.cpp:149
+{"Datei ", ""},  // src/c6_update.cpp:71
+{" nicht gefunden (SD-Karte eingesteckt?)", ""},  // src/c6_update.cpp:71
+{" ist keine Firmware für den ESP32-C6", ""},  // src/c6_update.cpp:82
+{"Funkchip nicht bereit", ""},  // src/c6_update.cpp:87
+{"Schreiben in den Funkchip fehlgeschlagen", ""},  // src/c6_update.cpp:103
+{"Download oder Schreiben fehlgeschlagen – WLAN mit Internet? Einzelheiten im seriellen Log", ""},  // src/c6_update.cpp:113
+{"Funkmodul aktualisiert – Panel startet neu.", ""},  // src/c6_update.cpp:118
+{"Funkmodul-Update fehlgeschlagen: %s", ""},  // src/c6_update.cpp:122
+{"Das Update läuft schon", ""},  // src/c6_update.cpp:129
+{"Keine Datei c6.bin auf der SD-Karte", ""},  // src/c6_update.cpp:137
+{"Kein WLAN – das Update kommt aus dem Internet", ""},  // src/c6_update.cpp:141
+{"Kein Speicher für den Update-Task", ""},  // src/c6_update.cpp:150
 {"läuft (nur mithören)", ""},  // src/can.cpp:77
 {"läuft (antwortet wie ein Wechselrichter)", "en marcha (responde como un inversor)"},  // src/can.cpp:77
 {"Bus aus (zu viele Fehler) – starte neu", ""},  // src/can.cpp:114
@@ -556,18 +556,19 @@
 {"E-Block ist nicht eingerichtet.", ""},  // src/cbe.cpp:376
 {"Relaisbaustein (PCF8574) antwortet nicht.", ""},  // src/cbe.cpp:384
 {"CBE", ""},  // src/cbe.h:20
-{"Kein CC1101 erkannt", ""},  // src/cc1101.cpp:157
-{"Modul antwortet nicht – Verdrahtung prüfen", ""},  // src/cc1101.cpp:157
-{"Empfang", "Recepción"},  // src/cc1101.cpp:180
-{"Diese Frequenz kann der CC1101 nicht (300–348, 387–464, 779–928 MHz)", ""},  // src/cc1101.cpp:230
-{"SCK, MISO, MOSI und CS einstellen", ""},  // src/cc1101.cpp:234
-{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/cc1101.cpp:238
-{"Diese Pins nutzt schon der GPS-Empfänger", ""},  // src/cc1101.cpp:250
-{"Diese Pins nutzt schon die Heizung am Kabel", ""},  // src/cc1101.cpp:253
-{"Dieser Pin ist schon belegt:", ""},  // src/cc1101.cpp:258
-{"CC1101: %s, SCK %d MISO %d MOSI %d CS %d GDO0 %d GDO2 %d, %lu kHz", ""},  // src/cc1101.cpp:299
-{"  %s – PARTNUM 0x%02X VERSION 0x%02X, MARCSTATE 0x%02X, RSSI %d dBm, eingestellt %lu kHz, Flanken %lu (%.0f/s)", ""},  // src/cc1101.cpp:301
-{"  Register:", ""},  // src/cc1101.cpp:306
+{"Kein CC1101 erkannt", ""},  // src/cc1101.cpp:159
+{"Modul antwortet nicht – Verdrahtung prüfen", ""},  // src/cc1101.cpp:159
+{"Empfang", "Recepción"},  // src/cc1101.cpp:182
+{"Diese Frequenz kann der CC1101 nicht (300–348, 387–464, 779–928 MHz)", ""},  // src/cc1101.cpp:232
+{"SCK, MISO, MOSI und CS einstellen", ""},  // src/cc1101.cpp:236
+{"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/cc1101.cpp:240
+{"Diese Pins nutzt schon der GPS-Empfänger", ""},  // src/cc1101.cpp:252
+{"Diese Pins nutzt schon Meshtastic bzw. das Mobilfunk-Modem", ""},  // src/cc1101.cpp:254
+{"Diese Pins nutzt schon die Heizung am Kabel", ""},  // src/cc1101.cpp:257
+{"Dieser Pin ist schon belegt:", ""},  // src/cc1101.cpp:262
+{"CC1101: %s, SCK %d MISO %d MOSI %d CS %d GDO0 %d GDO2 %d, %lu kHz", ""},  // src/cc1101.cpp:303
+{"  %s – PARTNUM 0x%02X VERSION 0x%02X, MARCSTATE 0x%02X, RSSI %d dBm, eingestellt %lu kHz, Flanken %lu (%.0f/s)", ""},  // src/cc1101.cpp:305
+{"  Register:", ""},  // src/cc1101.cpp:310
 {"CC1101 ist in dieser Firmware nicht enthalten", ""},  // src/cc1101.h:53
 {"Nicht eingerichtet", "Sin configurar"},  // src/cerbo.cpp:185
 {"Verbunden, warte auf Daten …", "Conectado, esperando datos …"},  // src/cerbo.cpp:544
@@ -656,63 +657,65 @@
 {"setze %02X = %u", ""},  // src/freshjet.cpp:415
 {"Schreiben fehlgeschlagen", ""},  // src/freshjet.cpp:418
 {"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/freshjet.cpp:420
-{"S", ""},  // src/gps.cpp:97
-{"N", ""},  // src/gps.cpp:97
-{"W", ""},  // src/gps.cpp:98
-{"O", ""},  // src/gps.cpp:98
-{"GPS", "GPS"},  // src/gps.cpp:109
-{"Galileo", ""},  // src/gps.cpp:109
-{"BeiDou", ""},  // src/gps.cpp:109
-{"GP", ""},  // src/gps.cpp:124
-{"GL", ""},  // src/gps.cpp:125
-{"GA", ""},  // src/gps.cpp:126
-{"GB", ""},  // src/gps.cpp:127
-{"BD", ""},  // src/gps.cpp:127
-{"GQ", ""},  // src/gps.cpp:128
-{"u-blox 6", ""},  // src/gps.cpp:299
-{"u-blox 7", ""},  // src/gps.cpp:299
-{"u-blox M8", ""},  // src/gps.cpp:299
-{"u-blox M9", ""},  // src/gps.cpp:299
-{"u-blox M10", ""},  // src/gps.cpp:300
-{"u-blox (HW ", ""},  // src/gps.cpp:300
-{"Die Firmware des Moduls kennt kein Galileo", ""},  // src/gps.cpp:330
-{"RX-Pin einstellen", ""},  // src/gps.cpp:495
-{"Daten unlesbar – Baudrate und Pins prüfen", ""},  // src/gps.cpp:497
-{"Warte auf Daten vom GPS-Modul …", ""},  // src/gps.cpp:498
-{" Baud)", ""},  // src/gps.cpp:498
-{"Position", "Posición"},  // src/gps.cpp:500
-{"Satelliten", "Satélites"},  // src/gps.cpp:500
-{"Sucht Position", ""},  // src/gps.cpp:502
-{"Satelliten sichtbar", ""},  // src/gps.cpp:502
-{"Sucht Satelliten – die Antenne braucht freie Sicht zum Himmel", ""},  // src/gps.cpp:504
-{"GPS-Position", ""},  // src/gps.cpp:564
-{"Fährt", ""},  // src/gps.cpp:566
-{"Wegfahr-Alarm", ""},  // src/gps.cpp:567
-{"ausgelöst", ""},  // src/gps.cpp:568
-{"Wegfahr-Alarm scharf", ""},  // src/gps.cpp:569
-{"Geschwindigkeit", ""},  // src/gps.cpp:570
-{"Höhe", ""},  // src/gps.cpp:571
-{"Fahrtrichtung", ""},  // src/gps.cpp:572
-{"GPS-Satelliten", ""},  // src/gps.cpp:574
-{"Abstand zum Abstellort", ""},  // src/gps.cpp:576
-{"GPS-Empfänger (Kabel)", ""},  // src/gps.cpp:586
-{"Diese Baudrate gibt es hier nicht", ""},  // src/gps.cpp:664
-{"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", ""},  // src/gps.cpp:667
-{"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", ""},  // src/gps.cpp:668
-{"Schnittstelle und RX-Pin einstellen", ""},  // src/gps.cpp:671
-{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", ""},  // src/gps.cpp:678
-{"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/gps.cpp:680
-{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/gps.cpp:683
-{"Der GPS-Empfänger ist ausgeschaltet", ""},  // src/gps.cpp:744
-{"Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden", ""},  // src/gps.cpp:745
-{"Fahrzeug %.0f m vom Abstellort entfernt (Radius %u m)", ""},  // src/gps.cpp:794
-{"Wegfahr-Alarm vorbei – Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:810
-{"Wegfahr-Alarm vorbei", ""},  // src/gps.cpp:812
-{"Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:813
-{"GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d", ""},  // src/gps.cpp:832
-{"  %s – Zeilen %lu gueltig, %lu verworfen; Modul: %s; Systeme: %s", ""},  // src/gps.cpp:834
-{"  Fix %d, %.6f %.6f, Hoehe %.1f m, %.1f km/h, Sat %d/%d, HDOP %.1f, Alter %ld s, faehrt %d, Uhrzeit vom GPS %d", ""},  // src/gps.cpp:836
-{"  Wegfahr-Alarm: scharf %d, Abstellort %.6f %.6f, Abstand %.0f m, Radius %u m, ausgeloest %d", ""},  // src/gps.cpp:838
+{"S", ""},  // src/gps.cpp:99
+{"N", ""},  // src/gps.cpp:99
+{"W", ""},  // src/gps.cpp:100
+{"O", ""},  // src/gps.cpp:100
+{"GPS", "GPS"},  // src/gps.cpp:111
+{"Galileo", ""},  // src/gps.cpp:111
+{"BeiDou", ""},  // src/gps.cpp:111
+{"GP", ""},  // src/gps.cpp:126
+{"GL", ""},  // src/gps.cpp:127
+{"GA", ""},  // src/gps.cpp:128
+{"GB", ""},  // src/gps.cpp:129
+{"BD", ""},  // src/gps.cpp:129
+{"GQ", ""},  // src/gps.cpp:130
+{"u-blox 6", ""},  // src/gps.cpp:301
+{"u-blox 7", ""},  // src/gps.cpp:301
+{"u-blox M8", ""},  // src/gps.cpp:301
+{"u-blox M9", ""},  // src/gps.cpp:301
+{"u-blox M10", ""},  // src/gps.cpp:302
+{"u-blox (HW ", ""},  // src/gps.cpp:302
+{"Die Firmware des Moduls kennt kein Galileo", ""},  // src/gps.cpp:332
+{"RX-Pin einstellen", ""},  // src/gps.cpp:497
+{"Daten unlesbar – Baudrate und Pins prüfen", ""},  // src/gps.cpp:499
+{"Warte auf Daten vom GPS-Modul …", ""},  // src/gps.cpp:500
+{" Baud)", ""},  // src/gps.cpp:500
+{"Position", "Posición"},  // src/gps.cpp:502
+{"Satelliten", "Satélites"},  // src/gps.cpp:502
+{"Sucht Position", ""},  // src/gps.cpp:504
+{"Satelliten sichtbar", ""},  // src/gps.cpp:504
+{"Sucht Satelliten – die Antenne braucht freie Sicht zum Himmel", ""},  // src/gps.cpp:506
+{"GPS-Position", ""},  // src/gps.cpp:566
+{"Fährt", ""},  // src/gps.cpp:568
+{"Wegfahr-Alarm", ""},  // src/gps.cpp:569
+{"ausgelöst", ""},  // src/gps.cpp:570
+{"Wegfahr-Alarm scharf", ""},  // src/gps.cpp:571
+{"Geschwindigkeit", ""},  // src/gps.cpp:572
+{"Höhe", ""},  // src/gps.cpp:573
+{"Fahrtrichtung", ""},  // src/gps.cpp:574
+{"GPS-Satelliten", ""},  // src/gps.cpp:576
+{"Abstand zum Abstellort", ""},  // src/gps.cpp:578
+{"GPS-Empfänger (Kabel)", ""},  // src/gps.cpp:588
+{"Diese Baudrate gibt es hier nicht", ""},  // src/gps.cpp:666
+{"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", ""},  // src/gps.cpp:669
+{"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", ""},  // src/gps.cpp:670
+{"Schnittstelle und RX-Pin einstellen", ""},  // src/gps.cpp:673
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", ""},  // src/gps.cpp:680
+{"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/gps.cpp:682
+{"Diese Schnittstelle oder diese Pins nutzt schon Meshtastic", ""},  // src/gps.cpp:683
+{"Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem", ""},  // src/gps.cpp:684
+{"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/gps.cpp:687
+{"Der GPS-Empfänger ist ausgeschaltet", ""},  // src/gps.cpp:748
+{"Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden", ""},  // src/gps.cpp:749
+{"Fahrzeug %.0f m vom Abstellort entfernt (Radius %u m)", ""},  // src/gps.cpp:798
+{"Wegfahr-Alarm vorbei – Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:814
+{"Wegfahr-Alarm vorbei", ""},  // src/gps.cpp:816
+{"Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:817
+{"GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d", ""},  // src/gps.cpp:836
+{"  %s – Zeilen %lu gueltig, %lu verworfen; Modul: %s; Systeme: %s", ""},  // src/gps.cpp:838
+{"  Fix %d, %.6f %.6f, Hoehe %.1f m, %.1f km/h, Sat %d/%d, HDOP %.1f, Alter %ld s, faehrt %d, Uhrzeit vom GPS %d", ""},  // src/gps.cpp:840
+{"  Wegfahr-Alarm: scharf %d, Abstellort %.6f %.6f, Abstand %.0f m, Radius %u m, ausgeloest %d", ""},  // src/gps.cpp:842
 {"GPS ist in dieser Firmware nicht enthalten", ""},  // src/gps.h:73
 {"Prüfe ", "Comprobando "},  // src/gx_find.cpp:218
 {"Gefunden: ", "Encontrado: "},  // src/gx_find.cpp:224
@@ -977,12 +980,12 @@
 {" auffahren", " sobre las cuñas"},  // src/level.cpp:411
 {"MPU-6050 nicht gefunden – Anschluss an CN1 prüfen (SDA = GPIO 27, SCL = GPIO 22).", "MPU-6050 no encontrado – comprueba la conexión en CN1 (SDA = GPIO 27, SCL = GPIO 22)."},  // src/level_mpu.cpp:79
 {"MPU-6050 antwortet nicht mehr.", "El MPU-6050 ya no responde."},  // src/level_mpu.cpp:87
-{"Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger", ""},  // src/lin_heat.cpp:119
-{"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Esta interfaz o estos pines ya los usa RS485"},  // src/lin_heat.cpp:126
-{"Schnittstelle, RX- und TX-Pin einstellen", "Configure el puerto y los pines RX y TX"},  // src/lin_heat.cpp:141
-{"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Bus rojo: elige una interfaz propia y un pin RX libre"},  // src/lin_heat.cpp:151
-{"Bedienteil: eigene Schnittstelle und zwei freie Pins wählen", ""},  // src/lin_heat.cpp:160
-{"Die Schnittstelle ließ sich nicht einrichten", "No se pudo configurar la interfaz"},  // src/lin_heat.cpp:192
+{"Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger", ""},  // src/lin_heat.cpp:121
+{"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Esta interfaz o estos pines ya los usa RS485"},  // src/lin_heat.cpp:130
+{"Schnittstelle, RX- und TX-Pin einstellen", "Configure el puerto y los pines RX y TX"},  // src/lin_heat.cpp:145
+{"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Bus rojo: elige una interfaz propia y un pin RX libre"},  // src/lin_heat.cpp:155
+{"Bedienteil: eigene Schnittstelle und zwei freie Pins wählen", ""},  // src/lin_heat.cpp:164
+{"Die Schnittstelle ließ sich nicht einrichten", "No se pudo configurar la interfaz"},  // src/lin_heat.cpp:196
 {"Küche Deckenlicht", ""},  // src/lippert.cpp:65
 {"Küche Wandlicht", ""},  // src/lippert.cpp:65
 {"Wohnraum Deckenlicht", ""},  // src/lippert.cpp:65
@@ -1014,21 +1017,59 @@
 {"OneControl ist gerade nicht verbunden.", ""},  // src/lippert.cpp:376
 {"OneControl (WLAN)", ""},  // src/lippert.cpp:383
 {"OneControl", ""},  // src/lippert.h:20
-{"MQTT ", "MQTT "},  // src/main.cpp:129
-{" · Cerbo ", " · Cerbo "},  // src/main.cpp:130
-{" · Hobby ", " · Hobby "},  // src/main.cpp:132
-{" · Votronic ", " · Votronic "},  // src/main.cpp:135
-{" · GPS ", ""},  // src/main.cpp:138
-{" · Hymer ", " · Hymer "},  // src/main.cpp:141
-{" · Zigbee-Modul ", " · Módulo Zigbee "},  // src/main.cpp:144
-{" · Panel-WLAN ", " · WiFi del panel "},  // src/main.cpp:148
-{" Teilnehmer", " participantes"},  // src/main.cpp:148
-{" · Sockets ", ""},  // src/main.cpp:152
-{" (TCP ", ""},  // src/main.cpp:152
-{", UDP ", ""},  // src/main.cpp:153
-{"Sockets fast voll (", ""},  // src/main.cpp:167
-{"nach 10 s", "tras 10 s"},  // src/main.cpp:304
-{"nach 60 s", "tras 60 s"},  // src/main.cpp:305
+{"MQTT ", "MQTT "},  // src/main.cpp:131
+{" · Cerbo ", " · Cerbo "},  // src/main.cpp:132
+{" · Hobby ", " · Hobby "},  // src/main.cpp:134
+{" · Votronic ", " · Votronic "},  // src/main.cpp:137
+{" · GPS ", ""},  // src/main.cpp:140
+{" · Hymer ", " · Hymer "},  // src/main.cpp:143
+{" · Zigbee-Modul ", " · Módulo Zigbee "},  // src/main.cpp:146
+{" · Panel-WLAN ", " · WiFi del panel "},  // src/main.cpp:150
+{" Teilnehmer", " participantes"},  // src/main.cpp:150
+{" · Sockets ", ""},  // src/main.cpp:154
+{" (TCP ", ""},  // src/main.cpp:154
+{", UDP ", ""},  // src/main.cpp:155
+{"Sockets fast voll (", ""},  // src/main.cpp:169
+{"nach 10 s", "tras 10 s"},  // src/main.cpp:308
+{"nach 60 s", "tras 60 s"},  // src/main.cpp:309
+{"Warte auf WLAN", ""},  // src/meshtastic.cpp:340
+{"Meshtastic-Gerät nicht erreichbar", ""},  // src/meshtastic.cpp:349
+{"Warte auf Antwort …", ""},  // src/meshtastic.cpp:361
+{"Meshtastic-Gerät antwortet nicht – Anschluss und Modus (PROTO) prüfen", ""},  // src/meshtastic.cpp:411
+{" \t\r", ""},  // src/meshtastic.cpp:524
+{"Kanal 0 bis 7", ""},  // src/meshtastic.cpp:577
+{"Adresse des Meshtastic-Geräts eintragen", ""},  // src/meshtastic.cpp:579
+{"Leere Nachricht", ""},  // src/meshtastic.cpp:657
+{"Meshtastic ist ausgeschaltet", ""},  // src/meshtastic.cpp:659
+{"Ziel unbekannt (noch nicht in der Geräteliste):", ""},  // src/meshtastic.cpp:662
+{"Gleiche Nachricht vor weniger als 1 Minute schon gesendet", ""},  // src/meshtastic.cpp:667
+{"Mehr als 30 Nachrichten in der letzten Stunde – Funkzeit schonen", ""},  // src/meshtastic.cpp:670
+{"Warteschlange voll", ""},  // src/meshtastic.cpp:671
+{"Meshtastic: %s, %s RX %d TX %d, %lu Baud, Kanal %u, Ziel \"%s\"", ""},  // src/meshtastic.cpp:682
+{"Meshtastic: %s, WLAN %s:%u, Kanal %u, Ziel \"%s\"", ""},  // src/meshtastic.cpp:685
+{"  %s – Task %d, verbunden %d, eigenes Geraet %s (%s), %u Geraete bekannt", ""},  // src/meshtastic.cpp:687
+{"  gesendet %lu, verworfen %lu, zuletzt \"%s\" %s", ""},  // src/meshtastic.cpp:689
+{"  empfangen vor %ld s von %s: %s", ""},  // src/meshtastic.cpp:692
+{"  %s  %-5s %s", ""},  // src/meshtastic.cpp:693
+{"Meshtastic ist in dieser Firmware nicht enthalten", ""},  // src/meshtastic.h:69
+{"Verbinde mit dem Modem …", ""},  // src/modem.cpp:115
+{"Schalte das Modem ein …", ""},  // src/modem.cpp:129
+{"Modem antwortet nicht – Verdrahtung, Baudrate, Stromversorgung und SIM-PIN prüfen", ""},  // src/modem.cpp:136
+{"Suche Mobilfunknetz …", ""},  // src/modem.cpp:146
+{"Kein Mobilfunknetz – SIM-Karte, Antenne und Empfang prüfen", ""},  // src/modem.cpp:161
+{"Baue Datenverbindung auf …", ""},  // src/modem.cpp:167
+{"Datenverbindung abgelehnt – APN prüfen", ""},  // src/modem.cpp:171
+{"Keine Datenverbindung – APN prüfen", ""},  // src/modem.cpp:180
+{"Online", ""},  // src/modem.cpp:189
+{"Verbindung verloren – baue neu auf …", ""},  // src/modem.cpp:207
+{"Das Modem braucht eine eingebaute UART (nicht UART 10–19)", ""},  // src/modem.cpp:369
+{"Flusssteuerung: RTS und CTS beide eintragen oder beide leer (-1)", ""},  // src/modem.cpp:377
+{"Diese Schnittstelle oder diese Pins nutzt schon GPS bzw. Meshtastic", ""},  // src/modem.cpp:380
+{"Modem: %s, Typ %u, UART%d RX %d TX %d RTS %d CTS %d RST %d PWR %d (%s), %lu Baud, APN \"%s\", PIN %s, %s", ""},  // src/modem.cpp:432
+{"immer Modem", ""},  // src/modem.cpp:434
+{"Ersatz", ""},  // src/modem.cpp:434
+{"  %s – Modul %s, Netz %s, %d dBm, angemeldet %d, online %d (%s), Internet ueber Modem %d, seit %lu s, CMUX %d", ""},  // src/modem.cpp:435
+{"Mobilfunk-Modem ist in dieser Firmware nicht enthalten", ""},  // src/modem.h:64
 {"11 kg (Europa)", "11 kg (Europa)"},  // src/mopeka.cpp:44
 {"6 kg (Europa)", "6 kg (Europa)"},  // src/mopeka.cpp:45
 {"14 kg (Europa)", "14 kg (Europa)"},  // src/mopeka.cpp:46
@@ -1255,7 +1296,6 @@
 {"Benachrichtigungen sind ausgeschaltet", ""},  // src/notify.cpp:200
 {"Zu viele Meldungen in dieser Stunde", ""},  // src/notify.cpp:209
 {"Gleiche Meldung gerade erst gesendet (Wiederholsperre)", ""},  // src/notify.cpp:217
-{"Warteschlange voll", ""},  // src/notify.cpp:228
 {"Zu wenig Speicher zum Senden", ""},  // src/notify.cpp:234
 {"nicht bereit", ""},  // src/notify.cpp:262
 {"Kanal: nur Buchstaben, Ziffern, - und _", ""},  // src/notify.cpp:275
@@ -1430,32 +1470,38 @@
 {"Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).", ""},  // src/rs485.cpp:2122
 {"Die Relaisplatine ist gerade nicht erreichbar.", "La placa de relés no está accesible en este momento."},  // src/rs485.cpp:2141
 {"RS485 ist in dieser Firmware nicht enthalten", ""},  // src/rs485.h:146
-{"Gerät fehlt: ", "Falta el dispositivo: "},  // src/rules.cpp:333
-{"Gerät lässt sich nicht schalten", "El dispositivo no se puede conmutar"},  // src/rules.cpp:340
-{"Gerät ist nicht dimmbar", "El dispositivo no es regulable"},  // src/rules.cpp:357
-{"Regel fehlt: ", "Falta la regla: "},  // src/rules.cpp:368
-{"Regel „%s“ an", "Regla «%s» activada"},  // src/rules.cpp:373
-{"Regel „%s“ aus", "Regla «%s» desactivada"},  // src/rules.cpp:373
-{"  Handy-Nachricht nicht gesendet: ", ""},  // src/rules.cpp:380
-{"Diese Firmware kann keine Handy-Nachrichten senden", "Este firmware no puede enviar notificaciones al móvil"},  // src/rules.cpp:382
-{"  Fehler: ", "  Error: "},  // src/rules.cpp:405
-{"  Regel \"", "  Regla \""},  // src/rules.cpp:411
-{"\": ausgeschaltet", "\": desactivada"},  // src/rules.cpp:411
-{"\": Bedingung nicht erfuellt", "\": condición no cumplida"},  // src/rules.cpp:415
-{"\" ausgeloest", "\" disparada"},  // src/rules.cpp:418
-{"Zigbee ", "Zigbee "},  // src/rules.cpp:430
-{"Regeln zu gross (max. 64 KB)", "Reglas demasiado grandes (máx. 64 KB)"},  // src/rules.cpp:585
-{"Speichern fehlgeschlagen (Dateisystem)", "Error al guardar (sistema de archivos)"},  // src/rules.cpp:593
-{"Fehler: ", "Error: "},  // src/rules.cpp:628
-{"wartet noch %d:%02d", "aún espera %d:%02d"},  // src/rules.cpp:632
-{"noch nicht ausgelöst", "aún no se ha disparado"},  // src/rules.cpp:635
-{"zuletzt vor %d s", "última vez hace %d s"},  // src/rules.cpp:638
-{"zuletzt vor %d min", "última vez hace %d min"},  // src/rules.cpp:639
-{"zuletzt vor %d h", "última vez hace %d h"},  // src/rules.cpp:640
-{"Regeln: %u", "Reglas: %u"},  // src/rules.cpp:645
-{"  [%u] %s", "  [%u] %s"},  // src/rules.cpp:649
-{"Letzte Ereignisse:", "Últimos eventos:"},  // src/rules.cpp:651
-{"Regeln sind in dieser Firmware nicht eingebaut", "Las reglas no están incluidas en este firmware"},  // src/rules.cpp:673
+{"Uhrzeit", "Hora"},  // src/rules.cpp:84
+{"Datum", ""},  // src/rules.cpp:84
+{"GPS-Karte", ""},  // src/rules.cpp:95
+{"GPS-Tempo", ""},  // src/rules.cpp:95
+{"GPS-Höhe", ""},  // src/rules.cpp:95
+{"kein GPS-Empfang", ""},  // src/rules.cpp:98
+{"Gerät fehlt: ", "Falta el dispositivo: "},  // src/rules.cpp:368
+{"Gerät lässt sich nicht schalten", "El dispositivo no se puede conmutar"},  // src/rules.cpp:375
+{"Gerät ist nicht dimmbar", "El dispositivo no es regulable"},  // src/rules.cpp:392
+{"Regel fehlt: ", "Falta la regla: "},  // src/rules.cpp:403
+{"Regel „%s“ an", "Regla «%s» activada"},  // src/rules.cpp:408
+{"Regel „%s“ aus", "Regla «%s» desactivada"},  // src/rules.cpp:408
+{"  Handy-Nachricht nicht gesendet: ", ""},  // src/rules.cpp:415
+{"Diese Firmware kann keine Handy-Nachrichten senden", "Este firmware no puede enviar notificaciones al móvil"},  // src/rules.cpp:417
+{"  Fehler: ", "  Error: "},  // src/rules.cpp:443
+{"  Regel \"", "  Regla \""},  // src/rules.cpp:449
+{"\": ausgeschaltet", "\": desactivada"},  // src/rules.cpp:449
+{"\": Bedingung nicht erfuellt", "\": condición no cumplida"},  // src/rules.cpp:453
+{"\" ausgeloest", "\" disparada"},  // src/rules.cpp:456
+{"Zigbee ", "Zigbee "},  // src/rules.cpp:468
+{"Regeln zu gross (max. 64 KB)", "Reglas demasiado grandes (máx. 64 KB)"},  // src/rules.cpp:623
+{"Speichern fehlgeschlagen (Dateisystem)", "Error al guardar (sistema de archivos)"},  // src/rules.cpp:631
+{"Fehler: ", "Error: "},  // src/rules.cpp:666
+{"wartet noch %d:%02d", "aún espera %d:%02d"},  // src/rules.cpp:670
+{"noch nicht ausgelöst", "aún no se ha disparado"},  // src/rules.cpp:673
+{"zuletzt vor %d s", "última vez hace %d s"},  // src/rules.cpp:676
+{"zuletzt vor %d min", "última vez hace %d min"},  // src/rules.cpp:677
+{"zuletzt vor %d h", "última vez hace %d h"},  // src/rules.cpp:678
+{"Regeln: %u", "Reglas: %u"},  // src/rules.cpp:683
+{"  [%u] %s", "  [%u] %s"},  // src/rules.cpp:687
+{"Letzte Ereignisse:", "Últimos eventos:"},  // src/rules.cpp:689
+{"Regeln sind in dieser Firmware nicht eingebaut", "Las reglas no están incluidas en este firmware"},  // src/rules.cpp:711
 {"Frischwasser 2", ""},  // src/rvc.cpp:122
 {"Schwarzwasser 2", ""},  // src/rvc.cpp:123
 {"Grauwasser 2", ""},  // src/rvc.cpp:124
@@ -1576,15 +1622,15 @@
 {"Verstauen ist nicht erlaubt (Einstellungen → Fahrzeug).", ""},  // src/starlink.cpp:431
 {"Starlink (WLAN)", ""},  // src/starlink.cpp:438
 {"Starlink", ""},  // src/starlink.h:18
-{"wartet auf WLAN", "esperando WiFi"},  // src/tailscale.cpp:63
-{"verbindet …", "conectando …"},  // src/tailscale.cpp:64
-{"meldet sich an …", "iniciando sesión …"},  // src/tailscale.cpp:65
-{"verbindet neu …", "reconectando …"},  // src/tailscale.cpp:67
-{"Anmeldung abgelehnt – Auth-Key abgelaufen oder Gerät nicht freigegeben", "Inicio de sesión rechazado – clave de autenticación caducada o dispositivo no aprobado"},  // src/tailscale.cpp:69
-{"wartet auf Anmeldung (Link öffnen)", "esperando inicio de sesión (abrir enlace)"},  // src/tailscale.cpp:70
-{"startet …", "iniciando …"},  // src/tailscale.cpp:192
-{"Tailscale ", "Tailscale "},  // src/tailscale.cpp:232
-{" Geräte)", " dispositivos)"},  // src/tailscale.cpp:232
+{"wartet auf WLAN", "esperando WiFi"},  // src/tailscale.cpp:64
+{"verbindet …", "conectando …"},  // src/tailscale.cpp:65
+{"meldet sich an …", "iniciando sesión …"},  // src/tailscale.cpp:66
+{"verbindet neu …", "reconectando …"},  // src/tailscale.cpp:68
+{"Anmeldung abgelehnt – Auth-Key abgelaufen oder Gerät nicht freigegeben", "Inicio de sesión rechazado – clave de autenticación caducada o dispositivo no aprobado"},  // src/tailscale.cpp:70
+{"wartet auf Anmeldung (Link öffnen)", "esperando inicio de sesión (abrir enlace)"},  // src/tailscale.cpp:71
+{"startet …", "iniciando …"},  // src/tailscale.cpp:193
+{"Tailscale ", "Tailscale "},  // src/tailscale.cpp:233
+{" Geräte)", " dispositivos)"},  // src/tailscale.cpp:233
 {"Störung Gas", ""},  // src/thetford.cpp:181
 {"Störung 12-V-Heizung", ""},  // src/thetford.cpp:182
 {"Störung 12 V", ""},  // src/thetford.cpp:183
@@ -2547,7 +2593,6 @@
 {"Helligkeit von Uhr und Logo", "Brillo del reloj y del logo"},  // src/ui/ui_settings.cpp:952
 {"Eigenes Logo beim Abprallen umfärben", "Cambiar el color del logo propio al rebotar"},  // src/ui/ui_settings.cpp:960
 {"Vorschau", "Vista previa"},  // src/ui/ui_settings.cpp:970
-{"Uhrzeit", "Hora"},  // src/ui/ui_settings.cpp:972
 {"Mit Internet stellt sich die Uhr selbst. Ohne Internet hier von Hand stellen – der Uhrenchip der Platine behält die Zeit auch ohne Strom.", "Con internet el reloj se ajusta solo. Sin internet, ajústelo aquí a mano – el reloj RTC de la placa conserva la hora sin corriente."},  // src/ui/ui_settings.cpp:977
 {"Mit Internet stellt sich die Uhr selbst, ebenso beim Öffnen des Editors im Browser. Ohne beides hier von Hand stellen. Ohne Uhrenchip geht die Zeit nach einem Stromausfall verloren.", "Con internet el reloj se ajusta solo, también al abrir el editor en el navegador. Si no hay ninguno de los dos, ajústelo aquí a mano. Sin reloj RTC la hora se pierde tras un corte de corriente."},  // src/ui/ui_settings.cpp:979
 {"Netzwerkname", "Nombre de red"},  // src/ui/ui_settings.cpp:985

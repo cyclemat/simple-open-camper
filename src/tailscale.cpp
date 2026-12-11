@@ -3,6 +3,7 @@
 #if WITH_TAILSCALE
 #include <Arduino.h>
 #include <Preferences.h>
+#include "modem.h"
 #include "net.h"
 #include "settings.h"
 extern "C" {
@@ -147,7 +148,7 @@ void task(void *) {
       have = s_ml != nullptr;
     }
     // Start erst mit WLAN; nach einem Fehlschlag hoechstens alle 30 s neu versuchen
-    if (!have && net_connected() && (!last_try || millis() - last_try > 30000)) {
+    if (!have && (net_connected() || modem_online()) && (!last_try || millis() - last_try > 30000)) {
       last_try = millis();
       start();
     }
@@ -189,7 +190,7 @@ TsStatus ts_status() {
   r.running = s_ml != nullptr;
   r.code = s_ml ? s_state : -1;
   r.state = s_on ? state_text(r.code) : "aus";
-  if (s_on && !s_ml) r.state = net_connected() ? "startet …" : "wartet auf WLAN";
+  if (s_on && !s_ml) r.state = net_connected() || modem_online() ? "startet …" : "wartet auf WLAN";
   r.url = s_url;
   r.name = dev_name();
   if (s_ml && s_state == ML_STATE_CONNECTED) {

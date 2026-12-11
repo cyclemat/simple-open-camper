@@ -84,11 +84,22 @@ the end press **Save** (top right in the editor) – only then does the panel ta
 | **Rule** … on / off / toggle | enable or disable another rule |
 | **Message on the panel** | notice on the screen |
 | **Notify phone** (title, text, priority) | push notification via ntfy – see below |
+| **Meshtastic message to** … (text) | message over the LoRa mesh, no internet – see [Meshtastic](EN-Meshtastic) *(beta)* |
 | **Play sound** (gong / beep / alarm or announcement) | P4 with speaker only, see [Sound & music](EN-Sound-and-Music) |
 | **Music** play / pause / resume / volume | P4 with speaker only |
 
-**Values in text:** in "message on the panel" and "notify phone", `{name of a tile}` is replaced by its current value,
-e.g. `Battery {House battery}` → "Battery 18 %".
+**Values in text:** in "message on the panel", "notify phone" and "Meshtastic message", `{name of a tile}` is replaced
+by its current value, e.g. `Battery {House battery}` → "Battery 18 %". Since 0.2.36 also (names stay German):
+
+| Placeholder | becomes |
+|---|---|
+| `{GPS}` | position `52.52000,13.40500` (wired GPS receiver), without reception "no GPS reception" |
+| `{GPS-Karte}` | map link (OpenStreetMap) to the position |
+| `{GPS-Tempo}`, `{GPS-Höhe}` | speed in km/h, altitude in m |
+| `{Uhrzeit}`, `{Datum}` | time and date, e.g. "14:05", "11.12.2026" |
+| `{key}` | value of a device that is **not** a tile on the panel – by its internal key (advanced: field `key` in `http://<panel>/api/devices`) |
+
+Example: theft alarm → notify phone "Camper is moving! {GPS-Karte}".
 
 **Virtual switches** *(beta, since 0.2.33)*: switches without a device, e.g. "Night mode" or "Holiday" – created in the
 editor at the bottom of the device list ([web interface](EN-Web-Interface)). In the blocks "Device … changes",

@@ -24,6 +24,8 @@ std::string sat_lin_busy(int uart, int rx, int tx);
 #include "votronic.h"
 #include "zb_direct.h"
 #include "gps.h"
+#include "meshtastic.h"
+#include "modem.h"
 #endif
 
 // Vorbelegung je Board (app_config.h); sonst die Werte aus [truma] in platformio.ini
@@ -117,6 +119,8 @@ std::string busy(int uart, int rx, int tx) {
   if ((hobby_cfg().uart_on && hobby_cfg().uart == uart) || (votronic_cfg().uart_on && votronic_cfg().uart == uart))
     return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
   if (gps_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger");
+  if (mesh_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon Meshtastic");
+  if (modem_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");
 #if WITH_RS485
   for (int b = 0; b < RS485_BUSES; b++) {
     if (!rs485_bus_running(b)) continue;

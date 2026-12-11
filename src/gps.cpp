@@ -22,6 +22,8 @@
 #include "votronic.h"
 #include "hobby.h"
 #include "zb_direct.h"
+#include "meshtastic.h"
+#include "modem.h"
 #include "i18n/i18n.h"
 
 namespace {
@@ -678,6 +680,8 @@ std::string gps_set(const GpsCfg &in) {
       return tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel");
     if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart))
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
+    if (mesh_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon Meshtastic");
+    if (modem_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");
 #if WITH_ZB_DIRECT
     if (zbd_enabled() && (c.uart == (int)ZBD_UART || c.rx == ZBD_RX || c.rx == ZBD_TX || c.tx == ZBD_RX || c.tx == ZBD_TX))
       return tr("Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul");

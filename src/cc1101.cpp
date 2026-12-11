@@ -7,6 +7,8 @@
 #include <mutex>
 #include "driver/gpio.h"
 #include "gps.h"
+#include "meshtastic.h"
+#include "modem.h"
 #include "lin_heat.h"
 #include "sat/sat_sens.h"
 #include "i18n/i18n.h"
@@ -248,6 +250,8 @@ std::string cc1101_set(const Cc1101Cfg &in) {
     };
     GpsCfg g = gps_cfg();
     if (g.on && (mine(g.rx) || mine(g.tx))) return tr("Diese Pins nutzt schon der GPS-Empfänger");
+    for (int8_t p : all)
+      if (p >= 0 && (mesh_uses(-99, p, p) || modem_uses(-99, p, p))) return tr("Diese Pins nutzt schon Meshtastic bzw. das Mobilfunk-Modem");
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (mine(lc.rx) || mine(lc.tx) || mine(lc.en)))
       return tr("Diese Pins nutzt schon die Heizung am Kabel");

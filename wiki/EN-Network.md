@@ -25,6 +25,8 @@
 | [Tailscale – remote access](EN-Tailscale) | reach the panel from anywhere (P4 and round panel, beta) |
 | [Home Assistant](EN-Home-Assistant) | "Simple Open Camper" integration with access code |
 | [Phone notifications (ntfy)](EN-Rules#phone-notifications-ntfy) | messages from rules (German page) |
+| [Cellular modem (LTE)](EN-Mobile-Modem) | internet via SIM card, e.g. A7670E (beta) |
+| [Meshtastic (LoRa)](EN-Meshtastic) | messages from rules over the LoRa mesh, no internet (beta) |
 | [App "S.O.C. Live"](EN-App) · [Live view](EN-Live-View) | use the panel over the network |
 
 ---

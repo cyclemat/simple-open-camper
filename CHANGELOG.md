@@ -34,8 +34,20 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Sensoren. Das Panel erkennt das Modul am SPI-Bus (eigene Pins), stellt die Frequenz ein (315/433,92/868,3/915 MHz) und
   hält es im Empfang; angezeigt werden Signalstärke und Flanken am GDO0 als Lebenszeichen. Geräte auswerten und Senden
   kommen später auf dieser Grundlage. Ab Werk aus, serieller Befehl `cc1101`. Protokoll: `docs/protokolle/cc1101.md`.
+- 📶 **Mobilfunk-Modem als Internetzugang** (LTE, z. B. SIMCom A7670E, SIM7600, Quectel EC25/EG25, SIM7070)
+  *(Beta, ungetestet)*: Editor → Einstellungen → Netzwerk. Internet über SIM-Karte – als Ersatz ohne Camp-WLAN oder
+  immer. Einschalt-Pin (PWRKEY), Reset, Flusssteuerung, APN und SIM-PIN einstellbar; Anzeige von Netz, Signal und
+  Adresse. Nutzt die PPP-Bibliothek des Frameworks (esp_modem). 5G-Module nur mit UART-Anschluss. Nicht im runden
+  1,46" und im Freenove 2,8". Serieller Befehl `modem`. Wiki: Mobilfunk-Modem.
+- 📡 **Meshtastic** *(Beta, ungetestet)*: Meshtastic-Gerät per Kabel (Serial-Modul PROTO, auch UART 10–19) oder WLAN
+  (TCP 4403) am Panel. Neue Regel-Aktion **„Meshtastic-Nachricht an …“** – an ein Gerät im Mesh (Name oder !Kennung)
+  oder an alle im Kanal, ohne Internet. Geräteliste, Testnachricht, zuletzt empfangene Nachricht; Schutz der Funkzeit
+  (gleiche Nachricht 1×/min, max. 30/h). Serieller Befehl `mesh`. Protokoll: `docs/protokolle/meshtastic.md`.
+- 🧩 **Neue Platzhalter in Regel-Nachrichten:** `{GPS}` (Position), `{GPS-Karte}` (Kartenlink), `{GPS-Tempo}`,
+  `{GPS-Höhe}`, `{Uhrzeit}`, `{Datum}` – und Werte von Geräten ohne Kachel über ihren Schlüssel.
 
 **Verbessert**
+- 🌐 Webserver: Platz für 128 statt 112 Adressen (neue Module).
 - 📡 **Sensoren am Kabel: 16 statt 8 Sensoren** am Panel (Satelliten bleiben bei 8).
 - 📡 Typ „AHT20“ heißt jetzt „AHT20/AHT25/AHT30“ (gleicher Treiber); Hinweis zum Touch-Taster TTP223 beim Typ
   „Kontakt / Eingang“.

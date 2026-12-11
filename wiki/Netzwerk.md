@@ -25,6 +25,8 @@
 | [Tailscale – Fernzugriff](Tailscale) | von unterwegs aufs Panel (P4 und rundes Panel, Beta) |
 | [Home Assistant](Home-Assistant) | Integration „Simple Open Camper“ mit Zugangscode |
 | [Nachrichten aufs Handy (ntfy)](Regeln#nachrichten-aufs-handy-ntfy) | Meldungen aus Regeln |
+| [Mobilfunk-Modem (LTE)](Mobilfunk-Modem) | Internet über SIM-Karte, z. B. A7670E (Beta) |
+| [Meshtastic (LoRa)](Meshtastic) | Nachrichten aus Regeln übers LoRa-Mesh, ohne Internet (Beta) |
 | [App „S.O.C. Live“](App) · [Live-Ansicht](Live-Ansicht) | Panel im Netz bedienen |
 
 ---

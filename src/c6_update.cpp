@@ -10,6 +10,7 @@
 #include "freertos/task.h"
 #include "app.h"
 #include "net.h"
+#include "modem.h"
 #include "sdcard.h"
 #include "settings.h"     // bt_panel_off
 #include "c6_filter.h"    // Bluetooth-Vorfilter (eigene C6-Firmware)
@@ -136,7 +137,7 @@ bool c6_update_start(bool from_file, std::string &err) {
     err = "Keine Datei c6.bin auf der SD-Karte";
     return false;
   }
-  if (!from_file && !net_connected()) {
+  if (!from_file && !net_connected() && !modem_online()) {
     err = "Kein WLAN – das Update kommt aus dem Internet";
     return false;
   }

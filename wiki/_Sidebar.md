@@ -18,6 +18,8 @@
   - [Tailscale – Fernzugriff](Tailscale)
   - [Home Assistant](Home-Assistant)
   - [Nachrichten aufs Handy (ntfy)](Regeln#nachrichten-aufs-handy-ntfy)
+  - [Mobilfunk-Modem (LTE)](Mobilfunk-Modem)
+  - [Meshtastic (LoRa)](Meshtastic)
 - **MQTT**
   - [Bedienung: Broker](MQTT)
   - [ESPHome, Tasmota & Co.](ESPHome-Tasmota)
