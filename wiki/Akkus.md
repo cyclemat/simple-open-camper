@@ -6,7 +6,7 @@
 ## Bedienung
 
 - **Suchen:** Am Panel **Einstellungen → Akkus (BMS)** → „Suchen“. Im Editor gibt es dafür den Reiter
-  **Bluetooth-Suche** (seit 0.2.33): eine Suche für Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren,
+  **[Bluetooth-Suche](Bluetooth-Suche)** (seit 0.2.33): eine Suche für Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren,
   Kühlboxen, Heizungen und Victron, nach Art gruppiert. Gefundene Geräte antippen bzw. „Hinzufügen“. Der Reiter
   **Akkus & Energie** zeigt die eingerichteten Geräte, unterteilt in Akkus, Batteriewächter und Laden; „Geräte suchen“
   springt von dort in die Bluetooth-Suche.

@@ -4,7 +4,8 @@
 
 ## Bedienung
 
-- **Sensoren → Sensoren suchen**, gefundenen Sensor hinzufügen, Kachel aufs Panel ziehen.
+- **Sensoren → Sensoren suchen** (am Panel) bzw. im Editor die **[Bluetooth-Suche](Bluetooth-Suche)**, gefundenen Sensor
+  hinzufügen, Kachel aufs Panel ziehen.
 - Verschlüsselte Sensoren: Schlüssel ins Feld **PIN / Passwort** eintragen.
 - Die meisten Sensoren senden offen – das Panel hört nur mit, die App des Herstellers bleibt nutzbar.
 

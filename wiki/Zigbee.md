@@ -43,6 +43,14 @@ lässt er sich fest einstellen: **Automatisch** oder Kanal **11–26**. Neben ei
 wechselt mit: Geräte mit Dauerstrom sofort, Geräte mit Batterie beim nächsten Aufwachen – einzelne Geräte müssen
 danach eventuell neu angelernt werden. Die Kanalwahl braucht die Zigbee-Firmware ab 1.0.0.
 
+## Sendeleistung *(Beta, seit 0.2.34)*
+
+Unter **Einstellungen → Zigbee → Sendeleistung** steht die aktuelle Sendeleistung des Moduls. Einstellbar ist
+**Automatisch** oder ein fester Wert von **20 bis −24 dBm**. Höher = mehr Reichweite, aber mehr Störungen für WLAN und
+Bluetooth in der Nähe. In der EU sind höchstens 20 dBm EIRP erlaubt – mit der mitgelieferten 3-dBi-Antenne also
+**höchstens 17 dBm** einstellen (höhere Werte sind in der Auswahl als „über der EU-Grenze“ markiert). Zum Einstellen
+braucht das Modul die Firmware ab 1.0.1.
+
 ## H2-Modul als Bluetooth-Funkteil statt Zigbee *(Beta)*
 
 Beim P4 kann das H2-Modul im Steckplatz statt Zigbee auch das **Bluetooth des Panels** übernehmen – das WLAN hat den

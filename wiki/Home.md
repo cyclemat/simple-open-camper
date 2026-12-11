@@ -98,6 +98,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
     - [Autoterm / Planar](Heizung-Autoterm)
     - [Webasto (W-Bus)](Heizung-Webasto)
   - [Klimaanlage](Klimaanlage) (Truma Aventa, Dometic FreshJet, MaxxFan)
+- **[Bluetooth-Suche](Bluetooth-Suche)**
 - **Victron**
   - [Bedienung und Geräteliste](Victron)
   - [Victron per Bluetooth](Victron-Bluetooth)

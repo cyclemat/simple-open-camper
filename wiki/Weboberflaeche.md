@@ -68,7 +68,7 @@ Die Reiter heißen wie im Einstellungsmenü des Panels. Es erscheinen nur die Re
 | **Victron** | Victron-Geräte per Bluetooth (Schlüssel), Cerbo GX im Netz | [Victron](Victron), [GX Display Emulation](GX-Display-Emulation) |
 | **Votronic** | Votronic S-BC per Bluetooth | [Votronic](Votronic) |
 | **RS485** | Geräte per Kabel (Modbus), Anschluss 1/2 | [RS485](RS485), [CAN-Bus](CAN-Bus) |
-| **Bluetooth-Suche** | eine Suche für alle Bluetooth-Geräte (Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren, Kühlboxen, Heizungen, Victron), nach Art gruppiert; nicht erkannte Geräte von Hand zuordnen | [Akkus (BMS)](Akkus) |
+| **Bluetooth-Suche** | eine Suche für alle Bluetooth-Geräte (Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren, Kühlboxen, Heizungen, Victron), nach Art gruppiert; nicht erkannte Geräte von Hand zuordnen | [Bluetooth-Suche](Bluetooth-Suche), [Akkus (BMS)](Akkus) |
 | **Akkus & Energie** | eingerichtete Akkus, Batteriewächter und Laderegler (PIN, Entfernen) | [Akkus (BMS)](Akkus) |
 | **Power Stations** | tragbare Powerstations (z. B. EcoFlow) | [Power Stations](Power-Stations) |
 | **Sensoren** | BTHome, Ruuvi, SwitchBot, Thetford iNDUS | [Sensoren](Sensoren) |
@@ -96,3 +96,14 @@ Zeigt Firmware-Version, Adresse, Netzwerk- und MQTT-Status, Speicher, letzten St
 Laufzeit. Hier spielst du eine **Firmware-Datei** ein (Einstellungen bleiben), startest das Panel neu, lädst die
 Geräteliste neu und schaltest das **Debug-Log** ein (siehe [Fehlersuche](Fehlersuche)). Bei P4-Panels steht hier
 auch das **Funkmodul** (ESP32-C6) – passt seine Firmware nicht, aktualisiert das Panel es auf Knopfdruck.
+
+**Board umstellen** *(Beta, nur P4, seit 0.2.34)*: Passen Bild oder Touch nicht, weil die Platine eine andere Revision
+hat (z. B. Guition V1/V2), wählst du hier das passende Board. Angeboten werden nur Boards mit gleichem Display-Format
+und gleicher Funkchip-Anbindung, damit das WLAN nach dem Neustart weiterläuft.
+
+**Bluetooth-Vorfilter im Funkchip** *(Beta, nur P4, an keinem Panel getestet)*: Mit der eigenen C6-Firmware
+[soc-c6-hosted](https://github.com/cyclemat/soc-c6-hosted) lässt der Funkchip nur noch die Bluetooth-Pakete der
+eingerichteten Geräte (bis 64) zum P4 durch – das entlastet den P4 und hebt die 12er-Grenze der Whitelist auf. Beim
+Suchen und Koppeln lässt er alles durch. Aufspielen: Datei als `c6.bin` auf die SD-Karte, dann hier unter
+**Funkmodul** → „Aus SD-Datei c6.bin“. Das Panel erkennt die Firmware selbst; mit der Original-Firmware bleibt alles wie
+bisher. Zustand: serieller Befehl `c6filter`.

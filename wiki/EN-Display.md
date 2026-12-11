@@ -10,8 +10,9 @@
   the screen size; stored on the SD card or in the panel – see [Splash screen and icons](EN-Splash-and-Icons).
 - **Background images** *(beta, from 0.2.30)*: every page can have its own image (floor plan, photo). Under
   **Background images** all pages are listed with a preview, each with **Choose image** or **Replace** and **Remove**;
-  the image is cropped and darkened. Also in the editor: tap the page, then **Background** on the right. The Victron
-  overview and the heating page have no background.
+  the image is cropped and darkened. Also in the editor: tap the page, then **Background** on the right. Full pages
+  (heating, spirit level, Victron overview, E-Block, boat) get their image in the editor since 0.2.35: tap the page →
+  **Background**, with the same **Dim** slider.
 - **LED ring** (round panel): warn from … %.
 - **Header bar** on/off and the panel's **network name**.
 

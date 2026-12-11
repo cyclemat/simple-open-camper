@@ -6,7 +6,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 
 ## Operation
 
-- **Search:** on the panel **Settings → Batteries (BMS)** → "Search". In the editor there is the **Bluetooth search**
+- **Search:** on the panel **Settings → Batteries (BMS)** → "Search". In the editor there is the **[Bluetooth search](EN-Bluetooth-Search)**
   tab for this (since 0.2.33): one search for batteries, battery monitors, charge controllers, power stations, sensors,
   fridges, heaters and Victron, grouped by type. Tap the devices found or "Add". The **Batteries & energy** tab shows
   the devices already set up, split into batteries, battery monitors and charging; "Search devices" jumps from there to

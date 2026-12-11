@@ -43,6 +43,13 @@ you can fix it: **Automatic** or channel **11–26**. Next to 2.4 GHz Wi-Fi, **1
 devices right away, battery devices when they next wake up – a few devices may have to be paired again. Choosing the
 channel needs Zigbee firmware 1.0.0 or later.
 
+## Transmit power *(beta, since 0.2.34)*
+
+**Settings → Zigbee → Transmit power** shows the module's current transmit power. You can choose **Automatic** or a
+fixed value from **20 to −24 dBm**. Higher = more range, but more interference for Wi-Fi and Bluetooth nearby. In the
+EU at most 20 dBm EIRP is allowed – with the supplied 3 dBi antenna set **17 dBm at most** (higher values are marked
+"above the EU limit" in the list). Setting it needs module firmware 1.0.1 or later.
+
 ## H2 module as Bluetooth radio instead of Zigbee *(beta)*
 
 On the P4 the H2 module in the slot can take over the **panel's Bluetooth** instead of Zigbee – the Wi-Fi then has the

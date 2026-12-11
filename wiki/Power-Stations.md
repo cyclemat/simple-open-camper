@@ -5,7 +5,7 @@
 ## Bedienung
 
 - **Suchen** wie bei den Akkus: am Panel **Einstellungen → Power Stations** → „Suchen“, im Editor Reiter
-  **Bluetooth-Suche**.
+  **[Bluetooth-Suche](Bluetooth-Suche)**.
 - **App des Herstellers vorher schließen** – die Power Station spricht nur mit einem Gerät.
 - **Kachel:** zeigt Ladestand, Leistung rein/raus und Restzeit. **Lange drücken**: Fenster mit allen Werten und den
   Schaltern für den **AC- und DC-Ausgang** (bei Renogy auch **USB**).

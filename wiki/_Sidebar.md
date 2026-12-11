@@ -60,6 +60,7 @@
     - [Autoterm / Planar](Heizung-Autoterm)
     - [Webasto (W-Bus)](Heizung-Webasto)
   - [Klimaanlage](Klimaanlage)
+- **[Bluetooth-Suche](Bluetooth-Suche)**
 - **Victron**
   - [Bedienung und Geräteliste](Victron)
   - [Victron per Bluetooth](Victron-Bluetooth)

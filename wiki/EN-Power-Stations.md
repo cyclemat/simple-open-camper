@@ -6,7 +6,7 @@
 ## Operation
 
 - **Search** like for batteries: on the panel **Settings → Power Stations** → "Search", in the editor the
-  **Bluetooth search** tab.
+  **[Bluetooth search](EN-Bluetooth-Search)** tab.
 - **Close the manufacturer's app first** – the power station only talks to one device at a time.
 - **Tile:** shows charge level, power in/out and remaining time. **Long-press**: window with all values and the
   switches for the **AC and DC output** (Renogy also **USB**).

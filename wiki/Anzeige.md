@@ -11,7 +11,8 @@
 - **Hintergrundbilder** *(Beta, ab 0.2.30)*: jede Seite kann ein eigenes Bild haben (Grundriss, Foto). Unter
   **Hintergrundbilder** stehen alle Seiten mit Vorschau, je Seite **Bild wählen** bzw. **Ersetzen** und **Entfernen**;
   das Bild wird zugeschnitten und abgedunkelt. Geht auch im Editor: Seite antippen, dann rechts **Hintergrund**.
-  Victron-Übersicht und Heizungsseite haben keinen Hintergrund.
+  Ganze Seiten (Heizung, Wasserwaage, Victron-Übersicht, E-Block, Boot) bekommen ihr Bild seit 0.2.35 im Editor:
+  Seite antippen → **Hintergrund**, mit demselben Regler **Abdunkeln**.
 - **LED-Ring** (rundes Panel): Warnen ab … %.
 - **Kopfleiste** an/aus und **Netzwerkname** des Panels.
 

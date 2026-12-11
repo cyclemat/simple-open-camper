@@ -4,7 +4,8 @@
 
 ## Operation
 
-- **Sensors → Search sensors**, add the sensor found, drag the tile onto the panel.
+- **Sensors → Search sensors** (on the panel) or the **[Bluetooth search](EN-Bluetooth-Search)** in the editor, add
+  the sensor found, drag the tile onto the panel.
 - Encrypted sensors: enter the key in the **PIN / password** field.
 - Most sensors broadcast openly – the panel only listens, the maker's app keeps working.
 

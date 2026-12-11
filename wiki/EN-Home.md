@@ -96,6 +96,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Autoterm / Planar](EN-Heater-Autoterm)
     - [Webasto (W-Bus)](EN-Heater-Webasto)
   - [Air conditioning](EN-Air-Conditioning) (Truma Aventa, Dometic FreshJet, MaxxFan)
+- **[Bluetooth search](EN-Bluetooth-Search)**
 - **Victron**
   - [Operation and device list](EN-Victron)
   - [Victron via Bluetooth](EN-Victron-Bluetooth)
