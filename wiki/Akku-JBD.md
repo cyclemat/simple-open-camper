@@ -9,6 +9,9 @@
 - **Berger LFP** (Name „11608…“/„BER11608…“, ab 0.2.31, Beta): Dienst `FFF0` mit vertauschten Kanälen –
   siehe [Berger](Akku-Berger).
 - Steckt in vielen Akkus anderer Marken – auch in älteren [Liontron](Akku-Liontron) und in [CS-BATTERIES](Akku-CS-BATTERIES).
+- **Overkill Solar** (BMS und Akkus, App „Overkill Solar BMS“): das ist ein JBD-BMS und läuft als JBD – wird am Dienst
+  `FF00` erkannt; sonst in der [Bluetooth-Suche](Bluetooth-Suche) von Hand „JBD“ zuordnen. Mit einem Overkill-Gerät
+  noch nicht getestet – Rückmeldungen willkommen.
 
 ## Einrichten
 

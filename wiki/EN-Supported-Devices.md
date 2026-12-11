@@ -60,6 +60,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | LiTime, Redodo, PowerQueen | LiTime BMS | BT connection | beta, untested | [LiTime](EN-Battery-LiTime) |
 | Liontron | EKOcast (new) · older (JBD) | BT listen · BT connection | beta, untested | [Liontron](EN-Battery-Liontron) |
 | Offgridtec (Topband) | batteries with the "Offgridtec Akku Viewer" app | BT connection (assign by hand) | beta, untested | [Offgridtec](EN-Battery-Offgridtec) |
+| Overkill Solar | BMS and batteries (JBD) | BT connection | test status open | [JBD](EN-Battery-JBD) |
 | Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
 | Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | beta, untested | [Renogy](EN-Battery-Renogy) |
 | SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app) | BT connection | beta, untested | [SmartBat](EN-Battery-SmartBat) |

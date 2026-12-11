@@ -53,7 +53,8 @@
 - 🧊 **Fridge** *(beta)* – Alpicool, IceCube/Plug-in Festivals, Bodega and more: show and control (on/off, target per zone)
 - 📡 **BTHome** *(beta)* – Shelly BLU (door, motion, button, H&T), Xiaomi with pvvx firmware and more, also encrypted
 - 🐝 **Zigbee direct** *(beta, P4 and round panel)* – with the ESP32-H2 radio module, no Zigbee2MQTT needed: pair devices, lights,
-  sockets (with power and energy), switches and sensors as tiles
+  sockets (with power and energy), switches and sensors as tiles; on the P4 the module can be **switched to Bluetooth
+  radio** (same firmware)
 - 📲 **App "S.O.C. Live"** *(beta, Android)* – the panel on your phone, Tailscale built in: tiles like on the panel, tap switches or shows all values
 - 📱 **Live view** – operate the panel in the browser or on the phone (`/live`), password protected
 - 🔐 **Tailscale** *(beta, P4 and round panel)* – editor and web interface from anywhere, no open port and no cloud:

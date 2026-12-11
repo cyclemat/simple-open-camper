@@ -39,7 +39,7 @@ to 27/28. The firmware knows V1.0, V1.1 and V1.2.
 | Microphone | 20 | not used |
 | Camera | I²C2 12/13, reset 11 | not used |
 | Console UART0 | **37/38** (CH340K on USB-C "UART") | flashing and log |
-| Zigbee radio module (H2) | slot: UART **27 TX / 28 RX** | [Zigbee direct](EN-Zigbee) – or, with its own firmware, as the Bluetooth radio *(beta)*, see [RS485](EN-RS485) |
+| Zigbee radio module (H2) | slot: UART **27 TX / 28 RX** | [Zigbee direct](EN-Zigbee) – or as the Bluetooth radio *(beta)*: same firmware, the panel switches the module, see [Zigbee](EN-Zigbee#h2-module-as-bluetooth-radio-instead-of-zigbee-beta) |
 | LIN (Truma/Alde) – preset | UART1 socket **48 RX / 47 TX** | web interface → Gas/Heating |
 | Battery measurement | **49** | only with your own voltage divider |
 

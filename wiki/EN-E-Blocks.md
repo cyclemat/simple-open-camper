@@ -19,7 +19,7 @@ touch on [Discord](https://discord.gg/wvPvU5Mc6G) or open an issue.
 
 All e-blocks appear in the editor like the connections of a satellite (e.g. "CBE" or "RS485"): tanks, temperatures,
 voltages and switches can be dragged onto the panel as single tiles, and also show up in Home Assistant (via MQTT)
-and in the [rules](Regeln).
+and in the [rules](EN-Rules).
 
 There is also a **full page "E-block"** (editor → page → **Full page: E-block**): the switches large at the top
 (CBE: 12 V loads, water pump; Nordelettronica: interior/exterior light, water pump), tanks, temperatures and

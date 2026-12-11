@@ -1,12 +1,13 @@
 # Kühlbox und Kühlschrank
 
-**Einstellungen → Kühlbox** am Panel und im Editor
+**Einstellungen → Kühlbox** am Panel und im Editor · Suchen und Hinzufügen im Editor unter
+**Einstellungen → [Bluetooth-Suche](Bluetooth-Suche)**, am Panel unter Einstellungen → Kühlbox → Kühlbox suchen
 
 ### 🧊 Kühlbox *(Beta, ungetestet)*
 
 - Kompressor-Kühlboxen mit den Apps **Alpicool / Car Fridge Freezer** und **IceCube / Plug-in Festivals**, auch
   Bodega, Brass Monkey u. a. (Namen WT-…, A1-…, AK1/2/3-…), ein- und zweizonig.
-- Einrichten unter dem eigenen Menüpunkt **Kühlbox → Kühlbox suchen** (am Panel und im Editor), erscheint als „Kühlbox“. Beim ersten Verbinden ggf. die
+- Einrichten in der [Bluetooth-Suche](Bluetooth-Suche) (Editor) bzw. am Panel unter **Kühlbox → Kühlbox suchen**, erscheint als „Kühlbox“. Beim ersten Verbinden ggf. die
   **Settings-Taste an der Box** drücken. App vorher schließen – solange sie verbunden ist, ist die Box für andere stumm.
 - Kachel: Innentemperatur groß, Soll darunter (zweite Zone daneben).
 - **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Soll ±** je Zone. Einstellungen werden immer aus dem zuletzt
@@ -17,8 +18,9 @@
 - Kompressor-Kühlboxen von Truma mit Bluetooth: **C44** (eine Zone) und **C69** (zwei Zonen).
 - **Anschluss:** nur Bluetooth, keine Kabel. Box an 12 V bzw. Netzteil wie gewohnt; das Panel muss in Funkreichweite
   sein (im Fahrzeug meist kein Problem, durch Blech wird es knapp).
-- **Einrichten:** Einstellungen → **Kühlbox** → **Kühlbox suchen**. Der Bluetooth-Name der Box ist nicht sicher bekannt:
-  erscheint sie nicht unter „Gefunden“, unter **Andere Bluetooth-Geräte in der Nähe** das Gerät mit dem stärksten
+- **Einrichten:** Editor → Einstellungen → **[Bluetooth-Suche](Bluetooth-Suche)** → „Bluetooth-Geräte suchen“. Der
+  Bluetooth-Name der Box ist nicht sicher bekannt: erscheint sie nicht unter „Kühlbox“, unter **Nicht erkannte
+  Bluetooth-Geräte in der Nähe** das Gerät mit dem stärksten
   Signal (Dienste `FFF0`) wählen, **Truma Cooler C44** bzw. **C69** einstellen und **Hinzufügen**. Truma-App vorher
   schließen.
 - **Bedienen:** Kachel lange drücken → **Ein/Aus**, **Soll ±** (−22 … +10 °C) je Zone. Ein neues Soll schickt das
@@ -31,8 +33,8 @@
 - Kompressor-Kühlboxen von Dometic mit Bluetooth: **CFX3** (Name „CFX3…“) und **CFX5**, ein- und zweizonig.
 - **Anschluss:** nur Bluetooth. Die Box verlangt eine Kopplung und spricht nur mit einem Gerät – Dometic-App trennen.
 - **Einrichten:** an der Box im Menü die **Bluetooth-Kopplung starten** (Symbol blinkt etwa 1 Minute), dann
-  Einstellungen → **Kühlbox** → **Kühlbox suchen** → **Hinzufügen**. Wird die Box nicht erkannt: unter **Andere
-  Bluetooth-Geräte** von Hand **„Dometic CFX3 / CFX5“** zuordnen. Nach einer Trennung ist eine CFX3 etwa eine Minute
+  in der **[Bluetooth-Suche](Bluetooth-Suche)** (am Panel: Kühlbox → Kühlbox suchen) **Hinzufügen**. Wird die Box nicht
+  erkannt: in der Bluetooth-Suche unter **Nicht erkannte Bluetooth-Geräte** von Hand **„Dometic CFX3 / CFX5“** zuordnen. Nach einer Trennung ist eine CFX3 etwa eine Minute
   unsichtbar.
 - **Bedienen:** Kachel lange drücken → **Ein/Aus** (ganze Box), **Soll ±** je Fach. Die Box bleibt verbunden, Änderungen
   an der Box kommen sofort.
@@ -42,8 +44,8 @@
 - Kompressor-Kühlboxen von **Engel** mit Bluetooth (geprüft von der Vorlage nur am MT45F, weitere Modelle mit
   gleichem Protokoll sollten gehen). Erkennung am Bluetooth-Dienst 0x1000 bzw. „ENGEL“ im Namen.
 - **Anschluss:** nur Bluetooth, keine Kopplung, kein PIN. Engel-App vorher trennen.
-- **Einrichten:** Einstellungen → **Kühlbox** → **Kühlbox suchen** → **Hinzufügen** (sonst unter **Andere
-  Bluetooth-Geräte** von Hand **„Engel MT35 / MT45“** zuordnen).
+- **Einrichten:** **[Bluetooth-Suche](Bluetooth-Suche)** → **Hinzufügen** (am Panel: Kühlbox → Kühlbox suchen; sonst in
+  der Bluetooth-Suche unter **Nicht erkannte Bluetooth-Geräte** von Hand **„Engel MT35 / MT45“** zuordnen).
 - **Anzeige:** Ist- und Soll-Temperatur, Kompressor läuft (Kachel „an“), Bordspannung. **Bedienen:** Soll −20 … +10 °C.
   **Ein/Aus geht per Bluetooth nicht** (die Box kennt keinen solchen Befehl).
 - Das Panel verbindet sich alle paar Sekunden kurz, wartet auf den nächsten Statusrahmen der Box und trennt wieder.

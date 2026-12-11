@@ -9,6 +9,9 @@
 - **Berger LFP** (name "11608…"/"BER11608…", from 0.2.31, beta): service `FFF0` with swapped channels –
   see [Berger](EN-Battery-Berger).
 - Inside many batteries of other brands – also older [Liontron](EN-Battery-Liontron) and [CS-BATTERIES](EN-Battery-CS-BATTERIES).
+- **Overkill Solar** (BMS and batteries, app "Overkill Solar BMS"): this is a JBD BMS and runs as JBD – detected by
+  service `FF00`; otherwise assign "JBD" by hand in the [Bluetooth search](EN-Bluetooth-Search). Not yet tested with an
+  Overkill device – feedback welcome.
 
 ## Setup
 

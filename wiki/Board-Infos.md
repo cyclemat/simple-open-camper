@@ -30,7 +30,7 @@ stammen. Was nur „laut Hersteller“ gilt, ist so gekennzeichnet – vor dem L
 |---|---|---|
 | „Cheap Yellow Display“ ESP32-2432S028R (CYD) | Victron-Display, Satellit mit Anzeige, Zusatzdisplay | [CYD](Board-CYD) |
 | ESP32, ESP32-C3, -S3, -C6, 16-fach-Relaisplatine | Satelliten | [Satelliten](Satelliten) |
-| ESP32-H2 (Elecrow-Funkmodul) | Zigbee direkt | [Zigbee](Zigbee) |
+| ESP32-H2 (Elecrow-Funkmodul) | Zigbee direkt – beim P4 umschaltbar auf Bluetooth-Funkteil *(Beta)* | [Zigbee](Zigbee) |
 
 ## Auf einen Blick: was ist frei?
 

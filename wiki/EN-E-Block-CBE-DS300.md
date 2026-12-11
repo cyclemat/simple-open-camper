@@ -83,7 +83,7 @@ A second ADS1115 (0x49) gives four more inputs (B0–B3), e.g. for all fresh-wat
 
 - **After a panel restart** the 12 V loads and the pump are **on** again (as with the CBE control panel).
 - **No low-voltage cut-off any more:** the old control panel switched off below about 10 V, the DS-300 itself does
-  not. Keep an eye on the battery (e.g. with a [rule](Regeln) that switches off the 12 V loads).
+  not. Keep an eye on the battery (e.g. with a [rule](EN-Rules) that switches off the 12 V loads).
 - **No resistor** between pin 14/6 and ground – otherwise the DS-300 does not switch.
 - If the router or Home Assistant hang on the 12 V loads, they go off too.
 - Relay does not click? Tie IN to GND by hand: if it clicks then, a Dupont wire is usually broken.

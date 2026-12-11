@@ -2,7 +2,7 @@
 
 ## 📋 Voraussetzungen
 
-- Ein Panel – Vergleich siehe [Welches Panel?](#welches-panel):
+- Ein Panel – Vergleich siehe [Welches Panel?](#-welches-panel--das-richtige-finden):
   **Elecrow CrowPanel Advanced 7" (ESP32-P4)** (EC-P4-7-V1.2), **Waveshare ESP32-S3-Touch-LCD-7B** (WS-S3-7B) oder als
   kleines rundes Panel das **Elecrow CrowPanel 1,46" Rotary** (EC-S3-1.46); *(Beta)* auch CrowPanel Advanced 5", 9" und 10,1"
   sowie das runde 4"-Panel **Waveshare ESP32-P4-WIFI6-Touch-LCD-4C** (WS-P4-4C) und das kleine **Freenove 2,8" Touch**

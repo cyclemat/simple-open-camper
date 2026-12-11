@@ -33,8 +33,8 @@ All features in detail: [Features](EN-Features) · every device with manufacture
 - 🧩 Every optional module can be built in or left out in `platformio.ini`
 - 🌍 The panel UI is available in German, English, Spanish and French
 
-> Some pages exist in more detail in German only so far (web interface, rules, wiring pictures for satellites) – see
-> the [German manual](Home).
+> A few pages exist in more detail in German only so far (e.g. wiring pictures for satellites) – see the
+> [German manual](Home).
 
 ---
 
@@ -46,6 +46,7 @@ All features in detail: [Features](EN-Features) · every device with manufacture
 - [Panels and requirements](EN-Panels-and-Requirements)
 - [Board info – pin assignment and connectors per board](EN-Board-Info)
 - [Installation and flashing](EN-Installation)
+- [Web interface – overview](EN-Web-Interface)
 
 ### Settings – structured like the panel menu
 
@@ -164,8 +165,8 @@ Each menu item has a page with its operation and the list of supported devices; 
 - **[Spirit level](EN-Spirit-Level)**
 - **[Sound & music (P4)](EN-Sound-and-Music)**
 - **Rules**
-  - [Rules (German page)](Regeln)
-  - [Phone notifications (ntfy)](Regeln#nachrichten-aufs-handy-ntfy)
+  - [Rules](EN-Rules)
+  - [Phone notifications (ntfy)](EN-Rules#phone-notifications-ntfy)
 - **[Backup · Info](EN-Troubleshooting)**
 
 ### Connecting

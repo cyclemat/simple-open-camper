@@ -34,7 +34,7 @@ With your own router behind Starlink (bypass mode) the dish is often still reach
 1. Editor → **Vehicle** → turn on **Query Starlink dish**.
 2. Check the address (default 192.168.100.1) → **Save**.
 3. Optional **Allow stow and unstow** – then the switch "Starlink stowed" appears (e.g. before driving off via a
-   [rule](Regeln)).
+   [rule](EN-Rules)).
 4. Drag values from the device list under **"Starlink"** onto the panel.
 
 ## Good to know

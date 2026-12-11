@@ -7,6 +7,11 @@ Zigbee-Geräte direkt am Panel – **ohne Zigbee2MQTT und ohne Broker** – übe
 - **CrowPanel P4:** Das Modul steckt im Steckplatz und nutzt **UART3 / GPIO 27/28** – diese Pins dann nicht anderweitig verwenden ([Board-Infos: CrowPanel Advanced 7"](Board-CrowPanel-Advanced-7-P4)).
 - **Rundes Panel 1,46":** Anschluss an die UART-Buchse hinten, siehe unten.
 
+> 🔀 **Neu seit 0.2.35: Das Modul lässt sich umschalten** *(Beta)* – beim P4 macht das H2-Modul wahlweise **Zigbee**
+> oder das **Bluetooth des Panels**. Eine Firmware für beides („Funkmodul ESP32-H2 (Zigbee + Bluetooth)“), das Panel
+> schaltet das Modul selbst um, kein neues Aufspielen beim Wechsel. Siehe
+> [H2-Modul als Bluetooth-Funkteil](#h2-modul-als-bluetooth-funkteil-statt-zigbee-beta).
+
 ## Was aufs Panel kommt *(Beta)*
 
 Das Modul erkennt die Geräte über die Geräteliste von Zigbee2MQTT (rund 4700 Geräte, davon gut 800 Tuya). Am Panel:
@@ -58,6 +63,14 @@ Funkchip C6 dann für sich. Die Firmware „Funkmodul ESP32-H2 (Zigbee + Bluetoo
 aufspielen, danach **schaltet das Panel das Modul selbst um**: BT-Modul auf dem H2-Steckplatz einschalten und neu
 starten = Bluetooth, ausschalten und neu starten = wieder Zigbee. Beides gleichzeitig geht nicht; angelernte
 Zigbee-Geräte bleiben im Modul gespeichert. Einrichten: [RS485 → Externes Bluetooth-Modul](RS485).
+
+- **Auf Bluetooth umschalten:** Editor → Einstellungen → RS485 → „Externes Bluetooth-Modul“ → Knopf
+  **„H2-Steckplatz“** (trägt die Pins ein), einschalten, Panel neu starten.
+- **Zurück auf Zigbee:** dort ausschalten und neu starten.
+- Einmal die neue Firmware aufspielen (Online-Flasher, USB-C-Buchse des Moduls) – sie hat eine neue Speicheraufteilung
+  mit zwei Programmbereichen. Startet das Bluetooth-Programm nicht sauber, kommt nach dem nächsten Neustart von selbst
+  wieder Zigbee.
+- Solange das Modul Bluetooth macht, gibt es am Panel kein Zigbee direkt.
 
 ## Verkabelung am runden Panel
 

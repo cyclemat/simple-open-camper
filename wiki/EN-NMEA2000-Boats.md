@@ -77,7 +77,7 @@ NET-C (black) ─────────── GND                  CTX ──�
 The **alarm** goes off when the boat is **outside the circle for more than 10 s** (short GPS jumps are ignored) or
 **no position arrives for more than 30 s**:
 - Alarm tone on the panel every 4 s (speaker needed) – **"Alarm tone off"** only silences the tone, the alarm stays.
-- Notice on the panel and – if [phone notifications](Regeln#nachrichten-aufs-handy-ntfy) (German page) are set up – an urgent notification.
+- Notice on the panel and – if [phone notifications](EN-Rules#phone-notifications-ntfy) (German page) are set up – an urgent notification.
 - When the boat is back inside the circle for 20 s, the alarm ends (with a notification).
 
 The anchor stays set after a restart. **"Weigh anchor"** (with confirmation) switches the alarm off. The same is

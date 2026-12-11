@@ -24,7 +24,7 @@
 |---|---|
 | [Tailscale – remote access](EN-Tailscale) | reach the panel from anywhere (P4 and round panel, beta) |
 | [Home Assistant](EN-Home-Assistant) | "Simple Open Camper" integration with access code |
-| [Phone notifications (ntfy)](Regeln#nachrichten-aufs-handy-ntfy) | messages from rules (German page) |
+| [Phone notifications (ntfy)](EN-Rules#phone-notifications-ntfy) | messages from rules (German page) |
 | [App "S.O.C. Live"](EN-App) · [Live view](EN-Live-View) | use the panel over the network |
 
 ---

@@ -1,12 +1,13 @@
 # Fridge
 
-**Settings → Fridge** on the panel and in the editor
+**Settings → Fridge** on the panel and in the editor · search and add in the editor under
+**Settings → [Bluetooth search](EN-Bluetooth-Search)**, on the panel under Settings → Cool box → Search cool box
 
 ### 🧊 Fridge *(beta, untested)*
 
 - Compressor fridges with the **Alpicool / Car Fridge Freezer** and **IceCube / Plug-in Festivals** apps, also Bodega,
   Brass Monkey and others (names WT-…, A1-…, AK1/2/3-…), single and dual zone.
-- Set up under its own menu item **Cool box → Search cool box** (on the panel and in the editor), shows up as "Kühlbox". On the first connection you may have to
+- Set up in the [Bluetooth search](EN-Bluetooth-Search) (editor) or on the panel under **Cool box → Search cool box**, shows up as "Kühlbox". On the first connection you may have to
   press the **settings button on the fridge**. Close the app first – while it is connected the fridge talks to nobody else.
 - Tile: inside temperature large, target below (second zone next to it).
 - **Control:** long-press the tile → **on/off**, **target ±** per zone. Settings are always written from the last read
@@ -17,9 +18,9 @@
 - Truma compressor cool boxes with Bluetooth: **C44** (one zone) and **C69** (two zones).
 - **Connection:** Bluetooth only, no wires. Power the box from 12 V or its power supply as usual; the panel has to be
   within radio range (usually fine inside the vehicle, metal walls make it tight).
-- **Setup:** Settings → **Cool box** → **Search cool box**. The box's Bluetooth name is not known for sure: if it does
-  not show up under "Found", pick the device with the strongest signal (services `FFF0`) under **Other Bluetooth
-  devices nearby**, choose **Truma Cooler C44** or **C69** and press **Add**. Close the Truma app first.
+- **Setup:** editor → Settings → **[Bluetooth search](EN-Bluetooth-Search)** → "Search Bluetooth devices". The box's
+  Bluetooth name is not known for sure: if it does not show up under "Cool box", pick the device with the strongest
+  signal (services `FFF0`) under **Unrecognised Bluetooth devices nearby**, choose **Truma Cooler C44** or **C69** and press **Add**. Close the Truma app first.
 - **Control:** long-press the tile → **on/off**, **target ±** (−22 … +10 °C) per zone. The panel sends a new target
   only while the box is on (otherwise the box opens its temperature input and ignores the switch-on).
   On the C44 the panel switches turbo off after switching on.
@@ -29,9 +30,9 @@
 
 - Dometic compressor cool boxes with Bluetooth: **CFX3** (name "CFX3…") and **CFX5**, single and dual zone.
 - **Connection:** Bluetooth only. The box needs pairing and talks to one device only – disconnect the Dometic app.
-- **Setup:** on the box, **start Bluetooth pairing** in the menu (the icon blinks for about a minute), then Settings →
-  **Cool box** → **Search cool box** → **Add**. If the box is not recognised, assign **"Dometic CFX3 / CFX5"** by hand
-  under **Other Bluetooth devices**. After a disconnect a CFX3 stays invisible for about a minute.
+- **Setup:** on the box, **start Bluetooth pairing** in the menu (the icon blinks for about a minute), then **Add** it in the
+  **[Bluetooth search](EN-Bluetooth-Search)** (on the panel: Cool box → Search cool box). If the box is not recognised,
+  assign **"Dometic CFX3 / CFX5"** by hand in the Bluetooth search under **Unrecognised Bluetooth devices**. After a disconnect a CFX3 stays invisible for about a minute.
 - **Control:** long-press the tile → **on/off** (whole box), **target ±** per compartment. The box stays connected,
   changes made on the box arrive immediately.
 
@@ -40,8 +41,8 @@
 - **Engel** compressor cool boxes with Bluetooth (the reference project only tested an MT45F; other models with the same
   protocol should work). Detected by Bluetooth service 0x1000 or "ENGEL" in the name.
 - **Connection:** Bluetooth only, no pairing, no PIN. Disconnect the Engel app first.
-- **Setup:** Settings → **Cool box** → **Search cool box** → **Add** (otherwise assign **"Engel MT35 / MT45"** by hand
-  under **Other Bluetooth devices**).
+- **Setup:** **[Bluetooth search](EN-Bluetooth-Search)** → **Add** (on the panel: Cool box → Search cool box; otherwise
+  assign **"Engel MT35 / MT45"** by hand in the Bluetooth search under **Unrecognised Bluetooth devices**).
 - **Display:** actual and target temperature, compressor running (tile "on"), supply voltage. **Control:** target
   −20 … +10 °C. **On/off is not possible via Bluetooth** (the box has no such command).
 - The panel connects briefly every few seconds, waits for the box's next status frame and disconnects again.

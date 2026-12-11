@@ -39,7 +39,7 @@ GPIO 53/54 auf 27/28 verlegt. Die Firmware kennt V1.0, V1.1 und V1.2.
 | Mikrofon | 20 | nicht genutzt |
 | Kamera | I²C2 12/13, Reset 11 | nicht genutzt |
 | Konsole UART0 | **37/38** (CH340K an USB-C „UART“) | Flashen und Log |
-| Zigbee-Funkmodul (H2) | Steckplatz: UART **27 TX / 28 RX** | [Zigbee direkt](Zigbee) – oder mit eigener Firmware als Bluetooth-Funkteil *(Beta)*, siehe [RS485](RS485) |
+| Zigbee-Funkmodul (H2) | Steckplatz: UART **27 TX / 28 RX** | [Zigbee direkt](Zigbee) – oder als Bluetooth-Funkteil *(Beta)*: dieselbe Firmware, das Panel schaltet das Modul um, siehe [Zigbee](Zigbee#h2-modul-als-bluetooth-funkteil-statt-zigbee-beta) |
 | LIN (Truma/Alde) – Vorbelegung | UART1-Buchse **48 RX / 47 TX** | Weboberfläche → Gas/Heizung |
 | Akkumessung | **49** | nur mit eigenem Spannungsteiler |
 
