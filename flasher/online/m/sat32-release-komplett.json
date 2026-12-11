@@ -1,1 +1,1 @@
-{"name": "Satellit ESP32", "version": "0.2.35", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32", "parts": [{"path": "../../../release/satellit-esp32.bin", "offset": 0}]}]}
+{"name": "Satellit ESP32", "version": "0.2.36", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32", "parts": [{"path": "../../../release/satellit-esp32.bin", "offset": 0}]}]}

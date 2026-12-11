@@ -1,1 +1,1 @@
-{"name": "CrowPanel P4 7\"/9\"/10,1\" NMEA2K Boots-Edition (Beta)", "version": "0.2.35", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-crowpanel-p4-n2k.bin", "offset": 0}]}]}
+{"name": "CrowPanel P4 7\"/9\"/10,1\" NMEA2K Boots-Edition (Beta)", "version": "0.2.36", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-crowpanel-p4-n2k.bin", "offset": 0}]}]}
