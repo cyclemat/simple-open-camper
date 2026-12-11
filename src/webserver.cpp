@@ -59,6 +59,7 @@
 #include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
 #include "blesens.h"       // Weitere Bluetooth-Geraete
 #include "starlink.h"      // Starlink lokal
+#include "gps.h"           // GPS-Empfaenger am Kabel
 #include "i18n/i18n.h"
 #include "backup.h"
 #include "sdcard.h"
@@ -312,6 +313,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["seelevel"] = (bool)WITH_SEELEVEL;
   d["feat"]["blesens"] = (bool)WITH_BLESENS;
   d["feat"]["starlink"] = (bool)WITH_STARLINK;
+  d["feat"]["gps"] = (bool)WITH_GPS;
   d["feat"]["cbe"] = (bool)WITH_CBE;
   d["feat"]["wsens"] = (bool)WITH_WSENS;
 #if WITH_VOTRONIC
@@ -2509,6 +2511,88 @@ static esp_err_t h_sk_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_GPS
+// GPS-Empfaenger: {"cfg":{on,uart,rx,tx,baud,galileo,radius,push},"uart_n","zb_uart","st":{…}}
+static esp_err_t h_gps_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  GpsCfg c = gps_cfg();
+  JsonObject o = d["cfg"].to<JsonObject>();
+  o["on"] = c.on;
+  o["uart"] = c.uart;
+  o["rx"] = c.rx;
+  o["tx"] = c.tx;
+  o["baud"] = c.baud;
+  o["galileo"] = c.galileo;
+  o["radius"] = c.radius;
+  o["push"] = c.push;
+  d["uart_n"] = gps_uart_count();
+#if WITH_ZB_DIRECT
+  d["zb_uart"] = zbd_enabled() ? (int)ZBD_UART : 0;
+#else
+  d["zb_uart"] = 0;
+#endif
+  GpsInfo i = gps_info();
+  JsonObject st = d["st"].to<JsonObject>();
+  st["status"] = i.status;
+  st["data"] = i.data;
+  st["fix"] = i.fix;
+  if (!isnan(i.lat)) {
+    st["lat"] = serialized(String(i.lat, 6));
+    st["lon"] = serialized(String(i.lon, 6));
+  }
+  if (!isnan(i.alt)) st["alt"] = i.alt;
+  if (!isnan(i.kmh)) st["kmh"] = i.kmh;
+  if (!isnan(i.hdop)) st["hdop"] = i.hdop;
+  st["used"] = i.used;
+  st["view"] = i.view;
+  st["systems"] = i.systems;
+  st["module"] = i.module;
+  st["baud"] = i.baud;
+  st["age"] = i.age_s;
+  st["moving"] = i.moving;
+  st["armed"] = i.armed;
+  if (!isnan(i.alat)) {
+    st["alat"] = serialized(String(i.alat, 6));
+    st["alon"] = serialized(String(i.alon, 6));
+  }
+  if (!isnan(i.dist)) st["dist"] = i.dist;
+  st["alarm"] = i.alarm;
+  st["time"] = i.time_set;
+  st["lines"] = i.lines;
+  st["bad"] = i.bad;
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// POST {"cfg":{… fehlende Felder bleiben}} | {"arm":true|false}
+static esp_err_t h_gps_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err;
+  if (d["cfg"].is<JsonObject>()) {
+    JsonObject o = d["cfg"];
+    GpsCfg c = gps_cfg();
+    if (o["on"].is<bool>()) c.on = o["on"];
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, 9);
+    if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
+    if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
+    if (o["baud"].is<uint32_t>()) c.baud = o["baud"];
+    if (o["galileo"].is<bool>()) c.galileo = o["galileo"];
+    if (o["radius"].is<int>()) c.radius = (uint16_t)constrain((int)o["radius"], 10, 5000);
+    if (o["push"].is<bool>()) c.push = o["push"];
+    err = gps_set(c);
+  }
+  if (err.empty() && d["arm"].is<bool>()) err = gps_arm(d["arm"].as<bool>());
+  if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  return send_ok(req);
+}
+#endif
+
 #if WITH_CBE
 // E-Block CBE DS-300: {"cfg":{..},"st":{..},"scan":".."}
 static esp_err_t h_cbe_get(httpd_req_t *req) {
@@ -4057,6 +4141,10 @@ void web_start() {
 #if WITH_STARLINK
   reg("/api/starlink", HTTP_GET, h_sk_get);
   reg("/api/starlink", HTTP_POST, h_sk_post);
+#endif
+#if WITH_GPS
+  reg("/api/gps", HTTP_GET, h_gps_get);
+  reg("/api/gps", HTTP_POST, h_gps_post);
 #endif
 #if WITH_WSENS
   reg("/api/wsens", HTTP_GET, h_ws_get);

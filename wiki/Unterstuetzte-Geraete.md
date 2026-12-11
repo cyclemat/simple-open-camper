@@ -133,6 +133,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | – | RV-C (Wohnmobil-CAN) | CAN | Beta, ungetestet | [RV-C](Fahrzeug-RV-C) |
 | – | NMEA 2000 (Boote: Plotter, Tanks, Motoren, Wind, Tiefe) | CAN, nur Boots-Edition (P4) | Beta, ungetestet | [NMEA 2000](NMEA2000-Boote) |
 | Starlink | Schüssel (lokal, ohne Cloud) | WLAN | Beta, ungetestet | [Starlink](Fahrzeug-Starlink) |
+| u-blox u. a. | GPS-Module NEO-6M, NEO-7M, NEO-M8N, ATGM336H (NMEA) | Kabel (UART) | Beta, ungetestet | [GPS-Empfänger](Fahrzeug-GPS) |
 
 ## 💡 Licht, Schalter, Smart Home
 

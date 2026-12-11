@@ -134,6 +134,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | – | RV-C (RV CAN) | CAN | beta, untested | [RV-C](EN-Vehicle-RV-C) |
 | – | NMEA 2000 (boats: plotters, tanks, engines, wind, depth) | CAN, Boat Edition only (P4) | beta, untested | [NMEA 2000](EN-NMEA2000-Boats) |
 | Starlink | dish (local, no cloud) | Wi-Fi | beta, untested | [Starlink](EN-Vehicle-Starlink) |
+| u-blox and others | GPS modules NEO-6M, NEO-7M, NEO-M8N, ATGM336H (NMEA) | cable (UART) | beta, untested | [GPS receiver](EN-Vehicle-GPS) |
 
 ## 💡 Lights, switches, smart home
 

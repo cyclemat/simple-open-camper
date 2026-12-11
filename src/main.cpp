@@ -45,6 +45,7 @@
 #include "seelevel.h"
 #include "blesens.h"
 #include "starlink.h"
+#include "gps.h"
 #include "rs485.h"
 #include "can.h"
 #include "level.h"
@@ -131,6 +132,9 @@ static std::string dbg_status() {
 #endif
 #if WITH_VOTRONIC
   if (votronic_active()) s += " · Votronic " + votronic_status() + " / " + votronic_uart_status();
+#endif
+#if WITH_GPS
+  if (gps_cfg().on) s += " · GPS " + gps_info().status;
 #endif
 #if WITH_HYMER && !SOC_VICTRON_EDITION
   if (hymer_enabled() && ble_proto_on(BLE_P_HYMER)) s += " · Hymer " + hymer_status();   // nur wenn eingeschaltet
@@ -261,6 +265,7 @@ void setup() {
   lippert_begin();     // Lippert OneControl (WLAN-Gateway) – ab Werk aus
   seelevel_begin();    // Garnet SeeLevel (Bluetooth-Werbung) – ab Werk aus
   starlink_begin();    // Starlink lokal (gRPC) – ab Werk aus
+  gps_begin();         // GPS-Empfaenger am Kabel (NEO-6/7/M8) – ab Werk aus
   blesens_begin();     // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate) – ab Werk keine
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic
@@ -306,6 +311,7 @@ void loop() {
   rules_loop();
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)
   n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)
+  gps_loop();         // GPS: Wegfahr-Alarm (nur wenn eingeschaltet)
   static uint32_t gx_ms = 0;
   if (millis() - gx_ms >= 1000) {   // GX laenger weg (neue IP?) -> automatisch neu suchen
     gx_ms = millis();

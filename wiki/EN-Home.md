@@ -156,6 +156,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Lippert OneControl](EN-Vehicle-Lippert-OneControl)
   - [RV-C (RV CAN bus)](EN-Vehicle-RV-C)
   - [Starlink](EN-Vehicle-Starlink)
+  - [GPS receiver](EN-Vehicle-GPS)
 - **E-blocks**
   - [Overview](EN-E-Blocks)
   - [CBE DS-300 (I²C, P4)](EN-E-Block-CBE-DS300)

@@ -462,4 +462,19 @@ void net_set_time_manual(time_t epoch) {
   log_i("Uhrzeit von Hand gestellt");
 }
 
+// GPS: genauer als Browser und Uhrenchip; kommt die Zeit aus dem Internet, bleibt sie (beide stimmen ohnehin)
+bool net_set_time_gps(uint32_t epoch) {
+  if (epoch < 1700000000) return false;
+  if (net_time_valid() && !strcmp(s_time_src, "Internet")) return false;
+  bool first = !net_time_valid() || strcmp(s_time_src, "GPS") != 0;
+  struct timeval tv = {(time_t)epoch, 0};
+  settimeofday(&tv, nullptr);
+  s_time_src = "GPS";
+  if (first) {
+    board_rtc_write(epoch);
+    log_i("Uhrzeit vom GPS übernommen");
+  }
+  return true;
+}
+
 const char *net_time_source() { return net_time_valid() ? s_time_src : ""; }

@@ -342,8 +342,10 @@ void task(void *) {
     }
     ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(500));
   }
-  Lock l;
-  s_task = nullptr;
+  {
+    Lock l;   // eigener Block: vTaskDelete kehrt nicht zurueck, die Sperre muss vorher frei sein
+    s_task = nullptr;
+  }
   vTaskDelete(nullptr);
 }
 

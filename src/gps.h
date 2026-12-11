@@ -1,0 +1,79 @@
+// GPS-Empfaenger am Kabel (u-blox NEO-6M, NEO-7M, NEO-M8N und andere NMEA-Module wie ATGM336H). BETA, an keinem
+// Modul getestet. Eigene Umsetzung, keine Bibliothek: NMEA 0183 (RMC, GGA, GSV) von jedem Satellitensystem
+// ($GP GPS, $GL GLONASS, $GA Galileo, $GB/$BD BeiDou, $GN gemischt) und u-blox UBX nur fuer MON-VER (welches Modul)
+// und, wenn eingeschaltet, CFG-GNSS (Galileo beim M8 einschalten – nur im RAM des Moduls, nach dem Ausschalten weg).
+// Protokoll: docs/protokolle/gps_nmea_ubx.md.
+//
+// Ab Werk aus. Eigener Task nur, solange eingeschaltet (liest den UART, 4 KB Stapel). Liefert:
+//   - Uhrzeit fuer das Panel, wenn es keine aus dem Internet hat (net_set_time_gps)
+//   - Werte wie die Anschluesse eines Satelliten "GPS" (pt_ext.h): Geschwindigkeit, Hoehe, Fahrtrichtung, Satelliten,
+//     GPS-Position (Standort im Zustandstext), Faehrt, Wegfahr-Alarm, Schalter "Wegfahr-Alarm scharf", Abstand
+//   - Wegfahr-Alarm: scharf geschaltet merkt er sich den Standort; ist das Fahrzeug 10 s lang weiter als der Radius weg,
+//     gibt es Meldung, Ton und (falls eingerichtet) eine Nachricht aufs Handy (notify.h).
+#pragma once
+#include <math.h>
+#include <stdint.h>
+#include <string>
+
+#ifndef WITH_GPS
+#if PANEL_SATELLITE || SOC_VICTRON_EDITION
+#define WITH_GPS 0
+#else
+#define WITH_GPS 1
+#endif
+#endif
+
+#define GPS_SAT_ID "GPS"
+
+struct GpsCfg {
+  bool on = false;
+  int8_t uart = 1;
+  int8_t rx = -1, tx = -1;     // RX = TX-Ausgang des Moduls; TX (Panel -> Modul) nur fuer Modulkennung/Galileo, -1 = keiner
+  uint32_t baud = 0;           // 0 = automatisch (9600, 38400, 115200, 57600, 4800)
+  bool galileo = false;        // u-blox M8: Galileo zusaetzlich einschalten
+  uint16_t radius = 50;        // Wegfahr-Alarm: Radius in m (10 … 5000)
+  bool push = true;            // Wegfahr-Alarm: Nachricht aufs Handy
+};
+
+struct GpsInfo {
+  bool running = false;        // Task laeuft
+  bool data = false;           // gueltige NMEA-Zeilen kommen
+  bool fix = false;            // aktuelle Position
+  double lat = NAN, lon = NAN;
+  float alt = NAN, kmh = NAN, course = NAN, hdop = NAN;
+  int used = -1, view = -1;    // Satelliten benutzt / sichtbar
+  std::string systems;         // "GPS + GLONASS"
+  std::string module;          // "u-blox 6 (NEO-6M)" – nur mit TX-Leitung, sonst ""
+  uint32_t baud = 0;           // erkannte Geschwindigkeit
+  int32_t age_s = -1;          // Alter der letzten Position
+  bool moving = false;
+  bool armed = false;
+  double alat = NAN, alon = NAN;   // Abstellort
+  float dist = NAN;            // Abstand zum Abstellort (m)
+  bool alarm = false;
+  bool time_set = false;       // Uhrzeit des Panels kam vom GPS
+  std::string status;
+  uint32_t lines = 0, bad = 0; // gueltige / verworfene Zeilen
+};
+
+#if WITH_GPS
+void gps_begin();
+void gps_loop();                              // Hauptschleife: Wegfahr-Alarm (Meldung, Ton, Handy)
+GpsCfg gps_cfg();
+std::string gps_set(const GpsCfg &c);         // pruefen, speichern, anwenden; Fehlertext oder ""
+GpsInfo gps_info();
+std::string gps_arm(bool on);                 // Wegfahr-Alarm scharf/aus; Fehlertext oder ""
+bool gps_uses(int uart, int rx, int tx);      // fuer andere Kabel-Module: belegt GPS diese Schnittstelle/Pins?
+int gps_uart_count();
+void gps_debug();                             // serieller Befehl "gps"
+#else
+inline void gps_begin() {}
+inline void gps_loop() {}
+inline GpsCfg gps_cfg() { return GpsCfg(); }
+inline std::string gps_set(const GpsCfg &) { return "GPS ist in dieser Firmware nicht enthalten"; }
+inline GpsInfo gps_info() { return GpsInfo(); }
+inline std::string gps_arm(bool) { return "GPS ist in dieser Firmware nicht enthalten"; }
+inline bool gps_uses(int, int, int) { return false; }
+inline int gps_uart_count() { return 0; }
+inline void gps_debug() {}
+#endif

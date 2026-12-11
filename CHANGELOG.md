@@ -15,8 +15,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   erkannt. Ladezustand, Spannung, Strom, Temperatur, Zyklen, Nennkapazität, bei „SmartBat-B“ auch die Zellspannungen.
   Die Verschlüsselung leitet das Panel aus dem Namen ab, kein Passwort nötig. Nicht im Mini-Display (CYD).
   Protokoll: `docs/protokolle/smartbat.md`.
+- 🛰️ **GPS-Empfänger am Kabel** (u-blox NEO-6M, NEO-7M, NEO-M8N und andere NMEA-Module) *(Beta, ungetestet)*:
+  Editor → Einstellungen → Fahrzeug → GPS-Empfänger. Liefert die Uhrzeit ohne Internet, Geschwindigkeit, Höhe,
+  Fahrtrichtung, Satelliten, Standort (mit Kartenlink) und „Fährt“ als Werte des Geräts „GPS“ für Kacheln und Regeln.
+  **Wegfahr-Alarm:** scharf geschaltet merkt er sich den Abstellort und meldet sich mit Ton und Nachricht aufs Handy,
+  wenn das Fahrzeug weiter als der eingestellte Radius wegbewegt wird. Baudrate wird automatisch gesucht; mit
+  angeschlossenem TX-Pin erkennt das Panel den Modultyp und kann beim NEO-M8 Galileo einschalten. Ab Werk aus, nur
+  Panels (nicht Satelliten/Victron Edition). Protokoll: `docs/protokolle/gps_nmea_ubx.md`.
 
 **Behoben**
+- 🛰️ **Starlink ausschalten konnte die Weboberfläche hängen lassen:** Beim Beenden der Abfrage blieb eine interne
+  Sperre gesetzt.
 - 🖥️ **Lange Namen auf Kacheln überdeckten Symbol und Wert** (Issue #9, Fotos vom Waveshare 7″ 800×480): Namen wie
   „Liontron EKOcast“ oder „Kühlschrank Feuchte“ brachen in eine zweite Zeile um und wuchsen nach oben über Symbol und
   großen Wert. Der Name bleibt jetzt einzeilig und endet bei Platzmangel mit „…“ (alle Panels mit Kacheln).
