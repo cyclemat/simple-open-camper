@@ -87,6 +87,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [SkyRC PTS01 (Berger gas)](EN-Gas-SkyRC-PTS01)
     - [Simarine STRx](EN-Gas-Simarine)
     - [Garnet SeeLevel](EN-Gas-SeeLevel)
+    - [AquaMeter (water)](EN-Gas-AquaMeter)
   - Heating:
     - [Operation and device list](EN-Heating)
     - [Truma CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN)
@@ -151,6 +152,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [More Bluetooth devices](EN-Sensor-More-Bluetooth)
   - [Thetford iNDUS](EN-Sensor-Thetford-iNDUS)
   - [Simarine tank sensors](EN-Gas-Simarine)
+  - [AquaMeter water meter](EN-Gas-AquaMeter)
 - **[Fridge](EN-Fridge)**
 - **Vehicle**
   - [Operation and device list](EN-Vehicle)

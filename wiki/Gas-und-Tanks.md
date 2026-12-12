@@ -22,6 +22,7 @@
 | [SkyRC PTS01 / Berger Smart Level Gas](Gas-SkyRC-PTS01) | Bluetooth, nur mithören | Beta, ungetestet |
 | [Simarine STR1 / STR2 / STR3](Gas-Simarine) | Bluetooth, nur mithören | STR1 getestet, STR2/STR3 Beta |
 | [Garnet SeeLevel II](Gas-SeeLevel) (709-BT/BTP3/BTP7) | Bluetooth, nur mithören | Beta, ungetestet |
+| [AquaMeter-Wasserzähler](Gas-AquaMeter) | Bluetooth, kurz verbinden | Beta, ungetestet |
 | [Tanksonden am Satelliten](Satelliten-Tanksonden) | Kabel am Satelliten |  |
 | [Tanks am Cerbo GX](Victron-Cerbo-GX) | Netzwerk (MQTT) |  |
 

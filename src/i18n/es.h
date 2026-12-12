@@ -3194,4 +3194,18 @@
 {"Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.", "Con «Tamaño del depósito …» el contador también descuenta el contenido del depósito de agua."},  // src/ui/ui_gas.cpp
 {"Tankgröße …", "Tamaño del depósito …"},  // src/ui/ui_gas.cpp
 {"Impulse je Liter …", "Impulsos por litro …"},  // src/ui/ui_gas.cpp
+{"Wird an den AquaMeter geschickt …", "Enviando al AquaMeter …"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Das ging nicht", "No ha funcionado"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Fassungsvermögen des Wassertanks.", "Capacidad del depósito de agua."},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Tankgröße 1 bis 10000 l", "Tamaño del depósito de 1 a 10000 l"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Reserve (l)", "Reserva (l)"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Unter dieser Menge meldet der AquaMeter „Reserve“ (Kachel rot). 0 = aus.", "Por debajo de esta cantidad el AquaMeter avisa de «reserva» (mosaico en rojo). 0 = desactivado."},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Bitte die Reserve in l angeben", "Indique la reserva en l"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"AquaMeter per Bluetooth: Befehle gehen bei der nächsten Verbindung raus (wenige Sekunden). Kalibrieren in der AquaMeter-App.", "AquaMeter por Bluetooth: las órdenes se envían en la próxima conexión (unos segundos). Calibrar en la app AquaMeter."},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Verbrauch heute", "Consumo hoy"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Verbrauch gestern", "Consumo ayer"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Reserve", "Reserva"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Reserve …", "Reserva …"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"erreicht", "alcanzada"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Kalibrierung", "Calibración"},  // src/ui/ui_gas.cpp, src/bms.cpp
 // clang-format on

@@ -25,6 +25,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Gasolina | GSO-GCio4 (Gaso-1) | BT mithören | Beta, ungetestet | [Gasolina](Gas-Gasolina) |
 | SkyRC / Berger | PTS01 (Berger Smart Level Gas) | BT mithören | Beta, ungetestet | [SkyRC PTS01](Gas-SkyRC-PTS01) |
 | Simarine | STR1, STR2, STR3 (Tanksensoren) | BT mithören | STR1 getestet, STR2/3 Beta | [Simarine](Gas-Simarine) |
+| AquaMeter | Wasserzähler mit Tankinhalt | BT kurz verbinden | Beta, ungetestet | [AquaMeter](Gas-AquaMeter) |
 | Garnet | SeeLevel II 709-BT/BTP3/BTP7 | BT mithören | Beta, ungetestet | [SeeLevel](Gas-SeeLevel) |
 | comworks | SuperSense-Tankmodul (SSBT) | BT Verbindung | Beta, ungetestet, nur Victron-Edition | – |
 | Victron | Tanks am Cerbo GX | WLAN / MQTT | freigegeben | [Cerbo GX](Victron-Cerbo-GX) |

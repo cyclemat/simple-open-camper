@@ -498,6 +498,7 @@ void ui_gas_open(const std::string &key) {
 // Satellit: Befehl {"dev":"sens","op":"bottle"} ueber MQTT/UDP/RS485 (nicht ueber Bluetooth), die Werte kommen mit
 // seiner naechsten Meldung. Tara/Kalibrieren bleibt in der Weboberflaeche (Panel bzw. Satellit).
 #include "../wsens.h"
+#include "../bms.h"
 #if WITH_WSENS
 static const float SCALE_SIZES[] = {5, 8, 11, 33};
 static const int SCALE_N = sizeof(SCALE_SIZES) / sizeof(SCALE_SIZES[0]);
@@ -849,6 +850,7 @@ void ui_scale_open(const std::string &key) {
 // "Impulse je Liter …". Satellit: {"dev":"sens","op":"water"} ueber MQTT/UDP/RS485 (nicht ueber Bluetooth).
 struct WaterDlg {
   std::string key;
+  bool aq = false;     // AquaMeter (Bluetooth): eigene Knoepfe (Reserve statt Verbrauch auf 0 / Impulse je Liter)
   bool tank = false;   // Aufbau mit Tank (Knoepfe Tank voll …); aendert sich -> Fenster neu aufbauen
   lv_obj_t *ov = nullptr, *title = nullptr, *pct = nullptr, *bar = nullptr, *liters = nullptr, *status = nullptr;
   lv_obj_t *rows[4] = {nullptr};
@@ -865,7 +867,33 @@ static int water_slot(const std::string &key) {
   return k == SP_TANK ? sat_sens_tank_slot_of(idx) : k == SP_ANALOG ? sat_sens_slot_of(idx) : -1;
 }
 
+// AquaMeter-Wasserzaehler (Bluetooth, bms.cpp): Werte aus der Statuszeile des Geraets
+static bool aq_get(const std::string &key, SensFlow &o) {
+#if WITH_BMS
+  if (key.compare(0, strlen(BMS_KEY_PREFIX), BMS_KEY_PREFIX) != 0) return false;
+  BmsInfo b;
+  if (!bms_get(key, b) || b.model != BMS_AQUAMETER) return false;
+  o = SensFlow();
+  o.name = b.name.c_str();
+  o.ok = b.has;
+  o.rate = b.aq_flow;
+  o.total = b.aq_today;
+  o.size = isfinite(b.tank_cap_l) ? b.tank_cap_l : 0;
+  o.liters = b.tank_l;
+  o.ppl = NAN;
+  o.low = b.aq_low;
+  o.age_s = b.age_s;
+  return true;
+#else
+  return false;
+#endif
+}
+
 static bool water_get(const std::string &key, SensFlow &o, bool *remote = nullptr) {
+  if (aq_get(key, o)) {
+    if (remote) *remote = false;
+    return true;
+  }
   if (sat_sens_flow(water_slot(key), o)) {
     if (remote) *remote = false;
     return true;
@@ -921,7 +949,12 @@ static void wt_close_cb(lv_event_t *) { wt_close(); }
 static void wt_apply(const std::string &key, const char *how, float v) {
   int slot = water_slot(key);
   SensFlow f;
-  if (sat_sens_flow(slot, f)) {   // Zaehler am Panel
+  if (aq_get(key, f)) {   // AquaMeter: Befehl geht mit der naechsten (sofortigen) Bluetooth-Verbindung raus
+#if WITH_BMS
+    bool ok = bms_water_cmd(key.substr(strlen(BMS_KEY_PREFIX)), how, v);
+    ui_toast(ok ? tr("Wird an den AquaMeter geschickt …") : tr("Das ging nicht"));
+#endif
+  } else if (sat_sens_flow(slot, f)) {   // Zaehler am Panel
     std::string err = sat_sens_water(slot, how, v).c_str();
     ui_toast(err.empty() ? tr("Gespeichert.") : tr(err));
   } else {   // Zaehler am Satelliten
@@ -981,8 +1014,19 @@ static void wt_set_cb(lv_event_t *) {
 static void wt_size_cb(lv_event_t *) {
   SensFlow f;
   if (!s_wt || !water_get(s_wt->key, f)) return;
+  if (s_wt->aq) {
+    wt_input("size", "Tankgröße (l)", "Fassungsvermögen des Wassertanks.", f.size > 0 ? f.size : NAN, 1, 10000,
+             "Tankgröße 1 bis 10000 l");
+    return;
+  }
   wt_input("size", "Tankgröße (l)", "Fassungsvermögen des Wassertanks. 0 = kein Tank, nur Verbrauch zählen.",
            f.size > 0 ? f.size : NAN, 0, 10000, "Tankgröße 0 bis 10000 l (0 = nur zählen)");
+}
+static void wt_low_cb(lv_event_t *) {
+  SensFlow f;
+  if (!s_wt || !water_get(s_wt->key, f)) return;
+  wt_input("low", "Reserve (l)", "Unter dieser Menge meldet der AquaMeter „Reserve“ (Kachel rot). 0 = aus.",
+           f.low, 0, 10000, "Bitte die Reserve in l angeben");
 }
 static void wt_ppl_cb(lv_event_t *) {
   SensFlow f;
@@ -1003,7 +1047,7 @@ void ui_water_update() {
     wt_close();
     return;
   }
-  if ((f.size > 0) != s_wt->tank) {   // Tank ein-/ausgeschaltet: Knoepfe passen nicht mehr -> neu aufbauen
+  if (!s_wt->aq && (f.size > 0) != s_wt->tank) {   // Tank ein-/ausgeschaltet: Knoepfe passen nicht mehr -> neu aufbauen
     std::string key = s_wt->key;
     lv_obj_del(s_wt->ov);
     ui_water_open(key);
@@ -1013,7 +1057,7 @@ void ui_water_update() {
   auto nm = lay.names.find(s_wt->key);
   std::string name = nm != lay.names.end() && !nm->second.empty() ? nm->second
                      : f.name.length()                            ? std::string(f.name.c_str())
-                     : std::string(tr(s_wt->tank ? "Wassertank" : "Wasserzähler"));
+                     : std::string(tr(s_wt->aq ? "AquaMeter" : s_wt->tank ? "Wassertank" : "Wasserzähler"));
   (lv_label_set_text)(s_wt->title, name.c_str());
   char b[64];
   if (s_wt->tank) {
@@ -1034,7 +1078,7 @@ void ui_water_update() {
   } else {
     lv_label_set_text(s_wt->pct, !isnan(f.total) ? l_text(f.total).c_str() : "–");
   }
-  lv_label_set_text(s_wt->rows[0], !isnan(f.total) ? l_text(f.total).c_str() : "–");
+  lv_label_set_text(s_wt->rows[0], !isnan(f.total) ? l_text(f.total).c_str() : "–");   // AquaMeter: heute
   if (!isnan(f.rate)) {
     snprintf(b, sizeof(b), "%.1f\xE2\x80\xAFl/min", f.rate);
     for (char *q = b; *q; q++)
@@ -1043,10 +1087,12 @@ void ui_water_update() {
     snprintf(b, sizeof(b), "–");
   }
   lv_label_set_text(s_wt->rows[1], b);
-  lv_label_set_text(s_wt->rows[2], num_plain(f.ppl).c_str());
+  if (s_wt->aq) lv_label_set_text(s_wt->rows[2], isfinite(f.low) && f.low > 0 ? l_text(f.low).c_str() : tr("aus"));
+  else lv_label_set_text(s_wt->rows[2], num_plain(f.ppl).c_str());
   lv_label_set_text(s_wt->rows[3], s_wt->tank ? l_text(f.size).c_str() : tr("kein Tank"));
-  std::string st = s_wt->tank ? tr("Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.")
-                              : tr("Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.");
+  std::string st = s_wt->aq     ? tr("AquaMeter per Bluetooth: Befehle gehen bei der nächsten Verbindung raus (wenige Sekunden). Kalibrieren in der AquaMeter-App.")
+                   : s_wt->tank ? tr("Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.")
+                                : tr("Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.");
   if (remote) st += std::string("\n") + tr("Zähler am Satelliten: ") + panelsat_via_text(s_wt->key);
   lv_label_set_text(s_wt->status, st.c_str());
 }
@@ -1114,6 +1160,7 @@ static lv_obj_t *wt_build(WaterDlg *d, bool tank) {
   lv_obj_set_size(grp, lv_pct(100), LV_SIZE_CONTENT);
   lv_obj_set_flex_flow(grp, LV_FLEX_FLOW_COLUMN);
   const char *titles[4] = {"Verbrauch gesamt", "Durchfluss", "Impulse je Liter", "Tankgröße"};
+  if (d->aq) titles[0] = "Verbrauch heute", titles[2] = "Reserve";
   for (int i = 0; i < 4; i++) {
     d->rows[i] = ui_row(grp, titles[i], "", nullptr, nullptr, false);
     lv_obj_set_width(d->rows[i], 220);
@@ -1137,8 +1184,12 @@ static lv_obj_t *wt_build(WaterDlg *d, bool tank) {
     ui_button(btns, ICON_PENCIL, "Inhalt …", false, wt_set_cb, nullptr);
   }
   ui_button(btns, ICON_PENCIL, "Tankgröße …", !tank, wt_size_cb, nullptr);
-  ui_button(btns, ICON_REFRESH, "Verbrauch auf 0", false, wt_reset_cb, nullptr);
-  ui_button(btns, ICON_PENCIL, "Impulse je Liter …", false, wt_ppl_cb, nullptr);
+  if (d->aq) {
+    ui_button(btns, ICON_PENCIL, "Reserve …", false, wt_low_cb, nullptr);
+  } else {
+    ui_button(btns, ICON_REFRESH, "Verbrauch auf 0", false, wt_reset_cb, nullptr);
+    ui_button(btns, ICON_PENCIL, "Impulse je Liter …", false, wt_ppl_cb, nullptr);
+  }
   return card;
 }
 
@@ -1148,7 +1199,9 @@ void ui_water_open(const std::string &key) {
   if (s_wt) lv_obj_del(s_wt->ov);
   WaterDlg *d = s_wt = new WaterDlg();
   d->key = key;
-  wt_build(d, f.size > 0);
+  SensFlow tmp;
+  d->aq = aq_get(key, tmp);
+  wt_build(d, d->aq || f.size > 0);
   ui_water_update();
 }
 #else

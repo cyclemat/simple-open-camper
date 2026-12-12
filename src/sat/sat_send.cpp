@@ -184,6 +184,7 @@ static bool dev_cmd(JsonObjectConst d) {
     if (op == "out") ok = (d["usb"] | false) ? bms_set_usb(id, d["on"] | false) : bms_set_output(id, d["ac"] | true, d["on"] | false);
     else if (op == "heater") ok = bms_heater_cmd(id, d["w"] | -1, d["v"] | 0);
     else if (op == "fridge") ok = bms_fridge_cmd(id, d["w"] | -1, d["v"] | 0);
+    else if (op == "aqua") ok = bms_water_cmd(id, d["how"] | "", d["v"] | 0.0f);
   }
 #endif
   if (dev == "heat") ok = sat_heat_cmd(d);

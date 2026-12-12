@@ -64,6 +64,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_OFFGRIDTEC: return "Offgridtec / Topband";
     case BMS_SMARTBAT: return "SmartBat";
     case BMS_WATTCYCLE: return "WattCycle";
+    case BMS_AQUAMETER: return "AquaMeter";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -104,6 +105,7 @@ BmsDev bms_dev_of(BmsModel m) {
     case BMS_SS_TANK:
     case BMS_INDUS:
     case BMS_SIMARINE: return BMS_DEV_TANK;
+    case BMS_AQUAMETER: return BMS_DEV_TANK;
     case BMS_RUUVI:
     case BMS_SWITCHBOT:
     case BMS_BTHOME: return BMS_DEV_CLIMATE;
@@ -322,6 +324,11 @@ struct Bat {
   // Low-Byte zuerst), neues Framing (FLAG 01 + INFO-Block; -1 unbekannt), Produktinfo schon gelesen
   int8_t wc_mode = -1, wc_new = -1;
   bool wc_info = false;
+  // AquaMeter: Werte der letzten Statuszeile, Befehle fuer die naechste Verbindung, letzter Verlaufsabruf
+  float aq_cur = NAN, aq_max = NAN, aq_low = NAN, aq_flow = NAN, aq_today = NAN, aq_yest = NAN;
+  int8_t aq_cal = -1;
+  uint32_t aq_hist_ms = 0;
+  std::vector<std::string> aq_cmds;
   std::string eco_a1, eco_a2;   // Eco-Worthy: letzte Rahmen A1/A2 (je ein Notify)
   uint8_t rid = 0;              // Renogy: Modbus-Adresse, die geantwortet hat (0 = noch unbekannt)
   Extra ex;                     // Renogy-Geraete, Power Stations
@@ -1312,6 +1319,27 @@ static bool berger_connect(Bat &b, NimBLEClient *c) {
   b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();
   b.next_poll = millis() + 300;
   if (!b.has) logf("%s: verbunden (Berger, 6E40FFF0)", b.name.c_str());
+  return true;
+}
+#endif
+
+#if BMS_AQUAMETER_ON
+// AquaMeter: Nordic UART – Notify 6E400003, Schreiben 6E400002 (ohne Bestaetigung). Kein Koppeln, kein Passwort.
+static bool aq_connect(Bat &b, NimBLEClient *c) {
+  NimBLERemoteService *svc = c->getService(NimBLEUUID("6e400001-b5a3-f393-e0a9-e50e24dcca9e"));
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID("6e400003-b5a3-f393-e0a9-e50e24dcca9e")) : nullptr;
+  NimBLERemoteCharacteristic *wr = svc ? svc->getCharacteristic(NimBLEUUID("6e400002-b5a3-f393-e0a9-e50e24dcca9e")) : nullptr;
+  if (!nt || !wr) {
+    logf("%s: AquaMeter-Dienst 6E400001 (Nordic UART) fehlt", b.name.c_str());
+    return false;
+  }
+  std::string mac = b.mac;
+  if (!nt->subscribe(true, [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true))
+    return false;
+  b.wr = wr;
+  b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();
+  b.next_poll = millis() + 300;
+  if (!b.has) logf("%s: verbunden (AquaMeter)", b.name.c_str());
   return true;
 }
 #endif
@@ -2699,6 +2727,9 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       std::string md = dev->getManufacturerData();
       if (md.size() >= 2) mid = (uint8_t)md[0] | (uint8_t)md[1] << 8;
     }
+#if BMS_AQUAMETER_ON
+    if (model == BMS_UNKNOWN && un.find("AQUAMETER") != std::string::npos) model = BMS_AQUAMETER;   // sonst von Hand
+#endif
 #if BMS_WATTCYCLE_ON
     // vor Daly/LiTime (deren Hersteller-IDs treffen sonst zufaellig die MAC vorn in den WattCycle-Herstellerdaten) und
     // vor der Kuehlbox ("WT-")
@@ -2858,6 +2889,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_OFFGRIDTEC: on = BMS_OFFGRIDTEC_ON; break;
       case BMS_SMARTBAT: on = BMS_SMARTBAT_ON; break;
       case BMS_WATTCYCLE: on = BMS_WATTCYCLE_ON; break;
+      case BMS_AQUAMETER: on = BMS_AQUAMETER_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -3158,6 +3190,9 @@ void bms_connect_now() {
 #endif
 #if BMS_WATTCYCLE_ON
     case BMS_WATTCYCLE: good = wc_connect(copy, c); break;
+#endif
+#if BMS_AQUAMETER_ON
+    case BMS_AQUAMETER: good = aq_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -4431,6 +4466,105 @@ static bool engel_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
     logf("%s: Soll %d °C, Ist %d °C, %.1f V%s", b->name.c_str(), (int8_t)u[11], (int16_t)(u[4] << 8 | u[5]), b->volt,
          u[8] ? ", 230 V" : "");
   return true;
+}
+#endif
+
+#if BMS_AQUAMETER_ON
+// AquaMeter: Uhrzeit setzen (Tageswechsel), gewuenschte Befehle senden, ab und zu Verlauf/Firmware abfragen und auf
+// eine Statuszeile "v=2|Q|Tank|Kapazitaet|Reserve|l/min|heute|Kal|Impulse|…" warten (schickt das Geraet von selbst).
+static float aq_num(const std::string &s, float def = NAN) {
+  char *e = nullptr;
+  float v = strtof(s.c_str(), &e);
+  return e != s.c_str() && isfinite(v) ? v : def;
+}
+static bool aq_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
+  std::vector<std::string> cmds;
+  bool resp, want_hist, want_fw;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    resp = b->wr_resp;
+    cmds.swap(b->aq_cmds);
+    want_hist = !b->aq_hist_ms || millis() - b->aq_hist_ms > 3600000UL;
+    want_fw = b->firmware.empty();
+    b->rx.clear();
+  }
+  auto send = [&](const std::string &t) {
+    std::string line = t + "\n";
+    bool ok = pq_write(wr, (const uint8_t *)line.data(), line.size(), resp);
+    if (dbglog_on()) log_w("BMS %s: AquaMeter <- %s%s", mac.c_str(), t.c_str(), ok ? "" : " (abgelehnt)");
+    delay(120);
+    return ok;
+  };
+  time_t now = time(nullptr);
+  bool sent = true;
+  if (now > 1700000000) sent &= send("TIME " + std::to_string((long long)now));
+  for (auto &c : cmds) {
+    sent &= send(c);
+    delay(80);   // App: 180 ms zwischen SET_MAX und SET_LOW
+  }
+  if (want_hist) send("GET_HIST");
+  if (want_fw) send("GET_FW");
+  if (!sent && !cmds.empty()) {   // nicht angekommen: beim naechsten Mal noch einmal
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (b) b->aq_cmds.insert(b->aq_cmds.begin(), cmds.begin(), cmds.end());
+  }
+  bool got_q = false, got_h = false, got_fw = false;
+  uint32_t t0 = millis(), tq = 0;
+  while (millis() - t0 < 8000) {
+    delay(50);
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    size_t nl;
+    while ((nl = b->rx.find('\n')) != std::string::npos) {
+      std::string line = b->rx.substr(0, nl);
+      b->rx.erase(0, nl + 1);
+      while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+      if (line.empty()) continue;
+      if (dbglog_on()) log_w("BMS %s: AquaMeter -> %.120s", mac.c_str(), line.c_str());
+      std::vector<std::string> p;
+      size_t s = 0, e;
+      while ((e = line.find('|', s)) != std::string::npos) {
+        p.push_back(line.substr(s, e - s));
+        s = e + 1;
+      }
+      p.push_back(line.substr(s));
+      if (p.size() >= 10 && p[0] == "v=2" && p[1] == "Q") {
+        float cur = aq_num(p[2]), cap = aq_num(p[3]);
+        if (isnan(cur) || isnan(cap)) continue;
+        b->aq_cur = cur;
+        b->aq_max = cap;
+        b->aq_low = aq_num(p[4], 0);
+        b->aq_flow = aq_num(p[5], 0);
+        float today = aq_num(p[6]);
+        if (!isnan(today)) b->aq_today = today;
+        b->aq_cal = p[7] == "1" ? 1 : 0;
+        if (!got_q) tq = millis();
+        got_q = true;
+      } else if (p.size() >= 3 && p[0] == "v=2" && p[1] == "H") {   // Liter je Tag, erster Wert = gestern
+        const std::string &vals = p.size() >= 4 ? p[3] : p[2];
+        float y = aq_num(vals.substr(0, vals.find(',')));
+        if (!isnan(y)) b->aq_yest = std::max(0.0f, y);
+        b->aq_hist_ms = millis();
+        got_h = true;
+      } else if (p.size() >= 2 && p[0] == "FW") {
+        b->firmware = p[1];
+        got_fw = true;
+      }
+    }
+    if (got_q && (got_h || !want_hist) && (got_fw || !want_fw)) break;
+    if (got_q && millis() - tq > 2500) break;   // Verlauf/Firmware kommen nicht: nicht ewig warten
+  }
+  if (!got_q) {
+    Lock l;
+    Bat *b = find_mac(mac);
+    s_pq_diag = "keine Statuszeile (v=2|Q|…) in 8 s";
+    s_pq_rxlen = b ? b->rx.size() : 0;
+  }
+  return got_q;
 }
 #endif
 
@@ -5844,6 +5978,10 @@ void bms_poll_now() {
   } else if (model == BMS_HEATER) {
     ok = heater_poll(mac, wr);
 #endif
+#if BMS_AQUAMETER_ON
+  } else if (model == BMS_AQUAMETER) {
+    ok = aq_poll(mac, wr);
+#endif
 #if BMS_FRIDGE_ON
   } else if (model == BMS_FRIDGE) {
     ok = fridge_poll(mac, wr);
@@ -5950,11 +6088,14 @@ void bms_poll_now() {
   }
   b->silent = 0;
   if (model == BMS_HEATER || model == BMS_FRIDGE || model == BMS_INDUS || model == BMS_TRUMA_C44 ||
-      model == BMS_TRUMA_C69 || model == BMS_CFX || model == BMS_ENGEL) {   // Werte hat *_poll schon eingetragen
+      model == BMS_TRUMA_C69 || model == BMS_CFX || model == BMS_ENGEL || model == BMS_AQUAMETER) {   // Werte hat *_poll schon eingetragen
+    if (model == BMS_AQUAMETER && !b->has)
+      logf("%s: Tank %.1f von %.0f l, Reserve %.0f l, heute %.1f l", b->name.c_str(), b->aq_cur, b->aq_max, b->aq_low, b->aq_today);
     b->has = true;
     b->last_ms = millis();
     int lv = 0;
     if (model == BMS_INDUS) bms_indus_msg(b->in.err, &lv);
+    if (model == BMS_AQUAMETER && b->aq_low > 0 && b->aq_cur <= b->aq_low) lv = 1;   // Reserve erreicht
     b->flags = (model == BMS_HEATER ? b->ht_err == 0 : lv == 0) ? 0x01 : 0;
     b->status = "Verbunden";
     s_ver++;
@@ -6144,6 +6285,26 @@ static BmsInfo info_of(const Bat &b) {
     i.sm_mode = b.sm_meta ? b.sm_mode : 0;
   }
   i.note = b.bt_note;
+  if (b.model == BMS_AQUAMETER) {   // Tank 1 = Inhalt, Unterzeile "63,4 von 100 l"
+    if (b.has && isfinite(b.aq_cur) && b.aq_max > 0) {
+      i.tank_pct[0] = std::min(100, std::max(0, (int)lroundf(b.aq_cur / b.aq_max * 100)));
+      i.tank_raw[0] = i.tank_pct[0];
+      i.tank_l = b.aq_cur;
+      char t[48];
+      snprintf(t, sizeof(t), "%.1f %s %.0f l", b.aq_cur, tr("von"), b.aq_max);
+      if (UI_DECIMAL_COMMA)
+        for (char *q = t; *q; q++)
+          if (*q == '.') *q = ',';
+      i.note = t;
+    }
+    if (isfinite(b.aq_max)) i.tank_cap_l = b.aq_max;
+    i.tank_kind = 1;   // Frischwasser
+    i.aq_flow = b.aq_flow;
+    i.aq_today = b.aq_today;
+    i.aq_yest = b.aq_yest;
+    i.aq_low = b.aq_low;
+    i.aq_cal = b.aq_cal;
+  }
   if (b.model == BMS_INDUS) {   // Schwarz-, Grau-, Frischwasser als Tank-Kanaele, Meldung als Hinweis
     i.in = b.in;
     i.tank_names = 1;
@@ -6478,6 +6639,43 @@ bool bms_heater_cmd(const std::string &mac, int what, int value) {
   logf("%s: %s %d angefordert", b->name.c_str(), what == 0 ? "Ein/Aus" : what == 1 ? "Stufe" : "Soll-°C", value);
   return want_now(b);
 }
+bool bms_water_cmd(const std::string &mac, const char *how, float v) {
+  if (!s_mtx || !how) return false;
+#if BMS_REMOTE
+  if (!is_local(mac)) {
+    char f[80];
+    snprintf(f, sizeof(f), "\"op\":\"aqua\",\"how\":\"%s\",\"v\":%.1f", how, v);
+    return panelsat_dev_cmd(BMS_KEY_PREFIX + lower(mac), f);
+  }
+#endif
+  Lock l;
+  Bat *b = find_mac(lower(mac));
+  if (!b || b->model != BMS_AQUAMETER) return false;
+  char c[32];
+  std::string h = how;
+  if (h == "fill") {
+    snprintf(c, sizeof(c), "FULL");
+    if (isfinite(b->aq_max)) b->aq_cur = b->aq_max;
+  } else if (h == "add" && v > 0 && v <= 10000) {
+    snprintf(c, sizeof(c), "ADJ %.1f", v);
+    if (isfinite(b->aq_cur)) b->aq_cur += v;
+  } else if (h == "setl" && v >= 0 && v <= 10000 && isfinite(b->aq_cur)) {   // Geraet kennt nur "um x aendern"
+    snprintf(c, sizeof(c), "ADJ %.1f", v - b->aq_cur);
+    b->aq_cur = v;
+  } else if (h == "size" && v >= 1 && v <= 10000) {
+    snprintf(c, sizeof(c), "SET_MAX %.1f", v);
+    b->aq_max = v;
+  } else if (h == "low" && v >= 0 && v <= 10000) {
+    snprintf(c, sizeof(c), "SET_LOW %.1f", v);
+    b->aq_low = v;
+  } else {
+    return false;
+  }
+  if (b->aq_cmds.size() >= 6) b->aq_cmds.erase(b->aq_cmds.begin());
+  b->aq_cmds.push_back(c);
+  logf("%s: %s angefordert", b->name.c_str(), c);
+  return want_now(b);
+}
 bool bms_fridge_cmd(const std::string &mac, int what, int value) {
   if (!s_mtx) return false;
 #if BMS_REMOTE
@@ -6593,6 +6791,8 @@ std::string bms_value_text(const BmsInfo &b) {
       return s;
     }
     case BMS_DEV_TANK: {   // "T1 63 %  ·  T2 12 %" bzw. iNDUS "Schwarz 40 %  ·  Grau 12 %"
+      if (b.model == BMS_AQUAMETER)   // "63 %  ·  63,4 von 100 l"
+        return b.tank_pct[0] >= 0 ? std::to_string(b.tank_pct[0]) + " %" + dot + b.note : std::string("–");
       std::string s;
       for (int k = 0; k < BMS_TANKS; k++)
         if (b.tank_pct[k] >= 0)
@@ -6701,6 +6901,18 @@ std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b) {
         add(CART[k], x.cart[k] == -1 ? std::string(tr("nicht eingesetzt")) : x.cart[k] == -2 ? std::string("?") : std::to_string(x.cart[k]) + " %");
     if (isfinite(b.volt)) add("Versorgung", fnum(b.volt, 1, "V"));
     if (isfinite(b.temp)) add("Temperatur", fnum(b.temp, 1, "°C"));
+    return r;
+  }
+  if (b.model == BMS_AQUAMETER) {   // Wasserzaehler: Inhalt, Durchfluss, Verbrauch, Reserve
+    bool h = b.has;
+    r.emplace_back("Füllstand", h && b.tank_pct[0] >= 0 ? std::to_string(b.tank_pct[0]) + " %" : std::string("–"));
+    r.emplace_back("Inhalt", h && isfinite(b.tank_l) && isfinite(b.tank_cap_l) ? fnum(b.tank_l, 1, "l") + " / " + fnum(b.tank_cap_l, 0, "l") : std::string("–"));
+    r.emplace_back("Durchfluss", h ? fnum(b.aq_flow, 2, "l/min") : std::string("–"));
+    r.emplace_back("Verbrauch heute", h ? fnum(b.aq_today, 1, "l") : std::string("–"));
+    if (isfinite(b.aq_yest)) r.emplace_back("Verbrauch gestern", fnum(b.aq_yest, 1, "l"));
+    if (isfinite(b.aq_low) && b.aq_low > 0)
+      r.emplace_back("Reserve", fnum(b.aq_low, 0, "l") + (isfinite(b.tank_l) && b.tank_l <= b.aq_low ? std::string("  ·  ") + tr("erreicht") : std::string()));
+    if (b.aq_cal == 1) r.emplace_back("Kalibrierung", tr("läuft"));
     return r;
   }
   if (b.dev == BMS_DEV_TANK) {   // je Kanal Fuellstand (Rohwert) und Temperatur

@@ -284,6 +284,9 @@ VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
       if (v.tank_names == 1 && !v.note.empty()) {   // iNDUS: Meldung statt der weiteren Tanks, Warnung rot
         t.sub = tr(v.note.c_str());
         if (v.alarm) t.accent = C_RED;
+      } else if (rest.empty() && !v.note.empty()) {   // AquaMeter: "63,4 von 100 l", Reserve erreicht = rot
+        t.sub = v.note;
+        if (v.alarm) t.accent = C_RED;
       }
       break;
     }

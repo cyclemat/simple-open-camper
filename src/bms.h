@@ -164,6 +164,16 @@
 #define BMS_SMARTBAT_ON 1
 #endif
 #endif
+// AquaMeter-Wasserzaehler (aquameter.pt, App "AquaMeter"): Nordic UART (6E400001…), Textzeilen. Das Geraet zaehlt
+// selbst (Tankinhalt, Durchfluss, Verbrauch heute) und schickt "v=2|Q|…"; Befehle FULL, ADJ, SET_MAX, SET_LOW.
+// Kurz verbinden wie die Akkus. BETA, UNGETESTET. Protokollwissen aus der App-Auswertung, docs/protokolle/aquameter.md.
+#ifndef BMS_AQUAMETER_ON
+#if PANEL_SATELLITE
+#define BMS_AQUAMETER_ON 0
+#else
+#define BMS_AQUAMETER_ON 1
+#endif
+#endif
 // WattCycle-Akkus (App "WattCycle", Name "WT…"/"XDZN…"): eigenes "WATT"-Protokoll auf FFF0 (Schreiben FFF2, Notify FFF1),
 // vorher "HiLink" an FFFA; Rahmen 7E/1E … CRC-16/Modbus 0D, Register 140 Werte, 141 Status/MOS/Alarme, 146 Produkt.
 // Nur lesen. BETA, UNGETESTET. Protokollwissen aus der App-Auswertung, docs/protokolle/wattcycle.md. Nicht im Mini-Display.
@@ -237,7 +247,8 @@ enum BmsModel : uint8_t {
   BMS_RENOGY_SHUNT500 = 44, // Renogy Smart Shunt 500 (RNGSHUNT500…, Modbus), BETA
   BMS_OFFGRIDTEC = 45, // Offgridtec / Topband (ASCII-Hex 'm'…0x03 auf FFE4, nur zuhoeren; nur von Hand zuzuordnen), BETA
   BMS_SMARTBAT = 46,   // "SmartBat-A…"/"SmartBat-B…" (App "LiFePO4 Power"): XOR-Schluessel aus dem Namen, Register einzeln, BETA
-  BMS_WATTCYCLE = 47   // WattCycle ("WT…"/"XDZN…", WATT-Protokoll auf FFF0, "HiLink" an FFFA), nur lesen, BETA
+  BMS_WATTCYCLE = 47,  // WattCycle ("WT…"/"XDZN…", WATT-Protokoll auf FFF0, "HiLink" an FFFA), nur lesen, BETA
+  BMS_AQUAMETER = 48   // AquaMeter-Wasserzaehler (Nordic UART, Textzeilen), Tank + Befehle, BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)
@@ -319,6 +330,9 @@ struct BmsInfo {
   // 4 Kraftstoff (-1 unbekannt), Modus 1..3 verschluesselt / 4 offen (0 unbekannt)
   float tank_l = NAN, tank_cap_l = NAN;
   int tank_kind = -1, sm_mode = 0;
+  // AquaMeter: Durchfluss l/min, Verbrauch heute/gestern l, Reserve-Schwelle l, Kalibrierung laeuft (-1 unbekannt)
+  float aq_flow = NAN, aq_today = NAN, aq_yest = NAN, aq_low = NAN;
+  int aq_cal = -1;
   // BTHome: Zustaende als Text ("Tür offen", "Bewegung", "Taster: kurz" …), "" = keine
   std::string note;
   // Dieselheizung: an -1/0/1, Schritt (0 bereit, 1 Selbsttest, 2 Zuendung, 3 laeuft, 4 kuehlt ab, 6 lueftet),
@@ -386,6 +400,9 @@ bool bms_set_usb(const std::string &mac, bool on);               // Power Statio
 bool bms_heater_cmd(const std::string &mac, int what, int value);
 // Kuehlbox: what 0 = ein/aus (value 1/0), 1 = Soll Zone 1 (°C), 2 = Soll Zone 2 (°C)
 bool bms_fridge_cmd(const std::string &mac, int what, int value);
+// AquaMeter: how "fill" = Tank voll, "add" = v l nachgefuellt, "setl" = Inhalt v l, "size" = Tankgroesse v l,
+// "low" = Reserve-Schwelle v l. Wird bei der naechsten (sofortigen) Verbindung gesendet.
+bool bms_water_cmd(const std::string &mac, const char *how, float v);
 // EcoFlow: Benutzer-ID des Kontos (fuer die Anmeldung an der Power Station). Anmeldung holt sie per HTTPS.
 bool bms_ef_uid_set();
 std::string bms_ef_uid_hint();                        // "…1234" (nur die letzten Stellen)
@@ -414,4 +431,5 @@ inline bool bms_set_output(const std::string &, bool, bool) { return false; }
 inline bool bms_set_usb(const std::string &, bool) { return false; }
 inline bool bms_heater_cmd(const std::string &, int, int) { return false; }
 inline bool bms_fridge_cmd(const std::string &, int, int) { return false; }
+inline bool bms_water_cmd(const std::string &, const char *, float) { return false; }
 #endif

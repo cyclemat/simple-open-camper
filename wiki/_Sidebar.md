@@ -50,6 +50,7 @@
     - [SkyRC PTS01 (Berger Gas)](Gas-SkyRC-PTS01)
     - [Simarine STRx](Gas-Simarine)
     - [Garnet SeeLevel](Gas-SeeLevel)
+    - [AquaMeter (Wasser)](Gas-AquaMeter)
   - Heizung:
     - [Bedienung und Geräteliste](Heizung)
     - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
@@ -114,6 +115,7 @@
   - [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth)
   - [Thetford iNDUS](Sensor-Thetford-iNDUS)
   - [Simarine-Tanksensoren](Gas-Simarine)
+  - [AquaMeter-Wasserzähler](Gas-AquaMeter)
 - **[Kühlbox](Kuehlbox)**
 - **Fahrzeug**
   - [Bedienung und Geräteliste](Fahrzeug)

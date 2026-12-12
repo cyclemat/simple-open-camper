@@ -2017,6 +2017,8 @@ static esp_err_t h_bms_post(httpd_req_t *req) {
     return send_err(req, "400 Bad Request", "Das ging nicht");
   if (!d["fridge"].isNull() && !bms_fridge_cmd(d["fridge"]["mac"] | "", d["fridge"]["what"] | -1, d["fridge"]["value"] | 0))
     return send_err(req, "400 Bad Request", "Das ging nicht");
+  if (!d["aqua"].isNull() && !bms_water_cmd(d["aqua"]["mac"] | "", d["aqua"]["how"] | "", d["aqua"]["v"] | 0.0f))
+    return send_err(req, "400 Bad Request", "Das ging nicht");
   if (!d["output"].isNull() &&
       !((d["output"]["usb"] | false) ? bms_set_usb(d["output"]["mac"] | "", d["output"]["on"] | false)
                                       : bms_set_output(d["output"]["mac"] | "", d["output"]["ac"] | true, d["output"]["on"] | false)))

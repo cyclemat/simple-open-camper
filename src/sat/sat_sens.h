@@ -60,6 +60,7 @@ struct SensFlow {
   float size = 0;            // Tankgroesse (l), 0 = kein Tank
   float liters = NAN;        // Tankinhalt (l)
   float ppl = 450;           // Impulse je Liter
+  float low = NAN;           // Reserve-Schwelle (l, nur AquaMeter)
   int32_t age_s = -1;
 };
 // Steckplatz zu einem Wert-Punkt "analog<idx>" der Sensoren am Kabel (-1 = kein Sensorwert)

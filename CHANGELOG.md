@@ -13,6 +13,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Fenster mit Tankinhalt, Verbrauch gesamt, Durchfluss und Impulsen je Liter; dort auch **Tankgröße eingeben** (0 = kein
   Tank), **Verbrauch auf 0** (mit Rückfrage) und **Impulse je Liter** abgleichen – am Panel und für Zähler an Satelliten
   (über MQTT/UDP/RS485, nicht Bluetooth; Satellit braucht ebenfalls 0.2.40).
+- 💧 **AquaMeter-Wasserzähler** per Bluetooth *(Beta, an keinem Gerät getestet)*: wird am Namen erkannt (sonst von Hand
+  zuordnen). Tank-Kachel mit %, „63,4 von 100 l“ und Reserve-Warnung; im Fenster Durchfluss, Verbrauch heute/gestern
+  und die Knöpfe Tank voll / Nachgefüllt … / Inhalt … / Tankgröße … / Reserve …. Kalibrierung bleibt in der App.
+  Wiki-Seite „AquaMeter“.
 
 **Behoben**
 - 🌍 **Bildschirmschoner-Datum** (Issue #15): Wochentag und Monat waren in der englischen, spanischen und französischen

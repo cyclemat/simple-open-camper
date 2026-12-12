@@ -260,6 +260,7 @@ void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h);   // mode_names zeigen 
 //   {"dev":"heat","id":<art>,"op":"energy","e":<TrumaEnergy>,"p":<watt>}     Energieart / Elektrostufe
 //   {"dev":"sens","id":"analog<n>","op":"bottle","cap":11,"tare":-1,"full":true}  Gasflaschen-Waage (HX711):
 //        Flaschengroesse; full = neue volle Flasche (Leergewicht messen), sonst tare (kg, -1 = behalten)
+//   {"dev":"bms","id":<mac>,"op":"aqua","how":"fill"|"add"|"setl"|"size"|"low","v":<liter>}  AquaMeter
 //   {"dev":"sens","id":"tank<n>"|"analog<n>","op":"water","how":<wie>,"l":<wert>}  Durchflusszaehler/Wassertank:
 //        fill = Tank voll, add = l nachgefuellt, setl = Inhalt l, size = Tankgroesse l (0 = aus), reset = Verbrauch
 //        auf 0, ppl = Impulse je Liter

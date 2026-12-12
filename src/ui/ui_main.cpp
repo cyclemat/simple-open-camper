@@ -699,6 +699,7 @@ static void tile_event(lv_event_t *e) {
 #endif
     if (code == LV_EVENT_SHORT_CLICKED || code == LV_EVENT_LONG_PRESSED) {
       if (s_tiles[idx].heat) ui_heat_open(key);
+      else if (s_tiles[idx].vic && ui_water_is_key(key)) ui_water_open(key);   // AquaMeter
       else if (s_tiles[idx].vic) ui_vic_open(key);
       else ui_gas_open(key);
     }
