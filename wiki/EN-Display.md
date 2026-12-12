@@ -13,6 +13,8 @@
   the image is cropped and darkened. Also in the editor: tap the page, then **Background** on the right. Full pages
   (heating, spirit level, Victron overview, E-Block, boat) get their image in the editor since 0.2.35: tap the page →
   **Background**, with the same **Dim** slider.
+  In the editor since 0.2.37 *(beta)*: **Size** (fill screen / show whole image with a background colour / stretch),
+  **Zoom** (100–400 %, also mouse wheel) and drag the preview with mouse or finger to move the visible part.
 - **LED ring** (round panel): warn from … %.
 - **Header bar** on/off and the panel's **network name**.
 

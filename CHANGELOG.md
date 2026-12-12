@@ -23,6 +23,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Neustart bleibt die Heizung aus. Wiki-Seite „Heizung Trumatic C“ mit Schaltplänen und Messanleitung. Nicht in den
   CYD-Satelliten, der Relaisplatine und dem SmartShunt (Platz). Panel **und** Satellit brauchen 0.2.37.
 
+**Verbessert**
+- 🖼️ **Hintergrundbild im Editor zoomen und verschieben** *(Beta)*: Bisher wurde das Bild immer auf Bildschirmgröße
+  gebracht und mittig beschnitten. Jetzt mit Auswahl **Größe** (Bildschirm ausfüllen / Ganz zeigen mit
+  Hintergrundfarbe / auf Bildschirmgröße strecken), **Zoom** 100–400 % (auch per Mausrad) und Ausschnitt per Ziehen in
+  der Vorschau (Maus oder Finger), Knopf **„Mittig ausrichten“**. Das Panel bekommt wie bisher ein JPEG in genau seiner
+  Bildschirmgröße (der Editor steckt in der Firmware, kommt also mit dem Update auf 0.2.37).
+
 **Behoben**
 - 🖼️ **Hintergrundbild für ganze Seiten im Editor**: Auf Heizungsseite, Victron-Übersicht, Wasserwaage, E-Block und
   Bootsinstrumenten tat „Bild wählen“ / „Entfernen“ in den Seiten-Eigenschaften nichts (der Knopf war zwar da, aber
