@@ -3178,4 +3178,20 @@
 {"Für diesen Zähler ist keine Tankgröße eingestellt", "Aucune taille de réservoir n'est réglée pour ce compteur"},  // src/ui/ui_gas.cpp
 {"Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.", "Le débitmètre soustrait la consommation. Après le remplissage « Réservoir plein », pour un appoint au jerrican « Complété … »."},  // src/ui/ui_gas.cpp
 {"Zähler am Satelliten: ", "Compteur sur le satellite : "},  // src/ui/ui_gas.cpp
+{"Wasserzähler", "Compteur d'eau"},  // src/ui/ui_gas.cpp
+{"Verbrauch auf 0", "Consommation à 0"},  // src/ui/ui_gas.cpp
+{"Den gezählten Verbrauch auf 0 setzen? Der Tankinhalt bleibt, wie er ist.", "Remettre à 0 la consommation comptée ? Le contenu du réservoir reste inchangé."},  // src/ui/ui_gas.cpp
+{"Auf 0 setzen", "Remettre à 0"},  // src/ui/ui_gas.cpp
+{"Tankgröße (l)", "Taille du réservoir (l)"},  // src/ui/ui_gas.cpp
+{"Fassungsvermögen des Wassertanks. 0 = kein Tank, nur Verbrauch zählen.", "Capacité du réservoir d'eau. 0 = pas de réservoir, compter seulement la consommation."},  // src/ui/ui_gas.cpp
+{"Tankgröße 0 bis 10000 l (0 = nur zählen)", "Taille du réservoir de 0 à 10000 l (0 = compter seulement)"},  // src/ui/ui_gas.cpp
+{"Impulse je Liter", "Impulsions par litre"},  // src/ui/ui_gas.cpp
+{"YF-S201: etwa 450. Abgleichen: Verbrauch merken, genau 10 l in einen Messbecher zapfen, dann neu = alt × gezählte Liter ÷ 10.", "YF-S201 : environ 450. Étalonner : noter la consommation, tirer exactement 10 l dans un verre doseur, puis nouveau = ancien × litres comptés ÷ 10."},  // src/ui/ui_gas.cpp
+{"Impulse je Liter: 1 bis 100000", "Impulsions par litre : 1 à 100000"},  // src/ui/ui_gas.cpp
+{"Verbrauch gesamt", "Consommation totale"},  // src/ui/ui_gas.cpp
+{"Tankgröße", "Taille du réservoir"},  // src/ui/ui_gas.cpp
+{"kein Tank", "pas de réservoir"},  // src/ui/ui_gas.cpp
+{"Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.", "Avec « Taille du réservoir … » le compteur décompte aussi le contenu du réservoir d'eau."},  // src/ui/ui_gas.cpp
+{"Tankgröße …", "Taille du réservoir …"},  // src/ui/ui_gas.cpp
+{"Impulse je Liter …", "Impulsions par litre …"},  // src/ui/ui_gas.cpp
 // clang-format on

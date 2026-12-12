@@ -8,7 +8,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 **Neu**
 - 💧 **Wassertank über den Durchflusszähler** *(Beta, ungetestet; Idee aus Issue #15)*: Durchflusszähler (YF-S201) mit
   Tankgröße zählt den Tankinhalt herunter → Tank-Kachel mit % und Litern. „Tank voll“, „Nachgefüllt …“ (Kanister) und
-  „Inhalt …“ in der Weboberfläche (Panel und Satellit) und am Display (Tank-Kachel antippen, auch für Satelliten).
+  „Inhalt …“ in der Weboberfläche (Panel und Satellit) und am Display.
+- 💧 **Wasserzähler am Display bedienen** *(Beta, ungetestet)*: Tank-, Verbrauchs- oder Durchfluss-Kachel antippen →
+  Fenster mit Tankinhalt, Verbrauch gesamt, Durchfluss und Impulsen je Liter; dort auch **Tankgröße eingeben** (0 = kein
+  Tank), **Verbrauch auf 0** (mit Rückfrage) und **Impulse je Liter** abgleichen – am Panel und für Zähler an Satelliten
+  (über MQTT/UDP/RS485, nicht Bluetooth; Satellit braucht ebenfalls 0.2.40).
 
 **Behoben**
 - 🌍 **Bildschirmschoner-Datum** (Issue #15): Wochentag und Monat waren in der englischen, spanischen und französischen

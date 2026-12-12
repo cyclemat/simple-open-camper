@@ -3178,4 +3178,20 @@
 {"Für diesen Zähler ist keine Tankgröße eingestellt", "Este contador no tiene tamaño de depósito"},  // src/ui/ui_gas.cpp
 {"Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.", "El caudalímetro resta el consumo. Tras llenar, «Depósito lleno»; al rellenar con un bidón, «Rellenado …»."},  // src/ui/ui_gas.cpp
 {"Zähler am Satelliten: ", "Contador en el satélite: "},  // src/ui/ui_gas.cpp
+{"Wasserzähler", "Contador de agua"},  // src/ui/ui_gas.cpp
+{"Verbrauch auf 0", "Consumo a 0"},  // src/ui/ui_gas.cpp
+{"Den gezählten Verbrauch auf 0 setzen? Der Tankinhalt bleibt, wie er ist.", "¿Poner a 0 el consumo contado? El contenido del depósito no cambia."},  // src/ui/ui_gas.cpp
+{"Auf 0 setzen", "Poner a 0"},  // src/ui/ui_gas.cpp
+{"Tankgröße (l)", "Tamaño del depósito (l)"},  // src/ui/ui_gas.cpp
+{"Fassungsvermögen des Wassertanks. 0 = kein Tank, nur Verbrauch zählen.", "Capacidad del depósito de agua. 0 = sin depósito, solo contar el consumo."},  // src/ui/ui_gas.cpp
+{"Tankgröße 0 bis 10000 l (0 = nur zählen)", "Tamaño del depósito de 0 a 10000 l (0 = solo contar)"},  // src/ui/ui_gas.cpp
+{"Impulse je Liter", "Impulsos por litro"},  // src/ui/ui_gas.cpp
+{"YF-S201: etwa 450. Abgleichen: Verbrauch merken, genau 10 l in einen Messbecher zapfen, dann neu = alt × gezählte Liter ÷ 10.", "YF-S201: unos 450. Para calibrar: anote el consumo, saque exactamente 10 l en un recipiente medidor, luego nuevo = antiguo × litros contados ÷ 10."},  // src/ui/ui_gas.cpp
+{"Impulse je Liter: 1 bis 100000", "Impulsos por litro: de 1 a 100000"},  // src/ui/ui_gas.cpp
+{"Verbrauch gesamt", "Consumo total"},  // src/ui/ui_gas.cpp
+{"Tankgröße", "Tamaño del depósito"},  // src/ui/ui_gas.cpp
+{"kein Tank", "sin depósito"},  // src/ui/ui_gas.cpp
+{"Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.", "Con «Tamaño del depósito …» el contador también descuenta el contenido del depósito de agua."},  // src/ui/ui_gas.cpp
+{"Tankgröße …", "Tamaño del depósito …"},  // src/ui/ui_gas.cpp
+{"Impulse je Liter …", "Impulsos por litro …"},  // src/ui/ui_gas.cpp
 // clang-format on

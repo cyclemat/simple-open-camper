@@ -528,7 +528,8 @@ static bool scale_get(const std::string &key, SensScale &o, bool *remote = nullp
     return true;
   }
   SatPoint p;
-  if (!panelsat_is_point_key(key) || !panelsat_point_get(key, p) || p.kind != SP_ANALOG || isnan(p.sc_cap)) return false;
+  if (!panelsat_is_point_key(key) || !panelsat_point_get(key, p) || p.kind != SP_ANALOG || isnan(p.sc_cap) || p.sc_kind == 2)
+    return false;
   o = SensScale();
   o.name = p.name.c_str();
   o.cal = p.sc_cal;
@@ -842,45 +843,50 @@ void ui_scale_open(const std::string &key) {
   // erst nach dem Fuellen anmelden: lv_dropdown_set_selected loest kein VALUE_CHANGED aus, sicher ist sicher
   lv_obj_add_event_cb(d->dd, sc_size_cb, LV_EVENT_VALUE_CHANGED, nullptr);
 }
-// ---------------------------------------------------------------- Wassertank am Durchflusszaehler (Beta)
-// Tank-Kachel eines Durchflusszaehlers mit Tankgroesse antippen (Panel oder Satellit): Inhalt, "Tank voll",
-// "Nachgefuellt …" (Kanister), "Inhalt …". Satellit: {"dev":"sens","op":"water"} ueber MQTT/UDP/RS485.
+// ---------------------------------------------------------------- Wasserzaehler / Wassertank (Durchfluss, Beta)
+// Kachel eines Durchflusszaehlers antippen (Tank, Verbrauch oder Durchfluss; am Panel oder an einem Satelliten):
+// Tankinhalt, Verbrauch, "Tank voll", "Nachgefuellt …" (Kanister), "Inhalt …", "Tankgroesse …", "Verbrauch auf 0",
+// "Impulse je Liter …". Satellit: {"dev":"sens","op":"water"} ueber MQTT/UDP/RS485 (nicht ueber Bluetooth).
 struct WaterDlg {
   std::string key;
+  bool tank = false;   // Aufbau mit Tank (Knoepfe Tank voll …); aendert sich -> Fenster neu aufbauen
   lv_obj_t *ov = nullptr, *title = nullptr, *pct = nullptr, *bar = nullptr, *liters = nullptr, *status = nullptr;
+  lv_obj_t *rows[4] = {nullptr};
 };
 static WaterDlg *s_wt = nullptr;
 
+// Steckplatz eines Punkts der Sensoren am Panel (Tank- oder Wert-Punkt), sonst -1
 static int water_slot(const std::string &key) {
   static const std::string pre = std::string(SATIO_KEY_PREFIX) + WSENS_SAT_ID + "/";
   if (key.compare(0, pre.size(), pre) != 0) return -1;
   SatPointKind k;
   uint8_t idx;
-  if (!sat_point_parse(key.substr(pre.size()), k, idx) || k != SP_TANK) return -1;
-  return sat_sens_tank_slot_of(idx);
+  if (!sat_point_parse(key.substr(pre.size()), k, idx)) return -1;
+  return k == SP_TANK ? sat_sens_tank_slot_of(idx) : k == SP_ANALOG ? sat_sens_slot_of(idx) : -1;
 }
 
-struct WaterInfo {
-  std::string name;
-  float size = 0, liters = NAN;
-  bool remote = false;
-};
-static bool water_get(const std::string &key, WaterInfo &o) {
-  o = WaterInfo();
-  if (sat_sens_tank(water_slot(key), &o.size, &o.liters)) return true;
+static bool water_get(const std::string &key, SensFlow &o, bool *remote = nullptr) {
+  if (sat_sens_flow(water_slot(key), o)) {
+    if (remote) *remote = false;
+    return true;
+  }
   SatPoint p;
-  if (!panelsat_is_point_key(key) || !panelsat_point_get(key, p) || p.kind != SP_TANK || isnan(p.sc_cap) || p.sc_cap <= 0)
-    return false;
+  if (!panelsat_is_point_key(key) || !panelsat_point_get(key, p) || p.sc_kind != 2 || isnan(p.sc_cap)) return false;
+  o = SensFlow();
   o.name = p.name.c_str();
-  o.size = p.sc_cap;
-  o.liters = p.ok ? p.sc_kg : NAN;
-  o.remote = true;
+  o.ok = p.ok;
+  o.size = p.sc_cap > 0 ? p.sc_cap : 0;
+  o.liters = o.size > 0 ? p.sc_kg : NAN;
+  o.ppl = isnan(p.sc_tare) ? 450 : p.sc_tare;
+  o.total = p.sc_tot;
+  o.age_s = p.age_s;
+  if (remote) *remote = true;
   return true;
 }
 
 bool ui_water_is_key(const std::string &key) {
-  WaterInfo w;
-  return water_get(key, w);
+  SensFlow f;
+  return water_get(key, f);
 }
 
 static std::string l_text(float l) {   // "62,5 l"
@@ -890,9 +896,17 @@ static std::string l_text(float l) {   // "62,5 l"
     if (*p == '.') *p = ',';
   return b;
 }
+static std::string num_plain(float v) {   // "100" bzw. "62,5" (fuer Eingabefelder)
+  char b[16];
+  snprintf(b, sizeof(b), "%g", roundf(v * 10) / 10);
+  for (char *p = b; *p; p++)
+    if (*p == '.') *p = ',';
+  return b;
+}
 
-static void wt_close() {
+static void wt_close() {   // s_wt sofort vergessen: das Loeschen kommt spaeter, Aktualisieren darf es nicht mehr anfassen
   if (s_wt && s_wt->ov) lv_obj_del_async(s_wt->ov);
+  s_wt = nullptr;
 }
 static void wt_delete_cb(lv_event_t *e) {
   WaterDlg *d = (WaterDlg *)lv_event_get_user_data(e);
@@ -904,16 +918,17 @@ static void wt_ov_click(lv_event_t *e) {
 }
 static void wt_close_cb(lv_event_t *) { wt_close(); }
 
-static void wt_apply(const std::string &key, const char *how, float l) {
+static void wt_apply(const std::string &key, const char *how, float v) {
   int slot = water_slot(key);
-  if (sat_sens_tank(slot, nullptr, nullptr)) {   // Zaehler am Panel
-    std::string err = sat_sens_water(slot, how, l).c_str();
+  SensFlow f;
+  if (sat_sens_flow(slot, f)) {   // Zaehler am Panel
+    std::string err = sat_sens_water(slot, how, v).c_str();
     ui_toast(err.empty() ? tr("Gespeichert.") : tr(err));
   } else {   // Zaehler am Satelliten
-    char f[80];
-    snprintf(f, sizeof(f), "\"op\":\"water\",\"how\":\"%s\",\"l\":%.1f", how, l);
+    char cmd[80];
+    snprintf(cmd, sizeof(cmd), "\"op\":\"water\",\"how\":\"%s\",\"l\":%.1f", how, v);
     std::string err;
-    if (panelsat_dev_cmd(key, f, &err)) ui_toast(tr("An den Satelliten geschickt – die neuen Werte kommen mit seiner nächsten Meldung."));
+    if (panelsat_dev_cmd(key, cmd, &err)) ui_toast(tr("An den Satelliten geschickt – die neuen Werte kommen mit seiner nächsten Meldung."));
     else ui_toast(err.empty() ? tr("Der Satellit ist gerade nicht erreichbar.") : err.c_str());
   }
   ui_water_update();
@@ -925,71 +940,119 @@ static void wt_fill_cb(lv_event_t *) {
   ui_confirm(tr("Tank voll"), tr("Ist der Tank jetzt ganz gefüllt? Der Inhalt wird auf die Tankgröße gesetzt."),
              tr("Übernehmen"), false, [key] { wt_apply(key, "fill", 0); });
 }
-static void wt_input(const char *how, const char *title, const char *hint) {
+static void wt_reset_cb(lv_event_t *) {
   if (!s_wt) return;
   std::string key = s_wt->key;
-  std::string h = how;
+  ui_confirm(tr("Verbrauch auf 0"), tr("Den gezählten Verbrauch auf 0 setzen? Der Tankinhalt bleibt, wie er ist."),
+             tr("Auf 0 setzen"), true, [key] { wt_apply(key, "reset", 0); });
+}
+// Zahl eingeben und senden; min/max pruefen (Meldung msg)
+static void wt_input(const char *how, const char *title, const char *hint, float initial, float min, float max,
+                     const char *msg) {
+  if (!s_wt) return;
+  std::string key = s_wt->key, h = how, m = msg;
   InputOptions o;
   o.title = tr(title);
   o.hint = tr(hint);
+  o.initial = isnan(initial) ? "" : num_plain(initial);
   o.numeric = true;
-  o.max_len = 6;
-  o.on_ok = [key, h](const std::string &t, bool) {
-    float l = parse_kg(t);
-    if (h == "add" && l <= 0) {
-      ui_toast(tr("Bitte die nachgefüllte Menge in l angeben"));
+  o.max_len = 7;
+  o.on_ok = [key, h, m, min, max](const std::string &t, bool) {
+    float v = parse_kg(t);
+    if (t.empty() || !(v >= min && v <= max)) {
+      ui_toast(tr(m.c_str()));
       return;
     }
-    wt_apply(key, h.c_str(), l);
+    wt_apply(key, h.c_str(), v);
   };
   wt_close();
   ui_input_open(o);
 }
 static void wt_add_cb(lv_event_t *) {
-  wt_input("add", "Nachgefüllt (l)", "Wie viele Liter sind dazugekommen, z. B. 10 für einen Kanister?");
+  wt_input("add", "Nachgefüllt (l)", "Wie viele Liter sind dazugekommen, z. B. 10 für einen Kanister?", NAN, 0.1f, 10000,
+           "Bitte die nachgefüllte Menge in l angeben");
 }
-static void wt_set_cb(lv_event_t *) { wt_input("setl", "Inhalt des Tanks (l)", "Wie viele Liter sind jetzt im Tank?"); }
+static void wt_set_cb(lv_event_t *) {
+  SensFlow f;
+  if (!s_wt || !water_get(s_wt->key, f)) return;
+  wt_input("setl", "Inhalt des Tanks (l)", "Wie viele Liter sind jetzt im Tank?", f.liters, 0, 10000,
+           "Bitte den Inhalt in l angeben");
+}
+static void wt_size_cb(lv_event_t *) {
+  SensFlow f;
+  if (!s_wt || !water_get(s_wt->key, f)) return;
+  wt_input("size", "Tankgröße (l)", "Fassungsvermögen des Wassertanks. 0 = kein Tank, nur Verbrauch zählen.",
+           f.size > 0 ? f.size : NAN, 0, 10000, "Tankgröße 0 bis 10000 l (0 = nur zählen)");
+}
+static void wt_ppl_cb(lv_event_t *) {
+  SensFlow f;
+  if (!s_wt || !water_get(s_wt->key, f)) return;
+  wt_input("ppl", "Impulse je Liter",
+           "YF-S201: etwa 450. Abgleichen: Verbrauch merken, genau 10 l in einen Messbecher zapfen, dann "
+           "neu = alt × gezählte Liter ÷ 10.",
+           f.ppl, 1, 100000, "Impulse je Liter: 1 bis 100000");
+}
+
+static lv_obj_t *wt_build(WaterDlg *d, bool tank);   // Aufbau weiter unten
 
 void ui_water_update() {
   if (!s_wt) return;
-  WaterInfo w;
-  if (!water_get(s_wt->key, w)) {
+  SensFlow f;
+  bool remote = false;
+  if (!water_get(s_wt->key, f, &remote)) {
     wt_close();
+    return;
+  }
+  if ((f.size > 0) != s_wt->tank) {   // Tank ein-/ausgeschaltet: Knoepfe passen nicht mehr -> neu aufbauen
+    std::string key = s_wt->key;
+    lv_obj_del(s_wt->ov);
+    ui_water_open(key);
     return;
   }
   Layout lay = layout_get();
   auto nm = lay.names.find(s_wt->key);
   std::string name = nm != lay.names.end() && !nm->second.empty() ? nm->second
-                     : !w.name.empty()                            ? w.name
-                                                                  : std::string(tr("Wassertank"));
+                     : f.name.length()                            ? std::string(f.name.c_str())
+                     : std::string(tr(s_wt->tank ? "Wassertank" : "Wasserzähler"));
   (lv_label_set_text)(s_wt->title, name.c_str());
-  bool has = !isnan(w.liters) && w.size > 0;
-  int pct = has ? (int)lroundf(std::min(100.0f, std::max(0.0f, w.liters / w.size * 100))) : -1;
   char b[64];
-  if (has) {
-    snprintf(b, sizeof(b), "%d\xE2\x80\xAF%%", pct);
-    lv_label_set_text(s_wt->pct, b);
-    lv_bar_set_value(s_wt->bar, pct, LV_ANIM_ON);
-    lv_obj_set_style_bg_color(s_wt->bar, pct < 15 ? C_RED : C_BLUE, LV_PART_INDICATOR);
-    std::string t = l_text(w.liters) + " " + tr("von") + " " + l_text(w.size);
-    lv_label_set_text(s_wt->liters, t.c_str());
+  if (s_wt->tank) {
+    bool has = !isnan(f.liters);
+    int pct = has ? (int)lroundf(std::min(100.0f, std::max(0.0f, f.liters / f.size * 100))) : -1;
+    if (has) {
+      snprintf(b, sizeof(b), "%d\xE2\x80\xAF%%", pct);
+      lv_label_set_text(s_wt->pct, b);
+      lv_bar_set_value(s_wt->bar, pct, LV_ANIM_ON);
+      lv_obj_set_style_bg_color(s_wt->bar, pct < 15 ? C_RED : C_BLUE, LV_PART_INDICATOR);
+      std::string t = l_text(f.liters) + " " + tr("von") + " " + l_text(f.size);
+      lv_label_set_text(s_wt->liters, t.c_str());
+    } else {
+      lv_label_set_text(s_wt->pct, "–");
+      lv_bar_set_value(s_wt->bar, 0, LV_ANIM_OFF);
+      lv_label_set_text(s_wt->liters, "");
+    }
   } else {
-    lv_label_set_text(s_wt->pct, "–");
-    lv_bar_set_value(s_wt->bar, 0, LV_ANIM_OFF);
-    lv_label_set_text(s_wt->liters, "");
+    lv_label_set_text(s_wt->pct, !isnan(f.total) ? l_text(f.total).c_str() : "–");
   }
-  std::string st = tr("Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.");
-  if (w.remote) st += std::string("\n") + tr("Zähler am Satelliten: ") + panelsat_via_text(s_wt->key);
+  lv_label_set_text(s_wt->rows[0], !isnan(f.total) ? l_text(f.total).c_str() : "–");
+  if (!isnan(f.rate)) {
+    snprintf(b, sizeof(b), "%.1f\xE2\x80\xAFl/min", f.rate);
+    for (char *q = b; *q; q++)
+      if (*q == '.') *q = ',';
+  } else {
+    snprintf(b, sizeof(b), "–");
+  }
+  lv_label_set_text(s_wt->rows[1], b);
+  lv_label_set_text(s_wt->rows[2], num_plain(f.ppl).c_str());
+  lv_label_set_text(s_wt->rows[3], s_wt->tank ? l_text(f.size).c_str() : tr("kein Tank"));
+  std::string st = s_wt->tank ? tr("Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.")
+                              : tr("Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.");
+  if (remote) st += std::string("\n") + tr("Zähler am Satelliten: ") + panelsat_via_text(s_wt->key);
   lv_label_set_text(s_wt->status, st.c_str());
 }
 
-void ui_water_open(const std::string &key) {
-  WaterInfo w;
-  if (!water_get(key, w)) return;
-  if (s_wt) lv_obj_del(s_wt->ov);
-  WaterDlg *d = s_wt = new WaterDlg();
-  d->key = key;
-
+static lv_obj_t *wt_build(WaterDlg *d, bool tank) {
+  d->tank = tank;
   d->ov = lv_obj_create(lv_layer_top());
   ui_plain(d->ov);
   lv_obj_set_size(d->ov, LV_HOR_RES, LV_VER_RES);
@@ -1003,7 +1066,7 @@ void ui_water_open(const std::string &key) {
   lv_obj_t *card = lv_obj_create(d->ov);
   ui_plain(card);
   lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);   // 480 px hohe Panels: Karte scrollt statt abzuschneiden
   lv_obj_set_size(card, wd, LV_SIZE_CONTENT);
   lv_obj_set_style_max_height(card, LV_VER_RES - 24, 0);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
@@ -1012,7 +1075,7 @@ void ui_water_open(const std::string &key) {
   lv_obj_set_style_border_width(card, 1, 0);
   lv_obj_set_style_border_color(card, C_LINE, 0);
   lv_obj_set_style_pad_all(card, 24, 0);
-  lv_obj_set_style_pad_row(card, 10, 0);
+  lv_obj_set_style_pad_row(card, 8, 0);
   lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
   lv_obj_center(card);
 
@@ -1035,14 +1098,27 @@ void ui_water_open(const std::string &key) {
   lv_obj_align(xb, LV_ALIGN_RIGHT_MID, 0, 0);
 
   d->pct = ui_label(card, "", F_BIG, C_TEXT);
-  d->liters = ui_label(card, "", F_BODY, C_TEXT2);
-  d->bar = lv_bar_create(card);
-  lv_obj_set_size(d->bar, lv_pct(100), 18);
-  lv_bar_set_range(d->bar, 0, 100);
-  lv_obj_set_style_bg_color(d->bar, C_FIELD, LV_PART_MAIN);
-  lv_obj_set_style_bg_opa(d->bar, LV_OPA_COVER, LV_PART_MAIN);
-  lv_obj_set_style_radius(d->bar, 9, LV_PART_MAIN);
-  lv_obj_set_style_radius(d->bar, 9, LV_PART_INDICATOR);
+  if (tank) {
+    d->liters = ui_label(card, "", F_BODY, C_TEXT2);
+    d->bar = lv_bar_create(card);
+    lv_obj_set_size(d->bar, lv_pct(100), 18);
+    lv_bar_set_range(d->bar, 0, 100);
+    lv_obj_set_style_bg_color(d->bar, C_FIELD, LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(d->bar, LV_OPA_COVER, LV_PART_MAIN);
+    lv_obj_set_style_radius(d->bar, 9, LV_PART_MAIN);
+    lv_obj_set_style_radius(d->bar, 9, LV_PART_INDICATOR);
+  }
+
+  lv_obj_t *grp = lv_obj_create(card);
+  ui_plain(grp);
+  lv_obj_set_size(grp, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(grp, LV_FLEX_FLOW_COLUMN);
+  const char *titles[4] = {"Verbrauch gesamt", "Durchfluss", "Impulse je Liter", "Tankgröße"};
+  for (int i = 0; i < 4; i++) {
+    d->rows[i] = ui_row(grp, titles[i], "", nullptr, nullptr, false);
+    lv_obj_set_width(d->rows[i], 220);
+    lv_obj_set_height(lv_obj_get_parent(d->rows[i]), 44);
+  }
 
   d->status = ui_label(card, "", F_SMALL, C_TEXT2);
   lv_label_set_long_mode(d->status, LV_LABEL_LONG_WRAP);
@@ -1055,10 +1131,24 @@ void ui_water_open(const std::string &key) {
   lv_obj_set_style_pad_column(btns, 12, 0);
   lv_obj_set_style_pad_row(btns, 12, 0);
   lv_obj_set_flex_flow(btns, LV_FLEX_FLOW_ROW_WRAP);
-  ui_button(btns, ICON_REFRESH, "Tank voll", true, wt_fill_cb, nullptr);
-  ui_button(btns, ICON_PENCIL, "Nachgefüllt …", false, wt_add_cb, nullptr);
-  ui_button(btns, ICON_PENCIL, "Inhalt …", false, wt_set_cb, nullptr);
+  if (tank) {
+    ui_button(btns, ICON_REFRESH, "Tank voll", true, wt_fill_cb, nullptr);
+    ui_button(btns, ICON_PENCIL, "Nachgefüllt …", false, wt_add_cb, nullptr);
+    ui_button(btns, ICON_PENCIL, "Inhalt …", false, wt_set_cb, nullptr);
+  }
+  ui_button(btns, ICON_PENCIL, "Tankgröße …", !tank, wt_size_cb, nullptr);
+  ui_button(btns, ICON_REFRESH, "Verbrauch auf 0", false, wt_reset_cb, nullptr);
+  ui_button(btns, ICON_PENCIL, "Impulse je Liter …", false, wt_ppl_cb, nullptr);
+  return card;
+}
 
+void ui_water_open(const std::string &key) {
+  SensFlow f;
+  if (!water_get(key, f)) return;
+  if (s_wt) lv_obj_del(s_wt->ov);
+  WaterDlg *d = s_wt = new WaterDlg();
+  d->key = key;
+  wt_build(d, f.size > 0);
   ui_water_update();
 }
 #else

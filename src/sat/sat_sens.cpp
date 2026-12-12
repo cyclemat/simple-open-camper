@@ -1698,6 +1698,17 @@ uint32_t sat_sens_tick_ms() {
   return 200;
 }
 
+#if SENS_FLOW
+// Zusatzdaten eines Durchflusszaehlers fuer das Fenster am Panel (auch fuer Satelliten-Punkte)
+static void flow_extra(SatPoint &p, const Cfg &c, const State &s, int i) {
+  p.sc_kind = 2;
+  p.sc_cap = c.b > 0 ? c.b : 0;
+  p.sc_kg = c.b > 0 && s.ok ? s.v[2] : NAN;
+  p.sc_tare = c.a > 0 ? c.a : 450;
+  p.sc_tot = s_liters[i];
+}
+#endif
+
 void sat_sens_points(std::vector<SatPoint> &out) {
   Lock l;
   for (int i = 0; i < SAT_SENS_MAX; i++) {
@@ -1757,8 +1768,7 @@ void sat_sens_points(std::vector<SatPoint> &out) {
         p.status = s.status.c_str();
       }
       p.age_s = age;
-      p.sc_cap = c.b;   // fuer das Fenster am Panel ("Tank voll", "Nachgefuellt"): Tankgroesse und Inhalt in l
-      p.sc_kg = p.ok ? s.v[2] : NAN;
+      flow_extra(p, c, s, i);
       out.push_back(p);
     }
 #endif
@@ -1778,7 +1788,11 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       p.value = p.ok ? roundf(s.v[j] / st) * st : NAN;
       if (!p.ok) p.status = s.status.c_str();
       p.age_s = age;
+#if SENS_FLOW
+      if (c.type == ST_FLOW) flow_extra(p, c, s, i);   // Fenster am Panel: auch ueber Durchfluss/Verbrauch
+#endif
       if (c.type == ST_HX711) {   // Gasflaschen-Waage: fuer das Fenster am Panel ("Flasche gewechselt")
+        p.sc_kind = 1;
         p.sc_cap = c.d;
         p.sc_tare = c.c;
         p.sc_cal = c.a != 0;
@@ -1952,39 +1966,65 @@ String sat_sens_bottle(int i, float cap, float tare, bool from_full) {
   return "";
 }
 
-bool sat_sens_tank(int i, float *size, float *liters) {
+bool sat_sens_flow(int i, SensFlow &o) {
 #if SENS_FLOW
   if (i < 0 || i >= SAT_SENS_MAX) return false;
   Lock l;
   const Cfg &c = s_all.s[i];
-  if (c.type != ST_FLOW || c.b <= 0) return false;
-  if (size) *size = c.b;
-  if (liters) *liters = s_tank[i] < 0 ? c.b : std::min<double>(s_tank[i], c.b);
+  if (c.type != ST_FLOW) return false;
+  const State &s = s_st[i];
+  o = SensFlow();
+  o.name = c.name;
+  o.ok = s.ok;
+  o.rate = s.ok ? s.v[0] : NAN;
+  o.total = s_liters[i];
+  o.size = c.b > 0 ? c.b : 0;
+  o.liters = c.b > 0 ? (s_tank[i] < 0 ? c.b : std::min<double>(s_tank[i], c.b)) : NAN;
+  o.ppl = c.a > 0 ? c.a : 450;
+  o.age_s = s.ms ? (int32_t)((millis() - s.ms) / 1000) : -1;
   return true;
 #else
   return false;
 #endif
 }
 
-String sat_sens_water(int i, const char *how, float l) {
+String sat_sens_water(int i, const char *how, float v) {
 #if SENS_FLOW
   if (i < 0 || i >= SAT_SENS_MAX) return "Sensor unbekannt";
   Lock lk;
-  const Cfg &c = s_all.s[i];
-  if (c.type != ST_FLOW || c.b <= 0) return "Für diesen Zähler ist keine Tankgröße eingestellt";
-  double cur = s_tank[i] < 0 ? c.b : s_tank[i];
-  if (!strcmp(how, "fill")) cur = c.b;
-  else if (!strcmp(how, "add")) {
-    if (!(l > 0 && l <= 10000)) return "Bitte die nachgefüllte Menge in l angeben";
-    cur += l;
-  } else if (!strcmp(how, "setl")) {
-    if (!(l >= 0 && l <= 10000)) return "Bitte den Inhalt in l angeben";
-    cur = l;
+  Cfg &c = s_all.s[i];
+  if (c.type != ST_FLOW) return "Sensor unbekannt";
+  if (!strcmp(how, "reset")) {   // Verbrauch auf 0
+    s_liters[i] = 0;
+  } else if (!strcmp(how, "size")) {   // Tankgroesse (0 = kein Tank)
+    if (!(v >= 0 && v <= 10000)) return "Tankgröße 0 bis 10000 l (0 = nur zählen)";
+    bool was = c.b > 0;
+    c.b = roundf(v * 10) / 10;
+    if (c.b > 0 && (!was || s_tank[i] < 0)) s_tank[i] = c.b;   // Tank neu: voll annehmen
+    cfg_save();
+  } else if (!strcmp(how, "ppl")) {   // Impulse je Liter
+    if (!(v >= 1 && v <= 100000)) return "Impulse je Liter: 1 bis 100000";
+    c.a = v;
+    cfg_save();
   } else {
-    return "Unbekannte Aktion";
+    if (c.b <= 0) return "Für diesen Zähler ist keine Tankgröße eingestellt";
+    double cur = s_tank[i] < 0 ? c.b : s_tank[i];
+    if (!strcmp(how, "fill")) cur = c.b;
+    else if (!strcmp(how, "add")) {
+      if (!(v > 0 && v <= 10000)) return "Bitte die nachgefüllte Menge in l angeben";
+      cur += v;
+    } else if (!strcmp(how, "setl")) {
+      if (!(v >= 0 && v <= 10000)) return "Bitte den Inhalt in l angeben";
+      cur = v;
+    } else {
+      return "Unbekannte Aktion";
+    }
+    s_tank[i] = std::min<double>(std::max(0.0, cur), c.b);
   }
-  s_tank[i] = std::min<double>(std::max(0.0, cur), c.b);
-  tank_values(i, c, s_st[i]);
+  State &s = s_st[i];
+  s.v[1] = s_liters[i];
+  s.v[2] = s.v[3] = NAN;
+  tank_values(i, c, s);
   flow_save(true);
   s_ver++;
   return "";

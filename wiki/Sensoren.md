@@ -53,7 +53,11 @@ Tank keinen Füllstandsgeber hat. Den Zähler in die Leitung **hinter** dem Tank
 1. Einstellungen → Sensoren → Durchfluss: **Tankgröße** in Litern eintragen und speichern (0 = nur zählen wie bisher).
 2. Es erscheint eine **Tank-Kachel** (Name des Sensors bzw. „Wassertank“) mit Prozent und „62,0 von 100 l“.
 3. Nach dem Befüllen **„Tank voll“**, beim Nachfüllen mit dem Kanister **„Nachgefüllt …“** (Liter eingeben), zum
-   Korrigieren **„Inhalt …“**. Die Knöpfe gibt es in der Weboberfläche und am Display: Tank-Kachel antippen.
+   Korrigieren **„Inhalt …“**. Die Knöpfe gibt es in der Weboberfläche und am Display.
+
+**Am Display:** Tank-, Verbrauchs- oder Durchfluss-Kachel antippen. Das Fenster zeigt Tankinhalt, Verbrauch gesamt,
+Durchfluss und Impulse je Liter. Dort lassen sich auch die **Tankgröße eingeben** (0 = kein Tank), der **Verbrauch auf 0**
+setzen und die **Impulse je Liter** abgleichen (genau 10 l in einen Messbecher zapfen: neu = alt × gezählte Liter ÷ 10).
 
 Geht am Panel und am Satelliten (dort in dessen Weboberfläche; am Panel-Display über MQTT/UDP/RS485, nicht über
 Bluetooth). Der Inhalt wird jede Minute gesichert. Genauigkeit hängt am Zähler: „Impulse je Liter“ mit einem

@@ -52,7 +52,11 @@ Put the meter in the line **after** the tank (towards the pump).
 1. Settings → Sensors → Flow: enter the **tank size** in litres and save (0 = count only, as before).
 2. A **tank tile** appears (sensor name or "Water tank") with percent and "62.0 of 100 l".
 3. After filling up press **"Tank full"**, when topping up with a jerrycan **"Topped up …"** (enter litres), to correct
-   it **"Contents …"**. The buttons are in the web interface and on the display: tap the tank tile.
+   it **"Contents …"**. The buttons are in the web interface and on the display.
+
+**On the display:** tap the tank, consumption or flow tile. The window shows tank contents, total consumption, flow and
+pulses per litre. There you can also **enter the tank size** (0 = no tank), **reset the consumption to 0** and calibrate
+the **pulses per litre** (draw exactly 10 l into a measuring jug: new = old × counted litres ÷ 10).
 
 Works on the panel and on satellites (there in the satellite's web interface; on the panel display via MQTT/UDP/RS485,
 not via Bluetooth). The contents are saved every minute. Accuracy depends on the meter: calibrate "pulses per litre"

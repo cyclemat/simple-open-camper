@@ -3223,4 +3223,20 @@
 {"Für diesen Zähler ist keine Tankgröße eingestellt", "No tank size is set for this meter"},  // src/ui/ui_gas.cpp
 {"Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.", "The flow meter subtracts the consumption. After filling up “Tank full”, when topping up with a jerrycan “Topped up …”."},  // src/ui/ui_gas.cpp
 {"Zähler am Satelliten: ", "Meter on the satellite: "},  // src/ui/ui_gas.cpp
+{"Wasserzähler", "Water meter"},  // src/ui/ui_gas.cpp
+{"Verbrauch auf 0", "Reset consumption"},  // src/ui/ui_gas.cpp
+{"Den gezählten Verbrauch auf 0 setzen? Der Tankinhalt bleibt, wie er ist.", "Reset the counted consumption to 0? The tank contents stay as they are."},  // src/ui/ui_gas.cpp
+{"Auf 0 setzen", "Reset to 0"},  // src/ui/ui_gas.cpp
+{"Tankgröße (l)", "Tank size (l)"},  // src/ui/ui_gas.cpp
+{"Fassungsvermögen des Wassertanks. 0 = kein Tank, nur Verbrauch zählen.", "Capacity of the water tank. 0 = no tank, only count consumption."},  // src/ui/ui_gas.cpp
+{"Tankgröße 0 bis 10000 l (0 = nur zählen)", "Tank size 0 to 10000 l (0 = count only)"},  // src/ui/ui_gas.cpp
+{"Impulse je Liter", "Pulses per litre"},  // src/ui/ui_gas.cpp
+{"YF-S201: etwa 450. Abgleichen: Verbrauch merken, genau 10 l in einen Messbecher zapfen, dann neu = alt × gezählte Liter ÷ 10.", "YF-S201: about 450. To calibrate: note the consumption, draw exactly 10 l into a measuring jug, then new = old × counted litres ÷ 10."},  // src/ui/ui_gas.cpp
+{"Impulse je Liter: 1 bis 100000", "Pulses per litre: 1 to 100000"},  // src/ui/ui_gas.cpp
+{"Verbrauch gesamt", "Total consumption"},  // src/ui/ui_gas.cpp
+{"Tankgröße", "Tank size"},  // src/ui/ui_gas.cpp
+{"kein Tank", "no tank"},  // src/ui/ui_gas.cpp
+{"Mit „Tankgröße …“ zählt der Zähler auch den Inhalt des Wassertanks herunter.", "With “Tank size …” the meter also counts down the contents of the water tank."},  // src/ui/ui_gas.cpp
+{"Tankgröße …", "Tank size …"},  // src/ui/ui_gas.cpp
+{"Impulse je Liter …", "Pulses per litre …"},  // src/ui/ui_gas.cpp
 // clang-format on

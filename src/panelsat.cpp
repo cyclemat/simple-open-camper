@@ -476,7 +476,9 @@ bool panelsat_on_adv(const std::string &sender, const uint8_t *md, size_t len, i
         sp.sc_cap = x.p.sc_cap;
         sp.sc_tare = x.p.sc_tare;
         sp.sc_kg = x.p.sc_kg;
+        sp.sc_tot = x.p.sc_tot;
         sp.sc_cal = x.p.sc_cal;
+        sp.sc_kind = x.p.sc_kind;
       }
       x.p = sp;
       if (keep) x.p.on = on;
