@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.40 – in Arbeit
+## 0.2.40 – 2026-12-13
 
 **Neu**
 - 💧 **Wassertank über den Durchflusszähler** *(Beta, ungetestet; Idee aus Issue #15)*: Durchflusszähler (YF-S201) mit
