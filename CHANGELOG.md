@@ -22,6 +22,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Heizungskachel (Winter = Heizung an, Boiler Eco 40 °C / Heiß 60 °C, Sommer = nur Boiler). Ab Werk aus; nach einem
   Neustart bleibt die Heizung aus. Wiki-Seite „Heizung Trumatic C“ mit Schaltplänen und Messanleitung. Nicht in den
   CYD-Satelliten, der Relaisplatine und dem SmartShunt (Platz). Panel **und** Satellit brauchen 0.2.37.
+- ❄️ **EisEx-Knopf auf der Heizungsseite** (Truma DuoControl / MonoControl CS) *(Beta, am Gerät ungetestet)*: Im Editor
+  bei der ganzen Seite „Heizung“ einen **EisEx-Schalter** wählen – ein beliebiges schaltbares Gerät (Satelliten-Relais,
+  Zigbee, Shelly, WLED, virtueller Schalter). Die Seite zeigt dann oben rechts **EisEx an/aus**; nicht erreichbar =
+  halbe Deckkraft. Geht auch, wenn (noch) keine Heizung eingerichtet ist. Ohne Auswahl bleibt alles wie bisher.
 
 **Verbessert**
 - 🖼️ **Hintergrundbild im Editor zoomen und verschieben** *(Beta)*: Bisher wurde das Bild immer auf Bildschirmgröße

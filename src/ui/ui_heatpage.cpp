@@ -11,6 +11,8 @@
 #include "../truma_combi.h"
 #include "../truma_errtext.h"
 #include "../truma_inetbox.h"
+#include "../panelsat.h"
+#include "../z2m.h"
 
 #define GS(v) ((v) * LCD_H_RES / 1024)   // Masse sind fuer 1024 x 600 gebaut
 
@@ -20,10 +22,11 @@ struct HeatPageUi {
   lv_obj_t *room_v = nullptr, *room_sub = nullptr, *room_ctl = nullptr, *flame = nullptr, *room_side = nullptr;
   lv_obj_t *water_v = nullptr, *water_sub = nullptr, *water_ctl = nullptr, *water_side = nullptr;
   lv_obj_t *en_v = nullptr, *en_sub = nullptr, *en_ctl = nullptr;
-  std::string key;
+  lv_obj_t *ex_box = nullptr;   // EisEx-Knopf (nur mit zugeordnetem Schalter)
+  std::string key, ex_key;
   float target = NAN;            // am Panel eingestellt, noch nicht gesendet
   lv_timer_t *timer = nullptr;
-  uint32_t sig = 0, chip_sig = 0;
+  uint32_t sig = 0, chip_sig = 0, ex_sig = 0;
 };
 HeatPageUi s_p;
 }  // namespace
@@ -127,6 +130,59 @@ static void reset_cb(lv_event_t *e) {
 static void err_cb(lv_event_t *) {
   TrumaHeatInfo h;
   if (ui_heat_get(s_p.key, h)) ui_heat_err_popup(h);
+}
+
+// EisEx (Reglerheizung Truma DuoControl/MonoControl CS): zugeordneter Schalter bzw. Relais.
+// Rueckgabe: 0 = Geraet fehlt, 1 = nicht erreichbar, 2 = ok; on = Schaltzustand
+static int ex_state(bool &on) {
+  on = false;
+  if (s_p.ex_key.empty()) return 0;
+  if (panelsat_is_point_key(s_p.ex_key)) {
+    SatPoint p;
+    if (!panelsat_point_get(s_p.ex_key, p) || p.kind != SP_SWITCH) return 0;
+    on = p.on;
+    return p.ok ? 2 : 1;
+  }
+  ControlView v;
+  if (!z2m_get(s_p.ex_key, v)) return 0;
+  on = v.on;
+  return v.online ? 2 : 1;
+}
+
+static void ex_update();
+static void bubble_all(lv_obj_t *o);
+
+static void ex_cb(lv_event_t *) {
+  bool on;
+  int st = ex_state(on);
+  if (st == 0) {
+    ui_toast("EisEx: Der zugeordnete Schalter fehlt – im Webeditor bei der Heizungsseite neu wählen.");
+    return;
+  }
+  std::string err;
+  if (!ui_tile_switch(s_p.ex_key, !on, &err)) {
+    ui_toast(err.empty() ? "EisEx: Schalten hat nicht geklappt." : err.c_str());
+    return;
+  }
+  ui_toast(on ? "EisEx wird ausgeschaltet …" : "EisEx wird eingeschaltet …");
+  s_p.ex_sig = 0;   // Knopf beim naechsten Durchlauf neu (Zustand kommt mit der Rueckmeldung)
+}
+
+static void ex_update() {
+  if (!s_p.ex_box) return;
+  bool on;
+  int st = ex_state(on);
+  uint32_t sig = 1 + (uint32_t)st * 2 + (on ? 1 : 0);
+  if (sig == s_p.ex_sig) return;
+  s_p.ex_sig = sig;
+  lv_obj_clean(s_p.ex_box);
+  const char *txt = st == 0 ? "EisEx: Schalter fehlt" : on ? "EisEx an" : "EisEx aus";
+  lv_obj_t *b = ui_button(s_p.ex_box, ICON_SNOWFLAKE, txt, st != 0 && on, ex_cb, nullptr);
+  int h = GS(50) < 48 ? 48 : GS(50);   // grosse Tippflaeche auch auf kleinen Bildschirmen
+  lv_obj_set_height(b, h);
+  lv_obj_set_style_pad_hor(b, GS(16), 0);
+  lv_obj_set_style_opa(b, st == 2 ? LV_OPA_COVER : LV_OPA_50, 0);   // nicht erreichbar: halbe Deckkraft
+  bubble_all(s_p.ex_box);
 }
 
 // ---------------------------------------------------------------- Aufbau
@@ -238,8 +294,9 @@ std::string ui_heatpage_key() {
   return list.empty() ? std::string() : list[pick(list)].key;
 }
 
-void ui_heatpage_build(lv_obj_t *parent) {
+void ui_heatpage_build(lv_obj_t *parent, const std::string &eisex) {
   ui_heatpage_forget();
+  s_p.ex_key = eisex;
   std::vector<TrumaHeatInfo> list = ui_heat_list();
   if (!list.empty()) truma_errtext_example();   // SD-Karte ohne Fehlertext-Datei: kleine Beispieldatei anlegen
   lv_obj_t *root = lv_obj_create(parent);
@@ -256,6 +313,12 @@ void ui_heatpage_build(lv_obj_t *parent) {
     lv_obj_t *l = ui_label(root, "Keine Heizung eingeschaltet – in der Weboberfläche unter Gas/Heizung einrichten.",
                            F_BODY, C_TEXT2);
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    if (!s_p.ex_key.empty()) {   // EisEx geht auch ohne eingerichtete Heizung
+      s_p.ex_box = lv_obj_create(root);
+      ui_plain(s_p.ex_box);
+      lv_obj_set_size(s_p.ex_box, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+      ex_update();
+    }
     bubble_all(root);
     return;
   }
@@ -276,7 +339,13 @@ void ui_heatpage_build(lv_obj_t *parent) {
   lv_obj_set_flex_grow(s_p.src, 1);
   s_p.status = ui_label(head, "", F_BODY, C_TEXT2);
   lv_label_set_long_mode(s_p.status, LV_LABEL_LONG_DOT);   // ganzer Text steht bei einer Stoerung im Chip darunter
-  lv_obj_set_style_max_width(s_p.status, lv_pct(45), 0);
+  lv_obj_set_style_max_width(s_p.status, lv_pct(s_p.ex_key.empty() ? 45 : 32), 0);
+  if (!s_p.ex_key.empty()) {   // EisEx-Knopf ganz rechts im Kopf
+    s_p.ex_box = lv_obj_create(head);
+    ui_plain(s_p.ex_box);
+    lv_obj_set_size(s_p.ex_box, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+    lv_obj_set_style_pad_left(s_p.ex_box, GS(8), 0);
+  }
   // drei Felder
   lv_obj_t *row = lv_obj_create(root);
   ui_plain(row);
@@ -396,7 +465,9 @@ static const char *energy_text(const TrumaHeatInfo &h) {
 }
 
 void ui_heatpage_update() {
-  if (!s_p.root || s_p.key.empty()) return;
+  if (!s_p.root) return;
+  ex_update();
+  if (s_p.key.empty()) return;
   TrumaHeatInfo h;
   if (!ui_heat_get(s_p.key, h)) {
     lv_label_set_text(s_p.status, "Nicht eingeschaltet");

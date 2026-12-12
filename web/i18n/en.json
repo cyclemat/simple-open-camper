@@ -2204,5 +2204,9 @@
  "Anschluss: TX des Modems an den RX-Pin, RX an den TX-Pin, GND verbinden. Das Modem braucht eine eigene, kräftige Stromversorgung (Spitzen bis 2 A) – nicht aus dem 3,3-V-Pin des Panels. Ohne Einschalt-Pin muss das Modem von selbst starten. 5G-Module hängen meist per USB am Rechner und gehen nur, wenn sie einen UART-Anschluss haben; die serielle Schnittstelle begrenzt dann die Geschwindigkeit.": "Wiring: TX of the modem to the RX pin, RX to the TX pin, connect GND. The modem needs its own strong power supply (peaks up to 2 A) – not the panel's 3.3 V pin. Without a power pin the modem has to start by itself. 5G modules usually connect via USB and only work if they have a UART; the serial port then limits the speed.",
  "Auf Bildschirmgröße strecken (verzerrt)": "Stretch to screen size (distorted)",
  "Zoom:": "Zoom:",
- "Mittig ausrichten": "Center"
+ "Mittig ausrichten": "Center",
+ "EisEx-Schalter (Truma DuoControl / MonoControl CS)": "EisEx switch (Truma DuoControl / MonoControl CS)",
+ "Blendet oben rechts auf der Heizungsseite einen Knopf „EisEx“ ein, der den gewählten Schalter bzw. das Relais schaltet – dort hängt die Reglerheizung statt am Original-Schalter. Der Thermostat im Regler heizt weiter nur bei Kälte. (Beta)": "Shows an “EisEx” button at the top right of the heating page that switches the chosen switch or relay – the regulator heater is wired there instead of to the original switch. The thermostat in the regulator still only heats in the cold. (Beta)",
+ "Kein Knopf": "No button",
+ "Nicht gefunden": "Not found"
 }

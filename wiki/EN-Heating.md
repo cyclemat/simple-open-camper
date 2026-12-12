@@ -16,6 +16,12 @@
   `tools/truma_fehlertexte.py` creates the complete file from the Truma Diagnostic Suite:
   [Truma error texts](EN-Truma-Error-Texts).
 
+- **EisEx button on the heating page** *(beta, since 0.2.37)*: for the regulator heater of the **Truma DuoControl** or
+  **MonoControl CS** (EisEx), the full page "Heating" can show an **EisEx on/off** button at the top right. In the
+  editor tap the heating page → **EisEx switch** → choose a switch or relay (satellite relay, Zigbee, Shelly, virtual
+  switch). The EisEx wire then goes to this relay instead of the original switch; the thermostat in the regulator still
+  only heats in the cold. Nothing chosen = no button.
+
 ## Supported devices
 
 | Device | Connection | Status |

@@ -16,6 +16,12 @@
   vollständige Datei erzeugt das Werkzeug `tools/truma_fehlertexte.py` aus der Truma Diagnostic Suite:
   [Truma-Fehler im Klartext](Truma-Fehlertexte).
 
+- **EisEx-Knopf auf der Heizungsseite** *(Beta, seit 0.2.37)*: Für die Reglerheizung der **Truma DuoControl** bzw.
+  **MonoControl CS** (EisEx) kann die ganze Seite „Heizung“ oben rechts einen Knopf **EisEx an/aus** zeigen. Im Editor die
+  Heizungsseite antippen → **EisEx-Schalter** → Schalter oder Relais wählen (Satelliten-Relais, Zigbee, Shelly,
+  virtueller Schalter). Das EisEx-Kabel kommt dann an dieses Relais statt an den Original-Schalter; der Thermostat im
+  Regler heizt weiter nur bei Kälte. Ohne Auswahl kein Knopf.
+
 ## Unterstützte Geräte
 
 | Gerät | Anbindung | Stand |

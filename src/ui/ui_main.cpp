@@ -2073,7 +2073,7 @@ void ui_main_rebuild() {
 #endif
 #if WITH_HEATPAGE
   if (pg.kind == "heat") {   // ganze Seite Heizung statt Kacheln
-    ui_heatpage_build(s_content);
+    ui_heatpage_build(s_content, pg.eisex);
     return;
   }
 #endif

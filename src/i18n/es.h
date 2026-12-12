@@ -3157,4 +3157,11 @@
 {"Leergewicht zu groß", "Peso en vacío demasiado grande"},
 {"Noch kein Messwert – Anschluss prüfen", "Aún no hay medición – revisa la conexión"},
 {"Sensor unbekannt", "Sensor desconocido"},
+{"EisEx: Der zugeordnete Schalter fehlt – im Webeditor bei der Heizungsseite neu wählen.", "EisEx: falta el interruptor asignado – vuelve a elegirlo en la página de calefacción del editor web."},  // src/ui/ui_heatpage.cpp
+{"EisEx: Schalten hat nicht geklappt.", "EisEx: no se pudo conmutar."},  // src/ui/ui_heatpage.cpp
+{"EisEx wird ausgeschaltet …", "Apagando EisEx …"},  // src/ui/ui_heatpage.cpp
+{"EisEx wird eingeschaltet …", "Encendiendo EisEx …"},  // src/ui/ui_heatpage.cpp
+{"EisEx: Schalter fehlt", "EisEx: falta interruptor"},  // src/ui/ui_heatpage.cpp
+{"EisEx an", "EisEx encendido"},  // src/ui/ui_heatpage.cpp
+{"EisEx aus", "EisEx apagado"},  // src/ui/ui_heatpage.cpp
 // clang-format on

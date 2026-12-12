@@ -3157,4 +3157,11 @@
 {"Leergewicht zu groß", "Poids à vide trop élevé"},
 {"Noch kein Messwert – Anschluss prüfen", "Pas encore de mesure – vérifie le branchement"},
 {"Sensor unbekannt", "Capteur inconnu"},
+{"EisEx: Der zugeordnete Schalter fehlt – im Webeditor bei der Heizungsseite neu wählen.", "EisEx : l’interrupteur attribué est introuvable – le choisir à nouveau pour la page chauffage dans l’éditeur web."},  // src/ui/ui_heatpage.cpp
+{"EisEx: Schalten hat nicht geklappt.", "EisEx : la commutation a échoué."},  // src/ui/ui_heatpage.cpp
+{"EisEx wird ausgeschaltet …", "Arrêt d’EisEx …"},  // src/ui/ui_heatpage.cpp
+{"EisEx wird eingeschaltet …", "Mise en marche d’EisEx …"},  // src/ui/ui_heatpage.cpp
+{"EisEx: Schalter fehlt", "EisEx : interrupteur absent"},  // src/ui/ui_heatpage.cpp
+{"EisEx an", "EisEx marche"},  // src/ui/ui_heatpage.cpp
+{"EisEx aus", "EisEx arrêt"},  // src/ui/ui_heatpage.cpp
 // clang-format on

@@ -73,6 +73,7 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
     pg.bg = p["bg"] | false;
     std::string kind = p["kind"] | "";
     if (kind == "gx" || kind == "heat" || kind == "level" || kind == "eblock" || kind == "boat") pg.kind = kind;   // ganze Seite: Victron, Heizung, Wasserwaage, E-Block, Bootsinstrumente
+    if (pg.kind == "heat") pg.eisex = std::string(p["ex"] | "").substr(0, 96);   // Heizung: EisEx-Schalter
     pg.lrot = (uint8_t)((p["lrot"] | 0) & 3);   // Wasserwaage: Libelle und Fahrzeug drehen (je 90 Grad)
     for (JsonVariant h : p["hide"].as<JsonArray>()) {
       const char *k = h | "";
@@ -118,6 +119,7 @@ static std::string serialize(const Layout &l) {
     po["bg"] = p.bg;
     if (!p.kind.empty()) po["kind"] = p.kind;
     if (p.lrot) po["lrot"] = p.lrot;
+    if (!p.eisex.empty()) po["ex"] = p.eisex;
     if (!p.hide.empty()) {
       JsonArray ha = po["hide"].to<JsonArray>();
       for (auto &h : p.hide) ha.add(h);
