@@ -24,6 +24,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   CYD-Satelliten, der Relaisplatine und dem SmartShunt (Platz). Panel **und** Satellit brauchen 0.2.37.
 
 **Behoben**
+- 🖼️ **Hintergrundbild für ganze Seiten im Editor**: Auf Heizungsseite, Victron-Übersicht, Wasserwaage, E-Block und
+  Bootsinstrumenten tat „Bild wählen“ / „Entfernen“ in den Seiten-Eigenschaften nichts (der Knopf war zwar da, aber
+  nicht verbunden). Über Einstellungen → Anzeige → „Hintergrundbilder“ ging es schon. *(am Gerät ungetestet)*
 - 📝 **Debug-Log: Speicher-Übersicht abgeschnitten** (Issue #12, Log von Maik): Die einmalige Übersicht „Interner RAM
   beim Start“ und die Taskliste (rund 5 KB) liefen durch einen Zwischenpuffer von 1 KB – mitten in der Tabelle fehlten
   Zeilen, die Zustandszeile meldete „… Zeichen verloren“. Der Block geht jetzt direkt ins Log. *(am Gerät ungetestet)*

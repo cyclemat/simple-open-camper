@@ -2801,6 +2801,9 @@ function renderPageInspector(el, pg) {
     if (e.target.checked) pg.kind = 'heat'; else delete pg.kind;
     S.sel = -1;
   });
+  // Hintergrund vor den Ruecksprüngen der ganzen Seiten binden – sonst tat „Bild wählen“ dort nichts
+  $('#pBg').onclick = () => openBgDialog(pg);
+  if ($('#pBgDel')) $('#pBgDel').onclick = () => removeBg(pg);
   if (isGxPage(pg)) { bindPageDelete(pg); loadGxLevels(pg); return; }
   if (isHeatPage(pg)) { bindPageDelete(pg); return; }
   if ($('#pLrot')) $('#pLrot').onchange = e => change(() => {
@@ -2810,8 +2813,6 @@ function renderPageInspector(el, pg) {
   if (isLevelPage(pg)) { bindPageDelete(pg); return; }
   if (isEbPage(pg)) { bindPageDelete(pg); return; }
   if (isBoatPage(pg)) { bindPageDelete(pg); return; }
-  $('#pBg').onclick = () => openBgDialog(pg);
-  if ($('#pBgDel')) $('#pBgDel').onclick = () => removeBg(pg);
   $('#pFill').onclick = () => {
     let n = 0;
     change(() => { n = arrange(true); });
