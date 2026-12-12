@@ -45,6 +45,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 | [SmartBat](EN-Battery-SmartBat) ("LiFePO4 Power" app) | Bluetooth, connection | ✓ (type B) | beta, not tested on any battery |
 | [Super B](EN-Battery-Super-B) | Bluetooth, connection with pairing | – | beta, not tested on any battery |
 | [Vatrer](EN-Battery-Vatrer) | Bluetooth, connection | ✓ | beta, not tested on any battery |
+| [WattCycle](EN-Battery-WattCycle) ("WattCycle" app, "WT…") | Bluetooth, connection | ✓ | beta, not tested on any battery |
 | [Battery on the CAN bus](EN-Battery-CAN-Bus) | CAN cable, any manufacturer | – | beta, not tested on any battery |
 | [Battery on the RS485 cable](EN-Battery-RS485) | RS485 cable: JBD, Daly, JK | ✓ | beta, not tested on any battery |
 | [Victron Smart Lithium](EN-Victron-Bluetooth) | Bluetooth, listen only (Instant Readout) | – | see the Victron page |

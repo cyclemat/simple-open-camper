@@ -63,6 +63,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_BERGER: return "Berger (ASCII)";
     case BMS_OFFGRIDTEC: return "Offgridtec / Topband";
     case BMS_SMARTBAT: return "SmartBat";
+    case BMS_WATTCYCLE: return "WattCycle";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -317,6 +318,10 @@ struct Bat {
   bool wired() const { return model == BMS_CANBAT || model == BMS_RS485; }   // Kabel statt Funk: braucht keinen Bluetooth-Scan
   int8_t daly_x81 = -1;    // Daly: -1 noch unbekannt, 0 Protokoll D2, 1 Protokoll 0x81 (Antwort 0x51)
   int jk_sw = -1;          // JK: Firmware-Hauptversion (ab 11 Aufbau 32S)
+  // WattCycle: Schreibart, auf die der Akku geantwortet hat (-1 noch unbekannt; Bit 0 Kopf 1E statt 7E, Bit 1 Pruefsumme
+  // Low-Byte zuerst), neues Framing (FLAG 01 + INFO-Block; -1 unbekannt), Produktinfo schon gelesen
+  int8_t wc_mode = -1, wc_new = -1;
+  bool wc_info = false;
   std::string eco_a1, eco_a2;   // Eco-Worthy: letzte Rahmen A1/A2 (je ein Notify)
   uint8_t rid = 0;              // Renogy: Modbus-Adresse, die geantwortet hat (0 = noch unbekannt)
   Extra ex;                     // Renogy-Geraete, Power Stations
@@ -882,6 +887,31 @@ static bool sb_frame(const std::string &rx, uint8_t reg, std::string &out) {
 }
 #endif
 
+#if BMS_WATTCYCLE_ON
+// WattCycle-App: zeigt nur Namen "WT…", "XDZN…" (dazu "DH…", "60…", "JDY…" fuer ihre JBD-/JK-/JDY-Akkus). Herstellerdaten:
+// 14 Byte = MAC(6) · Kennung Big-Endian (57 54 = WattCycle, 20 00 = JBD) · Version · Verschluesselung · Geraeteart · SoC …;
+// oder Kennung 0x5754 vorn ("54 57") mit Hinweis-Byte 1 WATT, 2 JBD, 3 JK, 4 PACE. un = Name in Grossbuchstaben.
+// Liefert BMS_WATTCYCLE, BMS_JBD, BMS_JK oder BMS_UNKNOWN.
+static BmsModel wc_detect(const std::string &un, const std::string &md, bool ff00) {
+  bool wt = un.rfind("WT", 0) == 0 && un.rfind("WT-", 0) != 0;   // "WT-…" = Alpicool-Kuehlbox
+  bool xdzn = un.rfind("XDZN", 0) == 0;
+  const uint8_t *m = (const uint8_t *)md.data();
+  if (md.size() == 14 && m[6] == 0x57 && m[7] == 0x54) return BMS_WATTCYCLE;
+  if (md.size() == 14 && m[6] == 0x20 && m[7] == 0x00 && (wt || un.rfind("DH", 0) == 0)) return BMS_JBD;
+  if (md.size() >= 4 && m[0] == 0x54 && m[1] == 0x57) {
+    uint8_t h = (m[2] ? m[2] : m[3]) & 0x0F;
+    if (h == 1) return BMS_WATTCYCLE;
+    if (h == 2) return BMS_JBD;
+    if (h == 3) return BMS_JK;
+    if (h == 4) return BMS_UNKNOWN;   // PACE: nicht eingebaut
+    return wt || xdzn ? BMS_WATTCYCLE : BMS_UNKNOWN;
+  }
+  if (xdzn) return BMS_WATTCYCLE;
+  if (wt && !ff00) return BMS_WATTCYCLE;   // mit Dienst FF00 = JBD-BMS (erkennt die JBD-Pruefung weiter unten)
+  return BMS_UNKNOWN;
+}
+#endif
+
 // ASCII: "~" … "\r", Pruefsumme und Laenge pruefen, INFO als Bytes
 static bool pq_ascii_frame(const std::string &rx, std::string &info) {
   size_t a = rx.find('~');
@@ -985,10 +1015,38 @@ static bool ant_frame(const std::string &rx, std::string &data) {
   return false;
 }
 
+#if BMS_WATTCYCLE_ON
+// WattCycle "WATT" (BETA): Antwort HEAD (7E/1E) VERSION ADDR FUNC REG(2) LEN(2) DATEN CRC(2) 0D, Laenge = LEN + 11, alles
+// Big-Endian. CRC-16/Modbus ueber alles vor der Pruefsumme – die App haengt sie mit dem High-Byte zuerst an, ein am Akku
+// getestetes ESPHome-Projekt mit dem Low-Byte zuerst: beides annehmen. FUNC 0x86 = Fehler -> true mit leerem out.
+static uint16_t s_wc_reg = 140;   // erwartetes Register der laufenden Anfrage
+static uint8_t s_wc_ver = 0;      // VERSION-Byte der letzten Antwort (Register 30: neues Framing ab 1)
+static bool wc_frame(const std::string &rx, std::string &out) {
+  const uint8_t *b = (const uint8_t *)rx.data();
+  size_t n = rx.size();
+  for (size_t i = 0; i + 8 <= n; i++) {
+    if ((b[i] != 0x7E && b[i] != 0x1E) || (b[i + 3] != 0x03 && b[i + 3] != 0x86)) continue;
+    if ((uint16_t)(b[i + 4] << 8 | b[i + 5]) != s_wc_reg) continue;
+    size_t len = (size_t)b[i + 6] << 8 | b[i + 7], total = len + 11;
+    if (len > 500) continue;
+    if (i + total > n) return false;   // noch nicht alles da (Antwort kommt in mehreren Notify-Paketen)
+    if (b[i + total - 1] != 0x0D) continue;
+    uint16_t c = mb_crc(b + i, total - 3);
+    uint8_t h = b[i + total - 3], l = b[i + total - 2];
+    if (!((h == (c >> 8) && l == (c & 0xFF)) || (h == (c & 0xFF) && l == (c >> 8)))) continue;
+    s_wc_ver = b[i + 1];
+    if (b[i + 3] == 0x86) out.clear();
+    else out.assign((const char *)b + i + 8, len);
+    return true;
+  }
+  return false;
+}
+#endif
+
 // Anfrage senden, auf passende Antwort warten (Puffer gehoert dem Akku, gefuellt per Notify).
 // kind: 0 Power Quarry binaer (cmd = Befehl), 1 Power Quarry ASCII, 2 Modbus (cmd = erwartete Datenlaenge),
 //       3 JBD (cmd), 4 JK (Zelldaten-Rahmen), 5 LiTime (Antwort ab cmd*2 Byte, dann kurz ruhig), 7 ANT,
-//       8 Berger ASCII (":0154…~")
+//       8 Berger ASCII (":0154…~"), 9 SmartBat, 10 WattCycle (Register in s_wc_reg)
 static bool pq_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const uint8_t *req, size_t n, int kind,
                    uint8_t cmd, std::string &out, uint32_t timeout_ms) {
   {
@@ -1023,6 +1081,9 @@ static bool pq_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, const
       case 8: got = berger_frame(b->rx, out); break;
 #if BMS_SMARTBAT_ON
       case 9: got = sb_frame(b->rx, cmd, out); break;
+#endif
+#if BMS_WATTCYCLE_ON
+      case 10: got = wc_frame(b->rx, out); break;
 #endif
       case 5: {   // LiTime: kein Rahmen, feste Laenge – warten bis genug da ist und 150 ms nichts mehr kommt
         static size_t last_n = 0;
@@ -1627,6 +1688,44 @@ static bool bt_connect(Bat &b, NimBLEClient *c) {
   if (!b.has) logf("%s: verbunden (Modbus)", b.name.c_str());
   return true;
 }
+
+#if BMS_WATTCYCLE_ON
+// WattCycle: Dienst FFF0, Antworten FFF1 (Notify), Anfragen FFF2. Vorher wie die App "HiLink" an FFFA schreiben (die App
+// sucht FFFA in allen Diensten; mit Bestaetigung, sonst ohne). Keine Kopplung, kein Passwort.
+static bool wc_connect(Bat &b, NimBLEClient *c) {
+  // erst alle Dienste einlesen (getServices(true) loescht vorher geholte Zeiger), dann FFF0 und FFFA suchen
+  NimBLERemoteCharacteristic *au = nullptr;
+  for (auto *s : c->getServices(true))
+    if (!au) au = s->getCharacteristic(NimBLEUUID((uint16_t)0xFFFA));
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xFFF0));
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0xFFF1)) : nullptr;
+  NimBLERemoteCharacteristic *wr = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0xFFF2)) : nullptr;
+  if (!nt || !wr) {
+    bool ff00 = c->getService(NimBLEUUID((uint16_t)0xFF00)) != nullptr;
+    logf("%s: WattCycle-Dienst FFF0 mit FFF1/FFF2 fehlt%s", b.name.c_str(),
+         ff00 ? " – Dienst FF00 vorhanden: bitte von Hand als JBD zuordnen" : "");
+    return false;
+  }
+  std::string mac = b.mac;
+  if (!nt->subscribe(true, [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true)) {
+    logf("%s: Notify auf FFF1 nicht abonnierbar", b.name.c_str());
+    return false;
+  }
+  static const uint8_t HILINK[6] = {'H', 'i', 'L', 'i', 'n', 'k'};
+  if (au) {
+    bool sent = au->writeValue(HILINK, sizeof(HILINK), true) || au->writeValue(HILINK, sizeof(HILINK), false);
+    if (!b.has || !sent) logf("%s: Freischalten (\"HiLink\" an FFFA) %s", b.name.c_str(), sent ? "gesendet" : "fehlgeschlagen");
+  } else if (!b.has) {
+    logf("%s: FFFA fehlt – ohne Freischalten weiter", b.name.c_str());
+  }
+  delay(200);
+  b.wr = wr;
+  b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();   // die App schreibt ohne Bestaetigung
+  b.next_poll = millis() + 300;
+  if (!b.has) logf("%s: verbunden (WattCycle)", b.name.c_str());
+  return true;
+}
+#endif
 
 static int16_t le16s(const uint8_t *p) { return (int16_t)(p[0] | p[1] << 8); }
 static uint32_t le32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
@@ -2600,6 +2699,12 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       std::string md = dev->getManufacturerData();
       if (md.size() >= 2) mid = (uint8_t)md[0] | (uint8_t)md[1] << 8;
     }
+#if BMS_WATTCYCLE_ON
+    // vor Daly/LiTime (deren Hersteller-IDs treffen sonst zufaellig die MAC vorn in den WattCycle-Herstellerdaten) und
+    // vor der Kuehlbox ("WT-")
+    if (model == BMS_UNKNOWN)
+      model = wc_detect(un, dev->haveManufacturerData() ? dev->getManufacturerData() : std::string(), ff00);
+#endif
     if (model == BMS_UNKNOWN && (un.rfind("DL-", 0) == 0 || mid == 0x102 || mid == 0x104 || mid == 0x107 ||
                                  mid == 0x302 || mid == 0x303 || mid == 0x402))
       model = BMS_BULLTRON;   // Daly
@@ -2752,6 +2857,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_BERGER: on = BMS_BERGER_ON; break;
       case BMS_OFFGRIDTEC: on = BMS_OFFGRIDTEC_ON; break;
       case BMS_SMARTBAT: on = BMS_SMARTBAT_ON; break;
+      case BMS_WATTCYCLE: on = BMS_WATTCYCLE_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -3049,6 +3155,9 @@ void bms_connect_now() {
 #endif
 #if BMS_SMARTBAT_ON
     case BMS_SMARTBAT: good = generic_connect(copy, c, 0xFFF0, 0xFFF4, 0xFFF6, "SmartBat FFF0"); break;
+#endif
+#if BMS_WATTCYCLE_ON
+    case BMS_WATTCYCLE: good = wc_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -5567,6 +5676,169 @@ void bms_poll_now() {
     if (dbglog_on())
       log_w("BMS %s: SmartBat Typ %c Schluessel 0x%02X: %.3f V %.3f A %.0f %%", mac.c_str(), ta ? 'A' : 'B', key, v, a, soc);
     ok = v > 5 && v < 70 && soc >= 0 && soc <= 100;
+#endif
+#if BMS_WATTCYCLE_ON
+  } else if (model == BMS_WATTCYCLE) {
+    // WATT-Protokoll, nur lesen. Anfrage HEAD FLAG 01 03 REG(2) 00 00 [INFO] CRC(2) 0D. Die App probiert Kopf 7E, dann 1E
+    // (an Register 30) und haengt die Pruefsumme mit dem High-Byte zuerst an; ein am Akku getestetes ESPHome-Projekt
+    // schickte 1E mit dem Low-Byte zuerst. Beim ersten Mal alle vier Schreibarten probieren und die passende merken.
+    // Neues Framing (FLAG 01 + INFO-Block) nur, wenn die Antwort auf Register 30 einen Verbindungsmodus hat und VERSION >= 1.
+    int8_t mode = -1, nf = -1;
+    bool info = false;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      mode = b->wc_mode;
+      nf = b->wc_new;
+      info = b->wc_info;
+    }
+    auto rd = [&](uint16_t reg, int8_t md, bool newf, uint32_t to) -> bool {
+      uint8_t f[24];
+      size_t k = 0;
+      f[k++] = md & 1 ? 0x1E : 0x7E;
+      f[k++] = newf && reg != 30 ? 0x01 : 0x00;
+      f[k++] = 0x01;
+      f[k++] = 0x03;
+      f[k++] = (uint8_t)(reg >> 8);
+      f[k++] = (uint8_t)reg;
+      f[k++] = 0x00;   // LEN: die App sendet beim Lesen immer 00 00
+      f[k++] = 0x00;
+      if (newf && reg != 30) {
+        static const uint8_t INFO[7] = {0x00, 0x05, 0x01, 0x00, 0x20, 0x00, 0x20};
+        if (reg == 140 || reg == 141) {
+          memcpy(f + k, INFO, sizeof(INFO));
+          k += sizeof(INFO);
+        } else {
+          f[k++] = 0x00;
+          f[k++] = 0x00;
+        }
+      }
+      uint16_t c = mb_crc(f, k);
+      f[k++] = md & 2 ? (uint8_t)c : (uint8_t)(c >> 8);
+      f[k++] = md & 2 ? (uint8_t)(c >> 8) : (uint8_t)c;
+      f[k++] = 0x0D;
+      s_wc_reg = reg;
+      return pq_ask(mac, wr, f, k, 10, 0, d, to);
+    };
+    bool found = false;
+    if (mode < 0) {
+      for (int8_t m2 = 0; m2 < 4 && mode < 0; m2++)
+        if (rd(30, m2, false, 1200)) {
+          mode = m2;
+          size_t nb = d.empty() ? 0 : (uint8_t)d[0];
+          nf = !d.empty() && d.size() >= 1 + nb + 2 && s_wc_ver >= 1 ? 1 : 0;
+        }
+      for (int8_t m2 = 0; m2 < 4 && mode < 0; m2++)   // Register 30 unbekannt: gleich die Werte probieren
+        if (rd(140, m2, false, 1500)) {
+          mode = m2;
+          nf = 0;
+        }
+      found = mode >= 0;
+    }
+    auto u16 = [&](size_t o) -> uint16_t { return (uint16_t)((uint8_t)d[o] << 8 | (uint8_t)d[o + 1]); };
+    // Strom: Bit 15 = negativ (entladen), Bit 14 = Wert in 0,1 A (sonst ganze A), Bit 13..0 = Betrag
+    auto cur = [](uint16_t w) -> float {
+      float x = (w & 0x3FFF) / ((w & 0x4000) ? 10.0f : 1.0f);
+      return (w & 0x8000) ? -x : x;
+    };
+    auto tmp = [](uint16_t r) -> float { return ((int)r - 2730) / 10.0f; };
+    int soh = -1;
+    bool got = mode >= 0 && rd(140, mode, nf == 1, 2500);
+    if (mode >= 0 && !got && rd(140, mode, nf != 1, 2500)) {   // andere Rahmenart probieren
+      got = true;
+      nf = nf == 1 ? 0 : 1;
+    }
+    if (got && d.size() >= 1) {
+      // Register 140: N · N Zellen (mV) · M · MOS-, Platinen- und M-2 Zelltemperaturen ((roh - 2730) / 10 °C) · Strom ·
+      // Spannung /100 · Rest /10 Ah · Voll /10 Ah · Zyklen · Nenn /10 Ah · SoC % · [SoH % …]
+      size_t p = 0, n = d.size();
+      uint8_t nc = (uint8_t)d[p++];
+      if (nc >= 1 && nc <= 32 && p + 2u * nc + 1 <= n) {
+        std::vector<uint16_t> cells;
+        for (int k = 0; k < nc; k++, p += 2) cells.push_back(u16(p));
+        uint8_t nt = (uint8_t)d[p++];
+        if (nt >= 2 && nt <= 16 && p + 2u * nt + 14 <= n) {
+          float sum = 0;
+          int cnt = 0;
+          for (int k = 2; k < nt; k++, cnt++) sum += tmp(u16(p + 2 * k));
+          temp = cnt ? sum / cnt : tmp(u16(p + 2));   // Zellfuehler, sonst Platine
+          p += 2u * nt;
+          a = cur(u16(p));
+          v = u16(p + 2) / 100.0f;
+          rem_ah = u16(p + 4) / 10.0f;
+          float full_ah = u16(p + 6) / 10.0f, design_ah = u16(p + 10) / 10.0f;
+          cyc = u16(p + 8);
+          soc = u16(p + 12);
+          p += 14;
+          if (p + 2 <= n) soh = u16(p);
+          cap = (int)lroundf(design_ah > 0 ? design_ah : full_ah);
+          cmv = cells;
+          ok = v > 5 && v < 70 && soc >= 0 && soc <= 100;
+        }
+      }
+      if (!ok) {
+        char hx[100] = "";
+        for (size_t k = 0; k < d.size() && k < 32; k++) snprintf(hx + 3 * k, 4, "%02X ", (uint8_t)d[k]);
+        s_pq_diag = "Register 140: " + std::to_string(d.size()) + " Byte " + hx;
+      }
+    }
+    // Register 141: N · N Zellzustaende · M · M Temperaturzustaende · Ladestrom-, Spannungs-, Entladestrom-Zustand · Modus ·
+    // Status 1 (Schutz Spannung/Strom) · Status 2 (Schutz Temperatur) · Status 3 (Bit 1 Lade-MOS, Bit 2 Entlade-MOS) ·
+    // frei · Status 5 (Fehler) · 2 frei · Warnung 1 · Warnung 2 · Balancing
+    if (ok && rd(141, mode, nf == 1, 2000) && d.size() >= 2) {
+      size_t p = 0, n = d.size();
+      p += 1 + (uint8_t)d[0];
+      if (p < n) {
+        p += 1 + (uint8_t)d[p];
+        if (p + 13 <= n) {
+          const uint8_t *s = (const uint8_t *)d.data() + p + 4;
+          alarms = s[0] | s[1] << 8 | (uint32_t)s[4] << 16;   // Schutzabschaltungen und Fehler (Warnungen nicht)
+          chg_on = s[2] & 0x02;
+          dis_on = s[2] & 0x04;
+          if (dbglog_on())
+            log_w("BMS %s: WattCycle Modus %u, Status %02X %02X %02X %02X, Warnung %02X %02X", mac.c_str(), s[-1], s[0], s[1],
+                  s[2], s[4], s[7], s[8]);
+        }
+      }
+    }
+    // Register 146 (einmal): Firmware, Hersteller, Seriennummer je 20 Zeichen
+    std::string fw, manu, sn;
+    bool info_new = false;
+    if (ok && !info && rd(146, mode, nf == 1, 2000)) {
+      auto str = [&](size_t at) -> std::string {
+        std::string r;
+        for (size_t k = at; k < at + 20 && k < d.size() && d[k]; k++)
+          if ((uint8_t)d[k] >= 0x20 && (uint8_t)d[k] < 0x7F) r.push_back(d[k]);
+        while (!r.empty() && r.back() == ' ') r.pop_back();
+        return r;
+      };
+      fw = str(0);
+      manu = str(20);
+      sn = str(40);
+      info = info_new = true;
+    }
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      if (found)
+        logf("%s: WattCycle antwortet auf Kopf %s, Pruefsumme %s, %s Framing", b->name.c_str(), mode & 1 ? "1E" : "7E",
+             mode & 2 ? "Low-Byte zuerst" : "High-Byte zuerst", nf == 1 ? "neues" : "altes");
+      if (!ok && mode >= 0 && !got) mode = -1;   // gar keine Antwort mehr: beim naechsten Mal neu suchen
+      b->wc_mode = mode;
+      b->wc_new = nf;
+      b->wc_info = info;
+      if (ok && soh >= 0 && soh <= 100) b->soh = soh;
+      if (info_new) {
+        if (!fw.empty()) b->firmware = fw;
+        if (!sn.empty()) b->serial = sn;
+        logf("%s: WattCycle Firmware \"%s\", Hersteller \"%s\", Seriennummer \"%s\"", b->name.c_str(), fw.c_str(), manu.c_str(),
+             sn.c_str());
+      }
+    }
+    if (dbglog_on())
+      log_w("BMS %s: WattCycle %.2f V %.1f A %.0f %% %u Zellen", mac.c_str(), v, a, soc, (unsigned)cmv.size());
 #endif
 #if BMS_HEATER_ON
   } else if (model == BMS_HEATER) {

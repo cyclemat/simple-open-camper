@@ -132,6 +132,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [SmartBat](EN-Battery-SmartBat)
     - [Super B](EN-Battery-Super-B)
     - [Vatrer](EN-Battery-Vatrer)
+    - [WattCycle](EN-Battery-WattCycle)
   - Wired:
     - [Battery on the CAN bus](EN-Battery-CAN-Bus)
     - [Battery on the RS485 cable](EN-Battery-RS485)

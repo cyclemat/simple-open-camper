@@ -133,6 +133,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
     - [SmartBat](Akku-SmartBat)
     - [Super B](Akku-Super-B)
     - [Vatrer](Akku-Vatrer)
+    - [WattCycle](Akku-WattCycle)
   - Per Kabel:
     - [Akku am CAN-Bus](Akku-CAN-Bus)
     - [Akku am RS485-Kabel](Akku-RS485)

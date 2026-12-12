@@ -67,6 +67,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app) | BT connection | beta, untested | [SmartBat](EN-Battery-SmartBat) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |
+| WattCycle | batteries "WT…"/"XDZN…" ("WattCycle" app) | BT connection | beta, untested | [WattCycle](EN-Battery-WattCycle) |
 | all (Pylontech/SMA/Victron protocol) | batteries on the CAN bus | CAN | beta, untested | [Battery on the CAN bus](EN-Battery-CAN-Bus) |
 | Victron | Smart Lithium | BT listen | released | [Victron via Bluetooth](EN-Victron-Bluetooth) |
 

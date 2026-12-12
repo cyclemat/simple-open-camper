@@ -164,6 +164,16 @@
 #define BMS_SMARTBAT_ON 1
 #endif
 #endif
+// WattCycle-Akkus (App "WattCycle", Name "WT…"/"XDZN…"): eigenes "WATT"-Protokoll auf FFF0 (Schreiben FFF2, Notify FFF1),
+// vorher "HiLink" an FFFA; Rahmen 7E/1E … CRC-16/Modbus 0D, Register 140 Werte, 141 Status/MOS/Alarme, 146 Produkt.
+// Nur lesen. BETA, UNGETESTET. Protokollwissen aus der App-Auswertung, docs/protokolle/wattcycle.md. Nicht im Mini-Display.
+#ifndef BMS_WATTCYCLE_ON
+#if PANEL_SATELLITE
+#define BMS_WATTCYCLE_ON 0
+#else
+#define BMS_WATTCYCLE_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -226,7 +236,8 @@ enum BmsModel : uint8_t {
   BMS_RENOGY_PS = 43, // Renogy-Powerstation (BT-TH-… mit Modell RPS…-PCS-…: "Phoenix"; RNGRPS…: "PEX"), BETA
   BMS_RENOGY_SHUNT500 = 44, // Renogy Smart Shunt 500 (RNGSHUNT500…, Modbus), BETA
   BMS_OFFGRIDTEC = 45, // Offgridtec / Topband (ASCII-Hex 'm'…0x03 auf FFE4, nur zuhoeren; nur von Hand zuzuordnen), BETA
-  BMS_SMARTBAT = 46    // "SmartBat-A…"/"SmartBat-B…" (App "LiFePO4 Power"): XOR-Schluessel aus dem Namen, Register einzeln, BETA
+  BMS_SMARTBAT = 46,   // "SmartBat-A…"/"SmartBat-B…" (App "LiFePO4 Power"): XOR-Schluessel aus dem Namen, Register einzeln, BETA
+  BMS_WATTCYCLE = 47   // WattCycle ("WT…"/"XDZN…", WATT-Protokoll auf FFF0, "HiLink" an FFFA), nur lesen, BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)
