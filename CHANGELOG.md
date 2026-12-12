@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.37 – in Arbeit
+## 0.2.37 – 2026-12-12
 
 **Neu**
 - ⚖️ **Gasflaschen-Waage am Panel bedienen** (HX711 unter „Sensoren am Kabel“) *(Beta, ungetestet)*: Kachel der Waage
