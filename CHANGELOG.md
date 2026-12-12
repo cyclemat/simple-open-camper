@@ -3,6 +3,12 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.39 – in Arbeit
+
+**Neu**
+- 🖨️ **3D-Druck: Frontplatten** *(Beta, noch nicht alle gedruckt/geprüft)*: neuer Ordner `3d-print/` mit STL- und
+  OpenSCAD-Dateien für CYD 2,8" sowie Elecrow CrowPanel Advanced P4 7", 9" und 10,1" (Glas bündig, Maße anpassbar).
+
 ## 0.2.38 – 2026-12-12
 
 **Neu**
