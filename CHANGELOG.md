@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.38 – in Arbeit
+## 0.2.38 – 2026-12-12
 
 **Neu**
 - 🧩 **Waveshare ESP32-P4-WIFI6 ohne Display** *(Beta, an echter Hardware ungetestet)*: kleines P4-Board im Pico-Format
