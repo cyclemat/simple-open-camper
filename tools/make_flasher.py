@@ -60,6 +60,13 @@ for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'sats3', 'satcyd', 'satcydst'):
 UPD_EXTRA['relay'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32.bin', 0x2F0000)]
 for _i in P4_IDS:
     UPD_EXTRA[_i] = P4_UPD_EXTRA
+# Geraete mit mehreren Chip-Revisionen unter EINEM Eintrag (Wunsch 2026-12-12): Geraet -> [(Schluessel, Datei ohne
+# .bin, Bezeichnung, Umgebung lokal)]. Die erste Revision entspricht Datei/Umgebung aus DEVICES; Sprachfassungen je
+# Revision <Datei>-en.bin usw. (fehlt eine Datei, erscheint die Auswahl nicht).
+REVS = {
+    'wsp4w': [('release', 'panel-waveshare-p4-wifi6', 'Chip Rev. 3 (v3.x)', 'waveshare-p4-wifi6'),
+              ('r1', 'panel-waveshare-p4-wifi6-r1', 'Chip Rev. < 3 (v1.x)', 'waveshare-p4-wifi6-r1')],
+}
 # Waveshare 4C (ws4c, ws4c1) bewusst NICHT: neu, kein Umstieg noetig – und der Bootloader in release/ota/ ist fuer
 # Chip-Revision < 3 (ws4c hat Revision 3)
 
@@ -93,6 +100,14 @@ DEVICES = [
     ('ws4c1', 'panel', 'Waveshare 4" rund – älterer Chip v1.x (Beta)', 'Wie oben, aber für Boards mit ESP32-P4 der '
      'Chip-Revision v1.x. Beta: an echter Hardware noch nicht getestet',
      'ESP32-P4', 'panel-waveshare-p4-4c-r1.bin', 'waveshare-p4-4c-r1', False),
+    ('wsp4w', 'panel', 'Waveshare ESP32-P4-WIFI6 ohne Display (Beta)', 'Kleines P4-Board im Pico-Format (2 × 20 Pins) ohne '
+     'Display: bedient wird über Weboberfläche, App und Zusatzdisplays, eingerichtet im Browser (WLAN „SOC-Panel-…“, '
+     'Passwort panelsat, Seite 4.3.2.1). 25 freie GPIOs an der Leiste plus I²C für Schalter/Relais, Sensoren, '
+     'Zigbee-Modul, RS485, CAN … – Belegung und '
+     'Startverhalten der Pins im Wiki. Chip-Revision wählen: Rev. 3 (v3.x) bzw. Rev. < 3 (v1.x) – steht im Protokoll von '
+     'esptool („Chip is ESP32-P4 (revision v…)“); startet die eine nicht, die andere nehmen. Beta: an echter Hardware noch '
+     'nicht getestet',
+     'ESP32-P4', 'panel-waveshare-p4-wifi6.bin', 'waveshare-p4-wifi6', False),
     ('gj7', 'panel', 'Guition JC1060P470 7" (Beta)', 'ESP32-P4, 1024 × 600 – Display JD9165, Touch GT911, WLAN/Bluetooth '
      'über den ESP32-C6. Ab Werk für die V2; V1 (schwarze oder gelbe Platine) in der Weboberfläche unter Einstellungen → '
      'Info → Board umstellen. Kein Zigbee-Steckplatz, Ton noch aus. Beta: an echter Hardware noch nicht getestet',
@@ -220,9 +235,15 @@ def build_online(rel, boot):
                           open(os.path.join(ONLINE, mk), 'w'))
                 s['update'] = mk
             dev['src'].append(s)
-        rel_src('release', 'Deutsch' if did in LANGS else 'Aktuelle Version', relf)
-        for lk, lf, ll in LANGS.get(did, []):
-            rel_src('release-' + lk, ll, lf)
+        if did in REVS:
+            for rk, base, rl, _env in REVS[did]:
+                rel_src(rk, rl + ' · Deutsch', base + '.bin')
+                for lk, lf, ll in _langs(base):
+                    rel_src(rk + '-' + lk, rl + ' · ' + ll, lf)
+        else:
+            rel_src('release', 'Deutsch' if did in LANGS else 'Aktuelle Version', relf)
+            for lk, lf, ll in LANGS.get(did, []):
+                rel_src('release-' + lk, ll, lf)
         for key, full, upd, label in test_sources(did):
             s = {'key': key, 'label': label, 'version': 'Test'}
             mk = 'm/%s-%s-komplett.json' % (did, key)
@@ -240,6 +261,47 @@ def build_online(rel, boot):
     print('Online-Flasher: %d Geräte (flasher/online/)' % len(out))
 
 
+def add_sources(dev, did, rk, rl, relf, env, updater, rel, lok, have_boot):
+    """Quellen "GitHub-Release" und "Lokal gebaut" einer Firmware fuer den lokalen Flasher (rk/rl: Chip-Revision)."""
+    name, chip = dev['name'], dev['chip']
+    sfx = '-' + rk if rk and rk != 'release' else ''
+    lab = rl + ' · ' if rl else ''
+    up = '../../../'   # Pfade relativ zum Manifest (flasher/gen/m/) -> Projektordner
+    upd_lokal = os.path.join(ROOT, 'release', 'lokal', 'esp32-updater@0x2F0000.bin')
+    upd_rel = os.path.join(ROOT, 'release', 'ota', 'updater-esp32.bin')
+    if relf and os.path.exists(os.path.join(ROOT, 'release', relf)):
+        v = rel.get(relf, '?')
+        s = {'key': 'release' + sfx, 'label': lab + 'GitHub-Release', 'version': v}
+        mk = 'm/%s-release%s-komplett.json' % (did, sfx)
+        json.dump(manifest(name, v, chip, [(up + 'release/' + relf, 0)], True), open(os.path.join(GEN, mk), 'w'))
+        s['komplett'] = mk
+        ota = os.path.join(ROOT, 'release', 'ota', relf)
+        if os.path.exists(ota) and did not in ('h2', 'h2bt'):
+            parts = ([(up + 'flasher/gen/boot_app0.bin', OTADATA_OFFSET)] if have_boot else []) + [(up + 'release/ota/' + relf, APP_OFFSET)]
+            mk = 'm/%s-release%s-update.json' % (did, sfx)
+            json.dump(manifest(name, v, chip, parts, False), open(os.path.join(GEN, mk), 'w'))
+            s['update'] = mk
+        dev['src'].append(s)
+    if env and os.path.exists(os.path.join(ROOT, 'release', 'lokal', env + '.bin')):
+        v, when = lok.get(env, ('?', ''))
+        s = {'key': 'lokal' + sfx, 'label': lab + 'Lokal gebaut', 'version': v, 'when': when}
+        parts = [(up + 'release/lokal/%s.bin' % env, 0)]
+        if updater and os.path.exists(upd_lokal):
+            parts.append((up + 'release/lokal/esp32-updater@0x2F0000.bin', UPDATER_OFFSET))
+        elif updater and os.path.exists(upd_rel):
+            parts.append((up + 'release/ota/updater-esp32.bin', UPDATER_OFFSET))
+        mk = 'm/%s-lokal%s-komplett.json' % (did, sfx)
+        json.dump(manifest(name, v, chip, parts, True), open(os.path.join(GEN, mk), 'w'))
+        s['komplett'] = mk
+        if os.path.exists(os.path.join(ROOT, 'release', 'lokal', env + '-update.bin')):
+            parts = ([(up + 'flasher/gen/boot_app0.bin', OTADATA_OFFSET)] if have_boot else []) + \
+                    [(up + 'release/lokal/%s-update.bin' % env, APP_OFFSET)]
+            mk = 'm/%s-lokal%s-update.json' % (did, sfx)
+            json.dump(manifest(name, v, chip, parts, False), open(os.path.join(GEN, mk), 'w'))
+            s['update'] = mk
+        dev['src'].append(s)
+
+
 def main():
     if os.path.isdir(GEN):
         shutil.rmtree(GEN)
@@ -252,43 +314,13 @@ def main():
         shutil.copyfile(boot, os.path.join(GEN, 'boot_app0.bin'))
     rel, lok = read_versions()
     out = []
-    upd_lokal = os.path.join(ROOT, 'release', 'lokal', 'esp32-updater@0x2F0000.bin')
-    upd_rel = os.path.join(ROOT, 'release', 'ota', 'updater-esp32.bin')
     for did, sec, name, desc, chip, relf, env, updater in DEVICES:
         dev = {'id': did, 'sec': sec, 'name': name, 'desc': desc, 'chip': chip, 'src': []}
-        # Pfade relativ zum Manifest (flasher/gen/m/) -> Projektordner = ../../../
-        up = '../../../'
-        if relf and os.path.exists(os.path.join(ROOT, 'release', relf)):
-            v = rel.get(relf, '?')
-            s = {'key': 'release', 'label': 'GitHub-Release', 'version': v}
-            mk = 'm/%s-release-komplett.json' % did
-            json.dump(manifest(name, v, chip, [(up + 'release/' + relf, 0)], True), open(os.path.join(GEN, mk), 'w'))
-            s['komplett'] = mk
-            ota = os.path.join(ROOT, 'release', 'ota', relf)
-            if os.path.exists(ota) and did not in ('h2', 'h2bt'):
-                parts = ([(up + 'flasher/gen/boot_app0.bin', OTADATA_OFFSET)] if have_boot else []) + [(up + 'release/ota/' + relf, APP_OFFSET)]
-                mk = 'm/%s-release-update.json' % did
-                json.dump(manifest(name, v, chip, parts, False), open(os.path.join(GEN, mk), 'w'))
-                s['update'] = mk
-            dev['src'].append(s)
-        if env and os.path.exists(os.path.join(ROOT, 'release', 'lokal', env + '.bin')):
-            v, when = lok.get(env, ('?', ''))
-            s = {'key': 'lokal', 'label': 'Lokal gebaut', 'version': v, 'when': when}
-            parts = [(up + 'release/lokal/%s.bin' % env, 0)]
-            if updater and os.path.exists(upd_lokal):
-                parts.append((up + 'release/lokal/esp32-updater@0x2F0000.bin', UPDATER_OFFSET))
-            elif updater and os.path.exists(upd_rel):
-                parts.append((up + 'release/ota/updater-esp32.bin', UPDATER_OFFSET))
-            mk = 'm/%s-lokal-komplett.json' % did
-            json.dump(manifest(name, v, chip, parts, True), open(os.path.join(GEN, mk), 'w'))
-            s['komplett'] = mk
-            if os.path.exists(os.path.join(ROOT, 'release', 'lokal', env + '-update.bin')):
-                parts = ([(up + 'flasher/gen/boot_app0.bin', OTADATA_OFFSET)] if have_boot else []) + \
-                        [(up + 'release/lokal/%s-update.bin' % env, APP_OFFSET)]
-                mk = 'm/%s-lokal-update.json' % did
-                json.dump(manifest(name, v, chip, parts, False), open(os.path.join(GEN, mk), 'w'))
-                s['update'] = mk
-            dev['src'].append(s)
+        if did in REVS:
+            for rk, base, rl, renv in REVS[did]:
+                add_sources(dev, did, rk, rl, base + '.bin', renv, updater, rel, lok, have_boot)
+        else:
+            add_sources(dev, did, '', '', relf, env, updater, rel, lok, have_boot)
         out.append(dev)
     json.dump({'devices': out}, open(os.path.join(GEN, 'geraete.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     n = sum(1 for d in out if d['src'])

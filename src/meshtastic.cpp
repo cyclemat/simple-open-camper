@@ -1,5 +1,6 @@
 // Meshtastic-Funkgeraet – siehe meshtastic.h und docs/protokolle/meshtastic.md
 #include "app_config.h"
+#include "panel_pins.h"
 #include "meshtastic.h"
 #if WITH_MESHTASTIC
 #include <Arduino.h>
@@ -591,6 +592,10 @@ std::string mesh_set(const MeshCfg &in) {
       if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0 || c.tx < 0) return tr("Schnittstelle, RX- und TX-Pin einstellen");
       if (!GPIO_IS_VALID_GPIO(c.rx) || !GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.tx == c.rx)
         return tr("Diese Pins gibt es nicht oder sie sind doppelt");
+    }
+    {
+      std::string e = panel_pins_io_conflict({c.rx, c.tx});   // Schalter/Sensoren am Kabel, Pins des Boards
+      if (!e.empty()) return e;
     }
     if (gps_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger");
     if (modem_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");

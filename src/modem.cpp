@@ -1,5 +1,6 @@
 // Mobilfunk-Modem (LTE) als Internetzugang – siehe modem.h und docs/protokolle/modem_ppp.md
 #include "modem.h"
+#include "panel_pins.h"
 #if WITH_MODEM
 #include <Arduino.h>
 #include <Network.h>
@@ -375,6 +376,10 @@ std::string modem_set(const ModemCfg &in) {
         if (all[i] >= 0 && all[i] == all[j]) return tr("Diese Pins gibt es nicht oder sie sind doppelt");
     }
     if ((c.rts >= 0) != (c.cts >= 0)) return tr("Flusssteuerung: RTS und CTS beide eintragen oder beide leer (-1)");
+    {
+      std::string e = panel_pins_io_conflict({c.rx, c.tx, c.rts, c.cts, c.rst});   // Schalter/Sensoren am Kabel, Board
+      if (!e.empty()) return e;
+    }
     for (int8_t p : all)
       if (p >= 0 && (gps_uses(c.uart, p, p) || mesh_uses(c.uart, p, p)))
         return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS bzw. Meshtastic");

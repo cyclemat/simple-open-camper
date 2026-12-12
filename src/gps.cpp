@@ -1,5 +1,6 @@
 // GPS-Empfaenger am Kabel – siehe gps.h und docs/protokolle/gps_nmea_ubx.md
 #include "app_config.h"
+#include "panel_pins.h"
 #include "gps.h"
 #if WITH_GPS
 #include <Arduino.h>
@@ -673,6 +674,10 @@ std::string gps_set(const GpsCfg &in) {
       if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
       if (!GPIO_IS_VALID_GPIO(c.rx) || (c.tx >= 0 && (!GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.tx == c.rx)))
         return tr("Diese Pins gibt es nicht oder sie sind doppelt");
+    }
+    {
+      std::string e = panel_pins_io_conflict({c.rx, c.tx});   // Schalter/Sensoren am Kabel, Pins des Boards
+      if (!e.empty()) return e;
     }
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) ||

@@ -75,6 +75,7 @@ All features in detail: **[Features in the wiki](https://github.com/cyclemat/sim
 | ⛵ [CrowPanel P4 7"/9"/10.1" NMEA2K Boat Edition](https://github.com/cyclemat/simple-open-camper/wiki/EN-NMEA2000-Boats) – separate firmware for boats (NMEA 2000, boat instruments, anchor alarm) | ESP32-P4 | 1024 × 600 | *beta* |
 | [Elecrow CrowPanel Advanced 5"](https://github.com/cyclemat/simple-open-camper/wiki/EN-Board-CrowPanel-Advanced-5-P4) | ESP32-P4 | 800 × 480 | *beta* |
 | [Waveshare P4 round 4"](https://github.com/cyclemat/simple-open-camper/wiki/EN-Board-Waveshare-P4-4C) | ESP32-P4 | 720 × 720 | *beta* |
+| [Waveshare ESP32-P4-WIFI6 without display](https://github.com/cyclemat/simple-open-camper/wiki/EN-Board-Waveshare-P4-WIFI6) – operated via web interface, app and additional displays, 25 free GPIOs | ESP32-P4 | – | *beta* |
 | [Guition JC1060P470 7"](https://github.com/cyclemat/simple-open-camper/wiki/EN-Board-Guition-JC1060P470) | ESP32-P4 | 1024 × 600 | *beta* |
 | [Guition JC8012P4A1 10.1"](https://github.com/cyclemat/simple-open-camper/wiki/EN-Board-Guition-JC8012P4A1) | ESP32-P4 | 1280 × 800 | *beta* |
 | [Waveshare 7B](https://github.com/cyclemat/simple-open-camper/wiki/EN-Board-Waveshare-7B) | ESP32-S3 | 1024 × 600 | tested |

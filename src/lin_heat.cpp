@@ -1,5 +1,6 @@
 // Heizung am LIN-Bus – Einstellungen, Pruefung auf belegte Schnittstellen und Start (siehe lin_heat.h)
 #include "app_config.h"
+#include "panel_pins.h"
 #include "lin_heat.h"
 
 #if WITH_LIN
@@ -116,6 +117,10 @@ std::string busy(int uart, int rx, int tx) {
 #if PANEL_SATELLITE
   return sat_lin_busy(uart, rx, tx);
 #else
+  {
+    std::string e = panel_pins_io_conflict({rx, tx});   // Schalter/Sensoren am Kabel, Pins des Boards
+    if (!e.empty()) return e;
+  }
   if ((hobby_cfg().uart_on && hobby_cfg().uart == uart) || (votronic_cfg().uart_on && votronic_cfg().uart == uart))
     return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
   if (gps_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger");

@@ -808,6 +808,28 @@ static void flush_cb(lv_disp_drv_t *, const lv_area_t *a, lv_color_t *px) {
     lv_disp_flush_ready(&s_disp_drv);
 }
 
+// Board ohne Display (Waveshare ESP32-P4-WIFI6): LVGL bekommt ein Schein-Display, damit Oberflaeche, Kachel-Modell
+// und Zusatzdisplays unveraendert laufen. Nichts wird angezeigt: flush meldet sofort fertig, gezeichnet wird nur
+// einmal je Sekunde in einen kleinen Puffer im PSRAM. Kein Touch, kein Licht; nur die SD-Versorgung (LDO4).
+static void flush_none(lv_disp_drv_t *drv, const lv_area_t *, lv_color_t *) { lv_disp_flush_ready(drv); }
+static bool headless_init() {
+  ldo_on(B->ldo_aux_chan, B->ldo_aux_mv);
+  lv_init();
+  size_t px = (size_t)LCD_H_RES * 16;
+  lv_color_t *b1 = (lv_color_t *)heap_caps_malloc(px * sizeof(lv_color_t), MALLOC_CAP_SPIRAM);
+  if (!b1) return false;
+  lv_disp_draw_buf_init(&s_draw_buf, b1, nullptr, px);
+  lv_disp_drv_init(&s_disp_drv);
+  s_disp_drv.hor_res = LCD_H_RES;
+  s_disp_drv.ver_res = LCD_V_RES;
+  s_disp_drv.flush_cb = flush_none;
+  s_disp_drv.draw_buf = &s_draw_buf;
+  lv_disp_t *d = lv_disp_drv_register(&s_disp_drv);
+  if (d && d->refr_timer) lv_timer_set_period(d->refr_timer, 1000);
+  log_i("Ohne Display: Bedienung über Weboberfläche, App und Zusatzdisplays");
+  return true;
+}
+
 bool board_init() {
   B = &p4_board();
   log_i("Board: %s", B->name);
@@ -820,6 +842,7 @@ bool board_init() {
     stc8_write(STC8_REG_AMP, 1);
   }
   rtc_probe();
+  if (B->lcd == P4_LCD_NONE) return headless_init();
   if (!lcd_init()) return false;
   touch_init();
 

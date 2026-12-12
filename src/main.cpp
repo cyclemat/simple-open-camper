@@ -63,6 +63,8 @@
 #include "dbglog.h"
 #include "tailscale.h"
 #include "fs_migrate.h"
+#include "headless.h"
+#include "pswitch.h"
 
 static void apply_settings_event(Settings *st) {
   Settings old = settings_copy();
@@ -190,6 +192,7 @@ void setup() {
   app_events_init();
   debug_mark("start");
   settings_load();
+  headless_boot_check();   // nur ohne Display: Mehrfach-Reset (3x Panel-WLAN, 5x Passwort/WLAN zuruecksetzen)
   if (!LittleFS.begin(false)) {
     // Erster Start nach dem Loeschen: LittleFS formatiert die ganze Partition (fast 8 MB, viele Sekunden). Solange
     // kommen die Leerlauf-Tasks nicht dran -> Watchdog-Neustart. Darum fuer das Formatieren nur warnen statt neu starten.
@@ -223,6 +226,7 @@ void setup() {
     log_e("Display-Initialisierung fehlgeschlagen");
   }
   debug_mark("display");
+  pswitch_begin();      // Schalter am Kabel (Relais/Dimmer am Panel) – frueh, damit Ausgaenge schnell ihren Zustand haben
   sd_begin();          // braucht den IO-Expander (CS) aus board_init; vor dem Startbild (eigenes Bild auf der Karte)
   // Startbild (splash.jpg im Projektordner): gleich zeigen, waehrend der Rest startet; unten ein Ladebalken mit echtem
   // Fortschritt (WLAN, MQTT, Geraete, Oberflaeche) – es schliesst sich selbst (splash_tick in loop)
@@ -303,6 +307,7 @@ void setup() {
 }
 
 void loop() {
+  headless_loop();    // nur ohne Display: Zaehler loeschen, Taste BOOT
   debug_poll();       // Befehle ueber die serielle Schnittstelle (debug, tasks, boot, reboot, help)
   static uint8_t marked = 0;   // Speicher nach 10 s und 60 s merken (Geraeteliste von Zigbee2MQTT ist dann da)
   if (marked == 0 && millis() > 10000) { debug_mark("nach 10 s"); marked = 1; }
@@ -315,6 +320,7 @@ void loop() {
   sockets_watch();    // nur mit Debug-Log: volle Sockets protokollieren
   ui_loop();
   rules_loop();
+  pswitch_loop();     // Schalter am Kabel: Zustaende verzoegert speichern
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)
   n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)
   modem_loop();       // Mobilfunk: Weg ins Internet waehlen (nur wenn eingeschaltet)

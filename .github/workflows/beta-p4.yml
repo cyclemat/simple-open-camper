@@ -66,7 +66,11 @@ jobs:
           cp p4-sock32/.pio/build/crowpanel-p4-sock32/{firmware,bootloader,partitions,firmware.factory}.bin dist/ 2>/dev/null || true
           # Symboldatei zum Auswerten von Abstuerzen (Backtrace/Coredump)
           cp p4-sock32/.pio/build/crowpanel-p4-sock32/firmware.{elf,map} dist/ 2>/dev/null || true
-          ls -l dist
+          # Waveshare ESP32-P4-WIFI6 ohne Display (Chip-Rev. < 3, gleiches Framework): prueft den Headless-Teil mit
+          pio run -d p4-sock32 -e waveshare-p4-wifi6-r1
+          mkdir -p dist/wifi6-r1
+          cp p4-sock32/.pio/build/waveshare-p4-wifi6-r1/{firmware,bootloader,partitions,firmware.factory}.bin dist/wifi6-r1/ 2>/dev/null || true
+          ls -l dist dist/wifi6-r1
 
       - uses: actions/upload-artifact@v6
         with:

@@ -20,6 +20,8 @@
 //   UI_LEDRING    Anzahl LEDs im Ring (WS2812, board_ring_show): Drehen anzeigen, Warnung, mit dem Display dimmen
 //   UI_WEB_SETUP  kein Einstellungsmenue am Display, eingerichtet wird nur im Browser: ohne Camp-WLAN gleich das
 //                 Panel-WLAN (4.3.2.1, Captive Portal, Kanal 6), nach 3 min ohne Camp-WLAN wieder zuschalten
+//   UI_HEADLESS   gar kein Display (Waveshare ESP32-P4-WIFI6): zusaetzlich zu UI_WEB_SETUP WLAN nie ganz aus,
+//                 Zuruecksetzen per Mehrfach-Reset oder langem Druck auf BOOT
 //   UI_GRID       nur mit UI_ROUND: statt einer runden Kachel n Kacheln je Bildschirm im Raster (2 x 2 wie das
 //                 Zusatzdisplay), fuer kleine rechteckige Displays
 #ifndef BOARD_FN28
@@ -48,9 +50,19 @@
 #define UI_ROUND 1
 #define UI_WEB_SETUP 1
 #endif
+#elif defined(P4_HEADLESS) && P4_HEADLESS   // Waveshare ESP32-P4-WIFI6 ohne Display (Beta)
+// Oberflaeche laeuft unsichtbar weiter (Kachel-Modell fuer Weboberflaeche, App und Zusatzdisplays) – Groesse wie das
+// 7"-Panel, damit Layouts austauschbar bleiben. Eingerichtet wird nur im Browser; WLAN laesst sich nicht abschalten.
+#define LCD_H_RES 1024
+#define LCD_V_RES 600
+#define UI_WEB_SETUP 1
+#define UI_HEADLESS 1
 #else                    // Waveshare ESP32-S3-Touch-LCD-7B, CrowPanel Advanced 7"/9"/10,1" (P4)
 #define LCD_H_RES 1024
 #define LCD_V_RES 600
+#endif
+#ifndef UI_HEADLESS
+#define UI_HEADLESS 0    // 1 = Geraet ohne Display: WLAN nie ganz aus (NET_OFF gesperrt), Mehrfach-Reset/BOOT-Taste
 #endif
 #ifndef UI_ROUND
 #define UI_ROUND 0

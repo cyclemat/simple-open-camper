@@ -15,6 +15,7 @@ stammen. Was nur „laut Hersteller“ gilt, ist so gekennzeichnet – vor dem L
 | ⭐ Elecrow CrowPanel Advanced 7" (auch 9" und 10,1") | ESP32-P4 | 1024 × 600 | getestet (9"/10,1" Beta) | [CrowPanel Advanced 7" (P4)](Board-CrowPanel-Advanced-7-P4) |
 | Elecrow CrowPanel Advanced 5" | ESP32-P4 | 800 × 480 | *Beta* | [CrowPanel Advanced 5" (P4)](Board-CrowPanel-Advanced-5-P4) |
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4") | ESP32-P4 | 720 × 720 | *Beta* | [Waveshare P4 rund 4"](Board-Waveshare-P4-4C) |
+| Waveshare ESP32-P4-WIFI6 (Pico-Format, **ohne Display**) | ESP32-P4 | – (Weboberfläche, App, Zusatzdisplays) | *Beta* | [Waveshare P4-WIFI6 ohne Display](Board-Waveshare-P4-WIFI6) |
 | Guition JC1060P470 (7") | ESP32-P4 | 1024 × 600 | *Beta* | [Guition JC1060P470](Board-Guition-JC1060P470) |
 | Guition JC8012P4A1 (10,1") | ESP32-P4 | 1280 × 800 | *Beta* | [Guition JC8012P4A1](Board-Guition-JC8012P4A1) |
 | Waveshare ESP32-S3-Touch-LCD-7B | ESP32-S3 | 1024 × 600 | getestet | [Waveshare 7B](Board-Waveshare-7B) |
@@ -39,6 +40,7 @@ stammen. Was nur „laut Hersteller“ gilt, ist so gekennzeichnet – vor dem L
 | CrowPanel Advanced 7"/9"/10,1" (P4) | vorbelegt: UART1-Buchse **48 RX / 47 TX** | Wandler an UART1-Buchse oder Steckleiste J7, Pins eintragen | externer Transceiver, freie Pins selbst eintragen | Steckplatz, **27 TX / 28 RX** |
 | CrowPanel Advanced 5" (P4) | vorbelegt: UART-Buchse **48 RX / 47 TX** (DIP auf UART) | wie LIN | externer Transceiver, freie Pins selbst eintragen | Steckplatz, **31 TX / 32 RX** |
 | Waveshare P4 rund 4" | Pins selbst eintragen (Buchsen noch nicht geprüft) | Pins selbst eintragen | externer Transceiver, freie Pins selbst eintragen | kein Steckplatz |
+| Waveshare P4-WIFI6 ohne Display | 25 freie GPIOs an der Leiste – Pins selbst eintragen | wie LIN | externer Transceiver, freie Pins selbst eintragen | an der Leiste, **27 TX / 28 RX** (ab Werk aus) |
 | Waveshare 7B | vorbelegt: UART-Leiste **15 RX / 16 TX** (Schalter auf UART) | dieselbe Leiste (Schalter auf RS485) – **nur eins von beiden** | eingebaut, **20 TX / 19 RX**, teilt sich die Pins mit USB | – |
 | Waveshare 4.3B | keine freien Pins | Schraubklemme, **43 RX / 44 TX** vorbelegt | eingebaut, Schraubklemme, **15 TX / 16 RX** | – |
 | Waveshare 7" 800 × 480 | keine freien Pins | vorbelegt **16 RX / 15 TX** | eingebaut, **20 TX / 19 RX**, teilt sich die Pins mit USB | – |

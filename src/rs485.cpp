@@ -1,5 +1,6 @@
 // RS485 am Panel – siehe rs485.h. Beta: an echter Hardware noch nicht getestet.
 #include "app_config.h"
+#include "panel_pins.h"
 #include "rs485.h"
 
 #if WITH_RS485
@@ -1653,6 +1654,13 @@ void bus_apply(int bus) {
   if (lin_uses(c.uart, c.rx, c.tx) || (c.de >= 0 && lin_uses(-1, c.de, c.de))) {
     set_status(bus, tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)"));
     return;
+  }
+  {
+    std::string e = panel_pins_io_conflict({c.rx, c.tx, c.de});   // Schalter/Sensoren am Kabel, Pins des Boards
+    if (!e.empty()) {
+      set_status(bus, e);
+      return;
+    }
   }
 #if WITH_ZB_DIRECT
   // Zigbee-Modul (rundes Panel: UART2 an der Buchse J34) – nie gleichzeitig dieselbe Schnittstelle oder dieselben Pins

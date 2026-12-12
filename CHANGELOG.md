@@ -3,6 +3,27 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.38 – in Arbeit
+
+**Neu**
+- 🧩 **Waveshare ESP32-P4-WIFI6 ohne Display** *(Beta, an echter Hardware ungetestet)*: kleines P4-Board im Pico-Format
+  als Panel ohne Bildschirm – bedient über Weboberfläche, App „S.O.C. Live“, Home Assistant und Zusatzdisplays
+  (Kachel-Verteilung wie bei jedem Panel). Einrichten im Browser (WLAN „SOC-Panel-…“, Passwort `panelsat`, 4.3.2.1).
+  **WLAN lässt sich hier nicht ausschalten**; zurücksetzen ohne Display: 3 × schnell aus/ein = eigenes WLAN an, 5 × =
+  Passwörter zurück und Camp-WLAN vergessen, oder Taste BOOT 3 s / 10 s. Zigbee-Modul an GPIO 27/28 der Leiste (ab Werk
+  aus). Im Online-Flasher **ein** Eintrag mit Auswahl **Chip Rev. 3** / **Chip Rev. < 3**, je Deutsch und Englisch.
+  Wiki-Seite mit allen frei belegbaren Pins und ihrem Verhalten beim Einschalten.
+- 🔌 **Schalter am Kabel direkt am Panel** *(Beta, ungetestet)*: alles, was die GPIO-Karte eines Satelliten schaltet,
+  jetzt auch an jedem Panel – bis zu 16 Schalter: Relais (auch aktiv Low), Dimmer, Warm-/Kaltweiß, RGB, RGBW und
+  Relaisplatinen mit 74HC595 (8–32 Relais). Zustand nach dem Start je Schalter (aus/an/wie zuletzt). Erscheinen als
+  Geräte unter „Schalter“ (Kacheln, Regeln, Home Assistant, Zusatzdisplays). Weboberfläche: Einstellungen → Sensoren →
+  „Schalter am Kabel“. Ab Werk kein Schalter eingerichtet. Nicht in den Victron-Ausgaben.
+
+**Verbessert**
+- 📌 **Pins werden nicht mehr doppelt vergeben** *(Beta)*: Schalter, Sensoren am Kabel, Zigbee-Modul, RS485, CAN, LIN,
+  GPS, Modem, Meshtastic, CC1101, Hobby und Votronic prüfen beim Speichern gegeneinander und gegen die Pins des Boards;
+  die Weboberfläche nennt, wer den Pin schon nutzt.
+
 ## 0.2.37 – 2026-12-12
 
 **Neu**

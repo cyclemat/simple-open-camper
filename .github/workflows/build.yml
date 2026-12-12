@@ -83,6 +83,10 @@ jobs:
             dir: p4-sock32
             envs: waveshare-p4-4c-r1 waveshare-p4-4c-r1-en waveshare-p4-4c-r1-es waveshare-p4-4c-r1-fr
             artifact: p4-4c-r1
+          - name: Waveshare P4-WIFI6 ohne Display Rev. 1
+            dir: p4-sock32
+            envs: waveshare-p4-wifi6-r1 waveshare-p4-wifi6-r1-en
+            artifact: p4-wifi6-r1
           # Guition (Beta): 7" JC1060P470 und 10,1" JC8012P4A1 (Touch-Tabelle laedt tools/fetch_gsl3680.py)
           - name: P4 Guition 7"
             dir: p4-sock32
@@ -97,6 +101,10 @@ jobs:
             dir: p4-rund4
             envs: waveshare-p4-4c waveshare-p4-4c-en waveshare-p4-4c-es waveshare-p4-4c-fr
             artifact: p4-4c
+          - name: Waveshare P4-WIFI6 ohne Display
+            dir: p4-rund4
+            envs: waveshare-p4-wifi6 waveshare-p4-wifi6-en
+            artifact: p4-wifi6
           - name: Guition 10,1" V3
             dir: p4-rund4
             envs: guition-jc8012-r3 guition-jc8012-r3-en guition-jc8012-r3-es guition-jc8012-r3-fr

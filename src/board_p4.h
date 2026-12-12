@@ -14,11 +14,16 @@
 #ifndef P4_DEFAULT_BOARD
 #define P4_DEFAULT_BOARD "crowpanel7-v12"
 #endif
+// Firmware ohne Display (Waveshare ESP32-P4-WIFI6): nur Boards mit P4_LCD_NONE passen, bedient wird im Browser
+#ifndef P4_HEADLESS
+#define P4_HEADLESS 0
+#endif
 
+// NONE: kein Display (Bedienung nur ueber Weboberflaeche, App und Zusatzdisplays);
 // EK79007: MIPI-DSI (CrowPanel Advanced 7"/9"/10,1"); RGB: paralleles 16-Bit-RGB565 (CrowPanel Advanced 5");
 // JD9365: MIPI-DSI (Waveshare ESP32-P4-WIFI6-Touch-LCD-4C, rund 720x720);
 // JD9165: MIPI-DSI (Guition JC1060P470, 7" 1024x600) – Herstellersequenz je Board in P4BoardDef::init
-enum P4LcdDriver : uint8_t { P4_LCD_EK79007 = 1, P4_LCD_RGB = 2, P4_LCD_JD9365 = 3, P4_LCD_JD9165 = 4 };
+enum P4LcdDriver : uint8_t { P4_LCD_NONE = 0, P4_LCD_EK79007 = 1, P4_LCD_RGB = 2, P4_LCD_JD9365 = 3, P4_LCD_JD9165 = 4 };
 // GSL3680: Guition JC8012P4A1 (braucht die Firmware-Tabelle, siehe tools/fetch_gsl3680.py)
 enum P4TouchDriver : uint8_t { P4_TOUCH_GT911 = 1, P4_TOUCH_GSL3680 = 2 };
 

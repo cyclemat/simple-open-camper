@@ -78,6 +78,11 @@ ENVS = [
     ('waveshare-p4-4c-r1-en', 'p4-sock32', 'panel-waveshare-p4-4c-r1-en'),
     ('waveshare-p4-4c-r1-es', 'p4-sock32', 'panel-waveshare-p4-4c-r1-es'),
     ('waveshare-p4-4c-r1-fr', 'p4-sock32', 'panel-waveshare-p4-4c-r1-fr'),
+    # Waveshare ESP32-P4-WIFI6 ohne Display (Beta): Chip-Revision 3 aus p4-rund4/, aeltere Chips (v1.x) aus p4-sock32/
+    ('waveshare-p4-wifi6', 'p4-rund4', 'panel-waveshare-p4-wifi6'),
+    ('waveshare-p4-wifi6-en', 'p4-rund4', 'panel-waveshare-p4-wifi6-en'),
+    ('waveshare-p4-wifi6-r1', 'p4-sock32', 'panel-waveshare-p4-wifi6-r1'),
+    ('waveshare-p4-wifi6-r1-en', 'p4-sock32', 'panel-waveshare-p4-wifi6-r1-en'),
     # Guition JC1060P470 7" und JC8012P4A1 10,1" (Beta)
     ('guition-jc1060', 'p4-sock32', 'panel-guition-jc1060'),
     ('guition-jc1060-en', 'p4-sock32', 'panel-guition-jc1060-en'),

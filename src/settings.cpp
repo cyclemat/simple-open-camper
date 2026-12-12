@@ -114,6 +114,10 @@ void settings_load() {
   }
   if (g_settings.mqtt_base.isEmpty()) g_settings.mqtt_base = DEFAULT_MQTT_BASE;
   if (g_settings.net_mode > NET_OFF) g_settings.net_mode = NET_STA;
+#if UI_HEADLESS
+  // Ohne Display kaeme man mit "WLAN aus" nie wieder an das Geraet
+  if (g_settings.net_mode == NET_OFF) g_settings.net_mode = NET_STA;
+#endif
   if (g_settings.saver > SAVER_DUEL) g_settings.saver = SAVER_BLACK;
 #if UI_WEB_SETUP
   g_settings.web_mode = 0;   // ohne Einstellungsmenue am Display liesse sich das Webinterface sonst nicht mehr einschalten
@@ -128,6 +132,14 @@ void settings_load() {
     g_settings.ap_ssid = b;
     fresh = true;
   }
+#if UI_HEADLESS
+  // Ohne Display liesse sich ein Zufallspasswort nirgends ablesen: ab Werk "panelsat" wie bei den Satelliten (in der
+  // Weboberflaeche aenderbar; Mehrfach-Reset/BOOT-Taste setzt es zurueck, headless.cpp)
+  if (g_settings.ap_pass.length() < 8) {
+    g_settings.ap_pass = "panelsat";
+    fresh = true;
+  }
+#endif
   if (g_settings.ap_pass.length() < 8) {
     // Gut ablesbares Zufallspasswort (ohne 0/O, 1/l/I)
     const char *abc = "abcdefghjkmnpqrstuvwxyz23456789";

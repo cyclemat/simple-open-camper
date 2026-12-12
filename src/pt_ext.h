@@ -19,6 +19,8 @@ struct PtExt {
   // ctl liefert, was sich einstellen laesst, cmd fuehrt es aus (what siehe PointCtl in sat_proto.h). nullptr = keins.
   bool (*ctl)(SatPointKind k, uint8_t idx, PointCtl &out) = nullptr;
   bool (*cmd)(SatPointKind k, uint8_t idx, char what, const std::string &value, std::string *err) = nullptr;
+  // Farblicht (SatPoint.lt = SAT_LT_CCT/RGB/RGBW): Farbton/Saettigung bzw. Farbtemperatur (Mired), -1 = unveraendert
+  bool (*light)(uint8_t idx, int hue, int sat, int ct, std::string *err) = nullptr;
 };
 
 void pt_ext_add(const PtExt *e);                           // einmal beim Start

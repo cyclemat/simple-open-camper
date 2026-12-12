@@ -1,4 +1,5 @@
 #include "web_server.h"
+#include "panel_pins.h"
 #include "app.h"
 #include "app_config.h"
 #include "board.h"
@@ -55,6 +56,7 @@
 #include "n2k.h"           // NMEA 2000 am CAN-Bus (eigene Firmware)
 #include "cbe.h"           // E-Block CBE DS-300 (nur P4)
 #include "wsens.h"         // Sensoren am Kabel (Treiber wie am Satelliten)
+#include "pswitch.h"       // Schalter am Kabel (Relais, Dimmer, Farblicht am Panel)
 #include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
 #include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
 #include "blesens.h"       // Weitere Bluetooth-Geraete
@@ -251,6 +253,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["knob"] = (bool)UI_KNOB;
   d["ledring"] = UI_LEDRING;          // Anzahl LEDs im Ring, 0 = keiner
   d["web_setup"] = (bool)UI_WEB_SETUP; // kein Einstellungsmenue am Display: alles hier im Browser
+  d["headless"] = (bool)UI_HEADLESS;   // gar kein Display: Editor bietet "WLAN aus" nicht an
   d["lang"] = i18n_lang();   // Sprache der Oberflaeche – der Editor folgt ihr
   d["hostname"] = st.hostname;
   d["ip"] = net_ip();
@@ -333,6 +336,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["modem"] = (bool)WITH_MODEM;
   d["feat"]["cbe"] = (bool)WITH_CBE;
   d["feat"]["wsens"] = (bool)WITH_WSENS;
+  d["feat"]["pswitch"] = (bool)WITH_PSWITCH;
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
 #endif
@@ -1255,7 +1259,7 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
   }
   JsonObject n = d["net"];
   if (!n.isNull()) {
-    if (n["mode"].is<int>()) st->net_mode = constrain((int)n["mode"], 0, 3);
+    if (n["mode"].is<int>()) st->net_mode = constrain((int)n["mode"], 0, UI_HEADLESS ? 2 : 3);   // ohne Display nie "WLAN aus"
     if (n["ap_ssid"].is<const char *>() && strlen((const char *)n["ap_ssid"]) > 0)
       st->ap_ssid = String((const char *)n["ap_ssid"]).substring(0, 32);
     if (n["ap_pass"].is<const char *>()) {
@@ -2061,6 +2065,10 @@ static esp_err_t h_zbd_post(httpd_req_t *req) {
   if (d["on"].is<bool>()) {
     if (d["on"].as<bool>() && btmod_hci_claims(ZBD_RX, ZBD_TX))
       return send_err(req, "409 Conflict", tr("Der Steckplatz ist dem BT-Modul zugewiesen – erst das BT-Modul ausschalten oder andere Pins wählen"));
+    if (d["on"].as<bool>() && !zbd_enabled()) {   // Pins des Moduls frei? (Schalter/Sensoren am Kabel)
+      std::string pe = panel_pins_io_conflict({ZBD_TX, ZBD_RX});
+      if (!pe.empty()) return send_err(req, "409 Conflict", pe.c_str());
+    }
     zbd_set_enabled(d["on"].as<bool>());
   }
   if (d["permit"].is<int>()) zbd_permit(d["permit"].as<int>());
@@ -2404,6 +2412,10 @@ static esp_err_t h_hobby_post(httpd_req_t *req) {
   if (d["forget"] | false) {
     c.mac.clear();
     c.mac_type = 0;
+  }
+  if (c.uart_on) {
+    std::string pe = panel_pins_io_conflict({c.rx, c.tx});   // Schalter/Sensoren am Kabel, Pins des Boards
+    if (!pe.empty()) return send_err(req, "409 Conflict", pe.c_str());
   }
   hobby_set_cfg(c);
   return send_ok(req);
@@ -2940,6 +2952,30 @@ static esp_err_t h_ws_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_PSWITCH
+// Schalter am Kabel: GET Einstellungen, Zustaende und freie Pins des Boards; POST {switches,sr} speichert,
+// {"act":{"idx":n,"on":bool}} bzw. {"act":{"idx":n,"bri":0..100}} schaltet zum Ausprobieren
+static esp_err_t h_psw_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  pswitch_json(d.to<JsonObject>());
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_psw_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 8192, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err = d["act"].is<JsonObjectConst>() ? pswitch_action(d["act"].as<JsonObjectConst>()) : pswitch_set(d.as<JsonObjectConst>());
+  if (!err.empty()) return send_err(req, "400 Bad Request", tr(err.c_str()));
+  return send_ok(req);
+}
+#endif
+
 #if WITH_BLESENS
 // Weitere Bluetooth-Geraete: {"devs":[..],"cands":[..],"search":bool}
 static esp_err_t h_bs_get(httpd_req_t *req) {
@@ -3072,6 +3108,10 @@ static esp_err_t h_votronic_post(httpd_req_t *req) {
   if (d["forget"] | false) {
     c.mac.clear();
     c.mac_type = 0;
+  }
+  if (c.uart_on) {
+    std::string pe = panel_pins_io_conflict({c.rx});
+    if (!pe.empty()) return send_err(req, "409 Conflict", pe.c_str());
   }
   votronic_set_cfg(c);
   return send_ok(req);
@@ -3265,6 +3305,10 @@ static esp_err_t h_can_post(httpd_req_t *req) {
   }
 #endif
 #endif
+  if (c.on) {
+    std::string pe = panel_pins_io_conflict({c.tx, c.rx});
+    if (!pe.empty()) return send_err(req, "409 Conflict", pe.c_str());
+  }
   can_set_config(c);
   return send_ok(req);
 }
@@ -4389,6 +4433,10 @@ void web_start() {
 #if WITH_WSENS
   reg("/api/wsens", HTTP_GET, h_ws_get);
   reg("/api/wsens", HTTP_POST, h_ws_post);
+#endif
+#if WITH_PSWITCH
+  reg("/api/pswitch", HTTP_GET, h_psw_get);
+  reg("/api/pswitch", HTTP_POST, h_psw_post);
 #endif
 #if WITH_CBE
   reg("/api/cbe", HTTP_GET, h_cbe_get);

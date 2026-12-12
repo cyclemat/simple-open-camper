@@ -215,6 +215,19 @@ static void web_scan_loop() {
   s_web_scanning = false;
 }
 
+// Panel-WLAN zum Einrichten zuschalten (Camp-WLAN bleibt verbunden); schliesst wieder wie beim automatischen
+// Zuschalten, sobald das Camp-WLAN verbunden ist und 2 min niemand im Panel-WLAN war. Nur Geraete ohne Menue.
+void net_open_setup_ap() {
+#if UI_WEB_SETUP
+  if (s_mode != NET_STA) return;
+  s_mode = NET_APSTA;
+  s_auto_ap = true;
+  s_auto_ap_idle = 0;
+  WiFi.mode(WIFI_AP_STA);
+  start_ap();
+#endif
+}
+
 void net_loop() {
   if (s_mode == NET_OFF) return;
   web_scan_loop();
@@ -222,11 +235,7 @@ void net_loop() {
   // Camp-WLAN eingerichtet, aber 3 Minuten nicht erreichbar: Panel-WLAN zuschalten (sonst kaeme man nicht mehr an die
   // Weboberflaeche, um es zu aendern)
   if (s_mode == NET_STA && !net_connected() && millis() - s_last_ok > 180000UL) {
-    s_mode = NET_APSTA;
-    s_auto_ap = true;
-    s_auto_ap_idle = 0;
-    WiFi.mode(WIFI_AP_STA);
-    start_ap();
+    net_open_setup_ap();
     log_w("Camp-WLAN nicht erreichbar – Panel-WLAN %s zugeschaltet", g_settings.ap_ssid.c_str());
   }
   // Camp-WLAN wieder da (das Panel sucht im Hintergrund weiter): Panel-WLAN wieder schliessen, sobald 2 min niemand

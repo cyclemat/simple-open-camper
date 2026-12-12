@@ -31,6 +31,7 @@
 | **[CrowPanel Advanced 9" / 10.1"](EN-Board-CrowPanel-Advanced-7-P4)** (EC-P4-9/10.1-V1.2) | 9" / 10.1", 1024 × 600 | P4 | *beta* | like the 7", bigger screen – same firmware | not yet tested on real hardware |
 | **[CrowPanel Advanced 5"](EN-Board-CrowPanel-Advanced-5-P4)** (EC-P4-5-V1.0) | 5", 800 × 480 | P4 | *beta* | P4 headroom in a small case, built-in battery measurement, Zigbee slot | fewer tiles per page (3 × 3), not yet tested |
 | **[Round 4"](EN-Board-Waveshare-P4-4C)** (WS-P4-4C) | round, 720 × 720 | P4 | *beta* | one big round tile, P4 headroom | no Zigbee slot, no sound yet, no settings menu on the display, not yet tested |
+| **[P4 without display](EN-Board-Waveshare-P4-WIFI6)** (WS-P4-WIFI6) | – | P4 | *beta* | small and cheap, P4 headroom, 25 free GPIOs for switches/relays and sensors, Zigbee module on the header | no screen (operated via web interface, app, additional displays), Wi-Fi cannot be switched off, not yet tested |
 | **[Waveshare 7B](EN-Board-Waveshare-7B)** (WS-S3-7B) | 7", 1024 × 600 | S3 | tested | cheap, battery connector with measurement, SD card, RTC | **internal RAM is tight** – not all modules at once; image glitches possible with lots of motion; only one free UART |
 | **[Waveshare 4.3B](EN-Board-Waveshare-43B)** (WS-S3-4.3B) | 4.3", 800 × 480 | S3 | *beta* | runs directly on 7–36 V, RS485, CAN, 2 inputs and 2 outputs | tight RAM, backlight on/off only, no free pins for LIN, not yet tested |
 | **[Waveshare 7" 800 × 480](EN-Board-Waveshare-7-800)** (WS-S3-7, without B) | 7", 800 × 480 | S3 | *beta* | cheap, RS485 | tight RAM, backlight on/off only, CAN only instead of USB, no battery display, not yet tested |
@@ -55,6 +56,7 @@ only where it matters for the firmware).
 | **WS-S3-7** | Waveshare ESP32-S3-Touch-LCD-7 (7" **without B**, 800 × 480, ESP32-S3) – own firmware *(beta)* |
 | **EC-S3-1.46** | Elecrow CrowPanel 1.46" Rotary (round, ESP32-S3) |
 | **WS-P4-4C** | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (round 4", 720 × 720, ESP32-P4) – same interface as the round panel *(beta)* |
+| **WS-P4-WIFI6** | Waveshare ESP32-P4-WIFI6 (Pico format, without display, ESP32-P4) – panel without a screen *(beta)* |
 | **FN-S3-2.8** | Freenove FNK0104B "ESP32-S3 2.8inch Display" with touch (320 × 240, ESP32-S3) – full panel *(beta)* |
 | **CYD-ESP32-2.8** | "Cheap Yellow Display" ESP32-2432S028R (2.8", ESP32) – Victron display, satellite, extra display |
 

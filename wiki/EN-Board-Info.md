@@ -15,6 +15,7 @@ Anything that is only "according to the manufacturer" is marked as such – meas
 | ⭐ Elecrow CrowPanel Advanced 7" (also 9" and 10.1") | ESP32-P4 | 1024 × 600 | tested (9"/10.1" beta) | [CrowPanel Advanced 7" (P4)](EN-Board-CrowPanel-Advanced-7-P4) |
 | Elecrow CrowPanel Advanced 5" | ESP32-P4 | 800 × 480 | *beta* | [CrowPanel Advanced 5" (P4)](EN-Board-CrowPanel-Advanced-5-P4) |
 | Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (round 4") | ESP32-P4 | 720 × 720 | *beta* | [Waveshare P4 round 4"](EN-Board-Waveshare-P4-4C) |
+| Waveshare ESP32-P4-WIFI6 (Pico format, **without display**) | ESP32-P4 | – (web interface, app, additional displays) | *beta* | [Waveshare P4-WIFI6 without display](EN-Board-Waveshare-P4-WIFI6) |
 | Guition JC1060P470 (7") | ESP32-P4 | 1024 × 600 | *beta* | [Guition JC1060P470](EN-Board-Guition-JC1060P470) |
 | Guition JC8012P4A1 (10.1") | ESP32-P4 | 1280 × 800 | *beta* | [Guition JC8012P4A1](EN-Board-Guition-JC8012P4A1) |
 | Waveshare ESP32-S3-Touch-LCD-7B | ESP32-S3 | 1024 × 600 | tested | [Waveshare 7B](EN-Board-Waveshare-7B) |
@@ -39,6 +40,7 @@ Anything that is only "according to the manufacturer" is marked as such – meas
 | CrowPanel Advanced 7"/9"/10.1" (P4) | preset: UART1 socket **48 RX / 47 TX** | converter on the UART1 socket or header J7, enter the pins | external transceiver, enter free pins yourself | slot, **27 TX / 28 RX** |
 | CrowPanel Advanced 5" (P4) | preset: UART socket **48 RX / 47 TX** (DIP switch to UART) | like LIN | external transceiver, enter free pins yourself | slot, **31 TX / 32 RX** |
 | Waveshare P4 round 4" | enter the pins yourself (sockets not yet checked) | enter the pins yourself | external transceiver, enter free pins yourself | no slot |
+| Waveshare P4-WIFI6 without display | 25 free GPIOs on the header – enter the pins yourself | like LIN | external transceiver, enter free pins yourself | on the header, **27 TX / 28 RX** (off by default) |
 | Waveshare 7B | preset: UART header **15 RX / 16 TX** (switch to UART) | same header (switch to RS485) – **only one of the two** | built in, **20 TX / 19 RX**, shares the pins with USB | – |
 | Waveshare 4.3B | no free pins | screw terminal, preset **43 RX / 44 TX** | built in, screw terminal, **15 TX / 16 RX** | – |
 | Waveshare 7" 800 × 480 | no free pins | preset **16 RX / 15 TX** | built in, **20 TX / 19 RX**, shares the pins with USB | – |

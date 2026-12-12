@@ -53,6 +53,19 @@ static const P4RgbDef RGB5 = {/*pclk*/ 3, /*de*/ 2, /*hsync*/ 40, /*vsync*/ 41,
    /*C6 RST*/ 54, /*SD CMD*/ 44, /*CLK*/ 43, /*D0*/ 39, /*rgb*/ nullptr, /*stc8*/ false, /*no_vbat*/ true,     \
    /*bl_invert*/ true, /*bl_hz*/ 5000}
 
+// ---------------------------------------------------------------- Waveshare ESP32-P4-WIFI6 ohne Display (Beta, ungetestet)
+// ESP32-P4NRW32 + ESP32-C6 im Pico-Format (2 x 20 Leiste), eigene Firmware ohne Display (P4_HEADLESS). Quelle:
+// Waveshare-Schaltplan ESP32-P4-WIFI6-datasheet.pdf. C6 wie beim 4C an den Standard-Pins von esp_hosted (CLK 18,
+// CMD 19, D0..D3 14..17, Reset 54), I2C SDA 7 / SCL 8 (Codec ES8311, Kamera-/Display-Stecker, Leiste),
+// SD CMD 44 / CLK 43 / D0 39 (Pull-ups an LDO4 3,3 V, Versorgung schaltet GPIO 45 – ab Werk an, nicht angefasst).
+// Frei an der Leiste: 2-5, 7, 8, 20-33, 46-52 (Liste und Hinweise: panel_pins.cpp). GPIO 49 liegt an der Leiste ->
+// keine Akkumessung.
+#define WAVESHARE_P4_WIFI6(ID, NAME)                                                                           \
+  {ID, NAME, P4_LCD_NONE, 0, 0, 0, 0, 0.0f, 0, 0, 0, 0, 0, 0, /*lcd_rst*/ -1,                                  \
+   /*LDO MIPI*/ -1, 0, /*LDO aux (SD)*/ 4, 3300, /*bl_pwm*/ -1, /*bl_power*/ -1, false, P4_TOUCH_GT911,         \
+   /*SDA*/ 7, /*SCL*/ 8, /*INT*/ -1, /*RST*/ -1, /*C6 CLK*/ 18, /*CMD*/ 19, /*D0*/ 14, 15, 16, 17,              \
+   /*C6 RST*/ 54, /*SD CMD*/ 44, /*CLK*/ 43, /*D0*/ 39, /*rgb*/ nullptr, /*stc8*/ false, /*no_vbat*/ true}
+
 // ---------------------------------------------------------------- Guition JC1060P470 (Beta, ungetestet)
 // ESP32-P4 + ESP32-C6, 7" IPS 1024x600, MIPI-DSI 2 Lanes 750 Mbps (JD9165), Touch GT911, Licht LEDC GPIO 23.
 // Timings und Herstellersequenzen: ESPHome esphome/components/mipi_dsi/models/guition.py (Modelle "JC1060P470" und
@@ -231,6 +244,7 @@ const P4BoardDef P4_BOARDS[] = {
                 false, false, 10000),
     GUITION8012("guition-jc8012-v1", "Guition JC8012P4A1 10,1\" (V1)", 1000, 60.0f, 8, JD9365_JC8012_V1, true),
     GUITION8012("guition-jc8012-v2", "Guition JC8012P4A1 10,1\" (V2)", 1500, 70.0f, 10, JD9365_JC8012_V2, false),
+    WAVESHARE_P4_WIFI6("waveshare-p4-wifi6", "Waveshare ESP32-P4-WIFI6 (ohne Display)"),
     // Weitere P4-Boards hier anfuegen (gleiche Chip-Revision -> kein Framework-Neubau noetig)
 };
 const size_t P4_BOARD_COUNT = sizeof(P4_BOARDS) / sizeof(P4_BOARDS[0]);
@@ -257,6 +271,9 @@ const P4BoardDef &p4_board() {
 }
 
 bool p4_board_fits(const P4BoardDef &b) {   // gedrehte Panels: Oberflaeche quer
+  // Firmware ohne Display nur fuer Boards ohne Display – und umgekehrt
+  if ((b.lcd == P4_LCD_NONE) != (bool)P4_HEADLESS) return false;
+  if (b.lcd == P4_LCD_NONE) return true;
   bool r = b.rot == 90 || b.rot == 270;
   return (r ? b.v_res : b.h_res) == LCD_H_RES && (r ? b.h_res : b.v_res) == LCD_V_RES;
 }

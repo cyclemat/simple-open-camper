@@ -39,7 +39,14 @@ static bool sat_i2c_begin(int sda, int scl) {
 #endif
 }
 static bool sat_io_mpu_pins(int &, int &) { return false; }
-static String sat_io_pin_owner(int) { return ""; }
+// Panel: Belegung und freie Pins des Boards aus panel_pins (Schalter am Kabel, RS485, LIN, Zigbee …)
+#include "../panel_pins.h"
+static String sat_io_pin_owner(int pin) {
+  std::string e = panel_pin_check(pin, "Sensoren", "Sensor", false, false);
+  if (e.empty()) return "";
+  std::string o = panel_pin_owner(pin, "Sensoren");
+  return (o.empty() ? std::string("an diesem Board nicht frei") : o).c_str();
+}
 #endif
 
 // Einzelne Typen im Build abschalten (satellite/platformio.ini, [sensors]) – abgeschaltete fehlen auch in der Auswahl
@@ -1538,8 +1545,14 @@ String validate(const All &a) {
   }
 #if !SAT_OLED
   if (any_i2c(a) && !sat_io_mpu_pins(ms, mc)) {   // eigene I2C-Pins (ohne MPU-6050)
+#if PANEL_SATELLITE
     use(a.sda >= 0 ? a.sda : SDA, "Sensoren I²C SDA", true, false);
     use(a.scl >= 0 ? a.scl : SCL, "Sensoren I²C SCL", true, false);
+#else
+    // Panel: ohne eigene Pins der I2C-Bus des Boards (kein GPIO zu pruefen)
+    if (a.sda >= 0) use(a.sda, "Sensoren I²C SDA", true, false);
+    if (a.scl >= 0) use(a.scl, "Sensoren I²C SCL", true, false);
+#endif
   }
 #endif
   return err;
@@ -1905,6 +1918,10 @@ void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)
     String n = c.name.length() ? c.name : "Sensor " + String(i + 1);
     f(c.p1, n, true, c.type == ST_OHM);
     f(c.p2, n, true, false);
+#if SENS_PANEL_IO
+    if (c.type == ST_PROBE && c.mode != 2)
+      for (int k = 0; k < SENS_PROBES; k++) f(c.pins[k], n + " Sonde " + String(k + 1), true, false);
+#endif
   }
 #if !SAT_OLED
   int ms, mc;

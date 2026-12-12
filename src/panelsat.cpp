@@ -1458,6 +1458,13 @@ bool panelsat_dim(const std::string &key, int pct, std::string *err) {
 
 bool panelsat_light(const std::string &key, int hue, int sat, int ct, std::string *err) {
   {
+    std::string rest;
+    SatPointKind k;
+    uint8_t idx;
+    const PtExt *e = px_of(key, &rest);   // z. B. Schalter am Kabel (pswitch.h)
+    if (e && e->light && sat_point_parse(rest, k, idx) && k == SP_SWITCH) return e->light(idx, hue, sat, ct, err);
+  }
+  {
     SatPointKind k;
     uint8_t idx;
     int src = mq_parse(key, k, idx);

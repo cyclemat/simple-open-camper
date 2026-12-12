@@ -12,6 +12,7 @@ struct WifiNet {
 void net_begin();
 void net_loop();
 void net_reconnect();                // nach Aenderung von g_settings.wifi_*
+void net_open_setup_ap();            // Geraete ohne Menue (UI_WEB_SETUP): Panel-WLAN jetzt zuschalten (Mehrfach-Reset, BOOT)
 uint8_t net_mode();                  // NetMode beim Start (Wechsel erfordert Neustart)
 
 // Camp-WLAN (Station)

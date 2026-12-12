@@ -89,6 +89,30 @@ Senden kommen später** auf dieser Grundlage.
 - Ab Werk aus; Diagnose über den seriellen Befehl `cc1101`. Details:
   [docs/protokolle/cc1101.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cc1101.md).
 
+## Schalter am Kabel direkt am Panel *(ab 0.2.38, Beta, ungetestet)*
+
+Alles, was die GPIO-Karte eines Satelliten schaltet, geht jetzt auch direkt am Panel: **Einstellungen → Sensoren →
+Schalter am Kabel** → „+ Schalter“ (bis zu **16 Schalter**). Jeder Schalter erscheint als Gerät unter **„Schalter“** –
+als Kachel, in Regeln, in Home Assistant und auf Zusatzdisplays.
+
+| Art | Anschluss |
+|---|---|
+| **Schalter / Relais** (an/aus), auch „aktiv Low“ für die üblichen Relaismodule | ein GPIO oder ein Relais der 74HC595-Platine |
+| **Dimmer** (PWM, Helligkeit quadratisch wie am Satelliten) | ein GPIO |
+| **Warm-/Kaltweiß** · **RGB** · **RGBW** | 2 / 3 / 4 GPIOs (PWM) |
+| **Relaisplatine mit 74HC595** (8, 16, 24 oder 32 Relais) | DATA, CLK, LATCH und optional OE |
+
+- Die **Pin-Auswahl** zeigt nur Pins, die am Board frei sind, mit Hinweis (z. B. „Leiste links“) – ⚠ = beim Start High
+  oder Startpin. Pins, die schon ein anderes Modul nutzt (Sensoren, Zigbee, RS485, CAN, LIN, GPS …), sind gesperrt; das
+  Panel nimmt keinen Pin doppelt.
+- **Nach dem Start** je Schalter: aus (ab Werk), an oder wie zuletzt. Bis die Firmware läuft (etwa 1–2 s), sind die
+  meisten Pins offen – für Relais einen Pull-down (bzw. bei aktiv Low einen Pull-up) vorsehen. Einzelheiten am Beispiel
+  des [Waveshare ESP32-P4-WIFI6](Board-Waveshare-P4-WIFI6#was-passiert-beim-einschalten-unbestimmte-zustände).
+- Dimmer und Farblichter brauchen echte GPIOs; zusammen höchstens so viele PWM-Kanäle, wie die Karte anzeigt (P4: 7,
+  ohne Display 8).
+- Ab Werk ist kein Schalter eingerichtet – kein Pin wird angefasst. In allen Panels außer den Victron-Ausgaben. Auf
+  Panels mit Display sind nur wenige Pins frei – siehe die Seite des Boards.
+
 ## Sensoren per Kabel (über einen Satelliten)
 
 Temperaturfühler, Tanksonden, Kontakte, Analogwerte und der Lagesensor für die Wasserwaage können auch an einem

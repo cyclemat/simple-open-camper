@@ -87,6 +87,30 @@ later** on this basis.
 - Off by default; diagnostics via the serial command `cc1101`. Details (German):
   [docs/protokolle/cc1101.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cc1101.md).
 
+## Wired switches directly on the panel *(from 0.2.38, beta, untested)*
+
+Everything the GPIO card of a satellite switches now also works directly on the panel: **Settings → Sensors → Wired
+switches** → “+ Switch” (up to **16 switches**). Each switch appears as a device under **“Switch”** – as a tile, in
+rules, in Home Assistant and on additional displays.
+
+| Kind | Connection |
+|---|---|
+| **Switch / relay** (on/off), also “active low” for the common relay modules | one GPIO or one relay of the 74HC595 board |
+| **Dimmer** (PWM, quadratic brightness as on the satellite) | one GPIO |
+| **Warm/cold white** · **RGB** · **RGBW** | 2 / 3 / 4 GPIOs (PWM) |
+| **Relay board with 74HC595** (8, 16, 24 or 32 relays) | DATA, CLK, LATCH and optionally OE |
+
+- The **pin selection** only offers pins that are free on the board, with a note (e.g. “left header”) – ⚠ = high at
+  start or strapping pin. Pins already used by another module (sensors, Zigbee, RS485, CAN, LIN, GPS …) are locked; the
+  panel never assigns a pin twice.
+- **After start-up** per switch: off (default), on or as before. Until the firmware runs (about 1–2 s) most pins are
+  floating – add a pull-down for relays (or a pull-up for active low). Details using the example of the
+  [Waveshare ESP32-P4-WIFI6](EN-Board-Waveshare-P4-WIFI6#what-happens-at-power-on-undefined-states).
+- Dimmers and colour lights need real GPIOs; in total at most as many PWM channels as the card shows (P4: 7, without
+  display 8).
+- No switch is set up by default – no pin is touched. In all panels except the Victron editions. Panels with a display
+  have only few free pins – see the board's page.
+
 ## Wired sensors (via a satellite)
 
 Temperature sensors, tank probes, contacts, analog values and the tilt sensor for the spirit level can also be connected
