@@ -5,7 +5,7 @@ Firmware `crowpanel-p4` (folder `p4/`), in the [online flasher](https://cyclemat
 "CrowPanel Advanced 7"" · Where to buy: [7"](https://link.amazon/B04j2pDnV) · [9"](https://link.amazon/B08MuMOni) ·
 [10.1"](https://link.amazon/B01JFBGPf) (Amazon)
 
-[← Board info](EN-Board-Info)
+[← Board info](EN-Board-Info) · 🖨️ [3D-printed front plate](EN-3D-Print)
 
 ## Specs
 

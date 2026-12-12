@@ -16,6 +16,8 @@ stehen oben in der Datei. In OpenSCAD mit *Fenster → Customizer* bequem einste
 **Drucken:** CYD-Platte mit der Sichtseite nach oben, Elecrow-Platten mit der Sichtseite nach unten (Abstandshalter
 zeigen nach oben). PLA oder PETG; die Kernlöcher (2,6 mm) sind für M3 selbstschneidend ausgelegt.
 
+Anleitung im Wiki: [3D-Druck](https://github.com/cyclemat/simple-open-camper/wiki/3D-Druck) · [3D print](https://github.com/cyclemat/simple-open-camper/wiki/EN-3D-Print)
+
 *(Beta)* Die Maße stammen aus Datenblättern bzw. Elecrows Platinen- und STEP-Daten. Noch nicht jede Platte ist gedruckt
 und mit dem echten Panel geprüft – vor dem Einbau ins Möbel bitte einen Probedruck machen. Rückmeldungen gern als
 Issue oder im Discord.

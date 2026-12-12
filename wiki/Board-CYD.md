@@ -3,7 +3,7 @@
 Kürzel **CYD-ESP32-2.8** · Stand: **getestet** · kein Panel, sondern **Victron-Display**, **Satellit mit Anzeige** oder
 **Zusatzdisplay**
 
-[← Board-Infos](Board-Infos)
+[← Board-Infos](Board-Infos) · 🖨️ [Frontplatte zum Drucken](3D-Druck)
 
 ## Steckbrief
 

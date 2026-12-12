@@ -3,7 +3,7 @@
 Code **CYD-ESP32-2.8** · Status: **tested** · not a panel but a **Victron display**, **satellite with display** or
 **extra display**
 
-[← Board info](EN-Board-Info)
+[← Board info](EN-Board-Info) · 🖨️ [3D-printed front plate](EN-3D-Print)
 
 ## Specs
 

@@ -176,6 +176,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
 ### Anschließen
 - [Kabelanschlüsse (LIN, CI-BUS, Zigbee-Modul)](Kabelanschluesse)
 - [Sensoren am Satelliten (mit Bildern)](Satelliten-Anschliessen)
+- [3D-Druck: Frontplatten für den Einbau](3D-Druck)
 
 ### Bedienen und Fernzugriff
 - [App „S.O.C. Live“ (Android)](App)
