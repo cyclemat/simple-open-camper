@@ -3,6 +3,7 @@
 #include "notify.h"
 #include "debug_cmd.h"
 #include <Arduino.h>
+#include <WiFi.h>
 #include <ctype.h>
 #include <stdarg.h>
 #include <string>
@@ -48,8 +49,11 @@
 #endif
 
 
-static char s_line[32];
+// Befehlszeile: s_line kleingeschrieben (Befehle), s_raw wie getippt (WLAN-Name/-Passwort fuer "wifi").
+// 112 Zeichen reichen fuer "wifi "<32 Zeichen SSID>" <63 Zeichen Passwort>".
+static char s_line[112], s_raw[112];
 static uint8_t s_len = 0;
+static bool s_wifi_scan = false;   // "wifi scan" laeuft: Ergebnis in debug_poll() ausgeben
 
 // ---------------------------------------------------------------- Speicher nach jedem Startschritt
 struct Mark {
@@ -324,6 +328,121 @@ std::string debug_sockets(int *used, int *tcp, int *udp, bool list) {
   return out;
 }
 
+// ---------------------------------------------------------------- WLAN ueber die serielle Konsole einrichten
+// Fuer Geraete ohne Display (z. B. Waveshare P4-WIFI6) oder wenn die Weboberflaeche nicht erreichbar ist.
+// Laeuft im Haupt-Task (debug_poll aus loop) -> settings_apply ist hier erlaubt. Das Passwort wird nie ausgegeben.
+static const char *net_mode_text(uint8_t m) {
+  switch (m) {
+    case NET_STA: return "Netzwerk (Camp-WLAN)";
+    case NET_AP: return "Router (eigenes WLAN)";
+    case NET_APSTA: return "Kombi (eigenes WLAN + Camp-WLAN)";
+    default: return "WLAN aus";
+  }
+}
+
+static void wifi_status() {
+  Settings st = settings_copy();
+  log_printf("WLAN-Betriebsart: %s\n", net_mode_text(net_mode()));
+  if (st.wifi_ssid.isEmpty()) log_printf("Camp-WLAN: nicht eingerichtet\n");
+  else log_printf("Camp-WLAN: \"%s\" (Passwort %s)\n", st.wifi_ssid.c_str(), st.wifi_pass.isEmpty() ? "keins" : "gespeichert");
+  if (net_connected())
+    log_printf("Verbunden mit \"%s\", Adresse %s, Signal %d dBm\n", net_ssid().c_str(), net_ip().c_str(), net_rssi());
+  else log_printf("Nicht verbunden: %s\n", net_status_text());
+  if (net_ap_active()) log_printf("Panel-WLAN an: \"%s\", Adresse %s, %d Teilnehmer\n", WiFi.softAPSSID().c_str(), net_ap_ip().c_str(), net_ap_clients());
+  log_printf("Weboberflaeche: http://%s  bzw.  http://%s.local\n", net_editor_ip().c_str(), st.hostname.c_str());
+}
+
+static void wifi_help() {
+  log_printf("WLAN einrichten:\n"
+             "  wifi                      Stand anzeigen\n"
+             "  wifi scan                 WLAN-Netze in der Naehe auflisten\n"
+             "  wifi <Name> <Passwort>    mit diesem WLAN verbinden (Name mit Leerzeichen in \"...\")\n"
+             "  wifi <Name>               offenes WLAN ohne Passwort\n"
+             "  wifi delete               Camp-WLAN loeschen\n");
+}
+
+static void wifi_cmd(const char *a) {   // a = Text nach "wifi", wie getippt
+  while (*a == ' ') a++;
+  if (!*a) return wifi_status();
+  if (!strcasecmp(a, "?") || !strcasecmp(a, "hilfe") || !strcasecmp(a, "help")) return wifi_help();
+  if (!strcasecmp(a, "scan")) {
+    if (net_mode() == NET_OFF) {
+      log_printf("WLAN ist aus - erst mit \"wifi <Name> <Passwort>\" einrichten (startet neu).\n");
+      return;
+    }
+    net_web_scan_request();
+    s_wifi_scan = true;
+    log_printf("Suche WLAN-Netze ...\n");
+    return;
+  }
+  if (!strcasecmp(a, "delete")) {
+    Settings st = settings_copy();
+    st.wifi_ssid = "";
+    st.wifi_pass = "";
+    settings_apply(st);
+    net_reconnect();
+    log_printf("Camp-WLAN geloescht.%s\n", UI_HEADLESS ? " Nach dem naechsten Neustart oeffnet sich das Panel-WLAN zum Einrichten." : "");
+    return;
+  }
+  // Name: in Anfuehrungszeichen (darf Leerzeichen enthalten) oder bis zum ersten Leerzeichen
+  String ssid, pass;
+  if (*a == '"') {
+    const char *e = strchr(a + 1, '"');
+    if (!e) {
+      log_printf("Schliessendes \" fehlt. Beispiel: wifi \"Mein WLAN\" geheim123\n");
+      return;
+    }
+    ssid = String(a + 1).substring(0, e - a - 1);
+    a = e + 1;
+  } else {
+    const char *e = strchr(a, ' ');
+    ssid = e ? String(a).substring(0, e - a) : String(a);
+    a = e ? e : a + strlen(a);
+  }
+  while (*a == ' ') a++;
+  pass = a;   // Rest der Zeile (darf Leerzeichen enthalten)
+  while (pass.endsWith(" ")) pass.remove(pass.length() - 1);
+  if (ssid.isEmpty() || ssid.length() > 32) {
+    log_printf("WLAN-Name fehlt oder ist laenger als 32 Zeichen.\n");
+    return;
+  }
+  if (!pass.isEmpty() && (pass.length() < 8 || pass.length() > 63)) {
+    log_printf("Das WLAN-Passwort muss 8 bis 63 Zeichen haben (oder leer bei offenem WLAN).\n");
+    return;
+  }
+  Settings st = settings_copy();
+  st.wifi_ssid = ssid;
+  st.wifi_pass = pass;
+  // Ohne Camp-WLAN-Teil (Router-Modus oder WLAN aus) die Betriebsart umstellen - wirkt erst nach einem Neustart
+  uint8_t old = st.net_mode;
+  if (old == NET_OFF) st.net_mode = NET_STA;
+  else if (old == NET_AP) st.net_mode = NET_APSTA;
+  settings_apply(st);
+  log_printf("Camp-WLAN \"%s\" gespeichert (Passwort %s).\n", ssid.c_str(), pass.isEmpty() ? "keins" : "gespeichert, wird nicht angezeigt");
+  if (st.net_mode != old) {
+    log_printf("Betriebsart jetzt %s - Neustart ...\n", net_mode_text(st.net_mode));
+    delay(300);
+    ESP.restart();
+  }
+  net_reconnect();
+  log_printf("Verbinde ... mit \"wifi\" nach einigen Sekunden den Stand und die Adresse abfragen.\n");
+}
+
+static void wifi_scan_poll() {
+  if (!s_wifi_scan) return;
+  std::vector<WifiNet> nets;
+  bool failed = false;
+  if (!net_web_scan_result(nets, failed)) return;
+  s_wifi_scan = false;
+  if (failed) {
+    log_printf("WLAN-Suche fehlgeschlagen - bitte noch einmal versuchen.\n");
+    return;
+  }
+  log_printf("%u WLAN-Netze gefunden:\n", (unsigned)nets.size());
+  for (auto &n : nets) log_printf("  %4d dBm  %s  \"%s\"\n", n.rssi, n.secure ? "gesichert" : "offen    ", n.ssid.c_str());
+  log_printf("Verbinden: wifi \"<Name>\" <Passwort>\n");
+}
+
 static void run(const char *cmd) {
   if (!strcmp(cmd, "debug") || !strcmp(cmd, "info") || !strcmp(cmd, "ram") || !strcmp(cmd, "status")) {
     print_info();
@@ -481,6 +600,8 @@ static void run(const char *cmd) {
     inetbox_debug();
   } else if (!strcmp(cmd, "renogy scan")) {   // Renogy: Registerbereiche roh ins Debug-Log (Powerstation zuordnen)
     bms_renogy_scan();
+  } else if (!strcmp(cmd, "wifi") || !strncmp(cmd, "wifi ", 5) || !strcmp(cmd, "wlan") || !strncmp(cmd, "wlan ", 5)) {
+    wifi_cmd(s_raw + 4);   // wie getippt (Gross-/Kleinschreibung von WLAN-Name und Passwort bleibt)
   } else if (!strcmp(cmd, "webpw")) {
     web_password_reset();
     log_printf("Zugangspasswort der Weboberflaeche ist wieder \"panelsat\" - beim naechsten Oeffnen ein neues festlegen.\n");
@@ -489,7 +610,7 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s, btmod [debug 0|1|2], webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s\n",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
@@ -510,10 +631,12 @@ static void feed(char c) {
   if (c == '\r' || c == '\n') {
     if (s_len) {
       s_line[s_len] = 0;
+      s_raw[s_len] = 0;
       s_len = 0;
       run(s_line);
     }
   } else if (s_len < sizeof(s_line) - 1 && (uint8_t)c >= ' ') {
+    s_raw[s_len] = c;
     s_line[s_len++] = tolower((unsigned char)c);
   }
 }
@@ -530,6 +653,7 @@ void debug_poll() {
     s_src = 1;
     feed((char)Serial.read());
   }   // UART0 (Stiftleiste / USB-Seriell-Wandler)
+  wifi_scan_poll();
   // Debug-Log an: einmal gut 60 s nach dem Start (WLAN, MQTT, Bluetooth laufen dann) Startschritte und Tasks ins Log –
   // zeigt ohne serielles Kabel, wohin der interne RAM geht (Issue #9). Spaeter eingeschaltet: einmal danach.
   static bool s_mem_done = false, s_was_on = false;

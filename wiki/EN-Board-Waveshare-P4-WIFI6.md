@@ -37,6 +37,40 @@ On top of that **wired switches** and **wired sensors** directly on the pin head
 3. Set the access password for the web interface (factory default `panelsat`) and enter the camp Wi-Fi. After that the
    board is reachable under its address in the camp Wi-Fi.
 
+### How do I find the board afterwards?
+
+Without a display the board cannot show its address. To find it in the camp Wi-Fi:
+
+- Open **http://soc-panel.local** in the browser (or your own device name + `.local` if changed) – works on PC, Mac,
+  iPhone and most Android phones.
+- Look for “soc-panel” in the **router's device list** (e.g. FRITZ!Box: Home Network → Network) and read the address
+  there. Tip: enable “always assign the same IP address” in the router.
+- Over the **USB cable** (next section): the command `wifi` shows the address.
+- If you cannot find it at all: switch off and on 3 times in quick succession – the own Wi-Fi “SOC-Panel-…” is back
+  (**http://4.3.2.1**).
+
+### Set up Wi-Fi over the USB cable *(from 0.2.38, beta)*
+
+If you have no phone at hand or want to change the camp Wi-Fi, you can also set up Wi-Fi over the serial console:
+connect the board via **USB-C** to the PC, open a serial terminal (e.g. the monitor in VS Code/PlatformIO, PuTTY,
+Arduino Serial Monitor) at **115200 baud**, line ending “newline”. Then type:
+
+| Command | Effect |
+|---|---|
+| `wifi` | status: mode, configured Wi-Fi, connected?, **IP address**, signal, own Wi-Fi, address of the web interface |
+| `wifi scan` | list Wi-Fi networks nearby (name, signal, secured/open) |
+| `wifi MyWifi secret123` | connect to the Wi-Fi “MyWifi” with password “secret123” |
+| `wifi "My Wifi" secret123` | put Wi-Fi names with spaces in quotes |
+| `wifi MyWifi` | open Wi-Fi without password |
+| `wifi delete` | delete the configured Wi-Fi |
+| `wifi ?` | this help |
+
+Upper/lower case of name and password are kept; the password is never shown. After a few seconds check with `wifi`
+whether the connection is up and which address the board got. The command exists on all panels, not only on this
+one. The console replies in German.
+
+> Note: some terminals restart the board when opening the port (DTR/RTS). That does no harm – wait a moment, then type.
+
 **Wi-Fi cannot be switched off on this device** (without a display you could never reach it again). If the camp Wi-Fi
 is not reachable for 3 minutes, the board's own Wi-Fi comes back on by itself.
 

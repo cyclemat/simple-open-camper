@@ -18,6 +18,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Relaisplatinen mit 74HC595 (8–32 Relais). Zustand nach dem Start je Schalter (aus/an/wie zuletzt). Erscheinen als
   Geräte unter „Schalter“ (Kacheln, Regeln, Home Assistant, Zusatzdisplays). Weboberfläche: Einstellungen → Sensoren →
   „Schalter am Kabel“. Ab Werk kein Schalter eingerichtet. Nicht in den Victron-Ausgaben.
+- 📶 **WLAN über das USB-Kabel einrichten** *(Beta, ungetestet)*: neuer serieller Befehl `wifi` in allen Panels –
+  `wifi` zeigt Stand und IP-Adresse, `wifi scan` listet Netze, `wifi <Name> <Passwort>` verbindet (Namen mit
+  Leerzeichen in „…“), `wifi delete` löscht. Passwort wird nie angezeigt. Gedacht vor allem für Panels ohne Display.
 
 **Verbessert**
 - 📌 **Pins werden nicht mehr doppelt vergeben** *(Beta)*: Schalter, Sensoren am Kabel, Zigbee-Modul, RS485, CAN, LIN,

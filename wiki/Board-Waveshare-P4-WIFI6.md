@@ -37,6 +37,40 @@ Dazu **Schalter am Kabel** und **Sensoren am Kabel** direkt an der Stiftleiste �
 3. Zugangspasswort für die Weboberfläche festlegen (ab Werk `panelsat`), Camp-WLAN eintragen. Danach ist das Board
    unter seiner Adresse im Camp-WLAN erreichbar.
 
+### Wo finde ich das Board danach?
+
+Ohne Display zeigt das Board seine Adresse nicht an. So findet man es im Camp-WLAN:
+
+- **http://soc-panel.local** im Browser (bzw. der eigene Gerätename + `.local`, falls geändert) – klappt an PC, Mac,
+  iPhone und den meisten Android-Handys.
+- In der **Geräteliste des Routers** nach „soc-panel“ suchen (z. B. FRITZ!Box: Heimnetz → Netzwerk) und die Adresse
+  dort ablesen. Tipp: im Router „immer dieselbe IP-Adresse zuweisen“ einschalten.
+- Über das **USB-Kabel** (nächster Abschnitt): der Befehl `wifi` zeigt die Adresse.
+- Findet man es gar nicht: 3-mal schnell aus- und einschalten – dann ist das eigene WLAN „SOC-Panel-…“ wieder da
+  (**http://4.3.2.1**).
+
+### WLAN über das USB-Kabel einrichten *(ab 0.2.38, Beta)*
+
+Wer kein Handy zur Hand hat oder das Camp-WLAN ändern will, kann das WLAN auch über die serielle Konsole einrichten:
+Board per **USB-C** an den PC, ein serielles Terminal öffnen (z. B. der Monitor in VS Code/PlatformIO, PuTTY, Arduino
+Serial Monitor) mit **115200 Baud**, Zeilenende „Neue Zeile“. Dann eintippen:
+
+| Befehl | Wirkung |
+|---|---|
+| `wifi` | Stand: Betriebsart, eingetragenes WLAN, verbunden?, **IP-Adresse**, Signal, eigenes WLAN, Adresse der Weboberfläche |
+| `wifi scan` | WLAN-Netze in der Nähe auflisten (Name, Signal, gesichert/offen) |
+| `wifi MeinWLAN geheim123` | mit dem WLAN „MeinWLAN“ und Passwort „geheim123“ verbinden |
+| `wifi "Mein WLAN" geheim123` | WLAN-Name mit Leerzeichen in Anführungszeichen setzen |
+| `wifi MeinWLAN` | offenes WLAN ohne Passwort |
+| `wifi delete` | eingetragenes WLAN löschen |
+| `wifi ?` | diese Hilfe |
+
+Groß-/Kleinschreibung von Name und Passwort bleibt erhalten; das Passwort wird nie angezeigt. Nach ein paar Sekunden
+mit `wifi` nachsehen, ob die Verbindung steht und welche Adresse das Board bekommen hat. Den Befehl gibt es in allen
+Panels, nicht nur in diesem.
+
+> Hinweis: Manche Terminals starten das Board beim Öffnen neu (DTR/RTS). Das schadet nicht – kurz warten, dann tippen.
+
 **WLAN lässt sich bei diesem Gerät nicht ausschalten** (ohne Display käme man sonst nie wieder heran). Ist das
 Camp-WLAN 3 Minuten nicht erreichbar, geht das eigene WLAN von selbst wieder an.
 
