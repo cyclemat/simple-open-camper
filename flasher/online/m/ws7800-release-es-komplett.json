@@ -1,1 +1,1 @@
-{"name": "Waveshare 7\" mit 800 \u00d7 480 (ohne B, Beta)", "version": "0.2.36", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "../../../release/panel-waveshare-7-800-es.bin", "offset": 0}]}]}
+{"name": "Waveshare 7\" mit 800 \u00d7 480 (ohne B, Beta)", "version": "0.2.37", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "../../../release/panel-waveshare-7-800-es.bin", "offset": 0}]}]}
