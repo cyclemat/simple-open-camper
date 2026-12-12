@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.39 – in Arbeit
+## 0.2.39 – 2026-12-12
 
 **Neu**
 - 🖨️ **3D-Druck: Frontplatten** *(Beta, noch nicht alle gedruckt/geprüft)*: neuer Ordner `3d-print/` mit STL- und
