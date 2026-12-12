@@ -53,6 +53,8 @@ struct SensScale {
 };
 // Steckplatz zu einem Wert-Punkt "analog<idx>" der Sensoren am Kabel (-1 = kein Sensorwert)
 inline int sat_sens_slot_of(uint8_t idx) { return idx > SENS_IDX_BASE ? (idx - SENS_IDX_BASE - 1) / 4 : -1; }
+// Steckplatz zu einem Tank-Punkt "tank<idx>" der Sensoren am Kabel (-1 = keiner)
+inline int sat_sens_tank_slot_of(uint8_t idx) { return idx > SENS_TANK_BASE ? idx - SENS_TANK_BASE - 1 : -1; }
 
 #if SAT_SENS
 void sat_sens_begin();
@@ -66,6 +68,10 @@ bool sat_sens_scale(int slot, SensScale &out);       // false = in diesem Steckp
 // Flasche gewechselt bzw. Groesse geaendert: cap = Fuellmenge (kg). from_full = neue Flasche ist voll -> Leergewicht
 // aus dem jetzt gemessenen Gewicht; sonst tare = Leergewicht (kg, < 0 = bisheriges behalten). "" = gespeichert.
 String sat_sens_bottle(int slot, float cap, float tare, bool from_full);
+// Wassertank aus dem Durchflusszaehler (Tankgroesse > 0): Groesse und Inhalt in l; false = kein solcher Zaehler.
+bool sat_sens_tank(int slot, float *size, float *liters);
+// how "fill" = Tank voll, "add" = l nachgefuellt, "setl" = Inhalt l. "" = gespeichert, sonst Fehlertext.
+String sat_sens_water(int slot, const char *how, float l);
 // Belegte GPIOs (fuer die Pruefung in sat_io): pin, Bezeichnung, braucht Ausgang, braucht Analog
 void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &f);
 bool sat_sens_any();                                 // mindestens ein Sensor eingerichtet
@@ -95,5 +101,7 @@ inline String sat_sens_set(JsonObjectConst) { return "Diese Firmware hat keine Z
 inline String sat_sens_action(JsonObjectConst) { return "Diese Firmware hat keine Zusatzsensoren"; }
 inline bool sat_sens_scale(int, SensScale &) { return false; }
 inline String sat_sens_bottle(int, float, float, bool) { return "Diese Firmware hat keine Zusatzsensoren"; }
+inline bool sat_sens_tank(int, float *, float *) { return false; }
+inline String sat_sens_water(int, const char *, float) { return "Diese Firmware hat keine Zusatzsensoren"; }
 inline void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &) {}
 #endif

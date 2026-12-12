@@ -215,7 +215,7 @@ void defaults(Cfg &c) {
     case ST_INA226: c.a = 100; break;                 // Shunt in Milliohm (Module: R100 = 0,1 Ohm)
     case ST_HX711: c.a = 21000; c.d = 11; break;      // Zaehlwerte je kg (grob, kalibrieren!), Inhalt voll (kg)
     case ST_US: c.a = 25; c.b = 100; break;           // Abstand bei voll / leer (cm)
-    case ST_FLOW: c.a = 450; break;                   // Impulse je Liter (YF-S201)
+    case ST_FLOW: c.a = 450; break;                   // Impulse je Liter (YF-S201); b = Tankgroesse in l (0 = nur zaehlen)
     case ST_OHM: c.a = 330; c.b = 240; c.c = 33; break;   // Vorwiderstand, Ohm bei leer, Ohm bei voll (EU-Geber)
     case ST_ADS1115: c.a = c.b = c.c = c.d = 1; break;     // Faktor je Kanal A0–A3 (Spannungsteiler), 0 = Kanal aus
     case ST_DS18B20: c.b = 1; break;                       // a = Korrektur (°C), b = Zahl der Fuehler (1..4)
@@ -1091,8 +1091,16 @@ volatile uint32_t s_pulses[SAT_SENS_MAX];
 double s_liters[SAT_SENS_MAX];          // gesamt (in NVS gesichert)
 uint32_t s_flow_last[SAT_SENS_MAX], s_flow_ms[SAT_SENS_MAX];
 double s_saved[SAT_SENS_MAX];
+// Wassertank (Tankgroesse c.b > 0): Inhalt in l, zaehlt mit dem Durchfluss herunter (in NVS gesichert, < 0 = unbekannt)
+double s_tank[SAT_SENS_MAX], s_tsaved[SAT_SENS_MAX];
 uint32_t s_save_ms = 0;
 void IRAM_ATTR flow_isr(void *arg) { s_pulses[(uintptr_t)arg]++; }
+void tank_values(int i, const Cfg &c, State &s) {
+  if (c.b <= 0) return;
+  if (s_tank[i] < 0 || s_tank[i] > c.b) s_tank[i] = c.b;   // unbekannt (gerade eingeschaltet) -> voll annehmen
+  s.v[2] = s_tank[i];
+  s.v[3] = s_tank[i] / c.b * 100;
+}
 bool flow_read(int i, const Cfg &c, State &s) {
   uint32_t now = millis(), p = s_pulses[i], dp = p - s_flow_last[i];
   float ppl = c.a > 0 ? c.a : 450;
@@ -1102,6 +1110,8 @@ bool flow_read(int i, const Cfg &c, State &s) {
   s_liters[i] += dp / ppl;
   s.v[0] = dt > 0 ? dp / ppl / dt : 0;   // l/min
   s.v[1] = s_liters[i];
+  if (c.b > 0 && s_tank[i] >= 0) s_tank[i] = std::max(0.0, s_tank[i] - dp / ppl);
+  tank_values(i, c, s);
   s.ok = true;
   return true;
 }
@@ -1111,11 +1121,13 @@ void flow_save(bool force) {
   Preferences p;
   bool open = false;
   for (int i = 0; i < SAT_SENS_MAX; i++) {
-    if (s_all.s[i].type != ST_FLOW || fabs(s_liters[i] - s_saved[i]) < 0.05) continue;
+    if (s_all.s[i].type != ST_FLOW || (fabs(s_liters[i] - s_saved[i]) < 0.05 && fabs(s_tank[i] - s_tsaved[i]) < 0.05)) continue;
     if (!open) open = p.begin("satsens", false);
     if (!open) return;
     p.putDouble(("fl" + String(i)).c_str(), s_liters[i]);
     s_saved[i] = s_liters[i];
+    if (s_tank[i] != s_tsaved[i]) p.putDouble(("ft" + String(i)).c_str(), s_tank[i]);
+    s_tsaved[i] = s_tank[i];
   }
   if (open) p.end();
 }
@@ -1460,6 +1472,7 @@ String validate(const All &a) {
     if (!c.type) continue;
     String n = "Sensor " + String(i + 1);
     if (!type_ok(c.type)) return n + ": dieser Typ ist in dieser Firmware nicht enthalten";
+    if (c.type == ST_FLOW && (c.b < 0 || c.b > 10000)) return n + ": Tankgröße 0 bis 10000 l (0 = nur zählen)";
     switch (c.type) {
       case ST_DHT22:
       case ST_FLOW:
@@ -1575,7 +1588,10 @@ void sat_sens_begin() {
   if (p.begin("satsens", true)) {
     String s = p.getString("cfg", "");
 #if SENS_FLOW
-    for (int i = 0; i < SAT_SENS_MAX; i++) s_liters[i] = s_saved[i] = p.getDouble(("fl" + String(i)).c_str(), 0);
+    for (int i = 0; i < SAT_SENS_MAX; i++) {
+      s_liters[i] = s_saved[i] = p.getDouble(("fl" + String(i)).c_str(), 0);
+      s_tank[i] = s_tsaved[i] = p.getDouble(("ft" + String(i)).c_str(), -1);
+    }
 #endif
     p.end();
     JsonDocument d;
@@ -1720,6 +1736,32 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       out.push_back(p);
       continue;
     }
+#if SENS_FLOW
+    if (c.type == ST_FLOW && c.b > 0) {   // Wassertank aus dem Durchfluss: Tank mit %, Liter in der Unterzeile
+      SatPoint p;
+      p.kind = SP_TANK;
+      p.idx = SENS_TANK_BASE + 1 + i;
+      p.id = sat_point_id(p.kind, p.idx);
+      p.name = (c.name.length() ? c.name : String("Wassertank")).c_str();
+      p.cls = SC_LEVEL;
+      p.unit = "%";
+      p.ok = s.ok && !isnan(s.v[3]);
+      p.value = p.ok ? roundf(s.v[3]) : NAN;
+      if (p.ok) {
+        char b[48];
+        snprintf(b, sizeof(b), "%.1f von %.0f l", s.v[2], c.b);
+        for (char *q = b; *q; q++)
+          if (*q == '.') *q = ',';
+        p.status = b;
+      } else {
+        p.status = s.status.c_str();
+      }
+      p.age_s = age;
+      p.sc_cap = c.b;   // fuer das Fenster am Panel ("Tank voll", "Nachgefuellt"): Tankgroesse und Inhalt in l
+      p.sc_kg = p.ok ? s.v[2] : NAN;
+      out.push_back(p);
+    }
+#endif
     Val v[4];
     int n = values_of(c, v);
     for (int j = 0; j < n; j++) {
@@ -1838,6 +1880,10 @@ String sat_sens_action(JsonObjectConst o) {
     s_liters[i] = 0;
     flow_save(true);
 #endif
+  } else if (act == "fill" || act == "add" || act == "setl") {   // Wassertank: voll, nachgefuellt (+l), Inhalt (l)
+    String e = sat_sens_water(i, act.c_str(), o["l"] | 0.0f);
+    if (!e.isEmpty()) return e;
+    return "";
   } else if (isnan(s.raw)) {
     return "Noch kein Messwert – Anschluss prüfen";
   } else if (act == "tare") {
@@ -1904,6 +1950,47 @@ String sat_sens_bottle(int i, float cap, float tare, bool from_full) {
   measure(i);
   s_ver++;
   return "";
+}
+
+bool sat_sens_tank(int i, float *size, float *liters) {
+#if SENS_FLOW
+  if (i < 0 || i >= SAT_SENS_MAX) return false;
+  Lock l;
+  const Cfg &c = s_all.s[i];
+  if (c.type != ST_FLOW || c.b <= 0) return false;
+  if (size) *size = c.b;
+  if (liters) *liters = s_tank[i] < 0 ? c.b : std::min<double>(s_tank[i], c.b);
+  return true;
+#else
+  return false;
+#endif
+}
+
+String sat_sens_water(int i, const char *how, float l) {
+#if SENS_FLOW
+  if (i < 0 || i >= SAT_SENS_MAX) return "Sensor unbekannt";
+  Lock lk;
+  const Cfg &c = s_all.s[i];
+  if (c.type != ST_FLOW || c.b <= 0) return "Für diesen Zähler ist keine Tankgröße eingestellt";
+  double cur = s_tank[i] < 0 ? c.b : s_tank[i];
+  if (!strcmp(how, "fill")) cur = c.b;
+  else if (!strcmp(how, "add")) {
+    if (!(l > 0 && l <= 10000)) return "Bitte die nachgefüllte Menge in l angeben";
+    cur += l;
+  } else if (!strcmp(how, "setl")) {
+    if (!(l >= 0 && l <= 10000)) return "Bitte den Inhalt in l angeben";
+    cur = l;
+  } else {
+    return "Unbekannte Aktion";
+  }
+  s_tank[i] = std::min<double>(std::max(0.0, cur), c.b);
+  tank_values(i, c, s_st[i]);
+  flow_save(true);
+  s_ver++;
+  return "";
+#else
+  return "Diese Firmware hat keinen Durchflusszähler";
+#endif
 }
 
 void sat_sens_for_pins(const std::function<void(int, const String &, bool, bool)> &f) {

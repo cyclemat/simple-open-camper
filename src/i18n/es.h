@@ -3164,4 +3164,18 @@
 {"EisEx: Schalter fehlt", "EisEx: falta interruptor"},  // src/ui/ui_heatpage.cpp
 {"EisEx an", "EisEx encendido"},  // src/ui/ui_heatpage.cpp
 {"EisEx aus", "EisEx apagado"},  // src/ui/ui_heatpage.cpp
+{"Wassertank", "Depósito de agua"},  // src/ui/ui_gas.cpp
+{"Tank voll", "Depósito lleno"},  // src/ui/ui_gas.cpp
+{"Nachgefüllt …", "Rellenado …"},  // src/ui/ui_gas.cpp
+{"Inhalt …", "Contenido …"},  // src/ui/ui_gas.cpp
+{"Ist der Tank jetzt ganz gefüllt? Der Inhalt wird auf die Tankgröße gesetzt.", "¿Está el depósito completamente lleno? El contenido se ajusta al tamaño del depósito."},  // src/ui/ui_gas.cpp
+{"Nachgefüllt (l)", "Rellenado (l)"},  // src/ui/ui_gas.cpp
+{"Wie viele Liter sind dazugekommen, z. B. 10 für einen Kanister?", "¿Cuántos litros se han añadido? P. ej. 10 para un bidón."},  // src/ui/ui_gas.cpp
+{"Inhalt des Tanks (l)", "Contenido del depósito (l)"},  // src/ui/ui_gas.cpp
+{"Wie viele Liter sind jetzt im Tank?", "¿Cuántos litros hay ahora en el depósito?"},  // src/ui/ui_gas.cpp
+{"Bitte die nachgefüllte Menge in l angeben", "Indique la cantidad añadida en l"},  // src/ui/ui_gas.cpp
+{"Bitte den Inhalt in l angeben", "Indique el contenido en l"},  // src/ui/ui_gas.cpp
+{"Für diesen Zähler ist keine Tankgröße eingestellt", "Este contador no tiene tamaño de depósito"},  // src/ui/ui_gas.cpp
+{"Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.", "El caudalímetro resta el consumo. Tras llenar, «Depósito lleno»; al rellenar con un bidón, «Rellenado …»."},  // src/ui/ui_gas.cpp
+{"Zähler am Satelliten: ", "Contador en el satélite: "},  // src/ui/ui_gas.cpp
 // clang-format on

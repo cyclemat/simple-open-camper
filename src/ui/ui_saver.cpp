@@ -79,6 +79,21 @@ void ui_saver_logo_changed() {
 
 static bool local_time(struct tm &tm) { return net_time_valid() && getLocalTime(&tm, 0); }
 
+// Datum in der Sprache der Firmware: "Samstag, 12. Dezember", "Saturday, December 12", "Sábado, 12 de diciembre",
+// "Samedi 12 décembre" (Issue #15: Wochentag und Monat blieben in allen Sprachen deutsch)
+static void date_text(char *b, size_t n, const struct tm &tm) {
+  const char *wd = tr(WD[tm.tm_wday]);
+  std::string mo = tr(MO[tm.tm_mon]);
+  const char *lang = i18n_lang();
+  bool es = !strcmp(lang, "es"), fr = !strcmp(lang, "fr");
+  if ((es || fr) && !mo.empty() && mo[0] >= 'A' && mo[0] <= 'Z') mo[0] += 'a' - 'A';   // Monat dort klein
+  if (!strcmp(lang, "de")) snprintf(b, n, "%s, %d. %s", wd, tm.tm_mday, mo.c_str());
+  else if (!strcmp(lang, "en")) snprintf(b, n, "%s, %s %d", wd, mo.c_str(), tm.tm_mday);
+  else if (es) snprintf(b, n, "%s, %d de %s", wd, tm.tm_mday, mo.c_str());
+  else if (fr) snprintf(b, n, "%s %d %s", wd, tm.tm_mday, mo.c_str());
+  else snprintf(b, n, "%s, %d %s", wd, tm.tm_mday, mo.c_str());
+}
+
 static void set_clock_texts() {
   struct tm tm;
   char b[48];
@@ -86,8 +101,8 @@ static void set_clock_texts() {
     strftime(b, sizeof(b), "%H:%M", &tm);
     lv_label_set_text(s_time, b);
     if (s_date) {
-      snprintf(b, sizeof(b), "%s, %d. %s", WD[tm.tm_wday], tm.tm_mday, MO[tm.tm_mon]);
-      lv_label_set_text(s_date, b);
+      date_text(b, sizeof(b), tm);
+      (lv_label_set_text)(s_date, b);   // schon uebersetzt
     }
     s_last_min = tm.tm_min;
   } else {

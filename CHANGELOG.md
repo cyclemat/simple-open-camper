@@ -3,6 +3,18 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.40 – in Arbeit
+
+**Neu**
+- 💧 **Wassertank über den Durchflusszähler** *(Beta, ungetestet; Idee aus Issue #15)*: Durchflusszähler (YF-S201) mit
+  Tankgröße zählt den Tankinhalt herunter → Tank-Kachel mit % und Litern. „Tank voll“, „Nachgefüllt …“ (Kanister) und
+  „Inhalt …“ in der Weboberfläche (Panel und Satellit) und am Display (Tank-Kachel antippen, auch für Satelliten).
+
+**Behoben**
+- 🌍 **Bildschirmschoner-Datum** (Issue #15): Wochentag und Monat waren in der englischen, spanischen und französischen
+  Firmware deutsch – jetzt übersetzt und in der Reihenfolge der Sprache („Saturday, December 12“, „Sábado, 12 de
+  diciembre“, „Samedi 12 décembre“).
+
 ## 0.2.39 – 2026-12-12
 
 **Neu**

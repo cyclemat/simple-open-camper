@@ -75,6 +75,9 @@ std::vector<ControlView> ui_arrange_items();   // Zigbee-Geraete + Gasflaschen f
 bool ui_scale_is_key(const std::string &key);
 void ui_scale_open(const std::string &key);
 void ui_scale_update();
+bool ui_water_is_key(const std::string &key);   // Wassertank am Durchflusszaehler (Tank voll / nachgefuellt)
+void ui_water_open(const std::string &key);
+void ui_water_update();
 
 // ui_heat.cpp (Truma-Heizung: CP Plus per LIN, iNet X per Bluetooth)
 bool ui_heat_get(const std::string &key, TrumaHeatInfo &out);

@@ -44,6 +44,20 @@ rules, Home Assistant). No sensor is set up by default; nothing is measured unti
   or radio chip disturb the panel.
 - Not in the round 1.46″, the Freenove 2.8″ and the Victron editions (no room or no free pins).
 
+### Water tank from the flow meter *(from 0.2.40, beta, untested)*
+
+The flow meter (YF-S201) can also **count down the contents of a water tank** – handy if the tank has no level sender.
+Put the meter in the line **after** the tank (towards the pump).
+
+1. Settings → Sensors → Flow: enter the **tank size** in litres and save (0 = count only, as before).
+2. A **tank tile** appears (sensor name or "Water tank") with percent and "62.0 of 100 l".
+3. After filling up press **"Tank full"**, when topping up with a jerrycan **"Topped up …"** (enter litres), to correct
+   it **"Contents …"**. The buttons are in the web interface and on the display: tap the tank tile.
+
+Works on the panel and on satellites (there in the satellite's web interface; on the panel display via MQTT/UDP/RS485,
+not via Bluetooth). The contents are saved every minute. Accuracy depends on the meter: calibrate "pulses per litre"
+with a measuring jug.
+
 ### Additional serial ports: SC16IS752 *(from 0.2.36, beta, untested)*
 
 Not enough UARTs? An **SC16IS752** on the same I²C bus adds two more – up to **5 chips = 10 UARTs** (UART 10–19).

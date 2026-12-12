@@ -459,6 +459,10 @@ static void sio_click(const std::string &key, bool long_press) {
     ui_scale_open(key);
     return;
   }
+  if (!long_press && ui_water_is_key(key)) {   // Wassertank am Durchflusszaehler: Tank voll, nachgefuellt
+    ui_water_open(key);
+    return;
+  }
   SatPoint p;
   if (!panelsat_point_get(key, p)) {
 #if WITH_SATELLITES
@@ -2762,6 +2766,7 @@ void ui_loop() {
       tiles_update(false);
       ui_gas_update();
       ui_scale_update();
+      ui_water_update();
       ui_vic_update();
       ui_settings_tick_sat();
     }

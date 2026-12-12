@@ -3209,4 +3209,18 @@
 {"EisEx: Schalter fehlt", "EisEx: switch missing"},  // src/ui/ui_heatpage.cpp
 {"EisEx an", "EisEx on"},  // src/ui/ui_heatpage.cpp
 {"EisEx aus", "EisEx off"},  // src/ui/ui_heatpage.cpp
+{"Wassertank", "Water tank"},  // src/ui/ui_gas.cpp
+{"Tank voll", "Tank full"},  // src/ui/ui_gas.cpp
+{"Nachgefüllt …", "Topped up …"},  // src/ui/ui_gas.cpp
+{"Inhalt …", "Contents …"},  // src/ui/ui_gas.cpp
+{"Ist der Tank jetzt ganz gefüllt? Der Inhalt wird auf die Tankgröße gesetzt.", "Is the tank completely full now? The contents are set to the tank size."},  // src/ui/ui_gas.cpp
+{"Nachgefüllt (l)", "Topped up (l)"},  // src/ui/ui_gas.cpp
+{"Wie viele Liter sind dazugekommen, z. B. 10 für einen Kanister?", "How many litres were added, e.g. 10 for a jerrycan?"},  // src/ui/ui_gas.cpp
+{"Inhalt des Tanks (l)", "Tank contents (l)"},  // src/ui/ui_gas.cpp
+{"Wie viele Liter sind jetzt im Tank?", "How many litres are in the tank now?"},  // src/ui/ui_gas.cpp
+{"Bitte die nachgefüllte Menge in l angeben", "Please enter the added amount in l"},  // src/ui/ui_gas.cpp
+{"Bitte den Inhalt in l angeben", "Please enter the contents in l"},  // src/ui/ui_gas.cpp
+{"Für diesen Zähler ist keine Tankgröße eingestellt", "No tank size is set for this meter"},  // src/ui/ui_gas.cpp
+{"Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.", "The flow meter subtracts the consumption. After filling up “Tank full”, when topping up with a jerrycan “Topped up …”."},  // src/ui/ui_gas.cpp
+{"Zähler am Satelliten: ", "Meter on the satellite: "},  // src/ui/ui_gas.cpp
 // clang-format on

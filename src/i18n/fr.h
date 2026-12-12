@@ -3164,4 +3164,18 @@
 {"EisEx: Schalter fehlt", "EisEx : interrupteur absent"},  // src/ui/ui_heatpage.cpp
 {"EisEx an", "EisEx marche"},  // src/ui/ui_heatpage.cpp
 {"EisEx aus", "EisEx arrêt"},  // src/ui/ui_heatpage.cpp
+{"Wassertank", "Réservoir d'eau"},  // src/ui/ui_gas.cpp
+{"Tank voll", "Réservoir plein"},  // src/ui/ui_gas.cpp
+{"Nachgefüllt …", "Complété …"},  // src/ui/ui_gas.cpp
+{"Inhalt …", "Contenu …"},  // src/ui/ui_gas.cpp
+{"Ist der Tank jetzt ganz gefüllt? Der Inhalt wird auf die Tankgröße gesetzt.", "Le réservoir est-il maintenant plein ? Le contenu est réglé sur la taille du réservoir."},  // src/ui/ui_gas.cpp
+{"Nachgefüllt (l)", "Complété (l)"},  // src/ui/ui_gas.cpp
+{"Wie viele Liter sind dazugekommen, z. B. 10 für einen Kanister?", "Combien de litres ont été ajoutés, p. ex. 10 pour un jerrican ?"},  // src/ui/ui_gas.cpp
+{"Inhalt des Tanks (l)", "Contenu du réservoir (l)"},  // src/ui/ui_gas.cpp
+{"Wie viele Liter sind jetzt im Tank?", "Combien de litres y a-t-il maintenant dans le réservoir ?"},  // src/ui/ui_gas.cpp
+{"Bitte die nachgefüllte Menge in l angeben", "Veuillez indiquer la quantité ajoutée en l"},  // src/ui/ui_gas.cpp
+{"Bitte den Inhalt in l angeben", "Veuillez indiquer le contenu en l"},  // src/ui/ui_gas.cpp
+{"Für diesen Zähler ist keine Tankgröße eingestellt", "Aucune taille de réservoir n'est réglée pour ce compteur"},  // src/ui/ui_gas.cpp
+{"Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.", "Le débitmètre soustrait la consommation. Après le remplissage « Réservoir plein », pour un appoint au jerrican « Complété … »."},  // src/ui/ui_gas.cpp
+{"Zähler am Satelliten: ", "Compteur sur le satellite : "},  // src/ui/ui_gas.cpp
 // clang-format on

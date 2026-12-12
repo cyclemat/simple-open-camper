@@ -842,8 +842,230 @@ void ui_scale_open(const std::string &key) {
   // erst nach dem Fuellen anmelden: lv_dropdown_set_selected loest kein VALUE_CHANGED aus, sicher ist sicher
   lv_obj_add_event_cb(d->dd, sc_size_cb, LV_EVENT_VALUE_CHANGED, nullptr);
 }
+// ---------------------------------------------------------------- Wassertank am Durchflusszaehler (Beta)
+// Tank-Kachel eines Durchflusszaehlers mit Tankgroesse antippen (Panel oder Satellit): Inhalt, "Tank voll",
+// "Nachgefuellt …" (Kanister), "Inhalt …". Satellit: {"dev":"sens","op":"water"} ueber MQTT/UDP/RS485.
+struct WaterDlg {
+  std::string key;
+  lv_obj_t *ov = nullptr, *title = nullptr, *pct = nullptr, *bar = nullptr, *liters = nullptr, *status = nullptr;
+};
+static WaterDlg *s_wt = nullptr;
+
+static int water_slot(const std::string &key) {
+  static const std::string pre = std::string(SATIO_KEY_PREFIX) + WSENS_SAT_ID + "/";
+  if (key.compare(0, pre.size(), pre) != 0) return -1;
+  SatPointKind k;
+  uint8_t idx;
+  if (!sat_point_parse(key.substr(pre.size()), k, idx) || k != SP_TANK) return -1;
+  return sat_sens_tank_slot_of(idx);
+}
+
+struct WaterInfo {
+  std::string name;
+  float size = 0, liters = NAN;
+  bool remote = false;
+};
+static bool water_get(const std::string &key, WaterInfo &o) {
+  o = WaterInfo();
+  if (sat_sens_tank(water_slot(key), &o.size, &o.liters)) return true;
+  SatPoint p;
+  if (!panelsat_is_point_key(key) || !panelsat_point_get(key, p) || p.kind != SP_TANK || isnan(p.sc_cap) || p.sc_cap <= 0)
+    return false;
+  o.name = p.name.c_str();
+  o.size = p.sc_cap;
+  o.liters = p.ok ? p.sc_kg : NAN;
+  o.remote = true;
+  return true;
+}
+
+bool ui_water_is_key(const std::string &key) {
+  WaterInfo w;
+  return water_get(key, w);
+}
+
+static std::string l_text(float l) {   // "62,5 l"
+  char b[24];
+  snprintf(b, sizeof(b), "%.1f\xE2\x80\xAFl", l);
+  for (char *p = b; *p; p++)
+    if (*p == '.') *p = ',';
+  return b;
+}
+
+static void wt_close() {
+  if (s_wt && s_wt->ov) lv_obj_del_async(s_wt->ov);
+}
+static void wt_delete_cb(lv_event_t *e) {
+  WaterDlg *d = (WaterDlg *)lv_event_get_user_data(e);
+  if (d == s_wt) s_wt = nullptr;
+  delete d;
+}
+static void wt_ov_click(lv_event_t *e) {
+  if (lv_event_get_target(e) == lv_event_get_current_target(e)) wt_close();
+}
+static void wt_close_cb(lv_event_t *) { wt_close(); }
+
+static void wt_apply(const std::string &key, const char *how, float l) {
+  int slot = water_slot(key);
+  if (sat_sens_tank(slot, nullptr, nullptr)) {   // Zaehler am Panel
+    std::string err = sat_sens_water(slot, how, l).c_str();
+    ui_toast(err.empty() ? tr("Gespeichert.") : tr(err));
+  } else {   // Zaehler am Satelliten
+    char f[80];
+    snprintf(f, sizeof(f), "\"op\":\"water\",\"how\":\"%s\",\"l\":%.1f", how, l);
+    std::string err;
+    if (panelsat_dev_cmd(key, f, &err)) ui_toast(tr("An den Satelliten geschickt – die neuen Werte kommen mit seiner nächsten Meldung."));
+    else ui_toast(err.empty() ? tr("Der Satellit ist gerade nicht erreichbar.") : err.c_str());
+  }
+  ui_water_update();
+}
+
+static void wt_fill_cb(lv_event_t *) {
+  if (!s_wt) return;
+  std::string key = s_wt->key;
+  ui_confirm(tr("Tank voll"), tr("Ist der Tank jetzt ganz gefüllt? Der Inhalt wird auf die Tankgröße gesetzt."),
+             tr("Übernehmen"), false, [key] { wt_apply(key, "fill", 0); });
+}
+static void wt_input(const char *how, const char *title, const char *hint) {
+  if (!s_wt) return;
+  std::string key = s_wt->key;
+  std::string h = how;
+  InputOptions o;
+  o.title = tr(title);
+  o.hint = tr(hint);
+  o.numeric = true;
+  o.max_len = 6;
+  o.on_ok = [key, h](const std::string &t, bool) {
+    float l = parse_kg(t);
+    if (h == "add" && l <= 0) {
+      ui_toast(tr("Bitte die nachgefüllte Menge in l angeben"));
+      return;
+    }
+    wt_apply(key, h.c_str(), l);
+  };
+  wt_close();
+  ui_input_open(o);
+}
+static void wt_add_cb(lv_event_t *) {
+  wt_input("add", "Nachgefüllt (l)", "Wie viele Liter sind dazugekommen, z. B. 10 für einen Kanister?");
+}
+static void wt_set_cb(lv_event_t *) { wt_input("setl", "Inhalt des Tanks (l)", "Wie viele Liter sind jetzt im Tank?"); }
+
+void ui_water_update() {
+  if (!s_wt) return;
+  WaterInfo w;
+  if (!water_get(s_wt->key, w)) {
+    wt_close();
+    return;
+  }
+  Layout lay = layout_get();
+  auto nm = lay.names.find(s_wt->key);
+  std::string name = nm != lay.names.end() && !nm->second.empty() ? nm->second
+                     : !w.name.empty()                            ? w.name
+                                                                  : std::string(tr("Wassertank"));
+  (lv_label_set_text)(s_wt->title, name.c_str());
+  bool has = !isnan(w.liters) && w.size > 0;
+  int pct = has ? (int)lroundf(std::min(100.0f, std::max(0.0f, w.liters / w.size * 100))) : -1;
+  char b[64];
+  if (has) {
+    snprintf(b, sizeof(b), "%d\xE2\x80\xAF%%", pct);
+    lv_label_set_text(s_wt->pct, b);
+    lv_bar_set_value(s_wt->bar, pct, LV_ANIM_ON);
+    lv_obj_set_style_bg_color(s_wt->bar, pct < 15 ? C_RED : C_BLUE, LV_PART_INDICATOR);
+    std::string t = l_text(w.liters) + " " + tr("von") + " " + l_text(w.size);
+    lv_label_set_text(s_wt->liters, t.c_str());
+  } else {
+    lv_label_set_text(s_wt->pct, "–");
+    lv_bar_set_value(s_wt->bar, 0, LV_ANIM_OFF);
+    lv_label_set_text(s_wt->liters, "");
+  }
+  std::string st = tr("Der Durchflusszähler zieht den Verbrauch ab. Nach dem Befüllen „Tank voll“, beim Nachfüllen mit dem Kanister „Nachgefüllt …“.");
+  if (w.remote) st += std::string("\n") + tr("Zähler am Satelliten: ") + panelsat_via_text(s_wt->key);
+  lv_label_set_text(s_wt->status, st.c_str());
+}
+
+void ui_water_open(const std::string &key) {
+  WaterInfo w;
+  if (!water_get(key, w)) return;
+  if (s_wt) lv_obj_del(s_wt->ov);
+  WaterDlg *d = s_wt = new WaterDlg();
+  d->key = key;
+
+  d->ov = lv_obj_create(lv_layer_top());
+  ui_plain(d->ov);
+  lv_obj_set_size(d->ov, LV_HOR_RES, LV_VER_RES);
+  lv_obj_set_style_bg_color(d->ov, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(d->ov, LV_OPA_60, 0);
+  lv_obj_add_flag(d->ov, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(d->ov, wt_ov_click, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(d->ov, wt_delete_cb, LV_EVENT_DELETE, d);
+
+  int wd = LV_HOR_RES < 640 ? LV_HOR_RES - 24 : 600;
+  lv_obj_t *card = lv_obj_create(d->ov);
+  ui_plain(card);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_size(card, wd, LV_SIZE_CONTENT);
+  lv_obj_set_style_max_height(card, LV_VER_RES - 24, 0);
+  lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(card, C_CARD, 0);
+  lv_obj_set_style_radius(card, 26, 0);
+  lv_obj_set_style_border_width(card, 1, 0);
+  lv_obj_set_style_border_color(card, C_LINE, 0);
+  lv_obj_set_style_pad_all(card, 24, 0);
+  lv_obj_set_style_pad_row(card, 10, 0);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_center(card);
+
+  lv_obj_t *hdr = lv_obj_create(card);
+  ui_plain(hdr);
+  lv_obj_set_size(hdr, lv_pct(100), 64);
+  lv_obj_t *ib = lv_obj_create(hdr);
+  ui_plain(ib);
+  lv_obj_set_size(ib, 64, 64);
+  lv_obj_set_style_radius(ib, 20, 0);
+  lv_obj_set_style_bg_opa(ib, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(ib, C_BLUE, 0);
+  lv_obj_t *ic = ui_icon(ib, ICON_BATH, F_ICON_M, C_INK);
+  lv_obj_center(ic);
+  d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
+  lv_label_set_long_mode(d->title, LV_LABEL_LONG_DOT);
+  lv_obj_set_width(d->title, wd - 48 - 64 - 20 - 72);
+  lv_obj_align(d->title, LV_ALIGN_LEFT_MID, 84, 0);
+  lv_obj_t *xb = ui_icon_button(hdr, ICON_CLOSE, wt_close_cb, nullptr, 56);
+  lv_obj_align(xb, LV_ALIGN_RIGHT_MID, 0, 0);
+
+  d->pct = ui_label(card, "", F_BIG, C_TEXT);
+  d->liters = ui_label(card, "", F_BODY, C_TEXT2);
+  d->bar = lv_bar_create(card);
+  lv_obj_set_size(d->bar, lv_pct(100), 18);
+  lv_bar_set_range(d->bar, 0, 100);
+  lv_obj_set_style_bg_color(d->bar, C_FIELD, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(d->bar, LV_OPA_COVER, LV_PART_MAIN);
+  lv_obj_set_style_radius(d->bar, 9, LV_PART_MAIN);
+  lv_obj_set_style_radius(d->bar, 9, LV_PART_INDICATOR);
+
+  d->status = ui_label(card, "", F_SMALL, C_TEXT2);
+  lv_label_set_long_mode(d->status, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(d->status, lv_pct(100));
+
+  lv_obj_t *btns = lv_obj_create(card);
+  ui_plain(btns);
+  lv_obj_set_size(btns, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_pad_top(btns, 8, 0);
+  lv_obj_set_style_pad_column(btns, 12, 0);
+  lv_obj_set_style_pad_row(btns, 12, 0);
+  lv_obj_set_flex_flow(btns, LV_FLEX_FLOW_ROW_WRAP);
+  ui_button(btns, ICON_REFRESH, "Tank voll", true, wt_fill_cb, nullptr);
+  ui_button(btns, ICON_PENCIL, "Nachgefüllt …", false, wt_add_cb, nullptr);
+  ui_button(btns, ICON_PENCIL, "Inhalt …", false, wt_set_cb, nullptr);
+
+  ui_water_update();
+}
 #else
 bool ui_scale_is_key(const std::string &) { return false; }
 void ui_scale_open(const std::string &) {}
 void ui_scale_update() {}
+bool ui_water_is_key(const std::string &) { return false; }
+void ui_water_open(const std::string &) {}
+void ui_water_update() {}
 #endif

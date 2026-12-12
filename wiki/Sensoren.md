@@ -45,6 +45,20 @@ eingetragen ist.
   Display, Touch, SD-Karte oder Funkchip stören das Panel.
 - Nicht im runden 1,46″, im Freenove 2,8″ und in den Victron-Ausgaben (dort kein Platz bzw. keine freien Pins).
 
+### Wassertank über den Durchflusszähler *(ab 0.2.40, Beta, ungetestet)*
+
+Der Durchflusszähler (YF-S201) kann zusätzlich den **Inhalt eines Wassertanks herunterzählen** – praktisch, wenn der
+Tank keinen Füllstandsgeber hat. Den Zähler in die Leitung **hinter** dem Tank (zur Pumpe) setzen.
+
+1. Einstellungen → Sensoren → Durchfluss: **Tankgröße** in Litern eintragen und speichern (0 = nur zählen wie bisher).
+2. Es erscheint eine **Tank-Kachel** (Name des Sensors bzw. „Wassertank“) mit Prozent und „62,0 von 100 l“.
+3. Nach dem Befüllen **„Tank voll“**, beim Nachfüllen mit dem Kanister **„Nachgefüllt …“** (Liter eingeben), zum
+   Korrigieren **„Inhalt …“**. Die Knöpfe gibt es in der Weboberfläche und am Display: Tank-Kachel antippen.
+
+Geht am Panel und am Satelliten (dort in dessen Weboberfläche; am Panel-Display über MQTT/UDP/RS485, nicht über
+Bluetooth). Der Inhalt wird jede Minute gesichert. Genauigkeit hängt am Zähler: „Impulse je Liter“ mit einem
+Messbecher abgleichen.
+
 ### Zusätzliche serielle Schnittstellen: SC16IS752 *(ab 0.2.36, Beta, ungetestet)*
 
 Zu wenig UARTs? Ein **SC16IS752** am selben I²C-Bus bringt zwei weitere – bis zu **5 Bausteine = 10 UARTs**

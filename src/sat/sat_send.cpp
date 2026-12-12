@@ -197,6 +197,15 @@ static bool dev_cmd(JsonObjectConst d) {
       if (!ok) log_w("Flasche: %s", e.c_str());
     }
   }
+  if (dev == "sens" && op == "water") {   // Wassertank am Durchflusszaehler: voll / nachgefuellt / Inhalt
+    SatPointKind k;
+    uint8_t idx;
+    if (sat_point_parse(id, k, idx) && k == SP_TANK) {
+      String e = sat_sens_water(sat_sens_tank_slot_of(idx), d["how"] | "", d["l"] | 0.0f);
+      ok = e.isEmpty();
+      if (!ok) log_w("Wassertank: %s", e.c_str());
+    }
+  }
 #endif
   log_i("Geraete-Befehl %s/%s %s: %s", dev.c_str(), id.c_str(), op.c_str(), ok ? "ausgefuehrt" : "abgelehnt");
   return ok;

@@ -117,6 +117,7 @@ struct SatPoint {
   int32_t age_s = -1;
   std::string status;
   // Gasflaschen-Waage (HX711, Wert-Punkte der Zusatzsensoren): Fuellmenge, Leergewicht, Gewicht auf der Waage (kg).
+  // Wassertank am Durchflusszaehler (SP_TANK): sc_cap = Tankgroesse l, sc_kg = Inhalt l.
   // sc_cap NAN = keine Waage. Nur MQTT/UDP/RS485 (nicht im Bluetooth-Paket). Panel: Fenster "Flasche gewechselt".
   float sc_cap = NAN, sc_tare = NAN, sc_kg = NAN;
   bool sc_cal = false;
@@ -257,6 +258,8 @@ void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h);   // mode_names zeigen 
 //   {"dev":"heat","id":<art>,"op":"energy","e":<TrumaEnergy>,"p":<watt>}     Energieart / Elektrostufe
 //   {"dev":"sens","id":"analog<n>","op":"bottle","cap":11,"tare":-1,"full":true}  Gasflaschen-Waage (HX711):
 //        Flaschengroesse; full = neue volle Flasche (Leergewicht messen), sonst tare (kg, -1 = behalten)
+//   {"dev":"sens","id":"tank<n>","op":"water","how":"fill"|"add"|"setl","l":<liter>}  Wassertank am Durchfluss-
+//        zaehler: Tank voll / l nachgefuellt / Inhalt setzen
 // Wege: MQTT <base>/<id>/cmd, RS485 {"to":..,"cmd":{..}} (mit Quittung), UDP verschluesselt (sat_cmd_seal_json, mit der
 // Befehls-Nonce des Satelliten aus "info" bzw. den Schaltern – ein mitgeschnittenes Paket wirkt nicht noch einmal).
 // Neue Geraete-Module bekommen nur ein neues "dev" bzw. "op" – Paketformat und Wege bleiben gleich.
