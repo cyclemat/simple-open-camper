@@ -5,6 +5,12 @@
 **Hersteller:** Offgridtec (App „Offgridtec Akku Viewer“). Das BMS stammt von Topband – andere Marken mit derselben
 App-Technik („LiFePo4 Smart Pro“) funktionieren vermutlich genauso.
 
+> **Gleiches Protokoll – auch für WATTSTUNDE:** Die **WATTSTUNDE**-App (`com.smartbattery`) nutzt dieselbe
+> Topband-Bibliothek (`com.topband.lib_ble`) mit exakt denselben Merkmalen (Dienst `FFE0`, Notify `FFE4`, Umbenennen
+> `FFE6`). WATTSTUNDE-Akkus werden darum genauso eingebunden: im Editor unter „Nicht erkannte Bluetooth-Geräte" das
+> Gerät mit Dienst `ffe0` auswählen und als **„Offgridtec / Topband / Wattstunde"** hinzufügen. Vermutlich laufen auch
+> weitere Topband-Marken (PowerXtreme, KiloVault u. a.) so.
+
 ## Einrichten
 
 - Der Akku hat **keinen festen Bluetooth-Namen**; er wird nur am Dienst `FFE0` erkannt, den auch andere Geräte nutzen.

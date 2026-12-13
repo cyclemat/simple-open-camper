@@ -42,6 +42,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   von Hand hinzugefügt. Das Panel liest jetzt **die Live-Werte** – PV-Spannung/-Leistung, Batteriespannung, Ladestrom,
   Lastseite, geladene Energie und den Ladezustand (Protokoll aus der ECTIVE-Solar-App herausgearbeitet, eigene
   Umsetzung). Zeigt die Kachel falsche Werte, schneidet der serielle Befehl `ective` die Roh-Antwort mit. Ab Werk aus.
+- 🔋 **WATTSTUNDE-Akkus** *(Beta, ungetestet)*: Die WATTSTUNDE-App nutzt dieselbe Topband-Bluetooth-Technik wie
+  Offgridtec (Dienst FFE0/FFE4/FFE6). WATTSTUNDE-Akkus lassen sich darum mit dem vorhandenen **Offgridtec/Topband**-
+  Treiber einbinden – der Auswahlpunkt heißt jetzt „Offgridtec / Topband / Wattstunde". Wiki-Seite ergänzt.
 - 🔋 **intAct Battery-Guard GL10** *(Beta, ungetestet)*: der Bluetooth-Batteriewächter (Name „BLE-VoltageCheck")
   wird erkannt und zeigt **Batteriespannung**, Batterietyp (6/12/24 V) und einen groben Ladezustand. Reiner
   Spannungssender, nur lesen, ab Werk aus. Wiki-Seite „intAct Battery-Guard".
