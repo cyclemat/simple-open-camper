@@ -11,6 +11,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   kurze gezielte Nachsehen nach 2, 5, 10, 20 und dann alle 30 Minuten. Serieller Befehl `wifi2`. Ab Werk aus, eigenes
   Modul (Build-Schalter `WITH_WIFI2`).
 
+**Verbessert**
+- 🔥 **CP Plus erkennt die Combi 6 D selbst** *(Beta)*: Ist unter „Heizung am CP Plus“ nichts angegeben, meldet der CP Plus
+  aber eine Combi 6 D, zeigt das Panel „Diesel“ statt „Gas“ und bietet das Entkoken an. Gas-Heizungen zeigen es
+  weiterhin nicht.
+
 ## 0.2.40 – 2026-12-13
 
 **Neu**

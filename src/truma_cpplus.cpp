@@ -704,6 +704,10 @@ bool cpplus_get(TrumaHeatInfo &o) {
   if (cpv) {
     o.has_el = cpv == 2 || cpv == 4;
     o.diesel = cpv >= 3;
+  } else if (s_heater_type == 0x06) {
+    // Nicht angegeben, aber der CP Plus meldet in der Geraeteliste eine Combi 6 D (Typ 0x06 laut havanti/esphome-truma,
+    // GPL – nur nachgelesen): als Diesel behandeln (z. B. fuer das Entkoken). Gas-Heizungen melden 0x02/0x03.
+    o.diesel = true;
   }
   uint32_t now = millis();
   portENTER_CRITICAL(&s_mux);
