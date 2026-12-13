@@ -139,6 +139,9 @@ BmsDev bms_dev_of(BmsModel m) {
 #include "dbglog.h"   // dbglog_on(): ausfuehrliches Protokoll nur bei eingeschaltetem Debug-Log
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
 #if !PANEL_SATELLITE
+#if BMS_AQUAMETER_ON
+#include "pt_ext.h"   // AquaMeter-Werte als eigene Kacheln
+#endif
 #include "panelsat.h"   // Geraete an Satelliten: bms_list/bms_get mischen sie ein, Befehle gehen dorthin
 #define BMS_REMOTE 1
 #else
@@ -166,6 +169,7 @@ const uint32_t SB2_POLL_MS = 10000;
 // ---------------------------------------------------------------- Power Quarry (App "Power Quarry" 3.5.2, CBT-BMS)
 // Schreiben 0xFFE5/0xFFE9 (ohne Antwort, 20-Byte-Stuecke, 30 ms Abstand), Empfang 0xFFE0/0xFFE4 (Notify).
 // Kein Pairing. Nur Messwert-Abfragen, keine Parameter-Befehle.
+const uint32_t AQ_FLOW_POLL_MS = 5000;   // AquaMeter, solange Wasser laeuft (Durchfluss > 0)
 const uint32_t PQ_POLL_MS = 20000;   // Spannung/Strom; Ladezustand und Seltenes jede 3. Abfrage (1 min)
 struct PqProduct {
   const char *code, *name;
@@ -4566,6 +4570,57 @@ static bool aq_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
   }
   return got_q;
 }
+
+// AquaMeter-Werte als eigene Kacheln (wie ein Satellit, Gruppe "AquaMeter"): je Geraet Durchfluss, heute, gestern.
+// idx = n * 4 + 1..3 (n = wievielter AquaMeter in der Liste).
+static std::vector<SatPoint> aq_points() {
+  std::vector<SatPoint> r;
+  if (!s_mtx) return r;
+  Lock l;
+  int cnt = 0;
+  for (auto &b : s_bats)
+    if (b.model == BMS_AQUAMETER && !b.remove) cnt++;
+  int n = 0;
+  for (auto &b : s_bats) {
+    if (b.model != BMS_AQUAMETER || b.remove) continue;
+    int32_t age = b.last_ms ? (int32_t)((millis() - b.last_ms) / 1000) : -1;
+    bool fresh = b.has && age >= 0 && age < 120;
+    auto add = [&](int j, const char *what, uint8_t cls, const char *unit, float v) {
+      SatPoint p;
+      p.kind = SP_ANALOG;
+      p.idx = n * 4 + 1 + j;
+      p.id = sat_point_id(p.kind, p.idx);
+      p.name = cnt > 1 ? b.name + " " + tr(what) : std::string(tr(what));
+      p.cls = cls;
+      p.unit = unit;
+      p.ok = fresh && isfinite(v);
+      p.value = p.ok ? roundf(v * 10) / 10 : NAN;
+      p.age_s = age;
+      if (!fresh) p.status = tr("kein Empfang");
+      r.push_back(p);
+    };
+    add(0, "Durchfluss", SC_FLOW, "l/min", b.aq_flow);
+    add(1, "Verbrauch heute", SC_VOLUME, "l", b.aq_today);
+    add(2, "Verbrauch gestern", SC_VOLUME, "l", b.aq_yest);
+    if (++n >= 60) break;
+  }
+  return r;
+}
+static uint32_t aq_version() { return s_ver; }
+static const PtExt AQ_EXT = {AQ_SAT_ID, "AquaMeter (Bluetooth)", aq_points, aq_version, nullptr};
+
+std::string bms_aq_point_key(uint8_t idx) {
+  if (!s_mtx || !idx) return "";
+  Lock l;
+  int n = 0, want = (idx - 1) / 4;
+  for (auto &b : s_bats) {
+    if (b.model != BMS_AQUAMETER || b.remove) continue;
+    if (n++ == want) return BMS_KEY_PREFIX + b.mac;
+  }
+  return "";
+}
+#else
+std::string bms_aq_point_key(uint8_t) { return ""; }
 #endif
 
 void bms_poll_now() {
@@ -4615,7 +4670,9 @@ void bms_poll_now() {
         Bat *b = find_mac(mac);
         if (!b || !b->polled()) return;
         c = detach(*b);
-        b->next_try = millis() + (b->model == BMS_INDUS ? INDUS_POLL_MS : PQ_POLL_MS);
+        uint32_t gap = b->model == BMS_INDUS ? INDUS_POLL_MS : PQ_POLL_MS;
+        if (b->model == BMS_AQUAMETER && b->aq_flow > 0) gap = AQ_FLOW_POLL_MS;   // Wasser laeuft: oefter nachsehen
+        b->next_try = millis() + gap;
       }
       kill(c);
     }
@@ -6165,6 +6222,9 @@ void bms_begin() {
   if (s_mtx) return;
   s_mtx = xSemaphoreCreateRecursiveMutex();
   load();
+#if BMS_AQUAMETER_ON
+  pt_ext_add(&AQ_EXT);
+#endif
 #if BMS_ECOFLOW_ON
   {
     Preferences p;

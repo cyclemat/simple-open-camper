@@ -118,9 +118,10 @@ struct SatPoint {
   std::string status;
   // Gasflaschen-Waage (HX711, Wert-Punkte der Zusatzsensoren): Fuellmenge, Leergewicht, Gewicht auf der Waage (kg).
   // sc_kind 2 = Durchflusszaehler (Tank- und Wert-Punkte): sc_cap = Tankgroesse l (0 = kein Tank), sc_kg = Inhalt l,
-  // sc_tare = Impulse je Liter, sc_tot = Verbrauch gesamt l. sc_kind 0/1 = Gasflaschen-Waage (aeltere Satelliten: 0).
+  // sc_tare = Impulse je Liter, sc_tot = Verbrauch gesamt l, sc_day/sc_yday = Verbrauch heute/gestern l,
+  // sc_rate = Durchfluss l/min. sc_kind 0/1 = Gasflaschen-Waage (aeltere Satelliten: 0).
   // sc_cap NAN = keine Waage. Nur MQTT/UDP/RS485 (nicht im Bluetooth-Paket). Panel: Fenster "Flasche gewechselt".
-  float sc_cap = NAN, sc_tare = NAN, sc_kg = NAN, sc_tot = NAN;
+  float sc_cap = NAN, sc_tare = NAN, sc_kg = NAN, sc_tot = NAN, sc_day = NAN, sc_yday = NAN, sc_rate = NAN;
   bool sc_cal = false;
   uint8_t sc_kind = 0;
   // nur im Panel

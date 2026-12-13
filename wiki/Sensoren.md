@@ -55,8 +55,13 @@ Tank keinen Füllstandsgeber hat. Den Zähler in die Leitung **hinter** dem Tank
 3. Nach dem Befüllen **„Tank voll“**, beim Nachfüllen mit dem Kanister **„Nachgefüllt …“** (Liter eingeben), zum
    Korrigieren **„Inhalt …“**. Die Knöpfe gibt es in der Weboberfläche und am Display.
 
-**Am Display:** Tank-, Verbrauchs- oder Durchfluss-Kachel antippen. Das Fenster zeigt Tankinhalt, Verbrauch gesamt,
-Durchfluss und Impulse je Liter. Dort lassen sich auch die **Tankgröße eingeben** (0 = kein Tank), der **Verbrauch auf 0**
+**Verbrauch heute und Durchfluss live** *(ab 0.2.41, Beta)*: Die Impulse zählt der Zähler laufend; ausgewertet wird
+jede Sekunde – der Durchfluss (l/min) ist damit fast live (Mittel über 2 s). Neu ist der Wert **„Verbrauch heute“** als
+eigene Kachel (um Mitternacht beginnt er bei 0, der Vortag steht im Fenster als „Verbrauch gestern“). Der Tageswechsel
+braucht die Uhrzeit (Internet, Uhrenmodul oder Panel); beides wird jede Minute gesichert und übersteht einen Neustart.
+
+**Am Display:** Tank-, Verbrauchs- oder Durchfluss-Kachel antippen. Das Fenster zeigt Tankinhalt, Verbrauch heute,
+gestern und gesamt, Durchfluss und Impulse je Liter. Dort lassen sich auch die **Tankgröße eingeben** (0 = kein Tank), der **Verbrauch auf 0**
 setzen und die **Impulse je Liter** abgleichen (genau 10 l in einen Messbecher zapfen: neu = alt × gezählte Liter ÷ 10).
 
 Geht am Panel und am Satelliten (dort in dessen Weboberfläche; am Panel-Display über MQTT/UDP/RS485, nicht über

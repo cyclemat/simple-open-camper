@@ -224,6 +224,9 @@ void sat_to_json(JsonObject o, const SatPoint &p) {
     if (!isnan(p.sc_tare)) o["stare"] = roundf(p.sc_tare * 10) / 10;
     if (!isnan(p.sc_kg)) o["skg"] = roundf(p.sc_kg * 100) / 100;
     if (!isnan(p.sc_tot)) o["stot"] = roundf(p.sc_tot * 10) / 10;
+    if (!isnan(p.sc_day)) o["sday"] = roundf(p.sc_day * 10) / 10;
+    if (!isnan(p.sc_yday)) o["syday"] = roundf(p.sc_yday * 10) / 10;
+    if (!isnan(p.sc_rate)) o["srate"] = roundf(p.sc_rate * 10) / 10;
     o["scal"] = p.sc_cal;
     if (p.sc_kind) o["skind"] = p.sc_kind;
   }
@@ -284,6 +287,9 @@ void sat_from_json(JsonObjectConst o, SatPoint &p) {
   p.sc_tare = o["stare"].is<float>() ? o["stare"].as<float>() : NAN;
   p.sc_kg = o["skg"].is<float>() ? o["skg"].as<float>() : NAN;
   p.sc_tot = o["stot"].is<float>() ? o["stot"].as<float>() : NAN;
+  p.sc_day = o["sday"].is<float>() ? o["sday"].as<float>() : NAN;
+  p.sc_yday = o["syday"].is<float>() ? o["syday"].as<float>() : NAN;
+  p.sc_rate = o["srate"].is<float>() ? o["srate"].as<float>() : NAN;
   p.sc_cal = o["scal"] | false;
   p.sc_kind = o["skind"] | 0;
   p.status = o["status"] | "";

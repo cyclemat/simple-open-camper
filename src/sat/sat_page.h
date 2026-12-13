@@ -577,7 +577,7 @@ setInterval(()=>shLoad(),2000);shLoad();)HTML";
 #if SAT_SENS
 static const char SAT_PAGE_SN_JS[] PROGMEM = R"HTML(// ---------------- Weitere Sensoren
 let SN=null;
-const SNU={1:['°C','% rF','hPa'],2:['°C','','hPa'],3:['°C','% rF'],4:['°C','% rF'],5:['°C','% rF'],6:['ppm','°C','% rF'],7:['V','A','W'],8:['V','A','W'],9:['°C','% rF'],10:['kg','%'],11:['%'],12:['l/min','l'],13:['%'],14:['%'],15:['V','V','V','V']};
+const SNU={1:['°C','% rF','hPa'],2:['°C','','hPa'],3:['°C','% rF'],4:['°C','% rF'],5:['°C','% rF'],6:['ppm','°C','% rF'],7:['V','A','W'],8:['V','A','W'],9:['°C','% rF'],10:['kg','%'],11:['%'],12:['l/min','l','l heute'],13:['%'],14:['%'],15:['V','V','V','V']};
 const SND={7:{a:100},8:{a:100},10:{a:21000,b:0,c:0,d:11},11:{a:25,b:100},12:{a:450},13:{a:330,b:240,c:33},15:{a:1,b:1,c:1,d:1}};
 const CLIM=[1,2,3,4,5,6,9];
 function snPin(i,k,v,need,opt){return `<select data-sn="${i}.${k}" data-num>${opt?`<option value="-1" ${v<0?'selected':''}>– keiner –</option>`:''}${PINS.filter(p=>fits(p,need)).map(p=>`<option value="${p.pin}" ${p.pin==v?'selected':''}>${p.label||'GPIO '+p.pin}${p.note?' – '+esc(p.note):''}</option>`).join('')}</select>`}

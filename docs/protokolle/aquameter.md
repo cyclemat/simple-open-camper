@@ -23,5 +23,5 @@ Grundlage: eigene Auswertung der App „AquaMeter“ 2.4.5 (`pt.aquameter.app`).
 | → Gerät | `SET_MAX <Liter>`, `SET_LOW <Liter>` | Tankgröße, Reserve |
 | → Gerät | `CAL_START` / `CAL_STOP` / `CAL_CANCEL` | Kalibrierung (nur in der App, vom Panel nicht benutzt) |
 
-Das Panel verbindet sich alle 20 s kurz, stellt die Uhr, schickt anstehende Befehle, holt stündlich den Verlauf und
+Das Panel verbindet sich alle 20 s kurz (solange Wasser läuft alle 5 s), stellt die Uhr, schickt anstehende Befehle, holt stündlich den Verlauf und
 trennt nach der ersten Statuszeile wieder. Firmware-Update und Kalibrierung bleiben in der App.

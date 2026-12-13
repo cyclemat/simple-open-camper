@@ -15,7 +15,7 @@ Prozent, Verbrauch heute und gestern). Das Panel liest ihn direkt aus – keine 
 
 ## Am Display bedienen
 
-Kachel antippen – das Fenster zeigt Inhalt, Durchfluss, Verbrauch heute und Reserve. Knöpfe:
+Kachel antippen – das Fenster zeigt Inhalt, Verbrauch heute und gestern, Durchfluss und Reserve. Knöpfe:
 
 | Knopf | Wirkung |
 |---|---|
@@ -27,10 +27,15 @@ Kachel antippen – das Fenster zeigt Inhalt, Durchfluss, Verbrauch heute und Re
 
 Die Befehle gehen beim nächsten kurzen Verbinden an den AquaMeter (meist nach wenigen Sekunden).
 
+**Eigene Kacheln** *(ab 0.2.41, Beta)*: Durchfluss, Verbrauch heute und Verbrauch gestern gibt es zusätzlich als
+einzelne Werte – in der Geräteliste unter **„AquaMeter“** (wie bei einem Satelliten), z. B. für eine Kachel
+„Wasser heute“ oder für Regeln. Antippen öffnet dasselbe Fenster.
+
 ## Gut zu wissen
 
-- Das Panel verbindet sich alle 20 s kurz, stellt dabei die Uhr des AquaMeters und trennt wieder. In dieser Zeit
-  kann sich die Handy-App nicht verbinden – einfach kurz warten.
+- Das Panel verbindet sich alle 20 s kurz, stellt dabei die Uhr des AquaMeters und trennt wieder. **Läuft gerade
+  Wasser** (Durchfluss über 0), fragt es alle 5 s nach, damit der Durchfluss fast live ist. In dieser Zeit kann sich die
+  Handy-App nicht verbinden – einfach kurz warten.
 - Wer keinen AquaMeter hat: Ein einfacher Durchflusszähler (YF-S201) am Panel oder Satelliten kann dasselbe, siehe
   [Sensoren → Wassertank über den Durchflusszähler](Sensoren).
 - Protokoll: [docs/protokolle/aquameter.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/aquameter.md)

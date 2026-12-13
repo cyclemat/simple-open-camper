@@ -57,6 +57,8 @@ struct SensFlow {
   bool ok = false;
   float rate = NAN;          // l/min
   float total = NAN;         // Verbrauch gesamt (l)
+  float today = NAN;         // Verbrauch heute (l)
+  float yday = NAN;          // Verbrauch gestern (l)
   float size = 0;            // Tankgroesse (l), 0 = kein Tank
   float liters = NAN;        // Tankinhalt (l)
   float ppl = 450;           // Impulse je Liter

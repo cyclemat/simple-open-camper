@@ -21,6 +21,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   „Truma LIN-Mitschnitt“ mit Anleitung zum Einsenden.
 
 **Verbessert**
+- 💧 **Durchflusszähler: Verbrauch heute und Durchfluss live** *(Beta, ungetestet)*: eigener Zähler (YF-S201, Panel und
+  Satellit) wertet jede Sekunde aus statt alle 10 s (Durchfluss = Mittel über 2 s; gezählt wird jeder Impuls wie
+  bisher), neuer Wert/Kachel „Verbrauch heute“ (Mitternacht = 0, Vortag als „Verbrauch gestern“ im Fenster, übersteht
+  Neustarts). Fenster zeigt heute, gestern und gesamt.
+- 💧 **AquaMeter: eigene Kacheln für Durchfluss, heute, gestern** *(Beta, ungetestet)*: Werte in der Geräteliste unter
+  „AquaMeter“; solange Wasser läuft, fragt das Panel alle 5 s statt alle 20 s nach.
 - ❄️ **Aventa-Lüfter wie in der Truma-App**: Lüfterstufe bei ausgeschalteter Klimaanlage schaltet „Lüften“ ein,
   Lüfter „Auto“ schaltet den Auto-Modus ein.
 - 🔥 **CP Plus erkennt die Combi 6 D selbst** *(Beta)*: Ist unter „Heizung am CP Plus“ nichts angegeben, meldet der CP Plus

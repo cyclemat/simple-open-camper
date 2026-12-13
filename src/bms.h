@@ -403,6 +403,9 @@ bool bms_fridge_cmd(const std::string &mac, int what, int value);
 // AquaMeter: how "fill" = Tank voll, "add" = v l nachgefuellt, "setl" = Inhalt v l, "size" = Tankgroesse v l,
 // "low" = Reserve-Schwelle v l. Wird bei der naechsten (sofortigen) Verbindung gesendet.
 bool bms_water_cmd(const std::string &mac, const char *how, float v);
+// AquaMeter-Werte als Kacheln "satio:AquaMeter/analog<idx>": zugehoeriger Geraeteschluessel "bms:<mac>" ("" = keiner)
+#define AQ_SAT_ID "AquaMeter"
+std::string bms_aq_point_key(uint8_t idx);
 // EcoFlow: Benutzer-ID des Kontos (fuer die Anmeldung an der Power Station). Anmeldung holt sie per HTTPS.
 bool bms_ef_uid_set();
 std::string bms_ef_uid_hint();                        // "…1234" (nur die letzten Stellen)
@@ -432,4 +435,5 @@ inline bool bms_set_usb(const std::string &, bool) { return false; }
 inline bool bms_heater_cmd(const std::string &, int, int) { return false; }
 inline bool bms_fridge_cmd(const std::string &, int, int) { return false; }
 inline bool bms_water_cmd(const std::string &, const char *, float) { return false; }
+inline std::string bms_aq_point_key(uint8_t) { return ""; }
 #endif

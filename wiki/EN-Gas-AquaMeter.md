@@ -14,7 +14,7 @@ yesterday). The panel reads it directly – no pairing, no password.
 
 ## Using it on the display
 
-Tap the tile – the window shows content, flow, usage today and reserve. Buttons:
+Tap the tile – the window shows content, usage today and yesterday, flow and reserve. Buttons:
 
 | Button | Effect |
 |---|---|
@@ -26,10 +26,15 @@ Tap the tile – the window shows content, flow, usage today and reserve. Button
 
 Commands are sent with the next short connection (usually within a few seconds).
 
+**Own tiles** *(from 0.2.41, beta)*: flow, usage today and usage yesterday are also available as single values – in the
+device list under **"AquaMeter"** (like a satellite), e.g. for a "water today" tile or for rules. Tapping opens the same
+window.
+
 ## Good to know
 
-- The panel connects every 20 s for a moment, sets the AquaMeter's clock and disconnects again. During that time the
-  phone app cannot connect – just wait a moment.
+- The panel connects every 20 s for a moment, sets the AquaMeter's clock and disconnects again. **While water is
+  running** (flow above 0) it checks every 5 s so the flow is almost live. During that time the phone app cannot
+  connect – just wait a moment.
 - No AquaMeter? A simple flow meter (YF-S201) on the panel or a satellite can do the same, see
   [Sensors → Water tank via the flow meter](EN-Sensors).
 - Protocol: [docs/protokolle/aquameter.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/aquameter.md)

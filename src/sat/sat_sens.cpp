@@ -1093,24 +1093,61 @@ uint32_t s_flow_last[SAT_SENS_MAX], s_flow_ms[SAT_SENS_MAX];
 double s_saved[SAT_SENS_MAX];
 // Wassertank (Tankgroesse c.b > 0): Inhalt in l, zaehlt mit dem Durchfluss herunter (in NVS gesichert, < 0 = unbekannt)
 double s_tank[SAT_SENS_MAX], s_tsaved[SAT_SENS_MAX];
+// Verbrauch heute/gestern (l, in NVS gesichert); s_dkey = Tag von s_today (Tage seit 1970, Ortszeit; 0 = Uhr unbekannt)
+double s_today[SAT_SENS_MAX], s_yday[SAT_SENS_MAX], s_dsaved[SAT_SENS_MAX];
+int32_t s_dkey[SAT_SENS_MAX], s_ksaved[SAT_SENS_MAX];
+uint32_t s_rate_p[SAT_SENS_MAX];   // Impulse am Anfang des Durchfluss-Fensters (Fensterbeginn = s_flow_ms)
 uint32_t s_save_ms = 0;
 void IRAM_ATTR flow_isr(void *arg) { s_pulses[(uintptr_t)arg]++; }
+// Heutiger Tag als fortlaufende Zahl (Ortszeit), 0 = Uhrzeit noch nicht gestellt
+int32_t flow_day() {
+  time_t t = time(nullptr);
+  if (t < 1700000000) return 0;
+  struct tm tm;
+  localtime_r(&t, &tm);
+  int y = tm.tm_year + 1900, m = tm.tm_mon + 1, d = tm.tm_mday;   // Tage seit 1970 (H. Hinnant, days_from_civil)
+  y -= m <= 2;
+  int era = (y >= 0 ? y : y - 399) / 400, yoe = y - era * 400;
+  int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1, doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return era * 146097 + doe - 719468;
+}
+// Tageswechsel: heute -> gestern (lag mehr als ein Tag dazwischen, war gestern nichts)
+void flow_day_roll(int i) {
+  int32_t k = flow_day();
+  if (!k || k == s_dkey[i]) return;
+  if (s_dkey[i]) {
+    s_yday[i] = k == s_dkey[i] + 1 ? s_today[i] : 0;
+    s_today[i] = 0;
+  }
+  s_dkey[i] = k;   // Uhr gerade erst gestellt: bisher Gezaehltes gehoert zu heute
+}
+float tank_l(int i, const Cfg &c) { return c.b > 0 ? (s_tank[i] < 0 ? c.b : std::min<double>(s_tank[i], c.b)) : NAN; }
 void tank_values(int i, const Cfg &c, State &s) {
   if (c.b <= 0) return;
   if (s_tank[i] < 0 || s_tank[i] > c.b) s_tank[i] = c.b;   // unbekannt (gerade eingeschaltet) -> voll annehmen
-  s.v[2] = s_tank[i];
   s.v[3] = s_tank[i] / c.b * 100;
 }
+// Laeuft jede Sekunde (sat_sens_loop) und bei jeder Messung; Durchfluss ueber ein Fenster von ca. 2 s
 bool flow_read(int i, const Cfg &c, State &s) {
   uint32_t now = millis(), p = s_pulses[i], dp = p - s_flow_last[i];
   float ppl = c.a > 0 ? c.a : 450;
-  float dt = s_flow_ms[i] ? (now - s_flow_ms[i]) / 60000.0f : 0;
+  double l = dp / ppl;
   s_flow_last[i] = p;
-  s_flow_ms[i] = now;
-  s_liters[i] += dp / ppl;
-  s.v[0] = dt > 0 ? dp / ppl / dt : 0;   // l/min
+  s_liters[i] += l;
+  flow_day_roll(i);
+  s_today[i] += l;
+  if (!s_flow_ms[i]) {
+    s_flow_ms[i] = now ? now : 1;
+    s_rate_p[i] = p;
+    if (isnan(s.v[0])) s.v[0] = 0;
+  } else if (now - s_flow_ms[i] >= 1900) {
+    s.v[0] = (p - s_rate_p[i]) / ppl / ((now - s_flow_ms[i]) / 60000.0f);   // l/min
+    s_flow_ms[i] = now ? now : 1;
+    s_rate_p[i] = p;
+  }
   s.v[1] = s_liters[i];
-  if (c.b > 0 && s_tank[i] >= 0) s_tank[i] = std::max(0.0, s_tank[i] - dp / ppl);
+  s.v[2] = s_today[i];
+  if (c.b > 0 && s_tank[i] >= 0) s_tank[i] = std::max(0.0, s_tank[i] - l);
   tank_values(i, c, s);
   s.ok = true;
   return true;
@@ -1121,13 +1158,23 @@ void flow_save(bool force) {
   Preferences p;
   bool open = false;
   for (int i = 0; i < SAT_SENS_MAX; i++) {
-    if (s_all.s[i].type != ST_FLOW || (fabs(s_liters[i] - s_saved[i]) < 0.05 && fabs(s_tank[i] - s_tsaved[i]) < 0.05)) continue;
+    if (s_all.s[i].type != ST_FLOW) continue;
+    if (fabs(s_liters[i] - s_saved[i]) < 0.05 && fabs(s_tank[i] - s_tsaved[i]) < 0.05 &&
+        fabs(s_today[i] - s_dsaved[i]) < 0.05 && s_dkey[i] == s_ksaved[i])
+      continue;
     if (!open) open = p.begin("satsens", false);
     if (!open) return;
     p.putDouble(("fl" + String(i)).c_str(), s_liters[i]);
     s_saved[i] = s_liters[i];
     if (s_tank[i] != s_tsaved[i]) p.putDouble(("ft" + String(i)).c_str(), s_tank[i]);
     s_tsaved[i] = s_tank[i];
+    if (s_today[i] != s_dsaved[i] || s_dkey[i] != s_ksaved[i]) {
+      p.putDouble(("fd" + String(i)).c_str(), s_today[i]);
+      p.putDouble(("fy" + String(i)).c_str(), s_yday[i]);
+      p.putInt(("fk" + String(i)).c_str(), s_dkey[i]);
+    }
+    s_dsaved[i] = s_today[i];
+    s_ksaved[i] = s_dkey[i];
   }
   if (open) p.end();
 }
@@ -1174,8 +1221,8 @@ void setup_all() {
       case ST_FLOW:
 #if SENS_FLOW
         pinMode(c.p1, INPUT_PULLUP);
-        s_flow_last[i] = s_pulses[i];
-        s_flow_ms[i] = millis();
+        s_flow_last[i] = s_rate_p[i] = s_pulses[i];
+        s_flow_ms[i] = millis() ? millis() : 1;
         attachInterruptArg(c.p1, flow_isr, (void *)(uintptr_t)i, FALLING);
 #endif
         break;
@@ -1339,7 +1386,10 @@ int values_of(const Cfg &c, Val *v) {
       v[0] = {c.d > 0 ? "Inhalt" : "Gewicht", SC_WEIGHT, "kg", 1};
       v[1] = c.d > 0 ? Val{"Füllstand", SC_LEVEL, "%", 0} : Val{nullptr, 0, "", 0};
       return 2;
-    case ST_FLOW: v[0] = {"Durchfluss", SC_FLOW, "l/min", 1}; v[1] = {"Verbrauch", SC_VOLUME, "l", 1}; return 2;
+    case ST_FLOW:
+      v[0] = {"Durchfluss", SC_FLOW, "l/min", 1}; v[1] = {"Verbrauch", SC_VOLUME, "l", 1};
+      v[2] = {"Verbrauch heute", SC_VOLUME, "l", 1};
+      return 3;
     case ST_BME680:
       v[0] = {"Temperatur", SC_TEMP, "°C", 1}; v[1] = {"Feuchte", SC_HUMIDITY, "%", 0}; v[2] = {"Luftdruck", SC_PRESSURE, "hPa", 0};
       v[3] = {"Gaswiderstand", SC_NONE, "kΩ", 0};
@@ -1591,6 +1641,9 @@ void sat_sens_begin() {
     for (int i = 0; i < SAT_SENS_MAX; i++) {
       s_liters[i] = s_saved[i] = p.getDouble(("fl" + String(i)).c_str(), 0);
       s_tank[i] = s_tsaved[i] = p.getDouble(("ft" + String(i)).c_str(), -1);
+      s_today[i] = s_dsaved[i] = p.getDouble(("fd" + String(i)).c_str(), 0);
+      s_yday[i] = p.getDouble(("fy" + String(i)).c_str(), 0);
+      s_dkey[i] = s_ksaved[i] = p.getInt(("fk" + String(i)).c_str(), 0);
     }
 #endif
     p.end();
@@ -1615,6 +1668,16 @@ void sat_sens_loop() {
         measure(i);
         if (!(old == s_st[i].v[0])) s_ver++;
       }
+#if SENS_FLOW
+    // Durchflusszaehler: Impulse zaehlt der Interrupt laufend; hier jede Sekunde auswerten (Durchfluss live)
+    for (int i = 0; i < SAT_SENS_MAX; i++)
+      if (s_all.s[i].type == ST_FLOW) {
+        const State &s = s_st[i];
+        float r = s.v[0], t = s.v[1];
+        measure(i);
+        if (!(roundf(r * 10) == roundf(s.v[0] * 10)) || !(roundf(t * 10) == roundf(s.v[1] * 10))) s_ver++;
+      }
+#endif
   }
 #if SENS_PANEL_IO
   // Kontakte: bei jedem Durchlauf (20 ms), entprellt – 3 gleiche abweichende Lesungen wie am Satelliten
@@ -1703,9 +1766,12 @@ uint32_t sat_sens_tick_ms() {
 static void flow_extra(SatPoint &p, const Cfg &c, const State &s, int i) {
   p.sc_kind = 2;
   p.sc_cap = c.b > 0 ? c.b : 0;
-  p.sc_kg = c.b > 0 && s.ok ? s.v[2] : NAN;
+  p.sc_kg = s.ok ? tank_l(i, c) : NAN;
   p.sc_tare = c.a > 0 ? c.a : 450;
   p.sc_tot = s_liters[i];
+  p.sc_day = s_today[i];
+  p.sc_yday = s_yday[i];
+  p.sc_rate = s.ok ? s.v[0] : NAN;
 }
 #endif
 
@@ -1760,7 +1826,7 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       p.value = p.ok ? roundf(s.v[3]) : NAN;
       if (p.ok) {
         char b[48];
-        snprintf(b, sizeof(b), "%.1f von %.0f l", s.v[2], c.b);
+        snprintf(b, sizeof(b), "%.1f von %.0f l", tank_l(i, c), c.b);
         for (char *q = b; *q; q++)
           if (*q == '.') *q = ',';
         p.status = b;
@@ -1979,7 +2045,9 @@ bool sat_sens_flow(int i, SensFlow &o) {
   o.rate = s.ok ? s.v[0] : NAN;
   o.total = s_liters[i];
   o.size = c.b > 0 ? c.b : 0;
-  o.liters = c.b > 0 ? (s_tank[i] < 0 ? c.b : std::min<double>(s_tank[i], c.b)) : NAN;
+  o.liters = tank_l(i, c);
+  o.today = s_today[i];
+  o.yday = s_yday[i];
   o.ppl = c.a > 0 ? c.a : 450;
   o.age_s = s.ms ? (int32_t)((millis() - s.ms) / 1000) : -1;
   return true;
@@ -2023,7 +2091,7 @@ String sat_sens_water(int i, const char *how, float v) {
   }
   State &s = s_st[i];
   s.v[1] = s_liters[i];
-  s.v[2] = s.v[3] = NAN;
+  s.v[3] = NAN;
   tank_values(i, c, s);
   flow_save(true);
   s_ver++;

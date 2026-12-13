@@ -54,8 +54,13 @@ Put the meter in the line **after** the tank (towards the pump).
 3. After filling up press **"Tank full"**, when topping up with a jerrycan **"Topped up …"** (enter litres), to correct
    it **"Contents …"**. The buttons are in the web interface and on the display.
 
-**On the display:** tap the tank, consumption or flow tile. The window shows tank contents, total consumption, flow and
-pulses per litre. There you can also **enter the tank size** (0 = no tank), **reset the consumption to 0** and calibrate
+**Usage today and live flow** *(from 0.2.41, beta)*: the meter counts every pulse continuously; the values are worked out
+every second – so the flow (l/min) is almost live (average over 2 s). New is **"Consumption today"** as its own tile (it
+starts at 0 at midnight; the previous day shows in the window as "Consumption yesterday"). The day change needs the
+time (internet, RTC module or panel); both are saved every minute and survive a restart.
+
+**On the display:** tap the tank, consumption or flow tile. The window shows tank contents, consumption today,
+yesterday and in total, flow and pulses per litre. There you can also **enter the tank size** (0 = no tank), **reset the consumption to 0** and calibrate
 the **pulses per litre** (draw exactly 10 l into a measuring jug: new = old × counted litres ÷ 10).
 
 Works on the panel and on satellites (there in the satellite's web interface; on the panel display via MQTT/UDP/RS485,
