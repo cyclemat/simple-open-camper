@@ -57,7 +57,8 @@ Put the meter in the line **after** the tank (towards the pump).
 **Usage today and live flow** *(from 0.2.41, beta)*: the meter counts every pulse continuously; the values are worked out
 every second – so the flow (l/min) is almost live (average over 2 s). New is **"Consumption today"** as its own tile (it
 starts at 0 at midnight; the previous day shows in the window as "Consumption yesterday"). The day change needs the
-time (internet, RTC module or panel); both are saved every minute and survive a restart.
+time – the panel gets it from the internet (or the built-in clock chip of some boards), satellites get it from the panel
+from 0.2.41; both are saved every minute and survive a restart.
 
 **On the display:** tap the tank, consumption or flow tile. The window shows tank contents, consumption today,
 yesterday and in total, flow and pulses per litre. There you can also **enter the tank size** (0 = no tank), **reset the consumption to 0** and calibrate

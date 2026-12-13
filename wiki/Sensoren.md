@@ -58,7 +58,8 @@ Tank keinen Füllstandsgeber hat. Den Zähler in die Leitung **hinter** dem Tank
 **Verbrauch heute und Durchfluss live** *(ab 0.2.41, Beta)*: Die Impulse zählt der Zähler laufend; ausgewertet wird
 jede Sekunde – der Durchfluss (l/min) ist damit fast live (Mittel über 2 s). Neu ist der Wert **„Verbrauch heute“** als
 eigene Kachel (um Mitternacht beginnt er bei 0, der Vortag steht im Fenster als „Verbrauch gestern“). Der Tageswechsel
-braucht die Uhrzeit (Internet, Uhrenmodul oder Panel); beides wird jede Minute gesichert und übersteht einen Neustart.
+braucht die Uhrzeit – das Panel holt sie aus dem Internet (bzw. dem eingebauten Uhrenchip mancher Boards), Satelliten
+bekommen sie ab 0.2.41 vom Panel; beides wird jede Minute gesichert und übersteht einen Neustart.
 
 **Am Display:** Tank-, Verbrauchs- oder Durchfluss-Kachel antippen. Das Fenster zeigt Tankinhalt, Verbrauch heute,
 gestern und gesamt, Durchfluss und Impulse je Liter. Dort lassen sich auch die **Tankgröße eingeben** (0 = kein Tank), der **Verbrauch auf 0**

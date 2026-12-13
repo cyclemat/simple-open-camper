@@ -25,6 +25,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Satellit) wertet jede Sekunde aus statt alle 10 s (Durchfluss = Mittel über 2 s; gezählt wird jeder Impuls wie
   bisher), neuer Wert/Kachel „Verbrauch heute“ (Mitternacht = 0, Vortag als „Verbrauch gestern“ im Fenster, übersteht
   Neustarts). Fenster zeigt heute, gestern und gesamt.
+- 🕒 **Satelliten bekommen die Uhrzeit vom Panel** *(Beta, ungetestet)*: Uhrzeit und Zeitzone alle 5 Minuten (und
+  sofort bei einem neuen Satelliten) über UDP, MQTT und RS485 – bisher hatten nur die Fern-Displays eine Uhr. Nötig für
+  „Verbrauch heute“ am Satelliten und die Uhr der Satelliten-Displays.
 - 💧 **AquaMeter: eigene Kacheln für Durchfluss, heute, gestern** *(Beta, ungetestet)*: Werte in der Geräteliste unter
   „AquaMeter“; solange Wasser läuft, fragt das Panel alle 5 s statt alle 20 s nach.
 - ❄️ **Aventa-Lüfter wie in der Truma-App**: Lüfterstufe bei ausgeschalteter Klimaanlage schaltet „Lüften“ ein,

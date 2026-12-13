@@ -1069,6 +1069,39 @@ std::vector<SatNode> panelsat_nodes() {
 
 static uint32_t sat_version_raw() { return s_ver; }
 
+// Uhrzeit + Zeitzone an alle Satelliten (sie haben sonst keine Uhr): alle 5 min und sofort, wenn ein neuer Satellit
+// auftaucht. UDP an jede bekannte IP, MQTT <base>/time (nicht gespeichert), RS485 als Geraete-Befehl.
+void panelsat_time_tick() {
+  static uint32_t s_last = 0;
+  static size_t s_known_n = 0;
+  if (!s_mtx) return;
+  time_t t = time(nullptr);
+  if (t < 1700000000) return;
+  uint32_t now = millis();
+  std::vector<std::string> ips, ids;
+  {
+    Lock l;
+    if (s_last && now - s_last < 300000 && s_nodes.size() == s_known_n) return;
+    s_known_n = s_nodes.size();
+    for (auto &kv : s_nodes) {
+      ids.push_back(kv.first);
+      if (!kv.second.ip.empty() && std::find(ips.begin(), ips.end(), kv.second.ip) == ips.end()) ips.push_back(kv.second.ip);
+    }
+  }
+  s_last = now;
+  std::string tz = settings_copy().tz.c_str();
+  if (tz.size() >= 64) tz.clear();
+  char tm[16];
+  snprintf(tm, sizeof(tm), "%lu", (unsigned long)t);
+  std::string tail = std::string("\"tm\":") + tm + (tz.empty() ? std::string() : ",\"tz\":\"" + tz + "\"") + "}";
+  std::string udp = "{\"t\":\"time\"," + tail;
+  for (auto &ip : ips) udp_send_to(ip, (const uint8_t *)udp.data(), udp.size());
+  if (z2m_connected()) z2m_publish(std::string(SAT_BASE) + "/time", udp);
+  std::string rs = "{\"dev\":\"sys\",\"op\":\"time\"," + tail;
+  for (auto &id : ids)
+    if (rs485_sat_online(id)) rs485_sat_cmd(id, rs);
+}
+
 void panelsat_begin() {
   if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
   load_config();
@@ -1079,6 +1112,7 @@ void panelsat_begin() {
 #else   // ---------------------------------------------------------------- ausgebaut
 
 void panelsat_begin() {}
+void panelsat_time_tick() {}
 static uint32_t sat_version_raw() { return 0; }
 std::vector<std::string> panelsat_topics() { return {}; }
 bool panelsat_handle(const std::string &, const char *, size_t) { return false; }

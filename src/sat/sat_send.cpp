@@ -175,10 +175,34 @@ bool sat_mqtt_publish(const std::string &topic, const std::string &payload) {
   return true;
 }
 
+// Uhrzeit und Zeitzone vom Hauptpanel {"tm":<Unix-Zeit>,"tz":"<POSIX-TZ>"}: Satelliten haben sonst keine Uhr
+// (Verbrauch heute des Durchflusszaehlers, Uhr am Display). Kommt per UDP, MQTT (<base>/time) und RS485.
+static void time_from_panel(JsonObjectConst d) {
+  static std::string s_tz;
+  const char *tz = d["tz"] | "";
+  if (*tz && strlen(tz) < 64 && s_tz != tz) {
+    s_tz = tz;
+    setenv("TZ", tz, 1);
+    tzset();
+  }
+  uint32_t tm = d["tm"] | 0u;
+  if (tm < 1700000000u) return;
+  time_t cur = time(nullptr);
+  if (cur < 1700000000 || llabs((long long)cur - (long long)tm) > 2) {
+    timeval tv = {(time_t)tm, 0};
+    settimeofday(&tv, nullptr);
+    if (cur < 1700000000) log_i("Uhrzeit vom Panel uebernommen");
+  }
+}
+
 // Geraete-Befehl {"dev":"bms"|"heat","id":..,"op":..} (sat_proto.h, "Geraete-Befehle") – true = ausgefuehrt
 static bool dev_cmd(JsonObjectConst d) {
   std::string dev = d["dev"] | "", op = d["op"] | "", id = d["id"] | "";
   bool ok = false;
+  if (dev == "sys" && op == "time") {   // Uhrzeit vom Panel (RS485, MQTT-Befehl)
+    time_from_panel(d);
+    return true;
+  }
 #if WITH_BMS
   if (dev == "bms") {
     if (op == "out") ok = (d["usb"] | false) ? bms_set_usb(id, d["on"] | false) : bms_set_output(id, d["ac"] | true, d["on"] | false);
@@ -286,10 +310,10 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("cmd").c_str(), 0);
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("switch/+/set").c_str(), 0);
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("switch/+/+/set").c_str(), 0);   // Helligkeit/Farbe (Home Assistant)
+      esp_mqtt_client_subscribe(s_mqtt, (std::string(g_sat.base.c_str()) + "/time").c_str(), 0);   // Uhrzeit vom Panel
 #if SAT_REMOTE
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("rd/tile").c_str(), 0);    // Kacheln vom Hauptpanel (alt)
       esp_mqtt_client_subscribe(s_mqtt, sat_topic("rd/keys/#").c_str(), 0);  // eigene Kachelliste (gespeichert, in Teilen)
-      esp_mqtt_client_subscribe(s_mqtt, (std::string(g_sat.base.c_str()) + "/time").c_str(), 0);
       rd_mqtt_reconnected();   // Kachel-Abos neu anlegen (rd_loop)
 #endif
       break;
@@ -306,6 +330,14 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
     case MQTT_EVENT_DATA:
       if (ev->current_data_offset == 0 && ev->data_len == ev->total_data_len && ev->data_len < 2048) {
         std::string topic(ev->topic, ev->topic_len);
+        if (topic == std::string(g_sat.base.c_str()) + "/time") {   // Uhrzeit vom Panel (alle Satelliten)
+          JsonDocument td;
+          if (!deserializeJson(td, ev->data, ev->data_len)) time_from_panel(td.as<JsonObjectConst>());
+#if SAT_REMOTE
+          rd_mqtt_in("time", ev->data, ev->data_len);
+#endif
+          break;
+        }
 #if SAT_REMOTE
         std::string rdp = sat_topic("rd/").c_str(), base = g_sat.base.c_str();
         if (topic.compare(0, rdp.size(), rdp) == 0) {
@@ -314,10 +346,6 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
         }
         if (topic.compare(0, base.size() + 7, base + "/tiles/") == 0) {   // abonnierte Kachel
           rd_mqtt_in("tile", ev->data, ev->data_len);
-          break;
-        }
-        if (topic == base + "/time") {
-          rd_mqtt_in("time", ev->data, ev->data_len);
           break;
         }
 #endif
@@ -785,6 +813,13 @@ static void udp_receive() {
     if (r >= SAT_CMD_LEN && b[0] == 0xFF && b[1] == 0xFF && b[2] == 0x43) {
       log_i("UDP-Schaltbefehl von %s", s_udp.remoteIP().toString().c_str());
       cmd_handle(b, r);
+    } else if (r > 0 && b[0] == '{' && s_udp.remoteIP() != WiFi.localIP()) {   // Uhrzeit vom Panel {"t":"time",..}
+      IPAddress want;
+      bool from_panel = g_sat.udp_target.isEmpty() || !want.fromString(g_sat.udp_target) ||
+                        want == IPAddress(255, 255, 255, 255) || want == s_udp.remoteIP();
+      JsonDocument d;
+      if (from_panel && !deserializeJson(d, (const char *)b, (size_t)r) && strcmp(d["t"] | "", "time") == 0)
+        time_from_panel(d.as<JsonObjectConst>());
     } else if (s_udp.remoteIP() != WiFi.localIP()) {   // eigene Rundsendungen kommen hier auch an
       log_i("UDP-Paket %d Bytes von %s ignoriert", r, s_udp.remoteIP().toString().c_str());
     }

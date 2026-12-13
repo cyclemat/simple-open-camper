@@ -329,6 +329,7 @@ void loop() {
   if (millis() - gx_ms >= 1000) {   // GX laenger weg (neue IP?) -> automatisch neu suchen
     gx_ms = millis();
     gx_find_watch();
+    panelsat_time_tick();   // Uhrzeit an die Satelliten (alle 5 min bzw. bei neuem Satelliten)
     static bool brk = false;   // eingebauter Broker: einmal nach dem Start einschalten (wenn gewuenscht)
     if (!brk && millis() > 3000) {
       brk = true;
