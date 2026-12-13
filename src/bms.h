@@ -227,6 +227,21 @@
 #define BMS_ECTIVE_ON 1
 #endif
 #endif
+// Enerdrive ePRO / TBS Dashboard Mobile (App "ePRO Battery Monitor", = TBS Electronics "Dashboard Mobile"):
+// zwei Wege. Weg A = BT-1-Schema wie Renogy (Dienst FFD0 Schreiben FFD1, FFF0 Notify FFF1) mit Modbus RTU,
+// Registerkarte wie SRNE/Rover -> TBS Omnicharge Solar ist bereits von unserem Renogy-Treiber abgedeckt
+// (einfach als "Renogy Laderegler" von Hand hinzufügen, kein eigener Treiber). Weg B = TBS-eigener Dienst
+// 65333333-… mit "DataDump"-Paketen (ePRO Plus, Expert Modular, Omnicharge2/DC über den QuickLink-Dongle).
+// Paketformat NICHT bekannt -> BMS_TBS ist NUR Weg B und NUR MITSCHNITT (alle Notify abonnieren, Empfang hex ins
+// Debug-Log). KEIN Werte-Parser. BETA. docs/protokolle/enerdrive_tbs.md. Erkennung nur über den TBS-Dienst oder von
+// Hand (FFD0/FFF0 wäre zu allgemein und würde mit Renogy kollidieren).
+#ifndef BMS_TBS_ON
+#if PANEL_SATELLITE
+#define BMS_TBS_ON 0
+#else
+#define BMS_TBS_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -305,7 +320,8 @@ enum BmsModel : uint8_t {
   BMS_BUETTNER = 49,   // Buettner / Dometic ueber Bluetooth (Telit Terminal I/O FEFB, kreditbasiert), nur lesen, BETA
   BMS_NBUS = 50,       // Buettner / Dometic TEMPRA-Akku am N-BUS-Kabel (LIN, nbus.cpp), nur mithoeren, BETA
   BMS_CTEK = 51,       // CTEK Battery Sense (Dienst 812CA8ED, Unlock MD5(Salt+Code), Spannung/Temperatur), nur lesen, BETA
-  BMS_ECTIVE = 52      // ECTIVE / Olys / Antarion Solar (FFF0/FFE0, nur MITSCHNITT – Byte-Format noch offen), BETA
+  BMS_ECTIVE = 52,     // ECTIVE / Olys / Antarion Solar (FFF0/FFE0, nur MITSCHNITT – Byte-Format noch offen), BETA
+  BMS_TBS = 53         // Enerdrive ePRO / TBS (QuickLink-Dienst 65333333-…, Weg B), nur MITSCHNITT; Weg A = Renogy Laderegler. BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

@@ -72,6 +72,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_NBUS: return "Büttner / Dometic (N-BUS-Kabel)";
     case BMS_CTEK: return "CTEK Battery Sense";
     case BMS_ECTIVE: return "ECTIVE / Olys / Antarion Solar";
+    case BMS_TBS: return "Enerdrive / TBS Dashboard";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -2806,6 +2807,48 @@ static bool ective_connect(Bat &b, NimBLEClient *c) {
 }
 #endif
 
+#if BMS_TBS_ON
+// Enerdrive ePRO / TBS Dashboard, Weg B (QuickLink-„DataDump", BETA): Paketformat noch offen -> NUR MITSCHNITT.
+// Dienst 65333333-A115-11E2-9E9A-0800200CA100, Merkmale …CA101/…CA102 (welches schreibt und welches meldet, ist
+// offen). Alle Notify/Indicate abonnieren (Empfang landet wie bei den anderen in b->rx), Schreibkanal merken.
+// Weg A (TBS Omnicharge Solar) ist der Renogy-Modbus-Weg -> als „Renogy Laderegler" von Hand hinzufügen.
+static NimBLEUUID tbs_uuid(uint8_t last) {   // 65333333-a115-11e2-9e9a-0800200ca1xx
+  char s[37];
+  snprintf(s, sizeof(s), "65333333-a115-11e2-9e9a-0800200ca1%02x", last);
+  return NimBLEUUID(s);
+}
+static bool tbs_connect(Bat &b, NimBLEClient *c) {
+  std::string mac = b.mac;
+  NimBLERemoteService *svc = c->getService(tbs_uuid(0x00));
+  if (!svc) {
+    Lock l;
+    if (Bat *bb = find_mac(mac)) bb->status = "Kein TBS-Dienst 65333333-…CA100";
+    logf("%s: TBS – Dienst 65333333-…CA100 fehlt (Weg-A-Geräte als Renogy Laderegler hinzufügen)", b.name.c_str());
+    return false;
+  }
+  NimBLERemoteCharacteristic *wr = nullptr;
+  int subs = 0;
+  for (auto *ch : svc->getCharacteristics(true)) {
+    if ((ch->canNotify() || ch->canIndicate()) &&
+        ch->subscribe(ch->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true))
+      subs++;
+    if ((ch->canWrite() || ch->canWriteNoResponse()) && (!wr || ch->getUUID() == tbs_uuid(0x01)))
+      wr = ch;
+  }
+  if (!subs) {
+    Lock l;
+    if (Bat *bb = find_mac(mac)) bb->status = "Kein Notify-Kanal im TBS-Dienst";
+    logf("%s: TBS – kein Notify-Kanal im Dienst 65333333-…", b.name.c_str());
+    return false;
+  }
+  b.wr = wr;             // propagiert per Copy-back; Poll-Schleife greift das Gerät auf, AfterPoll trennt wieder
+  b.next_poll = millis();
+  b.model_text = "Enerdrive / TBS Dashboard";
+  logf("%s: TBS verbunden, %d Notify-Kanäle, Schreibkanal %s (nur Mitschnitt)", b.name.c_str(), subs, wr ? "da" : "fehlt");
+  return true;
+}
+#endif
+
 #if BMS_BTHOME_ON
 #if !BMS_SIMARINE_ON
 static bool sm_key(const std::string &hex, uint8_t key[16]) {   // 32 Hex-Zeichen -> 16 Byte
@@ -3306,6 +3349,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_BUETTNER: on = BMS_BUETTNER_ON; break;
       case BMS_CTEK: on = BMS_CTEK_ON; break;
       case BMS_ECTIVE: on = BMS_ECTIVE_ON; break;
+      case BMS_TBS: on = BMS_TBS_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -3626,6 +3670,9 @@ void bms_connect_now() {
 #endif
 #if BMS_ECTIVE_ON
     case BMS_ECTIVE: good = ective_connect(copy, c); break;
+#endif
+#if BMS_TBS_ON
+    case BMS_TBS: good = tbs_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -6521,6 +6568,44 @@ void bms_poll_now() {
     if (!b->has) logf("%s: ECTIVE Mitschnitt – %s", b->name.c_str(), b->status.c_str());
     s_ver++;
     return;   // kein Werte-Parser: gemeinsamen Abschluss überspringen
+#endif
+#if BMS_TBS_ON
+  } else if (model == BMS_TBS) {
+    // Weg B (QuickLink-„DataDump"): Paketformat offen -> NUR MITSCHNITT, kein Werte-Parser. Kein sicher bekanntes
+    // Kommando -> nur zuhören (das Gerät meldet beim Verbinden u. a. seine J1939-„NAME"-Kennung) und das Empfangene
+    // als Hex-Zeile ins Debug-Log schreiben. Zum Nachbauen zusätzlich mit der Original-App HCI-Snoop mitschneiden
+    // (siehe Wiki). Weg A (Omnicharge Solar) ist der Renogy-Weg -> als „Renogy Laderegler" hinzufügen.
+    {
+      Lock l;
+      if (Bat *b = find_mac(mac)) b->rx.clear();
+    }
+    for (uint32_t t0 = millis(); millis() - t0 < 6000;) {   // bis 6 s zuhören
+      delay(50);
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      if (b->rx.size() > 500) break;
+    }
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return;
+    size_t got = b->rx.size();
+    if (dbglog_on() && got) {
+      std::string hx;
+      char t[3];
+      for (size_t i = 0; i < got && i < 240; i++) {
+        snprintf(t, sizeof(t), "%02X", (uint8_t)b->rx[i]);
+        hx += t;
+      }
+      log_w("BMS %s: TBS <- %s", mac.c_str(), hx.c_str());
+    }
+    b->last_ms = millis();
+    b->flags = 0;
+    b->status = got ? (std::to_string((unsigned)got) + " B empfangen (Debug-Log zeigt Hex)")
+                    : "Keine Daten – mit der App mitschneiden (Wiki)";
+    if (!b->has) logf("%s: TBS Mitschnitt – %s", b->name.c_str(), b->status.c_str());
+    s_ver++;
+    return;   // kein Werte-Parser
 #endif
 #if BMS_OFFGRIDTEC_ON
   } else if (model == BMS_OFFGRIDTEC) {

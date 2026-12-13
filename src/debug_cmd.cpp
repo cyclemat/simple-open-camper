@@ -515,6 +515,19 @@ static void run(const char *cmd) {
     log_printf("   python ective_decode.py --hex mitschnitt.txt --wert batt=13.2 --wert pv=18.6 ...\n");
     log_printf("Debug-Log wieder aus mit \"log aus\".\n");
 #endif
+#if BMS_TBS_ON
+  } else if (!strcmp(cmd, "tbs")) {   // Enerdrive ePRO / TBS: Mitschnitt zum Protokoll-Nachbau (Weg B)
+    dbglog_set(true);
+    log_printf("TBS/Enerdrive-Mitschnitt: Debug-Log ist jetzt an.\n");
+    log_printf("Omnicharge Solar (Weg A): als \"Renogy Laderegler\" hinzufuegen - laeuft schon, KEIN Mitschnitt noetig.\n");
+    log_printf("ePRO Plus / Expert Modular / Omnicharge2 / DC (Weg B ueber QuickLink-Dongle):\n");
+    log_printf("1) Geraet unter \"Akkus\" von Hand als \"Enerdrive / TBS Dashboard\" hinzufuegen.\n");
+    log_printf("2) Das Panel verbindet alle 20 s kurz, hoert am Dienst 65333333-… zu und schreibt das Empfangene\n");
+    log_printf("   als Hex-Zeile \"TBS <- <hex>\" ins Log (\"log zeigen\" bzw. SD-Karte).\n");
+    log_printf("3) Zusaetzlich mit der Original-App (ePRO Battery Monitor) einen HCI-Snoop-Mitschnitt machen\n");
+    log_printf("   (Android-Entwickleroptionen) und beides einsenden - siehe Wiki \"Akku Enerdrive/TBS\".\n");
+    log_printf("Debug-Log wieder aus mit \"log aus\".\n");
+#endif
 #if WITH_CC1101
   } else if (!strcmp(cmd, "cc1101")) {
     cc1101_debug();

@@ -38,6 +38,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 | [Daly / Bulltron](EN-Battery-Daly-Bulltron) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |
 | [Eco-Worthy](EN-Battery-Eco-Worthy) | Bluetooth, connection | ✓ | beta, not tested on any battery |
 | [ECTIVE / Olys / Antarion Solar](EN-Battery-ECTIVE) | Bluetooth, connection | – | beta, **capture only** (byte layout open) |
+| [Enerdrive / TBS Dashboard](EN-Battery-Enerdrive) | Bluetooth, connection | Omnicharge Solar as "Renogy charge controller" | ePRO & co. beta, **capture only** (route B) |
 | [JBD / Xiaoxiang](EN-Battery-JBD) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |
 | [JK-BMS](EN-Battery-JK) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |
 | [LiTime / Redodo / PowerQueen](EN-Battery-LiTime) | Bluetooth, connection | – | beta, not tested on any battery |
