@@ -3212,4 +3212,48 @@
 {"Verbunden mit Ausweich-WLAN %s", "Conectado a la Wi-Fi de reserva %s"},  // src/net.cpp
 {"Truma Klimaautomatik (CP Plus)", "Climatización automática Truma (CP Plus)"},  // src/truma_cpplus.cpp
 {"Klimaanlage meldet sich nicht.", "El aire acondicionado no responde."},  // src/truma_cpplus.cpp
+{"Überhitzung", "Sobrecalentamiento"},  // src/autoterm_proto.h
+{"mögliche Überhitzung", "posible sobrecalentamiento"},  // src/autoterm_proto.h
+{"Überhitzungsfühler: Kurzschluss oder Leitungsbruch", "Sensor de sobrecalentamiento: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Flüssigkeitsfühler: Kurzschluss oder Leitungsbruch", "Sensor de líquido: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Flammfühler: Kurzschluss oder Leitungsbruch", "Sensor de llama: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Platinenfühler: Kurzschluss oder Leitungsbruch", "Sensor de placa: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Wärmetauscherfühler: Stromkreis defekt", "Sensor del intercambiador: circuito averiado"},  // src/autoterm_proto.h
+{"zulässige Zahl der Flammabrisse erschöpft", "Agotado el número permitido de apagados de llama"},  // src/autoterm_proto.h
+{"Glühkerze: Kurzschluss oder Leitungsbruch", "Bujía: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Gebläsedrehzahl weicht vom Sollwert ab", "La velocidad del ventilador no coincide"},  // src/autoterm_proto.h
+{"Ansaugluftfühler: Stromkreis defekt", "Sensor de aire de admisión: circuito averiado"},  // src/autoterm_proto.h
+{"Versorgungsspannung zu hoch", "Tensión de alimentación demasiado alta"},  // src/autoterm_proto.h
+{"keine Zündung", "Sin encendido"},  // src/autoterm_proto.h
+{"Pumpe: Kurzschluss oder Leitungsbruch", "Bomba: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Versorgungsspannung zu niedrig", "Tensión de alimentación demasiado baja"},  // src/autoterm_proto.h
+{"Flammfühler nicht abgekühlt", "El sensor de llama no se ha enfriado"},  // src/autoterm_proto.h
+{"Kraftstoffpumpe: Kurzschluss oder Leitungsbruch", "Bomba de combustible: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"keine Verbindung zum Steuergerät der Heizung", "Sin conexión con la unidad de control"},  // src/autoterm_proto.h
+{"Temperaturfühler außerhalb des Messbereichs", "Sensor de temperatura fuera de rango"},  // src/autoterm_proto.h
+{"Überhitzung beim Zünden/Spülen", "Sobrecalentamiento al encender/purgar"},  // src/autoterm_proto.h
+{"Elektromotor überlastet", "Motor eléctrico sobrecargado"},  // src/autoterm_proto.h
+{"Motor dreht nicht", "El motor no gira"},  // src/autoterm_proto.h
+{"Motor dreht von selbst", "El motor gira solo"},  // src/autoterm_proto.h
+{"keine Verbindung zum Bedienteil oder Modem", "Sin conexión con el panel o el módem"},  // src/autoterm_proto.h
+{"Warmluftfühler: Überhitzung", "Sensor de salida de aire: sobrecalentamiento"},  // src/autoterm_proto.h
+{"Warmluftfühler: Kurzschluss oder Leitungsbruch", "Sensor de salida de aire: cortocircuito o cable roto"},  // src/autoterm_proto.h
+{"Heizung gesperrt", "Calefactor bloqueado"},  // src/autoterm_proto.h
+{"Gehäusefühler falsch eingebaut", "Sensor de carcasa mal instalado"},  // src/autoterm_proto.h
+{"Flammabriss durch Spannungseinbruch", "Apagado de llama por caída de tensión"},  // src/autoterm_proto.h
+{"Flammfühler-Temperatur zu hoch", "Temperatura del sensor de llama demasiado alta"},  // src/autoterm_proto.h
+{"gesperrt nach Fehler 13 (keine Zündung)", "Bloqueado tras el fallo 13 (sin encendido)"},  // src/autoterm_proto.h
+{"Warnung: Flammabriss", "Aviso: apagado de llama"},  // src/autoterm_proto.h
+{"bereit", "listo"},  // src/autoterm_proto.h
+{"Spülen, Flammfühler kühlt ab", "Purgando, el sensor de llama se enfría"},  // src/autoterm_proto.h
+{"Spülen", "Purgando"},  // src/autoterm_proto.h
+{"Vorglühen", "Precalentamiento"},  // src/autoterm_proto.h
+{"Zündung 1", "Encendido 1"},  // src/autoterm_proto.h
+{"Zündung 2", "Encendido 2"},  // src/autoterm_proto.h
+{"Hochlauf", "Arranque"},  // src/autoterm_proto.h
+{"Start", "Arranque"},  // src/autoterm_proto.h
+{"abgeschaltet", "apagado"},  // src/autoterm_proto.h
+{"Phase", "Fase"},  // src/autoterm_proto.h
+{"keiner", "ninguno"},  // src/autoterm_proto.h
+{"Autoterm (Bluetooth-Adapter)", "Autoterm (adaptador Bluetooth)"},  // src/autoterm_proto.h
 // clang-format on

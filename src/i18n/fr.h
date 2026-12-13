@@ -3212,4 +3212,48 @@
 {"Verbunden mit Ausweich-WLAN %s", "Connecté au Wi-Fi de secours %s"},  // src/net.cpp
 {"Truma Klimaautomatik (CP Plus)", "Climatisation auto Truma (CP Plus)"},  // src/truma_cpplus.cpp
 {"Klimaanlage meldet sich nicht.", "Le climatiseur ne répond pas."},  // src/truma_cpplus.cpp
+{"Überhitzung", "Surchauffe"},  // src/autoterm_proto.h
+{"mögliche Überhitzung", "surchauffe possible"},  // src/autoterm_proto.h
+{"Überhitzungsfühler: Kurzschluss oder Leitungsbruch", "Capteur de surchauffe : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Flüssigkeitsfühler: Kurzschluss oder Leitungsbruch", "Capteur de liquide : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Flammfühler: Kurzschluss oder Leitungsbruch", "Capteur de flamme : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Platinenfühler: Kurzschluss oder Leitungsbruch", "Capteur de carte : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Wärmetauscherfühler: Stromkreis defekt", "Capteur de l'échangeur : circuit défectueux"},  // src/autoterm_proto.h
+{"zulässige Zahl der Flammabrisse erschöpft", "Nombre autorisé d'extinctions de flamme épuisé"},  // src/autoterm_proto.h
+{"Glühkerze: Kurzschluss oder Leitungsbruch", "Bougie : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Gebläsedrehzahl weicht vom Sollwert ab", "La vitesse du ventilateur diffère de la consigne"},  // src/autoterm_proto.h
+{"Ansaugluftfühler: Stromkreis defekt", "Capteur d'air d'admission : circuit défectueux"},  // src/autoterm_proto.h
+{"Versorgungsspannung zu hoch", "Tension d'alimentation trop élevée"},  // src/autoterm_proto.h
+{"keine Zündung", "Pas d'allumage"},  // src/autoterm_proto.h
+{"Pumpe: Kurzschluss oder Leitungsbruch", "Pompe : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Versorgungsspannung zu niedrig", "Tension d'alimentation trop basse"},  // src/autoterm_proto.h
+{"Flammfühler nicht abgekühlt", "Le capteur de flamme n'a pas refroidi"},  // src/autoterm_proto.h
+{"Kraftstoffpumpe: Kurzschluss oder Leitungsbruch", "Pompe à carburant : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"keine Verbindung zum Steuergerät der Heizung", "Pas de connexion avec l'unité de commande"},  // src/autoterm_proto.h
+{"Temperaturfühler außerhalb des Messbereichs", "Capteur de température hors plage"},  // src/autoterm_proto.h
+{"Überhitzung beim Zünden/Spülen", "Surchauffe pendant l'allumage/la purge"},  // src/autoterm_proto.h
+{"Elektromotor überlastet", "Moteur électrique surchargé"},  // src/autoterm_proto.h
+{"Motor dreht nicht", "Le moteur ne tourne pas"},  // src/autoterm_proto.h
+{"Motor dreht von selbst", "Le moteur tourne tout seul"},  // src/autoterm_proto.h
+{"keine Verbindung zum Bedienteil oder Modem", "Pas de connexion avec le panneau ou le modem"},  // src/autoterm_proto.h
+{"Warmluftfühler: Überhitzung", "Capteur de sortie d'air : surchauffe"},  // src/autoterm_proto.h
+{"Warmluftfühler: Kurzschluss oder Leitungsbruch", "Capteur de sortie d'air : court-circuit ou rupture de fil"},  // src/autoterm_proto.h
+{"Heizung gesperrt", "Chauffage bloqué"},  // src/autoterm_proto.h
+{"Gehäusefühler falsch eingebaut", "Capteur de boîtier mal installé"},  // src/autoterm_proto.h
+{"Flammabriss durch Spannungseinbruch", "Extinction de flamme due à une chute de tension"},  // src/autoterm_proto.h
+{"Flammfühler-Temperatur zu hoch", "Température du capteur de flamme trop élevée"},  // src/autoterm_proto.h
+{"gesperrt nach Fehler 13 (keine Zündung)", "Bloqué après le défaut 13 (pas d'allumage)"},  // src/autoterm_proto.h
+{"Warnung: Flammabriss", "Avertissement : extinction de flamme"},  // src/autoterm_proto.h
+{"bereit", "prêt"},  // src/autoterm_proto.h
+{"Spülen, Flammfühler kühlt ab", "Purge, le capteur de flamme refroidit"},  // src/autoterm_proto.h
+{"Spülen", "Purge"},  // src/autoterm_proto.h
+{"Vorglühen", "Préchauffage"},  // src/autoterm_proto.h
+{"Zündung 1", "Allumage 1"},  // src/autoterm_proto.h
+{"Zündung 2", "Allumage 2"},  // src/autoterm_proto.h
+{"Hochlauf", "Montée en régime"},  // src/autoterm_proto.h
+{"Start", "Démarrage"},  // src/autoterm_proto.h
+{"abgeschaltet", "arrêté"},  // src/autoterm_proto.h
+{"Phase", "Phase"},  // src/autoterm_proto.h
+{"keiner", "aucun"},  // src/autoterm_proto.h
+{"Autoterm (Bluetooth-Adapter)", "Autoterm (adaptateur Bluetooth)"},  // src/autoterm_proto.h
 // clang-format on

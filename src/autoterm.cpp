@@ -13,6 +13,8 @@
 #include "driver/uart.h"
 #include "heat_ext.h"
 #include "lin_heat.h"
+#include "autoterm_proto.h"   // Fehlertexte, Phasen (gemeinsam mit dem Bluetooth-Adapter)
+#include "i18n/i18n.h"
 
 namespace {
 constexpr uint8_t PRE = 0xAA, FROM_PANEL = 0x03, FROM_HEATER = 0x04;
@@ -46,6 +48,7 @@ uint32_t s_rx_ms = 0, s_panel_ms = 0;
 uint8_t s_state = 0xFF;
 int8_t s_t_int = 0, s_t_ext = 0;
 float s_volt = NAN;
+uint8_t s_err = 0, s_ph0 = 0xFF, s_ph1 = 0xFF;   // Fehlercode, Phase (Statusdaten Byte 2 bzw. 0/1)
 uint8_t s_mode = 1, s_tset = 20, s_vent = 2, s_power = 4;
 std::string s_raw;
 // Wunsch (fuer den naechsten Start)
@@ -128,6 +131,10 @@ void parse_heater(const uint8_t *d, size_t n) {
     s_t_ext = (int8_t)d[9];
     s_volt = (d[10] << 8 | d[11]) / 10.0f;
     s_state = d[14];
+    s_ph0 = d[5];
+    s_ph1 = d[6];
+    if (s_err != d[7] && d[7]) log_w("Autoterm: Fehler %u (%s)", d[7], atp::error_name(d[7]) ? atp::error_name(d[7]) : "?");
+    s_err = d[7];
     s_raw = hex(d, n);
     s_ver++;
   } else if ((cmd == C_START || cmd == C_SET) && n >= 13 && d[2] == 6) {
@@ -290,7 +297,17 @@ bool at_get(TrumaHeatInfo &o) {
                    : s_state == ST_TEST ? "Test"
                    : s_state == ST_VENT ? "Lüftet"
                    : "Unbekannter Zustand";
-  o.status = st;
+  std::string stt = tr(st);
+  if (o.connected && s_has) {
+    const char *ph = atp::phase_name(s_ph0, s_ph1);
+    if (ph && is_on(s_state)) stt += std::string(" (") + tr(ph) + ")";
+    if (s_err) {
+      const char *en = atp::error_name(s_err);
+      stt = std::string(tr("Fehler")) + " " + std::to_string(s_err) + (en ? std::string(": ") + tr(en) : std::string());
+      o.error = s_err;
+    }
+  }
+  o.status = stt;
   return true;
 }
 
@@ -358,6 +375,8 @@ bool autoterm_start(const LinCfg &c) {
     s_rx_ms = s_panel_ms = 0;
     s_state = 0xFF;
     s_volt = NAN;
+    s_err = 0;
+    s_ph0 = s_ph1 = 0xFF;
     s_raw.clear();
     s_cmd_n = 0;
   }

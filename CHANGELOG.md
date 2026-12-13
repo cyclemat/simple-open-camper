@@ -19,6 +19,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   ändern – damit wir die Sprache CP Plus ↔ Aventa entschlüsseln können (Ziel: Aventa auch ohne CP Plus). Dazu
   `lin`, `lin mitschnitt`, `lin stop`. Hört nur zu, Speicher nur während des Mitschnitts. Wiki-Seite
   „Truma LIN-Mitschnitt“ mit Anleitung zum Einsenden.
+- 🔥 **Autoterm Air 2D/4D über den originalen Bluetooth-Adapter** *(Beta, an keiner Heizung getestet)*: Adapter der
+  App „Autoterm Connect 2“ („BLE pult“, „PU-28“) wird als Dieselheizung erkannt – Ein/Aus, Stufe 1–10,
+  Solltemperatur, Zustand, Phase, Flammfühler, Spannung, Fehler mit Text. Entsperren, Pumpe füllen und Gebläse-Test
+  bewusst nicht (umgehen Schutzfunktionen).
 
 **Verbessert**
 - 💧 **Durchflusszähler: Verbrauch heute und Durchfluss live** *(Beta, ungetestet)*: eigener Zähler (YF-S201, Panel und
@@ -32,6 +36,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   „AquaMeter“; solange Wasser läuft, fragt das Panel alle 5 s statt alle 20 s nach.
 - ❄️ **Aventa-Lüfter wie in der Truma-App**: Lüfterstufe bei ausgeschalteter Klimaanlage schaltet „Lüften“ ein,
   Lüfter „Auto“ schaltet den Auto-Modus ein.
+- 🔥 **Autoterm am Kabel: Fehler mit Text und Phase** *(Beta, ungetestet)*: Zustand zeigt die Phase (Vorglühen,
+  Zündung, Heizen …), bei einer Störung „Fehler 13: keine Zündung“ usw. (Texte aus der Autoterm-App, DE/EN/ES/FR).
 - 🔥 **CP Plus erkennt die Combi 6 D selbst** *(Beta)*: Ist unter „Heizung am CP Plus“ nichts angegeben, meldet der CP Plus
   aber eine Combi 6 D, zeigt das Panel „Diesel“ statt „Gas“ und bietet das Entkoken an. Gas-Heizungen zeigen es
   weiterhin nicht.

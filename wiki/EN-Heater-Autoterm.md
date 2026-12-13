@@ -1,4 +1,4 @@
-# 🔥 Autoterm Air 2D/4D (Planar) by cable
+# 🔥 Autoterm Air 2D/4D (Planar) by cable or Bluetooth adapter
 
 **Settings → Gas/Heating → wired heater** (editor: Gas/Heating tab) · Status: *beta, not tested on any heater* ·
 Connection: UART (2400 baud, **5 V level**) · since 0.2.28
@@ -12,8 +12,11 @@ panel or to a [satellite](EN-Satellites). It gets the same heater tile as the Tr
 - Power level in the **"Fan"** row of the heater window (0, 2, 4, 6, 8, 9).
 - Display: state (off, starting, running, shutting down, ventilating), room temperature (heater sensor or external
   sensor), supply voltage.
-- Not yet: error codes, flame/case temperature, pump frequency (not decoded in the protocol yet). For testing, the web
-  interface shows the last status frame as hex – please include it when reporting problems.
+- **Error codes with text** (e.g. "Fault 13: No ignition") and the **phase** (preheating, ignition, heating …) in the
+  state *(since 0.2.41, beta)*.
+- Not yet: pump frequency. For testing, the web interface shows the last status frame as hex – please include it when
+  reporting problems.
+- **Without a cable:** via the original **Autoterm Bluetooth adapter** – see [below](#bluetooth-adapter).
 
 ## Wiring
 
@@ -53,11 +56,32 @@ If nothing arrives, **swap RX and TX**. Only use pins that are free on the board
 
 On a satellite: satellite web interface → **Heizung per Kabel (LIN / UART)** – same fields.
 
+## Bluetooth adapter
+
+*(beta, since 0.2.41, not tested on any heater)*
+
+If you have the original **Autoterm Bluetooth adapter** (app **"Autoterm Connect 2"**, Bluetooth name e.g. "BLE pult",
+"PU-28" or "Autoterm…"), you don't need a cable to the panel:
+
+1. **Settings → Gas/Heating → Search heater** (editor: Gas/Heating tab). The adapter is detected as a diesel
+   heater and then shows as "Autoterm (Bluetooth adapter)". If it only appears under "Other Bluetooth devices", add it
+   manually as **diesel heater**.
+2. **Disconnect the app** – the adapter accepts only one connection.
+3. The panel connects briefly every 20 s (immediately for a command), reads settings and status and disconnects again.
+
+Operation as with the other [diesel heaters](EN-Heater-Diesel): **on/off**, **level 1–10** (= heater power 0–9) or
+**target temperature 1–30 °C**. Shown: state, phase, room temperature, flame sensor, voltage and the fault with text.
+
+> 🛡️ **Deliberately not included:** unlock after a fault, fuel pump priming and blower test. These bypass the
+> heater's protective functions and stay in the Autoterm app. With a fault code the panel only switches the heater
+> off, never on.
+
 ## Good to know
 
 - Only **one** wired heater runs at a time (CP Plus, Combi direct, Alde, Autoterm **or** Webasto).
 - Switching on from "off" starts the heater (start command), later changes are applied while running; switching off
   shuts the heater down normally (after-run).
+- For testing (cable and adapter): enable the **debug log** – faults and commands appear there ("Autoterm: …").
 - Protocol knowledge from [timokovanen/esphome-autoterm](https://github.com/timokovanen/esphome-autoterm)
   (Apache-2.0), own implementation:
   [docs/protokolle/autoterm_uart.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/autoterm_uart.md).

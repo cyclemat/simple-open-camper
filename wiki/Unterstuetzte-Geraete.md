@@ -42,7 +42,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Truma | Aventa / Saphir (Klima) | über CP Plus (LIN) · Aventa 2. Gen. auch BT · Saphir auch IR | Beta | [Klimaanlage](Klimaanlage) |
 | Alde | Compact 3020, 3030, 3030 Plus | LIN | Beta | [Alde](Heizung-Alde) |
 | Vevor, Hcalory, HeaterCC, Booyood (Nordkapp) u. a. | Dieselheizungen (AirHeaterBLE, MVP2, Booyood V1–V2.1) | BT Verbindung | Beta, ungetestet | [Dieselheizung](Heizung-Diesel) |
-| Autoterm / Planar | Air 2D, 4D | UART (5 V) | Beta, ungetestet | [Autoterm](Heizung-Autoterm) |
+| Autoterm / Planar | Air 2D, 4D | UART (5 V) oder BT-Adapter (Autoterm Connect 2) | Beta, ungetestet | [Autoterm](Heizung-Autoterm) |
 | Webasto | Thermo Top, Air Top | W-Bus (Kabel) | Beta, ungetestet | [Webasto](Heizung-Webasto) |
 | Dometic | FreshJet (FJX, FJZ, 1700 …) | BT Verbindung | Beta, ungetestet | [Klimaanlage](Klimaanlage) |
 | Airxcel | MaxxFan Deluxe (Dachlüfter) | IR | Beta, ungetestet | [IR-Satellit](Satelliten-IR) |

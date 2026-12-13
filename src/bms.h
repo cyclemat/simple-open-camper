@@ -114,6 +114,11 @@
 #ifndef BMS_HEATER_ON
 #define BMS_HEATER_ON 1
 #endif
+// Autoterm Air 2D/4D ueber den originalen Bluetooth-Adapter ("BLE pult", PU-28) als Dieselheizung Variante 5:
+// Ein/Aus, Stufe, Solltemperatur. BETA, ungetestet. docs/protokolle/autoterm_uart.md
+#ifndef BMS_AUTOTERM_ON
+#define BMS_AUTOTERM_ON BMS_HEATER_ON
+#endif
 #ifndef BMS_FRIDGE_ON
 #define BMS_FRIDGE_ON 1
 #endif

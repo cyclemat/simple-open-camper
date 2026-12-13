@@ -17,6 +17,8 @@
 - **Hcalory TB3, HBU1S and others with the "MVP2" protocol** (name "Heater####") *(beta, since 0.2.28, untested)*: set
   up the same way; enter the Hcalory app's PIN in the **PIN** field (factory **0000**, empty = 0000). On/off,
   temperature or level mode, target 8–36 °C, level 1–10, voltage, ambient and case temperature.
+- **Autoterm Air 2D/4D with the original Bluetooth adapter** *(beta, since 0.2.41, untested)*: see
+  [Autoterm](EN-Heater-Autoterm#bluetooth-adapter).
 - Not yet: Hcalory MVP1 and Sunster (other protocols).
 
 ---

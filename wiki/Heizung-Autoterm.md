@@ -1,4 +1,4 @@
-# 🔥 Autoterm Air 2D/4D (Planar) per Kabel
+# 🔥 Autoterm Air 2D/4D (Planar) per Kabel oder Bluetooth-Adapter
 
 **Einstellungen → Gas/Heizung → Heizung per Kabel** (Editor: Reiter Gas/Heizung) · Stand: *Beta, an keiner Heizung
 getestet* · Anbindung: UART (2400 Baud, **5-V-Pegel**) · seit 0.2.28
@@ -13,8 +13,11 @@ Truma (Gerät „Autoterm“).
 - Leistungsstufe in der Reihe **„Lüfter“** des Heizungsfensters (0, 2, 4, 6, 8, 9).
 - Anzeige: Zustand (Aus, Startet, Läuft, Fährt herunter, Lüftet), Raumtemperatur (Fühler der Heizung oder externer
   Fühler), Bordspannung.
-- Noch nicht: Fehlercodes, Flammen-/Gehäusetemperatur, Pumpenfrequenz (im Protokoll noch nicht entschlüsselt). Die
-  Weboberfläche zeigt zum Testen den letzten Statusrahmen als Hex an – bitte bei Problemen mitschicken.
+- **Fehlercodes mit Text** (z. B. „Fehler 13: keine Zündung“) und die **Phase** (Vorglühen, Zündung, Heizen …) im
+  Zustand *(seit 0.2.41, Beta)*.
+- Noch nicht: Pumpenfrequenz. Die Weboberfläche zeigt zum Testen den letzten Statusrahmen als Hex an – bitte bei
+  Problemen mitschicken.
+- **Ohne Kabel:** über den originalen **Autoterm-Bluetooth-Adapter** – siehe [unten](#bluetooth-adapter).
 
 ## Anschluss
 
@@ -56,11 +59,33 @@ Kommt nichts an, **RX und TX tauschen**. Nur Pins nehmen, die am Board frei sind
 
 Am Satelliten: Weboberfläche des Satelliten → **Heizung per Kabel (LIN / UART)** – gleiche Felder.
 
+## Bluetooth-Adapter
+
+*(Beta, seit 0.2.41, an keiner Heizung getestet)*
+
+Wer den originalen **Autoterm-Bluetooth-Adapter** hat (App **„Autoterm Connect 2“**, Bluetooth-Name z. B. „BLE pult“,
+„PU-28“ oder „Autoterm…“), braucht kein Kabel zum Panel:
+
+1. **Einstellungen → Gas/Heizung → Heizung suchen** (Editor: Reiter Gas/Heizung). Der Adapter wird als
+   Dieselheizung erkannt und heißt danach „Autoterm (Bluetooth-Adapter)“. Erscheint er nur unter „Andere
+   Bluetooth-Geräte“, von Hand als **Dieselheizung** hinzufügen.
+2. Die **App muss getrennt sein** – der Adapter nimmt nur eine Verbindung an.
+3. Das Panel verbindet sich alle 20 s kurz (bei einem Befehl sofort), liest Einstellungen und Status und trennt wieder.
+
+Bedienung wie bei den anderen [Dieselheizungen](Heizung-Diesel): **Ein/Aus**, **Stufe 1–10** (= Leistung 0–9 der
+Heizung) oder **Solltemperatur 1–30 °C**. Angezeigt werden Zustand, Phase, Raumtemperatur, Flammfühler, Spannung und
+der Fehler mit Text.
+
+> 🛡️ **Bewusst nicht eingebaut:** Entsperren nach Fehler, Kraftstoffpumpe füllen und Gebläse-Test. Diese Funktionen
+> umgehen Schutzfunktionen der Heizung und bleiben in der Autoterm-App. Bei einem Fehlercode schaltet das Panel die
+> Heizung nur noch aus, nicht ein.
+
 ## Gut zu wissen
 
 - Es läuft immer nur **eine** Kabel-Heizung (CP Plus, Combi direkt, Alde, Autoterm **oder** Webasto).
 - Einschalten aus dem Zustand „Aus“ startet die Heizung (Startbefehl), weitere Änderungen werden im Betrieb
   übernommen; Ausschalten fährt die Heizung regulär herunter (Nachlauf).
+- Zum Testen am Kabel und am Adapter: **Debug-Log** einschalten – Fehler und Befehle stehen dort („Autoterm: …“).
 - Protokollwissen aus [timokovanen/esphome-autoterm](https://github.com/timokovanen/esphome-autoterm) (Apache-2.0),
   eigene Umsetzung: [docs/protokolle/autoterm_uart.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/autoterm_uart.md).
 

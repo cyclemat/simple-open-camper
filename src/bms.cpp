@@ -1,5 +1,8 @@
 // Akkus mit BMS per Bluetooth – siehe bms.h
 #include "bms.h"
+#if BMS_AUTOTERM_ON
+#include "autoterm_proto.h"
+#endif
 // Abgeschaltete Akku-Typen (BMS_*_ON = 0) lassen ihre Hilfsfunktionen ungenutzt zurueck – das ist gewollt
 #pragma GCC diagnostic ignored "-Wunused-function"
 
@@ -1484,6 +1487,29 @@ static bool ss_connect(Bat &b, NimBLEClient *c) {
 // Dieselheizung: Vevor/Hcalory FFE0 (FFE1 Notify+Schreiben, manche Notify FFE2), sonst HeaterCC/AirHeater FFF0
 // (Notify FFF1, Schreiben FFF2). Variante steht danach in b.hv (1 Vevor, 2 ABBA; 3 = V2.1, erkannt in heater_poll).
 static bool heater_connect(Bat &b, NimBLEClient *c) {
+#if BMS_AUTOTERM_ON
+  // Autoterm-Bluetooth-Adapter (ST BlueNRG "Serial Port over BLE"): Merkmale nach Eigenschaften waehlen
+  if (NimBLERemoteService *svc = c->getService(NimBLEUUID(ATP_BLE_SVC))) {
+    NimBLERemoteCharacteristic *nt = nullptr, *wr = nullptr;
+    for (auto *ch : svc->getCharacteristics(true)) {
+      if (!nt && (ch->canNotify() || ch->canIndicate())) nt = ch;
+      if (!wr && (ch->canWrite() || ch->canWriteNoResponse())) wr = ch;
+    }
+    std::string mac = b.mac;
+    if (!nt || !wr ||
+        !nt->subscribe(nt->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true)) {
+      logf("%s: Autoterm-Adapter – Merkmale fehlen bzw. Notify nicht abonnierbar", b.name.c_str());
+      return false;
+    }
+    b.wr = wr;
+    b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();
+    b.hv = 5;
+    b.model_text = "Autoterm (Bluetooth-Adapter)";
+    b.next_poll = millis() + 300;
+    if (!b.has) logf("%s: verbunden (Autoterm-Bluetooth-Adapter)", b.name.c_str());
+    return true;
+  }
+#endif
   if (generic_connect(b, c, 0xFFE0, 0xFFE1, 0xFFE1, "Dieselheizung FFE0") ||
       generic_connect(b, c, 0xFFE0, 0xFFE2, 0xFFE1, "Dieselheizung FFE0/FFE2")) {
     if (b.hv != 3) b.hv = 1;   // schon als V2.1 erkannt: dabei bleiben
@@ -2765,6 +2791,14 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
          (un.rfind("HEATER", 0) == 0 && un.size() > 6 && isdigit((unsigned char)un[6])) || mid == 0xFF0E))
       model = BMS_HEATER;
 #endif
+#if BMS_AUTOTERM_ON
+    // Autoterm-Bluetooth-Adapter: Namen aus der App "Autoterm Connect 2" bzw. beworbener Dienst d973f2e0;
+    // "BLE-ADAPTER" ist zu allgemein und zaehlt nur zusammen mit dem Dienst
+    if (model == BMS_UNKNOWN &&
+        (un.rfind("AUTOTERM", 0) == 0 || un.rfind("BLE PULT", 0) == 0 || un.rfind("PU-28", 0) == 0 ||
+         un.rfind("MODEM-ECO", 0) == 0 || dev->isAdvertisingService(NimBLEUUID(ATP_BLE_SVC))))
+      model = BMS_HEATER;
+#endif
 #if BMS_FRIDGE_ON
     // Kompressor-Kuehlbox (Alpicool-Protokoll): "WT-", "A1-", "AK1-", "AK2-", "AK3-"
     if (model == BMS_UNKNOWN && (un.rfind("WT-", 0) == 0 || un.rfind("A1-", 0) == 0 || un.rfind("AK1-", 0) == 0 ||
@@ -3868,6 +3902,149 @@ static bool heater_poll_mvp(const std::string &mac, NimBLERemoteCharacteristic *
   return heat_store(mac, h, w_pwr, w_lvl, w_tmp);
 }
 
+#if BMS_AUTOTERM_ON
+// ---- Autoterm Air 2D/4D ueber den originalen Bluetooth-Adapter (Protokoll src/autoterm_proto.h, docs/protokolle/
+// autoterm_uart.md). Sicherheit: nur Ein/Aus, Stufe, Solltemperatur. Entsperren, Pumpe fuellen und Geblaese-Test der App
+// sind bewusst NICHT eingebaut (umgehen Schutzfunktionen). Bei Fehler nur noch "aus".
+// Rahmen senden; mit out: bis ms auf die Antwort der Heizung (Absender 04, gleicher Befehl) warten, Nutzdaten nach out
+static bool at_ask(const std::string &mac, NimBLERemoteCharacteristic *wr, uint8_t cmd, const uint8_t *pl, uint8_t n,
+                   std::string *out, uint32_t ms = 3000) {
+  uint8_t f[7 + 8];
+  if (n > 8) return false;
+  size_t len = atp::frame(f, cmd, pl, n);
+  bool resp;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    b->rx.clear();
+    resp = b->wr_resp;
+  }
+  if (!pq_write(wr, f, len, resp)) {
+    pq_note(f, len, false, std::string());
+    return false;
+  }
+  if (!out) return true;
+  uint32_t t0 = millis();
+  while (millis() - t0 < ms) {
+    delay(40);
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return false;
+    const std::string &rx = b->rx;   // Meldungen kommen in Stuecken; vollstaendige Rahmen heraussuchen
+    for (size_t i = 0; i + 7 <= rx.size(); i++) {
+      const uint8_t *d = (const uint8_t *)rx.data() + i;
+      size_t fl = (size_t)d[2] + 7;
+      if (d[0] != atp::PRE || i + fl > rx.size() || !atp::frame_ok(d, fl)) continue;
+      if (d[1] == atp::FROM_HEATER && d[4] == cmd) {
+        out->assign((const char *)d + 5, d[2]);
+        return true;
+      }
+      i += fl - 1;
+    }
+  }
+  Lock l;
+  Bat *b = find_mac(mac);
+  pq_note(f, len, true, b ? b->rx : std::string());
+  return false;
+}
+// Statusdaten (st, mind. 10 Byte) und Einstellungen (se, 6 Byte oder leer) in HeatVals
+static void at_vals(const std::string &st, const std::string &se, HeatVals &h) {
+  auto u = [&](size_t i) -> uint8_t { return (uint8_t)st[i]; };
+  uint8_t s = u(9);
+  h.on = atp::is_on(s) ? 1 : 0;
+  h.step = s == atp::ST_OFF ? 0 : s == atp::ST_STARTING ? 2 : s == atp::ST_RUN ? 3 : s == atp::ST_STOPPING ? 4
+         : s == atp::ST_TEST ? 1 : s == atp::ST_VENT ? 6 : -1;
+  h.err = u(2);
+  h.volt = (u(5) << 8 | u(6)) / 10.0f;
+  h.cab = u(4) != atp::T_NONE ? (float)(int8_t)u(4) : (float)(int8_t)u(3);   // externer Fuehler, sonst Heizung
+  int fl = atp::flame_c(u(7), u(8));
+  h.kase = fl > -1000 ? (float)fl : NAN;
+  if (se.size() >= 6) {
+    if ((uint8_t)se[2] == atp::M_POWER) {
+      h.mode = 1;
+      h.level = (uint8_t)se[5] <= 9 ? (uint8_t)se[5] + 1 : -1;   // Leistung 0..9 = Stufe 1..10
+    } else {
+      h.mode = 2;
+      h.set = (uint8_t)se[3] >= 1 && (uint8_t)se[3] <= 30 ? (uint8_t)se[3] : -1;
+    }
+  }
+}
+static bool at_poll(const std::string &mac, NimBLERemoteCharacteristic *wr, int w_pwr, int w_lvl, int w_tmp) {
+  at_ask(mac, wr, 0x1C, nullptr, 0, nullptr);   // Begruessung wie das Bedienteil nach dem Einschalten
+  delay(150);
+  std::string st, se;
+  bool have_se = at_ask(mac, wr, atp::C_SET, nullptr, 0, &se) && se.size() >= 6;   // leer = Einstellungen lesen
+  if (!at_ask(mac, wr, atp::C_STATUS, nullptr, 0, &st) || st.size() < 10) {
+    logf("Autoterm: keine Statusmeldung – Adapter mit der Heizung verbunden? App noch verbunden?");
+    return false;
+  }
+  HeatVals h;
+  at_vals(st, have_se ? se : std::string(), h);
+  uint8_t s = (uint8_t)st[9];
+  bool sent = false;
+  int keep_pwr = w_pwr;   // Wunsch, der erst spaeter erledigt werden kann, nicht loeschen
+  bool chg_t = w_tmp >= 1 && w_tmp <= 36, chg_l = !chg_t && w_lvl >= 1 && w_lvl <= 10;
+  if (w_pwr == 0 && h.on == 1) {
+    sent = at_ask(mac, wr, atp::C_STOP, nullptr, 0, nullptr);
+    logf("Autoterm: ausschalten");
+  } else if (w_pwr == 1 && h.on != 1) {
+    if (h.err) {
+      logf("Autoterm: Fehler %d aktiv – Einschalten gesperrt", h.err);
+    } else if (!have_se) {
+      logf("Autoterm: Einstellungen nicht gelesen – Einschalten erst beim naechsten Versuch");
+      keep_pwr = -2;
+    } else if (s == atp::ST_STOPPING) {
+      logf("Autoterm: kuehlt noch ab – Einschalten danach");
+      keep_pwr = -2;
+    }
+  }
+  if (have_se && h.err == 0 && w_pwr != 0 && (w_pwr == 1 || h.on == 1) && keep_pwr != -2) {
+    // Neue Einstellungen aus den gelesenen: Laufzeit und Lueften so lassen, wie die Heizung sie meldet
+    uint8_t cm = (uint8_t)se[2], ct = (uint8_t)se[3], cp = (uint8_t)se[5];
+    uint8_t nm = cm, nt = ct >= 1 && ct <= 30 ? ct : 20, np = cp <= 9 ? cp : 4;
+    if (chg_l) {
+      nm = atp::M_POWER;
+      np = (uint8_t)(w_lvl - 1);
+    } else if (chg_t) {
+      if (nm == atp::M_POWER) nm = atp::M_HEATER;
+      nt = (uint8_t)(w_tmp < 1 ? 1 : w_tmp > 30 ? 30 : w_tmp);
+    }
+    uint8_t pl[6] = {(uint8_t)se[0], (uint8_t)se[1], nm, nt, (uint8_t)se[4], np};
+    if (w_pwr == 1 && h.on != 1) {
+      // Fuehler am Bedienteil braucht laufend dessen Temperatur (sonst Fehler 30) – beim Start ohne Bedienteil
+      // deshalb den Fuehler der Heizung nehmen
+      if (pl[2] == atp::M_PANEL) pl[2] = atp::M_HEATER;
+      sent = at_ask(mac, wr, atp::C_START, pl, 6, nullptr);
+      logf("Autoterm: einschalten (Betriebsart %d, %d °C, Leistung %d)", pl[2], pl[3], pl[5]);
+    } else if (h.on == 1 && (chg_t || chg_l) && (nm != cm || nt != ct || np != cp)) {
+      sent = at_ask(mac, wr, atp::C_SET, pl, 6, nullptr);
+      logf("Autoterm: Einstellung (Betriebsart %d, %d °C, Leistung %d)", pl[2], pl[3], pl[5]);
+    }
+  }
+  if (sent) {
+    delay(1000);
+    std::string st2, se2;
+    bool s2 = at_ask(mac, wr, atp::C_SET, nullptr, 0, &se2) && se2.size() >= 6;
+    if (at_ask(mac, wr, atp::C_STATUS, nullptr, 0, &st2) && st2.size() >= 10) {
+      h = HeatVals();
+      at_vals(st2, s2 ? se2 : std::string(), h);
+      st = st2;
+    }
+  }
+  {
+    Lock l;
+    if (Bat *b = find_mac(mac)) {
+      const char *e = h.err ? atp::error_name((uint8_t)h.err) : nullptr;
+      const char *p = atp::phase_name((uint8_t)st[0], (uint8_t)st[1]);
+      b->bt_note = e ? e : (!h.err && p) ? p : "";
+    }
+  }
+  if (keep_pwr == -2) return heat_store(mac, h, -2, -2, -2);   // Start verschoben: Wuensche behalten
+  return heat_store(mac, h, w_pwr, w_lvl, w_tmp);
+}
+#endif
+
 static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
   uint8_t hv, hver;
   uint16_t hdt;
@@ -3897,6 +4074,9 @@ static bool heater_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) 
     }
     return heater_poll_mvp(mac, wr, pin, w_pwr, w_lvl, w_tmp);
   }
+#if BMS_AUTOTERM_ON
+  if (hv == 5) return at_poll(mac, wr, w_pwr, w_lvl, w_tmp);
+#endif
   auto vev = [&](uint8_t cmd, uint16_t arg, uint8_t *p) {
     p[0] = 0xAA; p[1] = 0x55; p[2] = pk / 100; p[3] = pk % 100; p[4] = cmd; p[5] = arg & 0xFF; p[6] = arg >> 8;
     p[7] = (p[2] + p[3] + p[4] + p[5] + p[6]) & 0xFF;
@@ -6917,7 +7097,10 @@ std::vector<std::pair<std::string, std::string>> bms_rows(const BmsInfo &b) {
     add("Brennkammer", fnum(b.ht_case, 0, "°C"));
     add("Spannung", fnum(b.volt, 1, "V"));
     if (b.ht_co >= 0) add("CO", std::to_string(b.ht_co) + " ppm");
-    add("Fehler", b.ht_err ? std::string("E") + std::to_string(b.ht_err) : std::string("keiner"));
+    // Autoterm: Fehlertext bzw. Phase aus der Meldung der Heizung (BmsInfo.note)
+    add("Fehler", b.ht_err ? std::string("E") + std::to_string(b.ht_err) + (b.note.empty() ? "" : std::string(" – ") + tr(b.note.c_str()))
+                           : std::string(tr("keiner")));
+    if (!b.ht_err && !b.note.empty()) add("Phase", tr(b.note.c_str()));
     return r;
   }
   if (b.dev == BMS_DEV_FRIDGE) {

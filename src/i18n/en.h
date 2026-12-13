@@ -3257,4 +3257,48 @@
 {"Verbunden mit Ausweich-WLAN %s", "Connected to fallback Wi-Fi %s"},  // src/net.cpp
 {"Truma Klimaautomatik (CP Plus)", "Truma auto climate (CP Plus)"},  // src/truma_cpplus.cpp
 {"Klimaanlage meldet sich nicht.", "The air conditioner does not respond."},  // src/truma_cpplus.cpp
+{"Überhitzung", "Overheating"},  // src/autoterm_proto.h
+{"mögliche Überhitzung", "possible overheating"},  // src/autoterm_proto.h
+{"Überhitzungsfühler: Kurzschluss oder Leitungsbruch", "Overheating sensor: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Flüssigkeitsfühler: Kurzschluss oder Leitungsbruch", "Liquid temperature sensor: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Flammfühler: Kurzschluss oder Leitungsbruch", "Flame sensor: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Platinenfühler: Kurzschluss oder Leitungsbruch", "Circuit board sensor: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Wärmetauscherfühler: Stromkreis defekt", "Heat exchanger sensor circuit malfunction"},  // src/autoterm_proto.h
+{"zulässige Zahl der Flammabrisse erschöpft", "Permitted number of flame failures exhausted"},  // src/autoterm_proto.h
+{"Glühkerze: Kurzschluss oder Leitungsbruch", "Glow plug: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Gebläsedrehzahl weicht vom Sollwert ab", "Blower speed differs from the set value"},  // src/autoterm_proto.h
+{"Ansaugluftfühler: Stromkreis defekt", "Inlet air sensor circuit malfunction"},  // src/autoterm_proto.h
+{"Versorgungsspannung zu hoch", "Supply voltage too high"},  // src/autoterm_proto.h
+{"keine Zündung", "No ignition"},  // src/autoterm_proto.h
+{"Pumpe: Kurzschluss oder Leitungsbruch", "Pump: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Versorgungsspannung zu niedrig", "Supply voltage too low"},  // src/autoterm_proto.h
+{"Flammfühler nicht abgekühlt", "Flame sensor has not cooled down"},  // src/autoterm_proto.h
+{"Kraftstoffpumpe: Kurzschluss oder Leitungsbruch", "Fuel pump: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"keine Verbindung zum Steuergerät der Heizung", "No connection to the heater control unit"},  // src/autoterm_proto.h
+{"Temperaturfühler außerhalb des Messbereichs", "Temperature sensor out of range"},  // src/autoterm_proto.h
+{"Überhitzung beim Zünden/Spülen", "Overheating during ignition/purge"},  // src/autoterm_proto.h
+{"Elektromotor überlastet", "Electric motor overload"},  // src/autoterm_proto.h
+{"Motor dreht nicht", "Motor does not rotate"},  // src/autoterm_proto.h
+{"Motor dreht von selbst", "Motor rotates by itself"},  // src/autoterm_proto.h
+{"keine Verbindung zum Bedienteil oder Modem", "No connection to the control panel or modem"},  // src/autoterm_proto.h
+{"Warmluftfühler: Überhitzung", "Hot air outlet sensor: overheating"},  // src/autoterm_proto.h
+{"Warmluftfühler: Kurzschluss oder Leitungsbruch", "Hot air outlet sensor: short circuit or wire breakage"},  // src/autoterm_proto.h
+{"Heizung gesperrt", "Heater is blocked"},  // src/autoterm_proto.h
+{"Gehäusefühler falsch eingebaut", "Casing sensor installed incorrectly"},  // src/autoterm_proto.h
+{"Flammabriss durch Spannungseinbruch", "Flame failure due to voltage drop"},  // src/autoterm_proto.h
+{"Flammfühler-Temperatur zu hoch", "Flame sensor temperature too high"},  // src/autoterm_proto.h
+{"gesperrt nach Fehler 13 (keine Zündung)", "Blocked after fault 13 (no ignition)"},  // src/autoterm_proto.h
+{"Warnung: Flammabriss", "Warning: flame failure"},  // src/autoterm_proto.h
+{"bereit", "ready"},  // src/autoterm_proto.h
+{"Spülen, Flammfühler kühlt ab", "Purging, flame sensor cooling down"},  // src/autoterm_proto.h
+{"Spülen", "Purging"},  // src/autoterm_proto.h
+{"Vorglühen", "Preheating"},  // src/autoterm_proto.h
+{"Zündung 1", "Ignition 1"},  // src/autoterm_proto.h
+{"Zündung 2", "Ignition 2"},  // src/autoterm_proto.h
+{"Hochlauf", "Ramp-up"},  // src/autoterm_proto.h
+{"Start", "Start"},  // src/autoterm_proto.h
+{"abgeschaltet", "switched off"},  // src/autoterm_proto.h
+{"Phase", "Phase"},  // src/autoterm_proto.h
+{"keiner", "none"},  // src/autoterm_proto.h
+{"Autoterm (Bluetooth-Adapter)", "Autoterm (Bluetooth adapter)"},  // src/autoterm_proto.h
 // clang-format on

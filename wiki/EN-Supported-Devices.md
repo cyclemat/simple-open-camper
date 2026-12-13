@@ -43,7 +43,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Truma | Aventa / Saphir (air con) | via CP Plus (LIN) · Aventa 2nd gen. also BT · Saphir also IR | beta | [Air conditioning](EN-Air-Conditioning) |
 | Alde | Compact 3020, 3030, 3030 Plus | LIN | beta | [Alde](EN-Heater-Alde) |
 | Vevor, Hcalory, HeaterCC, Booyood (Nordkapp) and others | diesel heaters (AirHeaterBLE, MVP2, Booyood V1–V2.1) | BT connection | beta, untested | [Diesel heater](EN-Heater-Diesel) |
-| Autoterm / Planar | Air 2D, 4D | UART (5 V) | beta, untested | [Autoterm](EN-Heater-Autoterm) |
+| Autoterm / Planar | Air 2D, 4D | UART (5 V) or BT adapter (Autoterm Connect 2) | beta, untested | [Autoterm](EN-Heater-Autoterm) |
 | Webasto | Thermo Top, Air Top | W-Bus (cable) | beta, untested | [Webasto](EN-Heater-Webasto) |
 | Dometic | FreshJet (FJX, FJZ, 1700 …) | BT connection | beta, untested | [Air conditioning](EN-Air-Conditioning) |
 | Airxcel | MaxxFan Deluxe (roof fan) | IR | beta, untested | [IR satellite](EN-Satellite-IR) |
