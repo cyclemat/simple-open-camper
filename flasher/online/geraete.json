@@ -34,13 +34,6 @@
      "version": "0.2.41",
      "komplett": "m/p4-release-fr-komplett.json",
      "update": "m/p4-release-fr-update.json"
-    },
-    {
-     "key": "prev-0223",
-     "label": "Vorherige Version 0.2.23 (falls 0.2.24 nicht startet)",
-     "version": "Test",
-     "komplett": "m/p4-prev-0223-komplett.json",
-     "update": "m/p4-prev-0223-update.json"
     }
    ]
   },
