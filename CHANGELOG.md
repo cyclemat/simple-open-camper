@@ -23,6 +23,20 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   App „Autoterm Connect 2“ („BLE pult“, „PU-28“) wird als Dieselheizung erkannt – Ein/Aus, Stufe 1–10,
   Solltemperatur, Zustand, Phase, Flammfühler, Spannung, Fehler mit Text. Entsperren, Pumpe füllen und Gebläse-Test
   bewusst nicht (umgehen Schutzfunktionen).
+- 🔋 **Büttner / Dometic Energietechnik auslesen – zwei Wege** *(Beta, an keinem Gerät getestet; nur lesen)*: Akku
+  TEMPRA und weitere Geräte liefern Ladezustand, Spannung, Strom, Temperatur, Zellspannungen, Gesundheit, Kapazität,
+  Zustand und Fehler. Nur Lesebefehle – Netz schalten, Ladeprofile/Grenzwerte ändern und alles rund um die Firmware
+  sind bewusst nicht eingebaut (umgehen Schutzfunktionen). Beide Wege ab Werk aus.
+  - **Über Bluetooth** (Telit Terminal I/O): das Gerät wird in der Bluetooth-Suche erkannt. Die Anmeldung braucht das
+    Zugriffs-Token der Original-App (einmal mitschneiden und im Feld „PIN“ eintragen).
+  - **Über das N-BUS-Kabel** (LIN 19200, passiv mithören): kein Bluetooth und **kein Token** nötig. Nötig ist ein
+    LIN-Transceiver (TJA1027/TJA1021) am RX-Pin – das Panel hört nur mit und sendet nie. Einschalten im Editor unter
+    Sensoren → „Büttner / Dometic am N-BUS-Kabel“; der Akku erscheint dann in der Bluetooth-Suche unter „Akkus am
+    Kabel“. Serieller Befehl `nbus`. Wiki-Seite „Büttner / Dometic am Kabel (N-BUS)“ mit Verdrahtung.
+- 🔋 **CTEK Battery Sense** *(Beta, an keinem Gerät getestet; nur lesen)*: der 12-V-Batteriewächter wird in der
+  Bluetooth-Suche erkannt und liefert Spannung, Temperatur und einen grob aus der Spannung geschätzten Ladezustand.
+  Zum Freischalten einmal den **Aufkleber-Code** des Geräts ins Feld „PIN" eintragen. Das Panel verbindet nur kurz,
+  liest und trennt wieder (damit der CTEK seine Historie weiterführt). Ab Werk aus. Wiki-Seite „CTEK Battery Sense".
 - 🕒 **Uhrenmodul DS3231 / DS1307** *(Beta, an keinem Modul getestet)*: behält die Uhrzeit ohne Internet und ohne Strom.
   Einschalten am Display (Einstellungen → Anzeige → Uhrzeit) oder in der Weboberfläche (Sensoren → Typ Uhrenmodul,
   Baustein wählbar, I²C-Pins wie die anderen Sensoren). Jedes Stellen der Uhr wird ins Modul geschrieben, ohne Internet

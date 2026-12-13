@@ -46,6 +46,7 @@
 #include "blesens.h"
 #include "starlink.h"
 #include "gps.h"
+#include "nbus.h"
 #include "cc1101.h"
 #include "meshtastic.h"
 #include "modem.h"
@@ -276,6 +277,7 @@ void setup() {
   modem_begin();       // Mobilfunk-Modem (LTE, Beta) – ab Werk aus
   mesh_begin();        // Meshtastic-Funkgeraet (Beta) – ab Werk aus
   gps_begin();         // GPS-Empfaenger am Kabel (NEO-6/7/M8) – ab Werk aus
+  nbus_begin();        // Büttner / Dometic am N-BUS-Kabel (LIN, passiv mitlesen, Beta) – ab Werk aus
   blesens_begin();     // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate) – ab Werk keine
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic

@@ -22,6 +22,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "gps.h"
+#include "nbus.h"
 #include "cc1101.h"
 #include "meshtastic.h"
 #include "modem.h"
@@ -497,6 +498,10 @@ static void run(const char *cmd) {
 #if WITH_GPS
   } else if (!strcmp(cmd, "gps")) {
     gps_debug();
+#endif
+#if WITH_NBUS
+  } else if (!strcmp(cmd, "nbus")) {
+    nbus_debug();
 #endif
 #if WITH_CC1101
   } else if (!strcmp(cmd, "cc1101")) {

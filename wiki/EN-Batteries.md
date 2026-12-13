@@ -32,7 +32,9 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 |---|---|---|---|
 | [ANT](EN-Battery-ANT) | Bluetooth, connection | ✓ | beta, not tested on any battery |
 | [Berger](EN-Battery-Berger) ("Berger" and "Berger LFP" apps) | Bluetooth, connection | ✓ | beta, not tested on any battery |
+| [Büttner / Dometic (TEMPRA)](EN-Battery-Buettner) | Bluetooth (token) · **or N-BUS cable (no token)** | ✓ | beta, not tested on any device |
 | [CS-BATTERIES](EN-Battery-CS-BATTERIES) | Bluetooth, connection with login | ✓ | beta, not tested on any battery |
+| [CTEK Battery Sense](EN-Battery-CTEK) (battery monitor) | Bluetooth, connection with unlock (sticker code) | – | beta, not tested on any device |
 | [Daly / Bulltron](EN-Battery-Daly-Bulltron) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |
 | [Eco-Worthy](EN-Battery-Eco-Worthy) | Bluetooth, connection | ✓ | beta, not tested on any battery |
 | [JBD / Xiaoxiang](EN-Battery-JBD) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |

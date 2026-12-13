@@ -68,6 +68,9 @@ const char *bms_model_text(BmsModel m) {
     case BMS_SMARTBAT: return "SmartBat";
     case BMS_WATTCYCLE: return "WattCycle";
     case BMS_AQUAMETER: return "AquaMeter";
+    case BMS_BUETTNER: return "Büttner / Dometic (Bluetooth)";
+    case BMS_NBUS: return "Büttner / Dometic (N-BUS-Kabel)";
+    case BMS_CTEK: return "CTEK Battery Sense";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -138,6 +141,8 @@ BmsDev bms_dev_of(BmsModel m) {
 #include "victron.h"   // victron_state_text (Ladephase der Renogy-Geraete)
 #include "can.h"       // CAN-Akku (Pylontech-Protokoll)
 #include "rs485.h"     // Akku am RS485-Kabel
+#include "nbus.h"      // Büttner / Dometic N-BUS (LIN-Kabel, passiv mitlesen)
+#include "mbedtls/md5.h"   // CTEK Battery Sense: Freischalt-Hash
 #include "bms_wire.h"
 #include "dbglog.h"   // dbglog_on(): ausfuehrliches Protokoll nur bei eingeschaltetem Debug-Log
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
@@ -317,14 +322,14 @@ struct Bat {
   // Abgefragte Akkus (Power Quarry, Bulltron) nur kurz verbinden: verbinden, abfragen, trennen. Die Dauer-
   // verbindung riss beim Power Quarry immer nach ~13 s ab ("Grund 520", Funkverbindung verloren).
   bool polled() const {   // nach der Abfrage trennen (nicht: Dauerverbindungen)
-    return model != BMS_SUPERB && model != BMS_UNKNOWN && model != BMS_CFX && !adv_only() && !is_anker(model) &&
-           !is_ecoflow(model);
+    return model != BMS_SUPERB && model != BMS_UNKNOWN && model != BMS_CFX && model != BMS_BUETTNER && !adv_only() &&
+           !is_anker(model) && !is_ecoflow(model);
   }
   bool adv_only() const {   // nur Werbepakete (Ruuvi, SwitchBot, Liontron …), nie verbinden
     return model == BMS_RUUVI || model == BMS_SWITCHBOT || model == BMS_SIMARINE || model == BMS_BTHOME ||
-           model == BMS_LIONTRON || model == BMS_CANBAT || model == BMS_RS485;
+           model == BMS_LIONTRON || model == BMS_CANBAT || model == BMS_RS485 || model == BMS_NBUS;
   }
-  bool wired() const { return model == BMS_CANBAT || model == BMS_RS485; }   // Kabel statt Funk: braucht keinen Bluetooth-Scan
+  bool wired() const { return model == BMS_CANBAT || model == BMS_RS485 || model == BMS_NBUS; }   // Kabel statt Funk: braucht keinen Bluetooth-Scan
   int8_t daly_x81 = -1;    // Daly: -1 noch unbekannt, 0 Protokoll D2, 1 Protokoll 0x81 (Antwort 0x51)
   int jk_sw = -1;          // JK: Firmware-Hauptversion (ab 11 Aufbau 32S)
   // WattCycle: Schreibart, auf die der Akku geantwortet hat (-1 noch unbekannt; Bit 0 Kopf 1E statt 7E, Bit 1 Pruefsumme
@@ -336,6 +341,19 @@ struct Bat {
   int8_t aq_cal = -1;
   uint32_t aq_hist_ms = 0;
   std::vector<std::string> aq_cmds;
+  // Büttner / Dometic N-BUS (Telit Terminal I/O): Dauerverbindung, Zustandsautomat. Schreibkanaele 0003 (Kredite)
+  // und 0009 (MTU) zusaetzlich zu b.wr (0001). Auswertung im Notify-Callback, Schreiben im Poll (BLE-Task).
+  NimBLERemoteCharacteristic *bu_crd = nullptr, *bu_mtu = nullptr;
+  uint8_t bu_st = 0;          // 0 MTU/Kredite, 1 AEN senden, 2 auf MST+AEN warten, 3 NET senden, 4 RDN senden, 5 laeuft
+  uint8_t bu_auth = 0;        // vom Callback: 0 offen, 1 MST+AEN (ok), 2 MST+ANE (abgelehnt), 3 MST+WAI (warten)
+  uint8_t bu_aen = 0;         // AEN-Versuche (nach 6 ohne Antwort trennen)
+  uint16_t bu_mtuval = 0;     // vom Geraet gemeldete UART-MTU (000A), 0 = noch keine
+  bool bu_mtu_echo = false;   // MTU muss noch auf 0009 zurueckgeschrieben werden
+  bool bu_bye = false;        // Geraet hat mit "+++" getrennt
+  int16_t bu_tx = 0;          // Kredite vom Geraet (wir duerfen so viele Pakete senden)
+  int16_t bu_rxc = 0;         // Kredite, die wir dem Geraet gegeben haben (Rest); <=32 -> auf 255 auffuellen
+  uint32_t bu_t0 = 0, bu_ka = 0;   // Zeitmarke der Phase, letzter Keepalive
+  bool bu_t14 = false;        // Typ 14 (Live-Temperatur) gesehen -> den traegen Wert aus Typ 0C nicht mehr nehmen
   std::string eco_a1, eco_a2;   // Eco-Worthy: letzte Rahmen A1/A2 (je ein Notify)
   uint8_t rid = 0;              // Renogy: Modbus-Adresse, die geantwortet hat (0 = noch unbekannt)
   Extra ex;                     // Renogy-Geraete, Power Stations
@@ -1785,6 +1803,171 @@ static bool wc_connect(Bat &b, NimBLEClient *c) {
 }
 #endif
 
+#if BMS_BUETTNER_ON
+// ---- Büttner / Dometic N-BUS über Bluetooth (Telit Terminal I/O, Dienst FEFB). NUR LESEN.
+// Protokollwissen aus der App-Auswertung (privat) und aiobmsble dometic_bms / MartinusTech / nbus-esp32 (eigene
+// Umsetzung, kein Code uebernommen). Ablauf: MTU zuruecksetzen + Kredite geben -> nach 700 ms APP+AEN=<Token> ->
+// MST+AEN -> APP+NET -> APP+RDN=1 -> alle 8 s APP+NET. Werte als 8-Byte-Rahmen '#' Familie 85 (TEMPRA-Akku).
+// Gefaehrliche Schreibbefehle (PWR=, IMP= B0/B2/B4/B5, RFT/EFL/STP/TFR=/DGR=/RPA) sind bewusst NICHT eingebaut.
+// Basis-UUID des Terminal-I/O-Profils: 0000xxxx-0000-1000-8000-008025000000
+static NimBLEUUID bu_uuid(uint16_t x) {
+  char s[37];
+  snprintf(s, sizeof(s), "0000%04x-0000-1000-8000-008025000000", x);
+  return NimBLEUUID(s);
+}
+static const uint32_t BU_POLL_MS = 1000;   // Zustandsautomat/Keepalive-Takt (feiner ueber bu_t0)
+#endif   // BMS_BUETTNER_ON – reiner Bluetooth-Teil
+
+// Die Familie-85-Auswertung teilen sich Bluetooth- und Kabel-Weg (N-BUS). Darum auch dann bauen, wenn nur der N-BUS an ist.
+#if BMS_BUETTNER_ON || (WITH_NBUS && BMS_NBUS_ON)
+// Ein Messwert der Familie 85 (TEMPRA-Akku): Datentyp reg, vier Wertbytes v[0..3]. Gemeinsam fuer den Bluetooth-Weg
+// (8-Byte-'#'-Rahmen) und den Kabel-Weg (N-BUS, nbus.cpp) – die Codes sind dieselben. b ist unter Lock.
+static void bu_apply85(Bat *b, uint8_t reg, const uint8_t *v) {
+  uint16_t w12 = (uint16_t)v[0] << 8 | v[1], w34 = (uint16_t)v[2] << 8 | v[3];
+  auto cur = [](uint16_t raw) -> float {   // Strom: Vorzeichen + Betrag (Bit 15 = negativ/Entladen)
+    if (raw == 0 || raw == 0xFFFF) return NAN;
+    return (raw & 0x8000 ? -(float)(raw & 0x7FFF) : (float)raw) / 100.0f;
+  };
+  switch (reg) {
+    case 0x02:   // Aufbaubatterie: Spannung W1W2, Strom W3W4
+      if (w12 && w12 != 0xFFFF && w12 > 500) b->volt = w12 / 100.0f;
+      { float a = cur(w34); if (isfinite(a)) b->amp = a; }
+      break;
+    case 0x07: if (w34 && w34 != 0xFFFF) b->cap_ah = w34; break;   // Nennkapazitaet Ah
+    case 0x0B: if (v[0] <= 100) b->soc = v[0]; break;              // Ladezustand %
+    case 0x0C: if (!b->bu_t14 && w12 && w12 != 0xFFFF) b->temp = ((int)w12 - 500) / 10.0f; break;   // Packtemperatur (traege)
+    case 0x0E: if (v[0] <= 100) b->soh = v[0]; break;             // Gesundheit %
+    case 0x14:   // drei Temperaturfuehler (°C = Byte - 50); der erste als Live-Temperatur, loest 0x0C ab
+      b->bu_t14 = true;
+      if (v[0] != 0xFF) b->temp = (int)v[0] - 50;
+      break;
+    case 0x34:   // Zeit bis voll (W1W2) / bis leer (W3W4) in Minuten, FFFF = inaktiv
+      if (w34 != 0xFFFF) b->ttg = (int32_t)w34 * 60;
+      else if (w12 != 0xFFFF) b->ttg = (int32_t)w12 * 60;
+      break;
+    case 0x36: break;   // Restenergie Wh (W1W2) – derzeit keine eigene Kachelzeile
+    case 0x56:          // Zellen 1 + 2 (mV -> V)
+      if (b->cell_mv.size() < 2) b->cell_mv.resize(2, 0);
+      if (w12 && w12 != 0xFFFF) b->cell_mv[0] = w12;
+      if (w34 && w34 != 0xFFFF) b->cell_mv[1] = w34;
+      if (b->cells < 2) b->cells = 2;
+      break;
+    case 0x57:          // Zellen 3 + 4
+      if (b->cell_mv.size() < 4) b->cell_mv.resize(4, 0);
+      if (w12 && w12 != 0xFFFF) b->cell_mv[2] = w12;
+      if (w34 && w34 != 0xFFFF) b->cell_mv[3] = w34;
+      if (b->cells < 4) b->cells = 4;
+      break;
+    case 0x60: {   // Status: W1 Bits 7-6 = Zustand (1 ein, 2 Standby), W2 Bit 1 DC-DC-Lader, Bit 0 Heizung
+      uint8_t z = v[0] >> 6;
+      b->bt_note = z == 1 ? std::string("Ein") : z == 2 ? std::string("Standby") : std::string("Aus");
+      if (v[1] & 0x02) b->bt_note += ", Ladebooster aktiv";
+      if (v[1] & 0x01) b->bt_note += ", Heizung ein";
+      break;
+    }
+    case 0xF0: case 0xF1: case 0xF2:   // Alarm-/Fehlerbits (32 Bit); am Kabel bisher nie gesetzt beobachtet
+      b->alarms = (uint32_t)v[0] << 24 | (uint32_t)v[1] << 16 | (uint32_t)v[2] << 8 | v[3];
+      break;
+    default: break;
+  }
+}
+#endif   // Familie-85-Auswertung (Bluetooth oder N-BUS)
+
+#if BMS_BUETTNER_ON
+// Bluetooth: ein 8-Byte-'#'-Rahmen (0x23, Familie, Unteradresse, Datentyp, 4 Wertbytes). b ist unter Lock.
+static void bu_frame85(Bat *b, const uint8_t *d) { bu_apply85(b, d[3], d + 4); }
+
+// Notify auf 0002 (Daten): jede Notify einzeln auswerten. '#'-Rahmen (0x23) sind 8 Byte (koennen mehrfach in einer
+// Notify stehen), MST+-Koepfe sind Textantworten, "+++" = das Geraet hat getrennt. Laeuft im BLE-Stack-Task.
+static void bu_rx(const std::string &mac, const uint8_t *d, size_t n) {
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b || n == 0) return;
+  b->bu_rxc--;   // diese Notify hat einen unserer Kredite verbraucht
+  if (b->bu_rxc < 0) b->bu_rxc = 0;
+  if (n >= 3 && d[0] == '+' && d[1] == '+' && d[2] == '+') { b->bu_bye = true; return; }
+  if (n >= 7 && d[0] == 'M' && d[1] == 'S' && d[2] == 'T' && d[3] == '+') {
+    char a = d[4], c = d[5], e = d[6];
+    if (a == 'A' && c == 'E' && e == 'N') b->bu_auth = 1;        // MST+AEN: Zugang erteilt
+    else if (a == 'A' && c == 'N' && e == 'E') b->bu_auth = 2;   // MST+ANE: abgelehnt
+    else if (a == 'W' && c == 'A' && e == 'I') b->bu_auth = 3;   // MST+WAI: Geraet beschaeftigt (Display/Einstellungen)
+    if (!b->has && b->bu_auth)
+      logf("%s: MST+%c%c%c", b->name.c_str(), a, c, e);
+    return;
+  }
+  bool any = false;
+  for (size_t i = 0; i + 8 <= n;) {
+    if (d[i] != '#') { i++; continue; }   // nicht ausgerichtet: ein Byte weiterrücken
+    if (d[i + 1] == 0x85) { bu_frame85(b, d + i); any = true; }
+    // andere Familien (81 Solar, 83/84 DC-DC, 86 Netzlader, 87 Wechselrichter) derzeit nicht ausgewertet
+    i += 8;
+  }
+  if (any) {
+    if (!b->has) logf("%s: erste Werte (Büttner TEMPRA)", b->name.c_str());
+    b->has = true;
+    b->last_ms = millis();
+    b->status = "Verbunden";
+    s_ver++;
+  }
+}
+
+// Indicate auf 0004: Kredite vom Geraet (1 Byte, addieren, Deckel 255). BLE-Stack-Task.
+static void bu_crd_cb(const std::string &mac, const uint8_t *d, size_t n) {
+  if (n < 1) return;
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return;
+  int v = b->bu_tx + d[0];
+  b->bu_tx = v > 255 ? 255 : v;
+}
+
+// Indicate auf 000A: UART-MTU des Geraets (2 Byte, Little Endian) – wird auf 0009 zurueckgeschrieben. BLE-Stack-Task.
+static void bu_mtu_cb(const std::string &mac, const uint8_t *d, size_t n) {
+  if (n < 2) return;
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (!b) return;
+  b->bu_mtuval = (uint16_t)d[0] | (uint16_t)d[1] << 8;
+  b->bu_mtu_echo = true;
+}
+
+static bool bu_connect(Bat &b, NimBLEClient *c) {
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xFEFB));
+  if (!svc) {
+    logf("%s: Telit-Dienst FEFB fehlt – anderes Geraet?", b.name.c_str());
+    return false;
+  }
+  NimBLERemoteCharacteristic *wr = svc->getCharacteristic(bu_uuid(0x0001));
+  NimBLERemoteCharacteristic *nt = svc->getCharacteristic(bu_uuid(0x0002));
+  NimBLERemoteCharacteristic *cr = svc->getCharacteristic(bu_uuid(0x0003));
+  NimBLERemoteCharacteristic *ci = svc->getCharacteristic(bu_uuid(0x0004));
+  NimBLERemoteCharacteristic *mw = svc->getCharacteristic(bu_uuid(0x0009));
+  NimBLERemoteCharacteristic *mi = svc->getCharacteristic(bu_uuid(0x000A));
+  if (!wr || !nt || !cr || !ci) {
+    logf("%s: Telit-Merkmale 0001..0004 fehlen", b.name.c_str());
+    return false;
+  }
+  std::string mac = b.mac;
+  // Reihenfolge wie die App: erst MTU-Indicate, dann Kredit-Indicate, dann Daten-Notify
+  if (mi && (mi->canIndicate() || mi->canNotify()))
+    mi->subscribe(mi->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { bu_mtu_cb(mac, d, n); }, true);
+  if (!ci->subscribe(ci->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { bu_crd_cb(mac, d, n); }, true))
+    logf("%s: Kredit-Indicate (0004) nicht abonnierbar", b.name.c_str());
+  if (!nt->subscribe(nt->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { bu_rx(mac, d, n); }, true)) {
+    logf("%s: Daten-Notify (0002) nicht abonnierbar", b.name.c_str());
+    return false;
+  }
+  b.wr = wr;
+  b.bu_crd = cr;
+  b.bu_mtu = mw;
+  b.wr_resp = !wr->canWriteNoResponse() && wr->canWrite();   // 0001 schreibt die App ohne Antwort
+  if (b.model_text.empty()) b.model_text = "Büttner / Dometic (Bluetooth)";
+  b.next_poll = millis() + 200;
+  if (!b.has) logf("%s: verbunden (Büttner / Dometic N-BUS)", b.name.c_str());
+  return true;
+}
+#endif
+
 static int16_t le16s(const uint8_t *p) { return (int16_t)(p[0] | p[1] << 8); }
 static uint32_t le32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static int16_t be16s(const uint8_t *p) { return (int16_t)(p[0] << 8 | p[1]); }
@@ -1855,7 +2038,7 @@ struct IoCapGuard {
 static bool wants_pin_io(const std::string &mac) {
   Lock l;
   Bat *b = find_mac(mac);
-  return b && ((!b->pin.empty() && b->model != BMS_JBD) || b->pin_need || b->model == BMS_SUPERB);
+  return b && ((!b->pin.empty() && b->model != BMS_JBD && b->model != BMS_CTEK) || b->pin_need || b->model == BMS_SUPERB);
 }
 
 // Client vom Akku loesen (unter der Sperre) und erst danach ausserhalb der Sperre trennen/loeschen:
@@ -2450,6 +2633,143 @@ void bms_wire_feed(int bus, uint8_t proto, const BmsWireVals &v) {
 }
 #endif
 
+#if WITH_NBUS && BMS_NBUS_ON
+// Büttner / Dometic am N-BUS-Kabel (LIN 19200, passiv mithören). nbus.cpp liefert je Diagnose-Rahmen das Gerät (NAD),
+// die Messgröße (reg) und 4 Wertbytes; die Codes sind dieselben wie beim Bluetooth-Gateway, darum wertet bu_apply85
+// beide Wege aus. v1: nur der erste TEMPRA-Aufbauakku (NAD 0x85); mehrere Akkus am selben Bus sind offen (siehe Doku/Wiki).
+static uint32_t s_nb_seen_ms = 0;   // letzte Akku-Antwort (NAD 0x85) – für die Suche
+
+static void nb_found() {   // während der Suche: Akku am N-BUS anbieten (unter Lock)
+  for (auto &f : s_found)
+    if (f.mac == BMS_NBUS_KEY) return;
+  if (s_found.size() >= 12) return;
+  BmsFound f;
+  f.mac = BMS_NBUS_KEY;
+  f.name = "Büttner-Akku am N-BUS";
+  f.model = BMS_NBUS;
+  f.service = true;   // eindeutig
+  f.configured = find_mac(BMS_NBUS_KEY) != nullptr;
+  s_found.push_back(f);
+  s_ver++;
+  logf("Gefunden: Büttner-Akku am N-BUS-Kabel");
+}
+
+static void nb_discovery() {
+  Lock l;
+  if (s_nb_seen_ms && millis() - s_nb_seen_ms < 20000) nb_found();
+}
+
+// Ein Diagnose-Rahmen vom N-BUS-Kabel. Läuft im N-BUS-Task: kurz halten.
+static void nb_frame(uint8_t nad, uint8_t reg, const uint8_t *v4) {
+  if (nad != 0x85) return;   // nur der TEMPRA-Aufbauakku (Solar 0x81 usw. hier nicht ausgewertet)
+  if (!s_mtx) return;
+  Lock l;
+  s_nb_seen_ms = millis() | 1;
+  if (s_disc_until) nb_found();
+  Bat *b = find_mac(BMS_NBUS_KEY);
+  if (!b || b->remove || b->model != BMS_NBUS) return;
+  bool first = !b->has;
+  b->model_text = "Büttner / Dometic (N-BUS-Kabel)";
+  bu_apply85(b, reg, v4);
+  if (!isfinite(b->volt)) return;   // erst mit Spannung als „verbunden“ zählen
+  float a = b->amp;
+  int soc = b->soc;
+  b->flags = (b->alarms ? 0 : 0x01) | (isfinite(a) && a < -0.2f ? 0x02 : 0) | (isfinite(a) && a > 0.2f ? 0x04 : 0) |
+             (soc >= 0 && soc <= 10 ? 0x08 : 0);
+  b->has = true;
+  b->last_ms = millis();
+  b->status = "OK";
+  if (first) logf("%s: %d %% %.2f V %.2f A (N-BUS-Kabel)", b->name.c_str(), b->soc, b->volt, b->amp);
+  s_ver++;
+}
+#endif
+
+#if BMS_CTEK_ON
+// CTEK Battery Sense (12-V-Batteriewächter): kurz verbinden, freischalten, Spannung + Temperatur lesen, trennen (polled).
+// Protokollwissen und der feste Freischalt-Salt stammen aus dtech77pl/esphome-ctek-battery-sense (MIT) und
+// Danw33/py-ctek-battery-sense (Apache-2.0) – eigene Umsetzung, kein Code übernommen. Nur LESEN.
+static const NimBLEUUID CTEK_SVC("812ca8ed-a177-4d74-aefa-70098c5416af");
+static const NimBLEUUID CTEK_UNLOCK("a1d67c01-fe3f-01bf-7d49-7dbdc43b02a6");
+static const NimBLEUUID CTEK_VOLT("631994f8-fd2e-48bf-af8f-e86320e17d94");
+static const NimBLEUUID CTEK_TEMP("b5634099-97c4-4f37-adf3-771246e77754");
+
+// Aufkleber-Code auf 16 Zeichen bringen: Leerzeichen weg, Großbuchstaben; die 11-stellige Sender-ID bekommt das
+// Produkt-Präfix "40149" vorangestellt (dtech77pl / py-ctek). Liefert "" bei unpassender Länge.
+static std::string ctek_code(const std::string &pin) {
+  std::string s;
+  for (char ch : pin)
+    if (!isspace((unsigned char)ch)) s += (char)toupper((unsigned char)ch);
+  if (s.size() == 11) s = "40149" + s;
+  return s.size() == 16 ? s : std::string();
+}
+
+static bool ctek_connect(Bat &b, NimBLEClient *c) {
+  NimBLERemoteService *svc = c->getService(CTEK_SVC);
+  if (!svc) { logf("%s: CTEK-Dienst fehlt – anderes Gerät?", b.name.c_str()); return false; }
+  NimBLERemoteCharacteristic *unlock = svc->getCharacteristic(CTEK_UNLOCK);
+  if (!unlock) { logf("%s: CTEK-Freischalt-Merkmal fehlt", b.name.c_str()); return false; }
+  std::string code = ctek_code(b.pin);
+  if (code.empty()) {
+    Lock l;
+    if (Bat *bb = find_mac(b.mac)) bb->status = "Aufkleber-Code (11 oder 16 Zeichen) ins Feld PIN eintragen";
+    logf("%s: CTEK-Code fehlt/ungültig – Aufkleber-Code (11 oder 16 Zeichen) ins Feld PIN", b.name.c_str());
+    return false;
+  }
+  // Freischalt-Wert: MD5(Salt + Code-ASCII) -> 16 rohe Bytes auf das Unlock-Merkmal (mit Bestätigung).
+  static const uint8_t SALT[16] = {0xE1, 0xDA, 0x71, 0x95, 0xEC, 0xED, 0x40, 0xE4,
+                                   0xBC, 0x16, 0x55, 0x9E, 0x9D, 0xE7, 0x3B, 0xA4};
+  uint8_t buf[32], md[16];
+  memcpy(buf, SALT, 16);
+  memcpy(buf + 16, code.data(), 16);
+  mbedtls_md5(buf, 32, md);
+  if (!unlock->writeValue(md, 16, true)) { logf("%s: CTEK-Freischaltung nicht schreibbar", b.name.c_str()); return false; }
+  vTaskDelay(pdMS_TO_TICKS(600));
+  // Erst jetzt koppeln (Just Works) – ohne Verschlüsselung liefern die Lese-Merkmale nur Fehler.
+  if (!c->getConnInfo().isEncrypted() && !c->secureConnection()) {
+    int e = c->getLastError();
+    logf("%s: CTEK-Kopplung fehlgeschlagen, Fehler %d (%s)", b.name.c_str(), e, NimBLEUtils::returnCodeToString(e));
+    Lock l;
+    if (Bat *bb = find_mac(b.mac)) bb->status = "Kopplung fehlgeschlagen – Code prüfen";
+    return false;
+  }
+  vTaskDelay(pdMS_TO_TICKS(300));
+  float volt = NAN, temp = NAN;
+  if (NimBLERemoteCharacteristic *cv = svc->getCharacteristic(CTEK_VOLT))
+    if (cv->canRead()) {
+      NimBLEAttValue v = cv->readValue();
+      const uint8_t *p = v.data();
+      if (v.length() >= 2) volt = ((uint16_t)p[0] | (uint16_t)p[1] << 8) / 2048.0f;   // 2 B LE / 2048 = V
+    }
+  if (NimBLERemoteCharacteristic *ct = svc->getCharacteristic(CTEK_TEMP))
+    if (ct->canRead()) {
+      NimBLEAttValue v = ct->readValue();
+      if (v.length() >= 1) temp = (int8_t)v.data()[0] / 2.0f;   // 1 B signed / 2 = °C
+    }
+  if (!isfinite(volt)) { logf("%s: CTEK liefert keine Spannung", b.name.c_str()); return false; }
+  // Diese drei Felder propagiert der Copy-back nach dem Connect. wr nur setzen, damit die Poll-Schleife das Gerät
+  // aufgreift und die AfterPoll-Logik es wieder trennt (polled) – geschrieben wird darauf nie; next_poll sofort fällig.
+  b.model_text = "CTEK Battery Sense";
+  b.wr = unlock;
+  b.next_poll = millis();
+  Lock l;
+  Bat *bb = find_mac(b.mac);
+  if (!bb) return false;
+  bool first = !bb->has;
+  bb->volt = volt;
+  if (isfinite(temp)) bb->temp = temp;
+  // Ladezustand grob aus der Spannung (lineare OCV-Kurve der App: 11,55 V ~ 0 %, 12,83 V ~ 100 %) – nur Schätzung.
+  int soc = (int)lroundf((volt - 11.55f) * 78.0f);
+  bb->soc = soc < 0 ? 0 : soc > 100 ? 100 : soc;
+  bb->flags = 0x01 | (bb->soc <= 10 ? 0x08 : 0);
+  bb->has = true;
+  bb->status = "OK";
+  bb->last_ms = millis();
+  if (first) logf("%s: %.2f V %.1f °C, ~%d %% (CTEK)", bb->name.c_str(), bb->volt, bb->temp, bb->soc);
+  s_ver++;
+  return true;
+}
+#endif
+
 #if BMS_BTHOME_ON
 #if !BMS_SIMARINE_ON
 static bool sm_key(const std::string &hex, uint8_t key[16]) {   // 32 Hex-Zeichen -> 16 Byte
@@ -2805,6 +3125,15 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
                                  un.rfind("AK2-", 0) == 0 || un.rfind("AK3-", 0) == 0))
       model = BMS_FRIDGE;
 #endif
+#if BMS_BUETTNER_ON
+    // Büttner / Dometic N-BUS (TEMPRA-Akku, SC-Laderegler …): Hersteller-ID 0x0845 mit Datenbeginn "14 85" (aiobmsble)
+    // oder beworbener Telit-Dienst FEFB. Vor der CFX-Erkennung, die 0x0845 sonst allgemein faengt.
+    if (model == BMS_UNKNOWN) {
+      std::string md = dev->haveManufacturerData() ? dev->getManufacturerData() : std::string();
+      bool m1485 = mid == 0x0845 && md.size() >= 4 && (uint8_t)md[2] == 0x14 && (uint8_t)md[3] == 0x85;
+      if (m1485 || dev->isAdvertisingService(NimBLEUUID((uint16_t)0xFEFB))) model = BMS_BUETTNER;
+    }
+#endif
 #if BMS_CFX_ON
     // Dometic CFX: Name "CFX3…" (DDM1) bzw. Hersteller-ID 0x0845 (DDM2; "SHE_…" = FreshJet-Klimaanlage, freshjet.cpp)
     if (model == BMS_UNKNOWN && (un.rfind("CFX", 0) == 0 || (mid == 0x0845 && un.rfind("SHE_", 0) != 0)))
@@ -2821,6 +3150,13 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
     // Engel: Dienst 0x1000 (00001000-0000-1000-8000-00805f9b34fb) bzw. "ENGEL" im Namen
     if (model == BMS_UNKNOWN && (dev->isAdvertisingService(NimBLEUUID((uint16_t)0x1000)) || un.find("ENGEL") != std::string::npos))
       model = BMS_ENGEL;
+#endif
+#if BMS_CTEK_ON
+    // CTEK Battery Sense: beworbener Dienst 812CA8ED (zuverlaessig) bzw. Name "CTEK". Andere CTEK-Produkte werben andere
+    // Dienste und werden hier bewusst nicht gefangen.
+    if (model == BMS_UNKNOWN && (dev->isAdvertisingService(NimBLEUUID("812ca8ed-a177-4d74-aefa-70098c5416af")) ||
+                                 un == "CTEK"))
+      model = BMS_CTEK;
 #endif
     if (model == BMS_UNKNOWN && un.rfind("JK", 0) == 0) model = BMS_JK;   // "JK-B2A24S…", "JK_…"
     // ANT: "ANT-BLE24…", "ANT-BLE3…" (Zeichen 4 beliebig)
@@ -2928,11 +3264,14 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_SMARTBAT: on = BMS_SMARTBAT_ON; break;
       case BMS_WATTCYCLE: on = BMS_WATTCYCLE_ON; break;
       case BMS_AQUAMETER: on = BMS_AQUAMETER_ON; break;
+      case BMS_BUETTNER: on = BMS_BUETTNER_ON; break;
+      case BMS_CTEK: on = BMS_CTEK_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
       case BMS_CANBAT:
-      case BMS_RS485: on = false; break;   // kommt nie per Bluetooth
+      case BMS_RS485:
+      case BMS_NBUS: on = false; break;   // kommt nie per Bluetooth (Kabel)
       default: break;
     }
     if (!on) return false;
@@ -3106,13 +3445,20 @@ void bms_connect_now() {
     if (!b) return;
     b->connected = true;
     b->conn_ms = millis();
+#if BMS_BUETTNER_ON
+    if (b->model == BMS_BUETTNER) {   // Telit-Zustandsautomat vor dem (erneuten) Verbinden zuruecksetzen
+      b->bu_st = 0; b->bu_auth = 0; b->bu_aen = 0; b->bu_mtuval = 0; b->bu_mtu_echo = false; b->bu_bye = false;
+      b->bu_tx = 0; b->bu_rxc = 0; b->bu_t0 = millis(); b->bu_ka = 0;
+    }
+#endif
     // last_ms bleibt stehen: sonst gilt die Kachel bei jedem Abruf (verbinden, lesen, trennen) bis zum ersten Wert als
     // "kein Empfang" und wird kurz halb durchsichtig. Der Stumm-Waechter rechnet ab dem Verbinden (conn_ms).
     copy = *b;
   }
   // Akku mit PIN: selbst koppeln und auf das Ergebnis warten, bevor Kanaele abonniert werden. esp-nimble-cpp (P4) meldet
   // eine fehlgeschlagene Kopplung nicht an onAuthenticationComplete – so steht der Fehlercode im Protokoll.
-  if (!copy.pin.empty() && (copy.model != BMS_JBD || copy.pin_need) && !c->getConnInfo().isEncrypted()) {
+  if (!copy.pin.empty() && (copy.model != BMS_JBD || copy.pin_need) && copy.model != BMS_CTEK &&
+      !c->getConnInfo().isEncrypted()) {   // CTEK: erst Freischalt-Wert schreiben, dann koppeln (in ctek_connect)
     bool sec = c->secureConnection();
     NimBLEConnInfo ci = c->getConnInfo();
     if (sec)
@@ -3232,6 +3578,12 @@ void bms_connect_now() {
 #if BMS_AQUAMETER_ON
     case BMS_AQUAMETER: good = aq_connect(copy, c); break;
 #endif
+#if BMS_BUETTNER_ON
+    case BMS_BUETTNER: good = bu_connect(copy, c); break;
+#endif
+#if BMS_CTEK_ON
+    case BMS_CTEK: good = ctek_connect(copy, c); break;
+#endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
 #endif
@@ -3254,6 +3606,8 @@ void bms_connect_now() {
       b->cf_st = copy.cf_st;
       b->cf_sub = 0;
       b->cf_acks = 0;
+      b->bu_crd = copy.bu_crd;   // Büttner: Kredit-/MTU-Schreibkanaele (bu_tx/bu_mtuval kommen per Indicate auf b)
+      b->bu_mtu = copy.bu_mtu;
       if (copy.hv) b->hv = copy.hv;
       if (!good || !c->isConnected()) {
         dead = detach(*b);
@@ -4661,6 +5015,134 @@ static float aq_num(const std::string &s, float def = NAN) {
   float v = strtof(s.c_str(), &e);
   return e != s.c_str() && isfinite(v) ? v : def;
 }
+#if BMS_BUETTNER_ON
+// Zustandsautomat des Telit-Terminal-I/O (Büttner / Dometic). Laeuft im BLE-Task (Dauerverbindung), schreibt hier alle
+// Befehle (MTU-Abgleich, Kredite, AEN/NET/RDN, Keepalive) – nie im Notify-Callback. Nur Lesebefehle.
+static void bu_poll(const std::string &mac) {
+  uint8_t st, auth, aen;
+  uint16_t mtuv;
+  bool echo, bye, resp;
+  int16_t tx, rxc;
+  uint32_t t0, ka, now = millis();
+  std::string token;
+  NimBLERemoteCharacteristic *wr, *crd, *mtu;
+  NimBLEClient *cl;
+  {
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return;
+    b->next_poll = now + BU_POLL_MS;
+    st = b->bu_st; auth = b->bu_auth; aen = b->bu_aen; mtuv = b->bu_mtuval; echo = b->bu_mtu_echo; bye = b->bu_bye;
+    tx = b->bu_tx; rxc = b->bu_rxc; t0 = b->bu_t0; ka = b->bu_ka; token = b->pin; resp = b->wr_resp;
+    wr = b->wr; crd = b->bu_crd; mtu = b->bu_mtu; cl = b->client;
+  }
+  if (!wr || !crd) return;
+  if (bye) {   // das Geraet hat mit "+++" getrennt – Verbindung beenden, neu verbunden wird spaeter
+    if (cl && cl->isConnected()) cl->disconnect();
+    Lock l;
+    if (Bat *b = find_mac(mac)) { b->bu_bye = false; b->status = "Getrennt (Zeitueberschreitung) – neuer Versuch"; }
+    return;
+  }
+  // MTU des Geraets unveraendert zurueckschreiben (0009), sobald sie per Indicate kam
+  if (echo && mtu) {
+    uint8_t m[2] = {(uint8_t)(mtuv & 0xFF), (uint8_t)(mtuv >> 8)};
+    mtu->writeValue(m, 2, true);
+    Lock l;
+    if (Bat *b = find_mac(mac)) b->bu_mtu_echo = false;
+  }
+  // Kredite auffuellen: faellt unser Rest <= 32, auf 255 anheben (255 - Rest auf 0003 schreiben)
+  if (st >= 1 && rxc <= 32) {
+    uint8_t g = (uint8_t)(255 - rxc);
+    if (crd->writeValue(&g, 1, true)) {
+      rxc = 255;
+      Lock l;
+      if (Bat *b = find_mac(mac)) b->bu_rxc = 255;
+    }
+  }
+  // pro GATT-Schreibvorgang auf 0001 wird ein Kredit des Geraets verbraucht; vorher pruefen. Verbrauch wird am Ende als
+  // Differenz vom Zaehler abgezogen, damit zwischenzeitlich eingegangene Kredite (Indicate) nicht verloren gehen.
+  int spent = 0;
+  auto send = [&](const char *cmd, size_t len) -> bool {
+    size_t chunks = (len + 19) / 20;
+    if (tx < (int)chunks) return false;   // nicht genug Kredite – spaeter erneut
+    if (!pq_write(wr, (const uint8_t *)cmd, len, resp)) return false;
+    tx -= (int)chunks;
+    spent += (int)chunks;
+    return true;
+  };
+  auto clear_auth = [&]() {   // empfangene Anmelde-Meldung quittieren, aber nur die, die wir gesehen haben
+    Lock l;
+    if (Bat *b = find_mac(mac)) b->bu_auth = 0;
+  };
+  uint8_t nst = st, naen = aen;
+  switch (st) {
+    case 0:   // MTU/Kredite: kurz warten (MTU-Indicate), dann 255 Kredite geben
+      if (now - t0 < 250) break;
+      {
+        uint8_t g = 0xFF;
+        crd->writeValue(&g, 1, true);
+        Lock l;
+        if (Bat *b = find_mac(mac)) b->bu_rxc = 255;
+      }
+      nst = 1;
+      t0 = now;
+      break;
+    case 1:   // 700 ms nach dem Kredit-Geben anmelden
+      if (now - t0 < 700) break;
+      if (token.empty()) {
+        Lock l;
+        if (Bat *b = find_mac(mac)) b->status = "Token noetig (aus der Original-App) – im Feld PIN eintragen";
+        break;
+      }
+      {
+        std::string c = "APP+AEN=" + token;
+        if (send(c.c_str(), c.size())) { nst = 2; naen = aen + 1; t0 = now; }
+      }
+      break;
+    case 2:   // auf MST+AEN warten
+      if (auth == 1) { nst = 3; t0 = now; clear_auth(); }
+      else if (auth == 2) {
+        if (cl && cl->isConnected()) cl->disconnect();
+        Lock l;
+        if (Bat *b = find_mac(mac)) { b->status = "Zugang abgelehnt – Token pruefen"; b->bu_auth = 0; }
+        return;
+      } else if (now - t0 >= 4000) {   // keine/Wartemeldung: erneut senden (App: alle 4 s, nach 6 Versuchen Schluss)
+        if (aen >= 6) {
+          if (cl && cl->isConnected()) cl->disconnect();
+          Lock l;
+          if (Bat *b = find_mac(mac)) b->status = auth == 3 ? "Bitte Anzeige/Einstellungen am Geraet pruefen" : "Keine Antwort auf die Anmeldung";
+          return;
+        }
+        std::string c = "APP+AEN=" + token;
+        if (send(c.c_str(), c.size())) { naen = aen + 1; t0 = now; clear_auth(); }
+      }
+      break;
+    case 3:   // Teilnehmerliste anfordern
+      if (send("APP+NET", 7)) { nst = 4; t0 = now; ka = now; }
+      break;
+    case 4:   // Live-Datenstrom ein
+      if (now - t0 < 300) break;
+      if (send("APP+RDN=1", 9)) { nst = 5; t0 = now; ka = now; }
+      break;
+    case 5:   // laeuft: alle 8 s wachhalten
+      if (now - ka >= 8000) {
+        if (send("APP+NET", 7)) ka = now;
+      }
+      break;
+    default: break;
+  }
+  Lock l;
+  if (Bat *b = find_mac(mac)) {
+    b->bu_st = nst;
+    b->bu_aen = naen;
+    b->bu_t0 = t0;
+    b->bu_ka = ka;
+    b->bu_tx -= spent;   // verbrauchte Kredite abziehen (Indicate konnte zwischendurch welche addieren)
+    if (b->bu_tx < 0) b->bu_tx = 0;
+  }
+}
+#endif
+
 static bool aq_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
   std::vector<std::string> cmds;
   bool resp, want_hist, want_fw;
@@ -4840,6 +5322,12 @@ void bms_poll_now() {
     if (!wr->writeValue(REQ, 3, resp)) logf("Super B: Anfrage nicht gesendet");
     return;
   }
+#if BMS_BUETTNER_ON
+  if (model == BMS_BUETTNER) {   // Büttner / Dometic: Dauerverbindung, Telit-Zustandsautomat laeuft in bu_poll
+    bu_poll(mac);
+    return;
+  }
+#endif
   // Abgefragte Akkus nach der Abfrage trennen (auch bei Fehlern), naechste Verbindung in PQ_POLL_MS
   struct AfterPoll {
     std::string mac;
@@ -4857,6 +5345,9 @@ void bms_poll_now() {
       kill(c);
     }
   } after_poll{mac};
+#if BMS_CTEK_ON
+  if (model == BMS_CTEK) return;   // CTEK liest alles schon im Connect; hier nur trennen (AfterPoll)
+#endif
   bool ok = false;
   float soc = NAN, v = NAN, a = NAN, temp = NAN;
   int cyc = -1, cap = 0;
@@ -6419,6 +6910,9 @@ void bms_begin() {
 #if WITH_CAN && BMS_CANBAT_ON
   if (can_available()) can_subscribe(0x350, 0x7F0, cb_frame);   // 0x350..0x35F (laeuft nur, wenn CAN an ist)
 #endif
+#if WITH_NBUS && BMS_NBUS_ON
+  nbus_set_handler(nb_frame);   // Büttner / Dometic am N-BUS-Kabel (läuft nur, wenn der N-BUS eingeschaltet ist)
+#endif
 }
 
 #if BMS_REMOTE
@@ -6685,6 +7179,9 @@ void bms_discovery_start() {
 #endif
 #if WITH_RS485 && BMS_RS485_ON
   rw_discovery();
+#endif
+#if WITH_NBUS && BMS_NBUS_ON
+  nb_discovery();
 #endif
 }
 

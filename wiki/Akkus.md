@@ -31,7 +31,9 @@
 |---|---|---|---|
 | [ANT](Akku-ANT) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [Berger](Akku-Berger) (Apps „Berger“ und „Berger LFP“) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
+| [Büttner / Dometic (TEMPRA)](Akku-Buettner) | Bluetooth (Token) · **oder N-BUS-Kabel (ohne Token)** | ✓ | Beta, an keinem Gerät getestet |
 | [CS-BATTERIES](Akku-CS-BATTERIES) | Bluetooth, Verbindung mit Anmeldung | ✓ | Beta, an keinem Akku getestet |
+| [CTEK Battery Sense](Akku-CTEK) (Batteriewächter) | Bluetooth, Verbindung mit Freischaltung (Aufkleber-Code) | – | Beta, an keinem Gerät getestet |
 | [Daly / Bulltron](Akku-Daly-Bulltron) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [Eco-Worthy](Akku-Eco-Worthy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [JBD / Xiaoxiang](Akku-JBD) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |

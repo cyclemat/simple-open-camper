@@ -133,6 +133,14 @@ later** on this basis.
 - Off by default; diagnostics via the serial command `cc1101`. Details (German):
   [docs/protokolle/cc1101.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cc1101.md).
 
+### Büttner / Dometic via N-BUS cable *(from 0.2.41, beta, untested)*
+
+Values from Büttner / Dometic energy systems (the **TEMPRA** battery) can be read directly from the N-BUS cable
+**without Bluetooth and without a token** – via a small **LIN transceiver** (TJA1027/TJA1021). Turn it on in the
+editor → **Sensors** → “Büttner / Dometic via N-BUS cable” (interface + RX pin). The battery then appears in the
+Bluetooth search under “Batteries on the cable”. Wiring and details:
+**[Büttner / Dometic (TEMPRA)](EN-Battery-Buettner)**.
+
 ## Wired switches directly on the panel *(from 0.2.38, beta, untested)*
 
 Everything the GPIO card of a satellite switches now also works directly on the panel: **Settings → Sensors → Wired

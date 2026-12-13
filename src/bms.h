@@ -189,6 +189,30 @@
 #define BMS_WATTCYCLE_ON 1
 #endif
 #endif
+// Buettner-/Dometic-Energietechnik (MT-Serie, TEMPRA-Akku, SC-Laderegler, Netzlader, Wechselrichter) ueber den
+// "N-BUS" per Bluetooth: Telit Terminal I/O (Dienst FEFB, kreditbasiert). Dauerverbindung; ASCII-Befehle
+// (APP+AEN=<Token>, APP+NET, APP+RDN=1, Keepalive) und 8-Byte-Rahmen '#' Familie Unteradr. Typ + 4 Byte als Werte.
+// NUR LESEN – keine Schreibbefehle (Firmware/Netz/Grenzwerte bewusst weggelassen, Sicherheitsregel). BETA, UNGETESTET.
+// Protokollwissen aus der App-Auswertung (privat) und aiobmsble dometic_bms (Apache-2.0, eigene Umsetzung).
+#ifndef BMS_BUETTNER_ON
+#if PANEL_SATELLITE
+#define BMS_BUETTNER_ON 0
+#else
+#define BMS_BUETTNER_ON 1
+#endif
+#endif
+// CTEK Battery Sense (12-V-Batteriewaechter, Dienst 812CA8ED, Name "CTEK"): kurz verbinden, mit MD5(Salt + 16-Zeichen-
+// Aufkleber-Code) auf A1D67C01 freischalten, dann koppeln (Just Works) und Spannung (631994F8, 2 B LE /2048) sowie
+// Temperatur (B5634099, 1 B signed /2) lesen. Ladezustand grob aus der Spannung geschaetzt. NUR LESEN. BETA, UNGETESTET.
+// Protokollwissen/Salt aus dtech77pl/esphome-ctek-battery-sense (MIT) und Danw33/py-ctek-battery-sense (Apache-2.0),
+// eigene Umsetzung. docs/protokolle/ctek_battery_sense.md. Aufkleber-Code ins Feld "PIN".
+#ifndef BMS_CTEK_ON
+#if PANEL_SATELLITE
+#define BMS_CTEK_ON 0
+#else
+#define BMS_CTEK_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -204,6 +228,16 @@
 #define BMS_CANBAT_ON 1
 #endif
 #define BMS_CAN_KEY "can-pylontech-bus"   // Platzhalter statt MAC (17 Zeichen wie eine MAC-Adresse)
+// Büttner / Dometic TEMPRA-Akku am N-BUS-Kabel (LIN 19200, nur mithoeren ueber einen LIN-Transceiver). Die
+// Rahmen (nbus.cpp) tragen dieselben Datentyp-Codes wie der Bluetooth-Weg. Schalter in nbus.h (WITH_NBUS).
+#ifndef BMS_NBUS_ON
+#if PANEL_SATELLITE
+#define BMS_NBUS_ON 0
+#else
+#define BMS_NBUS_ON 1
+#endif
+#endif
+#define BMS_NBUS_KEY "nbus-tempra-akku1"   // Platzhalter statt MAC (17 Zeichen)
 // Akku am RS485-Kabel (Modus "Akku (BMS)" eines RS485-Anschlusses): ein Akku je Anschluss, Platzhalter
 // "rs485-batt-bus-01" bzw. "-02" statt MAC. Schalter BMS_RS485_ON in bms_wire.h. BETA, ungetestet.
 #define BMS_RS485_KEY_FMT "rs485-batt-bus-%02d"
@@ -253,7 +287,10 @@ enum BmsModel : uint8_t {
   BMS_OFFGRIDTEC = 45, // Offgridtec / Topband (ASCII-Hex 'm'…0x03 auf FFE4, nur zuhoeren; nur von Hand zuzuordnen), BETA
   BMS_SMARTBAT = 46,   // "SmartBat-A…"/"SmartBat-B…" (App "LiFePO4 Power"): XOR-Schluessel aus dem Namen, Register einzeln, BETA
   BMS_WATTCYCLE = 47,  // WattCycle ("WT…"/"XDZN…", WATT-Protokoll auf FFF0, "HiLink" an FFFA), nur lesen, BETA
-  BMS_AQUAMETER = 48   // AquaMeter-Wasserzaehler (Nordic UART, Textzeilen), Tank + Befehle, BETA
+  BMS_AQUAMETER = 48,  // AquaMeter-Wasserzaehler (Nordic UART, Textzeilen), Tank + Befehle, BETA
+  BMS_BUETTNER = 49,   // Buettner / Dometic ueber Bluetooth (Telit Terminal I/O FEFB, kreditbasiert), nur lesen, BETA
+  BMS_NBUS = 50,       // Buettner / Dometic TEMPRA-Akku am N-BUS-Kabel (LIN, nbus.cpp), nur mithoeren, BETA
+  BMS_CTEK = 51        // CTEK Battery Sense (Dienst 812CA8ED, Unlock MD5(Salt+Code), Spannung/Temperatur), nur lesen, BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

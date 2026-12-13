@@ -135,6 +135,14 @@ Senden kommen später** auf dieser Grundlage.
 - Ab Werk aus; Diagnose über den seriellen Befehl `cc1101`. Details:
   [docs/protokolle/cc1101.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cc1101.md).
 
+### Büttner / Dometic am N-BUS-Kabel *(ab 0.2.41, Beta, ungetestet)*
+
+Werte von Büttner-/Dometic-Energietechnik (Akku **TEMPRA**) lassen sich **ohne Bluetooth und ohne Token** direkt am
+N-BUS-Kabel mitlesen – über einen kleinen **LIN-Transceiver** (TJA1027/TJA1021). Einschalten im Editor →
+**Sensoren** → „Büttner / Dometic am N-BUS-Kabel“ (Schnittstelle + RX-Pin). Der Akku erscheint danach in der
+Bluetooth-Suche unter „Akkus am Kabel“. Verdrahtung und Details:
+**[Büttner / Dometic (TEMPRA)](Akku-Buettner)**.
+
 ## Schalter am Kabel direkt am Panel *(ab 0.2.38, Beta, ungetestet)*
 
 Alles, was die GPIO-Karte eines Satelliten schaltet, geht jetzt auch direkt am Panel: **Einstellungen → Sensoren →

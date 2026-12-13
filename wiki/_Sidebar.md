@@ -84,7 +84,9 @@
   - Per Bluetooth:
     - [ANT](Akku-ANT)
     - [Berger](Akku-Berger)
+    - [Büttner / Dometic (TEMPRA)](Akku-Buettner)
     - [CS-BATTERIES](Akku-CS-BATTERIES)
+    - [CTEK Battery Sense](Akku-CTEK)
     - [Daly / Bulltron](Akku-Daly-Bulltron)
     - [Eco-Worthy](Akku-Eco-Worthy)
     - [JBD / Xiaoxiang](Akku-JBD)
@@ -101,6 +103,7 @@
   - Per Kabel:
     - [Akku am CAN-Bus](Akku-CAN-Bus)
     - [Akku am RS485-Kabel](Akku-RS485)
+    - [Büttner / Dometic am N-BUS](Akku-Buettner)
 - **Power Stations**
   - [Bedienung und Geräteliste](Power-Stations)
   - [Allpowers](PS-Allpowers)

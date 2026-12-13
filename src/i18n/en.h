@@ -236,6 +236,13 @@
 {"SmartBat FFF0", ""},  // src/bms.cpp:3051
 {"Verbunden, aber keine Werte – siehe Protokoll", "Connected, but no values – see log"},  // src/bms.cpp:3079
 {"Verbunden, warte auf Werte …", "Connected, waiting for values …"},  // src/bms.cpp:3081
+{"Token noetig (aus der Original-App) – im Feld PIN eintragen", "Token needed (from the original app) – enter it in the PIN field"},  // src/bms.cpp (Büttner)
+{"Zugang abgelehnt – Token pruefen", "Access denied – check the token"},  // src/bms.cpp (Büttner)
+{"Bitte Anzeige/Einstellungen am Geraet pruefen", "Please check the display/settings on the device"},  // src/bms.cpp (Büttner)
+{"Keine Antwort auf die Anmeldung", "No response to the login"},  // src/bms.cpp (Büttner)
+{"Getrennt (Zeitueberschreitung) – neuer Versuch", "Disconnected (timeout) – retrying"},  // src/bms.cpp (Büttner)
+{", Ladebooster aktiv", ", charge booster active"},  // src/bms.cpp (Büttner)
+{", Heizung ein", ", heating on"},  // src/bms.cpp (Büttner)
 {"Renogy ", "Renogy "},  // src/bms.cpp:3156
 {", Modell ", ", model"},  // src/bms.cpp:3198
 {"Renogy: Register werden beim naechsten Abruf eines Renogy-Geraets ausgelesen (dauert bis 1 min)", ""},  // src/bms.cpp:3236

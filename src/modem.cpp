@@ -19,6 +19,7 @@
 #include "gps.h"
 #include "lin_heat.h"
 #include "meshtastic.h"
+#include "nbus.h"
 #include "votronic.h"
 #include "hobby.h"
 #include "zb_direct.h"
@@ -381,9 +382,10 @@ std::string modem_set(const ModemCfg &in) {
       if (!e.empty()) return e;
     }
     for (int8_t p : all)
-      if (p >= 0 && (gps_uses(c.uart, p, p) || mesh_uses(c.uart, p, p)))
-        return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS bzw. Meshtastic");
-    if (gps_uses(c.uart, -1, -1) || mesh_uses(c.uart, -1, -1)) return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS bzw. Meshtastic");
+      if (p >= 0 && (gps_uses(c.uart, p, p) || mesh_uses(c.uart, p, p) || nbus_uses(c.uart, p, p)))
+        return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS, Meshtastic oder der N-BUS");
+    if (gps_uses(c.uart, -1, -1) || mesh_uses(c.uart, -1, -1) || nbus_uses(c.uart, -1, -1))
+      return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS, Meshtastic oder der N-BUS");
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) || pin_hit(lc.rx, c.tx) ||
                                  pin_hit(lc.tx, c.tx)))

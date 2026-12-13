@@ -25,6 +25,7 @@
 #include "zb_direct.h"
 #include "meshtastic.h"
 #include "modem.h"
+#include "nbus.h"
 #include "i18n/i18n.h"
 
 namespace {
@@ -687,6 +688,7 @@ std::string gps_set(const GpsCfg &in) {
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
     if (mesh_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon Meshtastic");
     if (modem_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");
+    if (nbus_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon der N-BUS (Büttner / Dometic)");
 #if WITH_ZB_DIRECT
     if (zbd_enabled() && (c.uart == (int)ZBD_UART || c.rx == ZBD_RX || c.rx == ZBD_TX || c.tx == ZBD_RX || c.tx == ZBD_TX))
       return tr("Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul");

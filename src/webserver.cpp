@@ -62,6 +62,7 @@
 #include "blesens.h"       // Weitere Bluetooth-Geraete
 #include "starlink.h"      // Starlink lokal
 #include "gps.h"           // GPS-Empfaenger am Kabel
+#include "nbus.h"          // Büttner / Dometic am N-BUS-Kabel
 #include "cc1101.h"        // Funkmodul CC1101 (Grundlage)
 #include "meshtastic.h"    // Meshtastic-Funkgeraet
 #include "modem.h"         // Mobilfunk-Modem (LTE)
@@ -332,6 +333,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["blesens"] = (bool)WITH_BLESENS;
   d["feat"]["starlink"] = (bool)WITH_STARLINK;
   d["feat"]["gps"] = (bool)WITH_GPS;
+  d["feat"]["nbus"] = (bool)WITH_NBUS;
   d["feat"]["cc1101"] = (bool)WITH_CC1101;
   d["feat"]["mesh"] = (bool)WITH_MESHTASTIC;
   d["feat"]["modem"] = (bool)WITH_MODEM;
@@ -2644,6 +2646,57 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_NBUS
+// Büttner / Dometic am N-BUS-Kabel (LIN, passiv): {"cfg":{on,uart,rx},"uart_n","zb_uart","st":{…}}
+static esp_err_t h_nbus_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  NbusCfg c = nbus_cfg();
+  JsonObject o = d["cfg"].to<JsonObject>();
+  o["on"] = c.on;
+  o["uart"] = c.uart;
+  o["rx"] = c.rx;
+  d["uart_n"] = gps_uart_count();
+  add_ext_uarts(d);
+#if WITH_ZB_DIRECT
+  d["zb_uart"] = zbd_enabled() ? (int)ZBD_UART : 0;
+#else
+  d["zb_uart"] = 0;
+#endif
+  NbusInfo i = nbus_info();
+  JsonObject st = d["st"].to<JsonObject>();
+  st["status"] = i.status;
+  st["running"] = i.running;
+  st["data"] = i.data;
+  st["frames"] = i.frames;
+  st["bad"] = i.bad;
+  st["nad"] = i.last_nad;
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// POST {"cfg":{… fehlende Felder bleiben}}
+static esp_err_t h_nbus_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 256, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err;
+  if (d["cfg"].is<JsonObject>()) {
+    JsonObject o = d["cfg"];
+    NbusCfg c = nbus_cfg();
+    if (o["on"].is<bool>()) c.on = o["on"];
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_EXT + 2 * SC16_MAX - 1);
+    if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
+    err = nbus_set(c);
+  }
+  if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  return send_ok(req);
+}
+#endif
+
 #if WITH_MODEM
 // Mobilfunk-Modem (Beta): {"cfg":{.. ohne PIN, has_pin},"st":{..},"uart_n":n}
 static esp_err_t h_modem_get(httpd_req_t *req) {
@@ -4437,6 +4490,10 @@ void web_start() {
 #if WITH_GPS
   reg("/api/gps", HTTP_GET, h_gps_get);
   reg("/api/gps", HTTP_POST, h_gps_post);
+#endif
+#if WITH_NBUS
+  reg("/api/nbus", HTTP_GET, h_nbus_get);
+  reg("/api/nbus", HTTP_POST, h_nbus_post);
 #endif
 #if WITH_MODEM
   reg("/api/modem", HTTP_GET, h_modem_get);
