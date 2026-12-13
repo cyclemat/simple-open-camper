@@ -32,6 +32,7 @@ eingetragen ist.
 | **BME680** (Temperatur, Feuchte, Druck, Gaswiderstand – ohne Bosch-IAQ-Index) · **AGS10** (Luftqualität TVOC, braucht eigene I²C-Pins, Bus dann 10 kHz) · **BH1750 / GY-302** (Helligkeit in lx) *(ab 0.2.36)* | I²C |
 | Strom: INA219/INA226 · genaue Spannungen: ADS1115 | I²C |
 | **MPU-6050** (Neigung für die [Wasserwaage](Wasserwaage)) | I²C |
+| **Uhrenmodul DS3231 / DS1307** – behält die Uhrzeit ohne Internet und ohne Strom *(ab 0.2.41)*, siehe [unten](#uhrenmodul-ds3231--ds1307-ab-0241-beta-ungetestet) | I²C |
 | DHT22 · HX711-Wägezelle · Durchfluss (YF-S201) | GPIO |
 | **DS18B20**-Temperaturfühler (bis 4 an einem Pin, 4,7 kΩ an 3,3 V) | GPIO (1-Wire) |
 | **Analogeingang** (Spannung, über zwei Punkte frei umrechnen, eigene Einheit) | Analog-Pin |
@@ -44,6 +45,27 @@ eingetragen ist.
 - **S3-Panels:** I²C an zwei freien GPIOs. Welche Pins frei sind, steht auf der Wiki-Seite des Boards – belegte Pins von
   Display, Touch, SD-Karte oder Funkchip stören das Panel.
 - Nicht im runden 1,46″, im Freenove 2,8″ und in den Victron-Ausgaben (dort kein Platz bzw. keine freien Pins).
+
+### Uhrenmodul DS3231 / DS1307 *(ab 0.2.41, Beta, ungetestet)*
+
+Ohne Internet kennt das Panel die Uhrzeit nach einem Stromausfall nicht mehr – außer die Platine hat einen eingebauten
+Uhrenchip (CrowPanel P4, Waveshare 7B). Für alle anderen gibt es das günstige **Uhrenmodul mit Knopfzelle**:
+
+1. Modul an **VCC (3,3 V), GND, SDA, SCL** – an dieselben I²C-Pins wie die anderen Sensoren (CrowPanel P4: Stecker J13).
+2. Einschalten: **am Display** unter Einstellungen → Anzeige → Uhrzeit → **„Uhrenmodul DS3231 / DS1307 (I²C)“** oder
+   **in der Weboberfläche** unter Sensoren → „+ Sensor“ → Typ **Uhrenmodul**. Dort auch **Baustein** wählen:
+   **DS3231** (z. B. ZS-042, genau, misst nebenbei die Temperatur) oder **DS1307** (Tiny RTC, ungenauer).
+   Ohne passende I²C-Pins meldet das Panel, dass sie fehlen (S3-Panels: Pins in der Weboberfläche eintragen).
+3. Fertig: Stellt sich die Uhr (Internet, Browser, von Hand, GPS), schreibt das Panel die Zeit ins Modul. Nach einem
+   Neustart ohne Internet übernimmt es die Zeit daraus – unter Uhrzeit steht dann „(Uhrenmodul)“.
+
+- Adresse **0x68**. Ein **MPU-6050** hat dieselbe Adresse – der muss dann auf **0x69** (AD0 an 3,3 V).
+- Ein **eingebauter Uhrenchip hat Vorrang**; das Modul wird trotzdem mitgestellt.
+- Stand die Uhr im Modul (Knopfzelle leer oder nie gestellt), stellt das Panel sie, sobald es die Uhrzeit kennt.
+- **ZS-042:** lädt die Knopfzelle über Diode und 200-Ω-Widerstand. Mit einer normalen **CR2032** (nicht aufladbar)
+  Diode oder Widerstand auslöten bzw. eine LIR2032 einsetzen.
+- Am Satelliten geht es genauso (Typ in dessen Weboberfläche, wenn im Build eingeschaltet – ab Werk nur im Panel);
+  Satelliten bekommen die Zeit aber ohnehin vom Panel.
 
 ### Wassertank über den Durchflusszähler *(ab 0.2.40, Beta, ungetestet)*
 

@@ -15,6 +15,7 @@
 #include "esp_sntp.h"
 #include "board.h"
 #include "wifi2.h"
+#include "sat/sat_sens.h"   // Uhrenmodul DS3231/DS1307 (Sensoren am Kabel)
 #include "lwip/sockets.h"
 #include <fcntl.h>
 #include <unistd.h>
@@ -136,6 +137,7 @@ static const char *s_time_src = "";
 static void on_ntp_sync(struct timeval *) {
   s_time_src = "Internet";
   board_rtc_write(time(nullptr));   // Uhrenchip mitziehen, damit die Zeit einen Stromausfall uebersteht
+  sat_sens_rtc_store();             // ebenso ein Uhrenmodul am I2C (schreibt der Sensor-Task)
 }
 
 void net_begin() {
@@ -586,6 +588,7 @@ void net_set_time(uint32_t epoch) {
   settimeofday(&tv, nullptr);
   s_time_src = "Browser";
   board_rtc_write(epoch);
+  sat_sens_rtc_store();
   log_i("Uhrzeit vom Browser übernommen");
 }
 
@@ -595,6 +598,7 @@ void net_set_time_manual(time_t epoch) {
   settimeofday(&tv, nullptr);
   s_time_src = "von Hand";
   board_rtc_write(epoch);
+  sat_sens_rtc_store();
   log_i("Uhrzeit von Hand gestellt");
 }
 
@@ -608,9 +612,19 @@ bool net_set_time_gps(uint32_t epoch) {
   s_time_src = "GPS";
   if (first) {
     board_rtc_write(epoch);
+    sat_sens_rtc_store();
     log_i("Uhrzeit vom GPS übernommen");
   }
   return true;
+}
+
+// Uhrenmodul DS3231/DS1307 (sat_sens): nur, solange noch keine gueltige Zeit da ist
+void net_set_time_module(time_t epoch) {
+  if (epoch < 1700000000 || net_time_valid()) return;
+  struct timeval tv = {epoch, 0};
+  settimeofday(&tv, nullptr);
+  s_time_src = "Uhrenmodul";
+  log_i("Uhrzeit aus dem Uhrenmodul übernommen");
 }
 
 const char *net_time_source() { return net_time_valid() ? s_time_src : ""; }

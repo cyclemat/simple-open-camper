@@ -31,6 +31,7 @@ rules, Home Assistant). No sensor is set up by default; nothing is measured unti
 | **BME680** (temperature, humidity, pressure, gas resistance – no Bosch IAQ index) · **AGS10** (air quality TVOC, needs its own I²C pins, bus then 10 kHz) · **BH1750 / GY-302** (illuminance in lx) *(from 0.2.36)* | I²C |
 | Current: INA219/INA226 · precise voltages: ADS1115 | I²C |
 | **MPU-6050** (tilt for the [spirit level](EN-Spirit-Level)) | I²C |
+| **Clock module DS3231 / DS1307** – keeps the time without internet and without power *(from 0.2.41)*, see [below](#clock-module-ds3231--ds1307-from-0241-beta-untested) | I²C |
 | DHT22 · HX711 load cell · flow (YF-S201) | GPIO |
 | **DS18B20** temperature probes (up to 4 on one pin, 4.7 kΩ to 3.3 V) | GPIO (1-Wire) |
 | **Analog input** (voltage, free two-point conversion, own unit) | analog pin |
@@ -43,6 +44,27 @@ rules, Home Assistant). No sensor is set up by default; nothing is measured unti
 - **S3 panels:** I²C on two free GPIOs. The board's wiki page lists the free pins – pins used by display, touch, SD card
   or radio chip disturb the panel.
 - Not in the round 1.46″, the Freenove 2.8″ and the Victron editions (no room or no free pins).
+
+### Clock module DS3231 / DS1307 *(from 0.2.41, beta, untested)*
+
+Without internet the panel loses the time after a power cut – unless the board has a built-in clock chip (CrowPanel P4,
+Waveshare 7B). For all others there is the cheap **clock module with coin cell**:
+
+1. Module to **VCC (3.3 V), GND, SDA, SCL** – the same I²C pins as the other sensors (CrowPanel P4: connector J13).
+2. Switch it on: **on the display** under Settings → Display → Time → **"Clock module DS3231 / DS1307 (I²C)"** or
+   **in the web interface** under Sensors → "+ Sensor" → type **Clock module**. Choose the **chip** there too:
+   **DS3231** (e.g. ZS-042, accurate, also measures temperature) or **DS1307** (Tiny RTC, less accurate).
+   Without suitable I²C pins the panel says so (S3 panels: enter the pins in the web interface).
+3. Done: whenever the clock is set (internet, browser, manually, GPS), the panel writes the time to the module. After a
+   restart without internet it takes the time from it – the time line then shows "(Clock module)".
+
+- Address **0x68**. An **MPU-6050** has the same address – move it to **0x69** (AD0 to 3.3 V).
+- A **built-in clock chip takes priority**; the module is set as well.
+- If the module's clock had stopped (coin cell flat or never set), the panel sets it as soon as it knows the time.
+- **ZS-042:** charges the coin cell through a diode and a 200 Ω resistor. With a normal **CR2032** (not rechargeable)
+  remove the diode or resistor, or use an LIR2032.
+- Works the same on a satellite (type in its web interface if enabled in the build – by default only in the panel);
+  satellites get the time from the panel anyway.
 
 ### Water tank from the flow meter *(from 0.2.40, beta, untested)*
 

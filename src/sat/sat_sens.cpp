@@ -99,6 +99,16 @@ static String sat_io_pin_owner(int pin) {
 #ifndef SENS_AGS10
 #define SENS_AGS10 SENS_NEW_DEFAULT
 #endif
+// Uhrenmodul DS3231/DS1307 (seit 0.2.41, Beta): wie die neuen Sensoren ab Werk nur im Panel-Build
+#ifndef SENS_RTC
+#define SENS_RTC SENS_NEW_DEFAULT
+#endif
+#if SENS_RTC
+#include <sys/time.h>
+#if !PANEL_SATELLITE
+#include "../net.h"
+#endif
+#endif
 // MPU-6050 (Wasserwaage): nur am Panel – der Satellit hat ihn schon auf seiner GPIO-Karte (sat_io)
 #ifndef SENS_MPU
 #if PANEL_SATELLITE
@@ -123,7 +133,7 @@ namespace {
 enum SensType : uint8_t {
   ST_NONE = 0, ST_BME280 = 1, ST_BMP280 = 2, ST_SHT3X = 3, ST_SHT4X = 4, ST_AHT20 = 5, ST_SCD4X = 6, ST_INA219 = 7,
   ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_MPU6050 = 16, ST_DS18B20 = 17, ST_ANALOG = 18, ST_PROBE = 19, ST_INPUT = 20,
-  ST_BME680 = 21, ST_BH1750 = 22, ST_AGS10 = 23, ST_COUNT = 24
+  ST_BME680 = 21, ST_BH1750 = 22, ST_AGS10 = 23, ST_RTC = 24, ST_COUNT = 25
 };
 struct TypeInfo {
   uint8_t id;
@@ -156,6 +166,7 @@ const TypeInfo TYPES[] = {
     {ST_BME680, "BME680 (Temperatur, Feuchte, Druck, Gas)", SENS_BME680, true, 0x77},
     {ST_BH1750, "BH1750 / GY-302 (Helligkeit)", SENS_BH1750, true, 0x23},
     {ST_AGS10, "AGS10 (Luftqualität TVOC)", SENS_AGS10, true, 0x1A},
+    {ST_RTC, "Uhrenmodul DS3231 / DS1307 (Uhrzeit ohne Internet)", SENS_RTC, true, 0x68},
 };
 const TypeInfo *type_info(uint8_t t) {
   for (auto &x : TYPES)
@@ -222,6 +233,7 @@ void defaults(Cfg &c) {
     case ST_ANALOG: c.c = 3000; c.d = 100; c.mode = 1; break;   // Punkt 1: a mV = b, Punkt 2: c mV = d; 1 Nachkommastelle
     case ST_PROBE: c.mode = 1; break;                      // a = Spannung ohne Kontakt (Modus 2)
     case ST_INPUT: c.a = 1; c.mode = 1; break;             // a = Pull-up an; mode 1 = zu/offen, 2 = an/aus
+    case ST_RTC: c.mode = 1; break;                        // mode 1 = DS3231, 2 = DS1307
     default: break;
   }
 }
@@ -356,6 +368,106 @@ bool bh_read(const Cfg &c, State &s) {
   uint8_t b[2];
   if (!i2c_r(addr_of(c), b, 2)) return false;
   s.v[0] = ((b[0] << 8) | b[1]) / 1.2f;
+  s.ok = true;
+  return true;
+}
+#endif
+
+#if SENS_RTC
+// Uhrenmodul DS3231 (z. B. ZS-042, mit Temperaturfuehler) bzw. DS1307 (Tiny RTC), Adresse 0x68 (seit 0.2.41, Beta).
+// Das Modul haelt UTC. Beim Einrichten und bei jeder Messung: Zeit uebernehmen, solange das Geraet noch keine gueltige
+// Uhrzeit hat (Internet und eingebauter Uhrenchip kommen beim Start vorher und haben damit Vorrang). Stellt das Geraet
+// seine Uhr (Internet, Browser, von Hand, GPS, Panel -> Satellit), setzt sat_sens_rtc_store() eine Marke, und die
+// naechste Messung schreibt die Zeit ins Modul (I2C nur aus dem Sensor-Task).
+volatile bool s_rtc_store = false;
+bool rtc_time_ok() { return time(nullptr) > 1700000000; }
+uint8_t rtc_bcd(int v) { return (uint8_t)((v / 10) << 4 | (v % 10)); }
+int rtc_unbcd(uint8_t v) { return (v >> 4) * 10 + (v & 0x0F); }
+long rtc_days(int y, int m, int d) {   // Tage seit 1970-01-01
+  y -= m <= 2;
+  long era = (y >= 0 ? y : y - 399) / 400;
+  long yoe = y - era * 400;
+  long doy = (153L * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+  long doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+  return era * 146097 + doe - 719468;
+}
+// 1 = Zeit gelesen, 0 = Uhr steht (Batterie leer/nie gestellt) oder unplausibel, -1 = antwortet nicht
+int rtc_get(const Cfg &c, time_t &utc) {
+  uint8_t a = addr_of(c), r[7];
+  if (!reg_r(a, 0x00, r, 7)) return -1;
+  if (c.mode == 2) {
+    if (r[0] & 0x80) return 0;   // DS1307: Uhr angehalten (CH)
+  } else {
+    uint8_t st;
+    if (!reg_r(a, 0x0F, &st, 1)) return -1;
+    if (st & 0x80) return 0;     // DS3231: Oszillator stand still (OSF)
+  }
+  int hr = (r[2] & 0x40) ? rtc_unbcd(r[2] & 0x1F) % 12 + ((r[2] & 0x20) ? 12 : 0) : rtc_unbcd(r[2] & 0x3F);
+  int y = 2000 + rtc_unbcd(r[6]), mo = rtc_unbcd(r[5] & 0x1F), d = rtc_unbcd(r[4] & 0x3F);
+  int mi = rtc_unbcd(r[1] & 0x7F), se = rtc_unbcd(r[0] & 0x7F);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || hr > 23 || mi > 59 || se > 59) return 0;
+  utc = (time_t)(rtc_days(y, mo, d) * 86400L + hr * 3600L + mi * 60L + se);
+  return utc > 1700000000 ? 1 : 0;
+}
+bool rtc_put(const Cfg &c, time_t utc) {
+  struct tm tm;
+  gmtime_r(&utc, &tm);
+  uint8_t a = addr_of(c);
+  // Sekunden Bit 7 = 0 (DS1307 laeuft), Stunden Bit 6 = 0 (24 h)
+  uint8_t w[8] = {0x00, rtc_bcd(tm.tm_sec), rtc_bcd(tm.tm_min), rtc_bcd(tm.tm_hour), (uint8_t)(tm.tm_wday + 1),
+                  rtc_bcd(tm.tm_mday), rtc_bcd(tm.tm_mon + 1), rtc_bcd(tm.tm_year % 100)};
+  if (!i2c_w(a, w, sizeof(w))) return false;
+  if (c.mode != 2) {   // DS3231: Oszillator auch an der Batterie (EOSC = 0), Merker OSF loeschen
+    uint8_t v;
+    if (reg_r(a, 0x0E, &v, 1)) {
+      uint8_t x[2] = {0x0E, (uint8_t)(v & 0x7F)};
+      i2c_w(a, x, 2);
+    }
+    if (reg_r(a, 0x0F, &v, 1)) {
+      uint8_t x[2] = {0x0F, (uint8_t)(v & 0x7F)};
+      i2c_w(a, x, 2);
+    }
+  }
+  return true;
+}
+void rtc_apply(time_t t) {
+#if PANEL_SATELLITE
+  struct timeval tv = {t, 0};
+  settimeofday(&tv, nullptr);
+  log_i("Uhrzeit aus dem Uhrenmodul übernommen");
+#else
+  net_set_time_module(t);
+#endif
+}
+bool rtc_read(const Cfg &c, State &s) {
+  if (s_rtc_store && rtc_time_ok()) {
+    s_rtc_store = false;
+    if (rtc_put(c, time(nullptr))) log_i("Uhrenmodul gestellt");
+  }
+  time_t t = 0;
+  int r = rtc_get(c, t);
+  if (r < 0) {
+    s.status = "";
+    return false;
+  }
+  if (r == 0) {
+    if (rtc_time_ok() && rtc_put(c, time(nullptr))) {   // Uhr stand: mit der bekannten Zeit stellen
+      log_i("Uhrenmodul stand still – neu gestellt");
+      s.status = "Uhr neu gestellt";
+    } else {
+      s.status = "Uhr steht (Batterie leer oder nie gestellt) – wird gestellt, sobald die Uhrzeit bekannt ist";
+    }
+  } else {
+    if (!rtc_time_ok()) rtc_apply(t);
+    char b[40];
+    struct tm tm;
+    localtime_r(&t, &tm);
+    strftime(b, sizeof(b), "Uhr läuft (%H:%M:%S)", &tm);
+    s.status = b;
+  }
+  s.v[0] = NAN;
+  uint8_t tb[2];
+  if (c.mode != 2 && reg_r(addr_of(c), 0x11, tb, 2)) s.v[0] = (int8_t)tb[0] + (tb[1] >> 6) * 0.25f;   // DS3231
   s.ok = true;
   return true;
 }
@@ -1344,6 +1456,9 @@ bool measure(int i) {
 #if SENS_AGS10
     case ST_AGS10: ok = ags_read(c, s); break;
 #endif
+#if SENS_RTC
+    case ST_RTC: ok = rtc_read(c, s); break;
+#endif
 #if SENS_PANEL_IO
     case ST_DS18B20: ok = ds_read(c, s); break;
     case ST_ANALOG: ok = ana_read(c, s); break;
@@ -1354,7 +1469,7 @@ bool measure(int i) {
   }
   if (ok) {
     s.ms = millis();
-    if (!is_tank(c.type)) s.status = "";
+    if (!is_tank(c.type) && c.type != ST_RTC) s.status = "";
   } else {
     s.ok = false;
     if (s.status.isEmpty() || s.status.endsWith("cm") || s.status.endsWith("Ω"))
@@ -1396,6 +1511,7 @@ int values_of(const Cfg &c, Val *v) {
       return 4;
     case ST_BH1750: v[0] = {"Helligkeit", SC_NONE, "lx", 0}; return 1;
     case ST_AGS10: v[0] = {"TVOC", SC_NONE, "ppb", 0}; return 1;
+    case ST_RTC: v[0] = c.mode == 2 ? Val{nullptr, 0, "", 0} : Val{"Temperatur", SC_TEMP, "°C", 2}; return 1;   // DS3231
     case ST_ADS1115: {
       static const char *const CH[4] = {"A0", "A1", "A2", "A3"};
       for (int ch = 0; ch < 4; ch++)
@@ -1449,7 +1565,7 @@ void cfg_to_json(JsonObject o, const All &a) {
       x["unit"] = c.unit;
       x["mode"] = c.mode;
     }
-    if (c.type == ST_INPUT) x["mode"] = c.mode;
+    if (c.type == ST_INPUT || c.type == ST_RTC) x["mode"] = c.mode;
     if (c.type == ST_PROBE) {
       x["mode"] = c.mode;
       JsonArray pi = x["pins"].to<JsonArray>(), pc = x["pct"].to<JsonArray>(), pm = x["mv"].to<JsonArray>();
@@ -1523,6 +1639,16 @@ String validate(const All &a) {
     String n = "Sensor " + String(i + 1);
     if (!type_ok(c.type)) return n + ": dieser Typ ist in dieser Firmware nicht enthalten";
     if (c.type == ST_FLOW && (c.b < 0 || c.b > 10000)) return n + ": Tankgröße 0 bis 10000 l (0 = nur zählen)";
+    if (c.type == ST_RTC) {
+      for (int j = 0; j < SAT_SENS_MAX; j++) {
+        const Cfg &o = a.s[j];
+        if (j == i || !o.type) continue;
+        if (o.type == ST_RTC) return n + ": nur ein Uhrenmodul möglich";
+        if (type_info(o.type) && type_info(o.type)->i2c && addr_of(o) == addr_of(c))
+          return n + ": Adresse 0x" + String(addr_of(c), HEX) + " hat schon Sensor " + String(j + 1) +
+                 " (MPU-6050: AD0 an 3,3 V = 0x69)";
+      }
+    }
     switch (c.type) {
       case ST_DHT22:
       case ST_FLOW:
@@ -1721,6 +1847,77 @@ void sat_sens_loop() {
 }
 
 uint32_t sat_sens_version() { return s_ver; }
+// ---------------------------------------------------------------- Uhrenmodul (DS3231/DS1307)
+void sat_sens_rtc_store() {
+#if SENS_RTC
+  s_rtc_store = true;
+#endif
+}
+int sat_sens_rtc_info(String *status) {
+#if SENS_RTC
+  // Aus der Oberflaeche: nicht auf eine laufende Messung warten – dann den letzten Stand zeigen
+  static int s_c = -1;
+  static String s_s;
+  if (s_mtx && xSemaphoreTakeRecursive(s_mtx, 0) == pdTRUE) {
+    s_c = -1;
+    s_s = "";
+    for (int i = 0; i < SAT_SENS_MAX; i++)
+      if (s_all.s[i].type == ST_RTC) {
+        s_s = s_st[i].status;
+        s_c = s_st[i].ok ? 1 : 0;
+        break;
+      }
+    xSemaphoreGiveRecursive(s_mtx);
+  }
+  if (status) *status = s_s;
+  return s_c;
+#else
+  (void)status;
+  return -1;
+#endif
+}
+String sat_sens_rtc_enable(bool on) {
+#if SENS_RTC
+  if (!s_mtx) return "Sensoren sind nicht gestartet";
+  All a;
+  {
+    Lock l;
+    a = s_all;
+  }
+  int have = -1, fr = -1;
+  for (int i = 0; i < SAT_SENS_MAX; i++) {
+    if (a.s[i].type == ST_RTC && have < 0) have = i;
+    if (a.s[i].type == ST_NONE && fr < 0) fr = i;
+  }
+  if (on == (have >= 0)) return "";
+  if (on) {
+    if (fr < 0) return "Alle Steckplätze der Sensoren sind belegt";
+    Cfg c;
+    c.type = ST_RTC;
+    defaults(c);
+    c.name = "Uhrenmodul";
+    a.s[fr] = c;
+  } else {
+    a.s[have] = Cfg();
+  }
+  String err = validate(a);
+  if (!err.isEmpty()) return err;
+  Lock l;
+#if SENS_FLOW
+  flow_save(true);
+#endif
+  detach_all();
+  s_all = a;
+  cfg_save();
+  setup_all();
+  s_meas_ms = 0;
+  s_ver++;
+  return "";
+#else
+  (void)on;
+  return "Das Uhrenmodul ist in dieser Firmware nicht enthalten";
+#endif
+}
 
 bool sat_sens_accel(float *g, int32_t *age_s) {
 #if SENS_MPU

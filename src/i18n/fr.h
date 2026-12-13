@@ -3256,4 +3256,15 @@
 {"Phase", "Phase"},  // src/autoterm_proto.h
 {"keiner", "aucun"},  // src/autoterm_proto.h
 {"Autoterm (Bluetooth-Adapter)", "Autoterm (adaptateur Bluetooth)"},  // src/autoterm_proto.h
+{"Uhrenmodul DS3231 / DS1307 (I²C)", "Module horloge DS3231 / DS1307 (I²C)"},  // Uhrenmodul (sat_sens / ui_settings)
+{"antwortet nicht – Pins/Adresse in der Weboberfläche prüfen", "ne répond pas – vérifier broches/adresse dans l'interface web"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhrenmodul eingeschaltet – Pins und Typ: Weboberfläche → Sensoren", "Module horloge activé – broches et type : interface web → Capteurs"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhrenmodul ausgeschaltet", "Module horloge désactivé"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhr läuft", "Horloge en marche"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhr neu gestellt", "Horloge remise à l'heure"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhr steht (Batterie leer oder nie gestellt) – wird gestellt, sobald die Uhrzeit bekannt ist", "Horloge arrêtée (pile vide ou jamais réglée) – sera réglée dès que l'heure est connue"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Alle Steckplätze der Sensoren sind belegt", "Tous les emplacements de capteurs sont occupés"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Sensoren sind nicht gestartet", "Les capteurs ne sont pas démarrés"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Das Uhrenmodul ist in dieser Firmware nicht enthalten", "Le module horloge n'est pas inclus dans ce firmware"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhrenmodul", "Module horloge"},  // Uhrenmodul (sat_sens / ui_settings)
 // clang-format on

@@ -23,6 +23,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   App „Autoterm Connect 2“ („BLE pult“, „PU-28“) wird als Dieselheizung erkannt – Ein/Aus, Stufe 1–10,
   Solltemperatur, Zustand, Phase, Flammfühler, Spannung, Fehler mit Text. Entsperren, Pumpe füllen und Gebläse-Test
   bewusst nicht (umgehen Schutzfunktionen).
+- 🕒 **Uhrenmodul DS3231 / DS1307** *(Beta, an keinem Modul getestet)*: behält die Uhrzeit ohne Internet und ohne Strom.
+  Einschalten am Display (Einstellungen → Anzeige → Uhrzeit) oder in der Weboberfläche (Sensoren → Typ Uhrenmodul,
+  Baustein wählbar, I²C-Pins wie die anderen Sensoren). Jedes Stellen der Uhr wird ins Modul geschrieben, ohne Internet
+  kommt die Zeit beim Start daraus; ein eingebauter Uhrenchip hat Vorrang. DS3231 zeigt zusätzlich die Temperatur.
+  Ab Werk aus.
 
 **Verbessert**
 - 💧 **Durchflusszähler: Verbrauch heute und Durchfluss live** *(Beta, ungetestet)*: eigener Zähler (YF-S201, Panel und

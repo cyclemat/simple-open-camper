@@ -39,6 +39,7 @@ static std::string lower_mac(std::string s);
 #include "../rules.h"
 #include "../mqtt_broker.h"
 #include "../app.h"
+#include "../sat/sat_sens.h"   // Uhrenmodul DS3231/DS1307
 #include <Arduino.h>
 #include <functional>
 #include <vector>
@@ -76,6 +77,7 @@ static uint32_t s_sat_sig = 0;
 static std::vector<lv_obj_t *> s_gx_vals;     // Cerbo GX: Status + fuenf Werte
 static uint32_t s_gx_sig = 0;
 static lv_obj_t *s_clock_val = nullptr;
+static lv_obj_t *s_rtcmod_val = nullptr;   // Uhrenmodul: Zustand
 static lv_obj_t *s_web_val = nullptr;   // Netzwerk-Seite: Zustand des Webinterface
 
 bool ui_settings_is_open() { return s_scr != nullptr; }
@@ -87,6 +89,7 @@ static void reset_dynamic() {
   s_mqtt_status = nullptr;
   s_bl_val = s_dim_val = nullptr;
   s_clock_val = nullptr;
+  s_rtcmod_val = nullptr;
   s_web_val = nullptr;
   s_info_url = s_info_url2 = nullptr;
   s_dbg_state = nullptr;
@@ -824,6 +827,30 @@ static std::string clock_text() {
   return s;
 }
 
+// Uhrenmodul DS3231/DS1307 am I2C (Sensoren am Kabel): Zustand fuer die Zeile
+static std::string rtcmod_text() {
+  String st;
+  int r = sat_sens_rtc_info(&st);
+  if (r < 0) return tr("aus");
+  if (r == 0) return tr("antwortet nicht – Pins/Adresse in der Weboberfläche prüfen");
+  if (st.isEmpty()) return tr("an");
+  int k = st.indexOf(" (");   // "Uhr läuft (12:34:56)": Text uebersetzen, Uhrzeit dranhaengen
+  return k > 0 ? std::string(tr(st.substring(0, k).c_str())) + st.substring(k).c_str() : std::string(tr(st.c_str()));
+}
+static void rtcmod_cb(lv_event_t *e) {
+  lv_obj_t *sw = (lv_obj_t *)lv_event_get_target(e);
+  bool on = lv_obj_has_state(sw, LV_STATE_CHECKED);
+  String err = sat_sens_rtc_enable(on);
+  if (!err.isEmpty()) {
+    ui_toast(tr(err.c_str()));
+    if (on) lv_obj_clear_state(sw, LV_STATE_CHECKED);
+    else lv_obj_add_state(sw, LV_STATE_CHECKED);
+    return;
+  }
+  ui_toast(tr(on ? "Uhrenmodul eingeschaltet – Pins und Typ: Weboberfläche → Sensoren" : "Uhrenmodul ausgeschaltet"));
+  if (s_rtcmod_val) lv_label_set_text(s_rtcmod_val, rtcmod_text().c_str());
+}
+
 static lv_obj_t *s_cd_ov = nullptr;
 static lv_obj_t *s_cd_r[5];
 static const int CLOCK_YEAR0 = 2024;
@@ -981,6 +1008,25 @@ static void build_display() {
                           F_SMALL, C_TEXT2);
   lv_label_set_long_mode(ch, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(ch, lv_pct(100));
+#if WITH_WSENS
+  {   // Uhrenmodul DS3231/DS1307 am I2C: behaelt die Zeit ohne Internet und ohne Strom (Beta)
+    lv_obj_t *r = lv_obj_create(s_content);
+    ui_plain(r);
+    lv_obj_set_size(r, lv_pct(100), 64);
+    lv_obj_t *t = ui_label(r, "Uhrenmodul DS3231 / DS1307 (I²C)", F_BODY, C_TEXT);
+    lv_obj_align(t, LV_ALIGN_TOP_LEFT, 4, 4);
+    s_rtcmod_val = ui_label(r, rtcmod_text().c_str(), F_SMALL, C_TEXT2);
+    lv_obj_align(s_rtcmod_val, LV_ALIGN_BOTTOM_LEFT, 4, -4);
+    lv_obj_set_width(s_rtcmod_val, lv_pct(78));
+    lv_label_set_long_mode(s_rtcmod_val, LV_LABEL_LONG_DOT);
+    lv_obj_t *sw = lv_switch_create(r);
+    lv_obj_set_size(sw, 64, 34);
+    lv_obj_set_style_bg_color(sw, C_AMBER, (lv_style_selector_t)LV_PART_INDICATOR | LV_STATE_CHECKED);
+    if (sat_sens_rtc_info(nullptr) >= 0) lv_obj_add_state(sw, LV_STATE_CHECKED);
+    lv_obj_align(sw, LV_ALIGN_RIGHT_MID, -4, 0);
+    lv_obj_add_event_cb(sw, rtcmod_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+  }
+#endif
 
   subheading("Netzwerkname");
   lv_obj_t *g = group();
@@ -3935,6 +3981,7 @@ void ui_settings_tick() {
   if (s_web_val) lv_label_set_text(s_web_val, web_text().c_str());
   if (s_mqtt_status) lv_label_set_text(s_mqtt_status, z2m_status_text());
   if (s_clock_val) lv_label_set_text(s_clock_val, clock_text().c_str());
+  if (s_rtcmod_val) lv_label_set_text(s_rtcmod_val, rtcmod_text().c_str());
   info_fill();
   ui_settings_tick_victron();  // Ende der Suche, Alter der Werte
   ui_settings_tick_shb();      // Shelly per Bluetooth: neue Werte, Suche

@@ -191,6 +191,7 @@ static void time_from_panel(JsonObjectConst d) {
   if (cur < 1700000000 || llabs((long long)cur - (long long)tm) > 2) {
     timeval tv = {(time_t)tm, 0};
     settimeofday(&tv, nullptr);
+    sat_sens_rtc_store();   // Uhrenmodul am Satelliten (falls eingerichtet) mitstellen
     if (cur < 1700000000) log_i("Uhrzeit vom Panel uebernommen");
   }
 }

@@ -99,7 +99,16 @@ uint32_t sat_sens_tick_ms();                         // Takt fuer sat_sens_loop:
 bool sat_sens_sc16(int chip, uint8_t *addr, uint32_t *hz);
 bool sat_sens_i2c_write(uint8_t addr, const uint8_t *d, size_t n);
 bool sat_sens_i2c_read(uint8_t addr, uint8_t reg, uint8_t *d, size_t n);
+// Uhrenmodul DS3231/DS1307 (Sensortyp 24): Uhr wurde gestellt -> beim naechsten Durchgang ins Modul schreiben;
+// Zustand fuer die Anzeige (-1 = keins eingerichtet, 0 = antwortet nicht, 1 = laeuft bzw. Hinweis in status);
+// am Panel ein-/ausschalten (legt einen Steckplatz an bzw. entfernt ihn; "" = ok, sonst Fehlertext)
+void sat_sens_rtc_store();
+int sat_sens_rtc_info(String *status);
+String sat_sens_rtc_enable(bool on);
 #else
+inline void sat_sens_rtc_store() {}
+inline int sat_sens_rtc_info(String *) { return -1; }
+inline String sat_sens_rtc_enable(bool) { return "Diese Firmware hat keine Zusatzsensoren"; }
 inline bool sat_sens_sc16(int, uint8_t *, uint32_t *) { return false; }
 inline bool sat_sens_i2c_write(uint8_t, const uint8_t *, size_t) { return false; }
 inline bool sat_sens_i2c_read(uint8_t, uint8_t, uint8_t *, size_t) { return false; }
