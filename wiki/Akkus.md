@@ -37,7 +37,7 @@
 | [Daly / Bulltron](Akku-Daly-Bulltron) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [Eco-Worthy](Akku-Eco-Worthy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE) | Bluetooth, Verbindung | – | Beta, **nur Mitschnitt** (Byte-Format offen) |
-| [Enerdrive / TBS Dashboard](Akku-Enerdrive) | Bluetooth, Verbindung | Omnicharge Solar als „Renogy Laderegler" | ePRO & Co. Beta, **nur Mitschnitt** (Weg B) |
+| [Enerdrive / TBS Dashboard](Akku-Enerdrive) | Bluetooth, Verbindung | Omnicharge Solar als „Renogy Laderegler" | ePRO & Co. Beta, ungetestet (Weg B QuickLink) |
 | [JBD / Xiaoxiang](Akku-JBD) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [JK-BMS](Akku-JK) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [LiTime / Redodo / PowerQueen](Akku-LiTime) | Bluetooth, Verbindung | – | Beta, an keinem Akku getestet |

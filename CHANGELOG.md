@@ -44,10 +44,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   damit lässt sich das Protokoll mit einem echten Gerät nachbauen. Wiki-Seite erklärt den Mitschnitt. Ab Werk aus.
 - 🔋 **Enerdrive ePRO / TBS Dashboard**: Zwei Wege. Die **TBS Omnicharge Solar**-Laderegler sprechen innen das
   Renogy/SRNE-Modbus-Protokoll – sie lassen sich darum **direkt als „Renogy Laderegler" von Hand hinzufügen** und
-  zeigen sofort Werte. Für die QuickLink-Geräte (**ePRO Plus, Expert Modular, Omnicharge2/DC**) gibt es ein
-  **Mitschnitt-Gerüst** *(Beta, nur Mitschnitt – Paketformat noch offen)*: als „Enerdrive / TBS Dashboard" hinzufügen,
-  serieller Befehl `tbs`, das Panel schreibt den Bluetooth-Verkehr als Hex ins Debug-Log. Wiki-Seite erklärt beides.
-  Ab Werk aus.
+  zeigen sofort Werte. Die QuickLink-Geräte (**ePRO Plus, Expert Modular, Omnicharge2/DC**) werden über den
+  TBS-Dienst `65333333-…` ausgewertet *(Beta, an keinem Gerät getestet)*: als „Enerdrive / TBS Dashboard" hinzufügen,
+  das Panel zeigt Spannung, Strom, SoC, SoH, Temperatur und Restlaufzeit. Nur Lesen (keine Reset-/Schreibbefehle).
+  Serieller Befehl `tbs` für die Diagnose. Wiki-Seite erklärt beides. Ab Werk aus.
 - 🕒 **Uhrenmodul DS3231 / DS1307** *(Beta, an keinem Modul getestet)*: behält die Uhrzeit ohne Internet und ohne Strom.
   Einschalten am Display (Einstellungen → Anzeige → Uhrzeit) oder in der Weboberfläche (Sensoren → Typ Uhrenmodul,
   Baustein wählbar, I²C-Pins wie die anderen Sensoren). Jedes Stellen der Uhr wird ins Modul geschrieben, ohne Internet

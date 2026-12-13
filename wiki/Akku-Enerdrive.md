@@ -1,7 +1,7 @@
 # 🔋 Enerdrive ePRO / TBS Dashboard
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Omnicharge Solar = läuft (als Renogy); ePRO & Co. Beta, nur
-Mitschnitt* · Anbindung: Bluetooth · nur lesen
+**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Omnicharge Solar = läuft (als Renogy); ePRO & Co. Beta, an keinem
+Gerät getestet* · Anbindung: Bluetooth · nur lesen
 
 Die App **„ePRO Battery Monitor"** von **Enerdrive** ist baugleich mit **„Dashboard Mobile"** von **TBS Electronics**.
 Sie bedient zwei ganz verschiedene Gerätefamilien – und die gehen bei uns zwei verschiedene Wege:
@@ -19,41 +19,38 @@ sprechen über Bluetooth **genau das Modbus-Protokoll wie Renogy** (Rover/Wander
 
 Siehe auch [Renogy-Geräte](Akku-Renogy).
 
-## Weg B – ePRO Plus, Expert Modular, Omnicharge2/DC: nur Mitschnitt
+## Weg B – ePRO Plus, Expert Modular, Omnicharge2/DC (QuickLink)
 
 Die Batteriemonitore **ePRO Plus** und **Expert Modular** sowie die Lader **Omnicharge2** und **Omnicharge DC** laufen
-über den **QuickLink-to-Bluetooth-Dongle** (TBS-eigener Dienst `65333333-…`, „DataDump"-Pakete).
+über den **QuickLink-to-Bluetooth-Dongle** (TBS-eigener Dienst `65333333-…`). Das Panel liest sie jetzt direkt aus.
 
-> **Wichtig:** Wir kennen die Werte (Spannung, Strom, SoC/SoH, Temperatur, Restlaufzeit, Ladephase, Alarme, Historie),
-> aber **noch nicht, wie das Paket aufgebaut ist** – dafür gibt es kein öffentliches Projekt. Darum macht das Panel
-> vorerst **nur einen Mitschnitt** und zeigt noch keine Messwerte. Mit einem Mitschnitt von einem echten Gerät bauen wir
-> den Treiber fertig. **Dafür brauchen wir dich** 👇
+> **Stand:** eingebaut, aber **an keinem echten Gerät getestet** (Beta). Das Protokoll ist bekannt; wenn die Kachel
+> keine oder falsche Werte zeigt, hilft uns ein kurzer Mitschnitt (unten) beim Feinschliff. 👇
 
-### Was macht das Panel schon?
+### Einrichten
 
-- Gerät unter „Nicht erkannte Bluetooth-Geräte" von Hand als **„Enerdrive / TBS Dashboard"** hinzufügen
-  (es gibt keinen festen Namensfilter).
-- Verbindet sich alle ~20 s kurz, abonniert alle Melde-Kanäle im Dienst `65333333-…` und schreibt **alles Empfangene
-  als Hex-Zeilen ins Debug-Log**.
-- **Keine erfundenen Werte:** Solange das Format nicht bestätigt ist, zeigt die Kachel nur den Mitschnitt-Status.
+1. Gerät unter **Akkus (BMS) → Gerät hinzufügen** bzw. „Nicht erkannte Bluetooth-Geräte" von Hand als
+   **„Enerdrive / TBS Dashboard"** auswählen (es gibt keinen festen Namensfilter).
+2. Das Panel verbindet alle ~20 s kurz, fragt das Gerät ab und zeigt Spannung, Strom, SoC, SoH, Temperatur und
+   Restlaufzeit; Gerätefehler erscheinen als Hinweis.
+3. Die Original-App dabei **schließen** – es geht immer nur **eine** Bluetooth-Verbindung gleichzeitig.
 
-### So hilfst du beim Nachbau (Mitschnitt)
+Nur **Lesen**: Reset, Installateur-Sperre und das Schreiben von Einstellungen baut das Panel bewusst **nicht** ein.
 
-1. **Gerät eintragen:** Im Panel unter **Akkus (BMS) → Gerät hinzufügen** von Hand als „Enerdrive / TBS Dashboard".
-   Die Original-App dabei **schließen** – es geht immer nur **eine** Bluetooth-Verbindung gleichzeitig.
-2. **Mitschnitt einschalten:** In der seriellen Konsole den Befehl **`tbs`** eingeben (schaltet das Debug-Log ein und
-   erklärt die Schritte). Alternativ „Debug-Log" in der Weboberfläche.
-3. **Zusätzlich am Handy mitschneiden:** In den **Android-Entwickleroptionen** das **„Bluetooth-HCI-Snoop-Log"**
-   einschalten, mit der ePRO-App verbinden, Status/Historie/Einstellungen öffnen und dabei die **angezeigten Werte
-   notieren** (Fotos helfen).
-4. **Log holen:** Die Panel-Zeilen sehen so aus: `BMS <MAC>: TBS <- 94C3…`. Das HCI-Snoop-Log öffnest du am PC in
-   Wireshark (Filter `btatt`): Writes = Anfragen, Notifications = Antworten.
-5. **An den Entwickler schicken** (GitHub-Issue oder Discord): die Hex-Zeilen/den Mitschnitt **und** die notierten Werte.
+### Wenn Werte fehlen oder falsch sind (Mitschnitt)
+
+1. Serieller Befehl **`tbs`** (schaltet das Debug-Log ein). Das Panel schreibt die Roh-Antwort als
+   `BMS <MAC>: TBS N Rahmen <- …` ins Log (serieller Befehl `log zeigen` oder SD-Karte).
+2. Zusätzlich am Handy: **Android-Entwickleroptionen → „Bluetooth-HCI-Snoop-Log"** einschalten, mit der ePRO-App
+   verbinden, Status/Historie/Einstellungen öffnen und die angezeigten Werte notieren (Fotos helfen).
+3. Beides an den Entwickler schicken (GitHub-Issue oder Discord).
 
 ## Hinweise
 
-- Nur **eine** Bluetooth-Verbindung gleichzeitig: Original-App schließen, sonst kommt kein Mitschnitt zustande.
+- Nur **eine** Bluetooth-Verbindung gleichzeitig: Original-App schließen.
 - Expert Modular kann vom Installateur mit einer **PIN gesperrt** werden; ob Lesen trotz Sperre geht, ist offen.
+- Welches der beiden Dongle-Merkmale (`…CA101`/`…CA102`) schreibt bzw. meldet, ist noch nicht sicher – das Panel
+  probiert es automatisch.
 
 ## Protokoll
 
@@ -61,8 +58,9 @@ Die Batteriemonitore **ePRO Plus** und **Expert Modular** sowie die Lader **Omni
 
 - Weg A: BT-1-Schema (`FFD0`/`FFD1` schreiben, `FFF0`/`FFF1` Notify), Modbus RTU, SRNE/Rover-Registerkarte.
   Testrahmen `FF 03 01 00 00 22 D1 F1`.
-- Weg B: Dienst `65333333-A115-11E2-9E9A-0800200CA100`, Merkmale `…CA101`/`…CA102`, „DataDump" (J1939-Begriffe
-  PGN/SPN/NAME, Byte-Stuffing). Paketformat offen → per Mitschnitt bestimmen.
+- Weg B: Dienst `65333333-A115-11E2-9E9A-0800200CA100`, Merkmale `…CA101`/`…CA102`, QuickLink (J1939-artige Rahmen
+  `AA…99`, Escape `A9`, PGN/SPN/NAME). NAME-Request + „alles senden", dann Live-PGNs 127000 ff. auswerten – eigene
+  Umsetzung aus dem Protokollwissen (dekompilierte App, Header privat; kein fremder Code übernommen).
 - Alles im Detail: [`docs/protokolle/enerdrive_tbs.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/enerdrive_tbs.md)
 
 ## Quellen

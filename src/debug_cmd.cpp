@@ -516,16 +516,16 @@ static void run(const char *cmd) {
     log_printf("Debug-Log wieder aus mit \"log aus\".\n");
 #endif
 #if BMS_TBS_ON
-  } else if (!strcmp(cmd, "tbs")) {   // Enerdrive ePRO / TBS: Mitschnitt zum Protokoll-Nachbau (Weg B)
+  } else if (!strcmp(cmd, "tbs")) {   // Enerdrive ePRO / TBS: Diagnose Weg B (QuickLink)
     dbglog_set(true);
-    log_printf("TBS/Enerdrive-Mitschnitt: Debug-Log ist jetzt an.\n");
-    log_printf("Omnicharge Solar (Weg A): als \"Renogy Laderegler\" hinzufuegen - laeuft schon, KEIN Mitschnitt noetig.\n");
-    log_printf("ePRO Plus / Expert Modular / Omnicharge2 / DC (Weg B ueber QuickLink-Dongle):\n");
+    log_printf("TBS/Enerdrive-Diagnose: Debug-Log ist jetzt an.\n");
+    log_printf("Omnicharge Solar (Weg A): als \"Renogy Laderegler\" hinzufuegen - laeuft ueber den Renogy-Treiber.\n");
+    log_printf("ePRO Plus / Expert Modular / Omnicharge2 / DC (Weg B ueber QuickLink-Dongle), BETA/ungetestet:\n");
     log_printf("1) Geraet unter \"Akkus\" von Hand als \"Enerdrive / TBS Dashboard\" hinzufuegen.\n");
-    log_printf("2) Das Panel verbindet alle 20 s kurz, hoert am Dienst 65333333-… zu und schreibt das Empfangene\n");
-    log_printf("   als Hex-Zeile \"TBS <- <hex>\" ins Log (\"log zeigen\" bzw. SD-Karte).\n");
-    log_printf("3) Zusaetzlich mit der Original-App (ePRO Battery Monitor) einen HCI-Snoop-Mitschnitt machen\n");
-    log_printf("   (Android-Entwickleroptionen) und beides einsenden - siehe Wiki \"Akku Enerdrive/TBS\".\n");
+    log_printf("2) Das Panel verbindet alle 20 s kurz, sendet NAME-Request + \"alles senden\" und wertet die\n");
+    log_printf("   Live-PGNs aus. Zur Kontrolle steht die Roh-Antwort als \"TBS N Rahmen <- <hex>\" im Log.\n");
+    log_printf("3) Zeigt die Kachel keine/falsche Werte: Hex-Zeile einsenden, am besten mit einem HCI-Snoop-\n");
+    log_printf("   Mitschnitt der Original-App (Android-Entwickleroptionen) - siehe Wiki \"Akku Enerdrive/TBS\".\n");
     log_printf("Debug-Log wieder aus mit \"log aus\".\n");
 #endif
 #if WITH_CC1101

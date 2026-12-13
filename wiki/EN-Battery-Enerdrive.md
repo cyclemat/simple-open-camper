@@ -1,7 +1,7 @@
 # 🔋 Enerdrive ePRO / TBS Dashboard
 
 **Settings → [Batteries (BMS)](EN-Batteries)** · Status: *Omnicharge Solar = works (as Renogy); ePRO & co. beta,
-capture only* · Connection: Bluetooth · read only
+untested on hardware* · Connection: Bluetooth · read only
 
 Enerdrive's **"ePRO Battery Monitor"** app is the same as TBS Electronics' **"Dashboard Mobile"**. It serves two very
 different device families – and they take two different routes here:
@@ -20,40 +20,38 @@ that.
 
 See also [Renogy devices](EN-Battery-Renogy).
 
-## Route B – ePRO Plus, Expert Modular, Omnicharge2/DC: capture only
+## Route B – ePRO Plus, Expert Modular, Omnicharge2/DC (QuickLink)
 
 The battery monitors **ePRO Plus** and **Expert Modular** and the chargers **Omnicharge2** and **Omnicharge DC** run
-through the **QuickLink-to-Bluetooth dongle** (TBS-specific service `65333333-…`, "DataDump" packets).
+through the **QuickLink-to-Bluetooth dongle** (TBS-specific service `65333333-…`). The panel now reads them directly.
 
-> **Important:** We know the values (voltage, current, SoC/SoH, temperature, time remaining, charge stage, alarms,
-> history) but **not yet how the packet is laid out** – there is no public project for it. So for now the panel only
-> makes a **capture** and shows no readings. With a capture from a real device we'll finish the driver. **We need you**
-> for that 👇
+> **Status:** built in, but **not tested on real hardware** (beta). The protocol is known; if the tile shows no or
+> wrong values, a short capture (below) helps us fine-tune it. 👇
 
-### What does the panel do already?
+### Setup
 
-- Add the device by hand under "Unrecognised Bluetooth devices" as **"Enerdrive / TBS Dashboard"** (no fixed name
-  filter).
-- It connects briefly every ~20 s, subscribes to every notify channel in service `65333333-…` and writes **everything
-  received as hex lines into the debug log**.
-- **No made-up values:** until the format is confirmed, the tile only shows the capture status.
+1. Add the device under **Batteries (BMS) → Add device** / "Unrecognised Bluetooth devices" by hand as
+   **"Enerdrive / TBS Dashboard"** (no fixed name filter).
+2. The panel connects briefly every ~20 s, queries the device and shows voltage, current, SoC, SoH, temperature and
+   time remaining; device errors appear as a note.
+3. **Close the original app** – only **one** Bluetooth connection is possible at a time.
 
-### How to help rebuild the protocol (capture)
+Read only: reset, installer lock and writing settings are deliberately **not** built in.
 
-1. **Add the device** in the panel by hand as "Enerdrive / TBS Dashboard". **Close the original app** – only **one**
-   Bluetooth connection is possible at a time.
-2. **Turn on the capture:** enter the serial command **`tbs`** (turns on the debug log and explains the steps). Or use
-   "Debug log" in the web interface.
-3. **Also capture on the phone:** in the **Android developer options** enable the **"Bluetooth HCI snoop log"**, connect
-   with the ePRO app, open status/history/settings and **note the displayed values** (photos help).
-4. **Get the log:** the panel lines look like `BMS <MAC>: TBS <- 94C3…`. Open the HCI snoop log on a PC in Wireshark
-   (filter `btatt`): writes = requests, notifications = replies.
-5. **Send it to the developer** (GitHub issue or Discord): the hex lines / capture **and** the noted values.
+### If values are missing or wrong (capture)
+
+1. Serial command **`tbs`** (turns on the debug log). The panel writes the raw reply as
+   `BMS <MAC>: TBS N Rahmen <- …` (serial `log zeigen` or SD card).
+2. Also on the phone: **Android developer options → "Bluetooth HCI snoop log"**, connect with the ePRO app, open
+   status/history/settings and note the displayed values (photos help).
+3. Send both to the developer (GitHub issue or Discord).
 
 ## Notes
 
-- Only **one** Bluetooth connection at a time: close the original app, otherwise no capture happens.
+- Only **one** Bluetooth connection at a time: close the original app.
 - Expert Modular can be **PIN-locked** by the installer; whether reading still works then is open.
+- Which of the two dongle characteristics (`…CA101`/`…CA102`) writes vs. notifies isn't certain yet – the panel tries
+  automatically.
 
 ## Protocol
 
@@ -61,8 +59,9 @@ through the **QuickLink-to-Bluetooth dongle** (TBS-specific service `65333333-�
 
 - Route A: BT-1 scheme (`FFD0`/`FFD1` write, `FFF0`/`FFF1` notify), Modbus RTU, SRNE/Rover register map.
   Test frame `FF 03 01 00 00 22 D1 F1`.
-- Route B: service `65333333-A115-11E2-9E9A-0800200CA100`, characteristics `…CA101`/`…CA102`, "DataDump" (J1939 terms
-  PGN/SPN/NAME, byte stuffing). Packet layout open → determine by capture.
+- Route B: service `65333333-A115-11E2-9E9A-0800200CA100`, characteristics `…CA101`/`…CA102`, QuickLink (J1939-style
+  frames `AA…99`, escape `A9`, PGN/SPN/NAME). NAME request + "send all", then parse live PGNs 127000 ff. – own
+  implementation from protocol knowledge (decompiled app, header kept private; no third-party code taken).
 - Full detail: [`docs/protokolle/enerdrive_tbs.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/enerdrive_tbs.md)
 
 ## Sources

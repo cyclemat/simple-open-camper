@@ -2808,15 +2808,124 @@ static bool ective_connect(Bat &b, NimBLEClient *c) {
 #endif
 
 #if BMS_TBS_ON
-// Enerdrive ePRO / TBS Dashboard, Weg B (QuickLink-„DataDump", BETA): Paketformat noch offen -> NUR MITSCHNITT.
+// Enerdrive ePRO / TBS Dashboard, Weg B (QuickLink ueber den Dongle, BETA, an keinem Geraet getestet):
 // Dienst 65333333-A115-11E2-9E9A-0800200CA100, Merkmale …CA101/…CA102 (welches schreibt und welches meldet, ist
-// offen). Alle Notify/Indicate abonnieren (Empfang landet wie bei den anderen in b->rx), Schreibkanal merken.
+// offen -> alle Notify/Indicate abonnieren, Schreibkanal = ein canWrite-Merkmal, bevorzugt …CA101). Die Abfrage
+// (bms_poll_now) sendet NAME-Request + "alles senden" und wertet die Live-PGNs aus (tbsq, eigene Umsetzung).
 // Weg A (TBS Omnicharge Solar) ist der Renogy-Modbus-Weg -> als „Renogy Laderegler" von Hand hinzufügen.
 static NimBLEUUID tbs_uuid(uint8_t last) {   // 65333333-a115-11e2-9e9a-0800200ca1xx
   char s[37];
   snprintf(s, sizeof(s), "65333333-a115-11e2-9e9a-0800200ca1%02x", last);
   return NimBLEUUID(s);
 }
+
+// QuickLink (J1939-artig) – EIGENE Umsetzung aus dem Protokollwissen (dekompilierte App, nur privat abgelegt):
+// Rahmen AA | esc(SRC DST PGNlo PGNhi LEN DATA… CHK) | 99; Escape A9 (naechstes Byte XOR 0x20); PGN 16 Bit LE,
+// Werte >= 0xF000 auf Datenseite 1 (+0x10000); CHK = Zweierkomplement der 8-Bit-Summe SRC..DATA (Summe inkl. CHK = 0).
+// NUR LESEN: NAME-Request + "alles senden"; KEINE Reset/Installer-Lock/Schreib-Befehle (Sicherheitsregel).
+namespace tbsq {
+static const uint8_t QL_START = 0xAA, QL_END = 0x99, QL_ESC = 0xA9, QL_EXOR = 0x20, QL_SRC = 0xFD;
+static size_t encode(uint8_t dst, uint32_t pgn, const uint8_t *data, uint8_t n, uint8_t *out) {
+  uint8_t raw[6 + 16];
+  if (n > 16) return 0;
+  raw[0] = QL_SRC; raw[1] = dst; raw[2] = pgn & 0xFF; raw[3] = (pgn >> 8) & 0xFF; raw[4] = n;
+  for (uint8_t i = 0; i < n; i++) raw[5 + i] = data[i];
+  uint8_t sum = 0;
+  for (size_t i = 0; i < 5u + n; i++) sum += raw[i];
+  raw[5 + n] = (uint8_t)(0u - sum);
+  size_t o = 0;
+  out[o++] = QL_START;
+  for (size_t i = 0; i < 6u + n; i++) {
+    uint8_t b = raw[i];
+    if (b == QL_START || b == QL_END || b == QL_ESC) { out[o++] = QL_ESC; out[o++] = (uint8_t)(b ^ QL_EXOR); }
+    else out[o++] = b;
+  }
+  out[o++] = QL_END;
+  return o;
+}
+static size_t nameReq(uint8_t *o) { const uint8_t d[3] = {0x00, 0xEE, 0x00}; return encode(0, 59904, d, 3, o); }
+static size_t sendAllNew(uint8_t *o) { return encode(0, 61184, nullptr, 0, o); }
+static size_t sendAllOld(uint8_t *o) {
+  const uint8_t ff[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+  return encode(0, 126979, ff, 8, o);
+}
+struct Bank { bool valid = false; float v = NAN, a = NAN, temp = NAN, soc = NAN, soh = NAN; uint16_t cap = 0, trem = 0xFFFF; };
+struct Dev { Bank bank[3]; uint16_t devid = 0; uint8_t errc = 0, err[16] = {0}; int frames = 0; };
+static inline uint16_t le16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+static inline uint32_t le24(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16); }
+static void applyFrame(uint32_t pgn, const uint8_t *x, uint8_t len, Dev &d) {
+  if (pgn >= 127000 && pgn < 127030 && len >= 8) {   // Bank 1..3 (je +10)
+    int b = (int)((pgn - 127000) / 10), k = (int)((pgn - 127000) % 10);
+    if (b < 0 || b > 2) return;
+    Bank &B = d.bank[b];
+    if (k == 0) {
+      if (le16(x + 2) != 0xFFFF) B.v = le16(x + 2) * 0.01f;
+      if (le24(x + 4) != 0xFFFFFF) B.a = (float)(le24(x + 4) * 0.01 - 80000.0);
+      B.temp = x[7] >= 0xFE ? NAN : x[7] * 0.5f - 40.0f;
+      B.valid = true;
+    } else if (k == 2) {
+      B.soc = le16(x + 2) * 0.01f; B.soh = le16(x + 4) * 0.01f; B.trem = le16(x + 6);
+    } else if (k == 8) {
+      B.cap = le16(x + 4);
+    }
+    return;
+  }
+  if (pgn == 60928 && len >= 8) d.devid = le16(x + 6) & 0x1FFF;             // Address Claim -> Geraete-ID
+  else if (pgn == 126994 && len >= 1) {                                    // aktive Fehler
+    d.errc = x[0] > 16 ? 16 : x[0];
+    for (int i = 0; i < d.errc && i + 1 < len; i++) d.err[i] = x[i + 1];
+  }
+}
+// Puffer nach Rahmen durchsuchen (de-escapen, Pruefsumme pruefen, anwenden).
+static void parse(const std::string &rx, Dev &d) {
+  bool active = false, esc = false;
+  uint8_t sum = 0, lo = 0, len = 0, data[16];
+  uint32_t pgn = 0;
+  size_t cnt = 0;
+  for (size_t i = 0; i < rx.size(); i++) {
+    uint8_t b = (uint8_t)rx[i];
+    if (b == QL_START) { active = true; esc = false; cnt = 0; sum = 0; len = 0; pgn = 0; continue; }
+    if (!active) continue;
+    if (b == QL_END) {
+      active = false;
+      if (cnt == (size_t)len + 6 && sum == 0) { applyFrame(pgn, data, len, d); d.frames++; }
+      continue;
+    }
+    if (b == QL_ESC) { esc = true; continue; }
+    if (esc) { b ^= QL_EXOR; esc = false; }
+    switch (cnt) {
+      case 0: break;   // SRC
+      case 1: break;   // DST
+      case 2: lo = b; break;
+      case 3: { uint32_t p = (uint32_t)lo | ((uint32_t)b << 8); if (p >= 0xF000) p |= 0x10000; pgn = p; } break;
+      case 4: len = b; break;
+      default: if (cnt - 5 < len && cnt - 5 < 16) data[cnt - 5] = b; break;   // CHK liegt bei cnt == len+5
+    }
+    sum += b;
+    cnt++;
+  }
+}
+static const char *errorText(uint8_t code) {
+  switch (code) {
+    case 1: return "Wandler-Überlast";
+    case 2: return "Wandler-Übertemperatur";
+    case 10: return "Tiefentladeschutz";
+    case 11: return "Batteriespannung zu niedrig";
+    case 12: return "Batteriespannung zu hoch";
+    case 15: return "Restwelligkeit zu hoch";
+    case 16: return "Batterietemperatur zu niedrig";
+    case 17: return "Batterietemperatur zu hoch";
+    case 20: return "Batterie verpolt";
+    case 51: return "AC-Eingang Unterspannung";
+    case 52: return "AC-Eingang Überspannung";
+    case 79: return "Ladeprogramm-Fehler";
+    case 93: return "Sicherung defekt";
+    case 98: return "Hardwarefehler";
+    default: return "Fehler";
+  }
+}
+}  // namespace tbsq
+
 static bool tbs_connect(Bat &b, NimBLEClient *c) {
   std::string mac = b.mac;
   NimBLERemoteService *svc = c->getService(tbs_uuid(0x00));
@@ -2844,7 +2953,7 @@ static bool tbs_connect(Bat &b, NimBLEClient *c) {
   b.wr = wr;             // propagiert per Copy-back; Poll-Schleife greift das Gerät auf, AfterPoll trennt wieder
   b.next_poll = millis();
   b.model_text = "Enerdrive / TBS Dashboard";
-  logf("%s: TBS verbunden, %d Notify-Kanäle, Schreibkanal %s (nur Mitschnitt)", b.name.c_str(), subs, wr ? "da" : "fehlt");
+  logf("%s: TBS verbunden, %d Notify-Kanäle, Schreibkanal %s (QuickLink)", b.name.c_str(), subs, wr ? "da" : "fehlt");
   return true;
 }
 #endif
@@ -6571,41 +6680,80 @@ void bms_poll_now() {
 #endif
 #if BMS_TBS_ON
   } else if (model == BMS_TBS) {
-    // Weg B (QuickLink-„DataDump"): Paketformat offen -> NUR MITSCHNITT, kein Werte-Parser. Kein sicher bekanntes
-    // Kommando -> nur zuhören (das Gerät meldet beim Verbinden u. a. seine J1939-„NAME"-Kennung) und das Empfangene
-    // als Hex-Zeile ins Debug-Log schreiben. Zum Nachbauen zusätzlich mit der Original-App HCI-Snoop mitschneiden
-    // (siehe Wiki). Weg A (Omnicharge Solar) ist der Renogy-Weg -> als „Renogy Laderegler" hinzufügen.
+    // Weg B (QuickLink ueber den Dongle, Dienst 65333333-…). Puffer leeren, NAME-Request + "alles senden" schicken
+    // (neue und alte Firmware), dann ~4 s die vom Geraet gesendeten Live-PGNs sammeln und auswerten (tbsq::parse).
+    // Nur Lesen. BETA, an keinem Geraet getestet. Bei dbglog Roh-Hex zur Kontrolle.
+    NimBLERemoteCharacteristic *wr = nullptr;
     {
       Lock l;
-      if (Bat *b = find_mac(mac)) b->rx.clear();
+      if (Bat *b = find_mac(mac)) { wr = b->wr; b->rx.clear(); }
     }
-    for (uint32_t t0 = millis(); millis() - t0 < 6000;) {   // bis 6 s zuhören
-      delay(50);
+    if (wr) {
+      uint8_t cmd[24];
+      pq_write(wr, cmd, tbsq::nameReq(cmd), false);
+      delay(300);
+      pq_write(wr, cmd, tbsq::sendAllNew(cmd), false);
+      pq_write(wr, cmd, tbsq::sendAllOld(cmd), false);
+    }
+    for (uint32_t t0 = millis(); millis() - t0 < 4000;) {
+      delay(60);
       Lock l;
       Bat *b = find_mac(mac);
       if (!b) return;
-      if (b->rx.size() > 500) break;
+      if (b->rx.size() > 560) break;
     }
+    std::string rx;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      rx = b->rx;
+    }
+    tbsq::Dev dv;
+    tbsq::parse(rx, dv);
     Lock l;
     Bat *b = find_mac(mac);
     if (!b) return;
-    size_t got = b->rx.size();
-    if (dbglog_on() && got) {
+    if (dbglog_on() && !rx.empty()) {
       std::string hx;
       char t[3];
-      for (size_t i = 0; i < got && i < 240; i++) {
-        snprintf(t, sizeof(t), "%02X", (uint8_t)b->rx[i]);
+      for (size_t i = 0; i < rx.size() && i < 240; i++) {
+        snprintf(t, sizeof(t), "%02X", (uint8_t)rx[i]);
         hx += t;
       }
-      log_w("BMS %s: TBS <- %s", mac.c_str(), hx.c_str());
+      log_w("BMS %s: TBS %d Rahmen <- %s", mac.c_str(), dv.frames, hx.c_str());
     }
+    tbsq::Bank &B = dv.bank[0];
     b->last_ms = millis();
-    b->flags = 0;
-    b->status = got ? (std::to_string((unsigned)got) + " B empfangen (Debug-Log zeigt Hex)")
-                    : "Keine Daten – mit der App mitschneiden (Wiki)";
-    if (!b->has) logf("%s: TBS Mitschnitt – %s", b->name.c_str(), b->status.c_str());
+    if (B.valid) {
+      bool first = !b->has;
+      b->has = true;
+      if (!isnan(B.soc)) b->soc = (int)lroundf(B.soc);
+      if (!isnan(B.v)) b->volt = B.v;
+      if (!isnan(B.a)) b->amp = B.a;
+      if (!isnan(B.temp)) b->temp = B.temp;
+      if (!isnan(B.soh) && B.soh >= 0 && B.soh <= 100) b->soh = (int)lroundf(B.soh);
+      if (B.cap > 0) b->cap_ah = B.cap;
+      std::string note;
+      if (B.trem != 0xFFFF && B.trem > 0) note = "Restzeit " + std::to_string((unsigned)B.trem) + " min";
+      for (int i = 0; i < dv.errc; i++) {
+        if (!note.empty()) note += ", ";
+        note += tbsq::errorText(dv.err[i]);
+      }
+      b->bt_note = note;
+      b->flags = dv.errc == 0 ? 0x01 : 0;
+      b->status = dv.devid ? ("Verbunden (ID " + std::to_string((unsigned)dv.devid) + ")") : "Verbunden";
+      if (first) logf("%s: TBS %.0f %% %.2f V %.2f A (ID %u)", b->name.c_str(), B.valid && !isnan(B.soc) ? B.soc : 0.0f,
+                      isnan(B.v) ? 0.0f : B.v, isnan(B.a) ? 0.0f : B.a, (unsigned)dv.devid);
+    } else {
+      b->flags = 0;
+      b->status = !wr ? "Kein Schreibkanal (CA101/CA102)"
+                      : dv.frames ? "Rahmen empfangen, keine Bankdaten (ePRO?)"
+                                  : "Keine Daten – QuickLink-Dongle/Weg B nötig";
+      if (!b->has) logf("%s: TBS – %s", b->name.c_str(), b->status.c_str());
+    }
     s_ver++;
-    return;   // kein Werte-Parser
+    return;
 #endif
 #if BMS_OFFGRIDTEC_ON
   } else if (model == BMS_OFFGRIDTEC) {
