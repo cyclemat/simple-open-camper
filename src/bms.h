@@ -242,6 +242,17 @@
 #define BMS_TBS_ON 1
 #endif
 #endif
+// intAct Battery-Guard GL10 (App "Battery-Guard", com.habakom.intAct): reiner 6/12/24-V-Spannungssender, Name
+// "BLE-VoltageCheck", missbraucht den SIG-Dienst "Running Speed and Cadence" 1814 / Merkmal 2A53 (Notify):
+// Byte 1-2 = Spannung in mV (Little Endian). Kein Passwort, keine Befehle, nur lesen. BETA. Erkennung Service 1814
+// UND Name "BLE-VoltageCheck" (1814 nutzen auch echte Laufsensoren). docs/protokolle/intact_battery_guard.md.
+#ifndef BMS_INTACT_ON
+#if PANEL_SATELLITE
+#define BMS_INTACT_ON 0
+#else
+#define BMS_INTACT_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -320,8 +331,9 @@ enum BmsModel : uint8_t {
   BMS_BUETTNER = 49,   // Buettner / Dometic ueber Bluetooth (Telit Terminal I/O FEFB, kreditbasiert), nur lesen, BETA
   BMS_NBUS = 50,       // Buettner / Dometic TEMPRA-Akku am N-BUS-Kabel (LIN, nbus.cpp), nur mithoeren, BETA
   BMS_CTEK = 51,       // CTEK Battery Sense (Dienst 812CA8ED, Unlock MD5(Salt+Code), Spannung/Temperatur), nur lesen, BETA
-  BMS_ECTIVE = 52,     // ECTIVE / Olys / Antarion Solar (FFF0/FFE0, nur MITSCHNITT – Byte-Format noch offen), BETA
-  BMS_TBS = 53         // Enerdrive ePRO / TBS (QuickLink-Dienst 65333333-…, Weg B), nur MITSCHNITT; Weg A = Renogy Laderegler. BETA
+  BMS_ECTIVE = 52,     // ECTIVE / Olys / Antarion Solar (Dienst 18F0, "OK" an 2AF1, 39-Ziffern-ASCII-Rahmen), nur lesen, BETA
+  BMS_TBS = 53,        // Enerdrive ePRO / TBS (QuickLink-Dienst 65333333-…, Weg B); Weg A = Renogy Laderegler. BETA
+  BMS_INTACT = 54      // intAct Battery-Guard GL10 ("BLE-VoltageCheck", Service 1814/2A53, nur Spannung), nur lesen, BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

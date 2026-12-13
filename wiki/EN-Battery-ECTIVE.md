@@ -1,64 +1,79 @@
-# ☀️ ECTIVE / Olys / Antarion Solar (capture)
+# ☀️ ECTIVE / Olys / Antarion Solar
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *Beta – byte layout not yet known, capture only* ·
+**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *Beta – not yet tested on real hardware* ·
 Connection: Bluetooth · read only
 
 The MPPT solar charge controllers of the **ECTIVE DSC/SC series** (first generation, app **"ECTIVE Solar"**) have
 Bluetooth. The same hardware powers the identical **Olys MPPT5012A/5025A-DUO-BT** and **Antarion MPPT BT 10/20/30 A**
 controllers – so one driver covers all three brands.
 
-> **Important:** We know the values (PV voltage/power, battery voltage, charge current, load side, history) but **not
-> yet where they sit in the Bluetooth packet** – there is no public project for it. So for now Simple Open Camper only
-> **captures** the traffic and does not show readings yet. With a capture from a real controller we finish the driver.
-> **We need your help** 👇
+> **Beta:** The protocol was worked out from the ECTIVE Solar app and the driver reads the live values, but we have not
+> yet been able to verify it **on a real controller**. Feedback (see below) helps us a lot.
 
-## What the panel already does
+## What the panel shows
 
-- Detects the controller (advertised name usually **"Solar regulator"**); otherwise add it by hand from
-  "Unrecognised Bluetooth devices" as **"ECTIVE / Olys / Antarion Solar"**.
-- Connects briefly every ~20 s, subscribes to every notify channel (service `FFF0`/`FFE0`), sends the two candidate
-  commands `014B`/`024B` and writes **everything received as hex lines to the debug log**.
-- **No made-up values:** until the format is confirmed, the tile only shows the capture status.
+- **PV voltage and power** of the solar panel
+- **Battery voltage and charge current** into the battery
+- **Load side:** current, voltage, power at the load output
+- **Charged energy** (Wh) and charged capacity (Ah)
+- **State:** charging / battery full, plus alarms (controller hot, over-/undervoltage)
 
-## How to help reverse the protocol (capture)
+## Setup
 
-You only need the controller, the panel, and briefly the **ECTIVE Solar app** on your phone.
+1. On the panel under **Batteries (BMS) → Add device**, pick the controller. The advertised name is often
+   **"Solar regulator"**; if it does not show up, add it by hand from **"Unrecognised Bluetooth devices"** as
+   **"ECTIVE / Olys / Antarion Solar"**.
+2. **Close the original app** – only **one** Bluetooth connection at a time.
+3. Done. The tile appears under "Batteries (BMS)" or as a solar tile.
 
-1. **Add the controller:** On the panel under **Batteries (BMS) → Add device**, pick the controller (or add it by hand
-   as "ECTIVE / Olys / Antarion Solar"). **Close** the original app – only **one** Bluetooth connection at a time.
-2. **Start the capture:** Type the serial command **`ective`**. It turns the debug log on and explains the steps.
-   (Alternatively enable "Debug log" in the web interface.)
-3. **Let it run** and **note the values shown in the ECTIVE app** (e.g. battery 13.2 V, PV 18.6 V, charge current
-   2.4 A). Best do it two or three times with **different** values (sun/shade, morning/evening).
-4. **Grab the log:** The lines look like
-   `BMS <MAC>: ECTIVE 014B/ascii <- 3031...` – they are in the debug log (serial command `log zeigen`/`log show` or on
-   the SD card).
-5. **Send it to the developer** (GitHub issue or Discord): the hex lines **and** the app values you noted.
+## If values are missing or wrong
 
-The PC tool `ective_decode.py` then finds the byte positions automatically and we complete the driver – after which the
-tile shows real values for ECTIVE, Olys **and** Antarion.
+Please help us check (this device has not been tested on real hardware yet):
+
+1. Serial command **`ective`** (turns on the debug log) or enable "Debug log" in the web interface.
+2. The panel connects briefly every ~20 s and writes the raw reply as
+   `BMS <MAC>: ECTIVE <- <hex> (Ziffern: …)` to the log (serial command `log show` or SD card).
+3. Send that line **together with the values shown in the ECTIVE app** via GitHub issue or Discord.
 
 ## Notes
 
 - **Check the generation:** If your controller uses an external **BT-1 dongle**, it belongs to the "ECTIVE Charge" app
   and probably speaks a different protocol – this path will not fit.
-- The **SC Pro series** also has **RS485/Modbus** – the cable route is likely easier there (see
-  [Solar/Inverter (Modbus)](EN-Solar-Modbus)).
-- Only **one** Bluetooth connection at a time: close the original app, otherwise no capture happens.
+- The **SC Pro series** also has **RS485/Modbus** – the cable route is likely easier there.
+- Only **one** Bluetooth connection at a time: close the original app.
 
-## Protocol
+## Protocol knowledge
 
-*Technical details for developers and the curious – own implementation, no third-party code reused.*
+*Technical details for developers and the curious – own implementation from the decompiled app, no third-party code
+reused.*
 
-- TI-CC254x module: service `FFF0` ("Simple Profile") or `FFE0`, notify e.g. `FFE1`/`FFF6`, CCCD `2902`.
-- The app assembles the reply from **two notifications (19 + 20 bytes)**, values as **hex text with checksum**. Byte
-  positions are open → determine them from a capture.
+- **Transport:** serial BLE profile, service `18F0`, notify `2AF0`, write `2AF1` (the app's older `FFF0`/`FFE0`
+  characteristics are unused legacy code).
+- **Request:** after connecting, write `OK` (ASCII) to `2AF1` → the controller continuously streams a live frame of
+  two notifications (**20 + 19 characters = 39 ASCII decimal digits**). `0x01` to `2AF1` only requests the history.
+- **Live frame** (each character one decimal digit):
+
+  | Chars | Meaning | Factor |
+  |------:|---------|--------|
+  | 0–2 | charge current | /10 A |
+  | 3–5 | battery voltage | /10 V |
+  | 6–8 | PV power | W |
+  | 9–13 | charged capacity | Ah |
+  | 14–19 | charged energy | Wh |
+  | 20–22 | PV voltage | /10 V |
+  | 23/24 | charge state (0/0 = charging, 0/1 = full) | — |
+  | 25–28 | alarms: controller hot, battery over-, PV over-, battery undervoltage | 0/1 |
+  | 29 | load on | 0/1 |
+  | 30–32 | load current | /10 A |
+  | 33–35 | load voltage | /10 V |
+  | 36–38 | load power | W |
+
+- The history (up to 13 days) is deliberately not fetched.
 - Full detail: [`docs/protokolle/ective_solar.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/ective_solar.md)
 
 ## Sources
 
-- App "ECTIVE Solar" 1.4 (code `com.xuaya.olyssolar`), manufacturer documents – own analysis.
-- [Capture guide (Olen/solar-monitor)](https://github.com/Olen/solar-monitor/blob/master/REVERSE-ENGNEER.md)
+- App "ECTIVE Solar" 1.4 (code `com.xuaya.olyssolar`, jadx decompile) – own analysis, protocol knowledge only.
 - [Sources and licences](EN-Sources-and-Licences)
 
 ---

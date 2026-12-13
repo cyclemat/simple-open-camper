@@ -37,11 +37,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Bluetooth-Suche erkannt und liefert Spannung, Temperatur und einen grob aus der Spannung geschätzten Ladezustand.
   Zum Freischalten einmal den **Aufkleber-Code** des Geräts ins Feld „PIN" eintragen. Das Panel verbindet nur kurz,
   liest und trennt wieder (damit der CTEK seine Historie weiterführt). Ab Werk aus. Wiki-Seite „CTEK Battery Sense".
-- ☀️ **ECTIVE / Olys / Antarion Solar – Mitschnitt** *(Beta, nur Mitschnitt – Byte-Format noch offen)*: die
-  Bluetooth-MPPT-Laderegler der ECTIVE DSC-/SC-Serie (und die baugleichen Olys- und Antarion-Regler) werden erkannt
-  (Name „Solar regulator") bzw. von Hand hinzugefügt. Da das Byte-Format noch niemand kennt, zeigt das Panel noch
-  **keine Messwerte**, sondern schneidet den Bluetooth-Verkehr als Hex ins Debug-Log mit (serieller Befehl `ective`) –
-  damit lässt sich das Protokoll mit einem echten Gerät nachbauen. Wiki-Seite erklärt den Mitschnitt. Ab Werk aus.
+- ☀️ **ECTIVE / Olys / Antarion Solar** *(Beta, an echter Hardware ungetestet)*: die Bluetooth-MPPT-Laderegler der
+  ECTIVE DSC-/SC-Serie (und die baugleichen Olys- und Antarion-Regler) werden erkannt (Name „Solar regulator") bzw.
+  von Hand hinzugefügt. Das Panel liest jetzt **die Live-Werte** – PV-Spannung/-Leistung, Batteriespannung, Ladestrom,
+  Lastseite, geladene Energie und den Ladezustand (Protokoll aus der ECTIVE-Solar-App herausgearbeitet, eigene
+  Umsetzung). Zeigt die Kachel falsche Werte, schneidet der serielle Befehl `ective` die Roh-Antwort mit. Ab Werk aus.
+- 🔋 **intAct Battery-Guard GL10** *(Beta, ungetestet)*: der Bluetooth-Batteriewächter (Name „BLE-VoltageCheck")
+  wird erkannt und zeigt **Batteriespannung**, Batterietyp (6/12/24 V) und einen groben Ladezustand. Reiner
+  Spannungssender, nur lesen, ab Werk aus. Wiki-Seite „intAct Battery-Guard".
 - 🔋 **Enerdrive ePRO / TBS Dashboard**: Zwei Wege. Die **TBS Omnicharge Solar**-Laderegler sprechen innen das
   Renogy/SRNE-Modbus-Protokoll – sie lassen sich darum **direkt als „Renogy Laderegler" von Hand hinzufügen** und
   zeigen sofort Werte. Die QuickLink-Geräte (**ePRO Plus, Expert Modular, Omnicharge2/DC**) werden über den

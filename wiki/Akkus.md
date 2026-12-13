@@ -36,7 +36,8 @@
 | [CTEK Battery Sense](Akku-CTEK) (Batteriewächter) | Bluetooth, Verbindung mit Freischaltung (Aufkleber-Code) | – | Beta, an keinem Gerät getestet |
 | [Daly / Bulltron](Akku-Daly-Bulltron) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [Eco-Worthy](Akku-Eco-Worthy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
-| [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE) | Bluetooth, Verbindung | – | Beta, **nur Mitschnitt** (Byte-Format offen) |
+| [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE) | Bluetooth, Verbindung | PV, Akku, Last | Beta, ungetestet |
+| [intAct Battery-Guard](Akku-Intact) | Bluetooth, Verbindung | Spannung | Beta, ungetestet |
 | [Enerdrive / TBS Dashboard](Akku-Enerdrive) | Bluetooth, Verbindung | Omnicharge Solar als „Renogy Laderegler" | ePRO & Co. Beta, ungetestet (Weg B QuickLink) |
 | [JBD / Xiaoxiang](Akku-JBD) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [JK-BMS](Akku-JK) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |

@@ -1,65 +1,78 @@
-# ☀️ ECTIVE / Olys / Antarion Solar (Mitschnitt)
+# ☀️ ECTIVE / Olys / Antarion Solar
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Beta – Byte-Format noch nicht bekannt, nur Mitschnitt* ·
+**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Beta – an echter Hardware noch nicht getestet* ·
 Anbindung: Bluetooth · nur lesen
 
 Die MPPT-Solarladeregler der **ECTIVE DSC-/SC-Serie** (erste Generation, App **„ECTIVE Solar"**) haben Bluetooth.
 Dieselbe Technik steckt in den baugleichen Reglern **Olys MPPT5012A/5025A-DUO-BT** und **Antarion MPPT BT 10/20/30 A** –
 ein Treiber deckt also alle drei Marken ab.
 
-> **Wichtig:** Wir kennen die Werte (PV-Spannung/-Leistung, Batteriespannung, Ladestrom, Lastseite, Historie), aber
-> **noch nicht, an welcher Stelle im Bluetooth-Paket sie stehen** – dafür gibt es kein öffentliches Projekt. Darum macht
-> Simple Open Camper vorerst **nur einen Mitschnitt** und zeigt noch keine Messwerte. Mit einem Mitschnitt von einem
-> echten Regler bauen wir den Treiber fertig. **Dafür brauchen wir dich** 👇
+> **Beta:** Das Protokoll ist aus der ECTIVE-Solar-App herausgearbeitet und der Treiber liest die Live-Werte, aber wir
+> konnten es noch **an keinem echten Regler** prüfen. Rückmeldungen (siehe unten) helfen uns sehr.
 
-## Was macht das Panel schon?
+## Was zeigt das Panel?
 
-- Erkennt den Regler (beworbener Name meist **„Solar regulator"**), sonst unter „Nicht erkannte Bluetooth-Geräte"
-  von Hand als **„ECTIVE / Olys / Antarion Solar"** hinzufügen.
-- Verbindet sich alle ~20 s kurz, abonniert alle Melde-Kanäle (Service `FFF0`/`FFE0`), sendet die beiden
-  Kandidaten-Kommandos `014B`/`024B` und schreibt **alles Empfangene als Hex-Zeilen ins Debug-Log**.
-- **Keine erfundenen Werte:** Solange das Format nicht bestätigt ist, zeigt die Kachel nur den Mitschnitt-Status.
+- **PV-Spannung und -Leistung** des Solarmoduls
+- **Batteriespannung und Ladestrom** in den Akku
+- **Lastseite:** Strom, Spannung, Leistung am Lastausgang
+- **Geladene Energie** (Wh) und geladene Kapazität (Ah)
+- **Zustand:** lädt / Akku voll, dazu Alarme (Regler heiß, Über-/Unterspannung)
 
-## So hilfst du beim Nachbau (Mitschnitt)
+## Einrichten
 
-Du brauchst nur den Regler, das Panel und kurz die **ECTIVE-Solar-App** auf dem Handy.
+1. Im Panel unter **Akkus (BMS) → Gerät hinzufügen** den Regler auswählen. Der beworbene Name ist oft
+   **„Solar regulator"**; taucht er nicht auf, unter **„Nicht erkannte Bluetooth-Geräte"** von Hand als
+   **„ECTIVE / Olys / Antarion Solar"** hinzufügen.
+2. Die **Original-App schließen** – es geht immer nur **eine** Bluetooth-Verbindung gleichzeitig.
+3. Fertig. Die Kachel erscheint unter „Akkus (BMS)" bzw. als Solar-Kachel.
 
-1. **Regler eintragen:** Im Panel unter **Akkus (BMS) → Gerät hinzufügen** den Regler auswählen (oder von Hand als
-   „ECTIVE / Olys / Antarion Solar"). Die Original-App dabei **schließen** – es geht immer nur **eine**
-   Bluetooth-Verbindung gleichzeitig.
-2. **Mitschnitt einschalten:** In der seriellen Konsole den Befehl **`ective`** eingeben. Das schaltet das Debug-Log
-   ein und erklärt die Schritte. (Alternativ „Debug-Log" in der Weboberfläche einschalten.)
-3. **Laufen lassen** und dabei die **in der ECTIVE-App angezeigten Werte notieren** (z. B. Batterie 13,2 V, PV 18,6 V,
-   Ladestrom 2,4 A). Am besten zwei, drei Mal mit **unterschiedlichen** Werten (Sonne/Schatten, morgens/abends).
-4. **Log holen:** Die Zeilen sehen so aus:
-   `BMS <MAC>: ECTIVE 014B/ascii <- 3031...` – sie stehen im Debug-Log (serieller Befehl `log zeigen` oder auf der
-   SD-Karte).
-5. **An den Entwickler schicken** (GitHub-Issue oder Discord): die Hex-Zeilen **und** die dazu notierten App-Werte.
+## Wenn Werte fehlen oder falsch sind
 
-Daraus bestimmt das PC-Werkzeug `ective_decode.py` die Byte-Positionen automatisch, und wir ergänzen den Treiber –
-dann zeigt die Kachel echte Werte, für ECTIVE, Olys **und** Antarion.
+Bitte hilf uns beim Prüfen (das Gerät ist noch nicht an echter Hardware getestet):
+
+1. Serieller Befehl **`ective`** (schaltet das Debug-Log ein) oder „Debug-Log" in der Weboberfläche.
+2. Das Panel verbindet sich alle ~20 s kurz und schreibt die Roh-Antwort als
+   `BMS <MAC>: ECTIVE <- <hex> (Ziffern: …)` ins Log (serieller Befehl `log zeigen` oder SD-Karte).
+3. Diese Zeile **zusammen mit den in der ECTIVE-App angezeigten Werten** per GitHub-Issue oder Discord einsenden.
 
 ## Hinweise
 
 - **Generation prüfen:** Hat dein Regler einen externen **BT-1-Dongle**, gehört er zur App „ECTIVE Charge" und spricht
   vermutlich ein anderes Protokoll – dieser Weg passt dann nicht.
-- Die **SC-Pro-Serie** hat zusätzlich **RS485/Modbus** – für die ist der Kabelweg vermutlich einfacher (siehe
-  [Solar/Wechselrichter (Modbus)](Solar-Modbus)).
-- Nur **eine** Bluetooth-Verbindung gleichzeitig: Original-App schließen, sonst kommt kein Mitschnitt zustande.
+- Die **SC-Pro-Serie** hat zusätzlich **RS485/Modbus** – für die ist der Kabelweg vermutlich einfacher.
+- Nur **eine** Bluetooth-Verbindung gleichzeitig: Original-App schließen.
 
-## Protokoll
+## Protokollwissen
 
-*Technik für Entwickler und Neugierige – eigene Umsetzung, kein fremder Code übernommen.*
+*Technik für Entwickler und Neugierige – eigene Umsetzung aus der dekompilierten App, kein fremder Code übernommen.*
 
-- TI-CC254x-Modul: Service `FFF0` („Simple Profile") bzw. `FFE0`, Notify z. B. `FFE1`/`FFF6`, CCCD `2902`.
-- Antwort wird in der App aus **zwei Notifications (19 + 20 Byte)** zusammengesetzt, Werte als **Hex-Text mit
-  Prüfsumme**. Byte-Positionen offen → per Mitschnitt bestimmen.
+- **Transport:** serielles BLE-Profil, Dienst `18F0`, Notify `2AF0`, Schreiben `2AF1` (die älteren `FFF0`/`FFE0`-
+  Merkmale der App sind ungenutzter Alt-Code).
+- **Abruf:** Nach dem Verbinden `OK` (ASCII) an `2AF1` schreiben → der Regler streamt fortlaufend einen Live-Rahmen
+  aus zwei Notifications (**20 + 19 Zeichen = 39 ASCII-Dezimalstellen**). `0x01` an `2AF1` fordert nur die Historie an.
+- **Live-Rahmen** (jedes Zeichen eine Dezimalziffer):
+
+  | Zeichen | Bedeutung | Faktor |
+  |--------:|-----------|--------|
+  | 0–2 | Ladestrom | /10 A |
+  | 3–5 | Batteriespannung | /10 V |
+  | 6–8 | PV-Leistung | W |
+  | 9–13 | geladene Kapazität | Ah |
+  | 14–19 | geladene Energie | Wh |
+  | 20–22 | PV-Spannung | /10 V |
+  | 23/24 | Ladezustand (0/0 = lädt, 0/1 = voll) | — |
+  | 25–28 | Alarme: Regler heiß, Batterie-Über-, PV-Über-, Batterie-Unterspannung | 0/1 |
+  | 29 | Last an | 0/1 |
+  | 30–32 | Laststrom | /10 A |
+  | 33–35 | Lastspannung | /10 V |
+  | 36–38 | Lastleistung | W |
+
+- Historie (bis 13 Tage) wird bewusst nicht abgeholt.
 - Alles im Detail: [`docs/protokolle/ective_solar.md`](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/ective_solar.md)
 
 ## Quellen
 
-- App „ECTIVE Solar" 1.4 (Code `com.xuaya.olyssolar`), Herstellerunterlagen – eigene Auswertung.
-- [Mitschnitt-Anleitung (Olen/solar-monitor)](https://github.com/Olen/solar-monitor/blob/master/REVERSE-ENGNEER.md)
+- App „ECTIVE Solar" 1.4 (Code `com.xuaya.olyssolar`, jadx-Dekompilat) – eigene Auswertung, nur Protokollwissen.
 - [Quellen und Lizenzen](Quellen-und-Lizenzen)
 
 ---

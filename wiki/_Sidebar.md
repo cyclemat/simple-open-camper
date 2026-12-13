@@ -90,6 +90,7 @@
     - [Daly / Bulltron](Akku-Daly-Bulltron)
     - [Eco-Worthy](Akku-Eco-Worthy)
     - [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE)
+    - [intAct Battery-Guard](Akku-Intact)
     - [Enerdrive / TBS Dashboard](Akku-Enerdrive)
     - [JBD / Xiaoxiang](Akku-JBD)
     - [JK-BMS](Akku-JK)

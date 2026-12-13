@@ -504,15 +504,15 @@ static void run(const char *cmd) {
     nbus_debug();
 #endif
 #if BMS_ECTIVE_ON
-  } else if (!strcmp(cmd, "ective")) {   // ECTIVE/Olys/Antarion Solar: Mitschnitt zum Protokoll-Nachbau
+  } else if (!strcmp(cmd, "ective")) {   // ECTIVE/Olys/Antarion Solar: Diagnose des 39-Ziffern-Rahmens
     dbglog_set(true);
-    log_printf("ECTIVE-Mitschnitt: Debug-Log ist jetzt an.\n");
+    log_printf("ECTIVE/Olys/Antarion-Diagnose: Debug-Log ist jetzt an.\n");
     log_printf("1) Regler unter \"Akkus\" von Hand als \"ECTIVE / Olys / Antarion Solar\" hinzufuegen\n");
     log_printf("   (beworbener Name oft \"Solar regulator\"; nur EINE BLE-Verbindung - Original-App schliessen).\n");
-    log_printf("2) Das Panel verbindet alle 20 s kurz, sendet 014B/024B und schreibt die Antworten als\n");
-    log_printf("   Hex-Zeilen \"ECTIVE <cmd> <- <hex>\" ins Log (\"log zeigen\" bzw. SD-Karte).\n");
-    log_printf("3) Dabei die in der ECTIVE-App angezeigten Werte notieren, dann am PC:\n");
-    log_printf("   python ective_decode.py --hex mitschnitt.txt --wert batt=13.2 --wert pv=18.6 ...\n");
+    log_printf("2) Das Panel verbindet alle 20 s kurz, schreibt \"OK\" an 2AF1 und liest den 39-stelligen\n");
+    log_printf("   ASCII-Dezimalrahmen (Dienst 18F0, Notify 2AF0). Zur Kontrolle steht die Roh-Antwort als\n");
+    log_printf("   \"ECTIVE <- <hex> (Ziffern: ...)\" im Log (\"log zeigen\" bzw. SD-Karte).\n");
+    log_printf("3) Zeigt die Kachel falsche Werte: Hex-Zeile + die in der App angezeigten Werte einsenden.\n");
     log_printf("Debug-Log wieder aus mit \"log aus\".\n");
 #endif
 #if BMS_TBS_ON

@@ -71,6 +71,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_BUETTNER: return "Büttner / Dometic (Bluetooth)";
     case BMS_NBUS: return "Büttner / Dometic (N-BUS-Kabel)";
     case BMS_CTEK: return "CTEK Battery Sense";
+    case BMS_INTACT: return "intAct Battery-Guard";
     case BMS_ECTIVE: return "ECTIVE / Olys / Antarion Solar";
     case BMS_TBS: return "Enerdrive / TBS Dashboard";
     case BMS_INDUS: return "Thetford iNDUS";
@@ -2773,36 +2774,50 @@ static bool ctek_connect(Bat &b, NimBLEClient *c) {
 }
 #endif
 
+#if BMS_INTACT_ON
+// intAct Battery-Guard GL10 (BETA, an keinem Geraet getestet). Reiner Spannungssender: SIG-Dienst 1814 (Running Speed
+// and Cadence), Merkmal 2A53 (Notify). Byte 1-2 = Spannung in mV (Little Endian), Byte 0 = Flags (ignoriert).
+// Nur Notify abonnieren; die Abfrage liest den letzten Wert aus b->rx. EIGENE Umsetzung aus dem App-Protokollwissen.
+static bool intact_connect(Bat &b, NimBLEClient *c) {
+  std::string mac = b.mac;
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0x1814));
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0x2A53)) : nullptr;
+  if (!nt || !(nt->canNotify() || nt->canIndicate()) ||
+      !nt->subscribe(nt->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true)) {
+    Lock l;
+    if (Bat *bb = find_mac(mac)) bb->status = "Kein 1814/2A53-Notify-Kanal";
+    logf("%s: intAct – Dienst 1814 / Merkmal 2A53 fehlt", b.name.c_str());
+    return false;
+  }
+  b.wr = nt;   // nur damit die Poll-Schleife das Geraet aufgreift; geschrieben wird nie
+  b.next_poll = millis();
+  b.model_text = "intAct Battery-Guard";
+  logf("%s: intAct Battery-Guard verbunden (1814/2A53)", b.name.c_str());
+  return true;
+}
+#endif
+
 #if BMS_ECTIVE_ON
-// ECTIVE / Olys / Antarion Solar (BETA, Byte-Format noch offen): NUR MITSCHNITT. Alle Notify-Kanäle von FFF0 und FFE0
-// abonnieren (Empfang landet wie bei den anderen in b->rx), Schreibkanal merken (bevorzugt FFF6/FFE1). Die Abfrage
-// (bms_poll_now) sendet die Kandidaten und schreibt das Empfangene als Hex ins Debug-Log. Kein Werte-Parser.
+// ECTIVE / Olys / Antarion Solar (BETA, an keinem Gerät getestet). Transport aus der App com.xuaya.olyssolar
+// dekompiliert (jadx): serielles BLE-Profil Dienst 0x18F0, Notify 0x2AF0, Schreiben 0x2AF1. Notify abonnieren,
+// Schreibkanal merken. Die Abfrage (bms_poll_now) schreibt "OK" an 2AF1; der Regler streamt daraufhin einen
+// 39-stelligen ASCII-Dezimalrahmen (20+19 Zeichen) – EIGENE Umsetzung aus dem Protokollwissen (kein fremder Code).
 static bool ective_connect(Bat &b, NimBLEClient *c) {
   std::string mac = b.mac;
-  NimBLERemoteCharacteristic *wr = nullptr;
-  int subs = 0;
-  for (uint16_t sid : {(uint16_t)0xFFF0, (uint16_t)0xFFE0}) {
-    NimBLERemoteService *svc = c->getService(NimBLEUUID(sid));
-    if (!svc) continue;
-    for (auto *ch : svc->getCharacteristics(true)) {
-      if ((ch->canNotify() || ch->canIndicate()) &&
-          ch->subscribe(ch->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true))
-        subs++;
-      if ((ch->canWrite() || ch->canWriteNoResponse()) &&
-          (!wr || ch->getUUID() == NimBLEUUID((uint16_t)0xFFF6) || ch->getUUID() == NimBLEUUID((uint16_t)0xFFE1)))
-        wr = ch;
-    }
-  }
-  if (!subs) {
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0x18F0));
+  NimBLERemoteCharacteristic *nt = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0x2AF0)) : nullptr;
+  NimBLERemoteCharacteristic *wr = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0x2AF1)) : nullptr;
+  if (!nt || !(nt->canNotify() || nt->canIndicate()) ||
+      !nt->subscribe(nt->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true)) {
     Lock l;
-    if (Bat *bb = find_mac(mac)) bb->status = "Kein FFF0/FFE0-Notify-Kanal";
-    logf("%s: ECTIVE – kein Notify-Kanal auf FFF0/FFE0", b.name.c_str());
+    if (Bat *bb = find_mac(mac)) bb->status = "Kein 18F0/2AF0-Notify-Kanal";
+    logf("%s: ECTIVE – Dienst 18F0 / Merkmal 2AF0 fehlt", b.name.c_str());
     return false;
   }
   b.wr = wr;             // propagiert per Copy-back; Poll-Schleife greift das Gerät auf, AfterPoll trennt wieder
   b.next_poll = millis();
   b.model_text = "ECTIVE / Olys / Antarion Solar";
-  logf("%s: ECTIVE verbunden, %d Notify-Kanäle, Schreibkanal %s (nur Mitschnitt)", b.name.c_str(), subs, wr ? "da" : "fehlt");
+  logf("%s: ECTIVE verbunden (18F0/2AF0), Schreibkanal %s", b.name.c_str(), wr ? "2AF1" : "fehlt");
   return true;
 }
 #endif
@@ -3349,6 +3364,13 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
                                  un == "CTEK"))
       model = BMS_CTEK;
 #endif
+#if BMS_INTACT_ON
+    // intAct Battery-Guard: Dienst 1814 (Running Speed and Cadence) UND Name "BLE-VoltageCheck". Der Dienst allein
+    // wuerde echte Lauf-/Schrittsensoren fangen, darum zusaetzlich der exakte Name.
+    if (model == BMS_UNKNOWN && un == "BLE-VoltageCheck" &&
+        dev->isAdvertisingService(NimBLEUUID((uint16_t)0x1814)))
+      model = BMS_INTACT;
+#endif
     if (model == BMS_UNKNOWN && un.rfind("JK", 0) == 0) model = BMS_JK;   // "JK-B2A24S…", "JK_…"
     // ANT: "ANT-BLE24…", "ANT-BLE3…" (Zeichen 4 beliebig)
     if (model == BMS_UNKNOWN && un.size() >= 8 && un.rfind("ANT", 0) == 0 && un.compare(4, 3, "BLE") == 0) model = BMS_ANT;
@@ -3457,6 +3479,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_AQUAMETER: on = BMS_AQUAMETER_ON; break;
       case BMS_BUETTNER: on = BMS_BUETTNER_ON; break;
       case BMS_CTEK: on = BMS_CTEK_ON; break;
+      case BMS_INTACT: on = BMS_INTACT_ON; break;
       case BMS_ECTIVE: on = BMS_ECTIVE_ON; break;
       case BMS_TBS: on = BMS_TBS_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
@@ -3782,6 +3805,9 @@ void bms_connect_now() {
 #endif
 #if BMS_TBS_ON
     case BMS_TBS: good = tbs_connect(copy, c); break;
+#endif
+#if BMS_INTACT_ON
+    case BMS_INTACT: good = intact_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -6625,58 +6651,137 @@ void bms_poll_now() {
 #endif
 #if BMS_ECTIVE_ON
   } else if (model == BMS_ECTIVE) {
-    // NUR MITSCHNITT (Byte-Format noch offen). Kandidaten 014B/024B als ASCII UND als Hex senden, das Empfangene als
-    // Hex-Zeile ins Debug-Log (passt zu ective_decode.py --hex). KEIN Werte-Parser → keine erfundenen Werte.
+    // "OK" an den Schreibkanal (2AF1) schreiben; der Regler streamt daraufhin einen 39-stelligen ASCII-Dezimalrahmen
+    // (20+19 Zeichen). Zeichenweise auswerten (Zuordnung aus der App com.xuaya.olyssolar, EIGENE Umsetzung):
+    //  [0..2] Ladestrom /10 A, [3..5] Batteriespannung /10 V, [6..8] PV-Leistung W, [9..13] geladene Ah,
+    //  [14..19] geladene Energie Wh, [20..22] PV-Spannung /10 V, [23]/[24] Ladezustand (0/0=laedt, 0/1=voll),
+    //  [25..28] Alarme (Regler heiss / Batterie Ueber- / PV Ueber- / Batterie Unterspannung), [29] Last an,
+    //  [30..32] Laststrom /10 A, [33..35] Lastspannung /10 V, [36..38] Lastleistung W. BETA, an keinem Geraet getestet.
     NimBLERemoteCharacteristic *wr = nullptr;
     {
       Lock l;
-      if (Bat *b = find_mac(mac)) wr = b->wr;
+      if (Bat *b = find_mac(mac)) { wr = b->wr; b->rx.clear(); }
     }
-    static const struct { const char *tag; uint8_t d[4]; size_t n; } CMDS[] = {
-      {"014B/ascii", {'0', '1', '4', 'B'}, 4}, {"024B/ascii", {'0', '2', '4', 'B'}, 4},
-      {"014B/hex", {0x01, 0x4B, 0, 0}, 2}, {"024B/hex", {0x02, 0x4B, 0, 0}, 2},
-    };
-    unsigned total = 0;
-    for (auto &cm : CMDS) {
-      {
-        Lock l;
-        if (Bat *b = find_mac(mac)) b->rx.clear();
-      }
-      if (wr) pq_write(wr, cm.d, cm.n, false);
-      for (uint32_t t0 = millis(); millis() - t0 < 1800;) {   // bis 1,8 s sammeln (App setzt 19+20 Byte zusammen)
-        delay(50);
-        size_t sz = 0;
-        Lock l;
-        Bat *b = find_mac(mac);
-        if (!b) break;
-        sz = b->rx.size();
-        if (sz > 500) break;
-      }
+    if (wr) {
+      const uint8_t ok[2] = {'O', 'K'};
+      pq_write(wr, ok, 2, false);
+    }
+    for (uint32_t t0 = millis(); millis() - t0 < 3000;) {   // bis 3 s auf einen vollen Rahmen (20+19) warten
+      delay(60);
       Lock l;
       Bat *b = find_mac(mac);
       if (!b) return;
-      total += (unsigned)b->rx.size();
-      if (dbglog_on() && !b->rx.empty()) {
-        std::string hx;
-        char t[3];
-        for (size_t i = 0; i < b->rx.size() && i < 240; i++) {
-          snprintf(t, sizeof(t), "%02X", (uint8_t)b->rx[i]);
-          hx += t;
-        }
-        log_w("BMS %s: ECTIVE %s <- %s", mac.c_str(), cm.tag, hx.c_str());
+      if (b->rx.size() >= 60) break;
+    }
+    std::string rx;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      rx = b->rx;
+    }
+    // ersten Lauf aus >=39 aufeinanderfolgenden ASCII-Ziffern suchen (das Geraet sendet den Rahmen ohne Trennzeichen)
+    std::string f;
+    for (size_t i = 0; i < rx.size(); i++) {
+      if (isdigit((uint8_t)rx[i])) {
+        f += rx[i];
+        if (f.size() >= 39) break;
+      } else {
+        f.clear();
       }
     }
     Lock l;
     Bat *b = find_mac(mac);
     if (!b) return;
     b->last_ms = millis();
-    b->flags = 0;
-    b->status = !wr ? "Kein Schreibkanal – nur Zuhören"
-                    : total ? (std::to_string(total) + " B empfangen (Debug-Log zeigt Hex)")
-                            : "Keine Antwort auf 014B/024B";
-    if (!b->has) logf("%s: ECTIVE Mitschnitt – %s", b->name.c_str(), b->status.c_str());
+    if (dbglog_on() && !rx.empty()) {
+      std::string hx;
+      char t[3];
+      for (size_t i = 0; i < rx.size() && i < 240; i++) {
+        snprintf(t, sizeof(t), "%02X", (uint8_t)rx[i]);
+        hx += t;
+      }
+      log_w("BMS %s: ECTIVE <- %s (Ziffern: %s)", mac.c_str(), hx.c_str(), f.c_str());
+    }
+    if (f.size() >= 39) {
+      auto num = [&](int a, int n) { return atoi(f.substr(a, n).c_str()); };
+      ex = Extra();
+      ex.in_v = num(3, 3) / 10.0f;      // Batteriespannung = Ausgang des Reglers
+      ex.in_a = num(0, 3) / 10.0f;      // Ladestrom in den Akku
+      ex.pv_v = num(20, 3) / 10.0f;
+      ex.pv_w = num(6, 3);
+      ex.load_a = num(30, 3) / 10.0f;
+      ex.load_w = num(36, 3);
+      ex.yield_wh = num(14, 6);         // geladene Energie gesamt
+      bool full = (f[23] == '0' && f[24] == '1');
+      bool chg = (f[23] == '0' && f[24] == '0');
+      ex.state = full ? 5 : chg ? 3 : 0;   // voll (Erhaltung) / laedt (Bulk) / nicht laden
+      std::string note = "geladen " + std::to_string(num(9, 5)) + " Ah";
+      uint32_t al = 0;
+      if (f[25] != '0') { note += ", Regler heiß"; al |= 0x08; }
+      if (f[26] != '0') { note += ", Batterie Überspannung"; al |= 0x01; }
+      if (f[27] != '0') { note += ", PV Überspannung"; al |= 0x02; }
+      if (f[28] != '0') { note += ", Batterie Unterspannung"; al |= 0x04; }
+      b->volt = ex.in_v;
+      b->amp = ex.in_a;
+      b->ex = ex;
+      b->alarms = al;
+      b->bt_note = note;
+      b->flags = al ? 0 : 0x01;
+      b->has = true;
+      b->status = "Verbunden";
+    } else {
+      b->flags = 0;
+      b->status = !wr ? "Kein Schreibkanal (2AF1)" : rx.empty() ? "Keine Daten" : "Rahmen unvollständig";
+      if (!b->has) logf("%s: ECTIVE – %s", b->name.c_str(), b->status.c_str());
+    }
     s_ver++;
-    return;   // kein Werte-Parser: gemeinsamen Abschluss überspringen
+    return;   // selbst abgeschlossen: gemeinsamen Abschluss überspringen
+#endif
+#if BMS_INTACT_ON
+  } else if (model == BMS_INTACT) {
+    // intAct Battery-Guard: auf den Notify-Wert warten (Byte 1-2 = mV LE). Batterietyp (6/12/24 V) aus der Hoehe,
+    // Ladezustand grob aus der Ruhespannung (Blei) – nur Schaetzung. BETA, an keinem Geraet getestet. Nur Lesen.
+    {
+      Lock l;
+      if (Bat *b = find_mac(mac)) b->rx.clear();
+    }
+    float volt = NAN;
+    for (uint32_t t0 = millis(); millis() - t0 < 3000;) {   // der Sender meldet von selbst; bis 3 s warten
+      delay(60);
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      if (b->rx.size() >= 3) {
+        const uint8_t *p = (const uint8_t *)b->rx.data();
+        size_t off = b->rx.size() - 3;   // jüngsten 3-Byte-Rahmen nehmen
+        volt = ((uint16_t)p[off + 1] | (uint16_t)p[off + 2] << 8) / 1000.0f;
+        break;
+      }
+    }
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return;
+    b->last_ms = millis();
+    if (isfinite(volt) && volt > 1.0f) {
+      int type = volt < 9.0f ? 6 : volt < 18.0f ? 12 : 24;
+      float n = volt * 12.0f / type;                 // auf 12-V-Ebene normiert
+      int soc = (int)lroundf((n - 11.8f) / (12.7f - 11.8f) * 100.0f);
+      soc = soc < 0 ? 0 : soc > 100 ? 100 : soc;
+      const char *st = n < 12.03f ? "tiefentladen" : n < 12.09f ? "entladen" : n < 12.51f ? "teilgeladen" : "geladen";
+      b->volt = volt;
+      b->soc = soc;
+      b->bt_note = std::string(st) + " (" + std::to_string(type) + " V)";
+      b->flags = 0x01 | (soc <= 10 ? 0x08 : 0);
+      b->has = true;
+      b->status = "Verbunden";
+    } else {
+      b->flags = 0;
+      b->status = "Keine Spannung empfangen";
+      if (!b->has) logf("%s: intAct – keine Spannung empfangen", b->name.c_str());
+    }
+    s_ver++;
+    return;   // selbst abgeschlossen
 #endif
 #if BMS_TBS_ON
   } else if (model == BMS_TBS) {
