@@ -3208,4 +3208,6 @@
 {"Reserve …", "Réserve …"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"erreicht", "atteinte"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"Kalibrierung", "Étalonnage"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Verbinde mit Ausweich-WLAN %s …", "Connexion au Wi-Fi de secours %s …"},  // src/net.cpp
+{"Verbunden mit Ausweich-WLAN %s", "Connecté au Wi-Fi de secours %s"},  // src/net.cpp
 // clang-format on

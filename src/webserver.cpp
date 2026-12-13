@@ -98,6 +98,7 @@
 #include "ui/ui_ebpage.h"     // WITH_EBPAGE
 #include "ui/ui_boatpage.h"   // WITH_BOATPAGE
 #include "mqtt_broker.h"
+#include "wifi2.h"
 #include <Preferences.h>
 #include <atomic>
 
@@ -1188,6 +1189,10 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
     d["broker"]["msgs"] = bi.msgs;
   }
   d["wifi"]["ssid"] = st.wifi_ssid;
+#if WITH_WIFI2
+  d["wifi2"]["ssid"] = wifi2_ssid();   // Passwort nie
+  d["wifi2"]["active"] = net_on_wifi2() && net_connected();
+#endif
   d["net"]["mode"] = st.net_mode;
   d["net"]["ap_ssid"] = st.ap_ssid;
   d["net"]["ap_pass"] = st.ap_pass;   // steht ohnehin am Panel; noetig, um es dem Nutzer anzuzeigen
@@ -1341,6 +1346,19 @@ static esp_err_t h_wifi_post(httpd_req_t *req) {
     net_web_scan_request();
     return send_ok(req);
   }
+#if WITH_WIFI2
+  // {"wifi2":{"ssid":"…","pass":"…"}}: Ausweich-WLAN (ssid "" = entfernen; pass fehlt/leer = Passwort unveraendert,
+  // bei einem neuen Netznamen ohne Passwort = offenes WLAN)
+  if (!e && d["wifi2"].is<JsonObject>()) {
+    String s = d["wifi2"]["ssid"] | "";
+    String p = d["wifi2"]["pass"] | "";
+    if (s.length() > 32 || p.length() > 63 || (p.length() && p.length() < 8))
+      return send_err(req, "400 Bad Request", "Name bis 32 Zeichen, Passwort 8 bis 63 Zeichen");
+    bool same = s == wifi2_ssid();
+    wifi2_set(s.c_str(), p.length() ? p.c_str() : (same ? nullptr : ""));
+    return send_ok(req);
+  }
+#endif
   if (e || !d["ssid"].is<const char *>()) return send_err(req, "400 Bad Request", "SSID fehlt");
   Settings *st = new Settings(settings_copy());
   st->wifi_ssid = (const char *)d["ssid"];

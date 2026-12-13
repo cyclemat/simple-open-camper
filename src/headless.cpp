@@ -6,6 +6,7 @@
 #include "net.h"
 #include "settings.h"
 #include "web_server.h"
+#include "wifi2.h"
 
 #ifndef HEADLESS_BOOT_PIN
 #define HEADLESS_BOOT_PIN 35   // Taste BOOT (Waveshare ESP32-P4-WIFI6, mit Pull-up)
@@ -24,6 +25,9 @@ void forget_wifi_and_password() {
   st.wifi_pass = "";
   st.ap_pass = "panelsat";   // Panel-WLAN wieder mit dem Passwort ab Werk
   settings_apply(st);
+#if WITH_WIFI2
+  wifi2_set("", nullptr);
+#endif
   web_password_reset();
 }
 }  // namespace

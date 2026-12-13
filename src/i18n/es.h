@@ -3208,4 +3208,6 @@
 {"Reserve …", "Reserva …"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"erreicht", "alcanzada"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"Kalibrierung", "Calibración"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Verbinde mit Ausweich-WLAN %s …", "Conectando a la Wi-Fi de reserva %s …"},  // src/net.cpp
+{"Verbunden mit Ausweich-WLAN %s", "Conectado a la Wi-Fi de reserva %s"},  // src/net.cpp
 // clang-format on

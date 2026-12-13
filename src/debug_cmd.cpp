@@ -43,6 +43,7 @@
 #include "esp32-hal-hosted.h"
 #include "c6_update.h"
 #include "c6_filter.h"   // Bluetooth-Vorfilter (eigene C6-Firmware), Befehl "c6filter"
+#include "wifi2.h"
 #define HAS_C6 1
 #else
 #define HAS_C6 0
@@ -345,6 +346,13 @@ static void wifi_status() {
   log_printf("WLAN-Betriebsart: %s\n", net_mode_text(net_mode()));
   if (st.wifi_ssid.isEmpty()) log_printf("Camp-WLAN: nicht eingerichtet\n");
   else log_printf("Camp-WLAN: \"%s\" (Passwort %s)\n", st.wifi_ssid.c_str(), st.wifi_pass.isEmpty() ? "keins" : "gespeichert");
+#if WITH_WIFI2
+  {
+    String s2 = wifi2_ssid();
+    if (s2.isEmpty()) log_printf("Ausweich-WLAN: keins (\"wifi2 <Name> <Passwort>\")\n");
+    else log_printf("Ausweich-WLAN: \"%s\"%s\n", s2.c_str(), net_on_wifi2() ? " - gerade in Benutzung" : "");
+  }
+#endif
   if (net_connected())
     log_printf("Verbunden mit \"%s\", Adresse %s, Signal %d dBm\n", net_ssid().c_str(), net_ip().c_str(), net_rssi());
   else log_printf("Nicht verbunden: %s\n", net_status_text());
@@ -358,8 +366,59 @@ static void wifi_help() {
              "  wifi scan                 WLAN-Netze in der Naehe auflisten\n"
              "  wifi <Name> <Passwort>    mit diesem WLAN verbinden (Name mit Leerzeichen in \"...\")\n"
              "  wifi <Name>               offenes WLAN ohne Passwort\n"
-             "  wifi delete               Camp-WLAN loeschen\n");
+             "  wifi delete               Camp-WLAN loeschen\n"
+#if WITH_WIFI2
+             "  wifi2 <Name> <Passwort>   Ausweich-WLAN (z. B. mobiler Router), wenn das Camp-WLAN weg ist\n"
+             "  wifi2 delete              Ausweich-WLAN loeschen\n"
+#endif
+             );
 }
+
+// Name in "..." (darf Leerzeichen enthalten) oder bis zum ersten Leerzeichen, Rest der Zeile = Passwort
+static bool parse_ssid_pass(const char *a, String &ssid, String &pass) {
+  if (*a == '"') {
+    const char *e = strchr(a + 1, '"');
+    if (!e) {
+      log_printf("Schliessendes \" fehlt. Beispiel: wifi \"Mein WLAN\" geheim123\n");
+      return false;
+    }
+    ssid = String(a + 1).substring(0, e - a - 1);
+    a = e + 1;
+  } else {
+    const char *e = strchr(a, ' ');
+    ssid = e ? String(a).substring(0, e - a) : String(a);
+    a = e ? e : a + strlen(a);
+  }
+  while (*a == ' ') a++;
+  pass = a;
+  while (pass.endsWith(" ")) pass.remove(pass.length() - 1);
+  if (ssid.isEmpty() || ssid.length() > 32) {
+    log_printf("WLAN-Name fehlt oder ist laenger als 32 Zeichen.\n");
+    return false;
+  }
+  if (!pass.isEmpty() && (pass.length() < 8 || pass.length() > 63)) {
+    log_printf("Das WLAN-Passwort muss 8 bis 63 Zeichen haben (oder leer bei offenem WLAN).\n");
+    return false;
+  }
+  return true;
+}
+
+#if WITH_WIFI2
+static void wifi2_cmd(const char *a) {   // a = Text nach "wifi2", wie getippt
+  while (*a == ' ') a++;
+  if (!*a) return wifi_status();
+  if (!strcasecmp(a, "delete")) {
+    wifi2_set("", nullptr);
+    log_printf("Ausweich-WLAN geloescht.\n");
+    return;
+  }
+  String ssid, pass;
+  if (!parse_ssid_pass(a, ssid, pass)) return;
+  wifi2_set(ssid.c_str(), pass.c_str());
+  log_printf("Ausweich-WLAN \"%s\" gespeichert (Passwort %s). Es wird genutzt, wenn das Camp-WLAN 30 s nicht erreichbar ist.\n",
+             ssid.c_str(), pass.isEmpty() ? "keins" : "gespeichert, wird nicht angezeigt");
+}
+#endif
 
 static void wifi_cmd(const char *a) {   // a = Text nach "wifi", wie getippt
   while (*a == ' ') a++;
@@ -384,32 +443,8 @@ static void wifi_cmd(const char *a) {   // a = Text nach "wifi", wie getippt
     log_printf("Camp-WLAN geloescht.%s\n", UI_HEADLESS ? " Nach dem naechsten Neustart oeffnet sich das Panel-WLAN zum Einrichten." : "");
     return;
   }
-  // Name: in Anfuehrungszeichen (darf Leerzeichen enthalten) oder bis zum ersten Leerzeichen
   String ssid, pass;
-  if (*a == '"') {
-    const char *e = strchr(a + 1, '"');
-    if (!e) {
-      log_printf("Schliessendes \" fehlt. Beispiel: wifi \"Mein WLAN\" geheim123\n");
-      return;
-    }
-    ssid = String(a + 1).substring(0, e - a - 1);
-    a = e + 1;
-  } else {
-    const char *e = strchr(a, ' ');
-    ssid = e ? String(a).substring(0, e - a) : String(a);
-    a = e ? e : a + strlen(a);
-  }
-  while (*a == ' ') a++;
-  pass = a;   // Rest der Zeile (darf Leerzeichen enthalten)
-  while (pass.endsWith(" ")) pass.remove(pass.length() - 1);
-  if (ssid.isEmpty() || ssid.length() > 32) {
-    log_printf("WLAN-Name fehlt oder ist laenger als 32 Zeichen.\n");
-    return;
-  }
-  if (!pass.isEmpty() && (pass.length() < 8 || pass.length() > 63)) {
-    log_printf("Das WLAN-Passwort muss 8 bis 63 Zeichen haben (oder leer bei offenem WLAN).\n");
-    return;
-  }
+  if (!parse_ssid_pass(a, ssid, pass)) return;
   Settings st = settings_copy();
   st.wifi_ssid = ssid;
   st.wifi_pass = pass;
@@ -600,6 +635,10 @@ static void run(const char *cmd) {
     inetbox_debug();
   } else if (!strcmp(cmd, "renogy scan")) {   // Renogy: Registerbereiche roh ins Debug-Log (Powerstation zuordnen)
     bms_renogy_scan();
+#if WITH_WIFI2
+  } else if (!strcmp(cmd, "wifi2") || !strncmp(cmd, "wifi2 ", 6) || !strcmp(cmd, "wlan2") || !strncmp(cmd, "wlan2 ", 6)) {
+    wifi2_cmd(s_raw + 5);
+#endif
   } else if (!strcmp(cmd, "wifi") || !strncmp(cmd, "wifi ", 5) || !strcmp(cmd, "wlan") || !strncmp(cmd, "wlan ", 5)) {
     wifi_cmd(s_raw + 4);   // wie getippt (Gross-/Kleinschreibung von WLAN-Name und Passwort bleibt)
   } else if (!strcmp(cmd, "webpw")) {

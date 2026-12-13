@@ -14,6 +14,7 @@
 #include "esp_wifi.h"
 #include "esp_sntp.h"
 #include "board.h"
+#include "wifi2.h"
 #include "lwip/sockets.h"
 #include <fcntl.h>
 #include <unistd.h>
@@ -47,6 +48,29 @@ static uint32_t s_last_ok = 0;  // millis(), zu dem das Camp-WLAN zuletzt verbun
 static char s_status[80] = "Nicht eingerichtet";
 static DNSServer s_dns;
 static bool s_dns_on = false;
+
+#if WITH_WIFI2
+static bool s_on2 = false;   // Verbindung (bzw. Versuch) mit dem Ausweich-WLAN statt dem Camp-WLAN
+static uint32_t s_down_at = 0;    // millis(), seit dem das aktuelle Netz nicht verbunden ist (0 = verbunden)
+bool net_on_wifi2() { return s_on2; }
+#else
+static const bool s_on2 = false;
+#endif
+// Netz, mit dem das Panel gerade verbunden ist bzw. es versucht
+static String cur_ssid() {
+#if WITH_WIFI2
+  String s, p;
+  if (s_on2 && wifi2_get(s, p)) return s;
+#endif
+  return g_settings.wifi_ssid;
+}
+static String cur_pass() {
+#if WITH_WIFI2
+  String s, p;
+  if (s_on2 && wifi2_get(s, p)) return p;
+#endif
+  return g_settings.wifi_pass;
+}
 
 static void on_wifi_event(arduino_event_id_t event, arduino_event_info_t info) {
   switch (event) {
@@ -163,6 +187,10 @@ uint8_t net_mode() { return s_mode; }
 
 void net_reconnect() {
   if (s_mode == NET_AP || s_mode == NET_OFF) return;
+#if WITH_WIFI2
+  s_on2 = false;   // immer zuerst das Camp-WLAN
+  s_down_at = millis();
+#endif
   s_scan_paused_sta = false;
   WiFi.setAutoReconnect(true);
   WiFi.disconnect(false, false);
@@ -228,6 +256,99 @@ void net_open_setup_ap() {
 #endif
 }
 
+#if WITH_WIFI2
+// ---------------------------------------------------------------- Ausweich-WLAN
+// Camp-WLAN 30 s weg (Kombi 60 s) -> Ausweich-WLAN; kommt dieses nicht (60 s bzw. 120 s) -> wieder das Camp-WLAN usw.
+// Am Ausweich-WLAN wird KEIN Dauer-Scan gemacht: nur in wachsenden Abstaenden (2, 5, 10, 20, dann alle 30 min) eine
+// kurze, gezielte Suche nach dem Namen des Camp-WLANs; zweimal kurz hintereinander gesehen -> zurueck.
+static uint32_t s_back_at = 0;    // naechste Suche nach dem Camp-WLAN
+static uint8_t s_back_step = 0, s_back_hits = 0;
+static bool s_back_scan = false;
+static const uint8_t BACK_MIN[] = {2, 5, 10, 20, 30};
+
+static void sta_begin(bool second) {
+  s_on2 = second;
+  s_down_at = millis();
+  s_back_scan = false;
+  s_back_hits = 0;
+  String ssid = cur_ssid(), pass = cur_pass();
+  WiFi.disconnect(false, false);
+  s_got_ip = false;
+  WiFi.setHostname(g_settings.hostname.c_str());
+  WiFi.begin(ssid.c_str(), pass.c_str());
+  snprintf(s_status, sizeof(s_status), tr(second ? "Verbinde mit Ausweich-WLAN %s …" : "Verbinde mit %s …"), ssid.c_str());
+}
+
+// Rueckgabe: Ausweich-WLAN eingetragen
+static bool wifi2_loop(bool now) {
+  bool changed = wifi2_take_changed();
+  String s2 = wifi2_ssid();
+  if (changed) {   // geaendert/entfernt: Abstaende neu, am Ausweich-WLAN bzw. ohne Verbindung mit dem Camp-WLAN anfangen
+    s_back_step = 0;
+    s_back_at = 0;
+    if ((s_on2 || !now) && !g_settings.wifi_ssid.isEmpty()) sta_begin(false);
+    return !s2.isEmpty();
+  }
+  if (s2.isEmpty() || g_settings.wifi_ssid.isEmpty()) {
+    if (s_on2 && !g_settings.wifi_ssid.isEmpty()) sta_begin(false);
+    s_on2 = false;
+    s_down_at = 0;
+    return false;
+  }
+  if (s_scan_req || s_scanning || s_scan_paused_sta) {   // Suche der Weboberflaeche/des Menues hat Vorrang
+    s_back_scan = false;
+    return true;
+  }
+  uint32_t t = millis();
+  if (!now) {
+    if (!s_down_at) s_down_at = t;
+    bool combo = s_mode != NET_STA;   // Kombi: jeder Versuch stoert das Panel-WLAN -> seltener wechseln
+    uint32_t wait = s_on2 ? (combo ? 120000 : 60000) : (combo ? 60000 : 30000);
+    if (t - s_down_at > wait) {
+      log_w("%s seit %lu s nicht erreichbar – versuche %s", s_on2 ? "Ausweich-WLAN" : "Camp-WLAN",
+            (unsigned long)((t - s_down_at) / 1000), s_on2 ? "das Camp-WLAN" : "das Ausweich-WLAN");
+      sta_begin(!s_on2);
+    }
+    return true;
+  }
+  s_down_at = 0;
+  if (!s_on2) {   // im Camp-WLAN: nichts zu tun
+    s_back_step = 0;
+    s_back_at = 0;
+    return true;
+  }
+  if (s_back_scan) {
+    int n = WiFi.scanComplete();
+    if (n == WIFI_SCAN_RUNNING) return true;
+    bool seen = false;
+    for (int i = 0; i < n; i++)
+      if (WiFi.SSID(i) == g_settings.wifi_ssid && WiFi.RSSI(i) > -80) seen = true;
+    WiFi.scanDelete();
+    s_back_scan = false;
+    if (seen && ++s_back_hits >= 2) {
+      log_w("Camp-WLAN %s wieder in Reichweite – wechsle zurück", g_settings.wifi_ssid.c_str());
+      sta_begin(false);
+      return true;
+    }
+    if (seen) {   // zur Sicherheit 1 min spaeter noch einmal (nicht bei jedem kurzen Aufblitzen wechseln)
+      s_back_at = t + 60000;
+      return true;
+    }
+    s_back_hits = 0;
+    if (s_back_step + 1 < sizeof(BACK_MIN)) s_back_step++;
+    s_back_at = t + BACK_MIN[s_back_step] * 60000UL;
+    return true;
+  }
+  if (!s_back_at) s_back_at = t + BACK_MIN[s_back_step] * 60000UL;
+  if ((int32_t)(t - s_back_at) < 0) return true;
+  WiFi.scanDelete();
+  // nur dieses eine Netz, aktiv, kurz je Kanal – die Verbindung zum Ausweich-WLAN bleibt bestehen
+  if (WiFi.scanNetworks(true, false, false, 100, 0, g_settings.wifi_ssid.c_str()) == WIFI_SCAN_FAILED) s_back_at = t + 60000;
+  else s_back_scan = true;
+  return true;
+}
+#endif
+
 void net_loop() {
   if (s_mode == NET_OFF) return;
   web_scan_loop();
@@ -277,7 +398,7 @@ void net_loop() {
   bool now = s_got_ip && WiFi.status() == WL_CONNECTED;
   if (now) s_last_ok = millis();
   if (now && !s_was_connected) {
-    snprintf(s_status, sizeof(s_status), tr("Verbunden mit %s"), WiFi.SSID().c_str());
+    snprintf(s_status, sizeof(s_status), tr(s_on2 ? "Verbunden mit Ausweich-WLAN %s" : "Verbunden mit %s"), WiFi.SSID().c_str());
     log_i("WLAN verbunden, IP %s", WiFi.localIP().toString().c_str());
     start_mdns();
     enable_forwarding();
@@ -290,11 +411,17 @@ void net_loop() {
     if (r == WIFI_REASON_AUTH_FAIL || r == WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT || r == WIFI_REASON_HANDSHAKE_TIMEOUT)
       snprintf(s_status, sizeof(s_status), "Passwort falsch?");
     else if (r == WIFI_REASON_NO_AP_FOUND)
-      snprintf(s_status, sizeof(s_status), tr("Netz %s nicht gefunden"), g_settings.wifi_ssid.c_str());
+      snprintf(s_status, sizeof(s_status), tr("Netz %s nicht gefunden"), cur_ssid().c_str());
   }
+#if WITH_WIFI2
+  bool has2 = wifi2_loop(now);
+#else
+  const bool has2 = false;
+#endif
   // Waechter: Arduino verbindet nach manchen Trennungsgruenden (z. B. Handshake-Timeout) nicht von selbst neu
   static uint32_t retry_at = 0;
-  if (now || g_settings.wifi_ssid.isEmpty() || s_scan_req || s_scanning || s_scan_paused_sta) {
+  // (mit Ausweich-WLAN uebernimmt wifi2_loop die neuen Versuche – abwechselnd mit beiden Netzen)
+  if (now || has2 || g_settings.wifi_ssid.isEmpty() || s_scan_req || s_scanning || s_scan_paused_sta) {
     retry_at = 0;
   } else {
     uint32_t iv = s_mode == NET_STA ? 30000 : 60000;   // Kombi seltener: jeder Versuch stoert das Panel-WLAN
@@ -304,7 +431,7 @@ void net_loop() {
       retry_at = millis() + iv;
       log_w("Camp-WLAN seit %lu s getrennt – neuer Verbindungsversuch", (unsigned long)((millis() - s_last_ok) / 1000));
       WiFi.disconnect(false, false);
-      WiFi.begin(g_settings.wifi_ssid.c_str(), g_settings.wifi_pass.c_str());
+      WiFi.begin(cur_ssid().c_str(), cur_pass().c_str());
     }
   }
   s_was_connected = now;

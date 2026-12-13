@@ -3253,4 +3253,6 @@
 {"Reserve …", "Reserve …"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"erreicht", "reached"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"Kalibrierung", "Calibration"},  // src/ui/ui_gas.cpp, src/bms.cpp
+{"Verbinde mit Ausweich-WLAN %s …", "Connecting to fallback Wi-Fi %s …"},  // src/net.cpp
+{"Verbunden mit Ausweich-WLAN %s", "Connected to fallback Wi-Fi %s"},  // src/net.cpp
 // clang-format on

@@ -3,6 +3,14 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.41 – in Arbeit
+
+**Neu**
+- 📶 **Ausweich-WLAN** *(Beta, ungetestet; Umfrage Issue #14)*: zweites Netz (z. B. mobiler Router) im Editor unter
+  Netzwerk. Ist das Camp-WLAN 30 s weg, wechselt das Panel dorthin; zurück geht es von selbst – ohne Dauer-Suche, nur
+  kurze gezielte Nachsehen nach 2, 5, 10, 20 und dann alle 30 Minuten. Serieller Befehl `wifi2`. Ab Werk aus, eigenes
+  Modul (Build-Schalter `WITH_WIFI2`).
+
 ## 0.2.40 – 2026-12-13
 
 **Neu**

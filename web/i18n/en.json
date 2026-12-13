@@ -2270,5 +2270,9 @@
  "bei manchen Boards der 32-kHz-Quarz": "32 kHz crystal on some boards",
  "Akkumessung (falls Spannungsteiler eingelötet)": "battery measurement (if voltage divider fitted)",
  "nur wenn laut Board-Infos frei": "only if free according to Board info",
- "Startpin – nur wenn laut Board-Infos frei": "strapping pin – only if free according to Board info"
+ "Startpin – nur wenn laut Board-Infos frei": "strapping pin – only if free according to Board info",
+ "Ausweich-WLAN (optional)": "Fallback Wi-Fi (optional)",
+ "Ist das Camp-WLAN 30 s nicht erreichbar, wechselt das Panel in dieses Netz (z. B. mobiler Router). Zurück geht es von selbst: Am Ausweich-WLAN sieht das Panel nach 2, 5, 10, 20 und dann alle 30 Minuten kurz nach, ob das Camp-WLAN wieder da ist – kein Dauer-Suchen. Leer lassen = aus.": "If the camp Wi-Fi cannot be reached for 30 s, the panel switches to this network (e.g. a mobile router). It switches back by itself: while on the fallback Wi-Fi the panel briefly checks after 2, 5, 10, 20 and then every 30 minutes whether the camp Wi-Fi is back – no constant scanning. Leave empty = off.",
+ "Gerade mit dem Ausweich-WLAN verbunden.": "Currently connected to the fallback Wi-Fi.",
+ "Das Passwort des Ausweich-WLANs braucht 8 bis 63 Zeichen.": "The password of the fallback Wi-Fi needs 8 to 63 characters."
 }
