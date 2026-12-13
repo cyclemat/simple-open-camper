@@ -12,7 +12,9 @@
 #include "truma_combi.h"
 #include "i18n/i18n.h"
 #include "heat_ext.h"   // Klimaanlage am CP Plus (Aventa/Saphir) als eigene Kachel
+#if !PANEL_SATELLITE
 #include "pt_ext.h"     // Licht der Aventa als dimmbare Kachel
+#endif
 
 #if !WITH_TRUMA_CPPLUS
 bool cpplus_start(int, int, int, int) { return false; }
@@ -707,6 +709,7 @@ static void aa_set_heat(bool on, float t, uint8_t) {
 static const HeatExt AA_EXT = {CPPLUS_ACC_KEY, "Truma", "LIN", aa_get, ac_version, aa_set_heat, nullptr, nullptr, nullptr,
                                nullptr};
 
+#if !PANEL_SATELLITE   // Satelliten haben kein pt_ext (Punkte laufen dort ueber sat_proto)
 // ---- Licht der Aventa als dimmbare Kachel: Stufe 1..5 = 20..100 %
 static std::vector<SatPoint> light_points() {
   std::vector<SatPoint> r;
@@ -764,6 +767,7 @@ static bool light_dim(uint8_t idx, int pct, std::string *err) {
   return light_set((uint8_t)(lvl < 1 ? 1 : lvl > 5 ? 5 : lvl), err);
 }
 static const PtExt LIGHT_EXT = {"Aventa", "Truma Aventa (CP Plus)", light_points, ac_version, light_sw, light_dim};
+#endif
 
 static const HeatExt AC_EXT = {CPPLUS_AC_KEY, "Truma", "LIN", ac_get, ac_version, ac_set_heat, nullptr, nullptr, nullptr,
                                ac_set_fan};
@@ -773,7 +777,9 @@ bool cpplus_start(int uart, int rx, int tx, int en) {
   cpplus_stop();
   heat_ext_add(&AC_EXT);   // Klimaanlage erscheint nur, wenn das CP Plus eine meldet
   heat_ext_add(&AA_EXT);   // Klimaautomatik nur, wenn das CP Plus ihren Status schickt
+#if !PANEL_SATELLITE
   pt_ext_add(&LIGHT_EXT);  // Aventa-Licht nur mit Klimaanlage
+#endif
   LIN_UART = (uart_port_t)uart;
   if (en >= 0) {
     gpio_reset_pin((gpio_num_t)en);
