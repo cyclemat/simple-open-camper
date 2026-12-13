@@ -213,6 +213,20 @@
 #define BMS_CTEK_ON 1
 #endif
 #endif
+// ECTIVE / Olys / Antarion Solar (MPPT-Laderegler DSC/SC Gen.1, App "ECTIVE Solar", Code com.xuaya.olyssolar):
+// TI-CC254x-Modul (Dienst FFF0 bzw. FFE0, Notify z. B. FFE1/FFF6). Dieselbe App-Familie deckt Olys MPPT5012A/5025A-
+// DUO-BT und Antarion MPPT BT 10/20/30 A mit ab. Das Datenmodell ist bekannt (PV/Batterie/Last/Historie), die
+// BYTE-POSITIONEN aber NICHT (kein oeffentliches Projekt). Darum NUR MITSCHNITT: alle Notify abonnieren, Kandidaten-
+// Kommandos 014B/024B (ASCII + Hex) senden und das Empfangene als Hex ins Debug-Log schreiben (-> PC-Werkzeug
+// ective_decode.py findet die Positionen aus dem Mitschnitt). KEIN Werte-Parser (nicht raten). BETA. Erkennung nur
+// ueber den beworbenen Namen "Solar regulator" oder von Hand. docs/protokolle/ective_solar.md.
+#ifndef BMS_ECTIVE_ON
+#if PANEL_SATELLITE
+#define BMS_ECTIVE_ON 0
+#else
+#define BMS_ECTIVE_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -290,7 +304,8 @@ enum BmsModel : uint8_t {
   BMS_AQUAMETER = 48,  // AquaMeter-Wasserzaehler (Nordic UART, Textzeilen), Tank + Befehle, BETA
   BMS_BUETTNER = 49,   // Buettner / Dometic ueber Bluetooth (Telit Terminal I/O FEFB, kreditbasiert), nur lesen, BETA
   BMS_NBUS = 50,       // Buettner / Dometic TEMPRA-Akku am N-BUS-Kabel (LIN, nbus.cpp), nur mithoeren, BETA
-  BMS_CTEK = 51        // CTEK Battery Sense (Dienst 812CA8ED, Unlock MD5(Salt+Code), Spannung/Temperatur), nur lesen, BETA
+  BMS_CTEK = 51,       // CTEK Battery Sense (Dienst 812CA8ED, Unlock MD5(Salt+Code), Spannung/Temperatur), nur lesen, BETA
+  BMS_ECTIVE = 52      // ECTIVE / Olys / Antarion Solar (FFF0/FFE0, nur MITSCHNITT – Byte-Format noch offen), BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

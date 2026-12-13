@@ -37,6 +37,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Bluetooth-Suche erkannt und liefert Spannung, Temperatur und einen grob aus der Spannung geschätzten Ladezustand.
   Zum Freischalten einmal den **Aufkleber-Code** des Geräts ins Feld „PIN" eintragen. Das Panel verbindet nur kurz,
   liest und trennt wieder (damit der CTEK seine Historie weiterführt). Ab Werk aus. Wiki-Seite „CTEK Battery Sense".
+- ☀️ **ECTIVE / Olys / Antarion Solar – Mitschnitt** *(Beta, nur Mitschnitt – Byte-Format noch offen)*: die
+  Bluetooth-MPPT-Laderegler der ECTIVE DSC-/SC-Serie (und die baugleichen Olys- und Antarion-Regler) werden erkannt
+  (Name „Solar regulator") bzw. von Hand hinzugefügt. Da das Byte-Format noch niemand kennt, zeigt das Panel noch
+  **keine Messwerte**, sondern schneidet den Bluetooth-Verkehr als Hex ins Debug-Log mit (serieller Befehl `ective`) –
+  damit lässt sich das Protokoll mit einem echten Gerät nachbauen. Wiki-Seite erklärt den Mitschnitt. Ab Werk aus.
 - 🕒 **Uhrenmodul DS3231 / DS1307** *(Beta, an keinem Modul getestet)*: behält die Uhrzeit ohne Internet und ohne Strom.
   Einschalten am Display (Einstellungen → Anzeige → Uhrzeit) oder in der Weboberfläche (Sensoren → Typ Uhrenmodul,
   Baustein wählbar, I²C-Pins wie die anderen Sensoren). Jedes Stellen der Uhr wird ins Modul geschrieben, ohne Internet

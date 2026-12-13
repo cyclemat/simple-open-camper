@@ -71,6 +71,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_BUETTNER: return "Büttner / Dometic (Bluetooth)";
     case BMS_NBUS: return "Büttner / Dometic (N-BUS-Kabel)";
     case BMS_CTEK: return "CTEK Battery Sense";
+    case BMS_ECTIVE: return "ECTIVE / Olys / Antarion Solar";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
     case BMS_CANBAT: return "Akku am CAN-Bus";
@@ -93,6 +94,7 @@ BmsCat bms_cat_of(BmsModel m) {
 BmsDev bms_dev_of(BmsModel m) {
   switch (m) {
     case BMS_RENOGY_BT:   // noch nicht erkannt: meist ein Laderegler
+    case BMS_ECTIVE:      // ECTIVE/Olys/Antarion = MPPT-Solarladeregler
     case BMS_RENOGY_SOLAR: return BMS_DEV_SOLAR;
     case BMS_RENOGY_DCC: return BMS_DEV_DCDC;
     case BMS_RENOGY_INV: return BMS_DEV_INVERTER;
@@ -2770,6 +2772,40 @@ static bool ctek_connect(Bat &b, NimBLEClient *c) {
 }
 #endif
 
+#if BMS_ECTIVE_ON
+// ECTIVE / Olys / Antarion Solar (BETA, Byte-Format noch offen): NUR MITSCHNITT. Alle Notify-Kanäle von FFF0 und FFE0
+// abonnieren (Empfang landet wie bei den anderen in b->rx), Schreibkanal merken (bevorzugt FFF6/FFE1). Die Abfrage
+// (bms_poll_now) sendet die Kandidaten und schreibt das Empfangene als Hex ins Debug-Log. Kein Werte-Parser.
+static bool ective_connect(Bat &b, NimBLEClient *c) {
+  std::string mac = b.mac;
+  NimBLERemoteCharacteristic *wr = nullptr;
+  int subs = 0;
+  for (uint16_t sid : {(uint16_t)0xFFF0, (uint16_t)0xFFE0}) {
+    NimBLERemoteService *svc = c->getService(NimBLEUUID(sid));
+    if (!svc) continue;
+    for (auto *ch : svc->getCharacteristics(true)) {
+      if ((ch->canNotify() || ch->canIndicate()) &&
+          ch->subscribe(ch->canNotify(), [mac](NimBLERemoteCharacteristic *, uint8_t *d, size_t n, bool) { pq_rx(mac, d, n); }, true))
+        subs++;
+      if ((ch->canWrite() || ch->canWriteNoResponse()) &&
+          (!wr || ch->getUUID() == NimBLEUUID((uint16_t)0xFFF6) || ch->getUUID() == NimBLEUUID((uint16_t)0xFFE1)))
+        wr = ch;
+    }
+  }
+  if (!subs) {
+    Lock l;
+    if (Bat *bb = find_mac(mac)) bb->status = "Kein FFF0/FFE0-Notify-Kanal";
+    logf("%s: ECTIVE – kein Notify-Kanal auf FFF0/FFE0", b.name.c_str());
+    return false;
+  }
+  b.wr = wr;             // propagiert per Copy-back; Poll-Schleife greift das Gerät auf, AfterPoll trennt wieder
+  b.next_poll = millis();
+  b.model_text = "ECTIVE / Olys / Antarion Solar";
+  logf("%s: ECTIVE verbunden, %d Notify-Kanäle, Schreibkanal %s (nur Mitschnitt)", b.name.c_str(), subs, wr ? "da" : "fehlt");
+  return true;
+}
+#endif
+
 #if BMS_BTHOME_ON
 #if !BMS_SIMARINE_ON
 static bool sm_key(const std::string &hex, uint8_t key[16]) {   // 32 Hex-Zeichen -> 16 Byte
@@ -3103,6 +3139,9 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
 #endif
     if (model == BMS_UNKNOWN && (un.rfind("ECO-WORTHY", 0) == 0 || un.rfind("DCHOUSE", 0) == 0)) model = BMS_ECOWORTHY;
     if (model == BMS_UNKNOWN && un.find("SMARTBAT") != std::string::npos) model = BMS_SMARTBAT;   // App "LiFePO4 Power"
+#if BMS_ECTIVE_ON
+    if (model == BMS_UNKNOWN && un == "SOLAR REGULATOR") model = BMS_ECTIVE;   // ECTIVE/Olys/Antarion, sonst von Hand
+#endif
 #if BMS_HEATER_ON
     // Dieselheizung (wie homeassistant-diesel-heater): Namen bzw. Hersteller-ID 0xFF0E
     if (model == BMS_UNKNOWN &&
@@ -3266,6 +3305,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_AQUAMETER: on = BMS_AQUAMETER_ON; break;
       case BMS_BUETTNER: on = BMS_BUETTNER_ON; break;
       case BMS_CTEK: on = BMS_CTEK_ON; break;
+      case BMS_ECTIVE: on = BMS_ECTIVE_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
       case BMS_LIONTRON: on = BMS_LIONTRON_ON; break;
@@ -3583,6 +3623,9 @@ void bms_connect_now() {
 #endif
 #if BMS_CTEK_ON
     case BMS_CTEK: good = ctek_connect(copy, c); break;
+#endif
+#if BMS_ECTIVE_ON
+    case BMS_ECTIVE: good = ective_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -6423,6 +6466,61 @@ void bms_poll_now() {
       cap = (int)lroundf(hx(141, 8) / 1000.0f);
       ok = v > 5 && v < 70 && soc <= 100;
     }
+#endif
+#if BMS_ECTIVE_ON
+  } else if (model == BMS_ECTIVE) {
+    // NUR MITSCHNITT (Byte-Format noch offen). Kandidaten 014B/024B als ASCII UND als Hex senden, das Empfangene als
+    // Hex-Zeile ins Debug-Log (passt zu ective_decode.py --hex). KEIN Werte-Parser → keine erfundenen Werte.
+    NimBLERemoteCharacteristic *wr = nullptr;
+    {
+      Lock l;
+      if (Bat *b = find_mac(mac)) wr = b->wr;
+    }
+    static const struct { const char *tag; uint8_t d[4]; size_t n; } CMDS[] = {
+      {"014B/ascii", {'0', '1', '4', 'B'}, 4}, {"024B/ascii", {'0', '2', '4', 'B'}, 4},
+      {"014B/hex", {0x01, 0x4B, 0, 0}, 2}, {"024B/hex", {0x02, 0x4B, 0, 0}, 2},
+    };
+    unsigned total = 0;
+    for (auto &cm : CMDS) {
+      {
+        Lock l;
+        if (Bat *b = find_mac(mac)) b->rx.clear();
+      }
+      if (wr) pq_write(wr, cm.d, cm.n, false);
+      for (uint32_t t0 = millis(); millis() - t0 < 1800;) {   // bis 1,8 s sammeln (App setzt 19+20 Byte zusammen)
+        delay(50);
+        size_t sz = 0;
+        Lock l;
+        Bat *b = find_mac(mac);
+        if (!b) break;
+        sz = b->rx.size();
+        if (sz > 500) break;
+      }
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (!b) return;
+      total += (unsigned)b->rx.size();
+      if (dbglog_on() && !b->rx.empty()) {
+        std::string hx;
+        char t[3];
+        for (size_t i = 0; i < b->rx.size() && i < 240; i++) {
+          snprintf(t, sizeof(t), "%02X", (uint8_t)b->rx[i]);
+          hx += t;
+        }
+        log_w("BMS %s: ECTIVE %s <- %s", mac.c_str(), cm.tag, hx.c_str());
+      }
+    }
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return;
+    b->last_ms = millis();
+    b->flags = 0;
+    b->status = !wr ? "Kein Schreibkanal – nur Zuhören"
+                    : total ? (std::to_string(total) + " B empfangen (Debug-Log zeigt Hex)")
+                            : "Keine Antwort auf 014B/024B";
+    if (!b->has) logf("%s: ECTIVE Mitschnitt – %s", b->name.c_str(), b->status.c_str());
+    s_ver++;
+    return;   // kein Werte-Parser: gemeinsamen Abschluss überspringen
 #endif
 #if BMS_OFFGRIDTEC_ON
   } else if (model == BMS_OFFGRIDTEC) {

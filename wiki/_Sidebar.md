@@ -89,6 +89,7 @@
     - [CTEK Battery Sense](Akku-CTEK)
     - [Daly / Bulltron](Akku-Daly-Bulltron)
     - [Eco-Worthy](Akku-Eco-Worthy)
+    - [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE)
     - [JBD / Xiaoxiang](Akku-JBD)
     - [JK-BMS](Akku-JK)
     - [LiTime / Redodo / PowerQueen](Akku-LiTime)

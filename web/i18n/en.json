@@ -2296,5 +2296,6 @@
   "Rahmen empfangen": "Frames received",
   "Zuletzt Gerät": "Last device",
   "Liest die Werte eines Büttner / Dometic Energie-Systems (TEMPRA-Akku) am N-BUS-Kabel mit – ohne Bluetooth und ohne Freischalt-Token. Nötig ist ein LIN-Transceiver (TJA1027 bevorzugt, VIO an 3,3 V; TJA1021 geht auch): dessen RXD an den hier eingestellten RX-Pin, GND gemeinsam, Versorgung 12 V vom N-BUS. Es wird nur mitgehört (TX bleibt frei, kein Master-Pull-up). Der Akku erscheint dann unter „Bluetooth-Suche“ → „Akkus am Kabel“. N-BUS-Stecker (RJ12): Pin 3 = LIN-Daten, Pin 2 = GND, Pin 1/5 = +12 V.": "Reads the values of a Büttner / Dometic energy system (TEMPRA battery) from the N-BUS cable – without Bluetooth and without an unlock token. You need a LIN transceiver (TJA1027 preferred, VIO to 3.3 V; TJA1021 also works): its RXD to the RX pin set here, common GND, 12 V supply from the N-BUS. It only listens (TX stays free, no master pull-up). The battery then appears under “Bluetooth search” → “Batteries on the cable”. N-BUS connector (RJ12): pin 3 = LIN data, pin 2 = GND, pin 1/5 = +12 V.",
-  "CTEK Battery Sense (ungetestet)": "CTEK Battery Sense (untested)"
+  "CTEK Battery Sense (ungetestet)": "CTEK Battery Sense (untested)",
+  "ECTIVE / Olys / Antarion Solar (Mitschnitt, ungetestet)": "ECTIVE / Olys / Antarion Solar (capture, untested)"
 }
