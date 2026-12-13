@@ -115,6 +115,15 @@ Welche Pins am Panel:
   16–31 °C (ganze Grad), Lüfter **Niedrig / Mittel / Hoch / Nacht / Auto** (im Auto-Modus immer Auto). Der Boiler
   bleibt dabei, wie er ist. Kein zusätzliches Kabel – dieselbe LIN-Leitung. Die Klimaanlage muss am CP Plus
   angemeldet sein (PR SET → Init).
+  - *Ab 0.2.41:* Eine Lüfterstufe bei ausgeschalteter Klimaanlage schaltet **Lüften** ein; „Auto“ beim Lüfter schaltet
+    den Auto-Modus ein (wie in der Truma-App).
+  - **Aventa-Licht** *(ab 0.2.41, Beta)*: dimmbare Kachel „Aventa-Licht“ (Stufe 1–5 = 20–100 %), auch in Regeln.
+  - **Klimaautomatik des CP Plus** *(ab 0.2.41, Beta)*: Ist im Servicemenü des CP Plus **ACC = ON**, regelt das CP Plus
+    Heizung und Klimaanlage selbst („AUTO“). Meldet das CP Plus sie, erscheint die zusätzliche Kachel **„Truma
+    Klimaautomatik (CP Plus)“**: ein/aus und Soll **18–25 °C**.
+  - Heizung und Klimaanlage laufen beide über das CP Plus – das Panel arbeitet dabei **als iNet Box**. Deshalb:
+    **keine echte iNet Box gleichzeitig** am LIN-Bus (beide würden antworten). Bei **Combi direkt** (Panel ersetzt das
+    CP Plus) gibt es keine Klimaanlage.
 - **Zeitschaltung** *(seit 0.2.28, Beta)*: In der Weboberfläche unter **Gas/Heizung → CP Plus** die Zeitschaltung
   des CP Plus ein- und ausschalten: Start, Stopp, Raumtemperatur (oder aus), Stufe Eco/Hoch/Boost und Boiler. Das CP Plus
   heizt dann jeden Tag in diesem Zeitraum. Dafür muss seine Uhr stimmen.

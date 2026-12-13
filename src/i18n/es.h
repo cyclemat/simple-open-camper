@@ -3210,4 +3210,6 @@
 {"Kalibrierung", "Calibración"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"Verbinde mit Ausweich-WLAN %s …", "Conectando a la Wi-Fi de reserva %s …"},  // src/net.cpp
 {"Verbunden mit Ausweich-WLAN %s", "Conectado a la Wi-Fi de reserva %s"},  // src/net.cpp
+{"Truma Klimaautomatik (CP Plus)", "Climatización automática Truma (CP Plus)"},  // src/truma_cpplus.cpp
+{"Klimaanlage meldet sich nicht.", "El aire acondicionado no responde."},  // src/truma_cpplus.cpp
 // clang-format on

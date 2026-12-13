@@ -41,6 +41,7 @@
 #define TRUMA_HEAT_KEY_INETBOX "trumaheat:inetbox"   // klassische iNet Box per Bluetooth
 #define TRUMA_HEAT_KEY_ALDE "trumaheat:alde"     // Alde Compact 3020/3030 (gleiche Kachel, eigenes Modul alde.cpp)
 #define CPPLUS_AC_KEY "trumaheat:cpplus_ac"   // Klimaanlage (Aventa/Saphir) am CP Plus, Kachel "Klima" (heat_ext.h)
+#define CPPLUS_ACC_KEY "trumaheat:cpplus_acc" // Klimaautomatik des CP Plus (AUTO bei ACC = ON), eigene Klima-Kachel
 #define INETX_AC_KEY "trumaheat:inetx_ac"   // Truma Aventa am iNet X / mit eigener iNet-X-Schnittstelle
 // Heizung an einem Satelliten: "trumaheat:sat/<Satellit>/<art>" (art = cpplus | inetx | inetbox | alde), siehe panelsat
 #define TRUMA_HEAT_SAT_PREFIX "trumaheat:sat/"

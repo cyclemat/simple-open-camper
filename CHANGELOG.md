@@ -10,8 +10,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Netzwerk. Ist das Camp-WLAN 30 s weg, wechselt das Panel dorthin; zurück geht es von selbst – ohne Dauer-Suche, nur
   kurze gezielte Nachsehen nach 2, 5, 10, 20 und dann alle 30 Minuten. Serieller Befehl `wifi2`. Ab Werk aus, eigenes
   Modul (Build-Schalter `WITH_WIFI2`).
+- ❄️ **Truma Aventa am CP Plus: Licht und Klimaautomatik** *(Beta, an keiner Aventa getestet; Protokollwissen aus
+  havanti/esphome-truma)*: dimmbare Kachel „Aventa-Licht“ (Stufe 1–5) und – wenn das CP Plus sie meldet (ACC = ON) –
+  die Kachel „Truma Klimaautomatik (CP Plus)“ mit Soll 18–25 °C. Heizung und Klimaanlage gemeinsam über dasselbe
+  CP Plus (Panel als iNet Box).
 
 **Verbessert**
+- ❄️ **Aventa-Lüfter wie in der Truma-App**: Lüfterstufe bei ausgeschalteter Klimaanlage schaltet „Lüften“ ein,
+  Lüfter „Auto“ schaltet den Auto-Modus ein.
 - 🔥 **CP Plus erkennt die Combi 6 D selbst** *(Beta)*: Ist unter „Heizung am CP Plus“ nichts angegeben, meldet der CP Plus
   aber eine Combi 6 D, zeigt das Panel „Diesel“ statt „Gas“ und bietet das Entkoken an. Gas-Heizungen zeigen es
   weiterhin nicht.

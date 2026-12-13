@@ -3255,4 +3255,6 @@
 {"Kalibrierung", "Calibration"},  // src/ui/ui_gas.cpp, src/bms.cpp
 {"Verbinde mit Ausweich-WLAN %s …", "Connecting to fallback Wi-Fi %s …"},  // src/net.cpp
 {"Verbunden mit Ausweich-WLAN %s", "Connected to fallback Wi-Fi %s"},  // src/net.cpp
+{"Truma Klimaautomatik (CP Plus)", "Truma auto climate (CP Plus)"},  // src/truma_cpplus.cpp
+{"Klimaanlage meldet sich nicht.", "The air conditioner does not respond."},  // src/truma_cpplus.cpp
 // clang-format on

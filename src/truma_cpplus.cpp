@@ -12,6 +12,7 @@
 #include "truma_combi.h"
 #include "i18n/i18n.h"
 #include "heat_ext.h"   // Klimaanlage am CP Plus (Aventa/Saphir) als eigene Kachel
+#include "pt_ext.h"     // Licht der Aventa als dimmbare Kachel
 
 #if !WITH_TRUMA_CPPLUS
 bool cpplus_start(int, int, int, int) { return false; }
@@ -44,7 +45,7 @@ static const uint8_t NAD_BROADCAST = 0x7F;
 static const uint8_t PREAMBLE[12] = {0x00, 0x1F, 0x00, 0x1E, 0x00, 0x00, 0x22, 0xFF, 0xFF, 0xFF, 0x54, 0x01};
 static const uint8_t T_INIT_REQ = 0x0A, T_DEVICE = 0x0B, T_ACK = 0x0D, T_CLOCK_W = 0x14, T_CLOCK = 0x15,
                      T_HEATER_W = 0x32, T_HEATER = 0x33, T_AC_W = 0x34, T_AC = 0x35, T_TIMER_W = 0x3C,
-                     T_TIMER = 0x3D;
+                     T_TIMER = 0x3D, T_ACAUTO_W = 0x36, T_ACAUTO = 0x37;
 static const uint8_t MODE_OFF = 0x00, MODE_ECO = 0x01, MODE_HIGH = 0x0A, MODE_BOOST = 0x0B;
 
 // ---------------------------------------------------------------- Zustand
@@ -88,6 +89,22 @@ static AcStatus s_ac;
 static bool s_has_ac = false, s_ac_pending = false;
 static uint32_t s_ac_ms = 0;
 static AcStatus s_ac_cmd;
+// Licht der Aventa (Byte 6-7 im Klima-Rahmen): Stufe 0 (aus) bis 5, Rohwert = Stufe x 20 (nach havanti/esphome-truma;
+// dort an einer Aventa der 1. Generation bestaetigt). Eigene dimmbare Kachel (pt_ext.h, "satio:Aventa/switch1").
+static const uint16_t AC_LIGHT_STEP = 20;
+static uint8_t s_light_last = 3;        // zuletzt eingeschaltete Stufe (Einschalten ohne Stufe)
+// Klimaautomatik des CP Plus (AUTO bei ACC = ON im Servicemenue), seit 0.2.41, Beta. 0x37 Status (18 Byte), 0x36 Befehl
+// (12 Byte = Status ohne Byte 4-5, Format einer originalen iNet Box). Soll 18-25 °C, 0 = AUTO aus. Die Heizungsfelder
+// (Energie, Elektrostufen, Boiler-Soll) gehen so mit, wie die Heizung sie gerade hat – sonst wuerde der Befehl eine
+// Heizungsaenderung zuruecknehmen (nach havanti/esphome-truma, GPL – nur nachgelesen).
+struct AcAuto {
+  uint8_t mix_a = 0, u1 = 0, mix_b = 0, u3 = 0;
+  uint16_t target = 0, el_a = 0, water_t = 0, el_b = 0, cur_room = 0, cur_water = 0;
+};
+static AcAuto s_aa;
+static bool s_has_aa = false, s_aa_pending = false;
+static uint32_t s_aa_ms = 0;
+static uint16_t s_aa_cmd = 0, s_aa_last = 0;   // Soll fuer den Befehl, zuletzt eingeschaltetes Soll
 // Zeitschaltung (0x3D Status 24 Byte, 0x3C Befehl 17 Byte): die ersten 12 Byte wie der Heizungsbefehl, dann an/aus,
 // Start Min/Std, Stopp Min/Std (nach havanti/esphome-truma, GPL – nur nachgelesen)
 struct TimerFrame {
@@ -262,6 +279,16 @@ static void handle_buffer(const uint8_t *p, size_t n) {
     s_ac = a;
     s_has_ac = true;
     s_ac_ms = millis();
+  } else if (type == T_ACAUTO && len >= 18) {
+    AcAuto a;
+    a.mix_a = d[0]; a.u1 = d[1]; a.mix_b = d[2]; a.u3 = d[3];
+    a.target = u16(d + 6); a.el_a = u16(d + 8); a.water_t = u16(d + 10); a.el_b = u16(d + 12);
+    a.cur_room = u16(d + 14); a.cur_water = u16(d + 16);
+    changed = !s_has_aa || memcmp(&a, &s_aa, sizeof(a)) != 0;
+    s_aa = a;
+    s_has_aa = true;
+    s_aa_ms = millis();
+    if (a.target) s_aa_last = a.target;
   } else if (type == T_TIMER && len >= 24) {
     TimerFrame t;
     memcpy(t.heat, d, 12);
@@ -300,8 +327,15 @@ static void handle_ba() {
   portENTER_CRITICAL(&s_mux);
   bool inited = s_inited, cmd = s_cmd_pending, clk = s_clock_pending;
   HeaterCmd c = s_cmd;
-  bool ac = false, tm = false;
+  bool ac = false, tm = false, aa = false;
   AcStatus a = s_ac_cmd;
+  AcAuto au = s_aa;
+  au.target = s_aa_cmd;
+  if (s_cmd_pending || s_cmd_sent_ms) {   // Heizungsfelder wie die Heizung sie bekommt
+    au.mix_a = s_cmd.mix_a; au.mix_b = s_cmd.mix_b; au.el_a = s_cmd.el_a; au.water_t = s_cmd.water_t; au.el_b = s_cmd.el_b;
+  } else if (s_has_st) {
+    au.mix_a = s_st.mix_a; au.mix_b = s_st.mix_b; au.el_a = s_st.el_a; au.water_t = s_st.water_t; au.el_b = s_st.el_b;
+  }
   TimerFrame tf = s_tm_cmd;
   uint16_t water_t = s_has_st ? (s_cmd_pending ? s_cmd.water_t : s_st.water_t) : s_ac.water_t;
   if (inited && cmd) {
@@ -313,6 +347,9 @@ static void handle_ba() {
   } else if (inited && s_ac_pending) {
     s_ac_pending = false;
     ac = true;
+  } else if (inited && s_aa_pending) {
+    s_aa_pending = false;
+    aa = true;
   } else if (inited && clk) {
     s_clock_pending = false;
   }
@@ -321,6 +358,17 @@ static void handle_ba() {
     memcpy(data, tf.heat, 12);
     data[12] = tf.active; data[13] = tf.start_m; data[14] = tf.start_h; data[15] = tf.stop_m; data[16] = tf.stop_h;
     send_buffer(T_TIMER_W, data, 17);
+    s_ver++;
+    return;
+  }
+  if (aa) {   // Klimaautomatik: 12 Byte
+    memset(data, 0, 12);
+    data[0] = au.mix_a; data[1] = au.u1; data[2] = au.mix_b; data[3] = au.u3;
+    put16(data + 4, au.target);
+    put16(data + 6, au.el_a);
+    put16(data + 8, au.water_t);
+    put16(data + 10, au.el_b);
+    send_buffer(T_ACAUTO_W, data, 12);
     s_ver++;
     return;
   }
@@ -425,7 +473,7 @@ static const uint32_t INIT_RETRY_MS = 20000;
 // (Issue #5). Ein CP Plus C3 mit schlafendem Bedienteil uebersieht ein einzelnes "ja" und braucht fuer Geraeteliste und
 // Status etwa 13 s (seit 0.2.28, nach havanti/esphome-truma).
 static bool want_ba() {
-  if (s_inited) return s_cmd_pending || s_clock_pending || s_ac_pending || s_tm_pending;
+  if (s_inited) return s_cmd_pending || s_clock_pending || s_ac_pending || s_tm_pending || s_aa_pending;
   return !s_init_req_ms || millis() - s_init_req_ms >= INIT_RETRY_MS;
 }
 
@@ -602,8 +650,11 @@ static void ac_set_fan(uint8_t idx) {
   AcStatus a;
   if (idx < 5 && ac_prepare(a)) {
     a.vent = AC_FAN_CODE[idx];
-    if (a.mode == 0x07) a.vent = 0x77;                    // Auto-Modus: Luefter immer Auto
-    else if (a.vent == 0x77 && a.mode != 0) a.vent = 0x71; // Luefter Auto nur im Auto-Modus
+    // wie die Truma-App (nach havanti/esphome-truma): Luefter Auto = Auto-Modus; bei ausgeschalteter Anlage schaltet
+    // eine Luefterstufe "Lueften" ein; im Auto-Modus wechselt eine feste Stufe auf "Kuehlen"
+    if (a.vent == 0x77) a.mode = 0x07;
+    else if (a.mode == 0) a.mode = 0x04;
+    else if (a.mode == 0x07) a.mode = 0x05;
     if (!a.target) a.target = temp_code(22);
     s_ac_cmd = a;
     s_ac_pending = true;
@@ -612,6 +663,108 @@ static void ac_set_fan(uint8_t idx) {
   s_ver++;
 }
 
+// ---- Klimaautomatik des CP Plus als eigene Klima-Kachel (nur, wenn das CP Plus sie meldet)
+static const char *const AA_MODES[1] = {"Auto"};
+static bool aa_get(TrumaHeatInfo &o) {
+  if (!s_running || cpplus_is_combi()) return false;
+  portENTER_CRITICAL(&s_mux);
+  bool has = s_has_aa, pending = s_aa_pending;
+  AcAuto a = s_aa;
+  uint16_t t = pending ? s_aa_cmd : a.target, last = s_aa_last;
+  uint32_t ms = s_aa_ms;
+  portEXIT_CRITICAL(&s_mux);
+  if (!has) return false;
+  o = TrumaHeatInfo();
+  o.key = CPPLUS_ACC_KEY;
+  o.source = "Truma Klimaautomatik (CP Plus)";
+  o.aircon = true;
+  o.has_water = false;
+  o.energy_style = HES_NONE;
+  o.energy_writable = false;
+  o.mode_count = 1;
+  o.mode_names[0] = AA_MODES[0];
+  o.has = true;
+  o.connected = millis() - ms < 60000;
+  o.heat_on = t != 0;
+  o.room_target = temp_of(t ? t : (last ? last : temp_code(22)));
+  o.room_actual = temp_of(a.cur_room);
+  o.running = o.heat_on;
+  o.busy = pending;
+  o.age_s = (int32_t)((millis() - ms) / 1000);
+  o.status = "OK";
+  return true;
+}
+static void aa_set_heat(bool on, float t, uint8_t) {
+  float c = isnan(t) ? 22 : t < 18 ? 18 : t > 25 ? 25 : roundf(t);   // ganze Grad, sonst schaltet das CP Plus AUTO aus
+  portENTER_CRITICAL(&s_mux);
+  if (s_has_aa) {
+    s_aa_cmd = on ? temp_code(c) : 0;
+    s_aa_pending = true;
+  }
+  portEXIT_CRITICAL(&s_mux);
+  s_ver++;
+}
+static const HeatExt AA_EXT = {CPPLUS_ACC_KEY, "Truma", "LIN", aa_get, ac_version, aa_set_heat, nullptr, nullptr, nullptr,
+                               nullptr};
+
+// ---- Licht der Aventa als dimmbare Kachel: Stufe 1..5 = 20..100 %
+static std::vector<SatPoint> light_points() {
+  std::vector<SatPoint> r;
+  if (!s_running || cpplus_is_combi()) return r;
+  portENTER_CRITICAL(&s_mux);
+  bool has = s_has_ac;
+  AcStatus a = s_ac_pending ? s_ac_cmd : s_ac;
+  uint32_t ms = s_ac_ms;
+  uint8_t last = s_light_last;
+  portEXIT_CRITICAL(&s_mux);
+  if (!has) return r;
+  int lvl = (a.light + AC_LIGHT_STEP / 2) / AC_LIGHT_STEP;
+  if (lvl > 5) lvl = 5;
+  SatPoint p;
+  p.kind = SP_SWITCH;
+  p.idx = 1;
+  p.id = "switch1";
+  p.name = "Aventa-Licht";
+  p.cls = SC_BINARY;
+  p.ok = millis() - ms < 60000;
+  p.on = lvl > 0;
+  p.value = lvl;
+  p.bri = (int8_t)((lvl ? lvl : last) * 20);
+  p.age_s = (int32_t)((millis() - ms) / 1000);
+  r.push_back(p);
+  return r;
+}
+static bool light_set(uint8_t lvl, std::string *err) {
+  bool ok = false;
+  portENTER_CRITICAL(&s_mux);
+  AcStatus a;
+  if (ac_prepare(a)) {
+    if (lvl > 5) lvl = 5;
+    if (lvl) s_light_last = lvl;
+    a.light = lvl * AC_LIGHT_STEP;
+    uint8_t v = a.vent;   // Befehl braucht eine gueltige Luefterstufe (aus: 0xFF)
+    if (v < 0x71 || (v > 0x74 && v != 0x77)) a.vent = a.mode == 0x07 ? 0x77 : 0x71;
+    if (!a.target) a.target = temp_code(22);
+    s_ac_cmd = a;
+    s_ac_pending = true;
+    ok = true;
+  }
+  portEXIT_CRITICAL(&s_mux);
+  if (!ok && err) *err = tr("Klimaanlage meldet sich nicht.");
+  s_ver++;
+  return ok;
+}
+static bool light_sw(uint8_t idx, bool on, std::string *err) {
+  if (idx != 1) return false;
+  return light_set(on ? s_light_last : 0, err);
+}
+static bool light_dim(uint8_t idx, int pct, std::string *err) {
+  if (idx != 1) return false;
+  int lvl = (pct + 10) / 20;
+  return light_set((uint8_t)(lvl < 1 ? 1 : lvl > 5 ? 5 : lvl), err);
+}
+static const PtExt LIGHT_EXT = {"Aventa", "Truma Aventa (CP Plus)", light_points, ac_version, light_sw, light_dim};
+
 static const HeatExt AC_EXT = {CPPLUS_AC_KEY, "Truma", "LIN", ac_get, ac_version, ac_set_heat, nullptr, nullptr, nullptr,
                                ac_set_fan};
 
@@ -619,6 +772,8 @@ static const HeatExt AC_EXT = {CPPLUS_AC_KEY, "Truma", "LIN", ac_get, ac_version
 bool cpplus_start(int uart, int rx, int tx, int en) {
   cpplus_stop();
   heat_ext_add(&AC_EXT);   // Klimaanlage erscheint nur, wenn das CP Plus eine meldet
+  heat_ext_add(&AA_EXT);   // Klimaautomatik nur, wenn das CP Plus ihren Status schickt
+  pt_ext_add(&LIGHT_EXT);  // Aventa-Licht nur mit Klimaanlage
   LIN_UART = (uart_port_t)uart;
   if (en >= 0) {
     gpio_reset_pin((gpio_num_t)en);
@@ -679,6 +834,8 @@ void cpplus_stop() {
   s_ac_pending = false;
   s_has_tm = false;
   s_tm_pending = false;
+  s_has_aa = false;
+  s_aa_pending = false;
   portEXIT_CRITICAL(&s_mux);
   s_q_head = s_q_n = 0;
   s_rx_need = 0;

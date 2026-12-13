@@ -114,6 +114,14 @@ Which pins on the panel:
   its own tile (snowflake). Tapping: A/C on/off, mode **ventilate / cool / heat / auto**, target 16–31 °C (whole
   degrees), fan **low / medium / high / night / auto** (always auto in auto mode). The hot water stays as it is. No
   extra cable – same LIN wire. The air conditioner must be registered on the CP Plus (PR SET → Init).
+  - *From 0.2.41:* choosing a fan level while the A/C is off switches on **ventilate**; fan "auto" switches on auto mode
+    (like the Truma app).
+  - **Aventa light** *(from 0.2.41, beta)*: dimmable tile "Aventa-Licht" (level 1–5 = 20–100 %), also in rules.
+  - **CP Plus auto climate** *(from 0.2.41, beta)*: with **ACC = ON** in the CP Plus service menu, the CP Plus controls
+    heating and A/C itself ("AUTO"). If the CP Plus reports it, the extra tile **"Truma auto climate (CP Plus)"**
+    appears: on/off and target **18–25 °C**.
+  - Heater and A/C both go through the CP Plus – the panel works **as an iNet Box**. So: **no real iNet Box at the
+    same time** on the LIN bus (both would answer). With **Combi direct** (panel replaces the CP Plus) there is no A/C.
 - **Timer** *(since 0.2.28, beta)*: in the web interface under **Gas/Heating → CP Plus** switch the CP Plus timer on
   and off: start, stop, room temperature (or off), level Eco/High/Boost and hot water. The CP Plus then heats every day
   in this period. Its clock must be right for that.
