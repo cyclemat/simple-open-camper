@@ -124,6 +124,8 @@ Welche Pins am Panel:
   - Heizung und Klimaanlage laufen beide über das CP Plus – das Panel arbeitet dabei **als iNet Box**. Deshalb:
     **keine echte iNet Box gleichzeitig** am LIN-Bus (beide würden antworten). Bei **Combi direkt** (Panel ersetzt das
     CP Plus) gibt es keine Klimaanlage.
+  - **Aventa ohne CP Plus?** Dafür fehlt noch die Sprache zwischen CP Plus und Aventa. Wer eine Aventa am CP Plus hat,
+    kann mit dem [LIN-Mitschnitt-Assistenten](Truma-LIN-Mitschnitt) helfen, sie zu entschlüsseln *(ab 0.2.41)*.
 - **Zeitschaltung** *(seit 0.2.28, Beta)*: In der Weboberfläche unter **Gas/Heizung → CP Plus** die Zeitschaltung
   des CP Plus ein- und ausschalten: Start, Stopp, Raumtemperatur (oder aus), Stufe Eco/Hoch/Boost und Boiler. Das CP Plus
   heizt dann jeden Tag in diesem Zeitraum. Dafür muss seine Uhr stimmen.

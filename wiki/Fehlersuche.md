@@ -74,6 +74,7 @@ Dateien danach in `panel/logs` und lassen sich am PC lesen.
 | `lcd`, `lcd takt 14`, `lcd puffer 20`, `lcd sync pclk 0`, `lcd speichern`, `lcd zurück` | ESP32-S3-Panels (Waveshare, CrowPanel S3): Display-Timing ansehen und ohne neue Firmware ändern – der Pixeltakt wirkt sofort, Puffer und Flanken nach `lcd speichern` und Neustart; `lcd zurück` stellt die Vorgaben wieder her |
 | `c6update`, `c6datei` | P4: Funkchip aus dem Internet bzw. von der SD-Karte aktualisieren |
 | `screenshot` | Bildschirmfoto senden – abholen mit `tools/screenshot.py`, siehe [Werkzeuge](Werkzeuge) (ab 0.2.30) |
+| `lin`, `lin assistent`, `lin mitschnitt`, `lin stop` | Truma CP Plus am LIN-Bus: Mitschnitt des Busses, siehe [LIN-Mitschnitt](Truma-LIN-Mitschnitt) (ab 0.2.41) |
 | `zb …` | P4 mit Zigbee-Modul: Zigbee-Diagnose (`zb`, `zb list`, `zb diag` …) |
 | `webpw` | Passwort der Weboberfläche auf `panelsat` zurücksetzen |
 | `reboot` (`neustart`) | Neustart |

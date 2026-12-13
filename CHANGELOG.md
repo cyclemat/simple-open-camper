@@ -14,6 +14,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   havanti/esphome-truma)*: dimmbare Kachel „Aventa-Licht“ (Stufe 1–5) und – wenn das CP Plus sie meldet (ACC = ON) –
   die Kachel „Truma Klimaautomatik (CP Plus)“ mit Soll 18–25 °C. Heizung und Klimaanlage gemeinsam über dasselbe
   CP Plus (Panel als iNet Box).
+- 🔍 **LIN-Mitschnitt-Assistent** *(Beta, an keinem Bus getestet)*: serieller Befehl `lin assistent` führt Schritt für
+  Schritt durch die Aventa-Einstellungen am CP Plus (je Schritt `1` + Enter) und zeigt, welche Bytes sich auf dem Bus
+  ändern – damit wir die Sprache CP Plus ↔ Aventa entschlüsseln können (Ziel: Aventa auch ohne CP Plus). Dazu
+  `lin`, `lin mitschnitt`, `lin stop`. Hört nur zu, Speicher nur während des Mitschnitts. Wiki-Seite
+  „Truma LIN-Mitschnitt“ mit Anleitung zum Einsenden.
 
 **Verbessert**
 - ❄️ **Aventa-Lüfter wie in der Truma-App**: Lüfterstufe bei ausgeschalteter Klimaanlage schaltet „Lüften“ ein,

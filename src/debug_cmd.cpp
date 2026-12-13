@@ -36,6 +36,7 @@
 #include "web_server.h"
 #include "board_crowpanel146.h"
 #include "bms.h"         // Befehl "renogy scan" (ohne Akkus leere Ersatzfunktion)
+#include "lin_sniff.h"   // LIN-Mitschnitt, Befehl "lin" (nur Panels mit CP Plus)
 #include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
 #if defined(BOARD_P4) && BOARD_P4
 // P4: WLAN und Bluetooth laufen im ESP32-C6 (ESP-Hosted). Dessen Firmware laesst sich vom P4 aus aktualisieren:
@@ -633,6 +634,10 @@ static void run(const char *cmd) {
     inetbox_debug_fan((uint16_t)atoi(cmd + 12));
   } else if (!strcmp(cmd, "inetbox")) {   // Truma iNet Box: alle Werte der Box roh (z. B. Lueften suchen)
     inetbox_debug();
+#if WITH_LIN_SNIFF
+  } else if (!strcmp(cmd, "lin") || !strncmp(cmd, "lin ", 4)) {   // LIN-Mitschnitt am CP Plus (lin_sniff.h)
+    lin_sniff_cmd(cmd + 3);
+#endif
   } else if (!strcmp(cmd, "renogy scan")) {   // Renogy: Registerbereiche roh ins Debug-Log (Powerstation zuordnen)
     bms_renogy_scan();
 #if WITH_WIFI2
@@ -654,6 +659,9 @@ static void run(const char *cmd) {
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
+#if WITH_LIN_SNIFF
+    log_printf("LIN-Bus (CP Plus): lin, lin assistent [still] [alles], lin mitschnitt [still] [alles], lin stop\n");
+#endif
     if (WITH_BMS) log_printf("Renogy: renogy scan (Register des verbundenen Renogy-Geraets roh ins Log)\n");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28
     log_printf("Display: lcd (Stand), lcd takt 14, lcd puffer 20, lcd sync pclk 0, lcd speichern, lcd zurueck\n");
@@ -672,6 +680,9 @@ static void feed(char c) {
       s_line[s_len] = 0;
       s_raw[s_len] = 0;
       s_len = 0;
+#if WITH_LIN_SNIFF
+      if (lin_sniff_line(s_line)) return;   // Antwort an den Mitschnitt-Assistenten (0..3)
+#endif
       run(s_line);
     }
   } else if (s_len < sizeof(s_line) - 1 && (uint8_t)c >= ' ') {
@@ -693,6 +704,9 @@ void debug_poll() {
     feed((char)Serial.read());
   }   // UART0 (Stiftleiste / USB-Seriell-Wandler)
   wifi_scan_poll();
+#if WITH_LIN_SNIFF
+  lin_sniff_poll();
+#endif
   // Debug-Log an: einmal gut 60 s nach dem Start (WLAN, MQTT, Bluetooth laufen dann) Startschritte und Tasks ins Log –
   // zeigt ohne serielles Kabel, wohin der interne RAM geht (Issue #9). Spaeter eingeschaltet: einmal danach.
   static bool s_mem_done = false, s_was_on = false;

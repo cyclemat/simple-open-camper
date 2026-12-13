@@ -31,6 +31,7 @@ static inline bool cpplus_is_combi() { return WITH_TRUMA_COMBI && lin_dev() == L
 bool cpplus_start(int uart, int rx, int tx, int en);   // von lin_heat.cpp
 void cpplus_stop();
 uint32_t cpplus_version();
+bool cpplus_lin_running();                             // CP-Plus-Modus (iNet Box) laeuft am LIN-Bus
 bool cpplus_get(TrumaHeatInfo &out);
 
 // Befehle – sie gelten, sobald das CP Plus den naechsten Statuspuffer abholt (meist innerhalb weniger Sekunden)

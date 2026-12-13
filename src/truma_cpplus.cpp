@@ -15,6 +15,12 @@
 #if !PANEL_SATELLITE
 #include "pt_ext.h"     // Licht der Aventa als dimmbare Kachel
 #endif
+#include "lin_sniff.h"  // LIN-Mitschnitt (serieller Befehl "lin")
+#if WITH_LIN_SNIFF
+#define LIN_QUIET g_lin_quiet
+#else
+#define LIN_QUIET false
+#endif
 
 #if !WITH_TRUMA_CPPLUS
 bool cpplus_start(int, int, int, int) { return false; }
@@ -28,6 +34,7 @@ void cpplus_set_energy(TrumaEnergy, uint16_t) {}
 void cpplus_sync_clock() {}
 bool cpplus_timer_get(CpTimer &) { return false; }
 void cpplus_timer_set(const CpTimer &) {}
+bool cpplus_lin_running() { return false; }
 #else
 
 #include <Arduino.h>
@@ -522,6 +529,9 @@ static void lin_task(void *) {
       st = S_BREAK;
       continue;
     }
+#if WITH_LIN_SNIFF
+    if (g_lin_sniff) lin_sniff_byte(b, now);   // alles, was auf dem Bus liegt (auch unsere eigenen Antworten)
+#endif
     if (s_echo_left > 0) {
       if (now < s_echo_until) {
         s_echo_left--;
@@ -544,14 +554,14 @@ static void lin_task(void *) {
         if (pid_of(b) != b) { st = S_BREAK; break; }
         pid = b;
         id = b & 0x3F;
-        if (id == 0x18) {
+        if (id == 0x18 && !LIN_QUIET) {   // LIN_QUIET: Mitschnitt "still", Panel antwortet nicht
           s_alive_ms = millis();
           uint8_t d[8];
           memset(d, 0xFF, 8);
           d[0] = want_ba() ? 0xFF : 0xFE;
           lin_answer(d, pid, true);
           st = S_BREAK;
-        } else if (id == 0x3D && s_q_n) {
+        } else if (id == 0x3D && s_q_n && !LIN_QUIET) {
           lin_answer(s_q[s_q_head], pid, false);
           s_q_head = (s_q_head + 1) % 24;
           s_q_n--;
@@ -850,6 +860,8 @@ void cpplus_stop() {
 }
 
 uint32_t cpplus_version() { return s_ver + combi_version(); }
+
+bool cpplus_lin_running() { return s_running && !cpplus_is_combi(); }
 
 bool cpplus_get(TrumaHeatInfo &o) {
   if (cpplus_is_combi()) return combi_get(o);   // CP-Plus-Ersatz: Panel steuert die Combi direkt

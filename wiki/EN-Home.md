@@ -92,6 +92,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Operation and device list](EN-Heating)
     - [Truma CP Plus on the LIN bus](EN-Truma-CP-Plus-LIN)
     - [Truma Combi direct](EN-Truma-Combi-Direct)
+    - [Truma LIN capture (Aventa)](EN-Truma-LIN-Capture)
     - [Truma iNet Box](EN-Truma-iNet-Box)
     - [Truma iNet X](EN-Truma-iNet-X)
     - [Truma error texts](EN-Truma-Error-Texts)

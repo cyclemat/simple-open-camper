@@ -122,6 +122,8 @@ Which pins on the panel:
     appears: on/off and target **18–25 °C**.
   - Heater and A/C both go through the CP Plus – the panel works **as an iNet Box**. So: **no real iNet Box at the
     same time** on the LIN bus (both would answer). With **Combi direct** (panel replaces the CP Plus) there is no A/C.
+  - **Aventa without a CP Plus?** The language between CP Plus and Aventa is still missing. If you have an Aventa on a
+    CP Plus, you can help decode it with the [LIN capture assistant](EN-Truma-LIN-Capture) *(from 0.2.41)*.
 - **Timer** *(since 0.2.28, beta)*: in the web interface under **Gas/Heating → CP Plus** switch the CP Plus timer on
   and off: start, stop, room temperature (or off), level Eco/High/Boost and hot water. The CP Plus then heats every day
   in this period. Its clock must be right for that.

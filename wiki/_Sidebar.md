@@ -55,6 +55,7 @@
     - [Bedienung und Geräteliste](Heizung)
     - [Truma CP Plus am LIN-Bus](Truma-CP-Plus-LIN)
     - [Truma Combi direkt](Truma-Combi-direkt)
+    - [Truma LIN-Mitschnitt (Aventa)](Truma-LIN-Mitschnitt)
     - [Truma iNet Box](Truma-iNet-Box)
     - [Truma iNet X](Truma-iNet-X)
     - [Truma-Fehlertexte](Truma-Fehlertexte)

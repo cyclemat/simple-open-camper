@@ -94,6 +94,7 @@ restart), `log zeigen` prints the last 8 KB, `log aus` switches it off again. Wi
 | `lcd`, `lcd takt 14`, `lcd puffer 20`, `lcd sync pclk 0`, `lcd speichern`, `lcd zurück` | ESP32-S3 panels (Waveshare, CrowPanel S3): show the display timing and change it without new firmware – the pixel clock applies at once, buffer and edges after `lcd speichern` and a restart; `lcd zurück` restores the defaults |
 | `c6update`, `c6datei` | P4: update the radio chip from the internet or from the SD card |
 | `screenshot` | send a screenshot – fetch it with `tools/screenshot.py`, see [Tools](EN-Tools) (from 0.2.30) |
+| `lin`, `lin assistent`, `lin mitschnitt`, `lin stop` | Truma CP Plus on the LIN bus: bus capture, see [LIN capture](EN-Truma-LIN-Capture) (from 0.2.41) |
 | `zb …` | P4 with Zigbee module: Zigbee diagnostics (`zb`, `zb list`, `zb diag` …) |
 | `webpw` | reset the web interface password to `panelsat` |
 | `reboot` (`neustart`) | restart |
