@@ -22,6 +22,19 @@
    /*SDA*/ 45, /*SCL*/ 46, /*INT*/ 42, /*RST*/ 40, /*C6 CLK*/ 18, /*CMD*/ 19, D0, D1, D2, D3, /*C6 RST*/ 32, \
    /*SD CMD*/ 44, /*CLK*/ 43, /*D0*/ 39}
 
+// Hochkant-Fassung desselben Panels (Beta, ungetestet): das Panel ist quer eingebaut (1024x600), die Oberflaeche laeuft
+// aber senkrecht (600x1024) und wird per rot=90/270 gedreht auf das Panel geschrieben (gleiche Dreh-Engine wie beim
+// Guition JC8012). Der Touch (GT911) wird in board_p4_hw.cpp per rot_point mitgedreht. Eigene Firmware noetig, weil die
+// Bildschirmmasse (LCD_H_RES/LCD_V_RES) fest in der Firmware stehen -> Umgebung crowpanel-p4-hoch (-DP4_LCD_W=600
+// -DP4_LCD_H=1024). ROT = 90 (Modul-Steckplatz oben) bzw. 270 (umgedreht), im Menue "Info -> Board" umstellbar.
+#define CROWPANEL7R(ID, NAME, D0, D1, D2, D3, ROT)                                                        \
+  {ID, NAME, P4_LCD_EK79007, 1024, 600, 2, 1000, 55.5f, 70, 160, 160, 10, 23, 21, /*lcd_rst*/ 41,         \
+   /*LDO MIPI*/ 3, 2500, /*LDO aux*/ 4, 3300, /*bl_pwm*/ 31, /*bl_power*/ -1, false, P4_TOUCH_GT911,       \
+   /*SDA*/ 45, /*SCL*/ 46, /*INT*/ 42, /*RST*/ 40, /*C6 CLK*/ 18, /*CMD*/ 19, D0, D1, D2, D3, /*C6 RST*/ 32, \
+   /*SD CMD*/ 44, /*CLK*/ 43, /*D0*/ 39, /*rgb*/ nullptr, /*stc8*/ false, /*no_vbat*/ false,               \
+   /*bl_invert*/ false, /*bl_hz*/ 0, /*init*/ nullptr, /*init_len*/ 0, /*touch_mx*/ false,                 \
+   /*touch_my*/ false, /*c6_sdio_khz*/ 0, /*rot*/ ROT}
+
 // ---------------------------------------------------------------- ELECROW CrowPanel Advanced 5" (Beta, ungetestet)
 // ESP32-P4NRW32 + ESP32-C6, 800x480 IPS, paralleles 16-Bit-RGB565 (kein MIPI-DSI), Touch GT911.
 // Quelle: Elecrow-RD/-CrowPanel-Advanced-5inch-ESP32-P4-HMI-AI-Display-800x480-IPS-Touch-Screen (ohne Lizenz – nur
@@ -245,6 +258,13 @@ const P4BoardDef P4_BOARDS[] = {
     GUITION8012("guition-jc8012-v1", "Guition JC8012P4A1 10,1\" (V1)", 1000, 60.0f, 8, JD9365_JC8012_V1, true),
     GUITION8012("guition-jc8012-v2", "Guition JC8012P4A1 10,1\" (V2)", 1500, 70.0f, 10, JD9365_JC8012_V2, false),
     WAVESHARE_P4_WIFI6("waveshare-p4-wifi6", "Waveshare ESP32-P4-WIFI6 (ohne Display)"),
+    // Hochkant (nur Firmware crowpanel-p4-hoch, 600x1024): rot=90 (Steckplatz oben) bzw. 270 (umgedreht)
+    CROWPANEL7R("crowpanel7-v12-hoch", "ELECROW CrowPanel Advanced 7\" (Hochkant)", 17, 16, 15, 14, 90),
+    CROWPANEL7R("crowpanel9-v12-hoch", "ELECROW CrowPanel Advanced 9\" (Hochkant)", 17, 16, 15, 14, 90),
+    CROWPANEL7R("crowpanel10-v12-hoch", "ELECROW CrowPanel Advanced 10.1\" (Hochkant)", 17, 16, 15, 14, 90),
+    CROWPANEL7R("crowpanel7-v12-hoch270", "ELECROW CrowPanel Advanced 7\" (Hochkant, umgedreht)", 17, 16, 15, 14, 270),
+    CROWPANEL7R("crowpanel9-v12-hoch270", "ELECROW CrowPanel Advanced 9\" (Hochkant, umgedreht)", 17, 16, 15, 14, 270),
+    CROWPANEL7R("crowpanel10-v12-hoch270", "ELECROW CrowPanel Advanced 10.1\" (Hochkant, umgedreht)", 17, 16, 15, 14, 270),
     // Weitere P4-Boards hier anfuegen (gleiche Chip-Revision -> kein Framework-Neubau noetig)
 };
 const size_t P4_BOARD_COUNT = sizeof(P4_BOARDS) / sizeof(P4_BOARDS[0]);

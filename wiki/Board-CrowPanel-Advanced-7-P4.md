@@ -110,6 +110,9 @@ Pin-Nummern wie im Schaltplan (ungerade Reihe / gerade Reihe); maßgeblich ist d
 
 ## Besonderheiten
 
+- **Senkrechter Einbau (Hochformat)** *(Beta, ab 0.2.41)*: Für ein hochkant montiertes Panel gibt es eine eigene
+  Firmware „CrowPanel P4 7"/9"/10,1" Hochkant“ im Online-Flasher (Oberfläche 600 × 1024). Details:
+  [Anzeige → Hochformat](Anzeige#-hochformat-hochkant--nur-crowpanel-p4-beta-ab-0241).
 - Der Funkchip C6 braucht ggf. ein Firmware-Update: Editor → Einstellungen → Info, Knopf „Funkmodul aktualisieren“,
   oder serieller Befehl `c6update`.
 - Frühe P4-Chips (Revision v1.x) rechnen Bluetooth-Kopplungen mit dem Hardware-ECC falsch – die Firmware rechnet diese

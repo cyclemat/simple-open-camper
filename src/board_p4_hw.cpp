@@ -320,6 +320,9 @@ static void touch_init() {
     return;
   }
   uint8_t id[4] = {0}, res[4] = {0};
+  // Vorgabe = Panel-Aufloesung (wichtig fuer gedrehte Panels, falls die GT911-Konfig nicht gelesen werden kann)
+  s_gt_xmax = B->h_res;
+  s_gt_ymax = B->v_res;
   gt_read(0x8140, id, 4);
   if (gt_read(0x8048, res, 4)) {
     uint16_t xm = res[0] | (res[1] << 8), ym = res[2] | (res[3] << 8);
@@ -487,12 +490,16 @@ static bool touch_read(int16_t *x, int16_t *y) {
     if (gt_read(0x814F, p, k * 8)) {
       for (uint8_t i = 0; i < k; i++) {
         const uint8_t *q = p + i * 8;
-        int32_t rx = (q[1] | (q[2] << 8)) * LCD_H_RES / s_gt_xmax;
-        int32_t ry = (q[3] | (q[4] << 8)) * LCD_V_RES / s_gt_ymax;
-        s_tx[i] = constrain(rx, 0, LCD_H_RES - 1);
-        s_ty[i] = constrain(ry, 0, LCD_V_RES - 1);
-        if (B->touch_mx) s_tx[i] = LCD_H_RES - 1 - s_tx[i];   // z. B. Guition JC1060P470 V1, gelbe Platine
-        if (B->touch_my) s_ty[i] = LCD_V_RES - 1 - s_ty[i];
+        // Rohwerte liegen in Panel-Ausrichtung (0..s_gt_xmax/ymax) -> erst auf Panel-Pixel, dann (bei rot=90/270)
+        // mit rot_point auf die Oberflaeche abbilden. Bei rot=0 ist B->h_res==LCD_H_RES und rot_point die Identitaet,
+        // also unveraendert gegenueber vorher.
+        int32_t px = (int32_t)(q[1] | (q[2] << 8)) * B->h_res / s_gt_xmax;
+        int32_t py = (int32_t)(q[3] | (q[4] << 8)) * B->v_res / s_gt_ymax;
+        px = constrain(px, 0, B->h_res - 1);
+        py = constrain(py, 0, B->v_res - 1);
+        if (B->touch_mx) px = B->h_res - 1 - px;   // z. B. Guition JC1060P470 V1, gelbe Platine
+        if (B->touch_my) py = B->v_res - 1 - py;
+        rot_point(px, py, &s_tx[i], &s_ty[i]);
       }
       s_tn = k;
       lx = s_tx[0];

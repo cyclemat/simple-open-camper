@@ -110,6 +110,9 @@ Pin numbers as in the schematic (odd row / even row); the silkscreen on the boar
 
 ## Notes
 
+- **Upright mounting (portrait)** *(Beta, from 0.2.41)*: for a panel mounted upright there is a separate firmware
+  “CrowPanel P4 7"/9"/10,1" Portrait” in the online flasher (interface 600 × 1024). Details:
+  [Display → Portrait mode](EN-Display#-portrait-mode--crowpanel-p4-only-beta-from-0241).
 - The radio chip C6 may need a firmware update: editor → Settings → Info, button "Funkmodul aktualisieren", or the
   serial command `c6update`.
 - Early P4 chips (revision v1.x) compute Bluetooth pairing keys wrongly with the hardware ECC – the firmware therefore

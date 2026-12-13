@@ -79,6 +79,15 @@ jobs:
             dir: p4-sock32
             envs: crowpanel-p4-5-es crowpanel-p4-5-fr
             artifact: p4-5-b
+          # CrowPanel 7"/9"/10,1" HOCHKANT (senkrecht, 600x1024, rot=90): eigene Firmware, gleiches Framework
+          - name: P4 Hochkant 7"/9"/10,1" (de, en)
+            dir: p4-sock32
+            envs: crowpanel-p4-hoch crowpanel-p4-hoch-en
+            artifact: p4-hoch-a
+          - name: P4 Hochkant 7"/9"/10,1" (es, fr)
+            dir: p4-sock32
+            envs: crowpanel-p4-hoch-es crowpanel-p4-hoch-fr
+            artifact: p4-hoch-b
           - name: Waveshare 4C rund Rev. 1
             dir: p4-sock32
             envs: waveshare-p4-4c-r1 waveshare-p4-4c-r1-en waveshare-p4-4c-r1-es waveshare-p4-4c-r1-fr

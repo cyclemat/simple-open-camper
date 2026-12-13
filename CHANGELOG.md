@@ -6,6 +6,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.41 – in Arbeit
 
 **Neu**
+- 📱 **P4 im Hochformat (Hochkant)** *(Beta, an echter Hardware ungetestet; Wunsch aus Issue #15)*: eigene Firmware
+  „CrowPanel P4 7"/9"/10,1" Hochkant“ im Online-Flasher – für Panels, die senkrecht eingebaut sind. Die Oberfläche
+  läuft im Hochformat (600 × 1024) und wird im Bild um 90° auf das quer verbaute Panel gedreht (gleiche Technik wie
+  beim Guition 10,1"). Steht das Bild auf dem Kopf, im Editor unter Einstellungen → Info → Board auf „umgedreht“
+  stellen; dort auch 9"/10,1" wählbar. Gleiche Speicheraufteilung wie das normale 7" (einmal „Nur Firmware“,
+  Einstellungen bleiben). Der Touch wird mitgedreht (GT911).
 - 📶 **Ausweich-WLAN** *(Beta, ungetestet; Umfrage Issue #14)*: zweites Netz (z. B. mobiler Router) im Editor unter
   Netzwerk. Ist das Camp-WLAN 30 s weg, wechselt das Panel dorthin; zurück geht es von selbst – ohne Dauer-Suche, nur
   kurze gezielte Nachsehen nach 2, 5, 10, 20 und dann alle 30 Minuten. Serieller Befehl `wifi2`. Ab Werk aus, eigenes

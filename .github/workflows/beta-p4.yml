@@ -70,7 +70,11 @@ jobs:
           pio run -d p4-sock32 -e waveshare-p4-wifi6-r1
           mkdir -p dist/wifi6-r1
           cp p4-sock32/.pio/build/waveshare-p4-wifi6-r1/{firmware,bootloader,partitions,firmware.factory}.bin dist/wifi6-r1/ 2>/dev/null || true
-          ls -l dist dist/wifi6-r1
+          # P4 Hochkant (CrowPanel 7"/9"/10,1" senkrecht, 600x1024, rot=90): prueft den Hochkant-Teil mit
+          pio run -d p4-sock32 -e crowpanel-p4-hoch
+          mkdir -p dist/hoch
+          cp p4-sock32/.pio/build/crowpanel-p4-hoch/{firmware,bootloader,partitions,firmware.factory}.bin dist/hoch/ 2>/dev/null || true
+          ls -l dist dist/wifi6-r1 dist/hoch
 
       - uses: actions/upload-artifact@v6
         with:
