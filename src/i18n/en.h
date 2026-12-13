@@ -586,6 +586,7 @@
 {"Zugang abgelehnt – Passwort prüfen", "Access denied – check the password"},  // src/cerbo.cpp:567
 {"GX %s nicht erreichbar – MQTT am GX eingeschaltet?", "GX %s not reachable – is MQTT enabled on the GX?"},  // src/cerbo.cpp:570
 {"MQTT-Client konnte nicht starten", "MQTT client could not start"},  // src/cerbo.cpp:626
+{"Zu wenig Speicher – neuer Versuch in 1 min", "Not enough memory – retrying in 1 min"},  // src/cerbo.cpp
 {"Verbinde mit %s …", "Connecting to %s …"},  // src/cerbo.cpp:632
 {"Verbunden, warte auf die Portal-ID des GX …", "Connected, waiting for the GX portal ID …"},  // src/cerbo.cpp:706
 {"Cerbo GX ", "Cerbo GX "},  // src/cerbo.cpp:765

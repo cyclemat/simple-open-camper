@@ -4379,7 +4379,11 @@ void web_start() {
   s_last_req = millis();
   if (s_srv) return;
   httpd_config_t cfg = HTTPD_DEFAULT_CONFIG();
+#if BOARD_P4
   cfg.stack_size = 10240;
+#else
+  cfg.stack_size = 8192;   // S3: interner RAM knapp; gemessen mit offenem Editor max. ~2,5 KB
+#endif
   cfg.max_uri_handlers = 128;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.

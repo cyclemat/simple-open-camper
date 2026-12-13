@@ -451,7 +451,11 @@ static void start_client() {
   cfg.network.timeout_ms = 8000;
   cfg.buffer.size = 4096;
   cfg.buffer.out_size = 2048;
+#if BOARD_P4
   cfg.task.stack_size = 6144;   // gemessen: max. ~2,7 KB benutzt
+#else
+  cfg.task.stack_size = 4608;   // S3: interner RAM knapp (Task-Stacks liegen immer intern); gemessen max. ~2,7 KB
+#endif
   cfg.task.priority = 5;
 
   s_client = esp_mqtt_client_init(&cfg);
@@ -975,7 +979,11 @@ void z2m_begin() {
 #if !SOC_VICTRON_EDITION   // Victron-Edition: kein Zigbee2MQTT – auch keinen alten Zwischenspeicher laden
   load_cache();
 #endif
+#if BOARD_P4
   xTaskCreatePinnedToCore(worker, "z2m", 6144, nullptr, 4, nullptr, 0);   // gemessen: max. ~2,2 KB benutzt
+#else
+  xTaskCreatePinnedToCore(worker, "z2m", 4096, nullptr, 4, nullptr, 0);   // S3: RAM knapp; gemessen max. ~2,2 KB
+#endif
   z2m_restart();
 }
 

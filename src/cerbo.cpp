@@ -9,6 +9,7 @@
 #include <string.h>
 #include <Preferences.h>
 #include "mqtt_client.h"
+#include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "net.h"
@@ -584,6 +585,17 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
 }
 
 // ---------------------------------------------------------------- Client
+static constexpr uint32_t CERBO_MQTT_STACK = 4096;
+static constexpr uint32_t CERBO_RETRY_MS = 60000;   // Neuversuch nach Speichermangel
+static uint32_t s_retry_ms = 0;                     // != 0: Client fehlgeschlagen, ab hier neu versuchen
+
+static void mem_short() {
+  s_retry_ms = millis() | 1;
+  set_status(tr("Zu wenig Speicher – neuer Versuch in 1 min"));
+  log_w("Cerbo: zu wenig interner Speicher fuer den MQTT-Task (groesster Block %u B)",
+        (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
+}
+
 static void stop_client() {
   if (!s_client) return;
   esp_mqtt_client_stop(s_client);
@@ -596,6 +608,12 @@ static void start_client() {
   CerboConfig c = cerbo_config();
   if (c.host.empty()) {
     set_status(tr("Nicht eingerichtet"));
+    return;
+  }
+  // Der MQTT-Task braucht seinen Stack im internen RAM (am S3 oft knapp). Fehlt er, nicht still bei „Verbinde …“
+  // haengen bleiben, sondern melden und spaeter neu versuchen.
+  if (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) < CERBO_MQTT_STACK + 1024) {
+    mem_short();
     return;
   }
   s_c_host = c.host;
@@ -619,15 +637,22 @@ static void start_client() {
   cfg.network.timeout_ms = 20000;   // schwaches WLAN: laengere Funkloecher ueberstehen ("Network timeout while reading")
   cfg.buffer.size = 1024;
   cfg.buffer.out_size = 512;
-  cfg.task.stack_size = 4096;
+  cfg.task.stack_size = CERBO_MQTT_STACK;
   cfg.task.priority = 4;
   s_client = esp_mqtt_client_init(&cfg);
   if (!s_client) {
     set_status(tr("MQTT-Client konnte nicht starten"));
+    s_retry_ms = millis() | 1;
     return;
   }
   esp_mqtt_client_register_event(s_client, MQTT_EVENT_ANY, mqtt_event, nullptr);
-  esp_mqtt_client_start(s_client);
+  if (esp_mqtt_client_start(s_client) != ESP_OK) {   // meist: Task-Stack nicht anlegbar ("Error create mqtt task")
+    esp_mqtt_client_destroy(s_client);
+    s_client = nullptr;
+    mem_short();
+    return;
+  }
+  s_retry_ms = 0;
   char b[96];
   snprintf(b, sizeof(b), tr("Verbinde mit %s …"), s_c_host.c_str());
   set_status(b);
@@ -692,6 +717,8 @@ static void cerbo_task(void *) {
       s_restart = false;
       stop_client();
       start_client();
+    } else if (!s_client && s_retry_ms && net && millis() - s_retry_ms >= CERBO_RETRY_MS) {
+      start_client();   // nach Speichermangel (setzt s_retry_ms bei erneutem Fehlschlag neu)
     }
     if (!s_client || !s_connected) continue;
     uint32_t now = millis();

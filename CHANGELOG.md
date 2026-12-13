@@ -83,6 +83,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 🔥 **CP Plus erkennt die Combi 6 D selbst** *(Beta)*: Ist unter „Heizung am CP Plus“ nichts angegeben, meldet der CP Plus
   aber eine Combi 6 D, zeigt das Panel „Diesel“ statt „Gas“ und bietet das Entkoken an. Gas-Heizungen zeigen es
   weiterhin nicht.
+- 🧠 **S3-Panels: mehr freier interner Speicher** *(Beta, ungetestet)*: Zigbee2MQTT- und Webserver-Task bekommen am S3
+  kleinere Stacks (nach Messung, rund 5,5 KB mehr frei). Anlass: Mit Bluetooth, Zigbee2MQTT und Cerbo GX war der
+  interne RAM voll, und der Cerbo verband nicht mehr. P4 unverändert.
+
+**Behoben**
+- ⚡ **Cerbo GX blieb bei „Verbinde mit …“ hängen** *(Beta, ungetestet)*: Fehlt der interne Speicher für die
+  MQTT-Verbindung, zeigt das Panel jetzt „Zu wenig Speicher – neuer Versuch in 1 min“ und versucht es jede Minute neu.
+  Die automatische GX-Suche wiederholt nach so einem Fehlstart erst nach 10 Minuten.
 
 ## 0.2.40 – 2026-12-13
 
