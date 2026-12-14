@@ -94,10 +94,51 @@ static bool exio_write(uint8_t reg, uint8_t val) {
   return Wire.endTransmission() == 0;
 }
 
+// Der CH32V003 (Waveshare 7B) bestaetigt Schaltbefehle beim Start manchmal, setzt die Ausgaenge aber nicht (Panel
+// bleibt schwarz, obwohl die Firmware zeichnet). Darum die tatsaechlichen Pegel zuruecklesen und bei Abweichung
+// nachschreiben; zusaetzlich prueft ein Waechter alle 5 s (board_init).
+static const uint8_t EXIO_CHK = (1 << EXIO_LCD_VDD) | (1 << EXIO_LCD_RST) | (1 << EXIO_DISP);
+static uint16_t s_exio_fix = 0;     // wie oft nachgeschrieben werden musste
+static int s_exio_last_bad = -1;    // zuletzt gelesener falscher Eingangswert
+static uint8_t s_bl_reg = 0xFF;     // zuletzt geschriebener PWM-Wert (0xFF = noch keiner)
+
+static int exio_read_in() {
+  I2CLock l;
+  Wire.beginTransmission(EXIO_ADDR);
+  Wire.write(EXIO_REG_IN);
+  if (Wire.endTransmission() != 0 || Wire.requestFrom(EXIO_ADDR, 1) != 1) return -1;
+  return Wire.read();
+}
+
+static void exio_restore() {
+  exio_write(EXIO_REG_DIR, 0xFF);
+  if (s_bl_reg != 0xFF) exio_write(EXIO_REG_PWM, s_bl_reg);
+  exio_write(EXIO_REG_OUT, s_exio_out);
+}
+
+// true = Panel-Versorgung, Reset und Licht stehen wie gewollt (oder nicht lesbar)
+static bool exio_verify(const char *wo) {
+  for (int i = 0; i < 5; i++) {
+    delay(3);
+    int in = exio_read_in();
+    if (in < 0 || !((in ^ s_exio_out) & EXIO_CHK)) {
+      if (i) log_w("CH32V003 (%s): nach %d x Nachschreiben ok (0x%02X)", wo, i, in);
+      return true;
+    }
+    s_exio_last_bad = in;
+    s_exio_fix++;
+    if (s_exio_fix <= 20) log_w("CH32V003 (%s): Ausgaenge 0x%02X gewollt, gelesen 0x%02X - schreibe nach", wo, s_exio_out, in);
+    exio_restore();
+    delay(10 * (i + 1));
+  }
+  return false;
+}
+
 static void exio_pin(uint8_t pin, bool level) {
   if (level) s_exio_out |= (1 << pin);
   else s_exio_out &= ~(1 << pin);
   exio_write(EXIO_REG_OUT, s_exio_out);
+  if ((1 << pin) & EXIO_CHK) exio_verify("schalten");
 }
 #endif
 
@@ -168,14 +209,14 @@ static void exio_init() {
   s_exio_out |= (1 << EXIO_LCD_VDD) | (1 << EXIO_LCD_RST);
   exio_write(EXIO_REG_OUT, s_exio_out);
   delay(30);
-  log_i("CH32V003 %s", s_exio_ok ? "gefunden" : "NICHT gefunden");
+  bool ok = s_exio_ok && exio_verify("Start");
+  log_i("CH32V003 %s%s", s_exio_ok ? "gefunden" : "NICHT gefunden", s_exio_ok && !ok ? " - Ausgaenge stehen falsch" : "");
 #endif
 }
 
 #if !EXIO_CH422G && !BOARD_EC7S3
 // Serieller Befehl "exio" (Waveshare 7B): Zustand des CH32V003 und Panel/Licht von Hand neu schalten – zum Eingrenzen,
 // wenn das Panel schwarz bleibt, die Firmware aber laeuft
-static uint8_t s_bl_reg = 0xFF;   // zuletzt geschriebener PWM-Wert (0xFF = noch keiner)
 static void backlight_apply(uint8_t pct);
 void board_exio_debug(const char *arg) {
   if (arg && !strcmp(arg, "neu")) {   // Panel-Versorgung aus/an, Reset, Licht neu
@@ -205,13 +246,9 @@ void board_exio_debug(const char *arg) {
     log_printf("exio [neu|licht|reset]\n");
     return;
   }
-  int in = -1;
-  {
-    I2CLock l;
-    Wire.beginTransmission(EXIO_ADDR);
-    Wire.write(EXIO_REG_IN);
-    if (Wire.endTransmission() == 0 && Wire.requestFrom(EXIO_ADDR, 1) == 1) in = Wire.read();
-  }
+  int in = exio_read_in();
+  log_printf("CH32V003: %u x nachgeschrieben (zuletzt falsch gelesen: %s0x%02X)\n", s_exio_fix,
+             s_exio_last_bad < 0 ? "nie " : "", s_exio_last_bad < 0 ? 0 : s_exio_last_bad);
   log_printf("CH32V003: %s, Ausgaenge 0x%02X (Panel-Versorgung %s, Panel-Reset %s, Licht %s, Touch-Reset %s), "
              "PWM %d (klein = hell), Eingaenge %s0x%02X, Akku %.2f V\n",
              s_exio_ok ? "gefunden" : "NICHT gefunden", s_exio_out, (s_exio_out & (1 << EXIO_LCD_VDD)) ? "an" : "AUS",
@@ -760,6 +797,10 @@ bool board_init() {
   s_indev_drv.gesture_limit = 60;
   s_indev_drv.gesture_min_velocity = 4;
   lv_indev_drv_register(&s_indev_drv);
+#if !EXIO_CH422G && !BOARD_EC7S3
+  // Waechter (7B): stehen Panel-Versorgung, Reset und Licht wirklich so wie gewollt? Sonst wiederherstellen.
+  if (s_exio_ok) lv_timer_create([](lv_timer_t *) { exio_verify("Waechter"); }, 5000, nullptr);
+#endif
   ESP_LOGI(TAG, "Display bereit");
   return true;
 }

@@ -15,9 +15,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   meldet jedes S3-Panel beim Start im Log, nach welchem Schritt weniger als 40 KB intern frei sind. Die eigentliche
   Speicherknappheit ist noch nicht behoben (*Beta*, am 4.3B ungetestet).
 - Waveshare 7B: Nach dem Einschalten bleibt das Display ab und zu schwarz, obwohl die Firmware läuft. Das Panel wartet
-  jetzt beim Start auf den Hilfs-Chip (CH32V003) und schaltet die Display-Versorgung einmal aus und wieder an – das
-  allein behebt es noch nicht, die Ursache wird gesucht. Neuer serieller Befehl `exio` (Zustand, `exio neu` /
-  `exio licht` / `exio reset`) zum Eingrenzen (*Beta*).
+  jetzt beim Start auf den Hilfs-Chip (CH32V003). Ursache: Der Chip bestätigt Schaltbefehle beim Start manchmal, setzt
+  Display-Versorgung, Reset oder Hintergrundlicht aber nicht. Die Firmware liest die tatsächlichen Pegel jetzt zurück
+  und schreibt bei Abweichung nach; ein Wächter prüft das zusätzlich alle 5 Sekunden. Neuer serieller Befehl `exio`
+  (Zustand mit Zähler, `exio neu` / `exio licht` / `exio reset`) zum Eingrenzen (*Beta*).
 
 **Verbessert**
 - Satelliten mit Ausweich-WLAN: In der Betriebsart Netzwerk (z. B. Router an Bord) gibt das Panel beim Einrichten

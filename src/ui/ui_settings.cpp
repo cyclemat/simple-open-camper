@@ -65,6 +65,8 @@ static lv_obj_t *s_bl_val = nullptr, *s_dim_val = nullptr;
 static lv_obj_t *s_info[10];
 #if WITH_C6_UPDATE
 static lv_obj_t *s_c6_val = nullptr;   // Info: Zeile "Firmware im Funkchip" (ESP32-C6)
+#endif
+#if WITH_BTMOD_HCI
 static lv_obj_t *s_btm_val = nullptr;  // Info: Zeile "Firmware" des externen BT-Moduls (nur wenn es der Funkteil ist)
 #endif
 static lv_obj_t *s_info_url = nullptr, *s_info_url2 = nullptr;
@@ -96,7 +98,12 @@ static void reset_dynamic() {
   s_info_url = s_info_url2 = nullptr;
   s_dbg_state = nullptr;
   s_ts_val = nullptr;
-  s_c6_val = s_btm_val = nullptr;
+#if WITH_C6_UPDATE
+  s_c6_val = nullptr;
+#endif
+#if WITH_BTMOD_HCI
+  s_btm_val = nullptr;
+#endif
   for (auto &p : s_mqtt_vals) p = nullptr;
   for (auto &p : s_info) p = nullptr;
   s_vic_vals.clear();
