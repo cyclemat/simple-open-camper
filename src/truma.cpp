@@ -429,7 +429,7 @@ std::string truma_ble_status() {
   if (c6f_active()) r += " (C6-Vorfilter " + std::to_string(c6f_count()) + ")";
 #endif
   if (scanning && s_scan_busy) r += " (sparsam)";
-  if (s_wl_broken) r += " (Whitelist abgeschaltet: nichts empfangen)";
+  if (s_wl_broken) r += " (Whitelist abgeschaltet: Geraete kamen nicht durch)";
   if (last_ms && now - last_ms >= 1000) {
     uint32_t dt = now - last_ms;
     r += ", " + std::to_string((uint32_t)((uint64_t)(adv - last_adv) * 60000 / dt)) + " Pakete/min (Victron " +
@@ -676,13 +676,31 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out, bool *s
   if (open_needed || s_wl.empty()) return false;
   bool hw = !s_wl_too_many && !s_wl_no && !s_wl_broken;   // Whitelist im Controller moeglich
   if (!hw && !soft_ok) return false;
-  if (hw && s_wl_active && s_wl_since && now - s_wl_since > WL_DEAD_MS && s_cnt_adv == s_wl_adv0 && s_ble_ready &&
+  if (hw && s_wl_active && s_wl_since && now - s_wl_since > WL_DEAD_MS && s_ble_ready &&
       NimBLEDevice::getScan()->isScanning()) {
-    s_wl_broken = true;
-    log_w("Bluetooth: mit Whitelist seit %u s kein Paket – hoere bis zum Neustart wieder alle Geraete",
-          (unsigned)((now - s_wl_since) / 1000));
-    if (!soft_ok) return false;
-    hw = false;
+    // a) gar kein Paket mehr (Issue #7); b) ein Geraet, das kurz vor dem Einschalten der Whitelist noch sendete, ist seitdem
+    // verstummt, waehrend andere weiter ankommen (Issue #19: Victron "kein Empfang" nach wenigen Minuten, Akku lief weiter)
+    bool dead = s_cnt_adv == s_wl_adv0;
+    char lost[18] = "";
+    if (!dead) {
+      Lock l;
+      for (auto &d : s_wl)
+        if (d.seen && (int32_t)(s_wl_since - d.seen) >= 0 && s_wl_since - d.seen < 60000) {
+          snprintf(lost, sizeof(lost), "%02x:%02x:%02x:%02x:%02x:%02x", d.a[5], d.a[4], d.a[3], d.a[2], d.a[1], d.a[0]);
+          break;
+        }
+    }
+    if (dead || lost[0]) {
+      s_wl_broken = true;
+      if (dead)
+        log_w("Bluetooth: mit Whitelist seit %u s kein Paket – hoere bis zum Neustart wieder alle Geraete",
+              (unsigned)((now - s_wl_since) / 1000));
+      else
+        log_w("Bluetooth: %s seit Start der Whitelist (%u s) nicht mehr gehoert – hoere bis zum Neustart wieder alle Geraete",
+              lost, (unsigned)((now - s_wl_since) / 1000));
+      if (!soft_ok) return false;
+      hw = false;
+    }
   }
   if (s_wl_open_until) {   // offenes Fenster (Lernen nach dem Start, fehlende Geraete)
     if ((int32_t)(now - s_wl_open_until) < 0) return false;

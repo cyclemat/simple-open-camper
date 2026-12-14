@@ -6,6 +6,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.43 – in Arbeit
 
 **Behoben**
+- Victron-Übersicht: Das Orion XS (DC-DC-Lader) stand bei den DC-Verbrauchern, und ein Tippen öffnete kein Fenster
+  (Issue #18). DC-DC-Lader laden die Batterie und stehen jetzt links bei den Ladequellen („Solar + DC-DC“, Leistung
+  zusammengezählt). Jede Zeile (Solarregler, Orion) öffnet beim Antippen ihr eigenes Fenster.
+- Bluetooth: Victron-Geräte meldeten nach wenigen Minuten „kein Empfang“, bis man die Suche startete oder lange
+  wartete (Issue #19). Vermutete Ursache: Die Geräteliste (Whitelist) im Funkchip ließ ihre Pakete nicht mehr durch.
+  Der Wächter merkte das bisher nur, wenn gar nichts mehr ankam. Jetzt schaltet er die Liste bis zum Neustart auch
+  dann ab, wenn ein Gerät verstummt, das kurz vorher noch sendete (*Beta*).
 - Satelliten: Ging das WLAN kurz weg (oder wechselte das Panel-WLAN im Kombi-Modus den Kanal), kamen sie nicht mehr
   ins Netz zurück und blieben in ihrem Einrichtungs-WLAN (Issue #14). Ursache: Fand der Satellit das Netz beim ersten
   Neuversuch nicht („kein Zugangspunkt“), versuchte es die WLAN-Bibliothek nie wieder. Jetzt wählt er sich ohne

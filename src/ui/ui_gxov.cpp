@@ -152,6 +152,7 @@ struct Box {
   lv_obj_t *pill = nullptr, *pill_lbl = nullptr, *fill = nullptr;
   lv_obj_t *stat[3] = {}, *cap[3] = {};
   lv_obj_t *row_n[ROWS] = {}, *row_v[ROWS] = {};
+  std::string row_key[ROWS];   // Detailfenster der einzelnen Zeile (Solarregler, Orion)
   std::string key;   // Detailfenster beim Antippen ("" = keins)
 };
 struct Line {
@@ -180,6 +181,31 @@ struct Data {
   bool ok[B_N] = {};
   std::vector<VictronInfo> mppt, dcdc;
 };
+
+// Leistung einer Zeile: Solarregler PV-Leistung, DC-DC-Lader (Orion) Ausgangsleistung
+float row_w(const VictronInfo &v) {
+  if (v.kind == VIC_SOLAR) return v.pv_w;
+  if (!isnan(v.power_w) && v.power_w != 0) return v.power_w;
+  return !isnan(v.bat_v) && !isnan(v.bat_i) ? v.bat_v * v.bat_i : NAN;
+}
+// Ladequellen links unten: Solarregler und DC-DC-Lader (Orion laedt die Batterie – kein Verbraucher)
+std::vector<VictronInfo> src_rows(const Data &d) {
+  std::vector<VictronInfo> r = d.mppt;
+  r.insert(r.end(), d.dcdc.begin(), d.dcdc.end());
+  return r;
+}
+const char *src_title(const Data &d) {
+  bool sol = d.ok[B_SOLAR], dc = !d.dcdc.empty();
+  return sol && dc ? "Solar + DC-DC" : dc ? "DC-DC-Lader" : "Solar";
+}
+// Summe der Ladeleistung (Solar + DC-DC); NAN = nichts bekannt
+float src_w(const Data &d) {
+  float s = NAN;
+  auto add = [&](float w) { if (!isnan(w)) s = (isnan(s) ? 0 : s) + w; };
+  if (d.ok[B_SOLAR]) add(d.v[B_SOLAR].pv_w);
+  for (auto &v : d.dcdc) add(row_w(v));
+  return s;
+}
 
 int s_view = V_OVERVIEW;   // bleibt ueber Seitenwechsel erhalten (nur RAM)
 std::vector<std::string> s_hide;
@@ -537,6 +563,11 @@ void rows_make(Box &b) {
     b.row_n[r] = mk_label(b.obj, F_SMALL, C_TEXT2, GS(14), y, BW - GS(130));
     b.row_v[r] = ui_label(b.obj, "", F_SMALL, C_TEXT);
     lv_obj_align(b.row_v[r], LV_ALIGN_TOP_RIGHT, -GS(14), y);
+    for (lv_obj_t *o : {b.row_n[r], b.row_v[r]}) {   // Zeile antippen = Fenster dieses Geraets
+      lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_set_ext_click_area(o, GS(8));
+      lv_obj_add_event_cb(o, open_key_cb, LV_EVENT_SHORT_CLICKED, &b.row_key[r]);
+    }
   }
 }
 
@@ -545,18 +576,21 @@ void rows_set(Box &b, const std::vector<VictronInfo> &list, bool solar) {
     bool on = r < (int)list.size();
     if (on) {
       const VictronInfo &v = list[r];
-      float w = solar ? v.pv_w : (!isnan(v.power_w) && v.power_w != 0 ? v.power_w
-                                  : (!isnan(v.bat_v) && !isnan(v.bat_i) ? v.bat_v * v.bat_i : NAN));
+      float w = row_w(v);
+      b.row_key[r] = v.key;
       set_txt(b.row_n[r], v.name);
       set_txt(b.row_v[r], ui_num(w, 0, "W"));
       lv_obj_align(b.row_v[r], LV_ALIGN_TOP_RIGHT, -GS(14), GS(128) + r * GS(28));
       lv_obj_clear_flag(b.row_n[r], LV_OBJ_FLAG_HIDDEN);
       lv_obj_clear_flag(b.row_v[r], LV_OBJ_FLAG_HIDDEN);
     } else {
+      b.row_key[r].clear();
       lv_obj_add_flag(b.row_n[r], LV_OBJ_FLAG_HIDDEN);
       lv_obj_add_flag(b.row_v[r], LV_OBJ_FLAG_HIDDEN);
     }
   }
+  // Kasten ohne eigenes Geraet (z. B. DC-Verbraucher ohne GX, nur ein Orion): Antippen oeffnet das erste Geraet
+  if (b.key.empty() && !list.empty()) b.key = list[0].key;
 }
 
 void pill_set(Box &b, const char *txt, bool accent) {
@@ -654,14 +688,17 @@ void update_overview(const Data &d) {
   {  // Solar
     Box &b = s_box[B_SOLAR];
     const VictronInfo &v = d.v[B_SOLAR];
-    bool ok = d.ok[B_SOLAR];
+    bool ok = d.ok[B_SOLAR], any = ok || !d.dcdc.empty();
+    const VictronInfo *st = ok ? &v : !d.dcdc.empty() ? &d.dcdc[0] : nullptr;   // Zustand: Solar, sonst Orion
+    float w = src_w(d);
     b.key = ok ? v.key : "";
-    set_txt(b.value, ok ? ui_num(v.pv_w, 0, "W") : "–");
-    set_txt(b.sub1, ok && v.state >= 0 ? tr(victron_state_text(v.state)) : "");
+    set_txt(b.title, tr(src_title(d)));
+    set_txt(b.value, any ? ui_num(w, 0, "W") : "–");
+    set_txt(b.sub1, st && st->state >= 0 ? tr(victron_state_text(st->state)) : "");
     set_txt(b.sub2, ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "");
-    rows_set(b, d.mppt, true);
-    dim(b.obj, !ok);
-    line_flow(L_SOLAR, ok && !isnan(v.pv_w) && v.pv_w > 5 ? 1 : 0);
+    rows_set(b, src_rows(d), true);
+    dim(b.obj, !any);
+    line_flow(L_SOLAR, any && !isnan(w) && w > 5 ? 1 : 0);
   }
   {  // Batterie
     Box &b = s_box[B_BATT];
@@ -694,8 +731,8 @@ void update_overview(const Data &d) {
     b.key = ok ? v.key : "";
     set_txt(b.value, ok ? ui_num(v.power_w, 0, "W") : "–");
     set_txt(b.sub1, ok ? va_text(v.bat_v, v.bat_i) : "");
-    rows_set(b, d.dcdc, false);
-    dim(b.obj, !ok && d.dcdc.empty());
+    rows_set(b, {}, false);
+    dim(b.obj, !ok);
     line_flow(L_DC, ok ? sign_of(v.power_w, 5) : 0);
   }
 }
@@ -2410,8 +2447,7 @@ std::string ui_gxov_live_json() {
   auto rows = [&](JsonObject o, const std::vector<VictronInfo> &list, bool solar) {
     for (int r = 0; r < ROWS && r < (int)list.size(); r++) {
       const VictronInfo &v = list[r];
-      float w = solar ? v.pv_w : (!isnan(v.power_w) && v.power_w != 0 ? v.power_w
-                                  : (!isnan(v.bat_v) && !isnan(v.bat_i) ? v.bat_v * v.bat_i : NAN));
+      float w = row_w(v);
       JsonArray a = o["rows"].add<JsonArray>();
       a.add(v.name);
       a.add(ui_num(w, 0, "W"));
@@ -2453,12 +2489,14 @@ std::string ui_gxov_live_json() {
   }
   {  // Solar
     const VictronInfo &v = d.v[B_SOLAR];
-    bool ok = d.ok[B_SOLAR];
-    JsonObject o = box(B_SOLAR, tr("Solar"), ok ? ui_num(v.pv_w, 0, "W") : "–",
-                       ok && v.state >= 0 ? tr(victron_state_text(v.state)) : "",
-                       ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "", !ok);
-    rows(o, d.mppt, true);
-    flow[L_SOLAR] = ok && !isnan(v.pv_w) && v.pv_w > 5 ? 1 : 0;
+    bool ok = d.ok[B_SOLAR], any = ok || !d.dcdc.empty();
+    const VictronInfo *st = ok ? &v : !d.dcdc.empty() ? &d.dcdc[0] : nullptr;
+    float w = src_w(d);
+    JsonObject o = box(B_SOLAR, tr(src_title(d)), any ? ui_num(w, 0, "W") : "–",
+                       st && st->state >= 0 ? tr(victron_state_text(st->state)) : "",
+                       ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "", !any);
+    rows(o, src_rows(d), true);
+    flow[L_SOLAR] = any && !isnan(w) && w > 5 ? 1 : 0;
   }
   float bp = NAN;
   int bs = 0;
@@ -2484,8 +2522,7 @@ std::string ui_gxov_live_json() {
     const VictronInfo &v = d.v[B_DC];
     bool ok = d.ok[B_DC];
     JsonObject o = box(B_DC, tr("DC-Verbraucher"), ok ? ui_num(v.power_w, 0, "W") : "–",
-                       ok ? va_text(v.bat_v, v.bat_i) : "", "", !ok && d.dcdc.empty());
-    rows(o, d.dcdc, false);
+                       ok ? va_text(v.bat_v, v.bat_i) : "", "", !ok);
     flow[L_DC] = ok ? sign_of(v.power_w, 5) : 0;
   }
   for (int i = 0; i < L_N; i++) fl.add(flow[i]);
