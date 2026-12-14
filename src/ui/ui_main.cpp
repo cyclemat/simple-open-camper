@@ -1044,7 +1044,7 @@ static void ob_arrange_cb(lv_event_t *) {
 static void build_onboarding(int mode) {
   lv_obj_t *card = lv_obj_create(s_content);
   ui_plain(card);
-  lv_obj_set_size(card, 680, LV_SIZE_CONTENT);
+  lv_obj_set_size(card, UI_DLG_W(680), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(card, C_CARD, 0);
   lv_obj_set_style_radius(card, 24, 0);

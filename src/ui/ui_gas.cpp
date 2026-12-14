@@ -417,7 +417,7 @@ void ui_gas_open(const std::string &key) {
   lv_obj_t *card = lv_obj_create(d->ov);
   ui_plain(card);
   lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_size(card, 600, LV_SIZE_CONTENT);
+  lv_obj_set_size(card, UI_DLG_W(600), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(card, C_CARD, 0);
   lv_obj_set_style_radius(card, 26, 0);
@@ -440,7 +440,7 @@ void ui_gas_open(const std::string &key) {
   lv_obj_center(d->hdr_icon);
   d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
   lv_label_set_long_mode(d->title, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(d->title, 600 - 56 - 64 - 20 - 130);
+  lv_obj_set_width(d->title, UI_DLG_W(600) - 56 - 64 - 20 - 130);
   // nur der Name (keine graue Unterzeile: die lief unter den grossen Wert rechts)
   lv_obj_align(d->title, LV_ALIGN_LEFT_MID, 84, 0);
   lv_obj_t *xb = ui_icon_button(hdr, ICON_CLOSE, g_close_cb, nullptr, 56);

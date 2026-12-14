@@ -776,6 +776,15 @@ static bool lcd_init() {
 }
 
 void *board_framebuffer() { return B && B->rot ? nullptr : fb_raw(); }
+#if UI_PORTRAIT
+void *board_framebuffer_rot(int *pw, int *ph, int *rot) {
+  if (!B) return nullptr;
+  *pw = B->h_res;
+  *ph = B->v_res;
+  *rot = B->rot;
+  return fb_raw();
+}
+#endif
 
 static void *fb_raw() {
   void *fb = nullptr;

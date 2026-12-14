@@ -1,4 +1,5 @@
 // Victron (Instant Readout): Texte fuer Kacheln und Listen, Detailansicht
+#include "../app_config.h"   // UI_DLG_W (Hochkant)
 #include "ui_internal.h"
 #include "../i18n/i18n.h"
 #include "theme.h"
@@ -1252,7 +1253,7 @@ void ui_vic_open(const std::string &key) {
   lv_obj_t *card = lv_obj_create(d->ov);
   ui_plain(card);
   lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_size(card, 640, LV_SIZE_CONTENT);
+  lv_obj_set_size(card, UI_DLG_W(640), LV_SIZE_CONTENT);
   lv_obj_set_style_max_height(card, LV_VER_RES - 24, 0);
   lv_obj_add_flag(card, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);

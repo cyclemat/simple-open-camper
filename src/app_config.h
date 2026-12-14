@@ -67,6 +67,15 @@
 #ifndef UI_ROUND
 #define UI_ROUND 0
 #endif
+// Hochkant-Firmware (z. B. crowpanel-p4-hoch, 600 x 1024): eigene Rahmen fuer Bildschirme, die quer gebaut sind
+// (Einstellungen: ui/ui_settings_portrait.inc). In allen Quer-Firmwares 0 – dort bleibt der Code unveraendert.
+#define UI_PORTRAIT (LCD_V_RES > LCD_H_RES && !UI_ROUND)
+// Feste Fensterbreite: hochkant hoechstens Bildbreite minus Rand, quer genau der angegebene Wert
+#if UI_PORTRAIT
+#define UI_DLG_W(w) ((w) < LCD_H_RES - 24 ? (w) : LCD_H_RES - 24)
+#else
+#define UI_DLG_W(w) (w)
+#endif
 // Waveshare-Panels mit 800 x 480 (4.3B und 7" ohne B): gleiche Bildschirm-Anschluesse, Timings und IO-Erweiterung CH422G
 #if BOARD_WS43B || BOARD_WS7_800
 #define BOARD_WS800 1

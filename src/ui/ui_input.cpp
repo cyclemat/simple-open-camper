@@ -1,4 +1,5 @@
 // Bildschirm-Tastatur (QWERTZ mit Umlauten), Eingabedialog und Rueckfrage
+#include "../app_config.h"   // UI_DLG_W (Hochkant)
 #include "ui_internal.h"
 #include "theme.h"
 #include <Arduino.h>
@@ -230,7 +231,7 @@ void ui_confirm(const char *title, const char *text, const char *ok_label, bool 
   lv_obj_t *card = lv_obj_create(ov);
   ui_plain(card);
   lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_size(card, 600, LV_SIZE_CONTENT);
+  lv_obj_set_size(card, UI_DLG_W(600), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(card, C_CARD, 0);
   lv_obj_set_style_radius(card, 24, 0);

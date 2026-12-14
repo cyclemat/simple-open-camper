@@ -3764,7 +3764,11 @@ static void build_rules() {
     lv_obj_set_style_border_color(r, C_LINE, 0);
     lv_obj_t *n = ui_label(r, rules_name(i).c_str(), F_BODY, C_TEXT);
     lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
+#if UI_PORTRAIT
+    lv_obj_set_width(n, LV_HOR_RES - 48 - 64 - 160);   // hochkant: Inhalt volle Breite (Rand 24 links/rechts)
+#else
     lv_obj_set_width(n, LV_HOR_RES - 260 - 64 - 160);
+#endif
     lv_obj_align(n, LV_ALIGN_TOP_LEFT, 8, 8);
     lv_obj_t *st = ui_label(r, rules_status(i).c_str(), F_SMALL, C_TEXT2);
     lv_obj_align(st, LV_ALIGN_TOP_LEFT, 8, 36);
@@ -3862,6 +3866,9 @@ static void show_section(int sec) {
 static void nav_cb(lv_event_t *e) { show_section((int)(intptr_t)lv_event_get_user_data(e)); }
 static void back_cb(lv_event_t *) { ui_settings_close(); }
 
+#if UI_PORTRAIT
+#include "ui_settings_portrait.inc"   // Hochkant-Rahmen: Leiste oben, Inhalt volle Breite (eigene Datei)
+#else
 void ui_settings_open(int section) {
   ui_detail_close();
   if (s_scr) {
@@ -3949,6 +3956,7 @@ void ui_settings_open(int section) {
   lv_scr_load(s_scr);
   show_section(section);
 }
+#endif
 
 void ui_settings_close() {
   if (!s_scr) return;

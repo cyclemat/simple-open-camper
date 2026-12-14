@@ -3,6 +3,14 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.43 – in Arbeit
+
+**Verbessert**
+- Hochkant-Firmware (CrowPanel P4, *Beta*): Das Einstellungsmenü am Panel hat jetzt oben eine Leiste mit allen
+  Bereichen (zum Wischen) und darunter den Inhalt in voller Breite – vorher war es mit der Leiste links auf gut ein
+  Drittel der Breite gequetscht. Fenster (Gas, Victron, Eingabe, Router-Hinweis) passen in die schmalere Breite.
+  Der serielle Befehl `screenshot` funktioniert jetzt auch hochkant. Die Quer-Firmwares sind unverändert.
+
 ## 0.2.42 – 2026-12-14
 
 **Behoben**

@@ -24,6 +24,8 @@ int board_knob_button();                   // 0 nichts, 1 kurz, 2 lang gedrueckt
 // LED-Ring (nur Boards mit UI_LEDRING): n Farben 0xRRGGBB, schon mit Helligkeit verrechnet; alle 0 = Ring stromlos
 void board_ring_show(const uint32_t *rgb, int n);
 void *board_framebuffer();
+// Hochkant-Firmware (P4, UI_PORTRAIT): Bildspeicher in Panel-Lage, dazu Panelbreite/-hoehe und Drehung (90/270)
+void *board_framebuffer_rot(int *pw, int *ph, int *rot);
 // Serieller Befehl "lcd" (nur ESP32-S3-Panels mit RGB-Display, board.cpp): Pixeltakt live, Puffer/Flanken gespeichert
 void board_lcd_cmd(const char *args);
 // Eigene Auswertung der Beruehrungen (bis zu zwei Finger, n = 0 losgelassen).

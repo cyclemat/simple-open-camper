@@ -151,6 +151,19 @@ static bool shot_write(const uint8_t *p, size_t n) {
 
 static void send_screenshot() {
   const uint16_t *fb = (const uint16_t *)board_framebuffer();
+#if UI_PORTRAIT
+  // Hochkant: Bildspeicher liegt quer (Panel-Lage) – beim Senden zurueckdrehen, wie flush_rot (board_p4_hw.cpp)
+  int pw = 0, ph = 0, rot = 0;
+  if (!fb) fb = (const uint16_t *)board_framebuffer_rot(&pw, &ph, &rot);
+  auto at = [&](size_t i) -> uint16_t {
+    if (!rot) return fb[i];
+    const int x = (int)(i % LCD_H_RES), y = (int)(i / LCD_H_RES);
+    const int px = rot == 90 ? pw - 1 - y : y, py = rot == 90 ? x : ph - 1 - x;
+    return fb[(size_t)py * pw + px];
+  };
+#else
+  auto at = [&](size_t i) -> uint16_t { return fb[i]; };
+#endif
   if (!fb) {
     log_printf("Screenshot: dieses Display hat keinen Bildspeicher\n");
     return;
@@ -164,9 +177,9 @@ static void send_screenshot() {
   size_t bn = 0, pos = 0, bytes = 0;
   uint8_t flushes = 0;
   while (ok && pos < total) {
-    const uint16_t px = fb[pos];
+    const uint16_t px = at(pos);
     size_t run = 1;
-    while (run < 255 && pos + run < total && fb[pos + run] == px) run++;
+    while (run < 255 && pos + run < total && at(pos + run) == px) run++;
     buf[bn++] = (uint8_t)run;
     buf[bn++] = px & 0xFF;
     buf[bn++] = px >> 8;
