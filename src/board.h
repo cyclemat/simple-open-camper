@@ -11,6 +11,7 @@ void board_dim(uint8_t pct);               // Ruhezustand (0 = Display aus)
 void board_wake();                         // Ruhezustand beenden
 bool board_is_dimmed();
 float board_battery_voltage();             // Volt, < 0 wenn nicht lesbar
+void board_exio_debug(const char *arg);    // Waveshare 7B (CH32V003): serieller Befehl "exio"
 // Uhrenchip (PCF85063 an I2C 0x51), falls bestueckt. Zeit in UTC.
 bool board_rtc_present();
 bool board_rtc_read(time_t &utc);          // false = kein Chip oder Zeit ungueltig (Oszillator war aus)

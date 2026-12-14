@@ -6,12 +6,26 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.43 – in Arbeit
 
 **Behoben**
+- Satelliten: Ging das WLAN kurz weg (oder wechselte das Panel-WLAN im Kombi-Modus den Kanal), blieben sie in ihrem
+  Einrichtungs-WLAN hängen und kamen nicht mehr ins Netz zurück (Issue #14). Sie wählen sich jetzt ohne Verbindung
+  alle 15 s neu ein – auch bei offenem Einrichtungs-WLAN (*Beta*).
 - Waveshare 4.3B (S3): Im Router-Modus startete das Panel neu, weil beim Start kein interner Speicher mehr frei war
   und RS485 seine Sperre nicht anlegen konnte (Issue #16). RS485 bleibt dann aus, statt abzustürzen. Zur Ursachensuche
   meldet jedes S3-Panel beim Start im Log, nach welchem Schritt weniger als 40 KB intern frei sind. Die eigentliche
   Speicherknappheit ist noch nicht behoben (*Beta*, am 4.3B ungetestet).
+- Waveshare 7B: Nach dem Einschalten bleibt das Display ab und zu schwarz, obwohl die Firmware läuft. Das Panel wartet
+  jetzt beim Start auf den Hilfs-Chip (CH32V003) und schaltet die Display-Versorgung einmal aus und wieder an – das
+  allein behebt es noch nicht, die Ursache wird gesucht. Neuer serieller Befehl `exio` (Zustand, `exio neu` /
+  `exio licht` / `exio reset`) zum Eingrenzen (*Beta*).
 
 **Verbessert**
+- Satelliten mit Ausweich-WLAN: In der Betriebsart Netzwerk (z. B. Router an Bord) gibt das Panel beim Einrichten
+  jetzt auch sein Ausweich-WLAN mit. Der Satellit wechselt dann wie das Panel: Haupt-WLAN 30 s weg → Ausweich-WLAN,
+  am Ausweich-WLAN alle 10 min kurz nach dem Haupt-WLAN suchen, zweimal gut gesehen → zurück. Satelliten müssen dafür
+  einmal neu eingerichtet werden (Panel und Satellit ab 0.2.43, *Beta*).
+- Externes BT-Modul (ESP32-C3 Super Mini als Funkteil, P4): Das Panel zeigt die Firmware des Moduls unter
+  Einstellungen → Info und in der Weboberfläche beim BT-Modul. Module vor 0.2.43 erscheinen als „älter als 0.2.43“
+  (*Beta*).
 - Hochkant-Firmware (CrowPanel P4, *Beta*): Das Einstellungsmenü am Panel hat jetzt oben eine Leiste mit allen
   Bereichen (zum Wischen) und darunter den Inhalt in voller Breite – vorher war es mit der Leiste links auf gut ein
   Drittel der Breite gequetscht. Fenster (Gas, Victron, Eingabe, Router-Hinweis) passen in die schmalere Breite.

@@ -45,10 +45,13 @@ int btmod_hci_uart();                         // belegte Schnittstelle, -1 = kei
 bool btmod_hci_alive();                       // Host abgeglichen und Modul hat in der letzten Minute geantwortet
 uint32_t btmod_hci_packets();
 std::string btmod_hci_status();
+// Firmware des Moduls (Antwort auf den Hersteller-Befehl 0xFFE0, z. B. "0.2.43 satbt:esp32c3"); "" = noch unbekannt
+std::string btmod_hci_fw();
 // Gespeicherte Einstellung: BT-Modul eingeschaltet und auf einem dieser Pins (z. B. H2-Steckplatz von Zigbee direkt)
 bool btmod_hci_claims(int a, int b);
 #else
 inline bool btmod_hci_on() { return false; }
+inline std::string btmod_hci_fw() { return ""; }
 inline int btmod_hci_uart() { return -1; }
 inline bool btmod_hci_claims(int, int) { return false; }
 #endif

@@ -173,6 +173,10 @@ static void apply(const std::string &raw) {
   if (ssid.length()) {
     g_sat.wifi_ssid = ssid;
     g_sat.wifi_pass = pass;
+    // Ausweich-WLAN des Panels (nur Betriebsart Netzwerk); fehlt es, gibt es keins (Router/Kombi: Panel-WLAN)
+    g_sat.wifi2_ssid = d["s2"] | "";
+    g_sat.wifi2_pass = d["p2"] | "";
+    if (g_sat.wifi2_ssid.length()) log_w("Einrichtung: Ausweich-WLAN \"%s\" uebernommen", g_sat.wifi2_ssid.c_str());
 #if SAT_REMOTE
     String pi = d["pi"] | "";   // Zusatzdisplay: Hauptpanel direkt ansprechen
     if (pi.length()) g_sat.udp_target = pi;

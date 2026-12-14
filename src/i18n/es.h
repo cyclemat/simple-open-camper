@@ -3275,4 +3275,7 @@
 {"Sensoren sind nicht gestartet", "Los sensores no están en marcha"},  // Uhrenmodul (sat_sens / ui_settings)
 {"Das Uhrenmodul ist in dieser Firmware nicht enthalten", "El módulo de reloj no está incluido en este firmware"},  // Uhrenmodul (sat_sens / ui_settings)
 {"Uhrenmodul", "Módulo de reloj"},  // Uhrenmodul (sat_sens / ui_settings)
+{"älter als 0.2.43", "anterior a 0.2.43"},  // BT-Modul Firmware (btmod_hci / ui_settings)
+{"Firmware des Moduls", "firmware del módulo"},  // BT-Modul Firmware (btmod_hci / ui_settings)
+{"BT-Modul", "Módulo BT"},  // BT-Modul Firmware (btmod_hci / ui_settings)
 // clang-format on

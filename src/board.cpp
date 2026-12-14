@@ -157,14 +157,69 @@ static void exio_init() {
   s_exio_ok = s_ec7_io != 0;
   log_i("Hilfs-Controller: %s", s_ec7_io == 2 ? "STC8 (0x30)" : s_ec7_io == 1 ? "PCA9557 (0x18, Platine V1.0)" : "NICHT gefunden");
 #else
-  // Alle Pins als Ausgang (ohne diesen Schritt reagiert der CH32V003 nicht)
-  s_exio_ok = exio_write(EXIO_REG_DIR, 0xFF);
-  s_exio_out = (1 << EXIO_TP_RST) | (1 << EXIO_LCD_RST) | (1 << EXIO_SD_CS) | (1 << EXIO_LCD_VDD);
-  // DISP (Backlight) zunaechst aus, USB_SEL low = native USB aktiv
+  // Alle Pins als Ausgang (ohne diesen Schritt reagiert der CH32V003 nicht). Der Hilfs-Chip startet beim Einschalten
+  // evtl. nach dem ESP32 – bis zu 1 s auf ihn warten.
+  for (int i = 0; i < 20 && !(s_exio_ok = exio_write(EXIO_REG_DIR, 0xFF)); i++) delay(50);
+  // Panel-Versorgung einmal bewusst aus und wieder an: nach dem Einschalten blieb das Panel ab und zu schwarz, obwohl
+  // die Firmware lief und zeichnete (ein Neustart nur des ESP32 half dann nicht, Strom weg schon)
+  s_exio_out = (1 << EXIO_TP_RST) | (1 << EXIO_SD_CS);   // Panel aus, Reset aktiv, Licht aus, USB_SEL low = USB
   exio_write(EXIO_REG_OUT, s_exio_out);
+  delay(60);
+  s_exio_out |= (1 << EXIO_LCD_VDD) | (1 << EXIO_LCD_RST);
+  exio_write(EXIO_REG_OUT, s_exio_out);
+  delay(30);
   log_i("CH32V003 %s", s_exio_ok ? "gefunden" : "NICHT gefunden");
 #endif
 }
+
+#if !EXIO_CH422G && !BOARD_EC7S3
+// Serieller Befehl "exio" (Waveshare 7B): Zustand des CH32V003 und Panel/Licht von Hand neu schalten – zum Eingrenzen,
+// wenn das Panel schwarz bleibt, die Firmware aber laeuft
+static uint8_t s_bl_reg = 0xFF;   // zuletzt geschriebener PWM-Wert (0xFF = noch keiner)
+static void backlight_apply(uint8_t pct);
+void board_exio_debug(const char *arg) {
+  if (arg && !strcmp(arg, "neu")) {   // Panel-Versorgung aus/an, Reset, Licht neu
+    bool ok = exio_write(EXIO_REG_DIR, 0xFF);
+    s_exio_out &= ~((1 << EXIO_LCD_VDD) | (1 << EXIO_LCD_RST) | (1 << EXIO_DISP));
+    ok &= exio_write(EXIO_REG_OUT, s_exio_out);
+    delay(100);
+    s_exio_out |= (1 << EXIO_LCD_VDD);
+    ok &= exio_write(EXIO_REG_OUT, s_exio_out);
+    delay(30);
+    s_exio_out |= (1 << EXIO_LCD_RST);
+    ok &= exio_write(EXIO_REG_OUT, s_exio_out);
+    delay(50);
+    backlight_apply(s_user_bl);
+    log_printf("exio neu: Panel aus/an + Reset + Licht %u %% (%s)\n", s_user_bl, ok ? "ok" : "FEHLER beim Schreiben");
+  } else if (arg && !strcmp(arg, "licht")) {   // nur Hintergrundlicht neu
+    bool ok = exio_write(EXIO_REG_DIR, 0xFF);
+    s_exio_out &= ~(1 << EXIO_DISP);
+    backlight_apply(s_user_bl);
+    log_printf("exio licht: Licht %u %% neu gesetzt (%s)\n", s_user_bl, ok ? "ok" : "FEHLER beim Schreiben");
+  } else if (arg && !strcmp(arg, "reset")) {   // nur Panel-Reset
+    exio_pin(EXIO_LCD_RST, false);
+    delay(20);
+    exio_pin(EXIO_LCD_RST, true);
+    log_printf("exio reset: Panel-Reset ausgeloest\n");
+  } else if (arg && *arg) {
+    log_printf("exio [neu|licht|reset]\n");
+    return;
+  }
+  int in = -1;
+  {
+    I2CLock l;
+    Wire.beginTransmission(EXIO_ADDR);
+    Wire.write(EXIO_REG_IN);
+    if (Wire.endTransmission() == 0 && Wire.requestFrom(EXIO_ADDR, 1) == 1) in = Wire.read();
+  }
+  log_printf("CH32V003: %s, Ausgaenge 0x%02X (Panel-Versorgung %s, Panel-Reset %s, Licht %s, Touch-Reset %s), "
+             "PWM %d (klein = hell), Eingaenge %s0x%02X, Akku %.2f V\n",
+             s_exio_ok ? "gefunden" : "NICHT gefunden", s_exio_out, (s_exio_out & (1 << EXIO_LCD_VDD)) ? "an" : "AUS",
+             (s_exio_out & (1 << EXIO_LCD_RST)) ? "frei" : "AKTIV", (s_exio_out & (1 << EXIO_DISP)) ? "an" : "AUS",
+             (s_exio_out & (1 << EXIO_TP_RST)) ? "frei" : "AKTIV", s_bl_reg == 0xFF ? -1 : (int)s_bl_reg,
+             in < 0 ? "nicht lesbar " : "", in < 0 ? 0 : in, board_battery_voltage());
+}
+#endif
 
 static void backlight_apply(uint8_t pct) {
   if (!s_exio_ok) return;
@@ -191,6 +246,7 @@ static void backlight_apply(uint8_t pct) {
   if (reg < BL_PWM_MIN) reg = BL_PWM_MIN;
   if (reg > BL_PWM_MAX) reg = BL_PWM_MAX;
   exio_write(EXIO_REG_PWM, (uint8_t)reg);
+  s_bl_reg = (uint8_t)reg;
   if (!(s_exio_out & (1 << EXIO_DISP))) exio_pin(EXIO_DISP, true);
 #endif
 #endif  // BOARD_EC7S3

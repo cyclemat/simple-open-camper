@@ -34,6 +34,8 @@ void sat_config_load() {
   g_sat.name = p.getString("name", "Satellit");
   g_sat.wifi_ssid = p.getString("ssid", "");
   g_sat.wifi_pass = p.getString("wpass", "");
+  g_sat.wifi2_ssid = p.getString("ssid2", "");
+  g_sat.wifi2_pass = p.getString("wpass2", "");
   g_sat.mqtt_host = p.getString("mhost", "");
   g_sat.mqtt_port = p.getUShort("mport", 1883);
   g_sat.mqtt_user = p.getString("muser", "");
@@ -72,6 +74,8 @@ void sat_config_save() {
   p.putString("name", g_sat.name);
   p.putString("ssid", g_sat.wifi_ssid);
   p.putString("wpass", g_sat.wifi_pass);
+  p.putString("ssid2", g_sat.wifi2_ssid);
+  p.putString("wpass2", g_sat.wifi2_pass);
   p.putString("mhost", g_sat.mqtt_host);
   p.putUShort("mport", g_sat.mqtt_port);
   p.putString("muser", g_sat.mqtt_user);

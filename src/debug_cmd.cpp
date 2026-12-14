@@ -636,6 +636,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "lcd") || !strncmp(cmd, "lcd ", 4)) {   // Display-Timing (Flackern), board.cpp
     board_lcd_cmd(cmd + 3);
 #endif
+#if !BOARD_P4 && !BOARD_CROWPANEL146 && !BOARD_FN28 && !EXIO_CH422G && !BOARD_EC7S3
+  } else if (!strcmp(cmd, "exio") || !strncmp(cmd, "exio ", 5)) {   // Waveshare 7B: Hilfs-Chip CH32V003 (Panel/Licht)
+    board_exio_debug(cmd[4] ? cmd + 5 : "");
+#endif
 #if BOARD_CROWPANEL146
   } else if (!strcmp(cmd, "touch")) {
     log_printf("Touch: 20 s lang Rohwerte und Gesten ausgeben - jetzt wischen/tippen\n");

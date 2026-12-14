@@ -16,6 +16,7 @@
 #include "i18n/i18n.h"
 #include "z2m.h"
 #include "net.h"
+#include "wifi2.h"
 
 namespace {
 struct Cand {
@@ -130,6 +131,17 @@ std::string satpair_start(const std::string &mac) {
   d["p"] = pass;
   d["k"] = panelsat_password();
   d["pi"] = net_ip().c_str();   // IP des Panels: Zusatzdisplays melden sich direkt dort
+#if WITH_WIFI2
+  // Betriebsart Netzwerk (z. B. Router an Bord): auch das Ausweich-WLAN mitgeben – der Satellit wechselt dann wie das
+  // Panel. Router/Kombi brauchen es nicht (Satelliten haengen am Panel-WLAN, das bleibt gleich).
+  if (st.net_mode == NET_STA) {
+    String s2, p2;
+    if (wifi2_get(s2, p2)) {
+      d["s2"] = s2.c_str();
+      d["p2"] = p2.c_str();
+    }
+  }
+#endif
   // MQTT-Broker des Panels mitgeben (Satellit sendet dann auch dorthin, UDP bleibt): nur wenn das Panel einen nutzt
   std::string mh = z2m_broker_host();
   if (!mh.empty()) {

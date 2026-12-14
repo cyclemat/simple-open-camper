@@ -60,7 +60,32 @@ static void sync_lost() {   // H4 ohne Rahmen: Rest verwerfen, der Host setzt na
   while (s_ser.available()) s_ser.read();
   parse_reset();
 }
+// Hersteller-Befehl 0xFFE0 vom Panel: Firmware-Version selbst beantworten (nicht an den Controller)
+static void fw_answer() {
+  static const char *v = SOC_VERSION;
+  const char *tag = g_fw_tag + strlen(TAG_PREFIX);
+  uint8_t e[64];
+  int l = snprintf((char *)e + 7, sizeof(e) - 7, "%s %s", v, tag);
+  if (l < 0) l = 0;
+  if (l > (int)sizeof(e) - 8) l = sizeof(e) - 8;
+  e[0] = 0x04;               // H4 Ereignis
+  e[1] = 0x0E;               // Command Complete
+  e[2] = (uint8_t)(4 + l);
+  e[3] = 1;                  // Befehlsplaetze
+  e[4] = 0xE0;
+  e[5] = 0xFF;
+  e[6] = 0;                  // Status OK
+  s_ser.write(e, 7 + l);
+  s_to_host++;
+  s_tx_bytes += 7 + l;
+  s_last_host_ms = millis() | 1;
+}
+
 static void to_ctrl() {
+  if (s_have >= 4 && s_buf[0] == 0x01 && s_buf[1] == 0xE0 && s_buf[2] == 0xFF) {
+    fw_answer();
+    return;
+  }
   uint32_t t = millis();
   while (!esp_vhci_host_check_send_available()) {
     if (millis() - t > 500) {

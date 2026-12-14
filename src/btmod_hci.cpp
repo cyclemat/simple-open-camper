@@ -62,6 +62,45 @@ volatile bool s_stop = false;
 std::atomic<uint32_t> s_rx_bytes{0}, s_rx_pk{0}, s_tx_pk{0}, s_sync_lost{0}, s_drop{0}, s_last_ms{0};
 uint32_t s_open_ms = 0, s_kick_ms = 0, s_kicks = 0;
 
+// Firmware des Moduls: eigener Hersteller-Befehl 0xFFE0 (OGF 0x3F), den das Modul ab 0.2.43 selbst beantwortet
+// (Command Complete, Status 0, danach der Text). Aeltere Module reichen ihn an ihren Controller weiter, der ihn mit
+// einem Fehler ablehnt. Beides wird hier abgefangen und nie an den Host gegeben (der hat den Befehl nicht geschickt).
+const uint8_t FW_OP_LO = 0xE0, FW_OP_HI = 0xFF;
+char s_fw[40] = "";
+volatile uint8_t s_fw_st = 0;   // 0 unbekannt, 1 Version da, 2 altes Modul (kennt die Abfrage nicht)
+uint32_t s_fw_ask = 0;
+uint8_t s_fw_tries = 0;
+
+void fw_ask() {
+  if (s_fw_st || s_fw_tries >= 5 || !ble_hs_synced()) return;
+  uint32_t now = millis();
+  if (s_fw_ask && now - s_fw_ask < 10000) return;
+  s_fw_ask = now | 1;
+  s_fw_tries++;
+  static const uint8_t q[] = {0x01, FW_OP_LO, FW_OP_HI, 0x00};
+  uart_write_bytes((uart_port_t)s_uart, q, sizeof q);
+}
+
+bool fw_reply(const uint8_t *d, uint32_t n) {   // d = H4-Ereignis
+  if (d[1] == 0x0E && n >= 7 && d[4] == FW_OP_LO && d[5] == FW_OP_HI) {   // Command Complete
+    if (d[6] == 0) {
+      uint32_t l = n - 7 < sizeof(s_fw) - 1 ? n - 7 : sizeof(s_fw) - 1;
+      memcpy(s_fw, d + 7, l);
+      s_fw[l] = 0;
+      s_fw_st = 1;
+      log_i("BT-Modul: Firmware %s", s_fw);
+    } else {
+      s_fw_st = 2;
+    }
+    return true;
+  }
+  if (d[1] == 0x0F && n >= 7 && d[5] == FW_OP_LO && d[6] == FW_OP_HI) {   // Command Status (abgelehnt)
+    s_fw_st = 2;
+    return true;
+  }
+  return false;
+}
+
 // Funkmodul H2 mit beiden Programmen (ab 1.1.0): laeuft es noch als Zigbee-Modul, antwortet es nicht auf HCI. Dann
 // mit dessen Baudrate (115200) den JSON-Befehl zum Umschalten schicken – das Modul startet als Bluetooth-Funkteil neu
 // und meldet sich mit einem Hardware-Error-Event, der Host gleicht neu ab. Nur auf den Pins des H2-Steckplatzes.
@@ -128,6 +167,7 @@ void rx_task(void *) {
   uint32_t want = 1, have = 0;
   uint8_t st = 0;   // 0 Typ, 1 Kopf, 2 Daten
   while (!s_stop) {
+    fw_ask();
     int n = uart_read_bytes((uart_port_t)s_uart, &buf[have], want, pdMS_TO_TICKS(100));
     if (n <= 0) {
       kick_h2();
@@ -171,7 +211,7 @@ void rx_task(void *) {
       st = 2;
       if (want) continue;
     }
-    to_host(buf, have);
+    if (!(buf[0] == H4_EVT && fw_reply(buf, have))) to_host(buf, have);
     st = 0;
     want = 1;
     have = 0;
@@ -194,6 +234,9 @@ void hci_open() {
   uart_flush_input((uart_port_t)s_uart);   // Abgleich: der Host hat noch kein Reset geschickt, nichts davor zaehlt
   s_stop = false;
   s_open_ms = millis() | 1;
+  s_fw_st = 0;
+  s_fw_ask = 0;
+  s_fw_tries = 0;
   if (!s_task) xTaskCreatePinnedToCore(rx_task, "btmodhci", 4096, nullptr, 19, &s_task, 0);
 }
 
@@ -295,6 +338,11 @@ bool btmod_hci_claims(int a, int b) {
 int btmod_hci_uart() { return s_on ? s_uart : -1; }
 bool btmod_hci_alive() { return s_on && s_last_ms && millis() - s_last_ms < 60000 && ble_hs_synced(); }
 uint32_t btmod_hci_packets() { return s_rx_pk; }
+std::string btmod_hci_fw() {
+  if (s_fw_st == 1) return s_fw;
+  if (s_fw_st == 2) return tr("älter als 0.2.43");
+  return "";
+}
 
 std::string btmod_hci_status() {
   if (s_failed) return s_err;
@@ -307,6 +355,8 @@ std::string btmod_hci_status() {
     snprintf(b, sizeof(b), tr("%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche"),
              ble_hs_synced() ? tr("Verbunden") : tr("Verbinde …"), s_uart, (unsigned long)s_rx_pk.load(),
              (unsigned long)s_tx_pk.load(), (unsigned long)s_drop.load(), (unsigned long)s_sync_lost.load());
+    std::string fw = btmod_hci_fw();
+    if (!fw.empty()) return std::string(b) + " – " + tr("Firmware des Moduls") + " " + fw;
   }
   return b;
 }

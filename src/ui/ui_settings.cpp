@@ -1,6 +1,7 @@
 // Einstellungen am Panel: WLAN, MQTT, Anzeige, Geraete (Umbenennen), Info
 #include "ui_internal.h"
 #include "../c6_update.h"
+#include "../btmod.h"
 #include "../i18n/i18n.h"
 #include "theme.h"
 #include "../app_config.h"
@@ -64,6 +65,7 @@ static lv_obj_t *s_bl_val = nullptr, *s_dim_val = nullptr;
 static lv_obj_t *s_info[10];
 #if WITH_C6_UPDATE
 static lv_obj_t *s_c6_val = nullptr;   // Info: Zeile "Firmware im Funkchip" (ESP32-C6)
+static lv_obj_t *s_btm_val = nullptr;  // Info: Zeile "Firmware" des externen BT-Moduls (nur wenn es der Funkteil ist)
 #endif
 static lv_obj_t *s_info_url = nullptr, *s_info_url2 = nullptr;
 static lv_obj_t *s_dbg_state = nullptr;   // Info: Stand des Debug-Logs
@@ -94,6 +96,7 @@ static void reset_dynamic() {
   s_info_url = s_info_url2 = nullptr;
   s_dbg_state = nullptr;
   s_ts_val = nullptr;
+  s_c6_val = s_btm_val = nullptr;
   for (auto &p : s_mqtt_vals) p = nullptr;
   for (auto &p : s_info) p = nullptr;
   s_vic_vals.clear();
@@ -3294,6 +3297,12 @@ static void info_fill() {
     (lv_label_set_text)(s_c6_val, v.c_str());
   }
 #endif
+#if WITH_BTMOD_HCI
+  if (s_btm_val) {
+    std::string fw = btmod_hci_fw();
+    (lv_label_set_text)(s_btm_val, !fw.empty() ? fw.c_str() : btmod_hci_alive() ? tr("wird abgefragt …") : tr("keine Antwort"));
+  }
+#endif
   char b[96];
   String ip = net_editor_ip();
   if (s_info_url) {
@@ -3391,6 +3400,13 @@ static void build_info() {
                             F_SMALL, C_TEXT3);
     lv_label_set_long_mode(ch, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(ch, lv_pct(100));
+  }
+#endif
+#if WITH_BTMOD_HCI
+  s_btm_val = nullptr;
+  if (btmod_hci_on()) {   // externes BT-Modul ist der Funkteil: dessen Firmware
+    subheading("BT-Modul");
+    s_btm_val = ui_row(group(), "Firmware", "", nullptr, nullptr, false);
   }
 #endif
   // Debug-Log (Fehlersuche): auch am Bildschirm schaltbar, Dateien auf der SD-Karte
