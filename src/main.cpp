@@ -333,6 +333,7 @@ void loop() {
     gx_ms = millis();
     gx_find_watch();
     panelsat_time_tick();   // Uhrzeit an die Satelliten (alle 5 min bzw. bei neuem Satelliten)
+    panelsat_hb_tick();     // Lebenszeichen: Satelliten folgen dem Panel ins selbe WLAN (nur mit Ausweich-WLAN)
     static bool brk = false;   // eingebauter Broker: einmal nach dem Start einschalten (wenn gewuenscht)
     if (!brk && millis() > 3000) {
       brk = true;

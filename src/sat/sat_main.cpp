@@ -39,8 +39,14 @@ static uint32_t s_lost_ms = 0, s_conn_ms = 0;
 // Neu einwaehlen und Ausweich-WLAN (vom Panel beim Einrichten, Betriebsart Netzwerk – z. B. Router an Bord):
 // Ohne Verbindung alle 15 s neu versuchen – auch bei offenem Einrichtungs-WLAN (vorher blieb der Satellit dort haengen,
 // wenn das Netz kurz weg war oder das Panel-WLAN den Kanal wechselte). Mit Ausweich-WLAN nach 30 s das andere Netz,
-// danach immer abwechselnd. Am Ausweich-WLAN alle 10 min kurz nach dem Haupt-WLAN suchen; zweimal gut gesehen -> zurueck.
+// danach immer abwechselnd.
+// Panel und Satellit sollen IMMER im selben WLAN sein – das Panel entscheidet: Es ruft alle 10 s ein Lebenszeichen
+// ins eigene Netz (UDP). Hoert der Satellit es 60 s nicht, wechselt er ins andere Netz (ist das Panel aus: nach
+// 6 Wechseln nur noch alle 5 min). Ohne UDP-Empfang (kein Lebenszeichen moeglich) entscheidet er selbst: am Ausweich-
+// WLAN alle 10 min kurz nach dem Haupt-WLAN suchen, zweimal gut gesehen -> zurueck.
 static const uint32_t RETRY_MS = 15000, SWITCH_MS = 30000, PRIO_CHECK_MS = 600000;
+static const uint32_t FOLLOW_MS = 60000, FOLLOW_SLOW_MS = 300000;
+static uint8_t s_follow_n = 0;   // Wechsel ohne Lebenszeichen hintereinander
 static uint8_t s_net = 0;   // 0 Haupt-WLAN, 1 Ausweich-WLAN
 static uint32_t s_try_ms = 0, s_net_ms = 0, s_prio_ms = 0;
 static uint8_t s_prio_seen = 0;
@@ -120,7 +126,21 @@ static void wifi_loop() {
     }
     s_lost_ms = 0;
     if (!devsetup::force_ap() && (WiFi.getMode() & WIFI_AP) && now - s_conn_ms > AP_OFF_MS && WiFi.softAPgetStationNum() == 0) ap_off();
-    if (s_net == 1 && !sat_pair_active()) prio_check(now);
+    if (g_sat.wifi2_ssid.length() && !sat_pair_active()) {
+      if (sat_send_udp_on()) {   // dem Panel folgen
+        uint32_t hb = sat_send_panel_hb_ms();
+        bool heard = hb && (int32_t)(hb - s_conn_ms) >= 0;   // auf dieser Verbindung gehoert
+        if (heard) s_follow_n = 0;
+        uint32_t since = heard ? hb : s_conn_ms;
+        if (now - since > (s_follow_n < 6 ? FOLLOW_MS : FOLLOW_SLOW_MS)) {
+          if (s_follow_n < 255) s_follow_n++;
+          log_w("WLAN: Panel in diesem Netz nicht zu hoeren – wechsle ins andere");
+          sta_begin(s_net ^ 1);
+        }
+      } else if (s_net == 1) {
+        prio_check(now);
+      }
+    }
   } else {
     if (s_conn_ms) {   // gerade getrennt: ab jetzt zaehlen
       s_net_ms = s_try_ms = now;

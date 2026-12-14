@@ -805,6 +805,10 @@ static bool cmd_handle(const uint8_t *md, size_t len) {
   return true;
 }
 
+static volatile uint32_t s_panel_hb_ms = 0;   // letztes Lebenszeichen des Panels (UDP {"t":"hb"})
+uint32_t sat_send_panel_hb_ms() { return s_panel_hb_ms; }
+bool sat_send_udp_on();
+
 static void udp_receive() {
   for (int i = 0; i < 4; i++) {
     int n = s_udp.parsePacket();
@@ -819,8 +823,12 @@ static void udp_receive() {
       bool from_panel = g_sat.udp_target.isEmpty() || !want.fromString(g_sat.udp_target) ||
                         want == IPAddress(255, 255, 255, 255) || want == s_udp.remoteIP();
       JsonDocument d;
-      if (from_panel && !deserializeJson(d, (const char *)b, (size_t)r) && strcmp(d["t"] | "", "time") == 0)
-        time_from_panel(d.as<JsonObjectConst>());
+      if (!deserializeJson(d, (const char *)b, (size_t)r)) {
+        const char *ty = d["t"] | "";
+        if (!strcmp(ty, "hb")) s_panel_hb_ms = millis() | 1;   // Lebenszeichen: von jeder Adresse (nach einem
+                                                              // Netzwechsel hat das Panel eine neue IP)
+        else if (from_panel && !strcmp(ty, "time")) time_from_panel(d.as<JsonObjectConst>());
+      }
     } else if (s_udp.remoteIP() != WiFi.localIP()) {   // eigene Rundsendungen kommen hier auch an
       log_i("UDP-Paket %d Bytes von %s ignoriert", r, s_udp.remoteIP().toString().c_str());
     }
@@ -1219,6 +1227,7 @@ static uint32_t s_info_nonce = 0, s_udp_info_nonce = 0;   // zuletzt gemeldete B
 static std::vector<Snap> s_snaps;
 static uint32_t s_snap_ms = 0;
 static bool s_udp_on = false;
+bool sat_send_udp_on() { return s_udp_on; }
 
 void sat_send_begin() { sat_send_reconfigure(); }
 

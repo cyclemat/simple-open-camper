@@ -11,6 +11,7 @@
 #include "audio.h"
 #include "cerbo.h"
 #include "net.h"
+#include "wifi2.h"
 #include "settings.h"
 #include "rs485.h"
 #include "board.h"   // Ein-/Ausgaenge an der Schraubklemme (Waveshare 4.3B)
@@ -1102,6 +1103,31 @@ void panelsat_time_tick() {
     if (rs485_sat_online(id)) rs485_sat_cmd(id, rs);
 }
 
+// Lebenszeichen fuer Satelliten mit Ausweich-WLAN (Betriebsart Netzwerk): alle 10 s ein UDP-Rundruf {"t":"hb","n":0|1}
+// ins aktuelle Netz. Hoert ein Satellit ihn 60 s nicht, wechselt er ins andere Netz – so landen Panel und Satelliten
+// immer im selben WLAN (das Panel entscheidet). Nur mit eingetragenem Ausweich-WLAN, sonst nichts.
+void panelsat_hb_tick() {
+#if WITH_WIFI2
+  static uint32_t s_last = 0;
+  uint32_t now = millis();
+  if (s_last && now - s_last < 10000) return;
+  if (net_mode() != NET_STA || !net_connected() || wifi2_ssid().isEmpty()) return;
+  s_last = now;
+  int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  if (sock < 0) return;
+  int yes = 1;
+  setsockopt(sock, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  sockaddr_in a = {};
+  a.sin_family = AF_INET;
+  a.sin_port = htons(SAT_UDP_PORT);
+  a.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+  char m[24];
+  int n = snprintf(m, sizeof(m), "{\"t\":\"hb\",\"n\":%d}", net_on_wifi2() ? 1 : 0);
+  sendto(sock, m, n, 0, (sockaddr *)&a, sizeof(a));
+  close(sock);
+#endif
+}
+
 void panelsat_begin() {
   if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
   load_config();
@@ -1113,6 +1139,7 @@ void panelsat_begin() {
 
 void panelsat_begin() {}
 void panelsat_time_tick() {}
+void panelsat_hb_tick() {}
 static uint32_t sat_version_raw() { return 0; }
 std::vector<std::string> panelsat_topics() { return {}; }
 bool panelsat_handle(const std::string &, const char *, size_t) { return false; }

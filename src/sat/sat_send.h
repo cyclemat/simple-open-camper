@@ -13,6 +13,8 @@ String sat_mqtt_status();
 uint32_t sat_udp_sent();          // gesendete UDP-Pakete (fuer die Statusanzeige)
 uint32_t sat_adv_count();         // Geraete in der Bluetooth-Rotation
 String sat_ble_name_now();        // "Satellite-<MAC>"
+uint32_t sat_send_panel_hb_ms();   // letztes Lebenszeichen des Panels per UDP (millis, 0 = nie)
+bool sat_send_udp_on();            // UDP-Empfang laeuft
 void sat_send_adv_suspend(bool on);   // Einrichtungsmodus: normale Werbepakete pausieren
 uint32_t sat_cmd_count();         // angenommene Schaltbefehle (UDP/Bluetooth)
 String sat_rs485_status();        // Kabel (RS485): "" = aus, sonst Statustext
