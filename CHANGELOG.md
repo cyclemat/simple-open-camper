@@ -7,8 +7,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 **Behoben**
 - Victron-Übersicht: Das Orion XS (DC-DC-Lader) stand bei den DC-Verbrauchern, und ein Tippen öffnete kein Fenster
-  (Issue #18). DC-DC-Lader laden die Batterie und stehen jetzt links bei den Ladequellen („Solar + DC-DC“, Leistung
-  zusammengezählt). Jede Zeile (Solarregler, Orion) öffnet beim Antippen ihr eigenes Fenster.
+  (Issue #18). DC-Lader laden die Batterie und bekommen jetzt wie bei Victron einen eigenen Kasten „DC-Lader“ links
+  unten – mit Solar zusammen je halbe Höhe, jeder mit eigener Leitung zur Batterie. Jede Zeile (Solarregler, Orion)
+  öffnet beim Antippen ihr eigenes Fenster. In der Live-Ansicht im Browser stehen sie vorerst mit im Solar-Kasten.
 - Bluetooth: Victron-Geräte meldeten nach wenigen Minuten „kein Empfang“, bis man die Suche startete oder lange
   wartete (Issue #19). Vermutete Ursache: Die Geräteliste (Whitelist) im Funkchip ließ ihre Pakete nicht mehr durch.
   Der Wächter merkte das bisher nur, wenn gar nichts mehr ankam. Jetzt schaltet er die Liste bis zum Neustart auch
@@ -28,6 +29,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (Zustand mit Zähler, `exio neu` / `exio licht` / `exio reset`) zum Eingrenzen (*Beta*).
 
 **Verbessert**
+- Cerbo GX: Brennstoffzellen (z. B. EFOY), DC-Generatoren und DC-Quellen werden gelesen und erscheinen wie
+  Lichtmaschinenregler im Kasten „DC-Lader“ der Victron-Übersicht (*Beta*, an keinem Gerät getestet). AC-Generatoren
+  am MultiPlus zeigt der Kasten „AC-Eingang“ wie bisher als „Generator“.
 - Satelliten mit Ausweich-WLAN: In der Betriebsart Netzwerk (z. B. Router an Bord) gibt das Panel beim Einrichten
   jetzt auch sein Ausweich-WLAN mit. Panel und Satelliten bleiben im selben Netz – das Panel entscheidet: Es ruft alle
   10 s ein Lebenszeichen ins eigene WLAN; hört ein Satellit es 60 s nicht, wechselt er ins andere Netz. Satelliten

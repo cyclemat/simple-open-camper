@@ -127,8 +127,8 @@ std::string gxov_level_value(const GxLevel &l) {
 namespace {
 
 enum { V_BRIEF, V_OVERVIEW, V_LEVELS, V_NOTES, V_SETTINGS, V_N };
-enum { B_GRID, B_MULTI, B_ACLOAD, B_SOLAR, B_BATT, B_DC, B_N };
-enum { L_GRID, L_ACLOAD, L_BATT, L_SOLAR, L_DC, L_N };
+enum { B_GRID, B_MULTI, B_ACLOAD, B_SOLAR, B_BATT, B_DC, B_DCSRC, B_N };   // B_DCSRC: DC-Lader (Orion, Lichtmaschine, DC-Generator)
+enum { L_GRID, L_ACLOAD, L_BATT, L_SOLAR, L_DC, L_DCSRC, L_N };
 const int ROWS = 3;          // Zeilen fuer einzelne Solarregler / DC-DC-Lader
 const int DOT = 8, TRACK = 3;
 // Masse sind fuer 1024 x 600 gebaut. Kleinere eckige Panels (800 x 480: Waveshare 4.3B, CrowPanel Advanced 5")
@@ -514,11 +514,11 @@ void open_key_cb(lv_event_t *e) {
   if (k && !k->empty()) ui_vic_open(*k);
 }
 
-Box &box_make(int i, int col, bool bottom, const char *icon, lv_color_t icol, const char *title) {
+Box &box_make(int i, int col, bool bottom, const char *icon, lv_color_t icol, const char *title, int y = -1, int hh = -1) {
   Box &b = s_box[i];
   b = Box();
-  int h = bottom ? BH : TOP_H;
-  b.obj = mk_panel(s_area, col_x(col), bottom ? BY : M, BW, h, 18);
+  int h = hh > 0 ? hh : bottom ? BH : TOP_H;
+  b.obj = mk_panel(s_area, col_x(col), y >= 0 ? y : bottom ? BY : M, BW, h, 18);
   make_clickable(b.obj, open_key_cb, &b.key);
   if (i == B_BATT) {   // Fuellstand als Flaeche von unten (hinter allem anderen)
     b.fill = lv_obj_create(b.obj);
@@ -572,7 +572,7 @@ void rows_make(Box &b) {
 }
 
 void rows_set(Box &b, const std::vector<VictronInfo> &list, bool solar) {
-  for (int r = 0; r < ROWS; r++) {
+  for (int r = 0; r < ROWS && b.row_n[0]; r++) {
     bool on = r < (int)list.size();
     if (on) {
       const VictronInfo &v = list[r];
@@ -605,18 +605,36 @@ void pill_set(Box &b, const char *txt, bool accent) {
   lv_obj_set_style_text_color(b.pill_lbl, accent ? C_INK : C_TEXT, 0);
 }
 
+// Links unten wie bei Victron: Solar, DC-Lader (Orion, Lichtmaschine, DC-Generator) oder beide uebereinander.
+// Merkt sich bis zum Neustart, was schon einmal da war (sonst springt die Aufteilung bei kurzem Empfangsausfall).
+bool s_seen_sol = false, s_seen_dc = false;
+int s_ov_mode = -1;   // 0 nur Solar, 1 beide (je halbe Hoehe), 2 nur DC-Lader
+int ov_mode() { return !s_seen_dc ? 0 : s_seen_sol ? 1 : 2; }
+
 void build_overview() {
   int ty = M + TOP_H / 2 - TRACK / 2, by = BY + BH / 2 - TRACK / 2;
+  s_ov_mode = ov_mode();
+  const int SG = GS(16), HH = (BH - SG) / 2;   // halbe Kaesten
   line_make(L_GRID, col_x(0) + BW, ty, GAP, false, 3, C_BLUE);
   line_make(L_ACLOAD, col_x(1) + BW, ty, GAP, false, 3, C_BLUE);
-  line_make(L_SOLAR, col_x(0) + BW, by, GAP, false, 3, C_AMBER);
+  if (s_ov_mode == 1) {
+    line_make(L_SOLAR, col_x(0) + BW, BY + HH / 2 - TRACK / 2, GAP, false, 3, C_AMBER);
+    line_make(L_DCSRC, col_x(0) + BW, BY + HH + SG + HH / 2 - TRACK / 2, GAP, false, 3, C_GREEN);
+  } else {
+    line_make(s_ov_mode == 2 ? L_DCSRC : L_SOLAR, col_x(0) + BW, by, GAP, false, 3, s_ov_mode == 2 ? C_GREEN : C_AMBER);
+  }
   line_make(L_DC, col_x(1) + BW, by, GAP, false, 3, C_GREEN);
   line_make(L_BATT, LCD_H_RES / 2 - TRACK / 2, M + TOP_H, ROW_GAP, true, 2, C_GREEN);
 
   pill_make(box_make(B_GRID, 0, false, ICON_PLUG, C_BLUE, "AC-Eingang"));
   pill_make(box_make(B_MULTI, 1, false, ICON_POWER, C_BLUE, "Wechselrichter/Lader"));
   box_make(B_ACLOAD, 2, false, ICON_BULB, C_BLUE, "AC-Verbraucher");
-  rows_make(box_make(B_SOLAR, 0, true, ICON_SUN, C_AMBER, "Solar"));
+  if (s_ov_mode == 0) rows_make(box_make(B_SOLAR, 0, true, ICON_SUN, C_AMBER, "Solar"));
+  else if (s_ov_mode == 2) rows_make(box_make(B_DCSRC, 0, true, ICON_LIGHTNING, C_GREEN, "DC-Lader"));
+  else {
+    box_make(B_SOLAR, 0, true, ICON_SUN, C_AMBER, "Solar", BY, HH);
+    box_make(B_DCSRC, 0, true, ICON_LIGHTNING, C_GREEN, "DC-Lader", BY + HH + SG, HH);
+  }
   Box &bat = box_make(B_BATT, 1, true, ICON_BATTERY, C_GREEN, "Batterie");
   static const char *caps[3] = {"Spannung", "Strom", "Leistung"};
   int cw = (BW - GS(28)) / 3;
@@ -637,7 +655,11 @@ void build_overview() {
   lv_obj_add_flag(s_hint, LV_OBJ_FLAG_HIDDEN);
 }
 
+void build_view();
 void update_overview(const Data &d) {
+  if (d.ok[B_SOLAR]) s_seen_sol = true;
+  if (!d.dcdc.empty()) s_seen_dc = true;
+  if (ov_mode() != s_ov_mode) build_view();   // Orion/Solar neu dazugekommen: links unten neu aufteilen
   bool any = false;
   for (bool o : d.ok) any |= o;
   if (any) lv_obj_add_flag(s_hint, LV_OBJ_FLAG_HIDDEN);
@@ -688,17 +710,38 @@ void update_overview(const Data &d) {
   {  // Solar
     Box &b = s_box[B_SOLAR];
     const VictronInfo &v = d.v[B_SOLAR];
-    bool ok = d.ok[B_SOLAR], any = ok || !d.dcdc.empty();
-    const VictronInfo *st = ok ? &v : !d.dcdc.empty() ? &d.dcdc[0] : nullptr;   // Zustand: Solar, sonst Orion
-    float w = src_w(d);
+    bool ok = d.ok[B_SOLAR];
     b.key = ok ? v.key : "";
-    set_txt(b.title, tr(src_title(d)));
+    set_txt(b.value, ok ? ui_num(v.pv_w, 0, "W") : "–");
+    std::string today = ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "";
+    std::string state = ok && v.state >= 0 ? tr(victron_state_text(v.state)) : "";
+    if (b.row_n[0]) {   // ganzer Kasten
+      set_txt(b.sub1, state);
+      set_txt(b.sub2, today);
+    } else {            // halber Kasten: eine Zeile
+      set_txt(b.sub1, state.empty() ? today : today.empty() ? state : state + "  ·  " + today);
+    }
+    rows_set(b, d.mppt, true);
+    if (b.obj) dim(b.obj, !ok);
+    line_flow(L_SOLAR, ok && !isnan(v.pv_w) && v.pv_w > 5 ? 1 : 0);
+  }
+  {  // DC-Lader (Orion, Lichtmaschine, DC-Generator): laden die Batterie
+    Box &b = s_box[B_DCSRC];
+    bool any = !d.dcdc.empty();
+    float w = NAN;
+    for (auto &x : d.dcdc) {
+      float xw = row_w(x);
+      if (!isnan(xw)) w = (isnan(w) ? 0 : w) + xw;
+    }
+    b.key = any ? d.dcdc[0].key : "";
+    set_txt(b.title, d.dcdc.size() == 1 ? d.dcdc[0].name : std::string(tr("DC-Lader")));
     set_txt(b.value, any ? ui_num(w, 0, "W") : "–");
-    set_txt(b.sub1, st && st->state >= 0 ? tr(victron_state_text(st->state)) : "");
-    set_txt(b.sub2, ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "");
-    rows_set(b, src_rows(d), true);
-    dim(b.obj, !any);
-    line_flow(L_SOLAR, any && !isnan(w) && w > 5 ? 1 : 0);
+    std::string st = any && d.dcdc[0].state >= 0 ? tr(victron_state_text(d.dcdc[0].state)) : "";
+    if (d.dcdc.size() > 1 && !b.row_n[0]) st += (st.empty() ? "" : "  ·  ") + std::to_string(d.dcdc.size()) + " " + tr("Geräte");
+    set_txt(b.sub1, st);
+    rows_set(b, d.dcdc, false);
+    if (b.obj) dim(b.obj, !any);
+    line_flow(L_DCSRC, any && !isnan(w) && w > 5 ? 1 : 0);
   }
   {  // Batterie
     Box &b = s_box[B_BATT];

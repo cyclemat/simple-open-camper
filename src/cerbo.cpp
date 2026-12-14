@@ -86,6 +86,18 @@ static const char *SUBS[] = {
     "alternator/+/Dc/#",
     "alternator/+/CustomName",
     "alternator/+/ProductName",
+    // DC-Generatoren als Ladequelle (Victron-Uebersicht "DC-Lader"): Brennstoffzelle (EFOY), DC-Generator, DC-Quelle
+    "fuelcell/+/State",
+    "fuelcell/+/Dc/0/#",
+    "fuelcell/+/CustomName",
+    "fuelcell/+/ProductName",
+    "dcgenset/+/State",
+    "dcgenset/+/Dc/0/#",
+    "dcgenset/+/CustomName",
+    "dcgenset/+/ProductName",
+    "dcsource/+/Dc/0/#",
+    "dcsource/+/CustomName",
+    "dcsource/+/ProductName",
     // Meldungen des GX (Alarme, Warnungen, Infos) fuer die Victron-Uebersicht (ui/ui_gxov.cpp, Unterseite Meldungen)
     "platform/0/Notifications/+/#",
 };
@@ -93,8 +105,17 @@ static const char *SUBS[] = {
 enum { T_SOLAR, T_GRID, T_CHARGER, T_BATTERY, T_DC, T_INVERTER, T_COUNT };
 static const char *TILE_ID[T_COUNT] = {"solar", "grid", "charger", "battery", "dc", "inverter"};
 static const char *MPPT_PREFIX = "mppt";   // je Solarregler: "cerbo:mppt<Instanz>"
-static const char *DCDC_PREFIX = "dcdc";   // je DC-DC-Lader: "cerbo:dcdc<Instanz>", Lichtmaschinenregler: Instanz + 1000
+static const char *DCDC_PREFIX = "dcdc";   // je DC-DC-Lader: "cerbo:dcdc<Instanz>", Lichtmaschinenregler: Instanz + 1000,
+                                           // Brennstoffzelle + 2000, DC-Generator + 3000, DC-Quelle + 4000
 static const int ALT_OFFSET = 1000;
+static const char *const DC_SVC[] = {"dcdc", "alternator", "fuelcell", "dcgenset", "dcsource"};
+static const char *const DC_NAME[] = {"DC-DC-Lader", "Lichtmaschinenregler", "Brennstoffzelle", "DC-Generator",
+                                      "DC-Quelle"};
+static int dc_svc(const std::string &svc) {   // Index in DC_SVC, -1 = kein DC-Lader-Dienst
+  for (int i = 0; i < 5; i++)
+    if (svc == DC_SVC[i]) return i;
+  return -1;
+}
 
 struct Dcdc {
   float in_v = NAN, in_i = NAN, in_p = NAN, out_v = NAN, out_i = NAN, out_p = NAN;
@@ -445,9 +466,10 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
     else if (path == "CustomName") t.custom = str;
     else if (path == "ProductName") t.product = str;
     else return;
-  } else if (svc == "dcdc" || svc == "alternator") {
-    bool alt = svc == "alternator";
-    Dcdc &x = d.dcdc[inst + (alt ? ALT_OFFSET : 0)];
+  } else if (dc_svc(svc) >= 0) {
+    int k = dc_svc(svc);
+    bool alt = k > 0;   // nur der DC-DC-Lader ist schaltbar
+    Dcdc &x = d.dcdc[inst + k * ALT_OFFSET];
     x.alt = alt;
     if (path == "State") x.state = to_int(v);
     else if (path == "Mode") x.mode = to_int(v);
@@ -941,8 +963,9 @@ static bool dcdc_tile(int id, VictronInfo &v) {
   v.kind = VIC_DCDC;
   v.age_s = s_connected ? 0 : (s_disc_ms ? (int32_t)((millis() - s_disc_ms) / 1000) : -1);
   v.status = s_status;
-  bool alt = id >= ALT_OFFSET;
-  std::string def = std::string(tr(alt ? "Lichtmaschinenregler" : "DC-DC-Lader")) + " " + std::to_string(alt ? id - ALT_OFFSET : id);
+  int k = id / ALT_OFFSET;
+  if (k > 4) k = 4;
+  std::string def = std::string(tr(DC_NAME[k])) + " " + std::to_string(id - k * ALT_OFFSET);
   auto it = s_d.dcdc.find(id);
   if (it == s_d.dcdc.end()) {
     v.name = def;

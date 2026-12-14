@@ -2277,6 +2277,9 @@
 {"AC-Verbraucher", "Charges CA"},  // src/ui/ui_gxov.cpp:584
 {"DC-Verbraucher", "Charges CC"},  // src/ui/ui_gxov.cpp:594
 {"Solar + DC-DC", "Solaire + DC-DC"},  // src/ui/ui_gxov.cpp
+{"DC-Lader", "Chargeurs CC"},  // src/ui/ui_gxov.cpp, src/cerbo.cpp
+{"DC-Generator", "Générateur CC"},  // src/ui/ui_gxov.cpp, src/cerbo.cpp
+{"DC-Quelle", "Source CC"},  // src/ui/ui_gxov.cpp, src/cerbo.cpp
 {"Noch keine Victron-Werte. Cerbo GX oder Bluetooth-Geräte in den Einstellungen einrichten.", "Pas encore de valeurs Victron. Configurez un Cerbo GX ou des appareils Bluetooth dans les réglages."},  // src/ui/ui_gxov.cpp:597
 {"Eingangslimit", "Limite d'entrée"},  // src/ui/ui_gxov.cpp:621
 {"Wechselrichter/Lader", "Onduleur/chargeur"},  // src/ui/ui_gxov.cpp:633
