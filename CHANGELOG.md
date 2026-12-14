@@ -5,6 +5,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.43 – in Arbeit
 
+**Behoben**
+- Waveshare 4.3B (S3): Im Router-Modus startete das Panel neu, weil beim Start kein interner Speicher mehr frei war
+  und RS485 seine Sperre nicht anlegen konnte (Issue #16). RS485 bleibt dann aus, statt abzustürzen. Zur Ursachensuche
+  meldet jedes S3-Panel beim Start im Log, nach welchem Schritt weniger als 40 KB intern frei sind. Die eigentliche
+  Speicherknappheit ist noch nicht behoben (*Beta*, am 4.3B ungetestet).
+
 **Verbessert**
 - Hochkant-Firmware (CrowPanel P4, *Beta*): Das Einstellungsmenü am Panel hat jetzt oben eine Leiste mit allen
   Bereichen (zum Wischen) und darunter den Inhalt in voller Breite – vorher war es mit der Leiste links auf gut ein

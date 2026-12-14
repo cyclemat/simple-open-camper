@@ -39,9 +39,9 @@ const uint8_t MB_NEW_ADDR = 1;           // Neuanschluss-Adresse (Werkseinstellu
 const uint8_t MB_FIRST_ADDR = 2;
 
 SemaphoreHandle_t s_mtx = nullptr;
-struct Lock {
-  Lock() { xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY); }
-  ~Lock() { xSemaphoreGiveRecursive(s_mtx); }
+struct Lock {   // ohne Sperre (kein Speicher beim Start, Issue #16) nicht abstuerzen – RS485 bleibt dann ohnehin aus
+  Lock() { if (s_mtx) xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY); }
+  ~Lock() { if (s_mtx) xSemaphoreGiveRecursive(s_mtx); }
 };
 
 Rs485Cfg s_cfg[RS485_NB];
@@ -1697,6 +1697,10 @@ void bus_apply(int bus) {
 // ---------------------------------------------------------------- oeffentlich
 void rs485_begin() {
   s_mtx = xSemaphoreCreateRecursiveMutex();
+  if (!s_mtx) {   // interner RAM erschoepft: RS485 auslassen statt beim ersten Lock abzustuerzen
+    log_e("RS485: kein Speicher fuer die Sperre – RS485 bleibt aus");
+    return;
+  }
   load_cfg();
   {   // BT-Modul: aus den Einstellungen (Baudrate bleibt aus load_cfg – das Modul hat sie zuletzt bestaetigt)
     Settings st = settings_copy();

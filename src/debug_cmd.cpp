@@ -71,6 +71,16 @@ void debug_mark(const char *name) {
   s_marks[s_nmarks++] = {name, millis(), (uint32_t)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                          (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
                          (uint32_t)(heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM) / 1024)};
+#if CONFIG_IDF_TARGET_ESP32S3
+  // S3: interner RAM knapp (Issue #16: Neustart-Schleife, weil beim Start nichts mehr frei war). Die Tabelle oben kommt
+  // erst mit "debug" bzw. nach 65 s – bei einem Absturz im Start nie. Darum bei Knappheit sofort eine Zeile.
+  const Mark &m = s_marks[s_nmarks - 1];
+  if (m.free_int < 40 * 1024)
+    log_w("Wenig interner RAM nach \"%s\": frei %u KB, groesster Block %u KB, Tiefstwert %u KB", name,
+          (unsigned)(m.free_int / 1024),
+          (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) / 1024),
+          (unsigned)(m.min_int / 1024));
+#endif
 }
 
 // Ausgabe der Startschritte/Tasks: seriell (Befehl) oder gesammelt direkt ins Debug-Log (Block von ~5 KB passt nicht
