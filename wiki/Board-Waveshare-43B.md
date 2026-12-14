@@ -6,6 +6,12 @@ Kürzel **WS-S3-4.3B** · Stand: ***Beta*, noch nicht an echter Hardware geteste
 
 [← Board-Infos](Board-Infos)
 
+> 💡 **Läuft, aber wir empfehlen ein Panel mit ESP32-P4.** Dieses Panel hat einen ESP32-S3: Der interne Speicher ist
+> knapp, WLAN und Bluetooth teilen sich einen Funkteil, und nicht alle Module laufen gleichzeitig. Auf dem P4 wird
+> hauptsächlich entwickelt und getestet – neue Funktionen kommen dort zuerst und laufen dort am zuverlässigsten.
+> Am besten das **[CrowPanel Advanced 7" (P4)](Board-CrowPanel-Advanced-7-P4)**, siehe
+> [Panels und Voraussetzungen](Panels-und-Voraussetzungen).
+
 Für den Camper interessant, weil es **direkt an 7–36 V** läuft und schon **RS485, CAN und je zwei galvanisch
 getrennte Ein- und Ausgänge** an der Schraubklemme hat.
 

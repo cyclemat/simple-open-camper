@@ -6,6 +6,12 @@ Code **FN-S3-2.8** · Status: ***beta*, not yet tested on real hardware** · Fir
 
 [← Board info](EN-Board-Info)
 
+> 💡 **Works, but we recommend a panel with an ESP32-P4.** This panel has an ESP32-S3: internal memory is tight,
+> Wi-Fi and Bluetooth share one radio, and not all modules can run at the same time. The P4 is where the main
+> development and testing happens – new features arrive there first and run most reliably. Ideally the
+> **[CrowPanel Advanced 7" (P4)](EN-Board-CrowPanel-Advanced-7-P4)**, see
+> [Panels and requirements](EN-Panels-and-Requirements).
+
 ## Specs
 
 | | |

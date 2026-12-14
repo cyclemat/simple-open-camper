@@ -6,6 +6,12 @@ Bezugsquelle: [bei Amazon](https://link.amazon/B09RoDgOg)
 
 [← Board-Infos](Board-Infos)
 
+> 💡 **Läuft, aber wir empfehlen ein Panel mit ESP32-P4.** Dieses Panel hat einen ESP32-S3: Der interne Speicher ist
+> knapp, WLAN und Bluetooth teilen sich einen Funkteil, und nicht alle Module laufen gleichzeitig. Auf dem P4 wird
+> hauptsächlich entwickelt und getestet – neue Funktionen kommen dort zuerst und laufen dort am zuverlässigsten.
+> Am besten das **[CrowPanel Advanced 7" (P4)](Board-CrowPanel-Advanced-7-P4)**, siehe
+> [Panels und Voraussetzungen](Panels-und-Voraussetzungen).
+
 Nicht zu verwechseln mit dem **[7B](Board-Waveshare-7B)** (1024 × 600). Innen ist es fast wie das
 [4.3B](Board-Waveshare-43B) gebaut (gleiche Bildschirm-Anschlüsse, Touch und IO-Erweiterung CH422G). Die Firmware des
 7B läuft darauf **nicht**.

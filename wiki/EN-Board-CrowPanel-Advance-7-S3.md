@@ -6,6 +6,12 @@ Where to buy: [Amazon](https://link.amazon/B06Ek5hg3)
 
 [← Board info](EN-Board-Info)
 
+> 💡 **Works, but we recommend a panel with an ESP32-P4.** This panel has an ESP32-S3: internal memory is tight,
+> Wi-Fi and Bluetooth share one radio, and not all modules can run at the same time. The P4 is where the main
+> development and testing happens – new features arrive there first and run most reliably. Ideally the
+> **[CrowPanel Advanced 7" (P4)](EN-Board-CrowPanel-Advanced-7-P4)**, see
+> [Panels and requirements](EN-Panels-and-Requirements).
+
 > ⚠️ **Don't mix them up:** under almost the same name Elecrow also sells a 7" panel with 800 × 480 (model DIS02170A,
 > "CrowPanel Advance 7.0 HMI ESP32 AI Display"). It looks like a big 5" but has **no ESP32-P4, it has an ESP32-S3**. The
 > P4 firmware (including the 5" one) does **not** run on it. All 7" panels with a **P4** have 1024 × 600 – see
