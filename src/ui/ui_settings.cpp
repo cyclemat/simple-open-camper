@@ -377,15 +377,24 @@ static void build_wifi() {
   lv_obj_t *modes = lv_obj_create(s_content);
   ui_plain(modes);
   lv_obj_set_size(modes, lv_pct(100), LV_SIZE_CONTENT);
+#if UI_PORTRAIT
+  lv_obj_set_flex_flow(modes, LV_FLEX_FLOW_COLUMN);   // hochkant: Karten untereinander, volle Breite
+  lv_obj_set_style_pad_row(modes, 10, 0);
+#else
   lv_obj_set_flex_flow(modes, LV_FLEX_FLOW_ROW);
   lv_obj_set_style_pad_column(modes, 12, 0);
+#endif
   for (int m = 0; m < 4; m++) {
     bool act = m == g_settings.net_mode;
     lv_obj_t *c = lv_obj_create(modes);
     ui_plain(c);
     lv_obj_add_flag(c, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_height(c, LV_SIZE_CONTENT);
+#if UI_PORTRAIT
+    lv_obj_set_width(c, lv_pct(100));
+#else
     lv_obj_set_flex_grow(c, 1);
+#endif
     lv_obj_set_style_radius(c, 16, 0);
     lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(c, act ? C_FIELD : C_CARD, 0);
