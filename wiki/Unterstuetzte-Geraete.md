@@ -67,7 +67,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“) | BT Verbindung | Beta, ungetestet | [SmartBat](Akku-SmartBat) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |
-| WattCycle | Akkus „WT…“/„XDZN…“ (App „WattCycle“) | BT Verbindung | Beta, ungetestet | [WattCycle](Akku-WattCycle) |
+| WattCycle | Akkus „WT…“/„XDZN…“ (App „WattCycle“) | BT Verbindung | von Nutzer getestet | [WattCycle](Akku-WattCycle) |
 | alle (Pylontech-/SMA-/Victron-Protokoll) | Akkus am CAN-Bus | CAN | Beta, ungetestet | [Akku am CAN-Bus](Akku-CAN-Bus) |
 | Victron | Smart Lithium | BT mithören | freigegeben | [Victron per Bluetooth](Victron-Bluetooth) |
 

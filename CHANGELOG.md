@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.43 – in Arbeit
+## 0.2.43 – 2026-12-14
 
 **Behoben**
 - Tailscale: Nach dem Wechsel ins Ausweich-WLAN (oder in ein anderes Netz mit neuer IP) war das Panel über Tailscale

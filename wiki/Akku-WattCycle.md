@@ -1,6 +1,6 @@
 # 🔋 WattCycle
 
-*Beta – an keinem Akku getestet (seit 0.2.39).*
+*Seit 0.2.39 – von einem Nutzer an einem 314-Ah-Akku bestätigt (Dezember 2026).*
 
 **Für:** WattCycle-LiFePO4-Akkus mit Bluetooth (App „WattCycle“). Sie melden sich meist als **„WT…“**, manche als
 **„XDZN…“**.

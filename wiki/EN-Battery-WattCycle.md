@@ -1,6 +1,6 @@
 # 🔋 WattCycle
 
-*Beta – not tested on any battery (since 0.2.39).*
+*Since 0.2.39 – confirmed by a user on a 314 Ah battery (December 2026).*
 
 **For:** WattCycle LiFePO4 batteries with Bluetooth ("WattCycle" app). They usually show up as **"WT…"**, some as
 **"XDZN…"**.
