@@ -147,6 +147,21 @@ void task(void *) {
       Lock l;
       have = s_ml != nullptr;
     }
+    // Netz gewechselt (Ausweich-WLAN, anderer Router, neue IP): microlink behaelt sonst die alten Wege (eigene
+    // Adresse, STUN-Ergebnis, Verbindungen zum Koordinator/DERP) und kommt im neuen Netz nicht zurecht -> neu starten
+    {
+      static String last_net;
+      String cur = net_connected() ? net_ssid() + "|" + net_ip() : String();
+      if (cur.length() && cur != last_net) {
+        if (have && last_net.length()) {
+          log_i("Tailscale: Netz gewechselt (%s -> %s) – starte neu", last_net.c_str(), cur.c_str());
+          stop();
+          have = false;
+          last_try = 0;
+        }
+        last_net = cur;
+      }
+    }
     // Start erst mit WLAN; nach einem Fehlschlag hoechstens alle 30 s neu versuchen
     if (!have && (net_connected() || modem_online()) && (!last_try || millis() - last_try > 30000)) {
       last_try = millis();

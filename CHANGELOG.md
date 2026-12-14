@@ -6,6 +6,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.43 – in Arbeit
 
 **Behoben**
+- Tailscale: Nach dem Wechsel ins Ausweich-WLAN (oder in ein anderes Netz mit neuer IP) war das Panel über Tailscale
+  nicht mehr erreichbar (Issue #14). Tailscale wurde nur einmal gestartet und behielt die Wege aus dem alten Netz.
+  Jetzt startet es bei einem Netzwechsel neu (*Beta*, Ursache vermutet, am Gerät ungetestet).
 - Victron-Übersicht: Das Orion XS (DC-DC-Lader) stand bei den DC-Verbrauchern, und ein Tippen öffnete kein Fenster
   (Issue #18). DC-Lader laden die Batterie und bekommen jetzt wie bei Victron einen eigenen Kasten „DC-Lader“ links
   unten – mit Solar zusammen je halbe Höhe, jeder mit eigener Leitung zur Batterie. Jede Zeile (Solarregler, Orion)
