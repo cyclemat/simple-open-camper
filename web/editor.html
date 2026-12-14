@@ -1921,7 +1921,8 @@ const levDegTxt = d => d == null || isNaN(d) ? '–' : (d > 0 ? '+' : d < 0 ? '�
 // dieselben Texte wie am Panel, ui_gxov_live_json). Reiter wie am Panel; Einstellungen gibt es nur am Panel.
 function gxLiveHTML(pg) {
   const g = S.liveGx, tab = S.gxTab == null ? 1 : S.gxTab;
-  const k = v => Math.floor(v * W / 1024);
+  const PT = CH > W;   // Hochkant-Firmware: Masse wie quer, eigene Anordnung (wie ui_gxov.cpp UI_PORTRAIT)
+  const k = PT ? (v => v) : (v => Math.floor(v * W / 1024));
   const NAV = k(64), VH = CH - NAV;
   let body;
   if (!g) body = `<div class="gxempty">Lade …</div>`;
@@ -1931,7 +1932,7 @@ function gxLiveHTML(pg) {
   else if (tab === 4) body = `<div class="gxempty">Die GX-Einstellungen gibt es am Panel.</div>`;
   else body = gxOvHTML(g, k, VH);
   const badge = g && g.nun > 0 ? `<b class="gxbadge" data-notr>${g.nun > 9 ? '9+' : g.nun}</b>` : '';
-  return `<div class="gxov live${W < 1024 ? ' small' : ''}"><div class="gxarea" style="height:${VH}px">${body}</div>
+  return `<div class="gxov live${W < 1024 && !PT ? ' small' : ''}"><div class="gxarea" style="height:${VH}px">${body}</div>
     <div class="gxnav" style="top:${VH}px;height:${NAV}px">${[['info', 'Kurzinfo'], ['grid', 'Übersicht'], ['drop', 'Füllstände'],
       ['warning', 'Meldungen'], ['gear', 'Einstellungen']].map((n, i) => `<span class="${i === tab ? 'act' : ''}" data-gxtab="${i}">${icon(n[0], 22)}${n[1]}${i === 3 ? badge : ''}</span>`).join('')}</div>
   </div>`;
@@ -1941,25 +1942,45 @@ const gxKeyAttr = (key, name) => key ? ` data-gxkey="${esc(key)}" data-gxname="$
 function gxOvHTML(g, k, VH) {
   const M = k(16), GAP = k(76), TOP = k(150), RG = k(44), BW = Math.floor((W - 2 * M - 2 * GAP) / 3), BY = M + TOP + RG, BH = VH - BY - M;
   const x = c => M + c * (BW + GAP);
-  const IC = [['plug', '#3C8DFF'], ['power', '#3C8DFF'], ['bulb', '#3C8DFF'], ['sun', '#F3A43B'], ['battery', '#5BD38A'], ['lightning', '#5BD38A']];
-  const box = (i, c, bottom) => {
-    const b = (g.ov || [])[i] || {};
+  const IC = [['plug', '#3C8DFF'], ['power', '#3C8DFF'], ['bulb', '#3C8DFF'], ['sun', '#F3A43B'], ['battery', '#5BD38A'], ['lightning', '#5BD38A'], ['lightning', '#5BD38A']];
+  // Links unten wie am Panel (g.om): 0 nur Solar, 1 Solar + DC-Lader je halbe Hoehe, 2 nur DC-Lader
+  const om = g.om || 0, SG = k(16), HH = Math.floor((BH - SG) / 2);
+  const box = (i, c, bottom, top, h) => {
+    const b = (g.ov || [])[i] || {}, half = h != null && h < BH;
     const fill = b.f != null ? `<span class="gxfill" style="height:${b.f}%;background:${b.lo ? '#FF6A5C' : '#5BD38A'}"></span>` : '';
-    const rows = (b.rows || []).length ? `<span class="gxrows" data-notr>${b.rows.map(r => `<div><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')}</span>` : '';
+    const rows = !half && (b.rows || []).length ? `<span class="gxrows" data-notr>${b.rows.map(r => `<div${gxKeyAttr(r[2], r[0])}><span>${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')}</span>` : '';
     const st = b.st ? `<span class="gxst" data-notr>${b.st.map(v => `<span>${esc(v)}</span>`).join('')}</span>` : '';
-    return `<div class="gxb" style="left:${x(c)}px;top:${bottom ? BY : M}px;width:${BW}px;height:${bottom ? BH : TOP}px;${b.d ? 'opacity:.5;' : ''}"${gxKeyAttr(b.k, b.t)}>
+    const s1 = half && b.s2 ? (b.s1 ? b.s1 + '  ·  ' : '') + b.s2 : b.s1;
+    return `<div class="gxb" style="left:${x(c)}px;top:${top != null ? top : bottom ? BY : M}px;width:${BW}px;height:${h != null ? h : bottom ? BH : TOP}px;${b.d ? 'opacity:.5;' : ''}"${gxKeyAttr(b.k, b.t)}>
       ${fill}<span class="gxi" style="color:${IC[i][1]}">${icon(IC[i][0], 22)}</span><span class="gxt" data-notr>${esc(b.t || '')}</span>
       <span class="gxv" data-notr${b.lo ? ' style="color:#FF6A5C"' : ''}>${esc(b.v || '–')}</span>
-      <span class="gxs" data-notr style="color:${gxCol(b.sc)}">${esc(b.s1 || '')}</span><span class="gxs2" data-notr>${esc(b.s2 || '')}</span>
+      <span class="gxs" data-notr style="color:${gxCol(b.sc)}">${esc(s1 || '')}</span><span class="gxs2" data-notr>${esc(half ? '' : b.s2 || '')}</span>
       ${b.p ? `<span class="gxpill${b.pa ? ' acc' : ''}" data-notr>${esc(b.p)}</span>` : ''}${rows}${st}</div>`;
   };
-  const fl = g.fl || [];   // L_GRID, L_ACLOAD, L_BATT, L_SOLAR, L_DC
+  const fl = g.fl || [];   // L_GRID, L_ACLOAD, L_BATT, L_SOLAR, L_DC, L_DCSRC
   const line = (lx, ly, w, h, col, f) => `<i class="gxl${f ? ' on' : ''}" style="left:${lx}px;top:${ly}px;width:${w}px;height:${h}px;background:${f ? col : '#2B323A'};color:${col}"></i>`;
   const ty = M + TOP / 2 - 1, by = BY + BH / 2 - 1;
+  if (CH > W) {   // Hochkant (wie build_overview UI_PORTRAIT): Leitungen senkrecht, Fluss zur Batterie hin
+    const PM = 16, PG = 36, FW = W - 2 * PM, HW = (FW - 40) / 2, Y1 = PM, Y2 = Y1 + TOP + PG, Y3 = Y2 + TOP + PG, BATH = 214;
+    const Y4 = Y3 + BATH + PG, H4 = VH - PM - Y4, xr = PM + HW + 40;
+    const pbox = (i, bx, by_, bw, bh) => box(i, 0, false).replace(/left:[0-9.]+px;top:[0-9.]+px;width:[0-9.]+px;height:[0-9.]+px/,
+      `left:${bx}px;top:${by_}px;width:${bw}px;height:${bh}px`);
+    const n = om === 1 ? 3 : 2, bw = (FW - (n - 1) * 16) / n, ids = [om === 2 ? 6 : 3, om === 1 ? 6 : 5, 5];
+    let out = line(PM + HW / 2 - 1, Y1 + TOP, 3, PG, '#3C8DFF', fl[0]) + line(xr + HW / 2 - 1, Y1 + TOP, 3, PG, '#3C8DFF', fl[1])
+      + line(W / 2 - 1, Y2 + TOP, 3, PG, '#5BD38A', fl[2]);
+    for (let i = 0; i < n; i++) {
+      const id = ids[i], x0 = PM + i * (bw + 16);
+      out += line(x0 + bw / 2 - 1, Y3 + BATH, 3, PG, id === 3 ? '#F3A43B' : '#5BD38A', fl[id === 3 ? 3 : id === 6 ? 5 : 4]) + pbox(id, x0, Y4, bw, H4);
+    }
+    return out + pbox(0, PM, Y1, HW, TOP) + pbox(2, xr, Y1, HW, TOP) + pbox(1, PM, Y2, FW, TOP) + pbox(4, PM, Y3, FW, BATH)
+      + (g.any ? '' : `<div class="gxhint" style="top:${Y2 + TOP + PG / 2 - 10}px;white-space:normal;width:${W - 48}px;text-align:center">Noch keine Victron-Werte. Cerbo GX oder Bluetooth-Geräte in den Einstellungen einrichten.</div>`);
+  }
   return `${line(x(0) + BW, ty, GAP, 3, '#3C8DFF', fl[0])}${line(x(1) + BW, ty, GAP, 3, '#3C8DFF', fl[1])}
-    ${line(x(0) + BW, by, GAP, 3, '#F3A43B', fl[3])}${line(x(1) + BW, by, GAP, 3, '#5BD38A', fl[4])}
+    ${om === 1 ? line(x(0) + BW, BY + HH / 2 - 1, GAP, 3, '#F3A43B', fl[3]) + line(x(0) + BW, BY + HH + SG + HH / 2 - 1, GAP, 3, '#5BD38A', fl[5])
+      : om === 2 ? line(x(0) + BW, by, GAP, 3, '#5BD38A', fl[5]) : line(x(0) + BW, by, GAP, 3, '#F3A43B', fl[3])}${line(x(1) + BW, by, GAP, 3, '#5BD38A', fl[4])}
     ${line(W / 2 - 1, M + TOP, 3, RG, '#5BD38A', fl[2])}
-    ${box(0, 0, false)}${box(1, 1, false)}${box(2, 2, false)}${box(3, 0, true)}${box(4, 1, true)}${box(5, 2, true)}
+    ${box(0, 0, false)}${box(1, 1, false)}${box(2, 2, false)}${box(4, 1, true)}${box(5, 2, true)}
+    ${om === 1 ? box(3, 0, true, BY, HH) + box(6, 0, true, BY + HH + SG, HH) : om === 2 ? box(6, 0, true) : box(3, 0, true)}
     ${g.any ? '' : `<div class="gxhint" style="top:${M + TOP + RG / 2 - 10}px">Noch keine Victron-Werte. Cerbo GX oder Bluetooth-Geräte in den Einstellungen einrichten.</div>`}`;
 }
 function gxLevelsVisible(g, pg) {
@@ -1968,6 +1989,7 @@ function gxLevelsVisible(g, pg) {
 }
 const gxHex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
 function gxBriefHTML(g, pg, k) {
+  const PT = CH > W;   // Hochkant: Karten 2 x 2 unter dem Ring
   const RING = k(300), CW = k(280), CHH = k(140), rx = (W - RING) / 2;
   const r = (g.br && g.br.ring) || {};
   const R = RING / 2 - k(11), circ = 2 * Math.PI * R, f = (r.f || 0) / 100;
@@ -1977,19 +1999,22 @@ function gxBriefHTML(g, pg, k) {
         stroke-dasharray="${(circ * f).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${RING / 2} ${RING / 2})"/></svg>
     <div class="gxring" style="left:${rx}px;top:${k(8) + RING / 2 - k(66)}px;width:${RING}px">
       <div style="font:400 15px/18px var(--font);color:#8D97A2">Batterie</div>
-      <div data-notr style="font:600 ${W < 1024 ? 26 : 40}px/1.2 var(--font);color:${r.lo ? '#FF6A5C' : '#E9EDF1'}">${esc(r.v || '–')}</div>
+      <div data-notr style="font:600 ${W < 1024 && !PT ? 26 : 40}px/1.2 var(--font);color:${r.lo ? '#FF6A5C' : '#E9EDF1'}">${esc(r.v || '–')}</div>
       <div data-notr style="font:500 16px/20px var(--font);color:${gxCol(r.sc)}">${esc(r.st || '')}</div>
       <div data-notr style="font:400 14px/18px var(--font);color:#8D97A2">${esc(r.ln || '')}</div></div>
     <div class="gxring" data-notr style="left:${rx - k(20)}px;top:${k(8) + RING + k(8)}px;width:${RING + k(40)}px;font:400 14px/18px var(--font);color:#8D97A2">${esc(r.rem || '')}</div>`;
   const COL = ['#F3A43B', '#3C8DFF', '#3C8DFF', '#5BD38A'];
-  const POS = [[k(24), k(16)], [k(24), k(32) + CHH], [W - k(24) - CW, k(16)], [W - k(24) - CW, k(32) + CHH]];
+  const CX0 = (W - 2 * CW - 16) / 2, CY0 = 8 + RING + 44;
+  const POS = PT ? [[CX0, CY0], [CX0, CY0 + CHH + 16], [CX0 + CW + 16, CY0], [CX0 + CW + 16, CY0 + CHH + 16]]
+    : [[k(24), k(16)], [k(24), k(32) + CHH], [W - k(24) - CW, k(16)], [W - k(24) - CW, k(32) + CHH]];
   const cards = ((g.br && g.br.cards) || []).map((c, i) => `<div class="gxb" style="left:${POS[i][0]}px;top:${POS[i][1]}px;width:${CW}px;height:${CHH}px;${c.d ? 'opacity:.5;' : ''}"${gxKeyAttr(c.k, c.t)}>
       <span class="gxt" data-notr style="left:16px">${esc(c.t)}</span><span class="gxside" data-notr>${esc(c.side || '')}</span>
       <span class="gxv" data-notr style="left:16px;top:${k(34)}px">${esc(c.v)}</span>
       <span class="gxbar" style="left:16px;right:16px;top:${k(92)}px"><i style="width:${Math.round((c.bar || 0) * 100)}%;background:${COL[i]}"></i></span>
       <span class="gxsub" data-notr style="top:${k(108)}px">${esc(c.sub || '')}</span></div>`).join('');
-  const lv = gxLevelsVisible(g, pg).slice(0, 4), cy0 = k(8) + RING + k(44), cw = (W - k(48) - 3 * k(16)) / 4;
-  const chips = lv.map((l, i) => `<div class="gxb" style="left:${k(24) + i * (cw + k(16))}px;top:${cy0}px;width:${cw}px;height:${k(70)}px">
+  const lv = gxLevelsVisible(g, pg).slice(0, 4), cy0 = PT ? CY0 + 2 * CHH + 32 : k(8) + RING + k(44), cw = PT ? CW : (W - k(48) - 3 * k(16)) / 4;
+  const cx = i => PT ? CX0 + (i & 1) * (cw + 16) : k(24) + i * (cw + k(16)), cyy = i => PT ? cy0 + (i >> 1) * 86 : cy0;
+  const chips = lv.map((l, i) => `<div class="gxb" style="left:${cx(i)}px;top:${cyy(i)}px;width:${cw}px;height:${k(70)}px">
       <span class="gxt" data-notr style="left:14px;top:10px;right:90px">${esc(l.n)}</span>
       <span class="gxside" data-notr style="top:10px;right:14px;color:${l.lo ? '#FF6A5C' : '#E9EDF1'}">${esc(l.v)}</span>
       ${l.tank ? `<span class="gxbar" style="left:14px;right:14px;top:${k(44)}px;height:6px"><i style="width:${l.f || 0}%;background:${l.lo ? '#FF6A5C' : gxHex(l.c)}"></i></span>`

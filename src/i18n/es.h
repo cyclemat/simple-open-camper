@@ -2276,7 +2276,6 @@
 {"ECO", "ECO"},  // src/ui/ui_gxov.cpp:232
 {"AC-Verbraucher", "Consumos CA"},  // src/ui/ui_gxov.cpp:584
 {"DC-Verbraucher", "Consumos CC"},  // src/ui/ui_gxov.cpp:594
-{"Solar + DC-DC", "Solar + CC-CC"},  // src/ui/ui_gxov.cpp
 {"DC-Lader", "Cargadores CC"},  // src/ui/ui_gxov.cpp, src/cerbo.cpp
 {"DC-Generator", "Generador CC"},  // src/ui/ui_gxov.cpp, src/cerbo.cpp
 {"DC-Quelle", "Fuente CC"},  // src/ui/ui_gxov.cpp, src/cerbo.cpp

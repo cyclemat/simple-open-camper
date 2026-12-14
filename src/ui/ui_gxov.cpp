@@ -134,8 +134,13 @@ const int DOT = 8, TRACK = 3;
 // Masse sind fuer 1024 x 600 gebaut. Kleinere eckige Panels (800 x 480: Waveshare 4.3B, CrowPanel Advanced 5")
 // rechnen sie gleichmaessig herunter – Breite und Hoehe schrumpfen dort fast gleich (0,78) – und nehmen fuer grosse
 // Werte eine Schriftstufe kleiner. Bei 1024 x 600 aendert GS nichts.
+#if UI_PORTRAIT   // Hochkant (600 x 1024): Masse wie im Querformat (Kaesten sind fast gleich breit), eigene Anordnung
+#define GS(v) (v)
+const bool SMALL = false;
+#else
 #define GS(v) ((v) * LCD_H_RES / 1024)
 const bool SMALL = LCD_H_RES < 1024;
+#endif
 #define F_VALUE (SMALL ? F_TITLE : F_BIG)
 const int NAV_H = GS(64);
 const int VH = UI_CONTENT_H - NAV_H;   // Hoehe einer Unterseite (480 bei 1024 x 600)
@@ -154,12 +159,14 @@ struct Box {
   lv_obj_t *row_n[ROWS] = {}, *row_v[ROWS] = {};
   std::string row_key[ROWS];   // Detailfenster der einzelnen Zeile (Solarregler, Orion)
   std::string key;   // Detailfenster beim Antippen ("" = keins)
+  int w = 0, h = 0;  // Groesse des Kastens
 };
 struct Line {
   lv_obj_t *track = nullptr;
   lv_obj_t *dot[3] = {};
   int ndot = 0, len = 0, dir = 2;   // dir: 0 steht, 1 vorwaerts (rechts/unten), -1 rueckwaerts; 2 = noch nie gesetzt
   bool vertical = false;
+  bool inv = false;   // Fluss andersherum zeichnen (Hochkant: Leitung zeigt nach oben)
   lv_color_t color;
 };
 // Kurzinfo: Karte mit Wert und Balken
@@ -187,24 +194,6 @@ float row_w(const VictronInfo &v) {
   if (v.kind == VIC_SOLAR) return v.pv_w;
   if (!isnan(v.power_w) && v.power_w != 0) return v.power_w;
   return !isnan(v.bat_v) && !isnan(v.bat_i) ? v.bat_v * v.bat_i : NAN;
-}
-// Ladequellen links unten: Solarregler und DC-DC-Lader (Orion laedt die Batterie – kein Verbraucher)
-std::vector<VictronInfo> src_rows(const Data &d) {
-  std::vector<VictronInfo> r = d.mppt;
-  r.insert(r.end(), d.dcdc.begin(), d.dcdc.end());
-  return r;
-}
-const char *src_title(const Data &d) {
-  bool sol = d.ok[B_SOLAR], dc = !d.dcdc.empty();
-  return sol && dc ? "Solar + DC-DC" : dc ? "DC-DC-Lader" : "Solar";
-}
-// Summe der Ladeleistung (Solar + DC-DC); NAN = nichts bekannt
-float src_w(const Data &d) {
-  float s = NAN;
-  auto add = [&](float w) { if (!isnan(w)) s = (isnan(s) ? 0 : s) + w; };
-  if (d.ok[B_SOLAR]) add(d.v[B_SOLAR].pv_w);
-  for (auto &v : d.dcdc) add(row_w(v));
-  return s;
 }
 
 int s_view = V_OVERVIEW;   // bleibt ueber Seitenwechsel erhalten (nur RAM)
@@ -486,6 +475,7 @@ void line_make(int idx, int x, int y, int len, bool vertical, int ndot, lv_color
 
 void line_flow(int idx, int dir) {
   Line &l = s_line[idx];
+  if (l.inv) dir = -dir;
   if (!l.track || dir == l.dir) return;
   l.dir = dir;
   lv_obj_set_style_bg_color(l.track, dir ? lv_color_mix(l.color, C_BG, LV_OPA_40) : C_LINE, 0);
@@ -514,31 +504,36 @@ void open_key_cb(lv_event_t *e) {
   if (k && !k->empty()) ui_vic_open(*k);
 }
 
-Box &box_make(int i, int col, bool bottom, const char *icon, lv_color_t icol, const char *title, int y = -1, int hh = -1) {
+Box &box_make_at(int i, int x, int y, int w, int h, const char *icon, lv_color_t icol, const char *title) {
   Box &b = s_box[i];
   b = Box();
-  int h = hh > 0 ? hh : bottom ? BH : TOP_H;
-  b.obj = mk_panel(s_area, col_x(col), y >= 0 ? y : bottom ? BY : M, BW, h, 18);
+  b.w = w;
+  b.h = h;
+  b.obj = mk_panel(s_area, x, y, w, h, 18);
   make_clickable(b.obj, open_key_cb, &b.key);
   if (i == B_BATT) {   // Fuellstand als Flaeche von unten (hinter allem anderen)
     b.fill = lv_obj_create(b.obj);
     ui_plain(b.fill);
     lv_obj_clear_flag(b.fill, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_set_size(b.fill, BW, 0);
+    lv_obj_set_size(b.fill, w, 0);
     lv_obj_align(b.fill, LV_ALIGN_BOTTOM_LEFT, 0, 0);
     lv_obj_set_style_bg_opa(b.fill, LV_OPA_20, 0);
     lv_obj_set_style_bg_color(b.fill, C_GREEN, 0);
   }
   lv_obj_t *ic = ui_icon(b.obj, icon, F_ICON_S, icol);
   lv_obj_set_pos(ic, GS(14), GS(12));
-  b.title = mk_label(b.obj, F_SMALL, C_TEXT2, GS(48), GS(16), BW - GS(62));
+  b.title = mk_label(b.obj, F_SMALL, C_TEXT2, GS(48), GS(16), w - GS(62));
   lv_label_set_text(b.title, title);
   const lv_font_t *fv = i == B_MULTI ? (SMALL ? F_BODY : F_TITLE) : F_VALUE;
-  b.value = mk_label(b.obj, fv, C_TEXT, GS(14), i == B_MULTI ? GS(44) : GS(38), BW - GS(28));
-  b.sub1 = mk_label(b.obj, i == B_BATT ? F_BODY : F_SMALL, C_TEXT2, GS(14), i == B_BATT ? GS(90) : GS(86), BW - GS(28));
+  b.value = mk_label(b.obj, fv, C_TEXT, GS(14), i == B_MULTI ? GS(44) : GS(38), w - GS(28));
+  b.sub1 = mk_label(b.obj, i == B_BATT ? F_BODY : F_SMALL, C_TEXT2, GS(14), i == B_BATT ? GS(90) : GS(86), w - GS(28));
   b.sub2 = mk_label(b.obj, F_SMALL, C_TEXT2, GS(14), h - GS(32),
-                    (i == B_GRID || i == B_MULTI) ? BW - GS(150) : BW - GS(28));
+                    (i == B_GRID || i == B_MULTI) ? w - GS(150) : w - GS(28));
   return b;
+}
+
+Box &box_make(int i, int col, bool bottom, const char *icon, lv_color_t icol, const char *title, int y = -1, int hh = -1) {
+  return box_make_at(i, col_x(col), y >= 0 ? y : bottom ? BY : M, BW, hh > 0 ? hh : bottom ? BH : TOP_H, icon, icol, title);
 }
 
 void pill_make(Box &b) {
@@ -560,7 +555,7 @@ void pill_make(Box &b) {
 void rows_make(Box &b) {
   for (int r = 0; r < ROWS; r++) {
     int y = GS(128) + r * GS(28);
-    b.row_n[r] = mk_label(b.obj, F_SMALL, C_TEXT2, GS(14), y, BW - GS(130));
+    b.row_n[r] = mk_label(b.obj, F_SMALL, C_TEXT2, GS(14), y, b.w - GS(130));
     b.row_v[r] = ui_label(b.obj, "", F_SMALL, C_TEXT);
     lv_obj_align(b.row_v[r], LV_ALIGN_TOP_RIGHT, -GS(14), y);
     for (lv_obj_t *o : {b.row_n[r], b.row_v[r]}) {   // Zeile antippen = Fenster dieses Geraets
@@ -612,8 +607,34 @@ int s_ov_mode = -1;   // 0 nur Solar, 1 beide (je halbe Hoehe), 2 nur DC-Lader
 int ov_mode() { return !s_seen_dc ? 0 : s_seen_sol ? 1 : 2; }
 
 void build_overview() {
-  int ty = M + TOP_H / 2 - TRACK / 2, by = BY + BH / 2 - TRACK / 2;
   s_ov_mode = ov_mode();
+#if UI_PORTRAIT
+  // Hochkant: AC-Eingang | AC-Verbraucher, darunter Wechselrichter/Lader und Batterie ueber die ganze Breite, unten
+  // Solar | (DC-Lader) | DC-Verbraucher. Leitungen senkrecht; die von unten bzw. zu den AC-Verbrauchern zeigen nach oben.
+  const int PM = 16, PG = 36, FW = LCD_H_RES - 2 * PM, HW = (FW - 40) / 2;
+  const int Y1 = PM, Y2 = Y1 + TOP_H + PG, Y3 = Y2 + TOP_H + PG, BATH = 214, Y4 = Y3 + BATH + PG, H4 = VH - PM - Y4;
+  const int xr = PM + HW + 40;
+  line_make(L_GRID, PM + HW / 2 - TRACK / 2, Y1 + TOP_H, PG, true, 2, C_BLUE);
+  line_make(L_ACLOAD, xr + HW / 2 - TRACK / 2, Y1 + TOP_H, PG, true, 2, C_BLUE);
+  s_line[L_ACLOAD].inv = true;
+  line_make(L_BATT, LCD_H_RES / 2 - TRACK / 2, Y2 + TOP_H, PG, true, 2, C_GREEN);
+  int n = s_ov_mode == 1 ? 3 : 2, bw = (FW - (n - 1) * 16) / n;
+  int ids[3] = {s_ov_mode == 2 ? B_DCSRC : B_SOLAR, s_ov_mode == 1 ? B_DCSRC : B_DC, B_DC};
+  for (int i = 0; i < n; i++) {
+    int id = ids[i], x = PM + i * (bw + 16), li = id == B_SOLAR ? L_SOLAR : id == B_DCSRC ? L_DCSRC : L_DC;
+    line_make(li, x + bw / 2 - TRACK / 2, Y3 + BATH, PG, true, 2, id == B_SOLAR ? C_AMBER : C_GREEN);
+    s_line[li].inv = id != B_DC;   // Solar/DC-Lader laden die Batterie darueber
+    rows_make(id == B_SOLAR   ? box_make_at(id, x, Y4, bw, H4, ICON_SUN, C_AMBER, "Solar")
+              : id == B_DCSRC ? box_make_at(id, x, Y4, bw, H4, ICON_LIGHTNING, C_GREEN, "DC-Lader")
+                              : box_make_at(id, x, Y4, bw, H4, ICON_LIGHTNING, C_GREEN, "DC-Verbraucher"));
+  }
+  pill_make(box_make_at(B_GRID, PM, Y1, HW, TOP_H, ICON_PLUG, C_BLUE, "AC-Eingang"));
+  box_make_at(B_ACLOAD, xr, Y1, HW, TOP_H, ICON_BULB, C_BLUE, "AC-Verbraucher");
+  pill_make(box_make_at(B_MULTI, PM, Y2, FW, TOP_H, ICON_POWER, C_BLUE, "Wechselrichter/Lader"));
+  Box &bat = box_make_at(B_BATT, PM, Y3, FW, BATH, ICON_BATTERY, C_GREEN, "Batterie");
+  const int HINT_Y = Y2 + TOP_H + PG / 2 - 10;
+#else
+  int ty = M + TOP_H / 2 - TRACK / 2, by = BY + BH / 2 - TRACK / 2;
   const int SG = GS(16), HH = (BH - SG) / 2;   // halbe Kaesten
   line_make(L_GRID, col_x(0) + BW, ty, GAP, false, 3, C_BLUE);
   line_make(L_ACLOAD, col_x(1) + BW, ty, GAP, false, 3, C_BLUE);
@@ -635,15 +656,17 @@ void build_overview() {
     box_make(B_SOLAR, 0, true, ICON_SUN, C_AMBER, "Solar", BY, HH);
     box_make(B_DCSRC, 0, true, ICON_LIGHTNING, C_GREEN, "DC-Lader", BY + HH + SG, HH);
   }
+  rows_make(box_make(B_DC, 2, true, ICON_LIGHTNING, C_GREEN, "DC-Verbraucher"));
   Box &bat = box_make(B_BATT, 1, true, ICON_BATTERY, C_GREEN, "Batterie");
+  const int HINT_Y = M + TOP_H + ROW_GAP / 2 - 10;
+#endif
   static const char *caps[3] = {"Spannung", "Strom", "Leistung"};
-  int cw = (BW - GS(28)) / 3;
+  int cw = (bat.w - GS(28)) / 3;
   for (int k = 0; k < 3; k++) {
-    bat.stat[k] = mk_label(bat.obj, SMALL ? F_SMALL : F_BODY, C_TEXT, GS(14) + k * cw, BH - GS(90), cw - 4);
-    bat.cap[k] = mk_label(bat.obj, F_SMALL, C_TEXT2, GS(14) + k * cw, BH - GS(62), cw - 4);
+    bat.stat[k] = mk_label(bat.obj, SMALL ? F_SMALL : F_BODY, C_TEXT, GS(14) + k * cw, bat.h - GS(90), cw - 4);
+    bat.cap[k] = mk_label(bat.obj, F_SMALL, C_TEXT2, GS(14) + k * cw, bat.h - GS(62), cw - 4);
     lv_label_set_text(bat.cap[k], caps[k]);
   }
-  rows_make(box_make(B_DC, 2, true, ICON_LIGHTNING, C_GREEN, "DC-Verbraucher"));
 
   // Hinweis, solange gar nichts da ist (deckt die senkrechte Leitung ab)
   s_hint = ui_label(s_area, "Noch keine Victron-Werte. Cerbo GX oder Bluetooth-Geräte in den Einstellungen einrichten.",
@@ -651,7 +674,12 @@ void build_overview() {
   lv_obj_set_style_bg_opa(s_hint, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(s_hint, C_BG, 0);
   lv_obj_set_style_pad_hor(s_hint, 12, 0);
-  lv_obj_align(s_hint, LV_ALIGN_TOP_MID, 0, M + TOP_H + ROW_GAP / 2 - 10);
+#if UI_PORTRAIT
+  lv_obj_set_width(s_hint, LCD_H_RES - 48);
+  lv_label_set_long_mode(s_hint, LV_LABEL_LONG_WRAP);
+  lv_obj_set_style_text_align(s_hint, LV_TEXT_ALIGN_CENTER, 0);
+#endif
+  lv_obj_align(s_hint, LV_ALIGN_TOP_MID, 0, HINT_Y);
   lv_obj_add_flag(s_hint, LV_OBJ_FLAG_HIDDEN);
 }
 
@@ -754,7 +782,7 @@ void update_overview(const Data &d) {
     bool low = has_soc && v.soc < 15;
     set_txt(b.value, !ok ? "–" : has_soc ? ui_num(v.soc, 0, "%") : ui_num(v.bat_v, 2, "V"));
     lv_obj_set_style_text_color(b.value, low ? C_RED : C_TEXT, 0);
-    lv_obj_set_height(b.fill, has_soc ? (int)(BH * fminf(v.soc, 100) / 100) : 0);
+    lv_obj_set_height(b.fill, has_soc ? (int)(b.h * fminf(v.soc, 100) / 100) : 0);
     lv_obj_align(b.fill, LV_ALIGN_BOTTOM_LEFT, 0, 0);
     lv_obj_set_style_bg_color(b.fill, low ? C_RED : C_GREEN, 0);
     float p = ok ? bat_power(v) : NAN;
@@ -840,16 +868,29 @@ void build_brief() {
   lv_obj_set_style_text_align(s_r_remain, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_set_pos(s_r_remain, rx - GS(20), GS(8) + RING + GS(8));
 
+#if UI_PORTRAIT   // Hochkant: Ring oben, darunter die vier Karten 2 x 2, darunter die Chips 2 x 2
+  const int CX0 = (LCD_H_RES - 2 * CARD_W - 16) / 2, CY0 = 8 + RING + 44;
+  card_make(0, CX0, CY0, "Solar", C_AMBER);
+  card_make(1, CX0, CY0 + CARD_H + 16, "AC-Eingang", C_BLUE);
+  card_make(2, CX0 + CARD_W + 16, CY0, "AC-Verbraucher", C_BLUE);
+  card_make(3, CX0 + CARD_W + 16, CY0 + CARD_H + 16, "DC-Verbraucher", C_GREEN);
+  int cy0 = CY0 + 2 * CARD_H + 32, cw = CARD_W;
+  auto chip_x = [&](int i) { return CX0 + (i & 1) * (cw + 16); };
+  auto chip_y = [&](int i) { return cy0 + (i >> 1) * (70 + 16); };
+#else
   card_make(0, GS(24), GS(16), "Solar", C_AMBER);
   card_make(1, GS(24), GS(16) + CARD_H + GS(16), "AC-Eingang", C_BLUE);
   card_make(2, LCD_H_RES - GS(24) - CARD_W, GS(16), "AC-Verbraucher", C_BLUE);
   card_make(3, LCD_H_RES - GS(24) - CARD_W, GS(16) + CARD_H + GS(16), "DC-Verbraucher", C_GREEN);
 
   int cy0 = GS(8) + RING + GS(44), cw = (LCD_H_RES - GS(48) - 3 * GS(16)) / 4;
+  auto chip_x = [&](int i) { return GS(24) + i * (cw + GS(16)); };
+  auto chip_y = [&](int) { return cy0; };
+#endif
   for (int i = 0; i < 4; i++) {
     Chip &c = s_chip[i];
     c = Chip();
-    c.obj = mk_panel(s_area, GS(24) + i * (cw + GS(16)), cy0, cw, GS(70), 14);
+    c.obj = mk_panel(s_area, chip_x(i), chip_y(i), cw, GS(70), 14);
     c.name = mk_label(c.obj, F_SMALL, C_TEXT2, GS(14), GS(10), cw - GS(100));
     c.value = ui_label(c.obj, "", F_SMALL, C_TEXT);
     lv_obj_align(c.value, LV_ALIGN_TOP_RIGHT, -GS(14), GS(10));
@@ -988,14 +1029,20 @@ void build_levels() {
     return;
   }
   const int G = GS(16);
+#if UI_PORTRAIT
+  const int PER = 3;   // Hochkant: hoechstens drei nebeneinander, dann naechste Reihe
+#else
+  const int PER = 6;
+#endif
   auto row = [&](const std::vector<const GxLevel *> &items, int y, int h, bool tank) {
     int n = items.size();
     if (!n) return;
-    int w = std::min(GS(240), (LCD_H_RES - 3 * G - (n - 1) * G) / n);
-    int x0 = (LCD_H_RES - (n * w + (n - 1) * G)) / 2;
+    int nc = std::min(n, PER);
+    int w = std::min(GS(240), (LCD_H_RES - 3 * G - (nc - 1) * G) / nc);
+    int x0 = (LCD_H_RES - (nc * w + (nc - 1) * G)) / 2;
     for (int i = 0; i < n; i++) {
       const GxLevel &l = *items[i];
-      lv_obj_t *o = mk_panel(s_area, x0 + i * (w + G), y, w, h, 18);
+      lv_obj_t *o = mk_panel(s_area, x0 + (i % PER) * (w + G), y + (i / PER) * (h + G), w, h, 18);
       LvTile t;
       if (tank) {
         t.fill = lv_obj_create(o);
@@ -1021,9 +1068,19 @@ void build_levels() {
       s_lv.push_back(t);
     }
   };
+#if UI_PORTRAIT
+  {  // Hochkant: Reihen zu je drei, Tanks gross, Temperaturen darunter
+    int tr_ = ((int)tanks.size() + PER - 1) / PER, er = ((int)temps.size() + PER - 1) / PER;
+    int eh = er ? 150 : 0;
+    int th = tr_ ? std::min(280, (VH - G - er * (eh + G) - tr_ * G) / tr_) : 0;
+    row(tanks, G, th, true);
+    row(temps, G + tr_ * (th + G), eh, false);
+  }
+#else
   int th = temps.empty() ? VH - 2 * G : GS(256);
   row(tanks, G, th, true);
   row(temps, tanks.empty() ? G : G + th + G, tanks.empty() ? GS(160) : VH - th - 3 * G, false);
+#endif
 }
 
 void update_levels() {
@@ -2494,7 +2551,9 @@ std::string ui_gxov_live_json() {
       JsonArray a = o["rows"].add<JsonArray>();
       a.add(v.name);
       a.add(ui_num(w, 0, "W"));
+      a.add(v.key);   // Zeile antippen = Fenster dieses Geraets
     }
+    if (!list.empty() && (o["k"].isNull() || !strlen(o["k"] | ""))) o["k"] = list[0].key;
   };
   JsonArray fl = doc["fl"].to<JsonArray>();   // Fluss je Leitung (L_GRID, L_ACLOAD, L_BATT, L_SOLAR, L_DC): -1/0/1
   int flow[L_N] = {};
@@ -2532,14 +2591,12 @@ std::string ui_gxov_live_json() {
   }
   {  // Solar
     const VictronInfo &v = d.v[B_SOLAR];
-    bool ok = d.ok[B_SOLAR], any = ok || !d.dcdc.empty();
-    const VictronInfo *st = ok ? &v : !d.dcdc.empty() ? &d.dcdc[0] : nullptr;
-    float w = src_w(d);
-    JsonObject o = box(B_SOLAR, tr(src_title(d)), any ? ui_num(w, 0, "W") : "–",
-                       st && st->state >= 0 ? tr(victron_state_text(st->state)) : "",
-                       ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "", !any);
-    rows(o, src_rows(d), true);
-    flow[L_SOLAR] = any && !isnan(w) && w > 5 ? 1 : 0;
+    bool ok = d.ok[B_SOLAR];
+    JsonObject o = box(B_SOLAR, tr("Solar"), ok ? ui_num(v.pv_w, 0, "W") : "–",
+                       ok && v.state >= 0 ? tr(victron_state_text(v.state)) : "",
+                       ok && !isnan(v.yield_kwh) ? std::string(tr("Heute")) + " " + ui_num(v.yield_kwh, 2, "kWh") : "", !ok);
+    rows(o, d.mppt, true);
+    flow[L_SOLAR] = ok && !isnan(v.pv_w) && v.pv_w > 5 ? 1 : 0;
   }
   float bp = NAN;
   int bs = 0;
@@ -2567,6 +2624,22 @@ std::string ui_gxov_live_json() {
     JsonObject o = box(B_DC, tr("DC-Verbraucher"), ok ? ui_num(v.power_w, 0, "W") : "–",
                        ok ? va_text(v.bat_v, v.bat_i) : "", "", !ok);
     flow[L_DC] = ok ? sign_of(v.power_w, 5) : 0;
+  }
+  {  // DC-Lader (Orion, Lichtmaschine, DC-Generator) – Aufteilung links unten wie am Panel ("om")
+    if (d.ok[B_SOLAR]) s_seen_sol = true;
+    if (!d.dcdc.empty()) s_seen_dc = true;
+    doc["om"] = ov_mode();
+    bool any = !d.dcdc.empty();
+    float w = NAN;
+    for (auto &x : d.dcdc) {
+      float xw = row_w(x);
+      if (!isnan(xw)) w = (isnan(w) ? 0 : w) + xw;
+    }
+    std::string title = d.dcdc.size() == 1 ? d.dcdc[0].name : std::string(tr("DC-Lader"));
+    std::string st = any && d.dcdc[0].state >= 0 ? tr(victron_state_text(d.dcdc[0].state)) : "";
+    JsonObject o = box(B_DCSRC, title.c_str(), any ? ui_num(w, 0, "W") : "–", st, "", !any);
+    rows(o, d.dcdc, false);
+    flow[L_DCSRC] = any && !isnan(w) && w > 5 ? 1 : 0;
   }
   for (int i = 0; i < L_N; i++) fl.add(flow[i]);
   bool any = false;

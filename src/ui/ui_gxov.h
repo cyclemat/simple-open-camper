@@ -14,7 +14,8 @@
 // Runde Panels (1,46" 360 x 360, 4" 720 x 720): eigene Kreis-Ansichten, ein Eintrag in der Kachelfolge,
 // hoch/runter = Bereiche (Kurzinfo, Uebersicht, je Tank/Sensor, Meldungen, Einstellungen als Drehliste).
 #ifndef WITH_GXOV
-#if UI_ROUND || (LCD_H_RES == 1024 && LCD_V_RES == 600) || (LCD_H_RES == 800 && LCD_V_RES == 480)
+#if UI_ROUND || (LCD_H_RES == 1024 && LCD_V_RES == 600) || (LCD_H_RES == 800 && LCD_V_RES == 480) || \
+    (LCD_H_RES == 600 && LCD_V_RES == 1024)   // Hochkant-Firmware (P4)
 #define WITH_GXOV 1
 #else
 #define WITH_GXOV 0

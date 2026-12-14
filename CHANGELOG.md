@@ -9,7 +9,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - Victron-Übersicht: Das Orion XS (DC-DC-Lader) stand bei den DC-Verbrauchern, und ein Tippen öffnete kein Fenster
   (Issue #18). DC-Lader laden die Batterie und bekommen jetzt wie bei Victron einen eigenen Kasten „DC-Lader“ links
   unten – mit Solar zusammen je halbe Höhe, jeder mit eigener Leitung zur Batterie. Jede Zeile (Solarregler, Orion)
-  öffnet beim Antippen ihr eigenes Fenster. In der Live-Ansicht im Browser stehen sie vorerst mit im Solar-Kasten.
+  öffnet beim Antippen ihr eigenes Fenster – am Panel und in der Live-Ansicht im Browser.
+- Hochkant-Firmware (P4): Die Seite „Victron-Übersicht“ blieb schwarz, weil sie im Hochformat gar nicht eingebaut war
+  (Issue #15). Jetzt mit eigener Anordnung: Übersicht (AC oben, Wechselrichter und Batterie über die ganze Breite, Solar/
+  DC-Lader/DC-Verbraucher unten), Kurzinfo (Karten 2 × 2 unter dem Ring) und Füllstände (je drei nebeneinander), auch in
+  der Live-Ansicht (*Beta*, am Gerät ungetestet).
 - Bluetooth: Victron-Geräte meldeten nach wenigen Minuten „kein Empfang“, bis man die Suche startete oder lange
   wartete (Issue #19). Vermutete Ursache: Die Geräteliste (Whitelist) im Funkchip ließ ihre Pakete nicht mehr durch.
   Der Wächter merkte das bisher nur, wenn gar nichts mehr ankam. Jetzt schaltet er die Liste bis zum Neustart auch
