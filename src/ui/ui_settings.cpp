@@ -419,8 +419,8 @@ static void build_wifi() {
                            F_SMALL, C_TEXT2);
 #else
     lv_obj_t *h = ui_label(s_content,
-                           "Am SMHUB Nano unter Einstellungen > WLAN dieses Netz wählen (2,4 GHz). Der Editor ist dann "
-                           "unter http://192.168.4.1/ erreichbar, wenn dein Handy ebenfalls verbunden ist.",
+                           "Handy, Satelliten oder Zigbee-Hub mit diesem WLAN verbinden (2,4 GHz). Der Editor ist dann "
+                           "unter http://192.168.4.1/ erreichbar.",
                            F_SMALL, C_TEXT2);
 #endif
     lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
@@ -589,8 +589,8 @@ static void build_mqtt() {
   heading("Shelly (MQTT)", "Shelly-Schalter und -Dimmer über einen MQTT-Broker. In der Shelly-App bzw. Weboberfläche "
                            "MQTT einschalten und denselben Broker eintragen – die Shellys erscheinen dann als Geräte.");
 #else
-  heading("MQTT-Broker", "Derselbe Broker, den auch Zigbee2MQTT benutzt – beim SMHUB Nano der eingebaute Mosquitto. "
-                         "Dort unter MQTT „Allow External“ einschalten, damit das Panel sich verbinden darf.");
+  heading("MQTT-Broker", "Derselbe Broker, den auch Zigbee2MQTT benutzt (z. B. Mosquitto auf dem Zigbee-Hub oder in Home "
+                         "Assistant). Dort Verbindungen von außen erlauben, damit das Panel sich verbinden darf.");
 #endif
   s_draft = settings_copy();
   {

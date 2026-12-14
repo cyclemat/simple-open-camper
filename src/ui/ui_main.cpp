@@ -1087,8 +1087,8 @@ static void build_onboarding(int mode) {
       icon = ICON_WIFI;
       title = "Panel-WLAN ist bereit";
       snprintf(buf, sizeof(buf),
-               tr("Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker "
-                  "darauf von selbst. Stand: %s"),
+               tr("Verbinde Handy, Satelliten oder Zigbee-Hub mit dem WLAN „%s“, Passwort %s. Einen MQTT-Broker in "
+                  "diesem WLAN findet das Panel von selbst. Stand: %s"),
                g_settings.ap_ssid.c_str(), g_settings.ap_pass.c_str(), z2m_status_text());
       text = buf;
       break;

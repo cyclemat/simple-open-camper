@@ -3,6 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.42 – in Arbeit
+
+**Behoben**
+- Router-Modus: Das Panel startete beim Waveshare 4.3B in einer Neustart-Schleife (Absturz im WLAN-Treiber beim Start
+  des Panel-WLANs, Issue #16). Der Ländercode (Kanäle 1–13) wird jetzt vor dem WLAN-Start gesetzt statt mitten hinein.
+  Am 7B geprüft, am 4.3B noch nicht.
+- Router-Modus: Die Hinweise nannten fest den „SMHUB Nano“. Sie sprechen jetzt allgemein von Handy, Satelliten oder
+  Zigbee-Hub.
+
 ## 0.2.41 – 2026-12-13
 
 **Neu**

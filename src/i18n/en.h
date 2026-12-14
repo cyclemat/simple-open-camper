@@ -2430,7 +2430,7 @@
 {"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address, switch on the built-in broker or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1073
 {"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT is switched on, but no broker is set up yet. Under Settings → MQTT enter the address or switch MQTT off if you don’t need it."},  // src/ui/ui_main.cpp:1076
 {"Panel-WLAN ist bereit", "Panel Wi-Fi is ready"},  // src/ui/ui_main.cpp:1083
-{"Verbinde den SMHUB Nano im WLAN-Menü mit „%s“, Passwort %s. Das Panel findet den MQTT-Broker darauf von selbst. Stand: %s", "Connect the SMHUB Nano in its Wi-Fi menu to “%s”, password %s. The panel finds the MQTT broker on it automatically. Status: %s"},  // src/ui/ui_main.cpp:1085
+{"Verbinde Handy, Satelliten oder Zigbee-Hub mit dem WLAN „%s“, Passwort %s. Einen MQTT-Broker in diesem WLAN findet das Panel von selbst. Stand: %s", "Connect your phone, satellites or Zigbee hub to the Wi-Fi “%s”, password %s. The panel finds an MQTT broker on this Wi-Fi automatically. Status: %s"},  // src/ui/ui_main.cpp:1085
 {"Noch keine Geräte auf dem Panel", "No devices on the panel yet"},  // src/ui/ui_main.cpp:1092
 {"Richte Victron-Geräte, den Cerbo GX, Gasflaschen oder Akkus ein – sobald sie Werte liefern, erscheinen ihre Kacheln von selbst. Anordnen geht im Browser-Editor.", "Set up Victron devices, the Cerbo GX, gas bottles or batteries – as soon as they deliver values, their tiles appear by themselves. Arrange them in the browser editor."},  // src/ui/ui_main.cpp:1095
 {"Ordne sie im Browser an: http://%s/ – oder lass alle Lampen und Schalter automatisch verteilen.", "Arrange them in the browser: http://%s/ – or let all lights and switches be placed automatically."},  // src/ui/ui_main.cpp:1098
@@ -2556,7 +2556,7 @@
 {"Name", "Name"},  // src/ui/ui_settings.cpp:411
 {"Passwort", "Password"},  // src/ui/ui_settings.cpp:412
 {"Mit dem Handy dieses WLAN wählen – der Editor ist dann unter http://192.168.4.1/ erreichbar.", "Select this Wi-Fi on your phone – the editor is then at http://192.168.4.1/."},  // src/ui/ui_settings.cpp:415
-{"Am SMHUB Nano unter Einstellungen > WLAN dieses Netz wählen (2,4 GHz). Der Editor ist dann unter http://192.168.4.1/ erreichbar, wenn dein Handy ebenfalls verbunden ist.", "On the SMHUB Nano, choose this network under Settings > Wi-Fi (2.4 GHz). The editor is then reachable at http://192.168.4.1/ if your phone is connected too."},  // src/ui/ui_settings.cpp:419
+{"Handy, Satelliten oder Zigbee-Hub mit diesem WLAN verbinden (2,4 GHz). Der Editor ist dann unter http://192.168.4.1/ erreichbar.", "Connect your phone, satellites or Zigbee hub to this Wi-Fi (2.4 GHz). The editor is then reachable at http://192.168.4.1/."},  // src/ui/ui_settings.cpp:419
 {"Camp-WLAN", "Camp Wi-Fi"},  // src/ui/ui_settings.cpp:427
 {"Netzwerke suchen", "Search networks"},  // src/ui/ui_settings.cpp:437
 {"Verborgenes Netz", "Hidden network"},  // src/ui/ui_settings.cpp:438
@@ -2577,7 +2577,7 @@
 {"Shelly (MQTT)", "Shelly (MQTT)"},  // src/ui/ui_settings.cpp:586
 {"Shelly-Schalter und -Dimmer über einen MQTT-Broker. In der Shelly-App bzw. Weboberfläche MQTT einschalten und denselben Broker eintragen – die Shellys erscheinen dann als Geräte.", "Shelly switches and dimmers via an MQTT broker. Enable MQTT in the Shelly app or web interface and enter the same broker – the Shellys then appear as devices."},  // src/ui/ui_settings.cpp:586
 {"MQTT-Broker", "MQTT broker"},  // src/ui/ui_settings.cpp:589
-{"Derselbe Broker, den auch Zigbee2MQTT benutzt – beim SMHUB Nano der eingebaute Mosquitto. Dort unter MQTT „Allow External“ einschalten, damit das Panel sich verbinden darf.", "The same broker Zigbee2MQTT uses – on the SMHUB Nano the built-in Mosquitto. Enable “Allow External” under MQTT there so the panel may connect."},  // src/ui/ui_settings.cpp:589
+{"Derselbe Broker, den auch Zigbee2MQTT benutzt (z. B. Mosquitto auf dem Zigbee-Hub oder in Home Assistant). Dort Verbindungen von außen erlauben, damit das Panel sich verbinden darf.", "The same broker Zigbee2MQTT uses (e.g. Mosquitto on the Zigbee hub or in Home Assistant). Allow external connections there so the panel may connect."},  // src/ui/ui_settings.cpp:589
 {"MQTT verwenden", "Use MQTT"},  // src/ui/ui_settings.cpp:597
 {"Eingebauter Broker (dieses Panel)", "Built-in broker (this panel)"},  // src/ui/ui_settings.cpp:611
 {"Shellys mit diesem Panel verbinden: Server %s, Port 1883%s.", "Connect Shellys to this panel: server %s, port 1883%s."},  // src/ui/ui_settings.cpp:623

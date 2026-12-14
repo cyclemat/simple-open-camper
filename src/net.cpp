@@ -29,6 +29,9 @@ static const IPAddress AP_IP(192, 168, 4, 1);   // grosse Panels: Router-Modus m
 #endif
 static const IPAddress AP_MASK(255, 255, 255, 0);
 
+// Arduino-WLAN: Treiber anlegen, ohne ihn zu starten (WiFiGeneric.cpp, nicht im Header deklariert)
+bool wifiLowLevelInit(bool persistent);
+
 static uint8_t s_mode = NET_STA;
 static volatile bool s_got_ip = false;
 static volatile bool s_disconnected = false;
@@ -92,7 +95,6 @@ static void start_mdns() {
 }
 
 static void start_ap() {
-  esp_wifi_set_country_code("DE", true);  // Kanaele 1-13
   WiFi.softAPConfig(AP_IP, AP_IP, AP_MASK);
   String pass = g_settings.ap_pass.length() >= 8 ? g_settings.ap_pass : String("");
   s_ap = WiFi.softAP(g_settings.ap_ssid.c_str(), pass.length() ? pass.c_str() : nullptr, g_settings.ap_channel, 0, 8);
@@ -167,6 +169,10 @@ void net_begin() {
   WiFi.onEvent(on_wifi_event);
   WiFi.persistent(false);
   WiFi.setHostname(g_settings.hostname.c_str());
+  // Laendercode (Kanaele 1-13) VOR dem WLAN-Start setzen: frueher kam er erst in start_ap() nach WiFi.mode(). Der
+  // Treiber baute das Panel-WLAN dann mitten im Start um und stuerzte im Router-Modus beim 4.3B bei jedem Start ab
+  // (Issue #16: _do_wifi_start -> wifi_softap_stop -> hostap_handle_timer_process, Nullzeiger im WLAN-Task).
+  if (wifiLowLevelInit(false)) esp_wifi_set_country_code("DE", true);
   WiFi.mode(s_mode == NET_STA ? WIFI_STA : (s_mode == NET_AP ? WIFI_AP : WIFI_AP_STA));
   WiFi.setSleep(false);
   WiFi.setAutoReconnect(true);
