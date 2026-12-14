@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.42 – in Arbeit
+## 0.2.42 – 2026-12-14
 
 **Behoben**
 - Router-Modus: Das Panel startete beim Waveshare 4.3B in einer Neustart-Schleife (Absturz im WLAN-Treiber beim Start
