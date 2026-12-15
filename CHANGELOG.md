@@ -3,6 +3,17 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.44 – in Arbeit
+
+**Neu**
+- Wetter (Issue #20): Das Panel holt das Wetter für den Standort von Open-Meteo.com (kostenlos, ohne Konto) – als
+  ganze Seite „Wetter“ (jetzt mit Temperatur, Wetterlage, Wind, Böen, Luftfeuchte, Luftdruck, Sonne, dazu die nächsten
+  7 Tage; quer und hochkant, auch in der Live-Ansicht) und als Werte in der Geräteliste „Wetter“ für Kacheln und Regeln.
+  Standort vom GPS-Empfänger oder von Hand (Ortssuche im Web-Editor), vor dem Senden auf etwa 1 km gerundet. Abruf
+  alle 30 min bzw. nach einigen Kilometern Fahrt; P4-Panels per HTTPS, S3-Panels per HTTP (spart ~40 KB internes RAM).
+  Ab Werk aus, ausgeschaltet ohne Speicherbedarf. Einstellungen → Fahrzeug → Wetter, serieller Befehl `wetter` (*Beta*).
+- Sieben Wetter-Symbole (Wolke, heiter, Regen, Schnee, Gewitter, Nebel) – auch als Kachel-Symbole wählbar.
+
 ## 0.2.43 – 2026-12-14
 
 **Behoben**

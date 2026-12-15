@@ -46,6 +46,7 @@
 #include "blesens.h"
 #include "starlink.h"
 #include "gps.h"
+#include "weather.h"
 #include "nbus.h"
 #include "cc1101.h"
 #include "meshtastic.h"
@@ -277,6 +278,7 @@ void setup() {
   modem_begin();       // Mobilfunk-Modem (LTE, Beta) – ab Werk aus
   mesh_begin();        // Meshtastic-Funkgeraet (Beta) – ab Werk aus
   gps_begin();         // GPS-Empfaenger am Kabel (NEO-6/7/M8) – ab Werk aus
+  weather_begin();     // Wetter (Open-Meteo, Internet, Beta) – ab Werk aus
   nbus_begin();        // Büttner / Dometic am N-BUS-Kabel (LIN, passiv mitlesen, Beta) – ab Werk aus
   debug_mark("geraete");
   blesens_begin();     // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate) – ab Werk keine
@@ -328,6 +330,7 @@ void loop() {
   n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)
   modem_loop();       // Mobilfunk: Weg ins Internet waehlen (nur wenn eingeschaltet)
   gps_loop();         // GPS: Wegfahr-Alarm (nur wenn eingeschaltet)
+  weather_loop();     // Wetter: Abruf alle 30 min (nur wenn eingeschaltet)
   static uint32_t gx_ms = 0;
   if (millis() - gx_ms >= 1000) {   // GX laenger weg (neue IP?) -> automatisch neu suchen
     gx_ms = millis();

@@ -47,6 +47,9 @@ PANEL_ICONS = [
     ('compass', 'compass'), ('lighthouse', 'lighthouse'), ('lifebuoy', 'lifebuoy'), ('siren', 'siren'),
     ('broadcast', 'broadcast'), ('wind', 'wind'), ('umbrella', 'umbrella'), ('ladder', 'ladder'), ('fish', 'fish'),
     ('flashlight', 'flashlight'), ('solar', 'solar-panel'), ('snowflake', 'snowflake'),
+    # Wetter (2026-12-15, Issue #20)
+    ('cloud', 'cloud'), ('cloud_sun', 'cloud-sun'), ('cloud_moon', 'cloud-moon'), ('cloud_rain', 'cloud-rain'),
+    ('cloud_snow', 'cloud-snow'), ('cloud_bolt', 'cloud-lightning'), ('cloud_fog', 'cloud-fog'),
 ]
 # Im Editor als Kachel-Symbol waehlbar: die ersten 26 (Wohnen) und alle ab "anchor"
 TILE_IDS = {i for i, _ in PANEL_ICONS[:26]} | {i for i, _ in PANEL_ICONS[PANEL_ICONS.index(('anchor', 'anchor')):]}

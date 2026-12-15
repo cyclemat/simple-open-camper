@@ -62,6 +62,8 @@
 #include "blesens.h"       // Weitere Bluetooth-Geraete
 #include "starlink.h"      // Starlink lokal
 #include "gps.h"           // GPS-Empfaenger am Kabel
+#include "weather.h"       // Wetter (Open-Meteo)
+#include "ui/ui_weatherpage.h"   // WITH_WEATHERPAGE
 #include "nbus.h"          // Büttner / Dometic am N-BUS-Kabel
 #include "cc1101.h"        // Funkmodul CC1101 (Grundlage)
 #include "meshtastic.h"    // Meshtastic-Funkgeraet
@@ -368,6 +370,8 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["levelpage"] = (bool)WITH_LEVELPAGE;   // Seiten-Art "Wasserwaage" (ui/ui_levelpage.cpp)
   d["feat"]["ebpage"] = (bool)WITH_EBPAGE;   // Seiten-Art "E-Block" (ui/ui_ebpage.cpp)
   d["feat"]["boatpage"] = (bool)WITH_BOATPAGE;   // Seiten-Art "Bootsinstrumente" (ui/ui_boatpage.cpp)
+  d["feat"]["weather"] = (bool)WITH_WEATHER;     // Wetter (weather.cpp, /api/weather)
+  d["feat"]["wxpage"] = (bool)WITH_WEATHERPAGE;  // Seiten-Art "Wetter" (ui/ui_weatherpage.cpp)
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -2563,6 +2567,31 @@ static esp_err_t h_sk_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_WEATHER
+// Wetter (Open-Meteo): GET Stand + Daten | POST {"cfg":{on,src,lat,lon,place,clear}} und/oder {"refresh":true}
+static esp_err_t h_weather_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  weather_json(d.to<JsonObject>());
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_weather_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 1024, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  std::string err;
+  {
+    JsonDocument d(&s_ps);
+    if (deserializeJson(d, body, len)) err = "Ungültiges JSON";
+    else err = weather_save(d.as<JsonObjectConst>());
+  }
+  heap_caps_free(body);
+  if (!err.empty()) return send_err(req, "400 Bad Request", err);
+  return h_weather_get(req);
+}
+#endif
+
 #if WITH_GPS
 // GPS-Empfaenger: {"cfg":{on,uart,rx,tx,baud,galileo,radius,push},"uart_n","zb_uart","st":{…}}
 static esp_err_t h_gps_get(httpd_req_t *req) {
@@ -4494,6 +4523,10 @@ void web_start() {
 #if WITH_GPS
   reg("/api/gps", HTTP_GET, h_gps_get);
   reg("/api/gps", HTTP_POST, h_gps_post);
+#endif
+#if WITH_WEATHER
+  reg("/api/weather", HTTP_GET, h_weather_get);
+  reg("/api/weather", HTTP_POST, h_weather_post);
 #endif
 #if WITH_NBUS
   reg("/api/nbus", HTTP_GET, h_nbus_get);

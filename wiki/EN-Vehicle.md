@@ -19,6 +19,7 @@
 | [RV-C](EN-Vehicle-RV-C) (RV CAN bus) | CAN bus | beta, untested |
 | [Starlink](EN-Vehicle-Starlink) (local, no cloud) | Wi-Fi | beta, untested |
 | [GPS receiver](EN-Vehicle-GPS) (NEO-6M/7M/M8N, drive-away alarm) | cable (UART) | beta, untested |
+| [Weather](EN-Vehicle-Weather) (Open-Meteo, full page + values) | internet | beta, untested |
 
 E-blocks (CBE DS-300, Nordelettronica): see [E-blocks](EN-E-Blocks).
 

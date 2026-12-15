@@ -133,6 +133,7 @@
   - [RV-C (Wohnmobil-CAN)](Fahrzeug-RV-C)
   - [Starlink](Fahrzeug-Starlink)
   - [GPS-Empfänger](Fahrzeug-GPS)
+  - [Wetter](Fahrzeug-Wetter)
 - **E-Blocks**
   - [Überblick](E-Blocks)
   - [CBE DS-300 (I²C, P4)](E-Block-CBE-DS300)

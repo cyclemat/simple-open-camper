@@ -1,5 +1,5 @@
 {
- "tile_icon_count": 48,
+ "tile_icon_count": 55,
  "icons": [
   {
    "id": "bulb",
@@ -404,6 +404,41 @@
   {
    "id": "snowflake",
    "cp": 57424,
+   "tile": true
+  },
+  {
+   "id": "cloud",
+   "cp": 57425,
+   "tile": true
+  },
+  {
+   "id": "cloud_sun",
+   "cp": 57426,
+   "tile": true
+  },
+  {
+   "id": "cloud_moon",
+   "cp": 57427,
+   "tile": true
+  },
+  {
+   "id": "cloud_rain",
+   "cp": 57428,
+   "tile": true
+  },
+  {
+   "id": "cloud_snow",
+   "cp": 57429,
+   "tile": true
+  },
+  {
+   "id": "cloud_bolt",
+   "cp": 57430,
+   "tile": true
+  },
+  {
+   "id": "cloud_fog",
+   "cp": 57431,
    "tile": true
   }
  ]
