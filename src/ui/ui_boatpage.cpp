@@ -8,7 +8,8 @@
 #include "theme.h"
 #include "../i18n/i18n.h"
 
-static const float BP_SC = LCD_H_RES / 1024.0f;
+// Masse fuer 1024 Breite; hochkant (600 x 1024) gilt die lange Seite: Windrose oben, Karten 2 x 3 darunter
+static const float BP_SC = (UI_PORTRAIT ? LCD_V_RES : LCD_H_RES) / 1024.0f;
 static int BP(float v) { return (int)lroundf(v * BP_SC); }
 
 namespace {
@@ -201,7 +202,11 @@ static void ov_rad(lv_event_t *e) {
 static void ov_build(const N2kNav &n) {
   lv_obj_t *ov = s_b.ov;
   lv_obj_clean(ov);
+#if UI_PORTRAIT   // hochkant: Karte oben ueber die Breite, Zustand und Knoepfe darunter
+  const int pad = BP(16), P = LCD_H_RES - 2 * pad;
+#else
   const int pad = BP(16), P = UI_CONTENT_H - BP(28) - BP(16);
+#endif
   s_b.ov_P = P;
   lv_obj_t *pl = box(ov, pad, BP(8), P, P, 18, C_CARD);
   lv_obj_set_style_border_width(pl, 1, 0);
@@ -226,8 +231,13 @@ static void ov_build(const N2kNav &n) {
   // rechts: Zustand, Werte, Knoepfe
   lv_obj_t *col = lv_obj_create(ov);
   ui_plain(col);
+#if UI_PORTRAIT
+  lv_obj_set_pos(col, pad, BP(8) + P + BP(16));
+  lv_obj_set_size(col, LCD_H_RES - 2 * pad, UI_CONTENT_H - (BP(8) + P + BP(16)) - BP(28));
+#else
   lv_obj_set_pos(col, pad + P + BP(24), BP(8));
   lv_obj_set_size(col, LCD_H_RES - (pad + P + BP(24)) - pad, P);
+#endif
   lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_style_pad_row(col, BP(12), 0);
   s_b.ov_state = ui_label(col, "", F_TITLE, C_TEXT);
@@ -406,13 +416,23 @@ void ui_boatpage_build(lv_obj_t *parent) {
     bubble_all(root);
     return;
   }
+#if UI_PORTRAIT
+  // hochkant: Windrose oben mittig (so gross, dass darunter drei Kartenreihen von mind. 130 px passen), Karten 2 x 3
+  const int pad = BP(16), y0 = BP(8), gap = BP(12), avail = UI_CONTENT_H - BP(28) - y0;
+  int D = avail - BP(20) - 3 * BP(130) - 2 * gap;
+  if (D > LCD_H_RES - 2 * pad) D = LCD_H_RES - 2 * pad;
+  build_rose(root, (LCD_H_RES - D) / 2, y0, D);
+  const int x0 = pad, cy0 = y0 + D + BP(20);
+  const int cw = (LCD_H_RES - 2 * pad - gap) / 2, ch = (UI_CONTENT_H - BP(28) - cy0 - 2 * gap) / 3;
+#else
   const int pad = BP(16), y0 = BP(8), D = UI_CONTENT_H - BP(28) - BP(16);
   build_rose(root, pad, y0, D);
-  const int x0 = pad + D + BP(20), gap = BP(12);
+  const int x0 = pad + D + BP(20), gap = BP(12), cy0 = y0;
   const int cw = (LCD_H_RES - pad - x0 - gap) / 2, ch = (D - 2 * gap) / 3;
+#endif
   const char *names[K_N] = {tr("Wassertiefe"), tr("Fahrt durchs Wasser"), tr("Steuerkurs"), tr("Wind wahr"),
                             tr("Wassertemperatur"), tr("Ankeralarm")};
-  for (int k = 0; k < K_N; k++) build_card(root, k, x0 + (k % 2) * (cw + gap), y0 + (k / 2) * (ch + gap), cw, ch, names[k]);
+  for (int k = 0; k < K_N; k++) build_card(root, k, x0 + (k % 2) * (cw + gap), cy0 + (k / 2) * (ch + gap), cw, ch, names[k]);
   bubble_all(root);
   show();
   s_b.timer = lv_timer_create(tick, 500, nullptr);

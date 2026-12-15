@@ -11,7 +11,7 @@
 #include "../n2k.h"
 
 #ifndef WITH_BOATPAGE
-#if WITH_N2K && !UI_ROUND && LCD_H_RES >= 800
+#if WITH_N2K && !UI_ROUND && (LCD_H_RES >= 800 || UI_PORTRAIT)
 #define WITH_BOATPAGE 1
 #else
 #define WITH_BOATPAGE 0

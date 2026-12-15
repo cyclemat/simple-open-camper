@@ -31,6 +31,9 @@ Die ganze Oberfläche läuft dann im Hochformat (600 × 1024).
 - Steht das Bild **auf dem Kopf**, im Editor unter **Einstellungen → Info → Board** auf die Variante **„umgedreht“**
   stellen (dreht um 180°, kein neues Flashen nötig). Dort auch **9"** und **10,1"** wählbar.
 - Der **Touch** wird mitgedreht.
+- **Ganze Seiten** haben im Hochformat eine eigene Anordnung: Victron-Übersicht (ab 0.2.43), Wetter, **Wasserwaage**
+  (Draufsicht und Libelle untereinander), **Heizung** (Raum, Boiler, Energie untereinander), **E-Block** (Schalter und
+  Werte je zwei nebeneinander) und **Bootsinstrumente** (Windrose oben, Karten darunter) – ab 0.2.44 *(Beta)*.
 - *Beta:* an echter Hardware noch nicht getestet. Rückmeldungen (sieht das Layout im Hochformat gut aus?) gern über
   ein [Issue](https://github.com/cyclemat/simple-open-camper/issues).
 

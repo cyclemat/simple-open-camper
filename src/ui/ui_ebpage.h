@@ -11,7 +11,7 @@
 #include "../rs485.h"
 
 #ifndef WITH_EBPAGE
-#if (WITH_CBE || WITH_RS485) && !UI_ROUND && LCD_H_RES >= 800 && !SOC_VICTRON_EDITION
+#if (WITH_CBE || WITH_RS485) && !UI_ROUND && (LCD_H_RES >= 800 || UI_PORTRAIT) && !SOC_VICTRON_EDITION
 #define WITH_EBPAGE 1
 #else
 #define WITH_EBPAGE 0

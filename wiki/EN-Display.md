@@ -31,6 +31,9 @@ The whole interface then runs in portrait (600 × 1024).
 - If the image is **upside down**, go to **Settings → Info → Board** in the editor and pick the **“flipped”** variant
   (rotates 180°, no re-flash). You can also select **9"** and **10,1"** there.
 - The **touch** is rotated along with the image.
+- **Full pages** have their own portrait layout: Victron overview (from 0.2.43), weather, **level** (top view and
+  bubble stacked), **heating** (room, boiler, energy stacked), **E-block** (switches and values two per row) and
+  **boat instruments** (wind rose on top, cards below) – from 0.2.44 *(Beta)*.
 - *Beta:* not yet tested on real hardware. Feedback (does the portrait layout look good?) is welcome via an
   [issue](https://github.com/cyclemat/simple-open-camper/issues).
 

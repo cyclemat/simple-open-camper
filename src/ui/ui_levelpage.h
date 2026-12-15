@@ -10,7 +10,7 @@
 #include "../level.h"
 
 #ifndef WITH_LEVELPAGE
-#if WITH_LEVEL && !UI_ROUND && LCD_H_RES >= 800 && !SOC_VICTRON_EDITION
+#if WITH_LEVEL && !UI_ROUND && (LCD_H_RES >= 800 || UI_PORTRAIT) && !SOC_VICTRON_EDITION
 #define WITH_LEVELPAGE 1
 #else
 #define WITH_LEVELPAGE 0

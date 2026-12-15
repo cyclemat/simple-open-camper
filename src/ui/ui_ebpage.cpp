@@ -11,7 +11,8 @@
 #include "../i18n/i18n.h"
 #include "../panelsat.h"
 
-static const float EB_SC = LCD_H_RES / 1024.0f;
+// Masse fuer 1024 Breite; hochkant (600 x 1024) gilt die lange Seite, Schalter und Karten dann je zwei nebeneinander
+static const float EB_SC = (UI_PORTRAIT ? LCD_V_RES : LCD_H_RES) / 1024.0f;
 static int EBP(float v) { return (int)lroundf(v * EB_SC); }
 
 namespace {
@@ -180,21 +181,29 @@ static void build_content() {
   int nsw = 0;
   for (auto &p : ps) nsw += p.kind == SP_SWITCH;
   int rest = (int)ps.size() - nsw;
-  const int cols = 4;
+  const int cols = UI_PORTRAIT ? 2 : 4;
   int bottom = UI_CONTENT_H - EBP(28);   // unten Platz fuer die Seitenpunkte
   int rows = rest ? (rest + cols - 1) / cols : 0;
-  int sh = nsw ? (rest ? (bottom - y) * 4 / 10 : bottom - y) : 0;
-  int ch = rows ? (bottom - y - (nsw ? sh + gap : 0) - (rows - 1) * gap) / rows : 0;
+  // Schalter: quer alle in einer Reihe, hochkant je zwei nebeneinander (mehrere Reihen)
+  const int swcols = UI_PORTRAIT ? std::min(nsw, 2) : nsw;
+  const int swrows = swcols ? (nsw + swcols - 1) / swcols : 0;
+  int sarea = nsw ? (rest ? (bottom - y) * (UI_PORTRAIT ? 45 : 40) / 100 : bottom - y) : 0;
+  int sh = swrows ? (sarea - (swrows - 1) * gap) / swrows : 0;
+  if (UI_PORTRAIT && sh > EBP(200)) {   // wenige Schalter: nicht unnoetig hoch, Rest den Karten
+    sh = EBP(200);
+    sarea = swrows * sh + (swrows - 1) * gap;
+  }
+  int ch = rows ? (bottom - y - (nsw ? sarea + gap : 0) - (rows - 1) * gap) / rows : 0;
   if (ch > EBP(170)) ch = EBP(170);
-  int sx = pad, cx = pad, cy = y + (nsw ? sh + gap : 0), col = 0;
-  int sw = nsw ? (W - (nsw - 1) * gap) / nsw : 0, cw = (W - (cols - 1) * gap) / cols;
+  int si = 0, cx = pad, cy = y + (nsw ? sarea + gap : 0), col = 0;
+  int sw = swcols ? (W - (swcols - 1) * gap) / swcols : 0, cw = (W - (cols - 1) * gap) / cols;
   for (auto &p : ps) {
     Card c;
     c.key = p.key;
     if (p.kind == SP_SWITCH) {
       c.obj = card(root, sw, sh);
-      lv_obj_set_pos(c.obj, sx, y);
-      sx += sw + gap;
+      lv_obj_set_pos(c.obj, pad + (si % swcols) * (sw + gap), y + (si / swcols) * (sh + gap));
+      si++;
       lv_obj_add_flag(c.obj, LV_OBJ_FLAG_CLICKABLE);
       lv_obj_add_event_cb(c.obj, sw_cb, LV_EVENT_SHORT_CLICKED, (void *)(intptr_t)s_e.cards.size());
       c.sub = ui_label(c.obj, p.name.c_str(), F_BODY, C_TEXT2);

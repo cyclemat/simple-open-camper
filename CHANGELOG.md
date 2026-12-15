@@ -18,6 +18,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Damit lassen sich Abstürze aus eingesandten Logs genau einer Stelle im Quelltext zuordnen. Alle Panels und
   Satelliten, kostet etwa 170 Byte RAM (*Beta*).
 
+- Hochkant-Firmware (P4): Die ganzen Seiten **Wasserwaage**, **Heizung**, **E-Block** und **Bootsinstrumente** gibt
+  es jetzt auch im Hochformat (Issue #22) – bisher waren sie dort gar nicht wählbar, nur die Victron-Übersicht.
+  Eigene Anordnung: Wasserwaage mit Draufsicht und Libelle untereinander, Heizung mit Raum/Boiler/Energie
+  untereinander (bei Platzmangel senkrecht schiebbar), E-Block mit Schaltern und Werten je zwei nebeneinander,
+  Bootsinstrumente mit Windrose oben und Karten darunter (Ankerfenster ebenso). Vorschau und Live-Ansicht im
+  Web-Editor passend dazu (*Beta*, am Gerät ungetestet).
+
 **Behoben**
 - Absturz, wenn eine Seite „Victron-Übersicht“ in der Live-Ansicht im Browser offen war (Issue #21). Vermutete
   Ursache: Der Stack der Hauptschleife reichte nicht, wenn sie zusätzlich die Übersicht für den Browser aufbereitete.

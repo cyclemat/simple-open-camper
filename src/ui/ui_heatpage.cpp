@@ -14,7 +14,8 @@
 #include "../panelsat.h"
 #include "../z2m.h"
 
-#define GS(v) ((v) * LCD_H_RES / 1024)   // Masse sind fuer 1024 x 600 gebaut
+// Masse sind fuer 1024 x 600 gebaut; hochkant (600 x 1024) gilt die lange Seite, die Felder stehen dann untereinander
+#define GS(v) ((v) * (UI_PORTRAIT ? LCD_V_RES : LCD_H_RES) / 1024)
 
 namespace {
 struct HeatPageUi {
@@ -227,8 +228,12 @@ static lv_obj_t *card(lv_obj_t *row, const char *icon, const char *title, lv_col
                       lv_obj_t **sub, lv_obj_t **ctl, lv_obj_t **ic_out = nullptr, lv_obj_t **side = nullptr) {
   lv_obj_t *c = lv_obj_create(row);
   ui_plain(c);
+#if UI_PORTRAIT
+  lv_obj_set_size(c, lv_pct(100), LV_SIZE_CONTENT);   // untereinander, so hoch wie der Inhalt
+#else
   lv_obj_set_flex_grow(c, 1);
   lv_obj_set_height(c, lv_pct(100));
+#endif
   lv_obj_set_style_bg_color(c, C_TILE, 0);
   lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
   lv_obj_set_style_border_color(c, C_TILE_LINE, 0);
@@ -330,16 +335,17 @@ void ui_heatpage_build(lv_obj_t *parent, const std::string &eisex) {
   lv_obj_t *head = lv_obj_create(root);
   ui_plain(head);
   lv_obj_set_size(head, lv_pct(100), LV_SIZE_CONTENT);
-  lv_obj_set_flex_flow(head, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_flow(head, UI_PORTRAIT ? LV_FLEX_FLOW_ROW_WRAP : LV_FLEX_FLOW_ROW);   // hochkant: Zustand/EisEx ggf. darunter
   lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(head, GS(12), 0);
+  lv_obj_set_style_pad_row(head, GS(6), 0);
   ui_icon(head, ac ? ICON_SNOWFLAKE : ICON_HEATER, F_ICON_M, ac ? C_BLUE : C_AMBER);
   s_p.title = ui_label(head, ac ? "Klima" : "Heizung", F_TITLE, C_TEXT);
   s_p.src = ui_label(head, "", F_SMALL, C_TEXT3);
   lv_obj_set_flex_grow(s_p.src, 1);
   s_p.status = ui_label(head, "", F_BODY, C_TEXT2);
   lv_label_set_long_mode(s_p.status, LV_LABEL_LONG_DOT);   // ganzer Text steht bei einer Stoerung im Chip darunter
-  lv_obj_set_style_max_width(s_p.status, lv_pct(s_p.ex_key.empty() ? 45 : 32), 0);
+  lv_obj_set_style_max_width(s_p.status, lv_pct(UI_PORTRAIT ? 100 : s_p.ex_key.empty() ? 45 : 32), 0);
   if (!s_p.ex_key.empty()) {   // EisEx-Knopf ganz rechts im Kopf
     s_p.ex_box = lv_obj_create(head);
     ui_plain(s_p.ex_box);
@@ -351,8 +357,16 @@ void ui_heatpage_build(lv_obj_t *parent, const std::string &eisex) {
   ui_plain(row);
   lv_obj_set_width(row, lv_pct(100));
   lv_obj_set_flex_grow(row, 1);
+#if UI_PORTRAIT   // hochkant: Felder untereinander; reicht die Hoehe nicht, laesst sich der Bereich senkrecht schieben
+  lv_obj_set_flex_flow(row, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(row, GS(14), 0);
+  lv_obj_add_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(row, LV_DIR_VER);
+  lv_obj_set_scrollbar_mode(row, LV_SCROLLBAR_MODE_OFF);
+#else
   lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
   lv_obj_set_style_pad_column(row, GS(14), 0);
+#endif
   card(row, ac ? ICON_SNOWFLAKE : ICON_FLAME, "Raum", ac ? C_BLUE : C_AMBER, &s_p.room_v, &s_p.room_sub, &s_p.room_ctl,
        &s_p.flame, &s_p.room_side);
   // Klimaanlage: zweites Feld = Luefter statt Boiler

@@ -10,7 +10,8 @@
 
 // Masse wie die Anzeige im Wasserwaagen-Fenster (ui_victron.cpp lvl_build), hier 1,5-fach (bei 1024 Pixel Breite).
 // Um 90/270 Grad gedreht steht die Draufsicht hochkant – dann kleiner (s_sc), damit sie in die Hoehe passt.
-static const float LEV_SC0 = 1.5f * LCD_H_RES / 1024.0f;
+// Hochkant (UI_PORTRAIT, 600 breit): Grundmass wie quer bei 1024 – Breite und Hoehe begrenzen dann in ui_levelpage_build.
+static const float LEV_SC0 = 1.5f * (UI_PORTRAIT ? LCD_V_RES : LCD_H_RES) / 1024.0f;
 static float s_sc = LEV_SC0;
 static int LEVP(float v) { return (int)lroundf(v * s_sc); }
 static const float LEV_BR = 66;              // Ausschlag der Libelle bei 3 Grad (vor dem Vergroessern)
@@ -198,13 +199,27 @@ void ui_levelpage_build(lv_obj_t *parent, uint8_t rot) {
   s_l.type = cfg.type;
   const bool tall = s_l.rot & 1;
   const int pad_top = (int)lroundf(10 * LEV_SC0), pad_gap = (int)lroundf(4 * LEV_SC0), pad_bot = (int)lroundf(28 * LEV_SC0);
-  // Hochkant (90/270 Grad): so klein, dass die 380 hohe Draufsicht zwischen Kopf und unteren Rand passt
+  const int head = pad_top + lv_font_get_line_height(F_TITLE) + pad_gap + lv_font_get_line_height(F_BODY) + (int)lroundf(10 * LEV_SC0);
   s_sc = LEV_SC0;
+#if UI_PORTRAIT
+  // Hochkant-Bildschirm: Draufsicht quer (0/180 Grad) -> Draufsicht und Libelle untereinander; Draufsicht selbst
+  // hochkant (90/270 Grad) -> nebeneinander wie quer. Masse so, dass beides in Breite und Hoehe passt.
+  const bool stack = !tall;
+  {
+    const float side = 40, avail_h = (float)(UI_CONTENT_H - head - pad_bot);
+    float fw = stack ? (LCD_H_RES - side) / TV_W : (LCD_H_RES - side) / (TV_H + 30 + 210);
+    float fh = stack ? avail_h / (TV_H + 30 + 210) : avail_h / TV_W;
+    if (fw < s_sc) s_sc = fw;
+    if (fh < s_sc) s_sc = fh;
+  }
+#else
+  const bool stack = false;
+  // Hochkant (90/270 Grad): so klein, dass die 380 hohe Draufsicht zwischen Kopf und unteren Rand passt
   if (tall) {
-    int head = pad_top + lv_font_get_line_height(F_TITLE) + pad_gap + lv_font_get_line_height(F_BODY) + (int)lroundf(10 * LEV_SC0);
     float fit = (float)(UI_CONTENT_H - head - pad_bot) / TV_W;
     if (fit < s_sc) s_sc = fit;
   }
+#endif
   // Kopf: was zu tun ist (gross, in der Farbe des Zustands) und die Neigung
   s_l.note = ui_label(root, "", F_TITLE, C_TEXT2);
   lv_obj_set_width(s_l.note, LCD_H_RES - 32);
@@ -216,9 +231,20 @@ void ui_levelpage_build(lv_obj_t *parent, uint8_t rot) {
   lv_obj_set_style_text_align(s_l.deg, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align_to(s_l.deg, s_l.note, LV_ALIGN_OUT_BOTTOM_MID, 0, pad_gap);
   // Anzeige: Draufsicht (380 x 210, hochkant 210 x 380) und Libelle (210), dazwischen 30, waagerecht mittig
+  // (stack: untereinander, zwischen Kopf und unterem Rand mittig)
   const int vw = LEVP(tall ? TV_H : TV_W), vh = LEVP(tall ? TV_W : TV_H), gap = LEVP(30), lw = LEVP(210);
-  int x0 = (LCD_H_RES - (vw + gap + lw)) / 2;
-  int y0 = UI_CONTENT_H - vh - pad_bot;   // unten Platz fuer die Seitenpunkte
+  int x0, y0, lx, ly;
+  if (stack) {
+    y0 = head + (UI_CONTENT_H - head - pad_bot - (vh + gap + lw)) / 2;
+    x0 = (LCD_H_RES - vw) / 2;
+    lx = (LCD_H_RES - lw) / 2;
+    ly = y0 + vh + gap;
+  } else {
+    x0 = (LCD_H_RES - (vw + gap + lw)) / 2;
+    y0 = UI_CONTENT_H - vh - pad_bot;   // unten Platz fuer die Seitenpunkte
+    lx = x0 + vw + gap;
+    ly = y0 + (vh - lw) / 2;
+  }
   lv_obj_t *top = box(root, x0, y0, vw, vh, LEVP(16), C_BG);
   s_l.top = top;
   s_l.tw = vw;
@@ -267,7 +293,7 @@ void ui_levelpage_build(lv_obj_t *parent, uint8_t rot) {
   text("rechts", 330, 13, C_TEXT3);
   text("links", 330, 189, C_TEXT3);
   // Libelle: Ring bei 2 Grad, gruener Bereich in der Mitte, die Blase wandert zur hoeheren Seite
-  lv_obj_t *lib = box(root, x0 + vw + gap, y0 + (vh - lw) / 2, lw, lw, LV_RADIUS_CIRCLE, C_BG);
+  lv_obj_t *lib = box(root, lx, ly, lw, lw, LV_RADIUS_CIRCLE, C_BG);
   lv_obj_set_style_border_width(lib, 2, 0);
   lv_obj_set_style_border_color(lib, lv_color_hex(0x2E3740), 0);
   lv_obj_t *r1 = box(lib, 0, 0, LEVP(LEV_BR * 4 / 3), LEVP(LEV_BR * 4 / 3), LV_RADIUS_CIRCLE, C_BG);

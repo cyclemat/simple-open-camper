@@ -12,7 +12,7 @@
 #include "../app_config.h"
 
 #ifndef WITH_HEATPAGE
-#if !UI_ROUND && LCD_H_RES >= 800 && !SOC_VICTRON_EDITION
+#if !UI_ROUND && (LCD_H_RES >= 800 || UI_PORTRAIT) && !SOC_VICTRON_EDITION
 #define WITH_HEATPAGE 1
 #else
 #define WITH_HEATPAGE 0

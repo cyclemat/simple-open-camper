@@ -204,6 +204,10 @@ body.rgrid .rpos{bottom:0;font-size:11px;line-height:14px}
 .levlive .levnote{font:600 34px/1.2 var(--font)}
 .levlive .levdeg{font:400 18px/1.3 var(--font);color:#8D97A2;min-height:24px}
 .levlive .levrow{display:flex;align-items:center;justify-content:center;gap:30px;flex-wrap:wrap}
+.levlive .levrow.col{flex-direction:column}
+.eblive.pt .ebsws{flex:0 0 auto;flex-wrap:wrap}
+.eblive.pt .ebsw{flex:1 1 calc(50% - 6px);min-height:150px}
+.eblive.pt .ebgrid{grid-template-columns:repeat(2,1fr)}
 .eblive{position:absolute;inset:0;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;color:#E9EDF1}
 .eblive .ebhead{font:600 26px/1.2 var(--font)}
 .eblive .ebnote{font:400 18px/1.4 var(--font);color:#8D97A2;margin:auto;text-align:center;max-width:80%}
@@ -2438,16 +2442,19 @@ const isGxPage = pg => !!pg && pg.kind === 'gx' && gxovOK();
 const heatpOK = () => !ROUND && !!(S.info && S.info.feat && S.info.feat.heatpage);
 const isHeatPage = pg => !!pg && pg.kind === 'heat' && heatpOK();
 function heatPreviewHTML() {
-  const k = v => Math.floor(v * W / 1024);
-  const M = k(16), HEAD = k(56), CHIP = k(52), G = k(14), BW = Math.floor((W - 2 * M - 2 * G) / 3), BY = M + HEAD, BH = CH - BY - CHIP - k(40);
-  const box = (c, ic, col, title, val, sub) => `<div class="gxb" style="left:${M + c * (BW + G)}px;top:${BY}px;width:${BW}px;height:${BH}px">
+  const PT = CH > W;   // Hochkant-Firmware: Felder untereinander (wie ui_heatpage.cpp UI_PORTRAIT)
+  const k = v => Math.floor(v * (PT ? CH : W) / 1024);
+  const M = k(16), HEAD = k(56), CHIP = k(52), G = k(14), BY = M + HEAD;
+  const BW = PT ? W - 2 * M : Math.floor((W - 2 * M - 2 * G) / 3);
+  const BH = PT ? Math.floor((CH - BY - CHIP - k(40) - 2 * G) / 3) : CH - BY - CHIP - k(40);
+  const box = (c, ic, col, title, val, sub) => `<div class="gxb" style="left:${PT ? M : M + c * (BW + G)}px;top:${PT ? BY + c * (BH + G) : BY}px;width:${BW}px;height:${BH}px">
       <span class="gxi" style="color:${col}">${icon(ic, 22)}</span><span class="gxt">${title}</span>
       <span class="gxv">${val}</span><span class="gxs">${sub}</span></div>`;
   return `<div class="gxov${W < 1024 ? ' small' : ''}">
     ${box(0, 'flame', '#F3A43B', 'Raum', '– °C', 'An/Aus, Zieltemperatur, Eco/Hoch')}
     ${box(1, 'drop', '#3C8DFF', 'Boiler', '– °C', 'Aus, Eco 40°, Heiß 60°, Boost')}
     ${box(2, 'lightning', '#5BD38A', 'Energie', '– V', 'Gas, Mix, Elektro')}
-    <div class="gxhint" style="top:${BY + BH + k(18)}px">Heizung als ganze Seite – Zustand und Meldungen darunter, die Werte zeigt das Panel.</div>
+    <div class="gxhint" style="top:${PT ? BY + 3 * BH + 2 * G + k(18) : BY + BH + k(18)}px">Heizung als ganze Seite – Zustand und Meldungen darunter, die Werte zeigt das Panel.</div>
     ${(page() || {}).ex ? `<div style="position:absolute;right:${M}px;top:${k(8)}px;height:${k(46)}px;padding:0 ${k(16)}px;border-radius:14px;background:#20262D;color:#E9EDF1;display:flex;gap:8px;align-items:center;font-size:${Math.max(12, k(17))}px">${icon('snowflake', 18)}EisEx</div>` : ''}
   </div>`;
 }
@@ -2466,8 +2473,9 @@ function levelPageHTML(r, preview, rot) {
   const n = (r && r.now) || {}, col = !n.has ? '#8D97A2' : n.state === 0 ? '#5BD38A' : n.state === 1 ? '#F3A43B' : '#FF6A5C';
   rot = (rot | 0) & 3;
   const svg = levelViewHTML((r && r.type) || 0, n, (r && r.ramp) || 10, rot);
-  const f = rot & 1 ? 0.66 : 1;   // hochkant kleiner, wie am Panel
-  const k = v => Math.round(v * f * W / 1024);
+  const PT = CH > W;   // Hochkant-Firmware: Masse nach der langen Seite, Draufsicht quer -> Libelle darunter (wie am Panel)
+  const f = PT ? (rot & 1 ? 0.84 : 0.98) : rot & 1 ? 0.66 : 1;   // Draufsicht hochkant: kleiner, wie am Panel
+  const k = v => Math.round(v * f * (PT ? CH : W) / 1024);
   const part = (vb, w) => svg.replace(/viewBox="[^"]*" width="100%" style="[^"]*"/,
     `viewBox="${vb}" width="${w}" style="display:block;max-width:100%;height:auto"`);
   const [TW, TH, LX, LY] = svg.match(/data-lv="([^"]*)"/)[1].split(' ').map(Number);
@@ -2475,7 +2483,7 @@ function levelPageHTML(r, preview, rot) {
     : r.on === false ? T('Wasserwaage nicht eingerichtet – Einstellungen → Wasserwaage.') : n.has ? n.note : (n.status || T('Noch kein Wert vom Sensor.'));
   return `<div class="levnote" data-notr style="color:${col}">${esc(note || '')}</div>
     <div class="levdeg" data-notr>${n.has ? esc(TF('längs {} · quer {}', levDegTxt(n.pitch), levDegTxt(n.roll))) : ''}</div>
-    <div class="levrow"><div class="levtop">${part(`0 0 ${TW} ${TH}`, k(TW * 1.5))}</div><div class="levlib">${part(`${LX - 95} ${LY - 95} 190 190`, k(300))}</div></div>`;
+    <div class="levrow${PT && !(rot & 1) ? ' col' : ''}"><div class="levtop">${part(`0 0 ${TW} ${TH}`, k(TW * 1.5))}</div><div class="levlib">${part(`${LX - 95} ${LY - 95} 190 190`, k(300))}</div></div>`;
 }
 let levelPoll = null;
 function levelFill(c, preview) {
@@ -2538,6 +2546,7 @@ function ebPageHTML(preview) {
 function ebFill(c, preview) {
   let box = c.querySelector('.eblive');
   if (!box) { c.innerHTML = '<div class="eblive"></div><div class="drop" id="drop"></div>'; box = c.querySelector('.eblive'); }
+  box.classList.toggle('pt', CH > W);   // Hochkant-Firmware: Schalter und Karten je zwei nebeneinander
   const h = ebPageHTML(preview);
   if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
 }
