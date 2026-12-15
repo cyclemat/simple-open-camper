@@ -243,6 +243,10 @@ static void print_info() {
   log_printf("\n===== %s %s - Status =====\n", FW_NAME, FW_VERSION);
   log_printf("Laufzeit %luh %02lum %02lus, letzter Start: %s\n", (unsigned long)(up / 3600), (unsigned long)(up / 60 % 60),
              (unsigned long)(up % 60), reset_reason());
+  {
+    std::string cr = dbglog_crash();   // Absturzstelle des letzten Starts (Panic-Haken, siehe dbglog.cpp)
+    if (!cr.empty()) log_printf("%s", cr.c_str());
+  }
   log_printf("Speicher:\n");
   ram_line("intern", MALLOC_CAP_INTERNAL);
   ram_line("DMA", MALLOC_CAP_DMA);

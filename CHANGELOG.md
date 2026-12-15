@@ -13,6 +13,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   alle 30 min bzw. nach einigen Kilometern Fahrt; P4-Panels per HTTPS, S3-Panels per HTTP (spart ~40 KB internes RAM).
   Ab Werk aus, ausgeschaltet ohne Speicherbedarf. Einstellungen → Fahrzeug → Wetter, serieller Befehl `wetter` (*Beta*).
 - Sieben Wetter-Symbole (Wolke, heiter, Regen, Schnee, Gewitter, Nebel) – auch als Kachel-Symbole wählbar.
+- Absturzstelle im Debug-Log: Stürzt eine Firmware ab, merkt sie sich, wo (Programmadresse, Rücksprünge, Task,
+  Laufzeit, Kennung der Firmware). Nach dem Neustart steht das oben im Debug-Log und beim seriellen Befehl `debug`.
+  Damit lassen sich Abstürze aus eingesandten Logs genau einer Stelle im Quelltext zuordnen. Alle Panels und
+  Satelliten, kostet etwa 170 Byte RAM (*Beta*).
+
+**Behoben**
+- Absturz, wenn eine Seite „Victron-Übersicht“ in der Live-Ansicht im Browser offen war (Issue #21). Vermutete
+  Ursache: Der Stack der Hauptschleife reichte nicht, wenn sie zusätzlich die Übersicht für den Browser aufbereitete.
+  P4-Panels haben dafür jetzt 12 statt 8 KB; wird die Reserve trotzdem knapp, steht das im Debug-Log (*Beta*,
+  Ursache noch nicht belegt).
 
 ## 0.2.43 – 2026-12-14
 

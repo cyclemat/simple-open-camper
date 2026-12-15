@@ -175,6 +175,13 @@ static void sockets_watch() {
   dbglog_note(t.c_str());
 }
 
+#if CONFIG_IDF_TARGET_ESP32P4
+// Hauptschleife (Oberflaeche, Live-Ansicht): mit den ueblichen 8 KB blieben nur ~2,4 KB Reserve, und die Live-Ansicht
+// der Victron-Seite baut dort zusaetzlich ein grosses JSON (Issue #21, Absturz). Am P4 ist genug interner RAM frei
+// (~135 KB) -> 12 KB. S3-Panels bleiben bei 8 KB (interner RAM knapp).
+SET_LOOP_TASK_STACK_SIZE(12 * 1024);
+#endif
+
 #if APP_MBEDTLS_PSRAM
 // TLS-Puffer ins PSRAM (app_config.h); reicht das PSRAM nicht, wie bisher intern
 static void *tls_calloc(size_t n, size_t size) {

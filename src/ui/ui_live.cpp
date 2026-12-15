@@ -77,7 +77,16 @@ void build_snapshot() {
   std::string full = millis() - s_full_ms < 10000 ? s_full : std::string();
   xSemaphoreGive(s_mx);
 #if WITH_GXOV && !UI_ROUND
-  if (full == "gx") d["gx"] = serialized(ui_gxov_live_json());
+  if (full == "gx") {
+    d["gx"] = serialized(ui_gxov_live_json());
+    // #21: Absturz mit Live-Ansicht der Victron-Seite – Stack-Reserve der Hauptschleife melden, wenn sie knapp wird
+    static UBaseType_t s_warned = 0;
+    UBaseType_t hw = uxTaskGetStackHighWaterMark(nullptr);
+    if (hw < 1536 && (!s_warned || hw < s_warned)) {
+      s_warned = hw;
+      log_w("Live-Ansicht Victron: Stack-Reserve der Hauptschleife nur noch %u Byte", (unsigned)hw);
+    }
+  }
 #endif
 #if WITH_HEATPAGE
   if (full == "heat") d["hk"] = ui_heatpage_key();
