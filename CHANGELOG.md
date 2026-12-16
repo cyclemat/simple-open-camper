@@ -12,6 +12,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   wählen, Vorlage übernehmen, Bereiche verschieben, größer/kleiner ziehen, umbenennen und ergänzen (bis 16). Quer und
   hochkant, auch in der Live-Ansicht. Am Panel noch nicht getestet.
 
+**Behoben**
+- Web-Editor: GPS-Empfänger, Mobilfunk-Modem und Meshtastic ließen sich nicht einschalten – der Schalter meldete
+  „RX-/TX-Pin einstellen“, die Pin-Felder erschienen aber erst nach dem Einschalten. Jetzt erscheinen die Felder,
+  Pins eintragen und **Speichern** schaltet ein.
+
 ## 0.2.44 – 2026-12-16
 
 **Neu**

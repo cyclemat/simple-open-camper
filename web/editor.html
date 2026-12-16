@@ -4372,7 +4372,7 @@ async function openSettings(tab = 'net') {
   });
   body.addEventListener('click', e => { if (e.target.closest('#bSkSave')) skPost({host: (body.querySelector('#skHost') || {}).value || '192.168.100.1'}); });
   // GPS-Empfaenger am Kabel (NEO-6/7/M8, seit 0.2.36) – Seite "Fahrzeug"
-  let gpsData = null;
+  let gpsData = null, gpsWant = false;   // gpsWant: Schalter an, Pins noch nicht gespeichert -> Felder trotzdem zeigen
   const loadGps = async () => {
     if (!FT.gps) return;
     try {
@@ -4392,8 +4392,8 @@ async function openSettings(tab = 'net') {
     const nf = (x, d) => x == null ? '–' : (+x).toFixed(d).replace('.', ',');
     const pos = (la, lo) => la == null ? '–' : `${nf(Math.abs(la), 5)}° ${la < 0 ? 'S' : 'N'}, ${nf(Math.abs(lo), 5)}° ${lo < 0 ? 'W' : T('O')}`
       + ` – <a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=16/${la}/${lo}" target="_blank" rel="noopener">${esc(T('Karte'))}</a>`;
-    let h = head + `<label class="switch"><input type="checkbox" data-gps="on" ${c.on ? 'checked' : ''}>${esc(T('GPS-Modul am Kabel (u-blox NEO-6M, NEO-7M, NEO-M8N u. a.)'))}</label>`;
-    if (c.on) {
+    let h = head + `<label class="switch"><input type="checkbox" data-gps="on" ${c.on || gpsWant ? 'checked' : ''}>${esc(T('GPS-Modul am Kabel (u-blox NEO-6M, NEO-7M, NEO-M8N u. a.)'))}</label>`;
+    if (c.on || gpsWant) {
       h += `<div class="row" style="flex-wrap:wrap"><label class="field"><span>${esc(T('Schnittstelle'))}</span><select id="gpsUart">${uartOpts(v, c.uart)}</select></label>
           <label class="field"><span>${esc(T('RX-Pin (an TX des Moduls)'))}</span><input type="number" min="-1" max="60" id="gpsRx" value="${c.rx}"></label>
           <label class="field"><span>${esc(T('TX-Pin (an RX des Moduls, -1 = keiner)'))}</span><input type="number" min="-1" max="60" id="gpsTx" value="${c.tx}"></label>
@@ -4419,7 +4419,11 @@ async function openSettings(tab = 'net') {
     }
     return h + `<p class="hint">${esc(T('Verdrahtung: VCC an 5 V (oder 3,3 V), GND, TX des Moduls an den RX-Pin. Der TX-Pin ist nur zum Erkennen des Moduls und für Galileo nötig. Die Antenne braucht freie Sicht zum Himmel. Werte stehen in der Geräteliste unter „GPS“.'))}</p>`;
   };
-  const gpsPost = data => (S.demo ? Promise.resolve() : post('/api/gps', data)).then(loadGps).catch(er => toast(er.message, 'error'));
+  // Einschalten ohne gespeicherte Pins lehnt das Panel ab ("RX-Pin einstellen") – dann die Felder trotzdem zeigen,
+  // sonst kann man die Pins nie eintragen (Felder erscheinen erst bei "an")
+  const gpsPost = data => (S.demo ? Promise.resolve() : post('/api/gps', data))
+    .then(() => { if (data.cfg && data.cfg.on !== undefined) gpsWant = false; return loadGps(); })
+    .catch(er => { toast(er.message, 'error'); if (data.cfg && data.cfg.on) gpsWant = true; render(); });
   body.addEventListener('change', e => {
     const k = e.target.dataset && e.target.dataset.gps;
     if (k) gpsPost({cfg: {[k]: e.target.checked}});
@@ -4427,7 +4431,7 @@ async function openSettings(tab = 'net') {
   });
   body.addEventListener('click', e => {
     const q = id => body.querySelector(id);
-    if (e.target.closest('#bGpsSave')) gpsPost({cfg: {uart: +q('#gpsUart').value, rx: +q('#gpsRx').value, tx: +q('#gpsTx').value, baud: +q('#gpsBaud').value}});
+    if (e.target.closest('#bGpsSave')) gpsPost({cfg: {on: true, uart: +q('#gpsUart').value, rx: +q('#gpsRx').value, tx: +q('#gpsTx').value, baud: +q('#gpsBaud').value}});
     if (e.target.closest('#bGpsArm')) gpsPost({arm: !(gpsData && gpsData.st && gpsData.st.armed)});
   });
   // Wetter (Open-Meteo, Issue #20, Beta) – Seite "Fahrzeug"
@@ -5569,7 +5573,7 @@ async function openSettings(tab = 'net') {
         .then(ok => { if (ok) { nfForm.topic = nfRandom(); render(); } });
   });
   // Mobilfunk-Modem (LTE, seit 0.2.36, Beta): Internet ueber SIM-Karte
-  let mdData = null;
+  let mdData = null, mdWant = false;   // wie gpsWant
   const loadMd = async () => {
     if (!FT.modem) return;
     try { mdData = S.demo ? {cfg: {on: true, model: 0, uart: 2, rx: 18, tx: 17, rts: -1, cts: -1, rst: -1, pwr: 4, pwr_hi: true, baud: 115200, apn: 'internet', has_pin: false, prio: 0}, uart_n: 3,
@@ -5585,9 +5589,9 @@ async function openSettings(tab = 'net') {
     const fld = (lbl, inner) => `<label class="field"><span>${esc(T(lbl))}</span>${inner}</label>`;
     const pin = (id, k, lbl) => fld(lbl, `<input id="${id}" type="number" min="-1" max="60" value="${c[k] == null ? -1 : c[k]}">`);
     let h = `<h3 style="font-size:13px;margin:18px 0 8px">${esc(T('Mobilfunk-Modem (LTE, Beta)'))}</h3>
-      <label class="switch"><input type="checkbox" id="mdOn" ${c.on ? 'checked' : ''}>${esc(T('Internet über ein Mobilfunk-Modem mit SIM-Karte'))}</label>
+      <label class="switch"><input type="checkbox" id="mdOn" ${c.on || mdWant ? 'checked' : ''}>${esc(T('Internet über ein Mobilfunk-Modem mit SIM-Karte'))}</label>
       <p class="hint" style="margin-top:0">${esc(T('Das Panel geht über das Modem ins Internet – für Handy-Nachrichten, Tailscale, Zeitabgleich und Updates, auch ohne Camp-WLAN. Datenvolumen beachten.'))}</p>`;
-    if (!c.on) return h;
+    if (!c.on && !mdWant) return h;
     const uarts = Array.from({length: Math.max(0, (v.uart_n || 3) - 1)}, (_, i) => i + 1);
     h += `<div class="row" style="flex-wrap:wrap">${fld('Modem', `<select id="mdModel">${MD_MODELS.map(([m, n]) => `<option value="${m}" ${m === c.model ? 'selected' : ''}>${esc(T(n))}</option>`).join('')}</select>`)}`
       + fld('Zugangspunkt (APN)', `<input id="mdApn" value="${esc(c.apn || '')}" maxlength="63" placeholder="internet" data-notr>`)
@@ -5609,7 +5613,9 @@ async function openSettings(tab = 'net') {
       + `<p class="hint">${esc(T('Anschluss: TX des Modems an den RX-Pin, RX an den TX-Pin, GND verbinden. Das Modem braucht eine eigene, kräftige Stromversorgung (Spitzen bis 2 A) – nicht aus dem 3,3-V-Pin des Panels. Ohne Einschalt-Pin muss das Modem von selbst starten. 5G-Module hängen meist per USB am Rechner und gehen nur, wenn sie einen UART-Anschluss haben; die serielle Schnittstelle begrenzt dann die Geschwindigkeit.'))}</p>`;
     return h;
   };
-  const mdPost = data => (S.demo ? Promise.resolve() : post('/api/modem', data)).then(() => { loadMd(); return true; }).catch(er => { toast(er.message, 'error'); loadMd(); return false; });
+  const mdPost = data => (S.demo ? Promise.resolve() : post('/api/modem', data))
+    .then(() => { if (data.cfg && data.cfg.on !== undefined) mdWant = false; loadMd(); return true; })
+    .catch(er => { toast(er.message, 'error'); if (data.cfg && data.cfg.on) mdWant = true; loadMd(); return false; });
   body.addEventListener('change', e => { if (e.target.id === 'mdOn') mdPost({cfg: {on: e.target.checked}}); });
   body.addEventListener('click', e => {
     const q = id => body.querySelector(id);
@@ -5619,10 +5625,11 @@ async function openSettings(tab = 'net') {
       baud: +q('#mdBaud').value, pwr: +q('#mdPwr').value, pwr_hi: q('#mdPwrHi').value === '1', rst: +q('#mdRst').value, rts: +q('#mdRts').value, cts: +q('#mdCts').value};
     const p = q('#mdPin').value.trim();
     if (p) c.pin = p;
+    c.on = true;
     mdPost({cfg: c}).then(ok => ok && toast(T('Gespeichert.')));
   });
   // Meshtastic-Funkgeraet (seit 0.2.36, Beta): Anschluss, Standard-Ziel, Testnachricht, Geraeteliste
-  let meshData = null, meshTest = '';
+  let meshData = null, meshTest = '', meshWant = false;   // wie gpsWant
   const loadMesh = async () => {
     if (!FT.mesh) return;
     try { meshData = S.demo ? {cfg: {on: true, via: 0, uart: 1, rx: 18, tx: 17, baud: 115200, host: '', port: 4403, ch: 0, to: 'Mein Handgerät'}, uart_n: 3,
@@ -5637,9 +5644,9 @@ async function openSettings(tab = 'net') {
     const c = v.cfg || {}, st = v.st || {}, nodes = v.nodes || [];
     const fld = (lbl, inner) => `<label class="field"><span>${esc(T(lbl))}</span>${inner}</label>`;
     let h = `<h3 style="font-size:13px;margin:18px 0 8px">${esc(T('Meshtastic (LoRa-Funk, Beta)'))}</h3>
-      <label class="switch"><input type="checkbox" id="meshOn" ${c.on ? 'checked' : ''}>${esc(T('Meshtastic-Gerät am Panel'))}</label>
+      <label class="switch"><input type="checkbox" id="meshOn" ${c.on || meshWant ? 'checked' : ''}>${esc(T('Meshtastic-Gerät am Panel'))}</label>
       <p class="hint" style="margin-top:0">${esc(T('Regeln schicken Textnachrichten über ein Meshtastic-Gerät ins Mesh – an dein Handgerät bzw. Handy mit der Meshtastic-App oder an alle in einem Kanal. Ohne Internet und Mobilfunk. Aktion in den Regeln: „Meshtastic-Nachricht“.'))}</p>`;
-    if (!c.on) return h;
+    if (!c.on && !meshWant) return h;
     h += `<div class="row" style="flex-wrap:wrap">${fld('Anschluss', `<select id="meshVia"><option value="0" ${c.via === 0 ? 'selected' : ''}>${esc(T('Kabel (UART)'))}</option><option value="1" ${c.via === 1 ? 'selected' : ''}>${esc(T('WLAN (TCP)'))}</option></select>`)}`;
     if (c.via === 1) h += fld('Adresse des Meshtastic-Geräts', `<input id="meshHost" value="${esc(c.host || '')}" maxlength="63" placeholder="192.168.4.20" data-notr>`)
       + fld('Port', `<input id="meshPort" type="number" min="1" max="65535" value="${c.port || 4403}">`);
@@ -5663,7 +5670,9 @@ async function openSettings(tab = 'net') {
       + `<p class="hint">${esc(T('Am Meshtastic-Gerät (App → Einstellungen → Module → Seriell): Seriell an, Modus „PROTO“, gleiche Baudrate, RX/TX-Pins des Geräts wählen. Verdrahtung über Kreuz: TX des Geräts an den RX-Pin des Panels und umgekehrt, GND verbinden. Per WLAN: Meshtastic-Gerät mit WLAN (z. B. Heltec V3) im selben Netz, Port 4403. Gleiche Nachricht höchstens einmal pro Minute, höchstens 30 pro Stunde.'))}</p>`;
     return h;
   };
-  const meshPost = data => (S.demo ? Promise.resolve() : post('/api/mesh', data)).then(() => { loadMesh(); return true; }).catch(er => { toast(er.message, 'error'); loadMesh(); return false; });
+  const meshPost = data => (S.demo ? Promise.resolve() : post('/api/mesh', data))
+    .then(() => { if (data.cfg && data.cfg.on !== undefined) meshWant = false; loadMesh(); return true; })
+    .catch(er => { toast(er.message, 'error'); if (data.cfg && data.cfg.on) meshWant = true; loadMesh(); return false; });
   body.addEventListener('input', e => { if (e.target.id === 'meshTest') meshTest = e.target.value; });
   body.addEventListener('change', e => {
     if (e.target.id === 'meshOn') meshPost({cfg: {on: e.target.checked}});
@@ -5672,7 +5681,7 @@ async function openSettings(tab = 'net') {
   body.addEventListener('click', e => {
     const q = id => body.querySelector(id);
     if (e.target.closest('#bMeshSave')) {
-      const c = {to: q('#meshTo').value.trim(), ch: +q('#meshCh').value};
+      const c = {on: true, to: q('#meshTo').value.trim(), ch: +q('#meshCh').value};
       if (q('#meshHost')) Object.assign(c, {host: q('#meshHost').value.trim(), port: +q('#meshPort').value || 4403});
       else Object.assign(c, {uart: +q('#meshUart').value, rx: +q('#meshRx').value, tx: +q('#meshTx').value, baud: +q('#meshBaud').value});
       meshPost({cfg: c}).then(ok => ok && toast(T('Gespeichert.')));
