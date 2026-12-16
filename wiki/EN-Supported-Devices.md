@@ -65,7 +65,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Overkill Solar | BMS and batteries (JBD) | BT connection | test status open | [JBD](EN-Battery-JBD) |
 | Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
 | Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | beta, untested | [Renogy](EN-Battery-Renogy) |
-| SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app) | BT connection | beta, untested | [SmartBat](EN-Battery-SmartBat) |
+| SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app), incl. Offgridtec | BT connection | tested by a user | [SmartBat](EN-Battery-SmartBat) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |
 | WattCycle | batteries "WT…"/"XDZN…" ("WattCycle" app) | BT connection | tested by a user | [WattCycle](EN-Battery-WattCycle) |

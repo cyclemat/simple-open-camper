@@ -64,7 +64,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Overkill Solar | BMS und Akkus (JBD) | BT Verbindung | Teststand offen | [JBD](Akku-JBD) |
 | Power Quarry / Shentec | CBT-BMS (binär und ASCII) | BT Verbindung | VB037 getestet, andere Beta | [Power Quarry](Akku-Power-Quarry) |
 | Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | Beta, ungetestet | [Renogy](Akku-Renogy) |
-| SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“) | BT Verbindung | Beta, ungetestet | [SmartBat](Akku-SmartBat) |
+| SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“), u. a. Offgridtec | BT Verbindung | von Nutzer getestet | [SmartBat](Akku-SmartBat) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |
 | WattCycle | Akkus „WT…“/„XDZN…“ (App „WattCycle“) | BT Verbindung | von Nutzer getestet | [WattCycle](Akku-WattCycle) |

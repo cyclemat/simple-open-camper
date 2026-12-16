@@ -1,6 +1,6 @@
 # 🔋 SmartBat
 
-*Beta – an keinem Akku getestet (seit 0.2.36).*
+*Seit 0.2.36. Von einem Nutzer getestet (Dezember 2026, 0.2.45, Offgridtec-Akku mit SmartBat-BMS): Werte stimmen mit der App überein, auch in der Live-Ansicht.*
 
 **Für:** Akkus, die sich per Bluetooth als **„SmartBat-A…“** oder **„SmartBat-B…“** melden (App „LiFePO4 Power“).
 

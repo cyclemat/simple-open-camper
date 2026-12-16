@@ -849,8 +849,16 @@ static void scan_start(bool setup, bool busy, const std::vector<NimBLEAddress> *
   s_scan_busy = busy;
   s_wl_active = use_wl;
   s_wl_n = use_wl ? (uint8_t)s_wl_cur.size() : 0;
-  s_wl_since = use_wl ? (millis() | 1) : 0;
-  s_wl_adv0 = s_cnt_adv;
+  // Beginn der Whitelist-Phase merken – NICHT bei jedem Neustart des Scans: der Scan haelt fuer Akku-Verbindungen,
+  // Abfragen und Messungen staendig kurz an. Mit Neusetzen kam der Waechter (wl_decide) nie auf WL_DEAD_MS, und das
+  // "zuletzt gehoert" eines verstummten Geraets lag nicht mehr kurz vor dem Start (Issue #19, 0.2.45: Victron weg nach
+  // 2-3 min, nach 10 min im offenen Fenster wieder da). Die Phase endet erst, wenn wieder offen gehoert wird.
+  if (!use_wl) {
+    s_wl_since = 0;
+  } else if (!s_wl_since) {
+    s_wl_since = millis() | 1;
+    s_wl_adv0 = s_cnt_adv;
+  }
 }
 
 static void scan_stop() {

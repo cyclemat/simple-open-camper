@@ -17,7 +17,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Einstellungen → Fahrzeug → Fahrzeug-CAN. Werkzeug `tools/opendbc_export.py` erzeugt die Dateien neu.
 - CAN-Bus: zusätzlich 50 und 100 kbit/s.
 
+**Behoben**
+- Victron-Geräte verschwanden nach 2–3 Minuten („kein Empfang“) und kamen erst nach etwa 10 Minuten kurz wieder
+  (Issue #19): Der Wächter, der die Bluetooth-Whitelist abschaltet, wenn Geräte nicht mehr durchkommen, griff nie –
+  sein Zeitmesser begann bei jedem kurzen Scan-Halt (Akku-Verbindung, Abfragen) von vorn. Jetzt zählt die ganze
+  Whitelist-Phase. Ursache, warum die Whitelist die Victron-Pakete nicht durchlässt, ist weiter offen (Beta).
+
 **Verbessert**
+- SmartBat-Akkus (u. a. Offgridtec): von einem Nutzer getestet – Wiki entsprechend.
 - GPS: Im Stand zeigten billige Module durch das Positions-Zittern teils noch Geschwindigkeit an. Unter **10 km/h**
   zeigt das Panel jetzt immer 0 km/h, „Fährt“ gilt ab 10 km/h (bisher 8).
 

@@ -47,7 +47,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 | [Offgridtec](EN-Battery-Offgridtec) ("Offgridtec Akku Viewer" app, Topband) | Bluetooth, connection, listen only | ✓ | beta, not tested on any battery |
 | [Power Quarry / Shentec](EN-Battery-Power-Quarry) | Bluetooth, connection without pairing | ✓ | tested on the VB037 (2026-11-13), other models beta |
 | [Renogy](EN-Battery-Renogy) | Bluetooth, connection | ✓ | beta, not tested on any device |
-| [SmartBat](EN-Battery-SmartBat) ("LiFePO4 Power" app) | Bluetooth, connection | ✓ (type B) | beta, not tested on any battery |
+| [SmartBat](EN-Battery-SmartBat) ("LiFePO4 Power" app) | Bluetooth, connection | ✓ (type B) | tested by a user |
 | [Super B](EN-Battery-Super-B) | Bluetooth, connection with pairing | – | beta, not tested on any battery |
 | [Vatrer](EN-Battery-Vatrer) | Bluetooth, connection | ✓ | beta, not tested on any battery |
 | [WattCycle](EN-Battery-WattCycle) ("WattCycle" app, "WT…") | Bluetooth, connection | ✓ | tested by a user (314 Ah) |

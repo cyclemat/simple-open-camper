@@ -1,6 +1,6 @@
 # 🔋 SmartBat
 
-*Beta – not tested on any battery (since 0.2.36).*
+*Since 0.2.36. Tested by a user (December 2026, 0.2.45, Offgridtec battery with SmartBat BMS): values match the app, also in the live view.*
 
 **For:** batteries that show up over Bluetooth as **"SmartBat-A…"** or **"SmartBat-B…"** ("LiFePO4 Power" app).
 
