@@ -6,6 +6,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.46 – in Arbeit
 
 **Neu**
+- **Simulator** im Browser: https://cyclemat.github.io/simple-open-camper/simulator/ – die Panel-Ansicht (und der
+  Web-Editor) mit Beispieldaten, die sich bewegen: Victron-Übersicht, Heizung (bedienbar), Wasserwaage, Wetter,
+  Grundriss, E-Block, Alarmanlage. Deutsch und Englisch, nichts wird gespeichert. Ohne Panel ausprobieren.
 - Regel-Vorlagen für den Wegfahr-Alarm (GPS): „Wegfahr-Alarm Licht“ (Licht 5 Minuten an, sobald das Fahrzeug
   wegbewegt wird) sowie „abends scharf“ (22:00) / „morgens aus“ (07:00). Im Regel-Editor unter **Vorlagen**, sobald
   das Panel einen GPS-Empfänger hat. Die Kacheln „Wegfahr-Alarm“ und „Wegfahr-Alarm scharf“ müssen auf einer Seite

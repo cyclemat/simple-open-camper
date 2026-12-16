@@ -8,6 +8,7 @@ Bedienpanel für Wohnmobil und Wohnwagen: Licht, Gas, Heizung und Batterie auf e
 
 <h2 align="center"><a href="https://cyclemat.github.io/simple-open-camper/flasher/">⚡ Zum Online-Flasher ⚡</a></h2>
 <p align="center">Firmware für Panels, Satelliten und Zubehör per USB direkt aus Chrome oder Edge aufspielen – ohne Download, ohne Installation.</p>
+<p align="center">🖥️ <a href="https://cyclemat.github.io/simple-open-camper/simulator/">Simulator</a> – das Panel im Browser ausprobieren (Victron, Heizung, Wasserwaage, Wetter, Grundriss, E-Block, Alarmanlage mit Beispieldaten)</p>
 <p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – Hilfe, Austausch, Beta-Tests</p>
 
 Ein Bordpanel mit Touch-Bildschirm für Wohnmobil und Wohnwagen – alles Wichtige an einer Stelle: Es **steuert die

@@ -17,3 +17,6 @@ if not m2:
 new = "%s%d%s" % (m2.group(1), int(m2.group(2)) + 1, m2.group(3))
 open(p, "w", encoding="utf-8", newline="\n").write(s.replace('"%s"' % old, '"%s"' % new, 1))
 print(new)
+# Simulator (GitHub Pages) mit dem aktuellen Editor und der neuen Versionsnummer neu erzeugen
+import subprocess
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_simulator.py")], check=False)

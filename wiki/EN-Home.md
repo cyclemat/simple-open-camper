@@ -9,6 +9,7 @@ and cable.
 
 <h2 align="center"><a href="https://cyclemat.github.io/simple-open-camper/flasher/">⚡ Open the online flasher ⚡</a></h2>
 <p align="center">Flash firmware for panels, satellites and accessories via USB straight from Chrome or Edge – no download, no installation.</p>
+<p align="center">🖥️ <a href="https://cyclemat.github.io/simple-open-camper/simulator/?live&lang=en">Simulator</a> – try the panel in your browser (Victron, heating, level, weather, floor plan, E-block, alarm system with sample data)</p>
 <p align="center">💬 <a href="https://discord.gg/wvPvU5Mc6G">Discord</a> – English help in <code>#help</code></p>
 
 An on-board panel with a touch screen for motorhomes and caravans – everything important in one place: it **controls
