@@ -2574,5 +2574,7 @@
   "Ungültiger Dateiname": "Invalid file name",
   "Speichern auf der SD-Karte fehlgeschlagen": "Saving to the SD card failed",
   "Eigenes Fahrzeug": "Own vehicle",
-  "Mit dem Mitschnitt-Assistenten angelegt": "Created with the capture assistant"
+  "Mit dem Mitschnitt-Assistenten angelegt": "Created with the capture assistant",
+  "Breitengrad": "Latitude",
+  "Längengrad": "Longitude"
 }

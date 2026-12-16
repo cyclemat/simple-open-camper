@@ -22,6 +22,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (Issue #19): Der Wächter, der die Bluetooth-Whitelist abschaltet, wenn Geräte nicht mehr durchkommen, griff nie –
   sein Zeitmesser begann bei jedem kurzen Scan-Halt (Akku-Verbindung, Abfragen) von vorn. Jetzt zählt die ganze
   Whitelist-Phase. Ursache, warum die Whitelist die Victron-Pakete nicht durchlässt, ist weiter offen (Beta).
+- Web-Editor englisch: Beim Wetter-Ort stand „Width“/„Longitude“ statt „Latitude“/„Longitude“ (jetzt Breiten-/Längengrad).
 
 **Verbessert**
 - SmartBat-Akkus (u. a. Offgridtec): von einem Nutzer getestet – Wiki entsprechend.
