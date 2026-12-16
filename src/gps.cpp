@@ -27,6 +27,8 @@
 #include "modem.h"
 #include "nbus.h"
 #include "i18n/i18n.h"
+#include <mbedtls/sha256.h>
+#include <esp_random.h>
 
 namespace {
 
@@ -79,6 +81,19 @@ double s_alat = NAN, s_alon = NAN;
 float s_dist = NAN;
 bool s_alarm = false;
 uint32_t s_out_since = 0, s_in_since = 0, s_alarm_ms = 0, s_tone_ms = 0;
+// Code zum Ausschalten am Panel: nur SHA-256(Salz + Code), NVS "pinh"/"pins". Sperre nach 5 Fehlern (1, 2, 4 … 15 min)
+bool s_has_pin = false;
+uint8_t s_pinh[32], s_pins[8];
+uint8_t s_pin_fail = 0, s_pin_locks = 0;
+uint32_t s_pin_lock_ms = 0, s_pin_lock_for = 0;
+
+void pin_hash(const std::string &pin, const uint8_t *salt, uint8_t *out) {
+  uint8_t buf[8 + 8];
+  memcpy(buf, salt, 8);
+  size_t n = pin.size() > 8 ? 8 : pin.size();
+  memcpy(buf + 8, pin.data(), n);
+  mbedtls_sha256(buf, 8 + n, out, 0);
+}
 
 void set_status(const std::string &t) {
   Lock l;
@@ -574,6 +589,7 @@ std::vector<SatPoint> gp_points() {
   add(SP_INPUT, 3, tr("Wegfahr-Alarm"), SC_ONOFF, "", s_alarm ? 1 : 0, s_alarm, true);
   if (s_alarm) r.back().status = std::string(tr("ausgelöst")) + (isnan(s_dist) ? "" : " – " + num(s_dist, 0) + " m");
   add(SP_SWITCH, 1, tr("Wegfahr-Alarm scharf"), SC_BINARY, "", s_armed ? 1 : 0, s_armed, true);
+  r.back().pin_off = s_armed && s_has_pin;   // am Panel nur mit Code aus (Ziffernblock)
   add(SP_ANALOG, 1, tr("Geschwindigkeit"), SC_NONE, "km/h", fresh ? s.kmh : NAN, false, fresh && !isnan(s.kmh));
   add(SP_ANALOG, 2, tr("Höhe"), SC_NONE, "m", fresh ? s.alt : NAN, false, fresh && !isnan(s.alt));
   add(SP_ANALOG, 3, tr("Fahrtrichtung"), SC_NONE, "\xC2\xB0", fresh && s.moving ? s.course : NAN, false,
@@ -607,6 +623,7 @@ void load() {
   s_armed = p.getBool("arm", false);
   s_alat = p.getDouble("alat", NAN);
   s_alon = p.getDouble("alon", NAN);
+  s_has_pin = p.getBytes("pinh", s_pinh, sizeof(s_pinh)) == sizeof(s_pinh) && p.getBytes("pins", s_pins, sizeof(s_pins)) == sizeof(s_pins);
   p.end();
   if (isnan(s_alat) || isnan(s_alon)) s_armed = false;
 }
@@ -750,6 +767,75 @@ GpsInfo gps_info() {
   i.lines = s.lines;
   i.bad = s.bad;
   return i;
+}
+
+bool gps_pin_set() {
+  Lock l;
+  return s_has_pin;
+}
+
+std::string gps_set_pin(const std::string &pin) {
+  if (!pin.empty()) {
+    if (pin.size() < 4 || pin.size() > 8) return tr("Der Code muss 4 bis 8 Ziffern haben");
+    for (char c : pin)
+      if (c < '0' || c > '9') return tr("Der Code muss 4 bis 8 Ziffern haben");
+  }
+  Lock l;
+  Preferences p;
+  if (!p.begin("gps", false)) return tr("Speichern fehlgeschlagen");
+  if (pin.empty()) {
+    p.remove("pinh");
+    p.remove("pins");
+    s_has_pin = false;
+  } else {
+    esp_fill_random(s_pins, sizeof(s_pins));
+    pin_hash(pin, s_pins, s_pinh);
+    p.putBytes("pins", s_pins, sizeof(s_pins));
+    p.putBytes("pinh", s_pinh, sizeof(s_pinh));
+    s_has_pin = true;
+  }
+  p.end();
+  s_pin_fail = s_pin_locks = 0;
+  s_pin_lock_ms = s_pin_lock_for = 0;
+  s_ver++;
+  return "";
+}
+
+bool gps_disarm_pin(const std::string &pin, std::string *err) {
+  {
+    Lock l;
+    uint32_t now = millis();
+    if (s_has_pin) {
+      if (s_pin_lock_for && now - s_pin_lock_ms < s_pin_lock_for) {
+        if (err) *err = std::string(tr("Zu viele falsche Codes – bitte warten (Sekunden): ")) +
+                        std::to_string((s_pin_lock_for - (now - s_pin_lock_ms) + 999) / 1000);
+        return false;
+      }
+      uint8_t h[32];
+      pin_hash(pin, s_pins, h);
+      uint8_t diff = pin.size() > 8 ? 1 : 0;
+      for (int i = 0; i < 32; i++) diff |= h[i] ^ s_pinh[i];
+      if (diff) {
+        if (++s_pin_fail >= 5) {   // sperren: 1, 2, 4, 8, 15 min
+          s_pin_fail = 0;
+          s_pin_lock_ms = now;
+          s_pin_lock_for = 60000u << (s_pin_locks < 4 ? s_pin_locks : 4);
+          if (s_pin_lock_for > 900000u) s_pin_lock_for = 900000u;
+          if (s_pin_locks < 10) s_pin_locks++;
+          if (err) *err = std::string(tr("Zu viele falsche Codes – bitte warten (Sekunden): ")) + std::to_string(s_pin_lock_for / 1000);
+        } else if (err) {
+          *err = std::string(tr("Falscher Code – verbleibende Versuche: ")) + std::to_string(5 - s_pin_fail);
+        }
+        log_w("Wegfahr-Alarm: falscher Code am Panel");
+        return false;
+      }
+      s_pin_fail = s_pin_locks = 0;
+      s_pin_lock_for = 0;
+    }
+  }
+  std::string e = gps_arm(false);
+  if (!e.empty() && err) *err = e;
+  return e.empty();
 }
 
 std::string gps_arm(bool on) {

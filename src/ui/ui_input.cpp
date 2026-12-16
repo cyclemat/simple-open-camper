@@ -51,15 +51,29 @@ static const lv_btnmatrix_ctrl_t kb_num_ctrl[] = {
     1, 1, 1, KB_FLAGS | 1,
     LV_BTNMATRIX_CTRL_CHECKED | 1, 1, LV_BTNMATRIX_CTRL_CHECKED | 1, 1};
 
-static lv_obj_t *make_keyboard(lv_obj_t *parent, bool numeric) {
+// Code-Eingabe: nur Ziffern, grosse Tasten, kein Umschalten auf die Tastatur
+static const char *const kb_pin[] = {
+    "1", "2", "3", "\n",
+    "4", "5", "6", "\n",
+    "7", "8", "9", "\n",
+    LV_SYMBOL_BACKSPACE, "0", LV_SYMBOL_OK, ""};
+static const lv_btnmatrix_ctrl_t kb_pin_ctrl[] = {
+    1, 1, 1,
+    1, 1, 1,
+    1, 1, 1,
+    LV_BTNMATRIX_CTRL_CHECKED | 1, 1, KB_FLAGS | 1};
+
+static lv_obj_t *make_keyboard(lv_obj_t *parent, bool numeric, bool pin = false) {
   lv_obj_t *kb = lv_keyboard_create(parent);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, (const char **)kb_lower, kb_lower_ctrl);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, (const char **)kb_upper, kb_upper_ctrl);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_SPECIAL, (const char **)kb_special, kb_special_ctrl);
   lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_NUMBER, (const char **)kb_num, kb_num_ctrl);
-  lv_keyboard_set_mode(kb, numeric ? LV_KEYBOARD_MODE_NUMBER : LV_KEYBOARD_MODE_TEXT_LOWER);
+  if (pin) lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_NUMBER, (const char **)kb_pin, kb_pin_ctrl);
+  lv_keyboard_set_mode(kb, numeric || pin ? LV_KEYBOARD_MODE_NUMBER : LV_KEYBOARD_MODE_TEXT_LOWER);
   // kleiner Bildschirm (800x480): niedrigere Tastatur, damit Eingabefeld und Haken darueber frei bleiben
-  lv_obj_set_size(kb, LV_HOR_RES, LV_VER_RES < 600 ? (numeric ? 230 : 240) : (numeric ? 300 : 320));
+  if (pin) lv_obj_set_size(kb, LV_MIN(LV_HOR_RES, 520), LV_VER_RES < 600 ? 250 : 340);
+  else lv_obj_set_size(kb, LV_HOR_RES, LV_VER_RES < 600 ? (numeric ? 230 : 240) : (numeric ? 300 : 320));
   lv_obj_align(kb, LV_ALIGN_BOTTOM_MID, 0, 0);
   lv_obj_set_style_text_font(kb, F_BODY, LV_PART_ITEMS);
   lv_obj_set_style_bg_color(kb, C_BAR, 0);
@@ -152,7 +166,8 @@ void ui_input_open(const InputOptions &opt) {
   lv_textarea_set_max_length(st->ta, opt.max_len);
   lv_textarea_set_text(st->ta, opt.initial.c_str());
   lv_textarea_set_password_mode(st->ta, opt.password);
-  if (opt.numeric) lv_textarea_set_accepted_chars(st->ta, "0123456789.");
+  if (opt.pin) lv_textarea_set_accepted_chars(st->ta, "0123456789");
+  else if (opt.numeric) lv_textarea_set_accepted_chars(st->ta, "0123456789.");
   lv_obj_set_size(st->ta, LV_HOR_RES - (opt.password ? 156 : 80), 72);
   lv_obj_set_pos(st->ta, 40, 112);
   lv_obj_set_style_text_font(st->ta, F_TITLE, 0);
@@ -193,7 +208,7 @@ void ui_input_open(const InputOptions &opt) {
     lv_obj_set_pos(st->check, 44, 204);
     if (opt.check_value) lv_obj_add_state(st->check, LV_STATE_CHECKED);
   }
-  lv_obj_t *kb = make_keyboard(ov, opt.numeric);
+  lv_obj_t *kb = make_keyboard(ov, opt.numeric, opt.pin);
   lv_keyboard_set_textarea(kb, st->ta);
   lv_obj_add_event_cb(kb, in_kb_cb, LV_EVENT_READY, nullptr);
   lv_obj_add_event_cb(kb, in_kb_cb, LV_EVENT_CANCEL, nullptr);
@@ -215,6 +230,19 @@ static void cf_ok_cb(lv_event_t *e) {
   auto fn = c->on_ok;
   lv_obj_del_async(c->overlay);
   if (fn) fn();
+}
+
+void ui_pin_open(const char *title, const char *hint, std::function<void(const std::string &pin)> on_ok) {
+  InputOptions o;
+  o.title = title;
+  o.hint = hint;
+  o.password = true;
+  o.pin = true;
+  o.max_len = 8;
+  o.on_ok = [on_ok](const std::string &t, bool) {
+    if (on_ok) on_ok(t);
+  };
+  ui_input_open(o);
 }
 
 void ui_confirm(const char *title, const char *text, const char *ok_label, bool danger, std::function<void()> on_ok) {

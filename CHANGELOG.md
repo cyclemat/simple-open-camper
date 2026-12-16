@@ -10,6 +10,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   wegbewegt wird) sowie „abends scharf“ (22:00) / „morgens aus“ (07:00). Im Regel-Editor unter **Vorlagen**, sobald
   das Panel einen GPS-Empfänger hat. Die Kacheln „Wegfahr-Alarm“ und „Wegfahr-Alarm scharf“ müssen auf einer Seite
   liegen.
+- Wegfahr-Alarm mit Code (Beta): Unter Fahrzeug → GPS einen Code (4–8 Ziffern) einrichten – dann lässt sich der Alarm
+  am Panel nur noch über einen Ziffernblock ausschalten (nach 5 falschen Codes gesperrt, 1 bis 15 min). Gespeichert
+  wird nur eine Prüfsumme. Webinterface, App und Regeln brauchen keinen Code.
 
 **Verbessert**
 - GPS: Im Stand zeigte die Geschwindigkeit durch das normale Positions-Zittern 1–3 km/h. Solange das Fahrzeug steht,

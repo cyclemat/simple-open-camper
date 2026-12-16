@@ -68,6 +68,20 @@ RX   ─────────── TX pin (optional)
 
 The alarm needs power at the panel and only helps as long as the phone can receive the message (internet at the panel).
 
+### Code to switch off (from 0.2.46, beta)
+
+Under **Settings → Vehicle → GPS** you can set a **code with 4–8 digits**. The tile "Drive-away alarm armed" on the
+panel then only switches off after entering the code on a **number pad**. After 5 wrong codes the input is locked
+(1 min, then 2, 4, 8 up to 15 min). The panel only stores a checksum, not the code. In the web interface, the app and
+in rules no code is needed (the panel password protects them). Forgot the code? Save a new one or remove it in the
+web interface.
+
+### Rule templates (from 0.2.46)
+
+In the rule editor under **Templates**: "Drive-away alarm light" (a light or relay on for 5 min as soon as the alarm
+triggers) and "arm in the evening" (22:00) / "disarm in the morning" (07:00). The tiles "Drive-away alarm" and
+"Drive-away alarm armed" must be on a page.
+
 ## Good to know
 
 - Baud rate "Automatic" tries 9600, 38400, 115200, 57600 and 4800 baud.

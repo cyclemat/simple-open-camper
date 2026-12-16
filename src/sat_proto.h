@@ -126,6 +126,7 @@ struct SatPoint {
   uint8_t sc_kind = 0;
   // nur im Panel
   bool confirm_off = false;   // Schalter: Ausschalten nur nach Rueckfrage (z. B. 12-V-Hauptschalter E-Block)
+  bool pin_off = false;       // Schalter: Ausschalten am Panel nur mit Code (Ziffernblock, Wegfahr-Alarm)
   uint8_t ctl = 0;            // Bedienart fremder Geraete (SPC_*, MQTT): 0 = wie die Art
   std::string key, sat;
 };

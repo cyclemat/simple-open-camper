@@ -3388,4 +3388,9 @@
 {"SO", "SE"},  // Wetter (weather.cpp / ui_weatherpage.cpp)
 {"SW", "SW"},  // Wetter (weather.cpp / ui_weatherpage.cpp)
 {"NW", "NW"},  // Wetter (weather.cpp / ui_weatherpage.cpp)
+{"Code eingeben, um den Wegfahr-Alarm auszuschalten.", "Enter the code to switch off the drive-away alarm."},  // Wegfahr-Alarm-Code (gps.cpp / ui_main.cpp)
+{"Falscher Code – verbleibende Versuche: ", "Wrong code – attempts left: "},  // Wegfahr-Alarm-Code (gps.cpp / ui_main.cpp)
+{"Zu viele falsche Codes – bitte warten (Sekunden): ", "Too many wrong codes – please wait (seconds): "},  // Wegfahr-Alarm-Code (gps.cpp / ui_main.cpp)
+{"Der Code muss 4 bis 8 Ziffern haben", "The code must have 4 to 8 digits"},  // Wegfahr-Alarm-Code (gps.cpp / ui_main.cpp)
+{"Speichern fehlgeschlagen", "Saving failed"},  // Wegfahr-Alarm-Code (gps.cpp / ui_main.cpp)
 // clang-format on

@@ -2608,6 +2608,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   o["galileo"] = c.galileo;
   o["radius"] = c.radius;
   o["push"] = c.push;
+  o["has_pin"] = gps_pin_set();   // Code zum Ausschalten am Panel (nie der Code selbst)
   d["uart_n"] = gps_uart_count();
   add_ext_uarts(d);
 #if WITH_ZB_DIRECT
@@ -2648,7 +2649,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   serializeJson(d, s);
   return send_json(req, s);
 }
-// POST {"cfg":{… fehlende Felder bleiben}} | {"arm":true|false}
+// POST {"cfg":{… fehlende Felder bleiben}} | {"arm":true|false} | {"pin":"1234"|""} (Code setzen/entfernen)
 static esp_err_t h_gps_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 512, len);
@@ -2671,6 +2672,7 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
     if (o["push"].is<bool>()) c.push = o["push"];
     err = gps_set(c);
   }
+  if (err.empty() && d["pin"].is<const char *>()) err = gps_set_pin(d["pin"].as<std::string>());
   if (err.empty() && d["arm"].is<bool>()) err = gps_arm(d["arm"].as<bool>());
   if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
   return send_ok(req);

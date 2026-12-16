@@ -63,6 +63,11 @@ GpsCfg gps_cfg();
 std::string gps_set(const GpsCfg &c);         // pruefen, speichern, anwenden; Fehlertext oder ""
 GpsInfo gps_info();
 std::string gps_arm(bool on);                 // Wegfahr-Alarm scharf/aus; Fehlertext oder ""
+// Code zum Ausschalten am Panel (Ziffernblock, 4-8 Ziffern). Gespeichert nur als SHA-256 mit Zufalls-Salz.
+// Webinterface/App/Regeln brauchen ihn nicht (Panel-Passwort bzw. vom Besitzer eingerichtet).
+bool gps_pin_set();                           // ist ein Code eingerichtet?
+std::string gps_set_pin(const std::string &pin);   // "" = Code entfernen; Fehlertext oder ""
+bool gps_disarm_pin(const std::string &pin, std::string *err);   // Code pruefen und ausschalten (Sperre nach 5 Fehlern)
 bool gps_uses(int uart, int rx, int tx);      // fuer andere Kabel-Module: belegt GPS diese Schnittstelle/Pins?
 int gps_uart_count();
 void gps_debug();                             // serieller Befehl "gps"
@@ -73,6 +78,9 @@ inline GpsCfg gps_cfg() { return GpsCfg(); }
 inline std::string gps_set(const GpsCfg &) { return "GPS ist in dieser Firmware nicht enthalten"; }
 inline GpsInfo gps_info() { return GpsInfo(); }
 inline std::string gps_arm(bool) { return "GPS ist in dieser Firmware nicht enthalten"; }
+inline bool gps_pin_set() { return false; }
+inline std::string gps_set_pin(const std::string &) { return "GPS ist in dieser Firmware nicht enthalten"; }
+inline bool gps_disarm_pin(const std::string &, std::string *) { return false; }
 inline bool gps_uses(int, int, int) { return false; }
 inline int gps_uart_count() { return 0; }
 inline void gps_debug() {}

@@ -173,12 +173,14 @@ struct InputOptions {
   std::string initial;
   bool password = false;
   bool numeric = false;
+  bool pin = false;                     // nur Ziffernblock 0-9 (Code-Eingabe), keine Tastatur
   int max_len = 64;
   std::string check_label;              // optionales Kontrollkaestchen
   bool check_value = false;
   std::function<void(const std::string &text, bool checked)> on_ok;
 };
 void ui_input_open(const InputOptions &opt);
+void ui_pin_open(const char *title, const char *hint, std::function<void(const std::string &pin)> on_ok);   // Ziffernblock, verdeckt
 void ui_confirm(const char *title, const char *text, const char *ok_label, bool danger, std::function<void()> on_ok);
 bool ui_input_is_open();
 

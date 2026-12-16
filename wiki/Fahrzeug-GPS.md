@@ -67,6 +67,20 @@ RX   ─────────── TX-Pin (optional)
 
 Der Alarm braucht Strom am Panel und hilft nur, solange das Handy die Nachricht empfangen kann (Internet am Panel).
 
+### Code zum Ausschalten (ab 0.2.46, Beta)
+
+Unter **Einstellungen → Fahrzeug → GPS** lässt sich ein **Code mit 4–8 Ziffern** einrichten. Dann schaltet die Kachel
+„Wegfahr-Alarm scharf“ am Panel nur noch nach Eingabe des Codes über einen **Ziffernblock** aus. Nach 5 falschen
+Codes ist die Eingabe gesperrt (1 min, dann 2, 4, 8 bis 15 min). Das Panel speichert nur eine Prüfsumme, nicht den
+Code. Im Webinterface, in der App und in Regeln geht das Ausschalten ohne Code (dort schützt das Panel-Passwort).
+Code vergessen? Im Webinterface einen neuen speichern oder den Code entfernen.
+
+### Regel-Vorlagen (ab 0.2.46)
+
+Im Regel-Editor unter **Vorlagen**: „Wegfahr-Alarm Licht“ (ein Licht oder Relais 5 min an, sobald der Alarm auslöst)
+und „abends scharf“ (22:00) / „morgens aus“ (07:00). Die Kacheln „Wegfahr-Alarm“ und „Wegfahr-Alarm scharf“ müssen
+dafür auf einer Seite liegen.
+
 ## Gut zu wissen
 
 - Baudrate „Automatisch“ probiert 9600, 38400, 115200, 57600 und 4800 Baud.
