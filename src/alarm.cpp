@@ -686,6 +686,56 @@ std::string alarm_post(JsonObjectConst in) {
   return "";
 }
 
+AlarmView alarm_view() {
+  AlarmView v;
+  Lock l;
+  uint32_t now = millis();
+  v.on = s_cfg.on;
+  v.has_pin = s_pin.has;
+  v.has_gas = has_gas();
+  v.mode = s_mode;
+  v.phase = s_ph;
+  if (s_ph == P_EXIT) v.left = left_s(now, s_cfg.exit_s);
+  if (s_ph == P_ENTRY) v.left = left_s(now, s_cfg.entry_s);
+  v.mem = s_mem;
+  if (s_mem) {
+    char b[8] = "";
+    struct tm tmv;
+    if (s_mem_t > 1600000000 && localtime_r(&s_mem_t, &tmv)) strftime(b, sizeof(b), "%H:%M", &tmv);
+    v.mem_time = b;
+  }
+  v.cause = s_cause;
+  v.warn = s_warn;
+  v.gas = s_gas;
+  v.gas_mute = s_gas_mute;
+  v.gas_cause = s_gas_cause;
+  v.det.reserve(s_cfg.det.size());
+  for (size_t i = 0; i < s_cfg.det.size(); i++) {
+    const Det &d = s_cfg.det[i];
+    AlarmDetView x;
+    x.name = d.name.empty() ? d.key : d.name;
+    x.t = d.t;
+    x.away = d.m & MB_AWAY;
+    x.night = d.m & MB_NIGHT;
+    x.delayed = d.d;
+    if (i < s_ds.size()) {
+      x.ok = s_ds[i].ok;
+      x.act = s_ds[i].act;
+    }
+    v.det.push_back(x);
+  }
+  return v;
+}
+std::string alarm_set_mode(uint8_t mode) { return set_mode(mode == 1 ? M_AWAY : mode == 2 ? M_NIGHT : M_OFF); }
+bool alarm_disarm_pin(const std::string &pin, std::string *err) { return disarm_pin(pin, err); }
+void alarm_mute_gas() {
+  Lock l;
+  if (s_gas && !s_gas_mute) {
+    s_gas_mute = true;
+    s_ver++;
+  }
+}
+
 void alarm_debug() {
   Lock l;
   log_printf("Alarmanlage: %s, %u Melder, Code %s\n", s_cfg.on ? "an" : "aus", (unsigned)s_cfg.det.size(),

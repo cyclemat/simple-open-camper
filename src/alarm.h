@@ -20,6 +20,7 @@
 #include "app_config.h"
 #include <ArduinoJson.h>
 #include <string>
+#include <vector>
 #include "rules.h"
 
 #ifndef WITH_ALARM
@@ -39,6 +40,30 @@ void alarm_json(JsonObject out);                    // /api/alarm GET: Einstellu
 // /api/alarm POST: {"cfg":{…}} | {"pin":"1234"|""} | {"mode":"away|night|off"} | {"mute":true} | {"test":"out|in|light"}
 std::string alarm_post(JsonObjectConst in);         // Fehlertext oder ""
 void alarm_debug();                                 // serieller Befehl "alarm"
+
+// Fuer die ganze Seite "Alarmanlage" (ui/ui_alarmpage.cpp) – threadsicher, Aufruf aus dem UI-Task
+struct AlarmDetView {
+  std::string name;
+  uint8_t t = 6;                      // 0 Tuer, 1 Fenster, 2 Bewegung, 3 Erschuetterung, 4 Gas, 5 GPS, 6 Sonstiges
+  bool ok = false, act = false;       // Wert da / loest gerade aus (offen, Bewegung …)
+  bool away = false, night = false;   // gilt bei Abwesend / Nacht
+  bool delayed = false;               // Betreten-Zeit
+};
+struct AlarmView {
+  bool on = false, has_pin = false, has_gas = false;
+  uint8_t mode = 0;                   // 0 aus, 1 Abwesend, 2 Nacht
+  uint8_t phase = 0;                  // 0 aus, 1 Verlassen-Zeit, 2 scharf, 3 Betreten-Zeit, 4 Alarm
+  uint32_t left = 0;                  // Sekunden bis Ende der Verlassen-/Betreten-Zeit
+  bool mem = false;                   // Alarmspeicher (hat ausgeloest)
+  std::string mem_time, cause, warn;  // mem_time "HH:MM" oder ""
+  bool gas = false, gas_mute = false;
+  std::string gas_cause;
+  std::vector<AlarmDetView> det;
+};
+AlarmView alarm_view();
+std::string alarm_set_mode(uint8_t mode);           // 1 Abwesend, 2 Nacht, 0 aus (ohne Code – Aufrufer fragt nach)
+bool alarm_disarm_pin(const std::string &pin, std::string *err);
+void alarm_mute_gas();
 #else
 inline void alarm_begin() {}
 inline void alarm_loop() {}

@@ -40,6 +40,7 @@
 #include "ui_levelpage.h"     // WITH_LEVELPAGE: Seite "Wasserwaage"
 #include "ui_ebpage.h"        // WITH_EBPAGE: Seite "E-Block"
 #include "ui_weatherpage.h"   // WITH_WEATHERPAGE: Seite "Wetter"
+#include "ui_alarmpage.h"     // WITH_ALARMPAGE: Seite "Alarmanlage"
 #include "ui_planpage.h"   // WITH_PLANPAGE: Seite "Grundriss"
 #include "../pt_ext.h"      // Wegfahr-Alarm, Alarmanlage: Ausschalten mit Code
 #include "ui_boatpage.h"      // WITH_BOATPAGE: Seite "Bootsinstrumente" (NMEA-2000-Firmware)
@@ -1098,7 +1099,8 @@ static int onboard_mode() {
   for (auto &p : s_lay.pages) {
     total += p.tiles.size();
     gx_page |= (WITH_GXOV && p.kind == "gx") || (WITH_HEATPAGE && p.kind == "heat") || (WITH_LEVELPAGE && p.kind == "level") || (WITH_EBPAGE && p.kind == "eblock") ||
-             (WITH_BOATPAGE && p.kind == "boat") || (WITH_WEATHERPAGE && p.kind == "weather") || (WITH_PLANPAGE && p.kind == "plan");
+             (WITH_BOATPAGE && p.kind == "boat") || (WITH_WEATHERPAGE && p.kind == "weather") || (WITH_PLANPAGE && p.kind == "plan") ||
+             (WITH_ALARMPAGE && p.kind == "alarm");
   }
   if (!SOC_VICTRON_EDITION && total == 0 && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
   if (total == 0 && !gx_page) return OB_EMPTY_ALL;
@@ -1106,7 +1108,7 @@ static int onboard_mode() {
       !(WITH_GXOV && s_lay.pages[s_page].kind == "gx") && !(WITH_HEATPAGE && s_lay.pages[s_page].kind == "heat") &&
       !(WITH_LEVELPAGE && s_lay.pages[s_page].kind == "level") && !(WITH_EBPAGE && s_lay.pages[s_page].kind == "eblock") &&
       !(WITH_BOATPAGE && s_lay.pages[s_page].kind == "boat") && !(WITH_WEATHERPAGE && s_lay.pages[s_page].kind == "weather") &&
-      !(WITH_PLANPAGE && s_lay.pages[s_page].kind == "plan"))
+      !(WITH_PLANPAGE && s_lay.pages[s_page].kind == "plan") && !(WITH_ALARMPAGE && s_lay.pages[s_page].kind == "alarm"))
     return OB_EMPTY_PAGE;
   return OB_NONE;
 }
@@ -2141,6 +2143,9 @@ void ui_main_rebuild() {
 #if WITH_WEATHERPAGE
   ui_weatherpage_forget();
 #endif
+#if WITH_ALARMPAGE
+  ui_alarmpage_forget();
+#endif
 #if WITH_PLANPAGE
   ui_planpage_forget();
 #endif
@@ -2195,6 +2200,12 @@ void ui_main_rebuild() {
 #if WITH_WEATHERPAGE
   if (pg.kind == "weather") {   // ganze Seite Wetter statt Kacheln
     ui_weatherpage_build(s_content);
+    return;
+  }
+#endif
+#if WITH_ALARMPAGE
+  if (pg.kind == "alarm") {   // ganze Seite Alarmanlage statt Kacheln
+    ui_alarmpage_build(s_content);
     return;
   }
 #endif

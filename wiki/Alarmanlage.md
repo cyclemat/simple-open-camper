@@ -71,6 +71,22 @@ Am Panel erscheinen unter **„Alarmanlage“** in der Geräteliste:
 - Nach einem **Stromausfall** bleibt die Anlage scharf. In den ersten 30 s nach dem Start lernt sie nur die Zustände der
   Melder (die Werte kommen erst nach und nach), ausgelöst wird erst danach.
 
+### Ganze Seite „Alarmanlage“ *(Beta)*
+
+Statt einzelner Kacheln kann eine Seite die ganze Alarmanlage zeigen: im Web-Editor die Seite antippen →
+**Inhalt der Seite → Ganze Seite: Alarmanlage**, dann **Speichern**.
+
+- **Großer Zustand:** *Aus*, *Scharf in 25 s* (Bernstein), *Scharf* (Blau, mit Modus), *Ausschalten in 20 s* beim
+  Betreten oder **ALARM** in Rot mit dem auslösenden Melder. Darunter Gasalarm, Alarmspeicher und Hinweise (z. B. wenn
+  der Wegfahr-Alarm nicht scharf werden konnte).
+- **Große Knöpfe:** **Abwesend** und **Nacht** schalten scharf (solange die Anlage aus ist), **Ausschalten** öffnet den
+  Ziffernblock (ohne eingerichteten Code eine Rückfrage). Bei einem Gasalarm kommt **Leise** dazu.
+- **Melder:** alle Melder mit Zustand (*offen/zu*, *Bewegung/Ruhe*, *Gas!/OK*, *kein Signal*) und wann sie gelten
+  (Abwesend, Nacht, verzögert). Offene bzw. auslösende Melder stehen oben – so sieht man vor dem Scharfschalten, welches
+  Fenster noch offen ist.
+- Quer: Zustand und Knöpfe links, Melder rechts; hochkant untereinander. Die Live-Ansicht im Editor zeigt die Seite
+  mit den echten Werten. Nicht auf dem runden Panel.
+
 ## Wegfahr-Alarm (GPS)
 
 Den Punkt **„Wegfahr-Alarm“** des [GPS-Empfängers](Fahrzeug-GPS) als Melder hinzufügen (Art *Wegfahr-Alarm (GPS)*).

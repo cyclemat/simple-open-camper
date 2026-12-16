@@ -72,7 +72,7 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
     pg.name = std::string(p["name"] | "Seite").substr(0, 32);
     pg.bg = p["bg"] | false;
     std::string kind = p["kind"] | "";
-    if (kind == "gx" || kind == "heat" || kind == "level" || kind == "eblock" || kind == "boat" || kind == "weather" || kind == "plan") pg.kind = kind;   // ganze Seite: Victron, Heizung, Wasserwaage, E-Block, Bootsinstrumente, Wetter; Grundriss
+    if (kind == "gx" || kind == "heat" || kind == "level" || kind == "eblock" || kind == "boat" || kind == "weather" || kind == "plan" || kind == "alarm") pg.kind = kind;   // ganze Seite: Victron, Heizung, Wasserwaage, E-Block, Bootsinstrumente, Wetter; Grundriss
     if (pg.kind == "heat") pg.eisex = std::string(p["ex"] | "").substr(0, 96);   // Heizung: EisEx-Schalter
     pg.lrot = (uint8_t)((p["lrot"] | 0) & 3);   // Wasserwaage: Libelle und Fahrzeug drehen (je 90 Grad)
     if (pg.kind == "plan") {   // Grundriss: Fahrzeug + Bereiche (Koordinaten 0..1000)

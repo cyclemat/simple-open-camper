@@ -70,6 +70,22 @@ On the panel, these appear under **“Alarm system”** in the device list:
 - After a **power failure** the system stays armed. In the first 30 s after start it only learns the sensor states
   (values arrive one by one), it triggers only after that.
 
+### Full page “Alarm system” *(beta)*
+
+Instead of single tiles, a page can show the whole alarm system: in the web editor tap the page →
+**Page content → Full page: alarm system**, then **Save**.
+
+- **Large state:** *Off*, *Armed in 25 s* (amber), *Armed* (blue, with mode), *Disarm within 20 s* on entry or
+  **ALARM** in red with the triggering sensor. Below: gas alarm, alarm memory and notes (e.g. if the drive-away alarm
+  could not be armed).
+- **Large buttons:** **Away** and **Night** arm the system (while it is off), **Disarm** opens the keypad (without a code
+  set up, a confirmation). During a gas alarm **Silence** is added.
+- **Sensors:** all sensors with their state (*open/closed*, *motion/idle*, *gas!/OK*, *no signal*) and when they count
+  (away, night, delayed). Open or triggering sensors are listed first – so before arming you see which window is still
+  open.
+- Landscape: state and buttons on the left, sensors on the right; portrait stacked. The editor's live view shows the
+  page with the real values. Not on the round panel.
+
 ## Drive-away alarm (GPS)
 
 Add the point **“Drive-away alarm”** of the [GPS receiver](EN-Vehicle-GPS) as a sensor (type *Drive-away alarm (GPS)*).

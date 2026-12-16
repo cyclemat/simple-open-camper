@@ -21,6 +21,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Scharfschalten wird verweigert, solange ein Fenster offen ist (das Panel nennt es). Ausschalten am Panel nur mit Code
   über den Ziffernblock; beim Betreten erscheint er von selbst. Kacheln „Alarm Abwesend“, „Alarm Nacht“, „Alarm“ und
   „Gasalarm“; serieller Befehl `alarm`. Nur Panels mit Regeln (P4, rundes 1,46"). Wiki: Alarmanlage.
+- Ganze Seite „Alarmanlage“ (Beta): im Editor unter **Inhalt der Seite**. Großer Zustand (aus, scharf, Countdown,
+  ALARM in Rot, Gasalarm, Alarmspeicher), große Knöpfe Abwesend / Nacht / Ausschalten (mit Code über den Ziffernblock) /
+  Leise bei Gasalarm und alle Melder mit Zustand – offene zuerst. Quer und hochkant, auch in der Live-Ansicht.
 - Kachel-Art „Nur Wert“ (Beta): im Editor unter **Darstellung** – die Kachel zeigt nur den großen Wert (z. B. 62 %,
   13,30 V, 21,5 °C) ohne Rahmen, Symbol und Namen und wächst mit der Kachel. Knappe Werte rot, eingeschaltete Lichter
   in ihrer Farbe. Für jede Kachelart, nicht auf dem runden Panel.

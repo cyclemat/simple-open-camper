@@ -65,6 +65,7 @@
 #include "alarm.h"         // Alarmanlage (Beta)
 #include "weather.h"       // Wetter (Open-Meteo)
 #include "ui/ui_weatherpage.h"   // WITH_WEATHERPAGE
+#include "ui/ui_alarmpage.h"     // WITH_ALARMPAGE
 #include "ui/ui_planpage.h"   // WITH_PLANPAGE
 #include "nbus.h"          // Büttner / Dometic am N-BUS-Kabel
 #include "cc1101.h"        // Funkmodul CC1101 (Grundlage)
@@ -375,6 +376,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["boatpage"] = (bool)WITH_BOATPAGE;   // Seiten-Art "Bootsinstrumente" (ui/ui_boatpage.cpp)
   d["feat"]["weather"] = (bool)WITH_WEATHER;     // Wetter (weather.cpp, /api/weather)
   d["feat"]["wxpage"] = (bool)WITH_WEATHERPAGE;  // Seiten-Art "Wetter" (ui/ui_weatherpage.cpp)
+  d["feat"]["alpage"] = (bool)WITH_ALARMPAGE;    // Seiten-Art "Alarmanlage" (ui/ui_alarmpage.cpp)
   d["feat"]["planpage"] = (bool)WITH_PLANPAGE;   // Seiten-Art "Grundriss" (ui/ui_planpage.cpp)
   std::string s;
   serializeJson(d, s);
