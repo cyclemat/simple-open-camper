@@ -14,6 +14,7 @@ The values appear like the ports of a satellite called **“Fahrzeug”**: as ti
 ## What you need
 
 - A panel with a CAN port (see [CAN bus](EN-CAN-Bus)): a 3.3 V CAN transceiver, e.g. **SN65HVD230**, on two free pins.
+  For the Ducato body CAN a TJA1055 is better (see below).
 - An **SD card** in the panel with the vehicle files (see below).
 - The tap on the vehicle: CAN-H and CAN-L plus ground. **No termination resistor** (the bus has its own) – on modules
   with a fitted 120 Ω resistor, remove it or open the jumper.
@@ -44,6 +45,7 @@ They are in the repo folder
 
 | File | Manufacturer | Types |
 |---|---|---|
+| `fiat.txt` | Fiat Ducato, Citroën Jumper, Peugeot Boxer | X290 (2014 – approx. 2021), X250 (2006 – 2014) – see below |
 | `vw.txt` | VW, Audi, Seat, Skoda, Cupra | MQB, MLB, PQ |
 | `ford.txt` | Ford | CGEA 1.2 body CAN (125 kbit/s), newer platform HS-CAN |
 | `psa.txt` | Peugeot, Citroën, DS, Opel | AEE2010 / EMP2 (incl. Expert/Jumpy/Proace from 2016) |
@@ -53,8 +55,41 @@ They are in the repo folder
 | `bmw.txt`, `mazda.txt`, `volvo.txt`, `mg.txt`, `jeep-chrysler.txt`, `byd.txt`, `tesla.txt` | | one or two types each |
 
 The signals come from [opendbc](https://github.com/commaai/opendbc) (MIT licence, licence text in the folder) and are
-**unverified**. For the typical motorhome base vehicles – **Fiat Ducato, Mercedes Sprinter, Ford Transit, Renault
-Master, Iveco Daily** – there is no data there. That is what the capture assistant is for.
+**unverified**. For the typical motorhome base vehicles there is no data there – except the Ducato (`fiat.txt`, see
+below). For **Mercedes Sprinter, Ford Transit, Renault Master, Iveco Daily** use the capture assistant.
+
+### Fiat Ducato, Citroën Jumper, Peugeot Boxer
+
+The three are identical and share the same Fiat electronics (not the PSA platform in `psa.txt`). `fiat.txt` was
+transferred by hand from two projects that only listened on their own vehicle and checked every signal:
+[rene-o/x290-body-can](https://github.com/rene-o/x290-body-can) (Jumper 2018, MIT, signal map CC BY 4.0) and
+[danderik88/fiat-ducato-x250-wican](https://github.com/danderik88/fiat-ducato-x250-wican) (Ducato 2009, MIT). It has
+not yet been tried with Simple Open Camper itself.
+
+| | X290 (2014 – approx. 2021) | X250 (2006 – 2014) |
+|---|---|---|
+| Bus | body CAN, 50 kbit/s, 29-bit IDs | body CAN, 50 kbit/s, 11-bit IDs |
+| Ignition | ✓ | – (not known) |
+| Doors | driver, passenger, sliding door, rear doors separately | only a collective "a door is open" (shown as driver door) |
+| Handbrake, reverse gear | ✓ (reverse only with rear parking sensors) | ✓ |
+| Engine speed, speed, odometer, coolant | ✓ | ✓ |
+| Fuel | % | litres |
+| Outside temperature, starter battery | ✓ | starter battery |
+| Bonnet, central locking | – (not on this bus according to the source) | – |
+
+What you need to know:
+
+- **Tap:** OBD socket. On the 2009 X250 and the source's 2018 Jumper the body CAN is on **pins 6/14**, on many
+  Euro 5 / X290 vehicles on **pins 1/9** (6/14 is then the 500 kbit/s powertrain CAN). If in doubt, measure: about
+  60 Ω between the pins = powertrain CAN; high resistance = body CAN. Or just try both and watch "matching". Other
+  places: radio connector (blue CAN-H, white CAN-L).
+- **Transceiver:** the body CAN is a "fault-tolerant" low-speed CAN (ISO 11898-3). A **SN65HVD230** listened fine in
+  the source as long as both wires are intact. A **TJA1055** is more robust. Be sure to remove the **120 Ω
+  termination** on the module.
+- **Sleep:** the X290 wakes with a door or the key fob and sleeps about 55 s after ignition off. On the source's X250
+  the bus was completely silent without the key – doors of a parked vehicle are probably not readable there (matters
+  for the alarm system).
+- **From approx. 2021 ("Ducato 8"):** security gateway at the OBD and different IDs – no data for that yet.
 
 The file format is described in the
 [folder's README](https://github.com/cyclemat/simple-open-camper/tree/main/FahrzeugSD_Files#english).

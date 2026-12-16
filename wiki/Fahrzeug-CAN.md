@@ -14,7 +14,7 @@ Die Werte erscheinen wie die Anschlüsse eines Satelliten **„Fahrzeug“**: al
 ## Was du brauchst
 
 - Ein Panel mit CAN-Anschluss (siehe [CAN-Bus](CAN-Bus)): CAN-Transceiver für 3,3 V, z. B. **SN65HVD230**, an zwei
-  freien Pins.
+  freien Pins. Für den Karosserie-CAN des Ducato besser ein TJA1055 (siehe unten).
 - Eine **SD-Karte** im Panel mit den Fahrzeug-Dateien (siehe unten).
 - Den Abgriff am Fahrzeug: CAN-H und CAN-L, dazu Masse. **Keinen Abschlusswiderstand** setzen (der Bus hat seine
   eigenen) – bei Modulen mit fest bestücktem 120-Ω-Widerstand diesen ablöten bzw. die Brücke öffnen.
@@ -46,6 +46,7 @@ Sie liegen im Repo im Ordner
 
 | Datei | Hersteller | Typen |
 |---|---|---|
+| `fiat.txt` | Fiat Ducato, Citroën Jumper, Peugeot Boxer | X290 (2014 – ca. 2021), X250 (2006 – 2014) – siehe unten |
 | `vw.txt` | VW, Audi, Seat, Skoda, Cupra | MQB, MLB, PQ |
 | `ford.txt` | Ford | CGEA 1.2 Body-CAN (125 kbit/s), neuere Plattform HS-CAN |
 | `psa.txt` | Peugeot, Citroën, DS, Opel | AEE2010 / EMP2 (u. a. Expert/Jumpy/Proace ab 2016) |
@@ -55,8 +56,42 @@ Sie liegen im Repo im Ordner
 | `bmw.txt`, `mazda.txt`, `volvo.txt`, `mg.txt`, `jeep-chrysler.txt`, `byd.txt`, `tesla.txt` | | je ein bis zwei Typen |
 
 Die Signale stammen aus [opendbc](https://github.com/commaai/opendbc) (MIT-Lizenz, Lizenztext liegt im Ordner) und
-sind **ungeprüft**. Für die typischen Wohnmobil-Basisfahrzeuge – **Fiat Ducato, Mercedes Sprinter, Ford Transit,
-Renault Master, Iveco Daily** – gibt es dort keine Daten. Dafür ist der Mitschnitt-Assistent da.
+sind **ungeprüft**. Für die typischen Wohnmobil-Basisfahrzeuge gibt es dort keine Daten – außer für den Ducato
+(`fiat.txt`, siehe unten). Für **Mercedes Sprinter, Ford Transit, Renault Master, Iveco Daily** ist der
+Mitschnitt-Assistent da.
+
+### Fiat Ducato, Citroën Jumper, Peugeot Boxer
+
+Die drei sind baugleich und haben dieselbe Fiat-Elektronik (nicht die PSA-Plattform aus `psa.txt`). `fiat.txt` ist von
+Hand aus zwei Projekten übertragen, die am eigenen Fahrzeug nur mitgehört und jedes Signal geprüft haben:
+[rene-o/x290-body-can](https://github.com/rene-o/x290-body-can) (Jumper 2018, MIT, Signalkarte CC BY 4.0) und
+[danderik88/fiat-ducato-x250-wican](https://github.com/danderik88/fiat-ducato-x250-wican) (Ducato 2009, MIT). Mit
+Simple Open Camper selbst ist es noch an keinem Fahrzeug ausprobiert.
+
+| | X290 (2014 – ca. 2021) | X250 (2006 – 2014) |
+|---|---|---|
+| Bus | Karosserie-CAN, 50 kbit/s, 29-Bit-Kennungen | Karosserie-CAN, 50 kbit/s, 11-Bit-Kennungen |
+| Zündung | ✓ | – (nicht bekannt) |
+| Türen | Fahrer, Beifahrer, Schiebetür, Hecktüren einzeln | nur Sammelmeldung „eine Tür offen“ (als Fahrertür) |
+| Handbremse, Rückwärtsgang | ✓ (Rückwärtsgang nur mit Einparkhilfe hinten) | ✓ |
+| Drehzahl, Tempo, Kilometerstand, Kühlwasser | ✓ | ✓ |
+| Tank | % | Liter |
+| Außentemperatur, Starterbatterie | ✓ | Starterbatterie |
+| Motorhaube, Zentralverriegelung | – (laut Quelle nicht auf diesem Bus) | – |
+
+Was du wissen musst:
+
+- **Abgriff:** OBD-Stecker. Beim X250 (2009) und beim Jumper 2018 der Quelle liegt der Karosserie-CAN an **Pin 6/14**,
+  bei vielen Euro-5-/X290-Fahrzeugen an **Pin 1/9** (6/14 ist dann der Antriebs-CAN mit 500 kbit/s). Im Zweifel
+  messen: etwa 60 Ω zwischen den Pins = Antriebs-CAN; hochohmig = Karosserie-CAN. Oder einfach beide probieren und
+  auf „davon passend“ achten. Weitere Stellen: Radiostecker (blau CAN-H, weiß CAN-L).
+- **Transceiver:** Der Karosserie-CAN ist ein „fehlertoleranter“ Low-Speed-CAN (ISO 11898-3). Ein **SN65HVD230** hat
+  in der Quelle mitgelesen, solange beide Leitungen intakt sind. Robuster ist ein **TJA1055**. Den
+  **120-Ω-Abschlusswiderstand** auf dem Modul unbedingt entfernen.
+- **Schlafen:** Der X290 wacht mit Tür oder Funkschlüssel auf und schläft etwa 55 s nach Zündung aus wieder ein. Beim
+  X250 der Quelle war der Bus ohne Schlüssel ganz still – Türen im geparkten Fahrzeug sind dort vermutlich nicht
+  lesbar (für die Alarmanlage wichtig).
+- **Ab ca. 2021 („Ducato 8“):** Security-Gateway am OBD und andere Kennungen – dafür gibt es noch keine Daten.
 
 Das Dateiformat steht in der
 [README des Ordners](https://github.com/cyclemat/simple-open-camper/tree/main/FahrzeugSD_Files#dateiformat).

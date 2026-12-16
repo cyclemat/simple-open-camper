@@ -15,6 +15,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (Weboberfläche und seriell `fahrzeug`), der Ein/Aus-Signale selbst findet und in `eigene.txt` speichert. Werte
   erscheinen unter „Fahrzeug“ – als Kacheln, in Regeln und als Türmelder in der Alarmanlage.
   Einstellungen → Fahrzeug → Fahrzeug-CAN. Werkzeug `tools/opendbc_export.py` erzeugt die Dateien neu.
+  **Fiat Ducato / Citroën Jumper / Peugeot Boxer** (X290 und X250, Karosserie-CAN 50 kbit/s) in `fiat.txt` – von
+  Hand aus zwei am Fahrzeug gemessenen MIT-Projekten übertragen (rene-o, danderik88); X290 mit Zündung und Türen
+  einzeln, X250 nur Sammelmeldung „Tür offen“.
 - CAN-Bus: zusätzlich 50 und 100 kbit/s.
 
 **Behoben**

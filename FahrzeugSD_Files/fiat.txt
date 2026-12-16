@@ -1,0 +1,41 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Von Hand gepflegt (nicht von tools/opendbc_export.py erzeugt).
+# Quellen (Signale am Fahrzeug gemessen, nur mitgehoert):
+#   X290: github.com/rene-o/x290-body-can – Code MIT, Signalkarte CC BY 4.0, (c) rene-o; Citroen Jumper 2018.
+#   X250: github.com/danderik88/fiat-ducato-x250-wican – MIT, (c) danderik88; Fiat Ducato 2009.
+#   Hier nur die Bitlagen in unser Format uebertragen. Beta: mit Simple Open Camper an keinem Fahrzeug geprueft.
+# Ducato, Jumper und Boxer (X250/X290) haben dieselbe Fiat-Elektronik – nicht die PSA-Plattform aus psa.txt.
+# Karosserie-CAN = 50 kbit/s "fault-tolerant" (ISO 11898-3). Ein SN65HVD230 hat bei rene-o mitgelesen, solange beide
+# Leitungen intakt sind; sicherer ist ein TJA1055. Keinen 120-Ohm-Abschluss setzen.
+H|Fiat Ducato, Citroën Jumper, Peugeot Boxer
+T|ducato-x290|Ducato/Jumper/Boxer X290 (2014 – ca. 2021)|50|Karosserie-CAN, 29-Bit-Kennungen. Am OBD-Stecker je nach Baujahr Pin 6/14 oder 1/9 (messen). Rueckwaertsgang nur mit Einparkhilfe hinten. Ab ca. 2021 Security-Gateway, andere Kennungen.
+S|zuendung|08014000|6|1|i|=1
+S|tuer_fl|06214000|10|1|i|=1
+S|tuer_fr|06214000|11|1|i|=1
+# Schiebetuer: zwei Bits (0x30), welche Seite welches Bit ist, ist offen – beide zusammen als "rechts" (ueblich beim Ducato)
+S|schiebe_r|06214000|12|2|i|!0
+S|heck|06214000|14|1|i|=1
+S|handbremse|06214000|5|1|i|=1
+# Rueckwaertsgang: Einparkhilfe hinten aktiv (b0 ungleich 0xC0)
+S|rueckwaerts|06314018|0|8|i|!192
+S|drehzahl|04214001|48|8|i|32|0
+S|tempo|04394000|7|16|m|0.0625|0
+S|tank|06214000|40|8|i|1|0
+S|km|0C054003|11|20|m|1|0
+S|aussen|063D4000|0|8|i|0.5|-40
+S|kuehlwasser|04214001|24|8|i|1|-40
+# Starterbatterie: Faktor 0,16 beim X250 gegen einen Shunt gemessen, beim X290 nur wahrscheinlich
+S|spannung|063D4000|8|8|i|0.16|0
+
+T|ducato-x250|Ducato/Jumper/Boxer X250 (2006 – 2014)|50|Karosserie-CAN, 11-Bit-Kennungen, am OBD Pin 6/14 (Baujahr 2009; Euro 5 evtl. 1/9). Tueren nur als Sammelmeldung (erscheint als Fahrertuer), Zuendung nicht bekannt. Ohne Schluessel ist der Bus still.
+# Tueren: b1 = 0x0C, sobald irgendeine Tuer offen ist (beim Wohnmobil der Quelle ein gemeinsamer Kreis)
+S|tuer_fl|380|10|2|i|!0
+S|handbremse|380|5|1|i|=1
+S|rueckwaerts|380|18|1|i|=1
+S|drehzahl|281|40|16|i|0.125|0
+S|tempo|286|23|16|m|0.0625|0
+# Tank: Liter (voller 90-l-Tank zeigte 91)
+S|tank_l|380|40|8|i|1|0
+S|km|603|11|20|m|1|0
+S|kuehlwasser|281|24|8|i|1|-40
+S|spannung|380|24|8|i|0.16|0

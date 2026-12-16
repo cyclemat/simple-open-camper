@@ -9,8 +9,12 @@ etwas auf den Fahrzeugbus. Welche CAN-Nachricht was bedeutet, steht in diesen Da
 > **Beta – an keinem Fahrzeug getestet.** Die Signale stammen aus [opendbc](https://github.com/commaai/opendbc)
 > (MIT-Lizenz, siehe `LICENSE-opendbc.txt`) und beschreiben meist den Antriebs- bzw. Kamera-CAN. Am OBD-Stecker
 > sperrt bei vielen Fahrzeugen ein Gateway – dann kommt dort nichts an. Für die typischen Wohnmobil-Basisfahrzeuge
-> (Fiat Ducato, Mercedes Sprinter, Ford Transit, Renault Master, Iveco Daily) gibt es in opendbc **keine** Daten –
-> dafür ist der **Mitschnitt-Assistent** da. Ergebnisse gern als Issue einsenden, dann kommen sie hier hinein.
+> gibt es in opendbc **keine** Daten. **Ausnahme: `fiat.txt`** (Fiat Ducato, Citroën Jumper, Peugeot Boxer X250/X290) –
+> von Hand aus zwei am Fahrzeug gemessenen Projekten übertragen:
+> [rene-o/x290-body-can](https://github.com/rene-o/x290-body-can) (MIT, Signalkarte CC BY 4.0) und
+> [danderik88/fiat-ducato-x250-wican](https://github.com/danderik88/fiat-ducato-x250-wican) (MIT). Für Sprinter,
+> Transit, Master und Daily ist der **Mitschnitt-Assistent** da. Ergebnisse gern als Issue einsenden, dann kommen sie
+> hier hinein.
 
 ### So geht's
 
@@ -75,8 +79,11 @@ These files (one per manufacturer) tell it which CAN message means what.
 
 > **Beta – not tested on any vehicle.** Signals come from [opendbc](https://github.com/commaai/opendbc) (MIT licence,
 > see `LICENSE-opendbc.txt`) and mostly describe the powertrain/camera CAN. On many vehicles a gateway blocks them at
-> the OBD port. For typical motorhome base vehicles (Fiat Ducato, Mercedes Sprinter, Ford Transit, Renault Master,
-> Iveco Daily) opendbc has **no** data – use the **capture assistant** and please send results as an issue.
+> the OBD port. For typical motorhome base vehicles opendbc has **no** data. **Exception: `fiat.txt`** (Fiat Ducato,
+> Citroën Jumper, Peugeot Boxer X250/X290), transferred by hand from two projects measured on real vehicles:
+> [rene-o/x290-body-can](https://github.com/rene-o/x290-body-can) (MIT, signal map CC BY 4.0) and
+> [danderik88/fiat-ducato-x250-wican](https://github.com/danderik88/fiat-ducato-x250-wican) (MIT). For Sprinter,
+> Transit, Master and Daily use the **capture assistant** and please send results as an issue.
 
 **How to:** copy all `.txt` files to **`/panel/fahrzeug/`** on the panel's SD card, then web interface →
 **Settings → Vehicle → Vehicle CAN**: switch on, pick manufacturer and type. Values appear in the device list under
