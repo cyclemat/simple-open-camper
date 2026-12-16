@@ -102,7 +102,7 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
       tl.key = t["key"] | "";
       if (tl.key.empty()) continue;
       tl.style = std::string(t["style"] | "").substr(0, 8);
-      bool ico = tl.style == "icon";   // Symbol-Kacheln duerfen kleiner sein
+      bool ico = tl.style == "icon" || tl.style == "value";   // Symbol-Kacheln duerfen kleiner sein
       tl.w = constrain((int)(t["w"] | 184), ico ? 40 : 72, LCD_H_RES);
       tl.h = constrain((int)(t["h"] | 116), ico ? 40 : 56, UI_CONTENT_H);
       tl.x = constrain((int)(t["x"] | 0), 0, LCD_H_RES - tl.w);

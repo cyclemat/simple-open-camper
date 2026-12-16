@@ -11,7 +11,7 @@ struct Tile {
   std::string key;     // ControlView::key
   int16_t x = 0, y = 0, w = 184, h = 116;
   std::string icon;    // Icon-ID, leer = automatisch
-  std::string style;   // "" = normale Kachel, "icon" = nur das Symbol (ohne Rahmen/Text, waechst mit der Kachel)
+  std::string style;   // "" = normale Kachel, "icon" = nur das Symbol, "value" = nur der Wert (ohne Rahmen, waechst mit der Kachel)
 };
 // Grundriss (Seiten-Art "plan", ui/ui_planpage.cpp): Bereiche in Fahrzeug-Koordinaten 0..1000 – x laengs (0 = vorn),
 // y quer (0 = links in Fahrtrichtung). Damit passt derselbe Grundriss auf jede Bildschirmgroesse und auch hochkant.

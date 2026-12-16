@@ -22,8 +22,9 @@ where in the vehicle a light is on.
      also bed at the front / seating at the rear) and **Apply template**.
 4. Under **Areas** switch on **Edit areas**: **move** areas with mouse or finger, **resize** them at corners and edges.
    On the right rename, **remove** or **add** areas (up to 16). While the switch is on, the tiles are locked.
-5. Switch it off again and drag the devices from the list onto the plan – lights and switches best as **icon tiles**
-   (tap tile → **Appearance → Icon only**), they fit nicely into the areas; tanks, heating & co. as small normal tiles.
+5. Switch it off again and drag the devices from the list onto the plan – best as **icon tiles**
+   (tap tile → **Appearance → Icon only**), they fit nicely into the areas; temperatures, tanks and batteries e.g. as
+   **Value only** (just the large number) or as small normal tiles.
 6. **Save** – the panel shows the page right away.
 
 A light belongs to the area in which the **centre of its tile** lies.

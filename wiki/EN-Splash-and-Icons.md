@@ -33,10 +33,16 @@ built-in groups **Home** (lamps, socket, fan, heating, rooms …) and **Boat and
 engine, fuel, waves for the bilge pump, water, shower, toilet, pipe, compass, lighthouse, lifebuoy, siren, radio, wind,
 awning, ladder, fish, flashlight, solar, cooling). The icons come from the Phosphor set (MIT).
 
-**“Icon only” tile** *(beta)*: enable it for a tile under **Appearance** in the editor (lights and switches). Frame and
-text disappear, the icon fills the tile and grows with it when you resize (minimum 40 × 40 pixels). The colour shows
-the state (light in its colour, switch blue, off grey); tap and long press work like on the normal tile – for example
-for lamps on a floor plan used as page background. Not on the round panel.
+**“Icon only” tile** *(beta)*: enable it for a tile under **Appearance** in the editor – works for every tile (lamps,
+switches, gas bottles, batteries, Victron, heating, sensors, satellites …). Frame and text disappear, the icon fills the
+tile and grows with it when you resize (minimum 40 × 40 pixels). The colour shows the state like on the normal tile
+(light in its colour, off grey, levels in their traffic-light colour); tap and long press work like on the normal tile –
+for example for lamps on a floor plan used as page background.
+
+**“Value only” tile** *(beta)*: also under **Appearance**. The tile shows just the large value of the normal tile – such
+as “62 %”, “13.30 V” or “21.5 °C” – without frame, icon and name; the text grows with the tile. Low values (below 15 %)
+turn red, lights that are on show their colour. Handy for temperatures or levels right on the floor plan. Neither type
+is available on the round panel.
 
 **Custom icons** (group “Custom”, up to 96 per panel):
 - **Upload in the editor:** press **+** in the icon picker or use Settings → Display → Custom icons “Upload PNG”. The

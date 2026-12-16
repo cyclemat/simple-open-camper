@@ -2464,5 +2464,7 @@
   "Am Panel: Kacheln „Alarm Abwesend“, „Alarm Nacht“ und „Alarm“ (Zustand) unter „Alarmanlage“ in der Geräteliste. Zusatzdisplays und Satelliten-Fernbedienungen schalten bisher ohne Code.": "On the panel: tiles “Alarm away”, “Alarm night” and “Alarm” (state) under “Alarm system” in the device list. Extra displays and satellite remotes switch without a code for now.",
   "Ausgang 3 s eingeschaltet.": "Output switched on for 3 s.",
   "Bitte zuerst einen Melder wählen.": "Please choose a sensor first.",
-  "Bitte zuerst ein Gerät wählen.": "Please choose a device first."
+  "Bitte zuerst ein Gerät wählen.": "Please choose a device first.",
+  "Nur Wert": "Value only",
+  "Nur der große Wert (zum Beispiel 62 %, 13,30 V oder 21,5 °C) ohne Rahmen, Symbol und Namen. Er wächst mit der Kachel; knappe Werte werden rot, eingeschaltete Lichter zeigen ihre Farbe.": "Just the large value (for example 62 %, 13.30 V or 21.5 °C) without frame, icon and name. It grows with the tile; low values turn red, lights that are on show their colour."
 }

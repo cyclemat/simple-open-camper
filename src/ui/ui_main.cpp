@@ -66,6 +66,7 @@ struct TileUi {
   bool small = false, big = false;
   bool gas = false, vic = false, heat = false, sio = false;   // sio: Anschluss eines Satelliten
   bool icon_only = false;   // Kachel-Art "nur Symbol": kein Rahmen, kein Text, Symbol so gross wie die Kachel
+  bool val_only = false;    // Kachel-Art "nur Wert" (mit icon_only): nur der grosse Wert, "icon" ist dann ein Label
   int img_idx = -1;         // nur Symbol: Eintrag in s_icon_imgs
   lv_obj_t *pct = nullptr;  // grosser Wert: Gasflaschen und Victron (Pegel nutzt "fill")
   uint32_t sig = 0;
@@ -794,13 +795,65 @@ static bool icon_img_build(IconImg &im, const char *utf8) {
   return true;
 }
 
+// "Nur Wert": grosser Wert ohne Rahmen/Symbol/Name, waechst mit der Kachel (groesste passende Schrift, dann Zoom)
+static void value_paint(TileUi &t, bool force) {
+  TileModel m;
+  bool found = ui_tile_model(t.key, m);
+  std::string txt = found && !m.value.empty() ? m.value : std::string("\xE2\x80\x93");
+  lv_color_t col = C_TEXT;
+  if (found && m.fill >= 0 && m.fill < 15) col = C_RED;                          // wie die normale Kachel: knapp = Rot
+  else if (found && m.lit) col = lv_color_hex(m.lit_color ? m.lit_color : 0xF3A43B);   // eingeschaltet: Lichtfarbe
+  bool dim = !found || m.dim;
+  uint32_t sig = 7;
+  for (char c : txt) sig = sig * 31 + (uint8_t)c;
+  sig = sig * 31 + lv_color_to32(col);
+  sig = sig * 31 + dim;
+  if (!force && sig == t.sig) return;
+  t.sig = sig;
+  static const lv_font_t *const fonts[] = {F_BIG, F_TITLE, F_BODY, F_SMALL};
+  int bw = LV_MAX(10, t.w * 9 / 10), bh = LV_MAX(10, t.h * 8 / 10);
+  const lv_font_t *f = F_SMALL;
+  lv_point_t sz = {0, 0};
+  for (const lv_font_t *ff : fonts) {
+    lv_txt_get_size(&sz, txt.c_str(), ff, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    f = ff;
+    if (sz.x <= bw && sz.y <= bh) break;
+  }
+  int z = LV_MIN(bw * 256 / LV_MAX(1, sz.x), bh * 256 / LV_MAX(1, sz.y));
+  z = LV_CLAMP(96, z, 640);   // ueber 2,5x wird die Schrift zu grob
+  lv_obj_set_style_text_font(t.icon, f, 0);
+  lv_label_set_text(t.icon, txt.c_str());
+  lv_obj_set_style_text_color(t.icon, col, 0);
+  lv_obj_set_style_transform_pivot_x(t.icon, sz.x / 2, 0);
+  lv_obj_set_style_transform_pivot_y(t.icon, sz.y / 2, 0);
+  lv_obj_set_style_transform_zoom(t.icon, z, 0);
+  lv_obj_center(t.icon);
+  lv_obj_set_style_opa(t.obj, dim ? LV_OPA_50 : LV_OPA_COVER, 0);
+}
+
 static void icon_paint(TileUi &t, bool force) {
-  ControlView v;
-  bool found = z2m_get(t.key, v);
-  const char *icon = icon_any(t.icon_id.empty() ? auto_icon(found ? &v : nullptr) : t.icon_id.c_str());
+  if (t.val_only) {
+    value_paint(t, force);
+    return;
+  }
+  const char *icon;
   lv_color_t col = lv_color_hex(0x9AA5B1);
-  if (found && v.online && v.known && v.on) col = light_display_color(v);   // Licht: echte Farbe, Schalter: Blau
-  bool dim = !found || !v.online;
+  bool dim;
+  std::string ico_buf;
+  if (t.sio || t.gas || t.vic || t.heat) {   // alle anderen Kacheln: Symbol und Farbe wie die normale Kachel
+    TileModel m;
+    bool found = ui_tile_model(t.key, m);
+    ico_buf = m.icon;
+    icon = !t.icon_id.empty() ? icon_any(t.icon_id.c_str()) : ico_buf.empty() ? icon_any("bulb") : ico_buf.c_str();
+    if (found) col = lv_color_hex(m.lit && m.lit_color ? m.lit_color : m.accent);
+    dim = !found || m.dim;
+  } else {
+    ControlView v;
+    bool found = z2m_get(t.key, v);
+    icon = icon_any(t.icon_id.empty() ? auto_icon(found ? &v : nullptr) : t.icon_id.c_str());
+    if (found && v.online && v.known && v.on) col = light_display_color(v);   // Licht: echte Farbe, Schalter: Blau
+    dim = !found || !v.online;
+  }
   uint32_t sig = 5;
   for (const char *c = icon; *c; c++) sig = sig * 31 + (uint8_t)*c;
   sig = sig * 31 + lv_color_to32(col);
@@ -823,13 +876,19 @@ static void icon_paint(TileUi &t, bool force) {
   lv_obj_set_style_opa(t.obj, dim ? LV_OPA_50 : LV_OPA_COVER, 0);
 }
 
-static void create_icon_tile(const Tile &t) {
+static void create_icon_tile(const Tile &t, bool value) {
   TileUi tu;
+  tu.val_only = value;
   tu.key = t.key;
   tu.icon_id = t.icon;
   tu.w = t.w;
   tu.h = t.h;
   tu.icon_only = true;
+  // Art wie bei der normalen Kachel: Antippen oeffnet/schaltet dasselbe (tile_event), Zeichnen uebernimmt icon_paint
+  tu.sio = panelsat_is_point_key(t.key);
+  tu.vic = !tu.sio && victron_is_key(t.key);
+  tu.heat = !tu.sio && truma_heat_is_key(t.key);
+  tu.gas = !tu.sio && !tu.vic && !tu.heat && ui_gas_is_key(t.key);
   lv_obj_t *o = lv_obj_create(s_content);
   ui_plain(o);
   tu.obj = o;
@@ -842,11 +901,18 @@ static void create_icon_tile(const Tile &t) {
   lv_obj_set_style_outline_pad(o, 2, 0);
   lv_obj_set_style_outline_width(o, 3, LV_STATE_PRESSED);
   lv_obj_set_style_outline_opa(o, LV_OPA_40, LV_STATE_PRESSED);
-  tu.icon = lv_img_create(o);   // Bild und Groesse setzt icon_paint
-  lv_img_set_antialias(tu.icon, true);
-  lv_obj_center(tu.icon);
-  s_icon_imgs.push_back(new IconImg());
-  tu.img_idx = (int)s_icon_imgs.size() - 1;
+  if (value) {   // nur Wert: Label, Schrift/Zoom/Farbe setzt value_paint
+    tu.icon = lv_label_create(o);
+    lv_obj_set_style_text_font(tu.icon, F_BIG, 0);
+    lv_label_set_text(tu.icon, "");
+    lv_obj_center(tu.icon);
+  } else {
+    tu.icon = lv_img_create(o);   // Bild und Groesse setzt icon_paint
+    lv_img_set_antialias(tu.icon, true);
+    lv_obj_center(tu.icon);
+    s_icon_imgs.push_back(new IconImg());
+    tu.img_idx = (int)s_icon_imgs.size() - 1;
+  }
   size_t idx = s_tiles.size();
   lv_obj_add_event_cb(o, tile_event, LV_EVENT_SHORT_CLICKED, (void *)(intptr_t)idx);
   lv_obj_add_event_cb(o, tile_event, LV_EVENT_LONG_PRESSED, (void *)(intptr_t)idx);
@@ -855,6 +921,12 @@ static void create_icon_tile(const Tile &t) {
 #endif   // !UI_ROUND
 
 static void create_tile(const Tile &t) {
+#if !UI_ROUND
+  if (t.style == "icon" || t.style == "value") {   // "nur Symbol" / "nur Wert" fuer jede Kachel (Licht, Satellit, Gas …)
+    create_icon_tile(t, t.style == "value");
+    return;
+  }
+#endif
   if (panelsat_is_point_key(t.key)) {
     create_gas_tile(t, false, false, true);
     return;
@@ -863,12 +935,6 @@ static void create_tile(const Tile &t) {
     create_gas_tile(t, victron_is_key(t.key), truma_heat_is_key(t.key));
     return;
   }
-#if !UI_ROUND
-  if (t.style == "icon") {
-    create_icon_tile(t);
-    return;
-  }
-#endif
   TileUi tu;
   tu.key = t.key;
   tu.icon_id = t.icon;
@@ -992,7 +1058,11 @@ static void tile_fit(TileUi &t) {
 
 static void tiles_update_one(const std::string &key) {
   for (auto &t : s_tiles)
-    if (t.key == key && t.sio) {
+    if (t.key == key && t.icon_only) {
+#if !UI_ROUND
+      icon_paint(t, true);
+#endif
+    } else if (t.key == key && t.sio) {
       sio_paint(t, true);
       tile_fit(t);
     }
@@ -1001,13 +1071,14 @@ static void tiles_update_one(const std::string &key) {
 static void tiles_update(bool force) {
   for (auto &t : s_tiles) {
     uint32_t sig0 = t.sig;
+#if !UI_ROUND
+    if (t.icon_only) icon_paint(t, force);
+    else
+#endif
     if (t.gas) gas_paint(t, force);
     else if (t.vic) vic_paint(t, force);
     else if (t.heat) heat_paint(t, force);
     else if (t.sio) sio_paint(t, force);
-#if !UI_ROUND
-    else if (t.icon_only) icon_paint(t, force);
-#endif
     else tile_paint(t, force);
     if (force || t.sig != sig0) tile_fit(t);   // nur nach neuem Text, sonst jede Runde Messen
   }

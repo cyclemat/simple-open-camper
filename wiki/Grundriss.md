@@ -25,8 +25,8 @@ du auf einen Blick, wo im Fahrzeug Licht brennt.
    **verschieben**, an Ecken und Kanten **größer oder kleiner ziehen**. Rechts die Namen ändern, Bereiche
    **entfernen** oder **hinzufügen** (bis zu 16). Solange der Schalter an ist, sind die Kacheln gesperrt.
 5. Schalter wieder aus und die Geräte aus der Liste auf den Grundriss ziehen – am besten als **Symbol-Kacheln**
-   für Lichter und Schalter (Kachel antippen → **Darstellung → Nur Symbol**), dann passen sie gut in die Bereiche;
-   Tanks, Heizung & Co. als kleine normale Kacheln.
+   (Kachel antippen → **Darstellung → Nur Symbol**), dann passen sie gut in die Bereiche; Temperaturen, Tanks und
+   Akkus z. B. als **Nur Wert** (nur die große Zahl) oder als kleine normale Kacheln.
 6. **Speichern** – das Panel zeigt die Seite sofort.
 
 Ein Licht zählt zu dem Bereich, in dem die **Mitte seiner Kachel** liegt.

@@ -9,11 +9,16 @@ eingebauten Gruppen **Wohnen** (Lampen, Steckdose, Ventilator, Heizung, Räume �
 Segelboot, Motor, Kraftstoff, Wellen für die Bilgepumpe, Wasser, Dusche, WC, Rohr, Kompass, Leuchtturm, Rettungsring,
 Sirene, Funk, Wind, Markise, Leiter, Fisch, Taschenlampe, Solar, Kühlen). Die Symbole stammen aus dem Phosphor-Satz (MIT).
 
-**Kachel-Art „Nur Symbol“** *(Beta)*: im Editor bei der Kachel unter **Darstellung** einschalten (Lampen und Schalter).
-Rahmen und Text fallen weg, das Symbol füllt die Kachel und wächst mit, wenn du sie größer oder kleiner ziehst
-(ab 40 × 40 Pixel). Die Farbe zeigt den Zustand (Licht in seiner Farbe, Schalter blau, aus grau), Antippen und langes
+**Kachel-Art „Nur Symbol“** *(Beta)*: im Editor bei der Kachel unter **Darstellung** einschalten – geht für jede Kachel
+(Lampen, Schalter, Gasflaschen, Akkus, Victron, Heizung, Sensoren, Satelliten …). Rahmen und Text fallen weg, das Symbol
+füllt die Kachel und wächst mit, wenn du sie größer oder kleiner ziehst (ab 40 × 40 Pixel). Die Farbe zeigt den Zustand
+wie bei der normalen Kachel (Licht in seiner Farbe, aus grau, Füllstände in ihrer Ampelfarbe), Antippen und langes
 Drücken wirken wie bei der normalen Kachel – zum Beispiel für Lampen auf einem Grundriss als Seitenhintergrund.
-Nicht auf dem runden Panel.
+
+**Kachel-Art „Nur Wert“** *(Beta)*: ebenfalls unter **Darstellung**. Die Kachel zeigt nur den großen Wert der normalen
+Kachel – etwa „62 %“, „13,30 V“ oder „21,5 °C“ – ohne Rahmen, Symbol und Namen; die Schrift wächst mit der Kachel.
+Knappe Werte (unter 15 %) werden rot, eingeschaltete Lichter zeigen ihre Farbe. Praktisch für Temperaturen oder
+Füllstände direkt auf dem Grundriss. Beide Arten gibt es nicht auf dem runden Panel.
 
 **Eigene Symbole** (Gruppe „Eigene“, bis zu 96 je Panel):
 - **Hochladen im Editor:** in der Symbolauswahl auf **+** oder unter Einstellungen → Anzeige → Eigene Symbole

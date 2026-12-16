@@ -21,9 +21,15 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Scharfschalten wird verweigert, solange ein Fenster offen ist (das Panel nennt es). Ausschalten am Panel nur mit Code
   über den Ziffernblock; beim Betreten erscheint er von selbst. Kacheln „Alarm Abwesend“, „Alarm Nacht“, „Alarm“ und
   „Gasalarm“; serieller Befehl `alarm`. Nur Panels mit Regeln (P4, rundes 1,46"). Wiki: Alarmanlage.
+- Kachel-Art „Nur Wert“ (Beta): im Editor unter **Darstellung** – die Kachel zeigt nur den großen Wert (z. B. 62 %,
+  13,30 V, 21,5 °C) ohne Rahmen, Symbol und Namen und wächst mit der Kachel. Knappe Werte rot, eingeschaltete Lichter
+  in ihrer Farbe. Für jede Kachelart, nicht auf dem runden Panel.
 
 **Verbessert**
 - Wetter (Open-Meteo) ist nicht mehr Beta – am Panel getestet, läuft.
+- „Nur Symbol“ geht jetzt für jede Kachel – auch Gasflaschen, Victron, Akkus, Heizung, Sensoren und Schalter von
+  Satelliten, Kabel, Zigbee direkt oder MQTT (bisher nur Zigbee2MQTT-Lichter/-Schalter; im Grundriss ließ sich die
+  Darstellung deshalb oft nicht umstellen). Farbe wie die normale Kachel, Antippen öffnet bzw. schaltet dasselbe.
 - GPS: Im Stand zeigte die Geschwindigkeit durch das normale Positions-Zittern 1–3 km/h. Solange das Fahrzeug steht,
   wird bis 5 km/h jetzt 0 km/h angezeigt (Losfahren erkennt das Panel weiter ab 8 km/h).
 
