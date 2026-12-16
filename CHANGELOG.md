@@ -3,6 +3,13 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.46 – in Arbeit
+
+**Behoben**
+- Web-Editor: Bei GPS-Empfänger, Mobilfunk-Modem und Meshtastic sprangen Baudrate, Pins und Schnittstelle vor dem
+  **Speichern** wieder auf den alten Wert zurück (der Abschnitt lädt sich alle paar Sekunden neu) – z. B. stand die
+  Baudrate immer wieder auf „automatisch“. Ungespeicherte Eingaben bleiben jetzt bis zum Speichern stehen.
+
 ## 0.2.45 – 2026-12-16
 
 **Neu**

@@ -3843,6 +3843,12 @@ async function openSettings(tab = 'net') {
   // Neu zeichnen nur aussetzen, solange in ein Feld getippt wird (ein angeklickter Knopf behielt sonst den Fokus
   // und z. B. gefundene Akkus erschienen erst nach einem Klick daneben)
   const typing = () => { const a = document.activeElement; return !!a && body.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'range'; };
+  // Ungespeicherte Eingaben in Abschnitten, die sich regelmaessig neu laden (GPS, Modem, Meshtastic): beim Neuzeichnen
+  // wieder einsetzen, sonst springt z. B. die Baudrate vor dem Speichern zurueck auf "automatisch"
+  const formDirty = {}, FORM_KEEP = /^(gps|md|mesh)(Uart|Rx|Tx|Baud|Model|Apn|Prio|Pwr|PwrHi|Rst|Rts|Cts|To|Ch|Host|Port)$/;
+  const formClean = pre => Object.keys(formDirty).forEach(k => { if (k.startsWith(pre)) delete formDirty[k]; });
+  body.addEventListener('input', e => { if (e.target.id && FORM_KEEP.test(e.target.id)) formDirty[e.target.id] = e.target.value; });
+  body.addEventListener('change', e => { if (e.target.id && FORM_KEEP.test(e.target.id)) formDirty[e.target.id] = e.target.value; });
   // Seiten wie im Einstellungsmenue des Panels (Reihenfolge, Namen); nur was die Firmware kann
   const FT = (info && info.feat) || {};
   /*@@FULL{*/const tabs = [['net', 'Netzwerk', 'wifi'], ['mqtt', 'MQTT', 'link'], ['disp', 'Anzeige', 'monitor'], FT.sats !== false && ['dev', 'Geräte', 'grid'],
@@ -4422,7 +4428,7 @@ async function openSettings(tab = 'net') {
   // Einschalten ohne gespeicherte Pins lehnt das Panel ab ("RX-Pin einstellen") – dann die Felder trotzdem zeigen,
   // sonst kann man die Pins nie eintragen (Felder erscheinen erst bei "an")
   const gpsPost = data => (S.demo ? Promise.resolve() : post('/api/gps', data))
-    .then(() => { if (data.cfg && data.cfg.on !== undefined) gpsWant = false; return loadGps(); })
+    .then(() => { if (data.cfg && data.cfg.on !== undefined) gpsWant = false; if (data.cfg && data.cfg.uart !== undefined) formClean('gps'); return loadGps(); })
     .catch(er => { toast(er.message, 'error'); if (data.cfg && data.cfg.on) gpsWant = true; render(); });
   body.addEventListener('change', e => {
     const k = e.target.dataset && e.target.dataset.gps;
@@ -5614,7 +5620,7 @@ async function openSettings(tab = 'net') {
     return h;
   };
   const mdPost = data => (S.demo ? Promise.resolve() : post('/api/modem', data))
-    .then(() => { if (data.cfg && data.cfg.on !== undefined) mdWant = false; loadMd(); return true; })
+    .then(() => { if (data.cfg && data.cfg.on !== undefined) mdWant = false; if (data.cfg && data.cfg.uart !== undefined) formClean('md'); loadMd(); return true; })
     .catch(er => { toast(er.message, 'error'); if (data.cfg && data.cfg.on) mdWant = true; loadMd(); return false; });
   body.addEventListener('change', e => { if (e.target.id === 'mdOn') mdPost({cfg: {on: e.target.checked}}); });
   body.addEventListener('click', e => {
@@ -5671,7 +5677,7 @@ async function openSettings(tab = 'net') {
     return h;
   };
   const meshPost = data => (S.demo ? Promise.resolve() : post('/api/mesh', data))
-    .then(() => { if (data.cfg && data.cfg.on !== undefined) meshWant = false; loadMesh(); return true; })
+    .then(() => { if (data.cfg && data.cfg.on !== undefined) meshWant = false; if (data.cfg && (data.cfg.uart !== undefined || data.cfg.host !== undefined)) formClean('mesh'); loadMesh(); return true; })
     .catch(er => { toast(er.message, 'error'); if (data.cfg && data.cfg.on) meshWant = true; loadMesh(); return false; });
   body.addEventListener('input', e => { if (e.target.id === 'meshTest') meshTest = e.target.value; });
   body.addEventListener('change', e => {
@@ -6166,6 +6172,7 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
     const nv1 = body.querySelector('.setnav');
     if (nv1) nv1.scrollLeft = navX;
     body.querySelectorAll('details').forEach(d => { const k = dKey(d); if (dOpen.has(k)) d.open = dOpen.get(k); });
+    for (const [k, v] of Object.entries(formDirty)) { const el = body.querySelector('#' + k); if (el) el.value = v; }
   };
   /*@@FULL{*/
   // Zusatzdisplays: Auswahl, Reihenfolge, Name, Speichern, Entfernen
