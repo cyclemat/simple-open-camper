@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.46 – in Arbeit
+## 0.2.46 – 2026-12-16
 
 **Neu**
 - **Simulator** im Browser: https://cyclemat.github.io/simple-open-camper/simulator/ – die Panel-Ansicht (und der
