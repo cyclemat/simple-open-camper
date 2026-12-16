@@ -1,0 +1,23 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Ford
+T|ford-cgea-ms|CGEA 1.2 Body-CAN (Focus/C-Max/Kuga ab 2011 …)|125|Signale aus opendbc (ford_cgea1_2_bodycan_2011.dbc), ungeprueft. MS-CAN 125 kbit/s, am OBD-Stecker meist Pin 3 (H) und 11 (L).
+S|zuendung|3A0|7|4|m|>3
+S|tuer_fl|3B1|7|1|m|=1
+S|tuer_fr|3B1|6|1|m|=1
+S|tuer_hl|3B1|5|1|m|=1
+S|tuer_hr|3B1|4|1|m|=1
+S|heck|3B1|1|1|m|=1
+S|haube|3B1|0|1|m|=1
+S|handbremse|3C3|4|1|m|=1
+S|drehzahl|425|28|13|m|2|0|8191
+S|km|3A0|31|24|m|1|0|16777215
+
+T|ford-hs-neu|neuere Plattform HS-CAN (Bronco Sport, Escape/Kuga 3, Maverick, F-150 …)|500|Signale aus opendbc (ford_lincoln_base_pt.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|zuendung|3B3|7|4|m|>3
+S|haube|3B3|59|1|m|=1
+S|verriegelt|331|34|2|m|<2
+S|drehzahl|204|28|13|m|2|0|8191
+S|km|430|15|24|m|1|0|16777215

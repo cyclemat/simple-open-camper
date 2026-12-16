@@ -1,0 +1,120 @@
+# 🚗 Vehicle CAN: doors, ignition, engine
+
+**Settings → Vehicle** (editor: tab Vehicle, section “Vehicle CAN”) · Status: *beta, not tested on any vehicle* ·
+Connection: CAN bus · since 0.2.47 · panels only (not satellites, not Victron Edition)
+
+The panel **listens** to the CAN bus of the base vehicle: ignition, engine running, doors, sliding doors, tailgate,
+bonnet, central locking, handbrake, reverse gear and a few values (engine speed, speed, fuel, odometer, outside and
+coolant temperature, vehicle voltage). It **never sends** anything on the vehicle bus – the CAN controller runs in pure
+listen-only mode (it does not even acknowledge messages).
+
+The values appear like the ports of a satellite called **“Fahrzeug”**: as tiles, in rules and as sensors in the
+[alarm system](EN-Alarm-System) (open door = sensor triggered).
+
+## What you need
+
+- A panel with a CAN port (see [CAN bus](EN-CAN-Bus)): a 3.3 V CAN transceiver, e.g. **SN65HVD230**, on two free pins.
+- An **SD card** in the panel with the vehicle files (see below).
+- The tap on the vehicle: CAN-H and CAN-L plus ground. **No termination resistor** (the bus has its own) – on modules
+  with a fitted 120 Ω resistor, remove it or open the jumper.
+
+> **Important:** the panel's CAN port then belongs **to the vehicle alone**. A [battery on the CAN bus](EN-Battery-CAN-Bus)
+> or [RV-C](EN-Vehicle-RV-C) at the same time is not possible – those are different wires and the panel has only one
+> CAN port. Satellites cannot do vehicle CAN (yet).
+
+### Where to tap?
+
+| Location | Advantage | Drawback |
+|---|---|---|
+| OBD socket (pin 6 CAN-H, pin 14 CAN-L, pin 5 ground) | easy to reach | on many newer vehicles a **gateway** blocks it – nothing or only diagnostics arrives there |
+| behind the gateway (comfort/body CAN, e.g. at the gateway, the steering lock or the camera) | door signals run there | remove trim, find the wires |
+
+Each type's hint line (shown below the type selection) tells which bus the signals come from.
+
+## Files on the SD card
+
+Which CAN message means what is stored in text files – **one per manufacturer**, containing its types/platforms.
+They are in the repo folder
+[FahrzeugSD_Files](https://github.com/cyclemat/simple-open-camper/tree/main/FahrzeugSD_Files).
+
+1. Copy all `.txt` files from the folder to the SD card into **`/panel/fahrzeug/`**. The panel creates the folder at
+   start-up (with a short `LIESMICH.txt`) when a card is inserted.
+2. The panel only reads the block of the selected type and creates an index (`.idx`) next to each file for it – like
+   the Truma error texts. The rest of the file costs no RAM. If a file changes, the index is rebuilt.
+
+| File | Manufacturer | Types |
+|---|---|---|
+| `vw.txt` | VW, Audi, Seat, Skoda, Cupra | MQB, MLB, PQ |
+| `ford.txt` | Ford | CGEA 1.2 body CAN (125 kbit/s), newer platform HS-CAN |
+| `psa.txt` | Peugeot, Citroën, DS, Opel | AEE2010 / EMP2 (incl. Expert/Jumpy/Proace from 2016) |
+| `mercedes.txt` | Mercedes-Benz | E-Class W212 |
+| `toyota.txt` | Toyota, Lexus | powertrain CAN, iQ |
+| `hyundai-kia.txt` | Hyundai, Kia | C-CAN from approx. 2015, i30 (2014) |
+| `bmw.txt`, `mazda.txt`, `volvo.txt`, `mg.txt`, `jeep-chrysler.txt`, `byd.txt`, `tesla.txt` | | one or two types each |
+
+The signals come from [opendbc](https://github.com/commaai/opendbc) (MIT licence, licence text in the folder) and are
+**unverified**. For the typical motorhome base vehicles – **Fiat Ducato, Mercedes Sprinter, Ford Transit, Renault
+Master, Iveco Daily** – there is no data there. That is what the capture assistant is for.
+
+The file format is described in the
+[folder's README](https://github.com/cyclemat/simple-open-camper/tree/main/FahrzeugSD_Files#english).
+
+## Setup
+
+1. Under **Settings → RS485 / CAN** enter the CAN pins (the bit rate there does not matter, vehicle CAN uses the
+   type's).
+2. **Settings → Vehicle → Vehicle CAN**: switch on (also switches the CAN bus on), choose **manufacturer** and **type**,
+   **Save**.
+3. Ignition on. After a few seconds “Status” should read “receiving”, “Messages” counts up and “matching” shows how
+   many belong to the type. The values are listed below.
+
+**Bus asleep:** if no message arrives for three seconds, the vehicle is asleep. Ignition, engine and reverse gear then
+count as off, doors keep their last state (shown as “Bus asleep – last state”).
+
+## Capture assistant (own vehicle)
+
+For vehicles without a file – or when the file does not fit – the assistant finds on/off signals by itself:
+
+1. Choose **Looking for**, e.g. “Driver door”. Bit rate: “as type or found” or fixed; unknown → **Find bit rate**
+   (tries 500, 250, 125, 100, 50 and 1000 kbit/s).
+2. **Start: record idle** – do nothing on the vehicle for a few seconds. Bits that change by themselves (counters,
+   checksums) are ignored.
+3. **Action** – open the door, then **Done**.
+4. Close the door again, then **Done**.
+5. The panel shows the bits that changed exactly with the action and went back afterwards (ID · byte · bit · value).
+   **Apply** writes them to `/panel/fahrzeug/eigene.txt`, type “Eigenes Fahrzeug”. If there are several candidates,
+   one often belongs to the interior light – if in doubt, compare with another door.
+6. Then choose manufacturer “Eigene Fahrzeuge” and type “Eigenes Fahrzeug”.
+
+The assistant cannot find values (engine speed, speed, fuel …) – those have to be entered in the file by hand.
+The capture memory (~23 KB in PSRAM) is only used while the assistant runs.
+
+**Share results:** if you found signals for your vehicle, please send the lines from `eigene.txt` as an issue (with
+vehicle, model year and tap location) – they will be added to the files for everyone.
+
+### Serial (without web interface)
+
+The same works on the serial console (USB) with the command `fahrzeug`:
+
+| Command | Effect |
+|---|---|
+| `fahrzeug` | status, values, assistant |
+| `fahrzeug suche` | find bit rate |
+| `fahrzeug ruhe [kbit]` | record idle (optionally with a fixed bit rate) |
+| `fahrzeug aktion` / `fahrzeug fertig` | action started / undone |
+| `fahrzeug speichern <point> <no.>` | save candidate no. as point in `eigene.txt` (e.g. `fahrzeug speichern tuer_fl 0`) |
+| `fahrzeug stopp` | stop the assistant |
+
+## Troubleshooting
+
+| Display | Cause / fix |
+|---|---|
+| “CAN bus is off” | enter the CAN pins under RS485 / CAN |
+| “No SD card” / “File missing on the SD card” | insert card, copy files to `/panel/fahrzeug/` |
+| “No messages received yet” | ignition on? CAN-H/CAN-L swapped? let it find the bit rate |
+| messages yes, “matching” 0 | different bus (gateway) or different type – use the assistant |
+| door shows the wrong way round | invert the condition in the file (`=1` ↔ `=0`) |
+
+---
+
+← Back to [Vehicle](EN-Vehicle) · [Home](EN-Home)

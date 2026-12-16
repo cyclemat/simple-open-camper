@@ -1,0 +1,48 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Volkswagen-Konzern (VW, Audi, Seat, Skoda, Cupra)
+T|vw-mqb|MQB (Golf 7/8, Passat B8, Tiguan 2, Touran 2, T-Roc, Octavia 3/4 …)|500|Signale aus opendbc (vw_mqb.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|zuendung|3C0|17|1|i|=1
+S|tuer_fl|3DB|26|1|i|=1
+S|tuer_fr|3DB|24|1|i|=1
+S|tuer_hl|3DB|20|1|i|=1
+S|tuer_hr|3DB|21|1|i|=1
+S|heck|3DB|30|1|i|=1
+S|handbremse|30B|23|1|i|=1
+S|rueckwaerts|106|39|1|i|=1
+S|drehzahl|0A8|48|16|i|0.25|0|65535
+S|tempo|0FD|32|16|i|0.01|0|65533
+S|tank|6B8|18|7|i|1|0|126
+S|tank_l|6B7|40|7|i|1|0|127
+S|km|6B7|0|20|i|1|0|1048574
+S|aussen|6B7|56|8|i|0.5|-50|253
+
+T|vw-mlb|MLB (Audi A4 B9, A5, Q5 2, Q7 2 …)|500|Signale aus opendbc (vw_mlb.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|zuendung|3C0|17|1|i|=1
+S|tuer_fl|39C|33|1|i|=1
+S|tuer_fr|39C|50|1|i|=1
+S|tuer_hl|39C|51|1|i|=1
+S|tuer_hr|39C|52|1|i|=1
+S|verriegelt|3C0|12|1|i|=1
+S|handbremse|30B|23|1|i|=1
+S|rueckwaerts|106|39|1|i|=1
+S|drehzahl|105|16|16|i|0.25|0|65535
+S|tempo|100|32|16|i|0.01|0|65533
+S|tank_l|6B7|40|7|i|1|0|127
+S|km|6B7|0|20|i|1|0|1048574
+S|aussen|6B7|56|8|i|0.5|-50|253
+
+T|vw-pq|PQ (Golf 5/6, Passat B6/B7, Caddy 3, Touran 1 …; T5/T6 evtl. aehnlich, ungeprueft)|500|Signale aus opendbc (vw_pq.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|zuendung|572|1|1|i|=1
+S|tuer_fl|470|8|1|i|=1
+S|tuer_fr|470|9|1|i|=1
+S|tuer_hl|470|10|1|i|=1
+S|tuer_hr|470|11|1|i|=1
+S|rueckwaerts|390|28|1|i|=1
+S|drehzahl|280|16|16|i|0.25|0
+S|tempo|320|25|15|i|0.01|0
+S|tank_l|320|16|7|i|1|0|127
+S|km|520|40|20|i|1|0
+S|aussen|420|8|8|i|0.5|-50

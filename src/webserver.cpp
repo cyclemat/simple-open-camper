@@ -40,6 +40,7 @@
 #include "votronic.h"
 #include "rs485.h"
 #include "can.h"
+#include "vehcan.h"         // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug)
 #include "level.h"
 #include "audio.h"
 #include "victron_ctl.h"
@@ -339,6 +340,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["blesens"] = (bool)WITH_BLESENS;
   d["feat"]["starlink"] = (bool)WITH_STARLINK;
   d["feat"]["gps"] = (bool)WITH_GPS;
+  d["feat"]["vehcan"] = (bool)WITH_VEHCAN;
   d["feat"]["nbus"] = (bool)WITH_NBUS;
   d["feat"]["cc1101"] = (bool)WITH_CC1101;
   d["feat"]["mesh"] = (bool)WITH_MESHTASTIC;
@@ -3332,8 +3334,8 @@ static esp_err_t h_can_post(httpd_req_t *req) {
   if (d["on"].is<bool>()) c.on = d["on"];
   if (d["bitrate"].is<int>()) {
     uint32_t br = d["bitrate"];
-    if (br != 125000 && br != 250000 && br != 500000 && br != 1000000)
-      return send_err(req, "400 Bad Request", "Bitrate: 125, 250, 500 oder 1000 kbit/s");
+    if (!can_bitrate_ok(br))
+      return send_err(req, "400 Bad Request", "Bitrate: 50, 100, 125, 250, 500 oder 1000 kbit/s");
     c.bitrate = br;
   }
   // Senden nur ausdruecklich (Standard: nur mithoeren)
@@ -3420,6 +3422,122 @@ static esp_err_t h_can_post(httpd_req_t *req) {
     if (!pe.empty()) return send_err(req, "409 Conflict", pe.c_str());
   }
   can_set_config(c);
+  return send_ok(req);
+}
+#endif
+
+#if WITH_VEHCAN
+// Fahrzeug-CAN (Beta): Einstellung, Stand, Werte, Dateien auf der SD, Mitschnitt-Assistent.
+// GET ?types=<datei> liefert nur die Typenliste dieser Herstellerdatei.
+static esp_err_t h_vehcan_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  std::string tf = query(req, "types");
+  if (!tf.empty()) {
+    std::string err;
+    auto ts = vehcan_types(tf, &err);
+    if (!err.empty()) return send_err(req, "404 Not Found", err);
+    JsonArray a = d["types"].to<JsonArray>();
+    for (auto &t : ts) {
+      JsonObject o = a.add<JsonObject>();
+      o["k"] = t.key;
+      o["n"] = t.name;
+      o["br"] = t.bitrate;
+      if (!t.hint.empty()) o["h"] = t.hint;
+    }
+  } else {
+    VehCanCfg c = vehcan_cfg();
+    VehCanInfo i = vehcan_info();
+    JsonObject cf = d["cfg"].to<JsonObject>();
+    cf["on"] = c.on;
+    cf["file"] = c.file;
+    cf["type"] = c.type;
+    JsonObject st = d["st"].to<JsonObject>();
+    st["state"] = i.state;
+    st["name"] = i.type_name;
+    st["hint"] = i.hint;
+    st["br"] = i.bitrate;
+    st["sigs"] = i.sigs;
+    st["frames"] = i.frames;
+    st["hits"] = i.hits;
+    st["quiet"] = i.quiet;
+    d["sd"] = sd_ok();
+    d["can_on"] = can_config().on;
+    JsonArray fa = d["files"].to<JsonArray>();
+    for (auto &f : vehcan_files()) {
+      JsonObject o = fa.add<JsonObject>();
+      o["f"] = f.file;
+      o["n"] = f.name;
+      o["size"] = f.size;
+    }
+    JsonArray va = d["vals"].to<JsonArray>();
+    for (auto &v : vehcan_values()) {
+      JsonObject o = va.add<JsonObject>();
+      o["k"] = v.key;
+      o["n"] = v.name;
+      if (!v.unit.empty()) o["u"] = v.unit;
+      o["bin"] = v.bin;
+      if (v.door) o["door"] = true;
+      o["seen"] = v.seen;
+      if (v.bin) o["on"] = v.on;
+      else if (v.seen) o["v"] = roundf(v.value * 10) / 10;
+      o["age"] = v.age_s;
+    }
+    VehCanLearn l = vehcan_learn_state();
+    JsonObject lo = d["learn"].to<JsonObject>();
+    lo["phase"] = l.phase;
+    lo["br"] = l.bitrate;
+    lo["ids"] = l.ids;
+    lo["frames"] = l.frames;
+    lo["noisy"] = l.noisy;
+    lo["secs"] = l.secs;
+    lo["msg"] = l.msg;
+    JsonArray ca = lo["cand"].to<JsonArray>();
+    for (auto &x : l.cand) {
+      JsonObject o = ca.add<JsonObject>();
+      o["id"] = x.id;
+      o["ext"] = x.ext;
+      o["byte"] = x.byte;
+      o["bit"] = x.bit;
+      o["act"] = x.act;
+    }
+  }
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+
+// {"cfg":{on,file,type}} | {"learn":"ruhe|aktion|zurueck|suche|stopp","br":500000} | {"save":{"point":"tuer_fl","i":0}}
+static esp_err_t h_vehcan_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 1024, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err;
+  if (d["cfg"].is<JsonObjectConst>()) {
+    JsonObjectConst x = d["cfg"];
+    VehCanCfg c = vehcan_cfg();
+    if (x["on"].is<bool>()) c.on = x["on"];
+    if (x["file"].is<const char *>()) c.file = x["file"].as<const char *>();
+    if (x["type"].is<const char *>()) c.type = x["type"].as<const char *>();
+    // Einschalten schaltet auch den CAN-Bus ein (Pins vorbelegt bzw. eingetragen); gesendet wird nie
+    if (c.on && !can_config().on) {
+      CanConfig cc = can_config();
+      if (cc.tx < 0 || cc.rx < 0) return send_err(req, "409 Conflict", "CAN-Bus: erst RX- und TX-Pin eintragen (Einstellungen → RS485 / CAN)");
+      std::string pe = panel_pins_io_conflict({cc.tx, cc.rx});
+      if (!pe.empty()) return send_err(req, "409 Conflict", pe.c_str());
+      cc.on = true;
+      can_set_config(cc);
+    }
+    err = vehcan_set_cfg(c);
+  } else if (d["learn"].is<const char *>()) {
+    err = vehcan_learn(d["learn"].as<const char *>(), d["br"] | 0);
+  } else if (d["save"].is<JsonObjectConst>()) {
+    err = vehcan_learn_save(d["save"]["point"] | "", (size_t)(d["save"]["i"] | 0));
+  }
+  if (!err.empty()) return send_err(req, "409 Conflict", err);
   return send_ok(req);
 }
 #endif
@@ -4610,6 +4728,10 @@ void web_start() {
 #if WITH_CAN
   reg("/api/can", HTTP_GET, h_can_get);
   reg("/api/can", HTTP_POST, h_can_post);
+#endif
+#if WITH_VEHCAN
+  reg("/api/vehcan", HTTP_GET, h_vehcan_get);
+  reg("/api/vehcan", HTTP_POST, h_vehcan_post);
 #endif
 #if WITH_LEVEL
   reg("/api/level", HTTP_GET, h_level_get);

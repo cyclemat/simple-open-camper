@@ -166,6 +166,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [RV-C (Wohnmobil-CAN)](Fahrzeug-RV-C)
   - [Starlink](Fahrzeug-Starlink)
   - [GPS-Empfänger](Fahrzeug-GPS)
+  - [Fahrzeug-CAN (Türen, Motor)](Fahrzeug-CAN)
   - [Wetter](Fahrzeug-Wetter)
 - **E-Blocks**
   - [Überblick](E-Blocks)

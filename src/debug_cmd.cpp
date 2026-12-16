@@ -30,6 +30,7 @@
 #include "modem.h"
 #include "rs485.h"
 #include "can.h"
+#include "vehcan.h"
 #include <lwip/sockets.h>
 #include "dbglog.h"
 #include "victron_ctl.h"
@@ -528,6 +529,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "gps")) {
     gps_debug();
 #endif
+#if WITH_VEHCAN
+  } else if (!strcmp(cmd, "fahrzeug") || !strncmp(cmd, "fahrzeug ", 9) || !strcmp(cmd, "vehcan") || !strncmp(cmd, "vehcan ", 7)) {
+    vehcan_debug(cmd + (cmd[0] == 'f' ? 8 : 6));   // Fahrzeug-CAN: Stand, Mitschnitt-Assistent
+#endif
 #if WITH_ALARM
   } else if (!strcmp(cmd, "alarm")) {
     alarm_debug();
@@ -725,8 +730,8 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
-               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
+               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");

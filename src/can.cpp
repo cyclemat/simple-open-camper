@@ -32,6 +32,9 @@ uint32_t s_rx = 0, s_tx = 0, s_rx_lost = 0, s_tx_failed = 0, s_bus_err = 0;
 std::string s_state = "aus";
 std::vector<Sub> s_subs;
 int s_next_handle = 1;
+void (*volatile s_tap)(const CanFrame &) = nullptr;   // Fahrzeug-CAN
+uint32_t s_force_br = 0;                     // Fahrzeug-CAN: nur mithoeren mit dieser Bitrate
+volatile uint32_t s_last_rx = 0;
 std::vector<CanFrame> *s_recent = nullptr;   // nur wenn der Mitschnitt an ist
 size_t s_recent_pos = 0;
 const size_t RECENT_N = 16;
@@ -43,6 +46,8 @@ struct Lock {
 
 bool timing_for(uint32_t br, twai_timing_config_t &t) {
   switch (br) {
+    case 50000: t = TWAI_TIMING_CONFIG_50KBITS(); return true;
+    case 100000: t = TWAI_TIMING_CONFIG_100KBITS(); return true;
     case 125000: t = TWAI_TIMING_CONFIG_125KBITS(); return true;
     case 250000: t = TWAI_TIMING_CONFIG_250KBITS(); return true;
     case 500000: t = TWAI_TIMING_CONFIG_500KBITS(); return true;
@@ -56,7 +61,14 @@ void set_state(const char *s) {
   s_state = s;
 }
 
+// wirksame Einstellung: Fahrzeug-CAN erzwingt nur mithoeren und seine Bitrate
+bool eff_listen() { return s_cfg.listen_only || s_force_br; }
+uint32_t eff_bitrate() { return s_force_br ? s_force_br : s_cfg.bitrate; }
+
 void deliver(const CanFrame &f) {
+  s_last_rx = f.ms ? f.ms : 1;
+  auto tap = s_tap;
+  if (tap) tap(f);
   std::vector<Sub> subs;
   {
     Lock l;
@@ -74,7 +86,7 @@ void deliver(const CanFrame &f) {
 
 // Empfang und Bus-Ueberwachung; laeuft nur, solange CAN eingeschaltet ist
 static const char *run_text() {
-  return s_cfg.listen_only ? "läuft (nur mithören)" : s_cfg.inv_reply ? "läuft (antwortet wie ein Wechselrichter)" : "läuft";
+  return eff_listen() ? "läuft (nur mithören)" : s_cfg.inv_reply ? "läuft (antwortet wie ein Wechselrichter)" : "läuft";
 }
 
 // Lebenszeichen eines Wechselrichters (Pylontech-Protokoll, Kennung 0x305, 8 Byte 0): viele Akkus senden erst,
@@ -117,7 +129,7 @@ void can_task(void *) {
           twai_start();
         } else if (st.state == TWAI_STATE_RUNNING) {
           set_state(run_text());
-          if (s_cfg.inv_reply && !s_cfg.listen_only) send_inv_alive();
+          if (s_cfg.inv_reply && !eff_listen()) send_inv_alive();
         }
       }
     }
@@ -146,7 +158,7 @@ void start_bus() {
     return;
   }
   twai_timing_config_t t;
-  if (!timing_for(s_cfg.bitrate, t)) {
+  if (!timing_for(eff_bitrate(), t)) {
     set_state("Bitrate nicht unterstützt");
     return;
   }
@@ -155,9 +167,9 @@ void start_bus() {
   if (s_cfg.tx == CAN_DEF_TX && s_cfg.rx == CAN_DEF_RX) board_can_select(true);
 #endif
   twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)s_cfg.tx, (gpio_num_t)s_cfg.rx,
-                                                        s_cfg.listen_only ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
-  g.rx_queue_len = 16;
-  g.tx_queue_len = s_cfg.listen_only ? 0 : 8;
+                                                        eff_listen() ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
+  g.rx_queue_len = s_force_br ? 32 : 16;   // Fahrzeugbusse sind voller
+  g.tx_queue_len = eff_listen() ? 0 : 8;
   twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
   auto usb_back = [] {
 #if CAN_USB_SHARED
@@ -244,7 +256,7 @@ CanStatus can_status() {
 }
 
 bool can_send(const CanFrame &f) {
-  if (!s_running || s_cfg.listen_only || f.len > 8) return false;
+  if (!s_running || eff_listen() || f.len > 8) return false;
   twai_message_t m = {};
   m.identifier = f.id;
   m.extd = f.ext;
@@ -298,6 +310,23 @@ std::vector<CanFrame> can_recent() {
   return r;
 }
 
+void can_set_tap(void (*fn)(const CanFrame &)) { s_tap = fn; }
+
+void can_force_listen(uint32_t bitrate) {
+  if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+  twai_timing_config_t tt;
+  if (bitrate && !timing_for(bitrate, tt)) bitrate = 0;
+  if (bitrate == s_force_br) return;
+  bool was = s_running;
+  stop_bus();
+  s_force_br = bitrate;
+  s_last_rx = 0;
+  if (was || s_cfg.on) start_bus();
+}
+
+uint32_t can_forced() { return s_force_br; }
+uint32_t can_last_rx_ms() { return s_last_rx; }
+
 #else   // ---------------------------------------------------------------- ausgebaut bzw. Board ohne CAN
 
 bool can_available() { return false; }
@@ -314,8 +343,16 @@ int can_subscribe(uint32_t, uint32_t, CanHandler) { return 0; }
 void can_unsubscribe(int) {}
 void can_monitor(bool) {}
 std::vector<CanFrame> can_recent() { return {}; }
+void can_set_tap(void (*)(const CanFrame &)) {}
+void can_force_listen(uint32_t) {}
+uint32_t can_forced() { return 0; }
+uint32_t can_last_rx_ms() { return 0; }
 
 #endif
+
+bool can_bitrate_ok(uint32_t br) {
+  return br == 50000 || br == 100000 || br == 125000 || br == 250000 || br == 500000 || br == 1000000;
+}
 
 std::string can_frame_text(const CanFrame &f) {
   char b[64];

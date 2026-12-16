@@ -1,0 +1,19 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Toyota, Lexus
+T|toyota-pt|Antriebs-CAN (Prius 2010; Tuer-Nachricht 0x620 bei vielen Toyota gleich)|500|Signale aus opendbc (toyota_prius_2010_pt.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|620|45|1|m|=1
+S|tuer_fr|620|44|1|m|=1
+S|tuer_hl|620|42|1|m|=1
+S|tuer_hr|620|43|1|m|=1
+S|rueckwaerts|127|47|4|m|=1
+S|drehzahl|1C4|7|16|m|1|0
+
+T|toyota-iq|iQ (2009)|500|Signale aus opendbc (toyota_iQ_2009_can.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|620|45|1|m|=1
+S|tuer_fr|620|44|1|m|=1
+S|heck|620|41|1|i|=1
+S|handbremse|620|60|1|m|=1
+S|drehzahl|1C4|7|16|m|1|0

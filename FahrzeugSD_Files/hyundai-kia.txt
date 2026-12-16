@@ -1,0 +1,24 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Hyundai, Kia
+T|hk-ccan-2015|C-CAN ab ca. 2015 (viele Modelle mit Gateway CGW)|500|Signale aus opendbc (hyundai_2015_ccan.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|zuendung|541|58|1|i|=1
+S|tuer_fl|541|8|2|i|!0
+S|tuer_fr|541|35|1|i|!0
+S|tuer_hl|553|24|1|i|!0
+S|tuer_hr|553|23|1|i|!0
+S|heck|541|12|2|i|!0
+S|haube|541|17|2|i|!0
+S|handbremse|541|60|2|i|!0
+S|drehzahl|316|16|16|i|0.25|0
+S|tempo|4F1|8|9|i|0.5|0
+S|km|5B0|0|24|i|0.1|0
+
+T|hk-i30-2014|i30 (2014)|500|Signale aus opendbc (hyundai_i30_2014.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|heck|690|18|2|i|!0
+S|haube|690|22|2|i|!0
+S|handbremse|4F0|7|1|i|=1
+S|drehzahl|316|16|16|i|0.25|0
+S|km|4F0|40|24|i|0.1|0

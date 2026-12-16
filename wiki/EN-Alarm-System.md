@@ -22,6 +22,7 @@ Everything that appears as an **input** in the device list:
 | Vibration | Zigbee vibration sensor (e.g. Aqara), wired contact |
 | Gas, smoke, carbon monoxide | Zigbee detector (gas/smoke/CO), detector with switching output on a contact |
 | Drive-away alarm | the panel's [GPS receiver](EN-Vehicle-GPS) (point “Drive-away alarm”) |
+| Vehicle doors | via [vehicle CAN](EN-Vehicle-CAN) (points of “Fahrzeug”: driver door, sliding door, tailgate … – type “door”; since 0.2.47, beta) |
 
 When adding, the editor suggests the type from the name (door, window, motion, vibration, gas, GPS). You can change it
 at any time.

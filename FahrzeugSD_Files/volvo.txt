@@ -1,0 +1,9 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Volvo
+T|volvo-v60-2015|V60/S60 (2015)|500|Signale aus opendbc (volvo_v60_2015_pt.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|3EE|8|1|m|=0
+S|tuer_fr|3EE|9|1|m|=0
+S|drehzahl|12A|52|13|m|1|0

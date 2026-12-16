@@ -1,0 +1,11 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Mercedes-Benz
+T|mb-w212|E-Klasse W212 (2010)|500|Signale aus opendbc (mercedes_benz_e350_2010.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|283|1|1|m|=1
+S|tuer_fr|283|3|1|i|=1
+S|tuer_hl|283|5|1|m|=1
+S|tuer_hr|283|7|1|m|=1
+S|rueckwaerts|06D|8|1|m|=1

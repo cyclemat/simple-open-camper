@@ -1,0 +1,11 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Jeep, Chrysler, Dodge (FCA)
+T|fca-cusw|CUSW (Jeep Cherokee KL, Chrysler 200, Dodge Dart …)|500|Signale aus opendbc (chrysler_cusw.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|4E2|10|1|m|=1
+S|tuer_fr|4E2|11|1|m|=1
+S|tuer_hl|4E2|12|1|m|=1
+S|tuer_hr|4E2|13|1|m|=1
+S|heck|4E2|14|1|m|=1

@@ -22,6 +22,7 @@ Alles, was in der Geräteliste als **Eingang** erscheint:
 | Erschütterung / Vibration | Zigbee-Vibrationssensor (z. B. Aqara), Kontakt am Kabel |
 | Gas, Rauch, Kohlenmonoxid | Zigbee-Melder (Gas/Rauch/CO), Melder mit Schaltausgang an einem Kontakt |
 | Wegfahr-Alarm | der [GPS-Empfänger](Fahrzeug-GPS) des Panels (Punkt „Wegfahr-Alarm“) |
+| Fahrzeugtüren | über [Fahrzeug-CAN](Fahrzeug-CAN) (Punkte von „Fahrzeug“: Fahrertür, Schiebetür, Heckklappe … – Art „Tür“; seit 0.2.47, Beta) |
 
 Beim Hinzufügen schlägt der Editor die Art nach dem Namen vor (Tür, Fenster, Bewegung, Erschütterung, Gas, GPS). Sie lässt
 sich jederzeit ändern.

@@ -19,6 +19,7 @@
 | [RV-C](Fahrzeug-RV-C) (Wohnmobil-CAN) | CAN-Bus | Beta, ungetestet |
 | [Starlink](Fahrzeug-Starlink) (lokal, ohne Cloud) | WLAN | Beta, ungetestet |
 | [GPS-Empfänger](Fahrzeug-GPS) (NEO-6M/7M/M8N, Wegfahr-Alarm) | Kabel (UART) | Beta, ungetestet |
+| [Fahrzeug-CAN](Fahrzeug-CAN) (Türen, Zündung, Motor des Basisfahrzeugs, nur mitlesen) | CAN-Bus + SD-Karte | Beta, ungetestet |
 | [Wetter](Fahrzeug-Wetter) (Open-Meteo, ganze Seite + Werte) | Internet | getestet |
 
 Elektroblöcke (CBE DS-300, Nordelettronica): siehe [E-Blocks](E-Blocks).

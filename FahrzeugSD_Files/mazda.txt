@@ -1,0 +1,9 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Mazda
+T|mazda-2017|CX-5/CX-9/Mazda 3/6 (ca. 2017)|500|Signale aus opendbc (mazda_2017.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|verriegelt|43E|30|1|m|=0
+S|drehzahl|202|7|16|m|0.25|0
+S|aussen|420|63|8|m|0.25|-63

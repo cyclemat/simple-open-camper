@@ -1,0 +1,10 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|MG (SAIC)
+T|mg-hsc2|MG4/ZS EV u. a. (Gateway HSC2)|500|Signale aus opendbc (mg.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|46A|1|2|m|!0
+S|tuer_fr|46A|43|2|m|!0
+S|tuer_hl|46A|41|2|m|!0
+S|tuer_hr|46A|5|2|m|!0

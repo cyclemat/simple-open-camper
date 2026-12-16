@@ -54,6 +54,7 @@
 #include "modem.h"
 #include "rs485.h"
 #include "can.h"
+#include "vehcan.h"
 #include "level.h"
 #include "audio.h"
 #include "shelly_ble.h"
@@ -294,6 +295,7 @@ void setup() {
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic
   lin_begin();         // Heizung am LIN-Bus (Truma CP Plus oder Alde) – ab Werk aus, nach RS485 (prueft die Pins)
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
+  vehcan_begin();      // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug, Signale von der SD) – ab Werk aus, nie senden
   rvc_begin();         // RV-C am CAN-Bus – ab Werk aus
   n2k_begin();         // NMEA 2000 am CAN-Bus (nur Firmware crowpanel-p4-n2k) – ab Werk aus
   cbe_begin();         // E-Block CBE DS-300 am I2C-Stecker (nur P4) – ab Werk aus

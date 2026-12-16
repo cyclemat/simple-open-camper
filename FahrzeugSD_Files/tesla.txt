@@ -1,0 +1,11 @@
+# Simple Open Camper – Fahrzeug-CAN, Hersteller-Datei (Format: src/vehcan.h, Anleitung: README.md)
+# Erzeugt mit tools/opendbc_export.py aus commaai/opendbc – MIT-Lizenz, Copyright (c) 2020 Comma.ai, Inc.,
+# siehe LICENSE-opendbc.txt. Beta: an keinem Fahrzeug mit Simple Open Camper geprueft.
+# Nicht von Hand aendern (wird ueberschrieben) – eigene Ergebnisse gehoeren in eigene.txt.
+H|Tesla
+T|tesla-s|Model S (Fahrzeug-CAN)|500|Signale aus opendbc (tesla_can.dbc), ungeprueft. Antriebs-/Kamera-CAN; am OBD-Stecker oft durch das Gateway gesperrt.
+S|tuer_fl|318|12|2|i|=1
+S|tuer_fr|318|14|2|i|=1
+S|tuer_hl|318|22|2|i|=1
+S|tuer_hr|318|29|2|i|=1
+S|haube|318|50|2|i|=1

@@ -5,6 +5,18 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.47 – in Arbeit
 
+**Neu**
+- **Fahrzeug-CAN** (Beta, an keinem Fahrzeug getestet): Das Panel liest am CAN-Bus des Basisfahrzeugs Zündung,
+  Motor, Türen, Schiebetüren, Heckklappe, Motorhaube, Zentralverriegelung, Handbremse, Rückwärtsgang und Werte wie
+  Drehzahl, Tempo, Tank und Kilometerstand mit – **nur mitlesen**, es sendet nie etwas auf den Fahrzeugbus. Die
+  Signale stehen je Hersteller in Textdateien auf der SD-Karte (`/panel/fahrzeug/`, Repo-Ordner `FahrzeugSD_Files`:
+  VW-Konzern, Ford, PSA, Mercedes, Toyota, Hyundai/Kia u. a., aus opendbc, MIT-Lizenz); das Panel lädt per Index nur den
+  gewählten Typ. Für Fahrzeuge ohne Datei (Ducato, Sprinter, Transit …) gibt es einen **Mitschnitt-Assistenten**
+  (Weboberfläche und seriell `fahrzeug`), der Ein/Aus-Signale selbst findet und in `eigene.txt` speichert. Werte
+  erscheinen unter „Fahrzeug“ – als Kacheln, in Regeln und als Türmelder in der Alarmanlage.
+  Einstellungen → Fahrzeug → Fahrzeug-CAN. Werkzeug `tools/opendbc_export.py` erzeugt die Dateien neu.
+- CAN-Bus: zusätzlich 50 und 100 kbit/s.
+
 **Verbessert**
 - GPS: Im Stand zeigten billige Module durch das Positions-Zittern teils noch Geschwindigkeit an. Unter **10 km/h**
   zeigt das Panel jetzt immer 0 km/h, „Fährt“ gilt ab 10 km/h (bisher 8).
