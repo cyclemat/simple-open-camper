@@ -5,12 +5,12 @@
 <p align="center">
   <a href="https://cyclemat.github.io/simple-open-camper/flasher/"><img src="https://img.shields.io/badge/%E2%9A%A1_Online--Flasher-F3A43B?style=for-the-badge&logoColor=1E1206&labelColor=F3A43B" alt="⚡ Online-Flasher" height="48"></a>
   &nbsp;
-  <a href="https://cyclemat.github.io/simple-open-camper/simulator/"><img src="https://img.shields.io/badge/%F0%9F%96%A5%EF%B8%8F_Simulator-5BD38A?style=for-the-badge&labelColor=5BD38A" alt="🖥️ Simulator" height="48"></a>
+  <a href="https://cyclemat.github.io/simple-open-camper/simulator/"><img src="https://img.shields.io/badge/%F0%9F%96%A5%EF%B8%8F_Live--Demo-5BD38A?style=for-the-badge&labelColor=5BD38A" alt="🖥️ Live-Demo" height="48"></a>
   &nbsp;
   <a href="https://github.com/cyclemat/simple-open-camper/wiki"><img src="https://img.shields.io/badge/%F0%9F%93%96_Handbuch_%28Wiki%29-3C8DFF?style=for-the-badge" alt="📖 Handbuch (Wiki)" height="48"></a>
 </p>
 <p align="center">Firmware per USB direkt aus Chrome oder Edge aufspielen – ohne Download, ohne Installation.<br>
-<a href="https://cyclemat.github.io/simple-open-camper/simulator/">Simulator</a>: das Panel im Browser ausprobieren – mit Beispieldaten auf allen Seiten.</p>
+<a href="https://cyclemat.github.io/simple-open-camper/simulator/">Live-Demo</a>: das Panel im Browser ausprobieren – mit Beispieldaten auf allen Seiten.</p>
 
 <h1 align="center"><img src="assets/van-right.svg" height="36" alt=""> Simple Open Camper <img src="assets/van-left.svg" height="36" alt=""></h1>
 <h3 align="center">S.O.C. – Touch-Panel für den Camper: Heizung, Strom und Victron, Gas und Wasser, Kühlbox und Licht – lokal, ohne Cloud, ohne Home Assistant</h3>
