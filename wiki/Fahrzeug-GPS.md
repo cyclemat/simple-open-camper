@@ -26,8 +26,8 @@ Steht auf einem „NEO-6M“ auch GLONASS, ist es oft ein Nachbau mit anderem Ch
 | Wert in der Geräteliste („GPS“) | Kachel |
 |---|---|
 | GPS-Position (an = Empfang, Unterzeile = Standort) | an/aus |
-| Fährt (ab 8 km/h, aus nach 60 s Stillstand) | an/aus |
-| Geschwindigkeit (km/h), Höhe (m), Fahrtrichtung (°), GPS-Satelliten | Wert |
+| Fährt (ab 10 km/h, aus nach 60 s Stillstand) | an/aus |
+| Geschwindigkeit (km/h, unter 10 km/h immer 0 – gegen das Zittern im Stand), Höhe (m), Fahrtrichtung (°), GPS-Satelliten | Wert |
 | Wegfahr-Alarm (ausgelöst), Abstand zum Abstellort (m) | an/aus, Wert |
 | Wegfahr-Alarm scharf | Schalter |
 

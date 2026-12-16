@@ -77,6 +77,7 @@ struct St {
 
 // Wegfahr-Alarm (gespeichert: scharf + Abstellort)
 bool s_armed = false;
+constexpr float GPS_MIN_KMH = 10.0f;   // darunter Geschwindigkeit 0 (Positions-Zittern im Stand)
 double s_alat = NAN, s_alon = NAN;
 float s_dist = NAN;
 bool s_alarm = false;
@@ -175,8 +176,8 @@ void on_rmc(char **f, int n) {
       s.kmh = kmh;
       s.course = crs;
       if (moved) s_ver++;
-      // Faehrt: ab 8 km/h fuer 5 s, steht wieder: unter 3 km/h fuer 60 s
-      bool fast = !isnan(kmh) && kmh >= 8, slow = isnan(kmh) || kmh < 3;
+      // Faehrt: ab 10 km/h fuer 5 s, steht wieder: unter 3 km/h fuer 60 s
+      bool fast = !isnan(kmh) && kmh >= GPS_MIN_KMH, slow = isnan(kmh) || kmh < 3;
       if (s.moving ? slow : fast) {
         if (!s.mv_since) s.mv_since = now;
         if (now - s.mv_since >= (s.moving ? 60000u : 5000u)) {
@@ -187,9 +188,9 @@ void on_rmc(char **f, int n) {
       } else {
         s.mv_since = 0;
       }
-      // Im Stand zittert die Position um einige Meter -> Modul meldet 1-3 km/h. Solange das Fahrzeug steht, bis
-      // 5 km/h als 0 anzeigen (losfahren erkennt die Faehrt-Logik oben trotzdem ab 8 km/h)
-      if (!s.moving && !isnan(kmh) && kmh < 5) s.kmh = 0;
+      // Im Stand zittert die Position um einige Meter -> billige Module melden dann 1-9 km/h. Unter 10 km/h immer 0
+      // anzeigen (Wunsch: GPS zaehlt erst ab 10 km/h); Losfahren erkennt die Faehrt-Logik oben ab 10 km/h
+      if (!isnan(kmh) && kmh < GPS_MIN_KMH) s.kmh = 0;
     } else if (s.fix) {
       s.fix = false;
       s_ver++;

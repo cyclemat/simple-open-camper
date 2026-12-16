@@ -3,6 +3,12 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.47 – in Arbeit
+
+**Verbessert**
+- GPS: Im Stand zeigten billige Module durch das Positions-Zittern teils noch Geschwindigkeit an. Unter **10 km/h**
+  zeigt das Panel jetzt immer 0 km/h, „Fährt“ gilt ab 10 km/h (bisher 8).
+
 ## 0.2.46 – 2026-12-16
 
 **Neu**

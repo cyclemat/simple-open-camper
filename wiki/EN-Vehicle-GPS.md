@@ -26,8 +26,8 @@ If a "NEO-6M" also lists GLONASS, it is often a clone with a different chip – 
 | Value in the device list ("GPS") | Tile |
 |---|---|
 | GPS position (on = reception, sub line = position) | on/off |
-| Driving (from 8 km/h, off after 60 s standing still) | on/off |
-| Speed (km/h), altitude (m), heading (°), GPS satellites | value |
+| Driving (from 10 km/h, off after 60 s standing still) | on/off |
+| Speed (km/h, always 0 below 10 km/h – against jitter when parked), altitude (m), heading (°), GPS satellites | value |
 | Drive-away alarm (triggered), distance to parking spot (m) | on/off, value |
 | Drive-away alarm armed | switch |
 
