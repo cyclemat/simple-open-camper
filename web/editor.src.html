@@ -2978,6 +2978,7 @@ function renderInspector() {
       <label class="field"><input id="fLabel" value="${esc((S.layout.names[t.key] || '').trim())}" placeholder="${esc(d ? defName(d) : (sio ? T('Sensor') : 'Victron'))}" maxlength="48"></label>
       <p class="hint">${sio ? /*@@FULL{*/T('Leer lassen, um den Namen aus der Weboberfläche des Satelliten zu verwenden.')/*@@FULL}*//*@@ED{''@@ED}*/ : T('Leer lassen, um den Namen aus den Victron-Einstellungen zu verwenden.')}</p>
     </div>
+    ${lookSecHTML(t)}
     ${ROUND ? roundOrderHTML() : ''}<div class="sec${ROUND ? ' rhide' : ''}">
       <h3>Größe und Lage</h3>
       <div class="presets" id="presets">${PRESETS.map((p, i) => `<button class="${i === preset ? 'act' : ''}" data-preset="${i}" title="${p.w} × ${p.h}">
