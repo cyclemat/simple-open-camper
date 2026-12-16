@@ -21,8 +21,12 @@ struct PtExt {
   bool (*cmd)(SatPointKind k, uint8_t idx, char what, const std::string &value, std::string *err) = nullptr;
   // Farblicht (SatPoint.lt = SAT_LT_CCT/RGB/RGBW): Farbton/Saettigung bzw. Farbtemperatur (Mired), -1 = unveraendert
   bool (*light)(uint8_t idx, int hue, int sat, int ct, std::string *err) = nullptr;
+  // Schalter mit SatPoint.pin_off: am Panel nur mit Code (Ziffernblock) ausschalten – prueft den Code und schaltet aus
+  bool (*pin)(uint8_t idx, const std::string &pin, std::string *err) = nullptr;
 };
 
 void pt_ext_add(const PtExt *e);                           // einmal beim Start
 const std::vector<const PtExt *> &pt_ext_all();
 uint32_t pt_ext_version();
+// Code fuer einen Schalter "satio:<sat>/switch<n>" pruefen und ausschalten (Wegfahr-Alarm, Alarmanlage)
+bool pt_ext_pin(const std::string &key, const std::string &pin, std::string *err);

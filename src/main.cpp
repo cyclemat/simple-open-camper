@@ -46,6 +46,7 @@
 #include "blesens.h"
 #include "starlink.h"
 #include "gps.h"
+#include "alarm.h"
 #include "weather.h"
 #include "nbus.h"
 #include "cc1101.h"
@@ -313,6 +314,7 @@ void setup() {
   web_begin();
   debug_mark("webserver");
   rules_begin();       // Regel-Engine (nur mit WITH_RULES): Regeln aus /rules.json
+  alarm_begin();       // Alarmanlage (Beta) – ab Werk aus, nur Einstellungen laden
 #if WITH_NOTIFY
   notify_begin();      // Benachrichtigungen aufs Handy (ntfy), nur Einstellungen laden
 #endif
@@ -332,6 +334,7 @@ void loop() {
   sockets_watch();    // nur mit Debug-Log: volle Sockets protokollieren
   ui_loop();
   rules_loop();
+  alarm_loop();       // Alarmanlage: Melder, Verlassen/Betreten, Sirenen (nur wenn eingerichtet)
   pswitch_loop();     // Schalter am Kabel: Zustaende verzoegert speichern
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)
   n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)

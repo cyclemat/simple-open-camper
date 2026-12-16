@@ -143,6 +143,7 @@
 - **[Zigbee (Funkmodul)](Zigbee)**
 - **[Wasserwaage](Wasserwaage)**
 - **[Ton & Musik (P4)](Ton-und-Musik)**
+- **[Alarmanlage](Alarmanlage)**
 - **[Regeln](Regeln)**
 - **[Sicherung](Weboberflaeche#sicherung)**
 - **[Info](Weboberflaeche#info)**

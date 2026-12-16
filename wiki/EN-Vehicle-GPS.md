@@ -6,6 +6,8 @@ since 0.2.36 · panels only (not satellites, not the Victron Edition)
 A small GPS module on the panel provides time, position and speed – and guards the vehicle with a **drive-away
 alarm**. The values appear like the ports of a satellite called **"GPS"**.
 
+> Since 0.2.46 the drive-away alarm can also be added as a sensor to the [alarm system](EN-Alarm-System) – the alarm system then arms it and triggers sirens and lights.
+
 ## Suitable modules
 
 | Module | Satellite systems | Note |

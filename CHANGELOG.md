@@ -13,6 +13,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - Wegfahr-Alarm mit Code (Beta): Unter Fahrzeug → GPS einen Code (4–8 Ziffern) einrichten – dann lässt sich der Alarm
   am Panel nur noch über einen Ziffernblock ausschalten (nach 5 falschen Codes gesperrt, 1 bis 15 min). Gespeichert
   wird nur eine Prüfsumme. Webinterface, App und Regeln brauchen keinen Code.
+- Alarmanlage (Beta): neuer Reiter **Einstellungen → Alarmanlage**. Melder sind die Geräte, die das Panel schon kennt –
+  Fenster-/Türkontakte (Kabel, Satellit, Zigbee, MQTT), Bewegungs- und Erschütterungsmelder, Gas-/Rauch-/CO-Melder und
+  der GPS-Wegfahr-Alarm; Ausgänge Sirene außen, Sirene innen und Licht. Modi **Abwesend** und **Nacht** (je Melder
+  wählbar), Verlassen- und Betreten-Zeit (verzögerte Tür), Alarmdauer (ab Werk 180 s), Alarmspeicher, Nachricht aufs
+  Handy mit Kartenlink. Gasmelder gelten immer (Sirene innen, kein Licht), am Panel ohne Code leise schaltbar.
+  Scharfschalten wird verweigert, solange ein Fenster offen ist (das Panel nennt es). Ausschalten am Panel nur mit Code
+  über den Ziffernblock; beim Betreten erscheint er von selbst. Kacheln „Alarm Abwesend“, „Alarm Nacht“, „Alarm“ und
+  „Gasalarm“; serieller Befehl `alarm`. Nur Panels mit Regeln (P4, rundes 1,46"). Wiki: Alarmanlage.
 
 **Verbessert**
 - Wetter (Open-Meteo) ist nicht mehr Beta – am Panel getestet, läuft.

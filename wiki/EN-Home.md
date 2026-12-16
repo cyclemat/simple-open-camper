@@ -173,6 +173,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 - **[Zigbee (radio module)](EN-Zigbee)**
 - **[Spirit level](EN-Spirit-Level)**
 - **[Sound & music (P4)](EN-Sound-and-Music)**
+- **[Alarm system](EN-Alarm-System)**
 - **Rules**
   - [Rules](EN-Rules)
   - [Phone notifications (ntfy)](EN-Rules#phone-notifications-ntfy)

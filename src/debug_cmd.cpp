@@ -22,6 +22,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "gps.h"
+#include "alarm.h"
 #include "weather.h"
 #include "nbus.h"
 #include "cc1101.h"
@@ -526,6 +527,10 @@ static void run(const char *cmd) {
 #if WITH_GPS
   } else if (!strcmp(cmd, "gps")) {
     gps_debug();
+#endif
+#if WITH_ALARM
+  } else if (!strcmp(cmd, "alarm")) {
+    alarm_debug();
 #endif
 #if WITH_WEATHER
   } else if (!strcmp(cmd, "wetter") || !strcmp(cmd, "weather")) {

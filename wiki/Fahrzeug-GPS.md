@@ -6,6 +6,8 @@ Kabel (UART) · seit 0.2.36 · nur Panels (nicht Satelliten, nicht Victron Editi
 Ein kleines GPS-Modul am Panel liefert Uhrzeit, Standort und Geschwindigkeit – und passt als **Wegfahr-Alarm** auf das
 Fahrzeug auf. Die Werte erscheinen wie die Anschlüsse eines Satelliten **„GPS“**.
 
+> Ab 0.2.46 lässt sich der Wegfahr-Alarm auch als Melder in die [Alarmanlage](Alarmanlage) aufnehmen – dann schaltet die Alarmanlage ihn mit scharf und löst mit Sirenen und Licht aus.
+
 ## Passende Module
 
 | Modul | Satellitensysteme | Bemerkung |

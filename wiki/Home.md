@@ -174,6 +174,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
 - **[Zigbee (Funkmodul)](Zigbee)**
 - **[Wasserwaage](Wasserwaage)**
 - **[Ton & Musik (P4)](Ton-und-Musik)**
+- **[Alarmanlage](Alarmanlage)**
 - **[Regeln](Regeln)**
 - **[Sicherung](Weboberflaeche#sicherung)**
 - **[Info](Weboberflaeche#info)**

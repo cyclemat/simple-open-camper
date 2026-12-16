@@ -41,7 +41,7 @@
 #include "ui_ebpage.h"        // WITH_EBPAGE: Seite "E-Block"
 #include "ui_weatherpage.h"   // WITH_WEATHERPAGE: Seite "Wetter"
 #include "ui_planpage.h"   // WITH_PLANPAGE: Seite "Grundriss"
-#include "../gps.h"         // Wegfahr-Alarm: Ausschalten mit Code
+#include "../pt_ext.h"      // Wegfahr-Alarm, Alarmanlage: Ausschalten mit Code
 #include "ui_boatpage.h"      // WITH_BOATPAGE: Seite "Bootsinstrumente" (NMEA-2000-Firmware)
 // Victron-Edition: kein Zigbee-Text im Programm (Funktion dort nicht eingebaut)
 #if WITH_ZB_DIRECT
@@ -548,16 +548,14 @@ static void sio_click(const std::string &key, bool long_press) {
 #endif
   }
   if (p.kind == SP_SWITCH && !long_press) {
-#if WITH_GPS
-    if (p.on && p.pin_off) {   // Wegfahr-Alarm: am Panel nur mit Code ausschalten
-      ui_pin_open(p.name.c_str(), tr("Code eingeben, um den Wegfahr-Alarm auszuschalten."), [key](const std::string &pin) {
+    if (p.on && p.pin_off) {   // Wegfahr-Alarm, Alarmanlage: am Panel nur mit Code ausschalten
+      ui_pin_open(p.name.c_str(), tr("Code eingeben, um auszuschalten."), [key](const std::string &pin) {
         std::string e;
-        if (!gps_disarm_pin(pin, &e)) ui_toast(e.c_str());
+        if (!pt_ext_pin(key, pin, &e)) ui_toast(e.c_str());
         tiles_update_one(key);
       });
       return;
     }
-#endif
     if (p.on && p.confirm_off) {   // z. B. 12-V-Hauptschalter am E-Block: nur nach Rueckfrage aus
       std::string txt = p.name + tr(" ausschalten? Alles an dieser Leitung geht aus.");
       ui_confirm(p.name.c_str(), txt.c_str(), tr("Ausschalten"), true, [key]() {

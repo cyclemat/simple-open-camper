@@ -62,6 +62,7 @@
 #include "blesens.h"       // Weitere Bluetooth-Geraete
 #include "starlink.h"      // Starlink lokal
 #include "gps.h"           // GPS-Empfaenger am Kabel
+#include "alarm.h"         // Alarmanlage (Beta)
 #include "weather.h"       // Wetter (Open-Meteo)
 #include "ui/ui_weatherpage.h"   // WITH_WEATHERPAGE
 #include "ui/ui_planpage.h"   // WITH_PLANPAGE
@@ -327,6 +328,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   // Was die Firmware kann – der Editor zeigt nur passende Einstellungsseiten
   d["feat"]["ha"] = (bool)WITH_HA_LINK;
   d["feat"]["rules"] = (bool)WITH_RULES;
+  d["feat"]["alarm"] = (bool)WITH_ALARM;
   d["feat"]["zbd"] = (bool)WITH_ZB_DIRECT;
   d["feat"]["hymer"] = (bool)WITH_HYMER;
   d["feat"]["hobby"] = (bool)WITH_HOBBY;
@@ -3781,6 +3783,28 @@ static esp_err_t h_level_post(httpd_req_t *req) {
 
 #if WITH_RULES
 // Regel-Engine: Regeln + Blockly-Arbeitsbereich, Zustand, Auswahl (Zigbee-Geraete, Kacheln)
+#if WITH_ALARM
+// Alarmanlage: GET {cfg, has_pin, st}; POST siehe alarm.h
+static esp_err_t h_alarm_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  alarm_json(d.to<JsonObject>());
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_alarm_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 8192, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err = alarm_post(d.as<JsonObjectConst>());
+  if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  return send_ok(req);
+}
+#endif
 static esp_err_t h_rules_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   rules_json(d.to<JsonObject>());
@@ -4527,6 +4551,10 @@ void web_start() {
 #if WITH_GPS
   reg("/api/gps", HTTP_GET, h_gps_get);
   reg("/api/gps", HTTP_POST, h_gps_post);
+#endif
+#if WITH_ALARM
+  reg("/api/alarm", HTTP_GET, h_alarm_get);
+  reg("/api/alarm", HTTP_POST, h_alarm_post);
 #endif
 #if WITH_WEATHER
   reg("/api/weather", HTTP_GET, h_weather_get);
