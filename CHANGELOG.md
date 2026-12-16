@@ -30,6 +30,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 **Verbessert**
 - Wetter (Open-Meteo) ist nicht mehr Beta – am Panel getestet, läuft.
+- Das Startbild zeigt jetzt die Firmware-Version (klein über dem Ladebalken) – auf allen Panels und Zusatzdisplays.
 - „Nur Symbol“ geht jetzt für jede Kachel – auch Gasflaschen, Victron, Akkus, Heizung, Sensoren und Schalter von
   Satelliten, Kabel, Zigbee direkt oder MQTT (bisher nur Zigbee2MQTT-Lichter/-Schalter; im Grundriss ließ sich die
   Darstellung deshalb oft nicht umstellen). Farbe wie die normale Kachel, Antippen öffnet bzw. schaltet dasselbe.

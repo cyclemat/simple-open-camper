@@ -17,6 +17,7 @@ std::string splash_custom_path() { return ""; }
 #include "esp_heap_caps.h"
 #include "app_config.h"
 #include "ui/theme.h"
+#include "soc_version.h"
 #if PANEL_SATELLITE   // rundes Zusatzdisplay (crowpanel-146-remote): WLAN und Hauptpanel statt MQTT
 #include <WiFi.h>
 #include "sat/rd_client.h"
@@ -329,6 +330,9 @@ static void build_progress() {
   lv_obj_set_style_border_width(card, 1, 0);
   lv_obj_set_style_border_color(card, lv_color_hex(0x272E36), 0);
   lv_obj_align(card, LV_ALIGN_BOTTOM_MID, 0, UI_ROUND ? -sh * 9 / 100 : -16 * K);
+  // Firmware-Version klein ueber dem Feld (rechtsbuendig, rund mittig)
+  lv_obj_t *ver = small_label(s_box, "v" SOC_VERSION, C_TEXT2);
+  lv_obj_align_to(ver, card, UI_ROUND ? LV_ALIGN_OUT_TOP_MID : LV_ALIGN_OUT_TOP_RIGHT, UI_ROUND ? 0 : -4 * K, -6 * K);
   lv_obj_t *in = plain(card, p->bar_w, h - 2 * pad);
   lv_obj_align(in, LV_ALIGN_TOP_LEFT, pad, pad);
   p->status = small_label(in, ST_TXT[0], C_TEXT2);
