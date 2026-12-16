@@ -50,7 +50,12 @@ struct DetSt {
 };
 
 std::mutex s_mx;
-using Lock = std::lock_guard<std::mutex>;
+struct Lock {   // sperrt s_mx fuer die Dauer des Blocks
+  Lock() { s_mx.lock(); }
+  ~Lock() { s_mx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
 Cfg s_cfg;
 std::vector<DetSt> s_ds;
 PinCode s_pin;
