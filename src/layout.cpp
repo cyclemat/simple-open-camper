@@ -72,9 +72,26 @@ static bool parse(const char *json, size_t len, Layout &out, std::string &msg) {
     pg.name = std::string(p["name"] | "Seite").substr(0, 32);
     pg.bg = p["bg"] | false;
     std::string kind = p["kind"] | "";
-    if (kind == "gx" || kind == "heat" || kind == "level" || kind == "eblock" || kind == "boat" || kind == "weather") pg.kind = kind;   // ganze Seite: Victron, Heizung, Wasserwaage, E-Block, Bootsinstrumente, Wetter
+    if (kind == "gx" || kind == "heat" || kind == "level" || kind == "eblock" || kind == "boat" || kind == "weather" || kind == "plan") pg.kind = kind;   // ganze Seite: Victron, Heizung, Wasserwaage, E-Block, Bootsinstrumente, Wetter; Grundriss
     if (pg.kind == "heat") pg.eisex = std::string(p["ex"] | "").substr(0, 96);   // Heizung: EisEx-Schalter
     pg.lrot = (uint8_t)((p["lrot"] | 0) & 3);   // Wasserwaage: Libelle und Fahrzeug drehen (je 90 Grad)
+    if (pg.kind == "plan") {   // Grundriss: Fahrzeug + Bereiche (Koordinaten 0..1000)
+      JsonObject pl = p["plan"];
+      std::string v = pl["v"] | "van";
+      pg.plan.v = (v == "mh" || v == "cv") ? v : "van";
+      pg.plan.l = constrain((int)(pl["l"] | 600), 300, 1500);
+      pg.plan.b = constrain((int)(pl["b"] | 205), 150, 300);
+      for (JsonObject z : pl["z"].as<JsonArray>()) {
+        if (pg.plan.z.size() >= 16) break;
+        PlanZone pz;
+        pz.n = std::string(z["n"] | "").substr(0, 32);
+        pz.x = constrain((int)(z["x"] | 0), 0, 990);
+        pz.y = constrain((int)(z["y"] | 0), 0, 990);
+        pz.w = constrain((int)(z["w"] | 100), 10, 1000 - pz.x);
+        pz.h = constrain((int)(z["h"] | 100), 10, 1000 - pz.y);
+        pg.plan.z.push_back(pz);
+      }
+    }
     for (JsonVariant h : p["hide"].as<JsonArray>()) {
       const char *k = h | "";
       if (*k && pg.hide.size() < 48) pg.hide.push_back(std::string(k).substr(0, 64));
@@ -120,6 +137,21 @@ static std::string serialize(const Layout &l) {
     if (!p.kind.empty()) po["kind"] = p.kind;
     if (p.lrot) po["lrot"] = p.lrot;
     if (!p.eisex.empty()) po["ex"] = p.eisex;
+    if (p.kind == "plan") {
+      JsonObject pl = po["plan"].to<JsonObject>();
+      pl["v"] = p.plan.v;
+      pl["l"] = p.plan.l;
+      pl["b"] = p.plan.b;
+      JsonArray za = pl["z"].to<JsonArray>();
+      for (auto &z : p.plan.z) {
+        JsonObject zo = za.add<JsonObject>();
+        zo["n"] = z.n;
+        zo["x"] = z.x;
+        zo["y"] = z.y;
+        zo["w"] = z.w;
+        zo["h"] = z.h;
+      }
+    }
     if (!p.hide.empty()) {
       JsonArray ha = po["hide"].to<JsonArray>();
       for (auto &h : p.hide) ha.add(h);

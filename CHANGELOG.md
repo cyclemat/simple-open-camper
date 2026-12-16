@@ -3,6 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.45 – in Arbeit
+
+**Neu**
+- Grundriss (Beta): neue Seitenart für Kastenwagen, Wohnmobil und Wohnwagen – das Fahrzeug von oben im Neon-Stil mit
+  Bereichen (Fahrerhaus, Sitzgruppe, Küche, Bad, Bett …), die Kacheln der Seite liegen darauf. Ein Bereich leuchtet in
+  der Lichtfarbe, sobald ein eingeschaltetes Licht darin liegt. Im Web-Editor: Fahrzeug, Länge/Breite und Aufteilung
+  wählen, Vorlage übernehmen, Bereiche verschieben, größer/kleiner ziehen, umbenennen und ergänzen (bis 16). Quer und
+  hochkant, auch in der Live-Ansicht. Am Panel noch nicht getestet.
+
 ## 0.2.44 – 2026-12-16
 
 **Neu**

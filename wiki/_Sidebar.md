@@ -28,6 +28,7 @@
   - [Bedienung](Anzeige)
   - [Startbild](Startbild)
   - [Symbole](Symbole)
+  - [Grundriss (Camper)](Grundriss)
 - **Geräte**
   - Satelliten:
     - [Bedienung und Überblick](Satelliten)

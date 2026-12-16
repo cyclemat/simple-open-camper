@@ -42,6 +42,7 @@ The whole interface then runs in portrait (600 × 1024).
 | Page | Content |
 |---|---|
 | [Splash screen and icons](EN-Splash-and-Icons) | picture at power-on (also your own), built-in and own tile icons |
+| [Floor plan](EN-Floor-Plan) | camper from above with areas, lights glow in their area *(Beta, from 0.2.45)* |
 
 ---
 
