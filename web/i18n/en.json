@@ -2403,5 +2403,11 @@
   "Bereich": "Area",
   "wxSrc": "",
   "wxQ": "",
-  "nbOn": ""
+  "nbOn": "",
+  "Wegfahr-Alarm (GPS): Licht an, sobald das Fahrzeug wegbewegt wird. Die Kacheln „Wegfahr-Alarm“ und „Wegfahr-Alarm scharf“ müssen dafür auf einer Seite liegen:": "Drive-away alarm (GPS): light on as soon as the vehicle is moved. The tiles “Drive-away alarm” and “Drive-away alarm armed” must be on a page:",
+  "Wegfahr-Alarm Licht": "Drive-away alarm light",
+  "Wegfahr-Alarm abends automatisch scharf, morgens aus:": "Arm the drive-away alarm in the evening, disarm in the morning:",
+  "Wegfahr-Alarm abends scharf": "Arm drive-away alarm in the evening",
+  "Wegfahr-Alarm morgens aus": "Disarm drive-away alarm in the morning",
+  "Wegfahr-Alarm scharf": "Drive-away alarm armed"
 }

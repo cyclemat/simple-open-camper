@@ -5,6 +5,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.46 – in Arbeit
 
+**Neu**
+- Regel-Vorlagen für den Wegfahr-Alarm (GPS): „Wegfahr-Alarm Licht“ (Licht 5 Minuten an, sobald das Fahrzeug
+  wegbewegt wird) sowie „abends scharf“ (22:00) / „morgens aus“ (07:00). Im Regel-Editor unter **Vorlagen**, sobald
+  das Panel einen GPS-Empfänger hat. Die Kacheln „Wegfahr-Alarm“ und „Wegfahr-Alarm scharf“ müssen auf einer Seite
+  liegen.
+
+**Verbessert**
+- GPS: Im Stand zeigte die Geschwindigkeit durch das normale Positions-Zittern 1–3 km/h. Solange das Fahrzeug steht,
+  wird bis 5 km/h jetzt 0 km/h angezeigt (Losfahren erkennt das Panel weiter ab 8 km/h).
+
 **Behoben**
 - Web-Editor: Bei GPS-Empfänger, Mobilfunk-Modem und Meshtastic sprangen Baudrate, Pins und Schnittstelle vor dem
   **Speichern** wieder auf den alten Wert zurück (der Abschnitt lädt sich alle paar Sekunden neu) – z. B. stand die

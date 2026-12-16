@@ -183,6 +183,9 @@ void on_rmc(char **f, int n) {
       } else {
         s.mv_since = 0;
       }
+      // Im Stand zittert die Position um einige Meter -> Modul meldet 1-3 km/h. Solange das Fahrzeug steht, bis
+      // 5 km/h als 0 anzeigen (losfahren erkennt die Faehrt-Logik oben trotzdem ab 8 km/h)
+      if (!s.moving && !isnan(kmh) && kmh < 5) s.kmh = 0;
     } else if (s.fix) {
       s.fix = false;
       s_ver++;
