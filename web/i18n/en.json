@@ -2418,5 +2418,7 @@
   "Mit Code lässt sich der Wegfahr-Alarm am Panel nur über einen Ziffernblock ausschalten (nach 5 falschen Versuchen gesperrt). Hier im Webinterface, in der App und in Regeln geht es ohne Code. Das Panel speichert nur eine Prüfsumme, nicht den Code selbst.": "With a code, the drive-away alarm can only be switched off at the panel via a number pad (locked after 5 wrong attempts). Here in the web interface, in the app and in rules no code is needed. The panel only stores a checksum, not the code itself.",
   "Code gespeichert.": "Code saved.",
   "Code entfernt.": "Code removed.",
-  "Der Code muss 4 bis 8 Ziffern haben": "The code must have 4 to 8 digits"
+  "Der Code muss 4 bis 8 Ziffern haben": "The code must have 4 to 8 digits",
+  "Zeigt statt der Kacheln das Wetter: jetzt (Temperatur, Wetterlage, Wind, Luftfeuchte, Sonne) und die nächsten Tage. Einrichten unter Einstellungen → Fahrzeug → Wetter.": "Shows the weather instead of tiles: now (temperature, conditions, wind, humidity, sun) and the next days. Set up under Settings → Vehicle → Weather.",
+  "Wetter (Internet)": "Weather (internet)"
 }

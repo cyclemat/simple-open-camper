@@ -1,6 +1,6 @@
 # 🌦️ Wetter
 
-**Einstellungen → Fahrzeug → Wetter** (Editor: Reiter Fahrzeug) · Stand: *Beta, am Gerät ungetestet* · Anbindung:
+**Einstellungen → Fahrzeug → Wetter** (Editor: Reiter Fahrzeug) · Stand: *getestet* · Anbindung:
 Internet (Open-Meteo) · seit 0.2.44
 
 Das Panel holt das Wetter für den Standort aus dem Internet und zeigt es als **ganze Seite „Wetter“** – jetzt und für

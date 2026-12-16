@@ -15,6 +15,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   wird nur eine Prüfsumme. Webinterface, App und Regeln brauchen keinen Code.
 
 **Verbessert**
+- Wetter (Open-Meteo) ist nicht mehr Beta – am Panel getestet, läuft.
 - GPS: Im Stand zeigte die Geschwindigkeit durch das normale Positions-Zittern 1–3 km/h. Solange das Fahrzeug steht,
   wird bis 5 km/h jetzt 0 km/h angezeigt (Losfahren erkennt das Panel weiter ab 8 km/h).
 

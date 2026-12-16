@@ -1,5 +1,5 @@
 // Wetter vom Internet (Open-Meteo, https://open-meteo.com – Daten CC BY 4.0, kostenlos ohne Konto/Schluessel fuer
-// nicht-kommerzielle Nutzung; nur die offene HTTP-Schnittstelle, kein fremder Code). BETA. Anlass: Issue #20.
+// nicht-kommerzielle Nutzung; nur die offene HTTP-Schnittstelle, kein fremder Code). Am Panel getestet (12/2026). Anlass: Issue #20.
 //
 // Standort: vom GPS-Empfaenger (gps.h), sonst von Hand (Breite/Laenge, im Webeditor auch per Ortssuche – die Suche
 // laeuft im Browser, das Panel bekommt nur die Koordinaten). Vor dem Senden auf 2 Nachkommastellen gerundet (~1 km).

@@ -1,6 +1,6 @@
 # 🌦️ Weather
 
-**Settings → Vehicle → Weather** (editor: tab Vehicle) · Status: *beta, untested on a device* · Connection:
+**Settings → Vehicle → Weather** (editor: tab Vehicle) · Status: *tested* · Connection:
 internet (Open-Meteo) · since 0.2.44
 
 The panel fetches the weather for its location from the internet and shows it as a **full page "Weather"** – now and
