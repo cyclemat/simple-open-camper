@@ -76,6 +76,12 @@ Am Panel erscheinen unter **„Alarmanlage“** in der Geräteliste:
 Statt einzelner Kacheln kann eine Seite die ganze Alarmanlage zeigen: im Web-Editor die Seite antippen →
 **Inhalt der Seite → Ganze Seite: Alarmanlage**, dann **Speichern**.
 
+| Scharf schalten (Verlassen-Zeit) | Alarm |
+|---|---|
+| ![Alarm-Seite: Scharf in 25 s](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/alarm_seite_scharf.png) | ![Alarm-Seite: ALARM Dachluke](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/alarm_seite_alarm.png) |
+
+*Vorschau aus dem Web-Editor mit Beispieldaten – am Panel sieht die Seite genauso aus.*
+
 - **Großer Zustand:** *Aus*, *Scharf in 25 s* (Bernstein), *Scharf* (Blau, mit Modus), *Ausschalten in 20 s* beim
   Betreten oder **ALARM** in Rot mit dem auslösenden Melder. Darunter Gasalarm, Alarmspeicher und Hinweise (z. B. wenn
   der Wegfahr-Alarm nicht scharf werden konnte).
@@ -99,6 +105,67 @@ Anlage trotzdem scharf und zeigt den Hinweis im Zustand.
 Für den ESP32 gibt es einfache Gassensoren (MQ-2/MQ-5/MQ-6 für Flüssiggas, MQ-7 bzw. ZE07-CO für Kohlenmonoxid), die sind
 aber nicht geprüft und driften. Besser: ein **geprüfter Melder** (EN 50194 für Gas, EN 50291 für CO) mit eigener Sirene und
 **Schaltausgang** (an einen Kontakt am Kabel bzw. Satelliten) oder ein **Zigbee-Gas-/CO-Melder** (z. B. Heiman).
+
+## Beispiel: Kastenwagen einrichten
+
+So könnte eine typische Einrichtung aussehen (Namen frei wählbar):
+
+| Melder | Art | Abwesend | Nacht | Verzögert |
+|---|---|---|---|---|
+| Schiebetür (Zigbee-Kontakt) | Tür | ✔ | ✔ | ✔ |
+| Fahrertür, Beifahrertür (Zigbee-Kontakt) | Tür | ✔ | ✔ | – |
+| Dachluke, Fenster hinten (Zigbee-Kontakt) | Fenster | ✔ | ✔ | – |
+| Bewegungsmelder Wohnraum | Bewegung | ✔ | – | – |
+| Erschütterung am Fahrradträger | Erschütterung | ✔ | – | – |
+| Gasmelder am Boden | Gas | immer | immer | – |
+| Wegfahr-Alarm (GPS) | Wegfahr-Alarm | ✔ | ✔ | – |
+
+Ausgänge: **Sirene außen** = Relais am Kabel mit 12-V-Sirene im Motorraum, **Sirene innen** = Zigbee-Sirene,
+**Licht** = Außenleuchte und Innenlicht. Code einrichten, ntfy für Nachrichten aufs Handy, fertig.
+
+**Ablauf:** Beim Gehen **Abwesend** antippen → 30 s Zeit zum Aussteigen über die Schiebetür. Zurück: Schiebetür auf →
+Ziffernblock erscheint, 30 s für den Code. Nachts **Nacht** – der Bewegungsmelder im Wohnraum bleibt aus, Türen und
+Fenster lösen sofort aus.
+
+## Passende Hardware
+
+Alles, was das Panel ohnehin einbinden kann, geht – hier ein paar bewährte Arten:
+
+| Zweck | Beispiele | Hinweis |
+|---|---|---|
+| Tür-/Fensterkontakt | Zigbee-Kontakte (Aqara, Sonoff SNZB-04, IKEA PARASOLL), Reedkontakt am Kabel | Zigbee: klein, Batterie hält Jahre |
+| Bewegung | Zigbee-Bewegungsmelder (Aqara, Sonoff SNZB-03), PIR mit Schaltausgang am Kabel | im Fahrzeug nicht auf Fenster richten (Sonne) |
+| Erschütterung | Aqara-Vibrationssensor, Erschütterungsmelder mit Kontakt | für Fahrradträger, Heckbox, Klappen |
+| Sirene außen | 12-V-Sirene (z. B. Piezo, 110–120 dB) an einem Relais | siehe „Sirene anschließen“ |
+| Sirene innen | Zigbee-Sirene (z. B. Heiman), kleiner 12-V-Summer am Relais | |
+| Gas / CO | geprüfter Melder mit Schaltausgang, Zigbee-Gasmelder | siehe „Welche Gasmelder?“ |
+| Wegfahr-Alarm | GPS-Empfänger NEO-6M/7M/M8N | siehe [GPS-Empfänger](Fahrzeug-GPS) |
+
+## Sirene anschließen
+
+Eine 12-V-Sirene schaltet man über ein **Relais** – am [Panel per Kabel](Sensoren) („Schalter am Kabel“), an einem
+[Satelliten](Satelliten-Anschliessen) mit Relais oder über eine schaltbare Zigbee-/Shelly-Steckdose bzw. ein
+Zigbee-Relais.
+
+- **+12 V** über eine **eigene Sicherung** (z. B. 3–5 A, je nach Sirene) an den Relais-Kontakt **COM**, **NO**
+  (Schließer) an **+** der Sirene, **−** der Sirene an Masse.
+- Nie die Sirene direkt an einen ESP32-Pin hängen – nur über Relais oder MOSFET-Modul.
+- Die Sirene außen möglichst geschützt verbauen (Motorraum, Radkasten mit Abdeckung) und die Leitung nicht offen führen –
+  eine Sabotage-Überwachung gibt es noch nicht.
+- Mit **Testen (3 s)** in den Einstellungen prüfen. Achtung: laut – vorher Bescheid sagen 😉
+
+## Fehlersuche
+
+| Problem | Lösung |
+|---|---|
+| **Scharf schalten geht nicht** | Das Panel nennt den Melder, der noch offen oder aktiv ist (z. B. Dachluke). Schließen oder den Melder für diesen Modus abwählen. Die ganze Seite zeigt offene Melder oben. |
+| Melder steht immer auf **offen/aktiv** | Unter **Löst aus bei** von *automatisch* auf *an* bzw. *aus* umstellen – manche Kontakte melden umgekehrt. |
+| Melder zeigt **kein Signal** | Gerät nicht erreichbar (Batterie, Funk, Satellit aus). Solange es so bleibt, löst es nicht aus. |
+| **Wegfahr-Alarm** zeigt *Wegbewegt*, obwohl der Wagen steht | Der Wegfahr-Alarm vergleicht mit der Position beim Scharfschalten. Einmal aus- und wieder scharf schalten; bei schlechtem Empfang (Halle, Tiefgarage) den Radius größer stellen. |
+| **Sirene geht nicht** | **Testen (3 s)** drücken. Schaltet das Relais, aber die Sirene bleibt stumm: Sicherung und Verkabelung prüfen. |
+| **Code vergessen** | Im Webinterface unter **Einstellungen → Alarmanlage** den Code entfernen oder neu vergeben (das Webinterface hat ein eigenes Passwort). |
+| Ziffernblock **gesperrt** | Nach 5 falschen Codes 1, 2, 4, 8 bzw. 15 Minuten warten – oder im Webinterface ausschalten. |
+| Alles prüfen | Serieller Befehl `alarm` zeigt Zustand, Melder und Ausgänge. |
 
 ## Grenzen (Beta)
 

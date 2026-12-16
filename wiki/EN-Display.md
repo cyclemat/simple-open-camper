@@ -33,7 +33,8 @@ The whole interface then runs in portrait (600 × 1024).
 - The **touch** is rotated along with the image.
 - **Full pages** have their own portrait layout: Victron overview (from 0.2.43), weather, **level** (top view and
   bubble stacked), **heating** (room, boiler, energy stacked), **E-block** (switches and values two per row) and
-  **boat instruments** (wind rose on top, cards below) – from 0.2.44 *(Beta)*.
+  **boat instruments** (wind rose on top, cards below) – from 0.2.44 *(Beta)*; from 0.2.46 also the [alarm system](EN-Alarm-System)
+  (state and buttons on top, sensors below) *(Beta)*.
 - *Beta:* not yet tested on real hardware. Feedback (does the portrait layout look good?) is welcome via an
   [issue](https://github.com/cyclemat/simple-open-camper/issues).
 
