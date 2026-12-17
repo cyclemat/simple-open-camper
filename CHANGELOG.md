@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.49 – in Arbeit
+## 0.2.49 – 2026-12-17
 
 **Behoben**
 - **Kopfleiste: letzter Reiter abgeschnitten** (Issue #22): Die Seiten-Reiter hatten eine feste Breite – im Hochformat
