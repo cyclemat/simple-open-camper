@@ -66,7 +66,6 @@ Each menu item has a page with its operation and the list of supported devices; 
 - **Display**
   - [Operation](EN-Display)
   - [Splash screen and icons](EN-Splash-and-Icons)
-  - [Scrolling text](EN-Scrolling-Text)
 - **Devices**
   - Satellites:
     - [Operation and overview](EN-Satellites)

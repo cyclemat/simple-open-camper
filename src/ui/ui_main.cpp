@@ -42,7 +42,6 @@
 #include "ui_weatherpage.h"   // WITH_WEATHERPAGE: Seite "Wetter"
 #include "ui_alarmpage.h"     // WITH_ALARMPAGE: Seite "Alarmanlage"
 #include "ui_planpage.h"   // WITH_PLANPAGE: Seite "Grundriss"
-#include "ui_ticker.h"     // WITH_TICKER_UI: Lauftext-Kacheln
 #include "../pt_ext.h"      // Wegfahr-Alarm, Alarmanlage: Ausschalten mit Code
 #include "ui_boatpage.h"      // WITH_BOATPAGE: Seite "Bootsinstrumente" (NMEA-2000-Firmware)
 // Victron-Edition: kein Zigbee-Text im Programm (Funktion dort nicht eingebaut)
@@ -929,9 +928,6 @@ static void create_icon_tile(const Tile &t, bool value) {
 #endif   // !UI_ROUND
 
 static void create_tile(const Tile &t) {
-#if WITH_TICKER_UI
-  if (ui_ticker_tile(s_content, t)) return;   // Lauftext (eigene Kachel, laeuft per LVGL-Animation)
-#endif
 #if !UI_ROUND
   if (t.style == "icon" || t.style == "value") {   // "nur Symbol" / "nur Wert" fuer jede Kachel (Licht, Satellit, Gas …)
     create_icon_tile(t, t.style == "value");
@@ -1095,9 +1091,6 @@ static void tiles_update(bool force) {
   }
 #if WITH_PLANPAGE
   ui_planpage_update(force);   // Grundriss: Bereiche mit eingeschaltetem Licht leuchten lassen
-#endif
-#if WITH_TICKER_UI
-  ui_ticker_update(force);     // Lauftexte: neuer Text (Regel) oder geaenderte Einstellung
 #endif
 }
 
@@ -2162,9 +2155,6 @@ void ui_main_rebuild() {
 #if WITH_PLANPAGE
   ui_planpage_forget();
 #endif
-#if WITH_TICKER_UI
-  ui_ticker_forget();
-#endif
 
   const Page &pg = s_lay.pages[s_page];
   const lv_img_dsc_t *dsc = pg.bg ? bg_get(pg.id) : nullptr;
@@ -2336,17 +2326,6 @@ bool ui_tile_model(const std::string &key, TileModel &m) {
   m = TileModel();
   auto nm = s_lay.names.find(key);
   std::string own = nm != s_lay.names.end() ? nm->second : std::string();
-#if WITH_TICKER
-  if (ticker_is_key(key)) {   // Lauftext: Live-Ansicht/App zeigen den aktuellen Text, Zusatzdisplays als Wert
-    Ticker tk;
-    if (!ticker_get(key, tk)) return false;
-    m.name = !own.empty() ? own : tk.name;
-    m.value = tk.shown();
-    m.accent = tk.color;
-    m.icon = tk.icon.empty() ? std::string() : std::string(icon_any(tk.icon.c_str()));
-    return true;
-  }
-#endif
   if (panelsat_is_point_key(key)) {
     SatPoint p;
     bool found = panelsat_point_get(key, p);

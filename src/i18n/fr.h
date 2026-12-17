@@ -3449,9 +3449,4 @@
 {"Mit dem Standort vom Handy gibt es keinen Wegfahr-Alarm (das Handy ist meist nicht im Fahrzeug)", "Pas d’alarme de déplacement avec la position du téléphone (le téléphone n’est généralement pas dans le véhicule)"},  // GPS-Quelle Handy (gps.cpp)
 {"Ungültiger Standort", "Position invalide"},  // GPS-Quelle Handy (gps.cpp)
 {"Am Panel ist ein GPS-Modul bzw. Meshtastic als Quelle eingestellt – der Standort vom Handy wird nicht gebraucht", "Le panneau utilise un module GPS ou Meshtastic comme source – la position du téléphone n’est pas nécessaire"},  // GPS-Quelle Handy (gps.cpp)
-{"Höchstens 8 Lauftexte.", "8 textes défilants au maximum."},  // Lauftext (ticker.cpp)
-{"Lauftext", "Texte défilant"},  // Lauftext (ticker.cpp)
-{"Willkommen an Bord!", "Bienvenue à bord !"},  // Lauftext (ticker.cpp)
-{"Lauftext nicht gefunden", "Texte défilant introuvable"},  // Lauftext (ticker.cpp)
-{"Speichern ging nicht", "Échec de l’enregistrement"},  // Lauftext (ticker.cpp)
 // clang-format on

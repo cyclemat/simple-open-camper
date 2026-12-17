@@ -45,7 +45,6 @@ Die ganze Oberfläche läuft dann im Hochformat (600 × 1024).
 | [Startbild](Startbild) | Bild beim Einschalten, eigenes Bild hochladen |
 | [Symbole](Symbole) | eingebaute und eigene Symbole für Kacheln |
 | [Grundriss](Grundriss) | Camper von oben mit Bereichen, Lichter leuchten im Bereich *(Beta, ab 0.2.45)* |
-| [Lauftext](Lauftext) | eigener Text, der durch eine Kachel läuft, steht oder blinkt – auch per Regel *(Beta, ab 0.2.50)* |
 
 ---
 

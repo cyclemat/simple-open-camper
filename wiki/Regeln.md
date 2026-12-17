@@ -84,11 +84,10 @@ unten. Am Ende **Speichern** (oben rechts im Editor) – erst dann übernimmt da
 | **Meldung auf dem Panel** | Hinweis auf dem Bildschirm |
 | **Nachricht aufs Handy** (Titel, Text, Wichtigkeit) | Push-Nachricht über ntfy – siehe unten |
 | **Meshtastic-Nachricht an** … (Text) | Nachricht übers LoRa-Mesh, ohne Internet – siehe [Meshtastic](Meshtastic) *(Beta)* |
-| **Lauftext setzen** … **auf** … (Text) | Text einer Lauftext-Kachel ändern (leer = zurück zum eingestellten) – siehe [Lauftext](Lauftext) *(Beta, ab 0.2.50)* |
 | **Ton abspielen** (Gong / Piep / Alarm oder Ansage) | nur P4 mit Lautsprecher, siehe [Ton & Musik](Ton-und-Musik) |
 | **Musik** abspielen / Pause / weiter / Lautstärke | nur P4 mit Lautsprecher |
 
-**Werte im Text:** In „Meldung auf dem Panel“, „Nachricht aufs Handy“, „Meshtastic-Nachricht“ und „Lauftext setzen“ wird
+**Werte im Text:** In „Meldung auf dem Panel“, „Nachricht aufs Handy“ und „Meshtastic-Nachricht“ wird
 `{Name einer Kachel}` durch ihren aktuellen Wert ersetzt, z. B. `Akku {Bordbatterie}` → „Akku 18 %“. Seit 0.2.36 außerdem:
 
 | Platzhalter | wird zu |
