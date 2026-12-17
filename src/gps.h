@@ -10,6 +10,8 @@
 //     GPS-Position (Standort im Zustandstext), Faehrt, Wegfahr-Alarm, Schalter "Wegfahr-Alarm scharf", Abstand
 //   - Wegfahr-Alarm: scharf geschaltet merkt er sich den Standort; ist das Fahrzeug 10 s lang weiter als der Radius weg,
 //     gibt es Meldung, Ton und (falls eingerichtet) eine Nachricht aufs Handy (notify.h).
+// Quelle (ab 0.2.48, Beta): statt eines Moduls am Kabel kann die Position vom Meshtastic-Geraet kommen (meshtastic.h,
+// GPS im Meshtastic-Geraet). Dann kein Task und kein UART: gps_loop() uebernimmt die Position jede Sekunde.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -25,8 +27,12 @@
 
 #define GPS_SAT_ID "GPS"
 
+#define GPS_SRC_UART 0   // GPS-Modul am Kabel
+#define GPS_SRC_MESH 1   // GPS im Meshtastic-Geraet
+
 struct GpsCfg {
   bool on = false;
+  uint8_t src = GPS_SRC_UART;
   int8_t uart = 1;
   int8_t rx = -1, tx = -1;     // RX = TX-Ausgang des Moduls; TX (Panel -> Modul) nur fuer Modulkennung/Galileo, -1 = keiner
   uint32_t baud = 0;           // 0 = automatisch (9600, 38400, 115200, 57600, 4800)

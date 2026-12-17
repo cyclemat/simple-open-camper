@@ -213,7 +213,7 @@ std::string nbus_set(const NbusCfg &in) {
       if (!serport_ext_ok(c.uart)) return tr("Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten");
       c.rx = -1;   // Pins hängen am Baustein
     } else {
-      if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
+      if (!serport_pin_uart_ok(c.uart, SOC_UART_HP_NUM) || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
       if (!GPIO_IS_VALID_GPIO(c.rx)) return tr("Diesen Pin gibt es nicht");
     }
     {

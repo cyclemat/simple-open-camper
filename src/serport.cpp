@@ -3,6 +3,12 @@
 #include <HardwareSerial.h>
 #include <mutex>
 #include "i18n/i18n.h"
+#if WITH_SOFTUART
+#include "driver/rmt_rx.h"
+#include "driver/rmt_tx.h"
+#include "driver/gpio.h"
+#include "esp_heap_caps.h"
+#endif
 
 namespace {
 class HwPort : public SerPort {
@@ -194,9 +200,313 @@ class ScPort : public SerPort {
   }
 };
 #endif
+
+#if WITH_SOFTUART
+// ---------------------------------------------------------------- Software-UART ueber RMT
+// Empfang: der RMT-Kanal misst die Dauer jedes Pegels (1 MHz = 1 µs je Takt). Im Ping-Pong-Betrieb (en_partial_rx)
+// meldet der Treiber die Messwerte stueckweise; der Rueckruf (Interrupt) zerlegt sie gleich in Bits/Bytes und legt die
+// Bytes in den Ringpuffer. Ende eines Empfangs = Leitung laenger als 12 Bit-Zeiten in Ruhe (high) -> sofort neu starten.
+// Senden: jedes Byte wird zu 5 RMT-Symbolen (10 Bit: Start, 8 Daten LSB zuerst, Stopp), write() wartet bis gesendet.
+
+const uint32_t SU_RES_HZ = 1000000;   // 1 µs je Takt (laengster Pegel 32767 µs -> reicht bis 1000 Baud)
+const size_t SU_RX_SYMS = 48;         // Speicher je Kanal (SOC_RMT_MEM_WORDS_PER_CHANNEL)
+
+struct SoftStat {   // fuer den Befehl "softuart" (bleibt nach dem Schliessen stehen)
+  bool open = false;
+  int8_t rx = -1, tx = -1;
+  uint32_t baud = 0, bytes_in = 0, bytes_out = 0, frame_err = 0, overflow = 0, restarts = 0;
+  std::string err;
+};
+SoftStat s_soft[SOFTUART_MAX];
+bool s_soft_busy[SOFTUART_MAX];
+
+class SoftPort : public SerPort {
+  int slot_;
+  int rx_, tx_;
+  uint32_t baud_ = 9600;
+  uint32_t bit_x16_ = 0;   // Bit-Dauer in 1/16 µs
+  rmt_channel_handle_t rxc_ = nullptr, txc_ = nullptr;
+  rmt_encoder_handle_t enc_ = nullptr;
+  rmt_symbol_word_t *rxbuf_ = nullptr;
+  rmt_receive_config_t rcfg_ = {};
+  volatile bool rx_run_ = false;
+  // Ringpuffer: der Interrupt schreibt (head), das Modul liest (tail)
+  uint8_t *buf_ = nullptr;
+  size_t cap_ = 0;
+  volatile size_t head_ = 0, tail_ = 0;
+  // Zerleger (nur im Interrupt bzw. bei gestopptem Empfang benutzt)
+  bool in_frame_ = false;
+  uint8_t bitpos_ = 0, byte_ = 0;
+
+  void push(uint8_t c) {
+    size_t h = head_, n = (h + 1) % cap_;
+    if (n == tail_) {
+      s_soft[slot_].overflow++;
+      return;
+    }
+    buf_[h] = c;
+    head_ = n;
+    s_soft[slot_].bytes_in++;
+  }
+  // n Bit-Zeiten mit Pegel lv; n < 0 = Leitung bleibt so (Ende des Empfangs)
+  void bits(int lv, int n) {
+    bool forever = n < 0;
+    if (forever) n = 11;
+    while (n > 0) {
+      if (!in_frame_) {
+        if (lv) return;   // Ruhe (high)
+        in_frame_ = true;   // Startbit
+        bitpos_ = 1;
+        byte_ = 0;
+        n--;
+      } else if (bitpos_ <= 8) {
+        int k = 9 - bitpos_;
+        if (k > n) k = n;
+        if (lv)
+          for (int i = 0; i < k; i++) byte_ |= (uint8_t)(1u << (bitpos_ - 1 + i));
+        bitpos_ += k;
+        n -= k;
+      } else {   // Stoppbit
+        in_frame_ = false;
+        if (lv) {
+          push(byte_);
+          n--;
+        } else {
+          s_soft[slot_].frame_err++;   // kein Stoppbit: verwerfen, low gilt als neues Startbit
+        }
+      }
+    }
+    if (forever) in_frame_ = false;
+  }
+  void level(int lv, uint32_t dur) {
+    if (!dur) {
+      bits(lv, -1);
+      return;
+    }
+    int n = (int)((dur * 32 + bit_x16_) / (2 * bit_x16_));   // auf ganze Bits gerundet
+    if (n > 0) bits(lv, n);
+  }
+  static bool on_rx(rmt_channel_handle_t ch, const rmt_rx_done_event_data_t *e, void *ctx) {
+    SoftPort *p = (SoftPort *)ctx;
+    for (size_t i = 0; i < e->num_symbols; i++) {
+      const rmt_symbol_word_t &s = e->received_symbols[i];
+      p->level(s.level0, s.duration0);
+      if (!s.duration0) break;
+      p->level(s.level1, s.duration1);
+      if (!s.duration1) break;
+    }
+    if (e->flags.is_last) {
+      p->in_frame_ = false;
+      p->rx_run_ = rmt_receive(ch, p->rxbuf_, SU_RX_SYMS * sizeof(rmt_symbol_word_t), &p->rcfg_) == ESP_OK;
+    }
+    return false;
+  }
+  void timing() {
+    bit_x16_ = (16u * SU_RES_HZ + baud_ / 2) / baud_;
+    rcfg_ = {};
+    rcfg_.signal_range_min_ns = 1000;                                       // Stoerspitzen unter 1 µs
+    uint64_t idle = 12ull * 1000000000ull / baud_;                          // 12 Bit Ruhe = Ende
+    if (idle > 32000000ull) idle = 32000000ull;
+    rcfg_.signal_range_max_ns = (uint32_t)idle;
+    rcfg_.flags.en_partial_rx = 1;
+  }
+  void rx_start() {
+    if (!rxc_ || rx_run_) return;
+    in_frame_ = false;
+    rx_run_ = rmt_receive(rxc_, rxbuf_, SU_RX_SYMS * sizeof(rmt_symbol_word_t), &rcfg_) == ESP_OK;
+    if (rx_run_) s_soft[slot_].restarts++;
+  }
+
+ public:
+  bool ok = false;
+  std::string err;
+
+  SoftPort(int slot, int rx, int tx, uint32_t baud, size_t rxbuf) : slot_(slot), rx_(rx), tx_(tx), baud_(baud ? baud : 9600) {
+    timing();
+    SoftStat &st = s_soft[slot_];
+    st = SoftStat();
+    st.rx = (int8_t)rx;
+    st.tx = (int8_t)tx;
+    st.baud = baud_;
+    if (rx >= 0) {
+      cap_ = rxbuf < 64 ? 64 : rxbuf;
+      buf_ = (uint8_t *)heap_caps_malloc(cap_, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+      if (!buf_) buf_ = (uint8_t *)malloc(cap_);
+      rxbuf_ = (rmt_symbol_word_t *)heap_caps_malloc(SU_RX_SYMS * sizeof(rmt_symbol_word_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+      if (!buf_ || !rxbuf_) {
+        err = tr("Zu wenig Speicher");
+        return;
+      }
+      rmt_rx_channel_config_t c = {};
+      c.gpio_num = (gpio_num_t)rx;
+      c.clk_src = RMT_CLK_SRC_DEFAULT;
+      c.resolution_hz = SU_RES_HZ;
+      c.mem_block_symbols = SU_RX_SYMS;
+      if (rmt_new_rx_channel(&c, &rxc_) != ESP_OK) {
+        rxc_ = nullptr;
+        err = tr("Kein freier RMT-Kanal für den Software-UART");
+        return;
+      }
+      gpio_pullup_en((gpio_num_t)rx);   // offene Leitung = Ruhe statt Rauschen
+      rmt_rx_event_callbacks_t cb = {};
+      cb.on_recv_done = on_rx;
+      rmt_rx_register_event_callbacks(rxc_, &cb, this);
+      rmt_enable(rxc_);
+      rx_start();
+    }
+    if (tx >= 0) {
+      rmt_tx_channel_config_t c = {};
+      c.gpio_num = (gpio_num_t)tx;
+      c.clk_src = RMT_CLK_SRC_DEFAULT;
+      c.resolution_hz = SU_RES_HZ;
+      c.mem_block_symbols = 48;
+      c.trans_queue_depth = 2;
+      rmt_copy_encoder_config_t ec = {};
+      if (rmt_new_tx_channel(&c, &txc_) != ESP_OK) {
+        txc_ = nullptr;
+        err = tr("Kein freier RMT-Kanal für den Software-UART");
+        return;
+      }
+      if (rmt_new_copy_encoder(&ec, &enc_) != ESP_OK) {
+        enc_ = nullptr;
+        err = tr("Zu wenig Speicher");
+        return;
+      }
+      rmt_enable(txc_);
+      // Leitung auf Ruhe (high) bringen: ein Symbol high, danach bleibt der Pegel high (eot_level)
+      rmt_symbol_word_t idle = {};
+      idle.level0 = 1;
+      idle.duration0 = 100;
+      idle.level1 = 1;
+      idle.duration1 = 100;
+      rmt_transmit_config_t tc = {};
+      tc.flags.eot_level = 1;
+      rmt_transmit(txc_, enc_, &idle, sizeof(idle), &tc);
+      rmt_tx_wait_all_done(txc_, 50);
+    }
+    ok = true;
+    st.open = true;
+  }
+  ~SoftPort() override {
+    if (rxc_) {
+      rmt_disable(rxc_);
+      rmt_del_channel(rxc_);
+    }
+    if (txc_) {
+      rmt_tx_wait_all_done(txc_, 200);
+      rmt_disable(txc_);
+      rmt_del_channel(txc_);
+    }
+    if (enc_) rmt_del_encoder(enc_);
+    if (rx_ >= 0) gpio_pullup_dis((gpio_num_t)rx_);
+    heap_caps_free(rxbuf_);
+    heap_caps_free(buf_);
+    s_soft[slot_].open = false;
+    s_soft_busy[slot_] = false;
+  }
+  int available() override {
+    if (!rx_run_) rx_start();   // falls der Neustart im Interrupt nicht ging
+    if (!cap_) return 0;
+    return (int)((head_ + cap_ - tail_) % cap_);
+  }
+  int read() override {
+    if (!cap_ || tail_ == head_) {
+      if (!rx_run_) rx_start();
+      return -1;
+    }
+    uint8_t c = buf_[tail_];
+    tail_ = (tail_ + 1) % cap_;
+    return c;
+  }
+  int peek() override { return (!cap_ || tail_ == head_) ? -1 : buf_[tail_]; }
+  size_t write(const uint8_t *d, size_t n) override {
+    if (!txc_ || !enc_ || !n) return 0;
+    const size_t CH = 32;   // Bytes je Sendeauftrag
+    rmt_symbol_word_t *sym = (rmt_symbol_word_t *)malloc(CH * 5 * sizeof(rmt_symbol_word_t));
+    if (!sym) return 0;
+    rmt_transmit_config_t tc = {};
+    tc.flags.eot_level = 1;
+    size_t done = 0;
+    while (done < n) {
+      size_t k = n - done;
+      if (k > CH) k = CH;
+      for (size_t j = 0; j < k; j++) {
+        uint16_t frame = (uint16_t)(0x200 | ((uint16_t)d[done + j] << 1));   // Start 0, 8 Daten, Stopp 1
+        uint32_t t0 = 0;
+        for (int b = 0; b < 10; b += 2) {
+          // Bitgrenzen auf ganze µs gerundet, Fehler laeuft nicht auf
+          uint32_t t1 = ((uint32_t)(b + 1) * bit_x16_ + 8) / 16, t2 = ((uint32_t)(b + 2) * bit_x16_ + 8) / 16;
+          rmt_symbol_word_t &s = sym[j * 5 + b / 2];
+          s.level0 = (frame >> b) & 1;
+          s.duration0 = t1 - t0;
+          s.level1 = (frame >> (b + 1)) & 1;
+          s.duration1 = t2 - t1;
+          t0 = t2;
+        }
+      }
+      if (rmt_transmit(txc_, enc_, sym, k * 5 * sizeof(rmt_symbol_word_t), &tc) != ESP_OK) break;
+      int ms = (int)(k * 10 * 1000 / baud_) + 50;
+      if (rmt_tx_wait_all_done(txc_, ms) != ESP_OK) break;   // Puffer erst nach dem Senden freigeben
+      done += k;
+    }
+    free(sym);
+    s_soft[slot_].bytes_out += done;
+    return done;
+  }
+  void flush() override {
+    if (txc_) rmt_tx_wait_all_done(txc_, 300);
+  }
+  void setBaud(uint32_t baud) override {
+    if (!baud || baud == baud_) return;
+    baud_ = baud;
+    s_soft[slot_].baud = baud;
+    if (rxc_) {
+      rmt_disable(rxc_);
+      rx_run_ = false;
+    }
+    timing();
+    head_ = tail_ = 0;
+    if (rxc_) {
+      rmt_enable(rxc_);
+      rx_start();
+    }
+  }
+  int slot() const { return slot_; }
+};
+#endif
 }  // namespace
 
 SerPort *serport_open(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err) {
+  if (serport_is_soft(uart)) {
+#if WITH_SOFTUART
+    int slot = uart - SERPORT_SOFT;
+    if (baud > SERPORT_SOFT_MAX_BAUD) {
+      if (err) *err = serport_baud_err(uart);
+      return nullptr;
+    }
+    if (rx < 0 && tx < 0) {
+      if (err) *err = tr("RX-Pin einstellen");
+      return nullptr;
+    }
+    if (s_soft_busy[slot]) {
+      if (err) *err = tr("Dieser Software-UART ist schon belegt");
+      return nullptr;
+    }
+    s_soft_busy[slot] = true;
+    SoftPort *p = new SoftPort(slot, rx, tx, baud, rxbuf);
+    if (!p->ok) {
+      std::string e = p->err;
+      s_soft[slot].err = e;
+      delete p;   // gibt auch den Platz frei
+      if (err) *err = e;
+      return nullptr;
+    }
+    return p;
+#else
+    if (err) *err = tr("Ungültige Schnittstelle");
+    return nullptr;
+#endif
+  }
   if (!serport_is_ext(uart)) {
     if (uart < 0 || uart >= SOC_UART_HP_NUM) {
       if (err) *err = tr("Ungültige Schnittstelle");
@@ -222,6 +532,7 @@ SerPort *serport_open(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std
 }
 
 bool serport_ext_ok(int uart) {
+  if (serport_is_soft(uart)) return serport_soft_ok(uart);
 #if WITH_SC16
   if (uart < SERPORT_EXT || uart >= SERPORT_EXT + 2 * SC16_MAX) return false;
   uint8_t a = 0;
@@ -235,7 +546,9 @@ bool serport_ext_ok(int uart) {
 
 std::string serport_name(int uart) {
   std::string s = "UART" + std::to_string(uart);
-  if (serport_is_ext(uart)) {
+  if (serport_is_soft(uart)) {
+    s += " (" + std::string(tr("Software-UART")) + " " + std::to_string(uart - SERPORT_SOFT + 1) + ")";
+  } else if (serport_is_ext(uart)) {
     int n = uart - SERPORT_EXT;
     s += " (SC16IS752 " + std::to_string(n / 2 + 1) + ", " + tr("Kanal") + " " + (n % 2 ? "B" : "A") + ")";
   }
@@ -253,7 +566,34 @@ std::vector<int> serport_ext_list() {
     v.push_back(SERPORT_EXT + 2 * c + 1);
   }
 #endif
+#if WITH_SOFTUART
+  for (int k = 0; k < SOFTUART_MAX; k++) v.push_back(SERPORT_SOFT + k);
+#endif
   return v;
+}
+
+std::string serport_baud_err(int uart) {
+  if (serport_is_soft(uart)) return tr("Für diese Geschwindigkeit ist der Software-UART zu langsam (bis 19200 Baud)");
+  return tr("Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)");
+}
+
+void softuart_debug() {
+#if WITH_SOFTUART
+  log_printf("Software-UARTs (RMT, UART %d..%d, bis %d Baud):\n", SERPORT_SOFT, SERPORT_LAST, SERPORT_SOFT_MAX_BAUD);
+  for (int k = 0; k < SOFTUART_MAX; k++) {
+    const SoftStat &st = s_soft[k];
+    if (!st.open && !st.baud && st.err.empty()) {
+      log_printf("  UART%d: nie benutzt\n", SERPORT_SOFT + k);
+      continue;
+    }
+    log_printf("  UART%d: %s, RX %d TX %d, %lu Baud, empfangen %lu, gesendet %lu, Rahmenfehler %lu, Ueberlauf %lu, Neustarts %lu%s%s\n",
+               SERPORT_SOFT + k, st.open ? "offen" : "zu", st.rx, st.tx, (unsigned long)st.baud, (unsigned long)st.bytes_in,
+               (unsigned long)st.bytes_out, (unsigned long)st.frame_err, (unsigned long)st.overflow, (unsigned long)st.restarts,
+               st.err.empty() ? "" : ", Fehler: ", st.err.c_str());
+  }
+#else
+  log_printf("Software-UART gibt es auf diesem Chip nicht\n");
+#endif
 }
 
 std::string sc16_status(int chip) {

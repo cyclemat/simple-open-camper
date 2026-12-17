@@ -1621,7 +1621,10 @@ void bus_apply(int bus) {
       set_status(bus, tr("Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)"));
       return;
     }
-  } else if (c.rx < 0 || c.tx < 0 || c.uart < 1 || c.uart >= rs485_uart_count()) {
+  } else if (serport_is_soft(c.uart) && (bus == BTMOD_BUS || c.mode == RS485_M_SAT || c.baud > SERPORT_SOFT_MAX_BAUD)) {
+    set_status(bus, serport_baud_err(c.uart));   // Software-UART: nur langsame Busse (Modbus 9600 usw.)
+    return;
+  } else if (c.rx < 0 || c.tx < 0 || !serport_pin_uart_ok(c.uart, rs485_uart_count())) {
     set_status(bus, tr(bus == BTMOD_BUS ? "RX- und TX-Pin für das BT-Modul einstellen" : "Schnittstelle, RX- und TX-Pin einstellen"));
     return;
   }

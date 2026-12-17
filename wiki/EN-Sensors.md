@@ -113,6 +113,31 @@ Set it up under **Wired sensors** → "+ SC16IS752": enter address and crystal, 
   (Hobby CI-BUS, RS485 satellites at 115200 baud); those stay on built-in UARTs.
 - RS485 converter with a direction pin: DE to a GPIO of the panel.
 
+### Software UARTs (UART 20–23) *(from 0.2.48, beta, untested)*
+
+No extra chip needed: the panel can create up to **4 more serial ports in software** – using the chip's **RMT
+peripheral** (meant for infrared and LED strips), which measures or generates the length of each signal level. Only on
+panels with **ESP32-P4** or **ESP32-S3**.
+
+- **Selection:** **GPS**, **Votronic (cable)**, **RS485**, **Meshtastic** and **Büttner on the N-BUS** additionally
+  offer **UART 20–23 (software UART 1–4)** under "Interface". Set the pins in the **RX/TX fields of the device**, just
+  like for the built-in UARTs – any free GPIO works. Receive only (TX = -1) uses just one channel.
+- **Up to 19200 baud.** Meant for slow devices: GPS (9600), Votronic (1000), Modbus/RS485 batteries (9600), N-BUS
+  (19200). Meshtastic only if its serial output is set to 9600/19200 on the device. **Not** for Hobby CI-BUS, RS485 satellites or the BT module – keep those on built-in
+  UARTs or the SC16IS752.
+- **Costs nothing while unused:** the channel and buffers are only created when a device opens the software UART.
+- **Limits:** 8 data bits, no parity, 1 stop bit (8N1). While the panel writes to flash (saving settings, update),
+  single bytes can get lost – devices that keep repeating their data (GPS, Votronic) won't notice.
+- **Check:** the serial command `softuart` shows pins, baud, received/sent bytes and framing errors for each software
+  UART. Many framing errors = wrong baud rate or swapped wires.
+
+| | built-in UARTs | SC16IS752 (UART 10–19) | software UART (UART 20–23) |
+|---|---|---|---|
+| Count | P4: 4, S3: 2 free | up to 10 | up to 4 |
+| Pins | any | on the chip | any |
+| Speed | up to 115200 and more | up to 38400 | up to 19200 |
+| Hardware | – | board on I²C | – |
+
 ### CC1101 radio module *(from 0.2.36, beta, untested – groundwork only)*
 
 A CC1101 radio module (e.g. **EBYTE E07-M1101D**, 433 MHz) can already be connected and set up:

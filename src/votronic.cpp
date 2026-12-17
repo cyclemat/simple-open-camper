@@ -417,7 +417,7 @@ void ser_apply() {
   ser_stop();
   if (!s_cfg.uart_on) return;
   if (serport_is_ext(s_cfg.uart) ? !serport_ext_ok(s_cfg.uart)
-                                 : (s_cfg.rx < 0 || s_cfg.uart < 1 || s_cfg.uart >= votronic_uart_count())) {
+                                 : (s_cfg.rx < 0 || !serport_pin_uart_ok(s_cfg.uart, votronic_uart_count()))) {
     set_ser_status(tr("RX-Pin und UART einstellen"));
     return;
   }

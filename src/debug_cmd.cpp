@@ -29,6 +29,7 @@
 #include "meshtastic.h"
 #include "modem.h"
 #include "rs485.h"
+#include "serport.h"
 #include "can.h"
 #include "vehcan.h"
 #include <lwip/sockets.h>
@@ -525,6 +526,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "votronic")) {
     votronic_print_debug();
 #endif
+#if WITH_SOFTUART
+  } else if (!strcmp(cmd, "softuart")) {
+    softuart_debug();   // Software-UARTs 20..23: Pins, Baud, Bytes, Rahmenfehler
+#endif
 #if WITH_GPS
   } else if (!strcmp(cmd, "gps")) {
     gps_debug();
@@ -734,6 +739,7 @@ static void run(const char *cmd) {
                WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
+    if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
 #if WITH_LIN_SNIFF
     log_printf("LIN-Bus (CP Plus): lin, lin assistent [still] [alles], lin mitschnitt [still] [alles], lin stop\n");

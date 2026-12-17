@@ -39,6 +39,19 @@ Data: `portnum` 1 (TEXT_MESSAGE_APP = 1), `payload` 2 (UTF-8, hier max. 200 Byte
 
 Geräte-Kennung als Text: `!` + 8 Hex-Ziffern der Nummer (wie in der App).
 
+## Positionen (ab 0.2.48)
+
+Position (mesh.proto): `latitude_i` 1 / `longitude_i` 2 (sfixed32, 1e-7 Grad; 0/0 = keine), `altitude` 3 (int32, m),
+`time` 4 (fixed32, Unix), `ground_speed` 15 (km/h), `ground_track` 16 (Firmware schreibt 1e-5 Grad, die .proto sagt
+1/100 Grad – Werte > 36000 werden als 1e-5 gelesen), `sats_in_view` 19.
+Quellen: `node_info.position` (Feld 3 von NodeInfo, beim Verbinden) und Pakete mit `portnum` 3 (POSITION_APP),
+payload = Position.
+
+Eigene Position auffrischen (GPS-Quelle „Meshtastic“): alle 30 s ein MeshPacket an die **eigene** Knotennummer,
+Data `portnum` 3, `want_response` 3 = 1, ohne payload. Pakete an die eigene Nummer verlässt das Gerät nicht (keine
+Funkzeit); die Antwort kommt als POSITION_APP zurück. Ungetestet – ob jede Firmware-Version antwortet, ist offen; die
+regelmäßigen Positionsmeldungen des Geräts kommen in jedem Fall an.
+
 ## Schutz der Funkzeit
 
 Gleiche Nachricht an dasselbe Ziel höchstens 1× pro Minute, höchstens 30 pro Stunde, 3 s Abstand, Warteschlange 8.

@@ -115,6 +115,33 @@ eingebauten UARTs bleiben wie bisher nutzbar.
   (Hobby CI-BUS, RS485-Satelliten mit 115200 Baud) reicht das nicht, die bleiben an eingebauten UARTs.
 - RS485-Wandler mit Richtungs-Pin: DE an einen GPIO des Panels.
 
+### Software-UARTs (UART 20–23) *(ab 0.2.48, Beta, ungetestet)*
+
+Ohne zusätzlichen Baustein: Das Panel kann bis zu **4 weitere serielle Schnittstellen in Software** bilden – über den
+**RMT-Baustein** des Chips (eigentlich für Infrarot und LED-Streifen gedacht), der die Länge jedes Pegels misst bzw.
+erzeugt. Nur an Panels mit **ESP32-P4** oder **ESP32-S3**.
+
+- **Auswahl:** Bei **GPS**, **Votronic (Kabel)**, **RS485**, **Meshtastic** und **Büttner am N-BUS** gibt es unter
+  „Schnittstelle“ zusätzlich **UART 20–23 (Software-UART 1–4)**. Die Pins stellst du wie bei den eingebauten UARTs in
+  den **RX-/TX-Feldern des Geräts** ein – jeder freie GPIO geht. Nur Empfang (TX = -1) belegt nur einen Kanal.
+- **Bis 19200 Baud.** Gedacht für langsame Geräte: GPS (9600), Votronic (1000), Modbus/RS485-Akkus (9600),
+  N-BUS (19200). Meshtastic nur, wenn der serielle Ausgang am Gerät auf 9600/19200 gestellt ist. **Nicht** für Hobby CI-BUS, RS485-Satelliten oder das BT-Modul – die bleiben an
+  eingebauten UARTs bzw. am SC16IS752.
+- **Kostet nichts, solange er nicht benutzt wird:** Kanal und Puffer werden erst angelegt, wenn ein Gerät den
+  Software-UART öffnet.
+- **Grenzen:** 8 Datenbits, keine Parität, 1 Stoppbit (8N1). Während das Panel in den Flash schreibt (Einstellungen
+  speichern, Update), können einzelne Bytes verloren gehen – Geräte, die ihre Daten ständig wiederholen (GPS,
+  Votronic), merken davon nichts.
+- **Prüfen:** serieller Befehl `softuart` zeigt je Software-UART Pins, Baud, empfangene/gesendete Bytes und
+  Rahmenfehler. Viele Rahmenfehler = falsche Baudrate oder Leitung vertauscht.
+
+| | eingebaute UARTs | SC16IS752 (UART 10–19) | Software-UART (UART 20–23) |
+|---|---|---|---|
+| Anzahl | P4: 4, S3: 2 frei | bis 10 | bis 4 |
+| Pins | frei wählbar | am Baustein | frei wählbar |
+| Geschwindigkeit | bis 115200 und mehr | bis 38400 | bis 19200 |
+| Hardware | – | Platine am I²C | – |
+
 ### Funkmodul CC1101 *(ab 0.2.36, Beta, ungetestet – nur Grundlage)*
 
 Ein CC1101-Funkmodul (z. B. **EBYTE E07-M1101D**, 433 MHz) lässt sich schon anschließen und einrichten:

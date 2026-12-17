@@ -60,6 +60,12 @@ RX   ─────────── TX pin (optional)
    map link.
 4. Drag the values from the device list under **"GPS"** onto the panel.
 
+**Without a GPS module: position from the Meshtastic device** *(from 0.2.48, beta)* – if your
+[Meshtastic](EN-Meshtastic) device on the panel has GPS, set **Source: "Meshtastic device (its built-in GPS)"** here.
+No cable, no pins; everything above and below (time, Driving, drive-away alarm) works the same. The device reports less
+often than a module – for the drive-away alarm set a short position interval on the Meshtastic device. A position is
+valid for 15 min here.
+
 ## Drive-away alarm
 
 1. Set the radius (10–5000 m, default 50 m).

@@ -2576,5 +2576,19 @@
   "Eigenes Fahrzeug": "Own vehicle",
   "Mit dem Mitschnitt-Assistenten angelegt": "Created with the capture assistant",
   "Breitengrad": "Latitude",
-  "Längengrad": "Longitude"
+  "Längengrad": "Longitude",
+  "UART 20–23 = Software-UART (Beta): nutzt die Pin-Felder wie ein eingebauter UART, bis 19200 Baud – nur für langsame Geräte wie GPS, Votronic oder Modbus.": "UART 20–23 = software UART (beta): uses the pin fields like a built-in UART, up to 19200 baud – only for slow devices such as GPS, Votronic or Modbus.",
+  "GPS einschalten": "Turn on GPS",
+  "Quelle": "Source",
+  "GPS-Modul am Kabel": "GPS module on a cable",
+  "Meshtastic-Gerät (GPS im Gerät)": "Meshtastic device (its built-in GPS)",
+  "Die Position kommt vom eigenen Meshtastic-Gerät (Netzwerk → Meshtastic). Es meldet seltener als ein GPS-Modul – für den Wegfahr-Alarm am Gerät ein kurzes Positions-Intervall einstellen (Meshtastic-App → Einstellungen → Position). Uhrzeit, Fährt, Wetter-Standort und Wegfahr-Alarm laufen wie mit einem Modul.": "The position comes from your own Meshtastic device (Network → Meshtastic). It reports less often than a GPS module – for the drive-away alarm set a short position interval on the device (Meshtastic app → Settings → Position). Time, Driving, weather location and drive-away alarm work as with a module.",
+  "Eigene Position": "Own position",
+  "Name oder !Kennung": "Name or !id",
+  "gemeldet": "reported",
+  "keine – hat das Gerät GPS bzw. eine feste Position?": "none – does the device have GPS or a fixed position?",
+  "wird als GPS des Panels genutzt": "used as the panel’s GPS",
+  "Knoten verfolgen (Abstand und Richtung)": "Track nodes (distance and direction)",
+  "Bis zu 8 Geräte (Name oder !Kennung). Abstand, Richtung und Position erscheinen in der Geräteliste unter „Meshtastic“ – als Kachel oder in Regeln, z. B. „Abstand größer 500 m“ → Nachricht. Bezugspunkt ist die GPS-Position des Panels, ohne GPS die des eigenen Meshtastic-Geräts.": "Up to 8 devices (name or !id). Distance, direction and position show up in the device list under \"Meshtastic\" – as a tile or in rules, e.g. \"distance greater than 500 m\" → message. Reference is the panel’s GPS position, without GPS the one of your own Meshtastic device.",
+  "Hat das Meshtastic-Gerät GPS, kann das Panel dessen Position nutzen: Fahrzeug → GPS-Empfänger → Quelle „Meshtastic-Gerät“.": "If the Meshtastic device has GPS, the panel can use its position: Vehicle → GPS receiver → source \"Meshtastic device\"."
 }

@@ -2607,6 +2607,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   GpsCfg c = gps_cfg();
   JsonObject o = d["cfg"].to<JsonObject>();
   o["on"] = c.on;
+  o["src"] = c.src;   // 0 = Modul am Kabel, 1 = Meshtastic-Geraet
   o["uart"] = c.uart;
   o["rx"] = c.rx;
   o["tx"] = c.tx;
@@ -2669,7 +2670,8 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
     JsonObject o = d["cfg"];
     GpsCfg c = gps_cfg();
     if (o["on"].is<bool>()) c.on = o["on"];
-    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_EXT + 2 * SC16_MAX - 1);
+    if (o["src"].is<int>()) c.src = (uint8_t)constrain((int)o["src"], 0, 1);
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_LAST);
     if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
     if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
     if (o["baud"].is<uint32_t>()) c.baud = o["baud"];
@@ -2727,7 +2729,7 @@ static esp_err_t h_nbus_post(httpd_req_t *req) {
     JsonObject o = d["cfg"];
     NbusCfg c = nbus_cfg();
     if (o["on"].is<bool>()) c.on = o["on"];
-    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_EXT + 2 * SC16_MAX - 1);
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_LAST);
     if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
     err = nbus_set(c);
   }
@@ -2821,6 +2823,10 @@ static esp_err_t h_mesh_get(httpd_req_t *req) {
   o["port"] = c.port;
   o["ch"] = c.ch;
   o["to"] = c.to;
+  JsonArray ta = o["track"].to<JsonArray>();
+  for (auto &t : c.track) ta.add(t);
+  d["track_max"] = MESH_TRACK_MAX;
+  d["gps_mesh"] = gps_cfg().on && gps_cfg().src == GPS_SRC_MESH;   // GPS nimmt die Position vom Meshtastic-Geraet
   d["uart_n"] = gps_uart_count();
   add_ext_uarts(d);
   MeshInfo i = mesh_info();
@@ -2843,14 +2849,19 @@ static esp_err_t h_mesh_get(httpd_req_t *req) {
     st["rx_age"] = i.last_rx_age;
   }
   JsonArray na = d["nodes"].to<JsonArray>();
+  uint32_t now = millis();
   for (auto &n : i.nodes) {
-    if (n.num == i.my_num) continue;
+    if (n.num == i.my_num) {   // eigene Position: nur das Alter (Standort zeigt die GPS-Seite)
+      st["my_pa"] = n.pos.ms ? (int32_t)((now - n.pos.ms) / 1000) : -1;
+      continue;
+    }
     JsonObject x = na.add<JsonObject>();
     char b[12];
     snprintf(b, sizeof b, "!%08lx", (unsigned long)n.num);
     x["id"] = b;
     x["l"] = n.lname;
     x["s"] = n.sname;
+    x["pa"] = n.pos.ms ? (int32_t)((now - n.pos.ms) / 1000) : -1;   // Alter der Position in s, -1 = keine
   }
   std::string s;
   serializeJson(d, s);
@@ -2871,7 +2882,7 @@ static esp_err_t h_mesh_post(httpd_req_t *req) {
     MeshCfg c = mesh_cfg();
     if (o["on"].is<bool>()) c.on = o["on"];
     if (o["via"].is<int>()) c.via = (uint8_t)constrain((int)o["via"], 0, 1);
-    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_EXT + 2 * SC16_MAX - 1);
+    if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_LAST);
     if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
     if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
     if (o["baud"].is<uint32_t>()) c.baud = o["baud"];
@@ -2879,6 +2890,11 @@ static esp_err_t h_mesh_post(httpd_req_t *req) {
     if (o["port"].is<int>()) c.port = (uint16_t)constrain((int)o["port"], 1, 65535);
     if (o["ch"].is<int>()) c.ch = (uint8_t)constrain((int)o["ch"], 0, 7);
     if (o["to"].is<const char *>()) c.to = std::string(o["to"].as<const char *>()).substr(0, 40);
+    if (o["track"].is<JsonArray>()) {
+      c.track.clear();
+      for (JsonVariant v : o["track"].as<JsonArray>())
+        if (v.is<const char *>() && c.track.size() < MESH_TRACK_MAX) c.track.push_back(v.as<const char *>());
+    }
     err = mesh_set(c);
   }
   if (err.empty() && d["test"].is<const char *>()) mesh_send(d["test"].as<const char *>(), d["to"] | "", -1, &err);

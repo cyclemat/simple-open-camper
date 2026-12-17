@@ -8,6 +8,8 @@
 #include <WiFi.h>
 #include <ctype.h>
 #include <deque>
+#include <math.h>
+#include <time.h>
 #include <mutex>
 #include <string.h>
 #include "driver/gpio.h"
@@ -21,6 +23,8 @@
 #include "votronic.h"
 #include "hobby.h"
 #include "zb_direct.h"
+#include "pt_ext.h"
+#include "sat_proto.h"
 #include "i18n/i18n.h"
 
 namespace {
@@ -38,13 +42,16 @@ const uint32_t HB_MS = 300000;                // Lebenszeichen an das Geraet
 const uint32_t CFG_WAIT_MS = 15000;           // so lange auf die Konfiguration warten
 const uint32_t IDLE_MS = 900000;              // so lange nichts empfangen -> Konfiguration neu anfordern
 const uint32_t BAUDS[] = {115200, 57600, 38400, 19200, 9600};
+const uint32_t POS_ASK_MS = 30000;            // GPS-Quelle Meshtastic: eigene Position so oft beim Geraet anfragen
+const uint32_t POS_FRESH_MS = 1800000;        // verfolgter Knoten: Position gilt 30 min als aktuell
 // Protobuf-Feldnummern (meshtastic/protobufs mesh.proto)
 enum : uint32_t {
   TR_PACKET = 1, TR_WANT_CONFIG = 3, TR_HEARTBEAT = 7,                                      // ToRadio
   FR_PACKET = 2, FR_MY_INFO = 3, FR_NODE_INFO = 4, FR_CONFIG_DONE = 7, FR_REBOOTED = 8,     // FromRadio
   MP_FROM = 1, MP_TO = 2, MP_CHANNEL = 3, MP_DECODED = 4, MP_ID = 6, MP_HOP_LIMIT = 9, MP_WANT_ACK = 10,   // MeshPacket
-  DT_PORTNUM = 1, DT_PAYLOAD = 2,                                                           // Data
-  PORT_TEXT = 1,                                                                            // TEXT_MESSAGE_APP
+  DT_PORTNUM = 1, DT_PAYLOAD = 2, DT_WANT_RESPONSE = 3,                                     // Data
+  PORT_TEXT = 1, PORT_POS = 3,                                                              // TEXT_MESSAGE_APP, POSITION_APP
+  NI_POSITION = 3,                                                                          // NodeInfo.position
 };
 
 std::recursive_mutex s_mtx;
@@ -77,6 +84,8 @@ std::string s_status;
 uint32_t s_sent = 0, s_dropped = 0;
 std::string s_last_sent, s_last_err, s_rx, s_rx_from;
 uint32_t s_rx_ms = 0;
+volatile bool s_want_pos = false;   // GPS-Quelle Meshtastic: eigene Position regelmaessig anfragen
+uint32_t s_pver = 1;                // Positionen/verfolgte Knoten geaendert (pt_ext)
 
 void set_status(const std::string &t) {
   Lock l;
@@ -180,6 +189,84 @@ std::string node_name(uint32_t n) {   // unter Lock
   return node_id(n);
 }
 
+// ---------------------------------------------------------------- Positionen
+// Position (mesh.proto): 1 latitude_i sfixed32 (1e-7 Grad), 2 longitude_i, 3 altitude int32 (m), 4 time fixed32,
+// 15 ground_speed (km/h), 16 ground_track (Firmware: 1e-5 Grad, laut .proto 1/100 Grad), 19 sats_in_view
+bool parse_pos(const uint8_t *p, size_t n, MeshPos &o) {
+  const uint8_t *e = p + n;
+  PbField f;
+  bool la = false, lo = false;
+  int32_t lat = 0, lon = 0;
+  while (pb_next(p, e, f)) {
+    if (f.f == 1 && f.wt == 5) {
+      lat = (int32_t)(uint32_t)f.v;
+      la = true;
+    } else if (f.f == 2 && f.wt == 5) {
+      lon = (int32_t)(uint32_t)f.v;
+      lo = true;
+    } else if (f.f == 3 && f.wt == 0) o.alt = (float)(int32_t)(uint32_t)f.v;
+    else if (f.f == 4 && f.wt == 5) o.time = (uint32_t)f.v;
+    else if (f.f == 15 && f.wt == 0) o.kmh = (float)f.v;
+    else if (f.f == 16 && f.wt == 0) o.course = f.v > 36000 ? (float)(f.v / 100000.0) : (float)(f.v / 100.0);
+    else if (f.f == 19 && f.wt == 0) o.sats = (int)f.v;
+  }
+  if (!la || !lo || (!lat && !lon)) return false;   // 0/0 = Geraet kennt keine Position
+  o.lat = lat * 1e-7;
+  o.lon = lon * 1e-7;
+  if (fabs(o.lat) > 90 || fabs(o.lon) > 180) return false;
+  // Empfangszeit; kennt das Panel die Uhrzeit, nach dem Zeitstempel der Meldung zurueckdatieren (die Geraeteliste
+  // enthaelt auch Stunden alte Positionen)
+  uint32_t now = millis();
+  o.ms = now | 1;
+  time_t t = time(nullptr);
+  if (o.time > 1700000000u && t > 1700000000 && (uint32_t)t > o.time) {
+    uint64_t back = (uint64_t)((uint32_t)t - o.time) * 1000u;
+    o.ms = back >= now ? 1 : (uint32_t)(now - back) | 1;
+  }
+  return true;
+}
+
+// Abstand (m, Haversine – auch fuer viele km) und Richtung (Grad) von a nach b
+double geo_dist(double la1, double lo1, double la2, double lo2) {
+  const double R = 6371000.0, rad = M_PI / 180.0;
+  double dla = (la2 - la1) * rad, dlo = (lo2 - lo1) * rad;
+  double h = sin(dla / 2) * sin(dla / 2) + cos(la1 * rad) * cos(la2 * rad) * sin(dlo / 2) * sin(dlo / 2);
+  return 2 * R * asin(sqrt(h > 1 ? 1 : h));
+}
+double geo_bearing(double la1, double lo1, double la2, double lo2) {
+  const double rad = M_PI / 180.0;
+  double y = sin((lo2 - lo1) * rad) * cos(la2 * rad);
+  double x = cos(la1 * rad) * sin(la2 * rad) - sin(la1 * rad) * cos(la2 * rad) * cos((lo2 - lo1) * rad);
+  double b = atan2(y, x) / rad;
+  return b < 0 ? b + 360 : b;
+}
+
+// Position eines Knotens eintragen (unter Lock); Geschwindigkeit aus zwei Positionen, wenn das Geraet keine mitschickt
+void set_pos(uint32_t num, const MeshPos &np) {
+  if (!num) return;
+  MeshNode *x = nullptr;
+  for (auto &k : s_nodes)
+    if (k.num == num) x = &k;
+  if (!x) {
+    if (s_nodes.size() >= MAX_NODES) return;
+    MeshNode nd;
+    nd.num = num;
+    s_nodes.push_back(nd);
+    x = &s_nodes.back();
+  }
+  MeshPos q = np;
+  const MeshPos &old = x->pos;
+  if (old.ms && q.time && old.time && q.time < old.time) return;   // aeltere Meldung (z. B. Geraeteliste) nach einer neueren
+  if (isnan(q.kmh) && old.ms && q.ms - old.ms >= 5000) {
+    double dt = (q.time && old.time && q.time > old.time) ? (double)(q.time - old.time) : (q.ms - old.ms) / 1000.0;
+    if (dt >= 5 && dt <= 600) q.kmh = (float)(geo_dist(old.lat, old.lon, q.lat, q.lon) / dt * 3.6);
+  }
+  if (isnan(q.course) && old.ms && geo_dist(old.lat, old.lon, q.lat, q.lon) > 20)
+    q.course = (float)geo_bearing(old.lat, old.lon, q.lat, q.lon);
+  x->pos = q;
+  s_pver++;
+}
+
 // ---------------------------------------------------------------- Empfangene Rahmen (FromRadio)
 void on_node(const uint8_t *p, size_t n) {
   const uint8_t *e = p + n;
@@ -194,16 +281,28 @@ void on_node(const uint8_t *p, size_t n) {
         if (u.f == 2 && u.wt == 2) nd.lname = pb_str(u, 39);
         else if (u.f == 3 && u.wt == 2) nd.sname = pb_str(u, 8);
       }
+    } else if (f.f == NI_POSITION && f.wt == 2) {
+      MeshPos q;
+      if (parse_pos(f.d, f.n, q)) nd.pos = q;
     }
   }
   if (!nd.num) return;
   Lock l;
   for (auto &x : s_nodes)
     if (x.num == nd.num) {
-      if (!nd.lname.empty() || !nd.sname.empty()) x = nd;
+      if (!nd.lname.empty() || !nd.sname.empty()) {
+        x.lname = nd.lname;
+        x.sname = nd.sname;
+      }
+      if (nd.pos.ms) set_pos(nd.num, nd.pos);
       return;
     }
-  if (s_nodes.size() < MAX_NODES) s_nodes.push_back(nd);
+  if (s_nodes.size() < MAX_NODES) {
+    MeshPos q = nd.pos;
+    nd.pos = MeshPos();
+    s_nodes.push_back(nd);
+    if (q.ms) set_pos(nd.num, q);
+  }
 }
 
 void on_packet(const uint8_t *p, size_t n) {
@@ -212,6 +311,8 @@ void on_packet(const uint8_t *p, size_t n) {
   uint32_t from = 0, to = 0, port = 0;
   std::string text;
   bool has_text = false;
+  const uint8_t *pl = nullptr;
+  size_t pl_n = 0;
   while (pb_next(p, e, f)) {
     if (f.f == MP_FROM && f.wt == 5) from = (uint32_t)f.v;
     else if (f.f == MP_TO && f.wt == 5) to = (uint32_t)f.v;
@@ -223,9 +324,19 @@ void on_packet(const uint8_t *p, size_t n) {
         else if (d.f == DT_PAYLOAD && d.wt == 2) {
           text = pb_str(d, MAX_TEXT);
           has_text = true;
+          pl = d.d;
+          pl_n = d.n;
         }
       }
     }
+  }
+  if (port == PORT_POS && pl) {   // Positionsmeldung eines Knotens (auch die eigene bzw. die Antwort auf unsere Anfrage)
+    MeshPos q;
+    if (parse_pos(pl, pl_n, q)) {
+      Lock l;
+      set_pos(from, q);
+    }
+    return;
   }
   if (port != PORT_TEXT || !has_text) return;
   Lock l;
@@ -297,6 +408,19 @@ void send_text(Stream &io, const Out &o) {
   send_frame(io, b);
 }
 
+// Eigene Position beim Geraet anfragen: Paket an die eigene Knotennummer bleibt im Geraet (keine Funkzeit), die
+// Antwort (POSITION_APP) kommt wie eine Positionsmeldung zurueck
+void ask_own_pos(Stream &io, uint32_t me) {
+  std::string data, pkt, b;
+  pb_uint(data, DT_PORTNUM, PORT_POS);
+  pb_uint(data, DT_WANT_RESPONSE, 1);
+  pb_fixed32(pkt, MP_TO, me);
+  pb_bytes(pkt, MP_DECODED, data);
+  pb_fixed32(pkt, MP_ID, esp_random() | 1);
+  pb_bytes(b, TR_PACKET, pkt);
+  send_frame(io, b);
+}
+
 // ---------------------------------------------------------------- Task
 void task(void *) {
   MeshCfg c;
@@ -308,7 +432,7 @@ void task(void *) {
   SerPort *sp = nullptr;
   WiFiClient *wc = nullptr;
   Stream *io = nullptr;
-  uint32_t retry_at = millis(), t_cfg = 0, t_rx = 0, t_hb = 0, t_send = 0;
+  uint32_t retry_at = millis(), t_cfg = 0, t_rx = 0, t_hb = 0, t_send = 0, t_pos = 0;
   int st = 0;
   size_t len = 0, pos = 0;
   auto drop = [&]() {
@@ -429,6 +553,17 @@ void task(void *) {
       heartbeat(*io);
       t_hb = now;
     }
+    if (conn && s_want_pos && now - t_pos >= POS_ASK_MS) {   // GPS-Quelle Meshtastic: eigene Position auffrischen
+      uint32_t me, age = UINT32_MAX;
+      {
+        Lock l;
+        me = s_my;
+        for (auto &x : s_nodes)
+          if (x.num == me && x.pos.ms) age = now - x.pos.ms;
+      }
+      if (me && age > POS_ASK_MS - 5000) ask_own_pos(*io, me);
+      t_pos = now;
+    }
     if (conn && now - t_send >= GAP_MS) {
       Out o;
       bool have = false;
@@ -498,7 +633,15 @@ void load() {
   s_cfg.port = p.getUShort("port", 4403);
   s_cfg.ch = p.getUChar("ch", 0);
   s_cfg.to = p.getString("to", "").c_str();
+  std::string trk = p.getString("trk", "").c_str();
   p.end();
+  s_cfg.track.clear();
+  for (size_t a = 0; a < trk.size() && s_cfg.track.size() < MESH_TRACK_MAX;) {
+    size_t b = trk.find('\n', a);
+    if (b == std::string::npos) b = trk.size();
+    s_cfg.track.push_back(trk.substr(a, b - a));
+    a = b + 1;
+  }
 }
 void save() {
   Preferences p;
@@ -513,6 +656,9 @@ void save() {
   p.putUShort("port", s_cfg.port);
   p.putUChar("ch", s_cfg.ch);
   p.putString("to", s_cfg.to.c_str());
+  std::string trk;
+  for (size_t i = 0; i < s_cfg.track.size(); i++) trk += (i ? "\n" : "") + s_cfg.track[i];
+  p.putString("trk", trk.c_str());
   p.end();
 }
 
@@ -551,6 +697,110 @@ bool resolve(const std::string &t0, uint32_t &to) {
   return false;
 }
 
+// ---------------------------------------------------------------- Verfolgte Knoten als Werte "Meshtastic" (pt_ext.h)
+std::string fmt_dist(double m) {
+  char b[24];
+  if (m < 1000) snprintf(b, sizeof b, "%.0f m", m);
+  else snprintf(b, sizeof b, m < 10000 ? "%.1f km" : "%.0f km", m / 1000.0);
+  for (char *q = b; *q; q++)
+    if (*q == '.') *q = ',';
+  return b;
+}
+const char *dir_text(double deg) {
+  static const char *D[8] = {"N", "NO", "O", "SO", "S", "SW", "W", "NW"};
+  return tr(D[((int)((deg + 22.5) / 45.0)) & 7]);
+}
+std::string age_text(uint32_t ms) {
+  uint32_t s = ms / 1000;
+  if (s < 90) return std::string(tr("gerade eben"));
+  if (s < 5400) return std::string(tr("vor")) + " " + std::to_string((s + 30) / 60) + " min";
+  return std::string(tr("vor")) + " " + std::to_string((s + 1800) / 3600) + " h";
+}
+std::string pos_text(double la, double lo) {   // wie beim GPS: "50,12345° N, 8,65432° O"
+  char b[64];
+  snprintf(b, sizeof b, "%.5f\xC2\xB0 %s, %.5f\xC2\xB0 %s", fabs(la), la < 0 ? tr("S") : tr("N"), fabs(lo),
+           lo < 0 ? tr("W") : tr("O"));
+  for (char *q = b; *q; q++)
+    if (*q == '.') *q = ',';
+  return b;
+}
+// Knoten zu einem Eintrag der Liste (unter Lock): "!a1b2c3d4", Zahl oder Name
+const MeshNode *find_node(const std::string &t) {
+  uint32_t n = 0;
+  if (t.empty() || t == "*" || !resolve(t, n) || n == BCAST) return nullptr;
+  for (auto &x : s_nodes)
+    if (x.num == n) return &x;
+  return nullptr;
+}
+
+std::vector<SatPoint> mp_points() {
+  std::vector<SatPoint> r;
+  // Bezugspunkt: Position des Panels (GPS, egal aus welcher Quelle), sonst die des eigenen Meshtastic-Geraets.
+  // gps_info() vor der eigenen Sperre holen (keine verschachtelten Sperren)
+  GpsInfo gi = gps_info();
+  Lock l;
+  if (!s_cfg.on || s_cfg.track.empty()) return r;
+  uint32_t now = millis();
+  double rla = NAN, rlo = NAN;
+  if (gi.fix) {
+    rla = gi.lat;
+    rlo = gi.lon;
+  } else {
+    for (auto &x : s_nodes)
+      if (x.num == s_my && x.pos.ms && now - x.pos.ms < POS_FRESH_MS) {
+        rla = x.pos.lat;
+        rlo = x.pos.lon;
+      }
+  }
+  for (size_t i = 0; i < s_cfg.track.size() && i < MESH_TRACK_MAX; i++) {
+    const std::string &t = s_cfg.track[i];
+    if (t.empty()) continue;
+    const MeshNode *nd = find_node(t);
+    bool has = nd && nd->pos.ms;
+    uint32_t age = has ? now - nd->pos.ms : 0;
+    bool fresh = has && age < POS_FRESH_MS;
+    double d = has && !isnan(rla) ? geo_dist(rla, rlo, nd->pos.lat, nd->pos.lon) : NAN;
+    std::string label = nd ? (nd->lname.empty() ? (nd->sname.empty() ? t : nd->sname) : nd->lname) : t;
+    SatPoint a;
+    a.kind = SP_INPUT;
+    a.idx = (uint8_t)(i + 1);
+    a.id = sat_point_id(a.kind, a.idx);
+    a.name = label;
+    a.cls = SC_ONOFF;
+    a.ok = nd != nullptr && s_conn;
+    a.on = fresh;
+    a.value = fresh ? 1 : 0;
+    a.age_s = has ? (int32_t)(age / 1000) : -1;
+    a.status = !nd ? std::string(tr("Knoten unbekannt (noch nicht in der Geräteliste)"))
+             : !has ? std::string(tr("Keine Position gemeldet"))
+                    : pos_text(nd->pos.lat, nd->pos.lon) + " · " + age_text(age);
+    r.push_back(a);
+    SatPoint b;
+    b.kind = SP_ANALOG;
+    b.idx = (uint8_t)(i + 1);
+    b.id = sat_point_id(b.kind, b.idx);
+    b.name = std::string(tr("Abstand")) + " " + label;
+    b.cls = SC_NONE;
+    b.unit = "m";
+    b.value = isnan(d) ? NAN : (float)d;
+    b.ok = !isnan(d);
+    b.age_s = a.age_s;
+    if (!isnan(d))
+      b.status = fmt_dist(d) + (d >= 10 ? std::string(" ") + dir_text(geo_bearing(rla, rlo, nd->pos.lat, nd->pos.lon)) : "") +
+                 " · " + age_text(age);
+    else
+      b.status = has ? std::string(tr("Eigene Position unbekannt (GPS)")) : a.status;
+    r.push_back(b);
+  }
+  return r;
+}
+// "vor N min" soll weiterlaufen: zusaetzlich jede Minute eine neue Version
+uint32_t mp_version() {
+  Lock l;
+  return s_pver * 1000u + millis() / 60000u;
+}
+const PtExt MP_EXT = {MESH_SAT_ID, "Meshtastic", mp_points, mp_version, nullptr};
+
 }   // namespace
 
 void mesh_begin() {
@@ -558,8 +808,22 @@ void mesh_begin() {
     Lock l;
     load();
   }
+  pt_ext_add(&MP_EXT);
   start_task();
 }
+
+bool mesh_own_pos(MeshPos &p) {
+  Lock l;
+  if (!s_cfg.on || !s_my) return false;
+  for (auto &x : s_nodes)
+    if (x.num == s_my && x.pos.ms) {
+      p = x.pos;
+      return true;
+    }
+  return false;
+}
+
+void mesh_want_pos(bool on) { s_want_pos = on; }
 
 MeshCfg mesh_cfg() {
   Lock l;
@@ -576,6 +840,15 @@ std::string mesh_set(const MeshCfg &in) {
   MeshCfg c = in;
   c.host = trim(c.host);
   c.to = trim(c.to);
+  {
+    std::vector<std::string> t;
+    for (auto &x : c.track) {
+      std::string v = trim(x);
+      if (v.size() > 39) v.resize(39);
+      if (!v.empty() && v.find('\n') == std::string::npos && t.size() < MESH_TRACK_MAX) t.push_back(v);
+    }
+    c.track = t;
+  }
   if (c.ch > 7) return tr("Kanal 0 bis 7");
   if (c.on && c.via == 1) {
     if (c.host.empty()) return tr("Adresse des Meshtastic-Geräts eintragen");
@@ -590,7 +863,8 @@ std::string mesh_set(const MeshCfg &in) {
       if (c.baud > SERPORT_EXT_MAX_BAUD) return tr("Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)");
       c.rx = c.tx = -1;
     } else {
-      if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0 || c.tx < 0) return tr("Schnittstelle, RX- und TX-Pin einstellen");
+      if (!serport_pin_uart_ok(c.uart, SOC_UART_HP_NUM) || c.rx < 0 || c.tx < 0) return tr("Schnittstelle, RX- und TX-Pin einstellen");
+      if (serport_is_soft(c.uart) && c.baud > SERPORT_SOFT_MAX_BAUD) return serport_baud_err(c.uart);
       if (!GPIO_IS_VALID_GPIO(c.rx) || !GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.tx == c.rx)
         return tr("Diese Pins gibt es nicht oder sie sind doppelt");
     }
@@ -623,6 +897,7 @@ std::string mesh_set(const MeshCfg &in) {
     Lock l;
     s_cfg = c;
     save();
+    s_pver++;
   }
   if (restart) start_task();
   return "";
@@ -697,7 +972,15 @@ void mesh_debug() {
              i.last_sent.c_str(), i.last_err.c_str());
   if (i.last_rx_age >= 0)
     log_printf("  empfangen vor %ld s von %s: %s\n", (long)i.last_rx_age, i.last_rx_from.c_str(), i.last_rx.c_str());
-  for (auto &n : i.nodes) log_printf("  %s  %-5s %s\n", node_id(n.num).c_str(), n.sname.c_str(), n.lname.c_str());
+  for (auto &n : i.nodes) {
+    if (n.pos.ms)
+      log_printf("  %s  %-5s %s  %.5f %.5f, Hoehe %.0f m, %.1f km/h, Sat %d, vor %lu s%s\n", node_id(n.num).c_str(),
+                 n.sname.c_str(), n.lname.c_str(), n.pos.lat, n.pos.lon, (double)n.pos.alt, (double)n.pos.kmh, n.pos.sats,
+                 (unsigned long)((millis() - n.pos.ms) / 1000), n.num == i.my_num ? " (eigenes Geraet)" : "");
+    else
+      log_printf("  %s  %-5s %s  (keine Position)\n", node_id(n.num).c_str(), n.sname.c_str(), n.lname.c_str());
+  }
+  for (size_t k = 0; k < c.track.size(); k++) log_printf("  verfolgt %u: %s\n", (unsigned)(k + 1), c.track[k].c_str());
 }
 
 #endif   // WITH_MESHTASTIC

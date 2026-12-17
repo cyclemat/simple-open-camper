@@ -3,6 +3,21 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.48 – in Arbeit
+
+**Neu**
+- **Software-UARTs** (Beta, an keinem Gerät getestet): bis zu 4 zusätzliche serielle Schnittstellen ohne Zusatz-
+  Baustein (UART 20–23), gebildet mit dem RMT-Baustein des ESP32-P4/-S3. Wählbar bei GPS, Votronic (Kabel), RS485,
+  Meshtastic und Büttner am N-BUS; Pins wie gewohnt in den RX-/TX-Feldern der Weboberfläche. Bis 19200 Baud, 8N1 –
+  für langsame Geräte (GPS, Votronic, Modbus). Kanal und Puffer werden nur angelegt, solange ein Gerät ihn nutzt.
+  Serieller Befehl `softuart` zeigt Bytes und Rahmenfehler.
+- **Meshtastic: Positionen** (Beta, an keinem Gerät getestet): Das Panel liest die Positionen aller Knoten mit
+  (Geräteliste und Positionsmeldungen). (1) Hat das eigene Meshtastic-Gerät GPS, kann es das GPS-Modul ersetzen:
+  Fahrzeug → GPS-Empfänger → Quelle „Meshtastic-Gerät“ – Standort, Uhrzeit, Fährt, Wegfahr-Alarm und Wetter-Standort
+  wie mit einem Modul. (2) Bis zu 8 andere Knoten verfolgen: Position und Abstand mit Richtung als Werte „Meshtastic“
+  (Kachel, Regeln wie „Abstand größer 500 m → Nachricht“). Geschwindigkeit/Richtung aus zwei Meldungen, wenn das Gerät
+  sie nicht schickt.
+
 ## 0.2.47 – 2026-12-17
 
 **Neu**

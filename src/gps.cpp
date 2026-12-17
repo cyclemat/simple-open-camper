@@ -38,6 +38,7 @@ const uint32_t SCAN_MS = 2500;        // automatische Baudrate: so lange je Gesc
 const uint32_t TIME_EVERY_MS = 600000;   // Uhrzeit hoechstens alle 10 min nachstellen
 const uint32_t OUT_MS = 10000;        // Wegfahr-Alarm: so lange ausserhalb (GPS-Spruenge)
 const uint32_t IN_MS = 30000;         // … und so lange wieder innen, bis er endet
+const uint32_t MESH_FIX_MS = 900000;  // Quelle Meshtastic: Position gilt so lange (das Geraet meldet seltener)
 const uint32_t TONE_FOR_MS = 120000;  // Alarmton hoechstens 2 min (die Nachricht aufs Handy ist das Wichtige)
 const uint32_t BAUDS[] = {9600, 38400, 115200, 57600, 4800};
 
@@ -80,6 +81,7 @@ bool s_armed = false;
 constexpr float GPS_MIN_KMH = 10.0f;   // darunter Geschwindigkeit 0 (Positions-Zittern im Stand)
 double s_alat = NAN, s_alon = NAN;
 float s_dist = NAN;
+uint32_t s_mesh_ms = 0;   // Quelle Meshtastic: Empfangszeit der zuletzt uebernommenen Position
 bool s_alarm = false;
 uint32_t s_out_since = 0, s_in_since = 0, s_alarm_ms = 0, s_tone_ms = 0;
 // Code zum Ausschalten am Panel (pincode.h): nur SHA-256(Salz + Code), NVS "pinh"/"pins"
@@ -156,6 +158,33 @@ int64_t days_civil(int y, unsigned m, unsigned d) {   // Tage seit 1970-01-01 (H
   return (int64_t)era * 146097 + (int64_t)doe - 719468;
 }
 
+// neue Position uebernehmen (unter Lock): Faehrt-Erkennung, Geschwindigkeit im Stand 0
+void fix_update(double la, double lo, float kmh, float crs, uint32_t now) {
+  bool moved = !s.fix || fabs(la - s.lat) > 1e-5 || fabs(lo - s.lon) > 1e-5;
+  s.fix = true;
+  s.fix_ms = now;
+  s.lat = la;
+  s.lon = lo;
+  s.kmh = kmh;
+  s.course = crs;
+  if (moved) s_ver++;
+  // Faehrt: ab 10 km/h fuer 5 s, steht wieder: unter 3 km/h fuer 60 s
+  bool fast = !isnan(kmh) && kmh >= GPS_MIN_KMH, slow = isnan(kmh) || kmh < 3;
+  if (s.moving ? slow : fast) {
+    if (!s.mv_since) s.mv_since = now;
+    if (now - s.mv_since >= (s.moving ? 60000u : 5000u)) {
+      s.moving = !s.moving;
+      s.mv_since = 0;
+      s_ver++;
+    }
+  } else {
+    s.mv_since = 0;
+  }
+  // Im Stand zittert die Position um einige Meter -> billige Module melden dann 1-9 km/h. Unter 10 km/h immer 0
+  // anzeigen (Wunsch: GPS zaehlt erst ab 10 km/h); Losfahren erkennt die Faehrt-Logik oben ab 10 km/h
+  if (!isnan(kmh) && kmh < GPS_MIN_KMH) s.kmh = 0;
+}
+
 void on_rmc(char **f, int n) {
   if (n < 10) return;
   bool valid = f[2][0] == 'A';
@@ -168,29 +197,7 @@ void on_rmc(char **f, int n) {
   {
     Lock l;
     if (valid && !isnan(la) && !isnan(lo)) {
-      bool moved = !s.fix || fabs(la - s.lat) > 1e-5 || fabs(lo - s.lon) > 1e-5;
-      s.fix = true;
-      s.fix_ms = now;
-      s.lat = la;
-      s.lon = lo;
-      s.kmh = kmh;
-      s.course = crs;
-      if (moved) s_ver++;
-      // Faehrt: ab 10 km/h fuer 5 s, steht wieder: unter 3 km/h fuer 60 s
-      bool fast = !isnan(kmh) && kmh >= GPS_MIN_KMH, slow = isnan(kmh) || kmh < 3;
-      if (s.moving ? slow : fast) {
-        if (!s.mv_since) s.mv_since = now;
-        if (now - s.mv_since >= (s.moving ? 60000u : 5000u)) {
-          s.moving = !s.moving;
-          s.mv_since = 0;
-          s_ver++;
-        }
-      } else {
-        s.mv_since = 0;
-      }
-      // Im Stand zittert die Position um einige Meter -> billige Module melden dann 1-9 km/h. Unter 10 km/h immer 0
-      // anzeigen (Wunsch: GPS zaehlt erst ab 10 km/h); Losfahren erkennt die Faehrt-Logik oben ab 10 km/h
-      if (!isnan(kmh) && kmh < GPS_MIN_KMH) s.kmh = 0;
+      fix_update(la, lo, kmh, crs, now);
     } else if (s.fix) {
       s.fix = false;
       s_ver++;
@@ -387,7 +394,8 @@ void task(void *) {
     Lock l;
     c = s_cfg;
   }
-  const bool ext = serport_is_ext(c.uart);   // SC16IS752: nur bis 38400 Baud
+  const bool ext = serport_is_ext(c.uart);   // SC16IS752: Pins am Baustein
+  const uint32_t maxb = serport_max_baud(c.uart);   // SC16IS752 bis 38400, Software-UART bis 19200 Baud
   int bi = 0;
   uint32_t baud = c.baud ? c.baud : BAUDS[0];
   std::string err;
@@ -466,7 +474,7 @@ void task(void *) {
     // automatische Baudrate: ohne gueltige Zeilen die naechste Geschwindigkeit probieren
     if (!c.baud && good_since_baud < 2 && now - t_baud >= SCAN_MS) {
       do bi = (bi + 1) % (int)(sizeof(BAUDS) / sizeof(BAUDS[0]));
-      while (ext && BAUDS[bi] > SERPORT_EXT_MAX_BAUD);
+      while (maxb && BAUDS[bi] > maxb);
       baud = BAUDS[bi];
       ser.setBaud(baud);
       t_baud = now;
@@ -544,7 +552,7 @@ void stop_task() {
 
 void start_task() {
   Lock l;
-  if (s_task || !s_cfg.on || s_cfg.rx < 0) return;
+  if (s_task || !s_cfg.on || s_cfg.src != GPS_SRC_UART || s_cfg.rx < 0) return;
   s = St();
   s_stop = false;
   xTaskCreatePinnedToCore(task, "gps", 4096, nullptr, 2, &s_task, 1);
@@ -604,6 +612,7 @@ void load() {
   Preferences p;
   if (!p.begin("gps", true)) return;
   s_cfg.on = p.getBool("on", false);
+  s_cfg.src = p.getUChar("src", GPS_SRC_UART);
   s_cfg.uart = p.getChar("un", 1);
   s_cfg.rx = p.getChar("rx", -1);
   s_cfg.tx = p.getChar("tx", -1);
@@ -622,6 +631,7 @@ void save() {
   Preferences p;
   if (!p.begin("gps", false)) return;
   p.putBool("on", s_cfg.on);
+  p.putUChar("src", s_cfg.src);
   p.putChar("un", s_cfg.uart);
   p.putChar("rx", s_cfg.rx);
   p.putChar("tx", s_cfg.tx);
@@ -636,6 +646,54 @@ void save() {
 }
 
 bool pin_hit(int a, int b) { return a >= 0 && a == b; }
+
+// Quelle Meshtastic: eigene Position des Meshtastic-Geraets uebernehmen (aus gps_loop, jede Sekunde, kein Task)
+void mesh_feed(uint32_t now) {
+  MeshPos p;
+  bool mon = mesh_cfg().on;
+  bool have = mon && mesh_own_pos(p);   // vor der eigenen Sperre holen (keine verschachtelten Sperren)
+  bool want_time = false;
+  uint32_t epoch = 0;
+  std::string st;
+  {
+    Lock l;
+    uint32_t age = have ? now - p.ms : 0;
+    if (!mon) {
+      st = tr("Meshtastic ist ausgeschaltet – unter Netzwerk → Meshtastic einrichten");
+    } else if (!have) {
+      st = tr("Warte auf eine Position vom Meshtastic-Gerät (hat es GPS und ist die Position eingeschaltet?)");
+    } else if (age >= MESH_FIX_MS) {
+      st = std::string(tr("Letzte Position vom Meshtastic-Gerät ist zu alt")) + " (" + std::to_string(age / 60000) + " min)";
+      s.data_ms = now;
+    } else {
+      s.data_ms = now;
+      fix_update(p.lat, p.lon, p.kmh, p.course, now);   // jede Sekunde: haelt die Position frisch, Faehrt-Logik laeuft weiter
+      if (p.ms != s_mesh_ms) {
+        s_mesh_ms = p.ms;
+        s.alt = p.alt;
+        s.used = p.sats;
+        s_ver++;
+        // Uhrzeit nur aus einer frischen Meldung mit plausibler Zeit
+        if (p.time > 1700000000u && age < 60000 && (!s.time_ms || now - s.time_ms >= TIME_EVERY_MS)) {
+          epoch = p.time + age / 1000;
+          s.time_ms = now;
+          want_time = true;
+        }
+      }
+      st = std::string(tr("Position vom Meshtastic-Gerät")) + " (" +
+           (age < 90000 ? std::to_string(age / 1000) + " s" : std::to_string(age / 60000) + " min") + ")";
+    }
+    if (!(have && age < MESH_FIX_MS) && s.fix) {
+      s.fix = false;
+      s_ver++;
+    }
+  }
+  set_status(st);
+  if (want_time && net_set_time_gps(epoch)) {
+    Lock l;
+    s.time_set = true;
+  }
+}
 
 void push(const std::string &title, const std::string &text, int prio) {
 #if WITH_NOTIFY
@@ -656,6 +714,8 @@ void gps_begin() {
   }
   pt_ext_add(&GP_EXT);
   start_task();
+  GpsCfg c = gps_cfg();
+  mesh_want_pos(c.on && c.src == GPS_SRC_MESH);
 }
 
 GpsCfg gps_cfg() {
@@ -667,7 +727,7 @@ int gps_uart_count() { return SOC_UART_HP_NUM; }
 
 bool gps_uses(int uart, int rx, int tx) {
   Lock l;
-  if (!s_cfg.on) return false;
+  if (!s_cfg.on || s_cfg.src != GPS_SRC_UART) return false;
   return uart == s_cfg.uart || pin_hit(s_cfg.rx, rx) || pin_hit(s_cfg.rx, tx) || pin_hit(s_cfg.tx, rx) || pin_hit(s_cfg.tx, tx);
 }
 
@@ -677,13 +737,16 @@ std::string gps_set(const GpsCfg &in) {
   bool ok_baud = !c.baud;
   for (uint32_t b : BAUDS) ok_baud |= c.baud == b;
   if (!ok_baud) return tr("Diese Baudrate gibt es hier nicht");
-  if (c.on) {
+  if (c.src > GPS_SRC_MESH) c.src = GPS_SRC_UART;
+  if (c.on && c.src == GPS_SRC_MESH && !WITH_MESHTASTIC) return tr("Meshtastic ist in dieser Firmware nicht enthalten");
+  if (c.on && c.src == GPS_SRC_UART) {
     if (serport_is_ext(c.uart)) {   // SC16IS752: Pins haengen am Baustein
       if (!serport_ext_ok(c.uart)) return tr("Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten");
       if (c.baud > SERPORT_EXT_MAX_BAUD) return tr("Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)");
       c.rx = c.tx = -1;
     } else {
-      if (c.uart < 1 || c.uart >= SOC_UART_HP_NUM || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
+      if (!serport_pin_uart_ok(c.uart, SOC_UART_HP_NUM) || c.rx < 0) return tr("Schnittstelle und RX-Pin einstellen");
+      if (serport_is_soft(c.uart) && c.baud > SERPORT_SOFT_MAX_BAUD) return serport_baud_err(c.uart);
       if (!GPIO_IS_VALID_GPIO(c.rx) || (c.tx >= 0 && (!GPIO_IS_VALID_OUTPUT_GPIO(c.tx) || c.tx == c.rx)))
         return tr("Diese Pins gibt es nicht oder sie sind doppelt");
     }
@@ -708,8 +771,8 @@ std::string gps_set(const GpsCfg &in) {
   bool restart;
   {
     Lock l;
-    restart = c.on != s_cfg.on || c.uart != s_cfg.uart || c.rx != s_cfg.rx || c.tx != s_cfg.tx || c.baud != s_cfg.baud ||
-              c.galileo != s_cfg.galileo;
+    restart = c.on != s_cfg.on || c.src != s_cfg.src || c.uart != s_cfg.uart || c.rx != s_cfg.rx || c.tx != s_cfg.tx ||
+              c.baud != s_cfg.baud || c.galileo != s_cfg.galileo;
   }
   if (restart) stop_task();
   {
@@ -718,11 +781,15 @@ std::string gps_set(const GpsCfg &in) {
     if (!c.on) {
       s_alarm = false;
       s_dist = NAN;
+    }
+    if (restart) {
       s = St();
+      s_mesh_ms = 0;
     }
     save();
     s_ver++;
   }
+  mesh_want_pos(c.on && c.src == GPS_SRC_MESH);
   if (restart) start_task();
   return "";
 }
@@ -810,6 +877,14 @@ void gps_loop() {
   uint32_t now = millis();
   if (now - last < 1000) return;
   last = now;
+  {
+    bool feed;
+    {
+      Lock l;
+      feed = s_cfg.on && s_cfg.src == GPS_SRC_MESH;
+    }
+    if (feed) mesh_feed(now);
+  }
   std::string toast, ptitle, ptext;
   int pprio = 3;
   bool tone = false;
@@ -876,8 +951,11 @@ void gps_loop() {
 void gps_debug() {
   GpsInfo i = gps_info();
   GpsCfg c = gps_cfg();
-  log_printf("GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d\n", c.on ? "an" : "aus", c.uart, c.rx, c.tx,
-             c.baud ? std::to_string(c.baud).c_str() : "auto", (unsigned long)i.baud, i.running);
+  if (c.src == GPS_SRC_MESH)
+    log_printf("GPS: %s, Quelle Meshtastic-Geraet\n", c.on ? "an" : "aus");
+  else
+    log_printf("GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d\n", c.on ? "an" : "aus", c.uart, c.rx, c.tx,
+               c.baud ? std::to_string(c.baud).c_str() : "auto", (unsigned long)i.baud, i.running);
   log_printf("  %s – Zeilen %lu gueltig, %lu verworfen; Modul: %s; Systeme: %s\n", i.status.c_str(), (unsigned long)i.lines,
              (unsigned long)i.bad, i.module.empty() ? "unbekannt" : i.module.c_str(), i.systems.empty() ? "-" : i.systems.c_str());
   log_printf("  Fix %d, %.6f %.6f, Hoehe %.1f m, %.1f km/h, Sat %d/%d, HDOP %.1f, Alter %ld s, faehrt %d, Uhrzeit vom GPS %d\n",

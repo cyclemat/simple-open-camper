@@ -60,6 +60,11 @@ RX   ─────────── TX-Pin (optional)
    Link zur Karte.
 4. Werte in der Geräteliste unter **„GPS“** aufs Panel ziehen.
 
+**Ohne GPS-Modul: Position vom Meshtastic-Gerät** *(ab 0.2.48, Beta)* – hat dein [Meshtastic](Meshtastic)-Gerät am
+Panel ein GPS, stelle hier **Quelle: „Meshtastic-Gerät (GPS im Gerät)“** ein. Kein Kabel, keine Pins; alles oben und
+unten (Uhrzeit, Fährt, Wegfahr-Alarm) läuft genauso. Das Gerät meldet seltener als ein Modul – für den Wegfahr-Alarm
+am Meshtastic-Gerät ein kurzes Positions-Intervall einstellen. Eine Position gilt hier 15 min lang.
+
 ## Wegfahr-Alarm
 
 1. Radius einstellen (10–5000 m, ab Werk 50 m).
