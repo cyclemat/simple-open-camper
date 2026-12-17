@@ -1,6 +1,14 @@
 // CAN-Bus (TWAI) – allgemeine Grundlage, siehe can.h
 #include "can.h"
+#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
+// Satellit (nur Fahrzeug-CAN): kein eingebauter Anschluss, Pins aus der Karte "Fahrzeug-CAN". app_config.h ist die
+// Panel-Konfiguration – ohne Board-Schalter faellt sie auf das Waveshare 7B zurueck (CAN an USB-Pins, board.h/LVGL).
+#define CAN_DEF_TX -1
+#define CAN_DEF_RX -1
+#define CAN_USB_SHARED 0
+#else
 #include "app_config.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 
