@@ -29,13 +29,23 @@
 #include <vector>
 #include "can.h"
 
+//
+// SATELLITEN (seit 0.2.48, Beta): gleiche Auswertung, aber ohne SD-Karte. Die Herstellerdateien liegen fest in der
+// Firmware (src/vehcan_emb.h, erzeugt von tools/make_vehcan_files.py aus FahrzeugSD_Files/ – nach Aenderungen dort neu
+// erzeugen), eigene.txt des Assistenten im NVS. Die CAN-Pins stehen in der Fahrzeug-Karte der Satelliten-Weboberflaeche
+// (der CAN-Bus des Satelliten gehoert allein dem Fahrzeug, immer nur mithoeren). Die Werte gibt der Satellit als eigene
+// Punkte ab Nummer VEHCAN_SAT_IDX_BASE ans Panel weiter (MQTT, UDP, RS485, Bluetooth) – dort wie jeder Satelliten-Punkt
+// fuer Kacheln, Regeln und die Alarmanlage.
 #ifndef WITH_VEHCAN
+#define WITH_VEHCAN WITH_CAN   // alle Panels und Satelliten mit CAN (Satelliten: -DWITH_CAN=1 in satellite/platformio.ini)
+#endif
+
 #if defined(PANEL_SATELLITE) && PANEL_SATELLITE
-#define WITH_VEHCAN 0
+#define VEHCAN_NO_SD 1         // Dateien in der Firmware, eigene.txt im NVS
 #else
-#define WITH_VEHCAN WITH_CAN   // alle Panels mit CAN; Satelliten nicht
+#define VEHCAN_NO_SD 0
 #endif
-#endif
+#define VEHCAN_SAT_IDX_BASE 200   // Satellit: Punkte input201…, analog201…, temp201… (frei: Hymer ab 100, IR 90)
 
 #define VEHCAN_DIR "/sd/panel/fahrzeug"
 #define VEHCAN_SAT_ID "Fahrzeug"
@@ -112,3 +122,11 @@ VehCanLearn vehcan_learn_state();
 std::string vehcan_learn_save(const std::string &point, size_t idx);
 bool vehcan_point_known(const std::string &key);
 void vehcan_debug(const char *arg);               // serieller Befehl "fahrzeug"
+
+#if VEHCAN_NO_SD
+struct SatPoint;
+// Satellit: Punkte (Nummern ab VEHCAN_SAT_IDX_BASE) an die Liste haengen, Aenderungszaehler fuer das Weitergeben
+void vehcan_sat_points(std::vector<SatPoint> &out);
+uint32_t vehcan_sat_version();
+const char *vehcan_license();   // Lizenztext der eingebetteten opendbc-Daten (MIT) fuer die Weboberflaeche
+#endif

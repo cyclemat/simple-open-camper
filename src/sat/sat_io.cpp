@@ -7,6 +7,8 @@
 #include "sat_oled.h"
 #include "sat_sens.h"
 #include "sat_shunt.h"
+#include "../can.h"
+#include "../vehcan.h"
 #include <math.h>
 #include <algorithm>
 #include "driver/gpio.h"
@@ -1129,7 +1131,11 @@ void sat_io_begin() {
 }
 
 uint32_t sat_io_version() {
-  return s_ver + hymer_version() * 101 + sat_sens_version() * 7 + sat_shunt_version() * 13 + sat_ir_version() * 17;
+  uint32_t v = s_ver + hymer_version() * 101 + sat_sens_version() * 7 + sat_shunt_version() * 13 + sat_ir_version() * 17;
+#if WITH_VEHCAN
+  v += vehcan_sat_version() * 19;   // Fahrzeug-CAN: neue Werte sofort ans Panel
+#endif
+  return v;
 }
 
 bool sat_io_mpu_pins(int &sda, int &scl) {
@@ -1141,6 +1147,12 @@ bool sat_io_mpu_pins(int &sda, int &scl) {
 
 String sat_io_pin_owner(int pin) {
   if (pin < 0) return "";
+#if WITH_VEHCAN
+  {
+    CanConfig c = can_config();   // CAN-Transceiver des Fahrzeug-CAN
+    if (c.on && (pin == c.tx || pin == c.rx)) return "Fahrzeug-CAN";
+  }
+#endif
   {
     String tc = sat_trumac_owner(pin);   // Truma Trumatic C
     if (!tc.isEmpty()) return tc;
@@ -1386,6 +1398,9 @@ std::vector<SatPoint> sat_io_points() {
   sat_ir_points(r, s_nonce);   // angelernte IR-Tasten ab Nummer SAT_IR_IDX_BASE
   sat_sens_points(r);   // Zusatzsensoren (Karte "Weitere Sensoren")
   sat_shunt_points(r);  // SmartShunt (Karte "SmartShunt")
+#if WITH_VEHCAN
+  vehcan_sat_points(r);   // Fahrzeug-CAN (Karte "Fahrzeug-CAN"): Punkte ab Nummer VEHCAN_SAT_IDX_BASE
+#endif
   return r;
 }
 

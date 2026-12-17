@@ -1,7 +1,7 @@
 # 🚗 Fahrzeug-CAN: Türen, Zündung, Motor
 
 **Einstellungen → Fahrzeug** (Editor: Reiter Fahrzeug, Abschnitt „Fahrzeug-CAN“) · Stand: *Beta, an keinem Fahrzeug
-getestet* · Anbindung: CAN-Bus · seit 0.2.47 · nur Panels (nicht Satelliten, nicht Victron Edition)
+getestet* · Anbindung: CAN-Bus · seit 0.2.47 · Panels, seit 0.2.48 auch Satelliten ([siehe unten](#am-satelliten-seit-0248)) · nicht Victron Edition
 
 Das Panel **liest** am CAN-Bus des Basisfahrzeugs mit: Zündung, Motor läuft, Türen, Schiebetüren, Heckklappe,
 Motorhaube, Zentralverriegelung, Handbremse, Rückwärtsgang und ein paar Werte (Drehzahl, Geschwindigkeit, Tank,
@@ -21,7 +21,8 @@ Die Werte erscheinen wie die Anschlüsse eines Satelliten **„Fahrzeug“**: al
 
 > **Wichtig:** Der CAN-Anschluss des Panels gehört dann **dem Fahrzeug allein**. Ein [Akku am CAN-Bus](Akku-CAN-Bus)
 > oder [RV-C](Fahrzeug-RV-C) gleichzeitig geht nicht – das sind andere Leitungen, und das Panel hat nur einen
-> CAN-Anschluss. Satelliten können Fahrzeug-CAN (noch) nicht.
+> CAN-Anschluss. Alternative: das Fahrzeug-CAN an einem [Satelliten](#am-satelliten-seit-0248) – dann bleibt der
+> CAN-Anschluss des Panels frei.
 
 ### Wo abgreifen?
 
@@ -107,6 +108,28 @@ Das Dateiformat steht in der
 
 **Bus ruht:** Kommt drei Sekunden lang keine Nachricht, schläft das Fahrzeug. Zündung, Motor und Rückwärtsgang gelten
 dann als aus, Türen behalten ihren letzten Stand (Anzeige „Bus ruht – letzter Stand“).
+
+## Am Satelliten (seit 0.2.48)
+
+Satelliten (ESP32, ESP32-C3, C3 mit OLED, C6, S3 – nicht die CYDs und nicht die 16-Relais-Platine) können das
+Fahrzeug-CAN auch – praktisch, wenn der Satellit nah an der OBD-Buchse oder am Abgriff sitzt und das Panel weit hinten
+im Aufbau. Der Satellit **liest nur mit** wie das Panel und **gibt die Werte ans Panel weiter**: Sie erscheinen in der
+Geräteliste unter dem Satelliten als eigene Punkte (`input201`… für Zündung, Türen …, `analog201`… für Drehzahl,
+Tempo …, `temp201`/`temp202` für Außen- und Kühlwassertemperatur) – für Kacheln, Regeln und die
+[Alarmanlage](Alarmanlage), über MQTT, UDP, RS485 oder Bluetooth wie alle Satelliten-Werte.
+
+- **Verdrahtung:** CAN-Transceiver für 3,3 V (z. B. SN65HVD230) an zwei freie GPIOs: **CRX → RX-Pin**,
+  **CTX → TX-Pin**, 3V3 und GND vom Satelliten, CAN-H/CAN-L an den Abgriff (kein Abschlusswiderstand, siehe oben).
+- **Keine SD-Karte nötig:** Die Hersteller-Dateien aus `FahrzeugSD_Files/` stecken fest in der Satelliten-Firmware.
+  Eigene Signale aus dem Mitschnitt-Assistenten speichert der Satellit in seinem Einstellungsspeicher (Hersteller
+  „Eigene Fahrzeuge“, Fahrzeug „Eigenes Fahrzeug“).
+- **Einrichten:** Weboberfläche des Satelliten → Karte **„Fahrzeug-CAN“**: RX/TX eintragen, einschalten, Hersteller
+  und Fahrzeug wählen, **Speichern**. Darunter stehen Zustand und Werte.
+- **Mitschnitt-Assistent:** in derselben Karte, Ablauf wie unten beschrieben (Ruhe → Aktion → rückgängig →
+  Übernehmen). Dafür reichen eingetragene Pins, einschalten muss man nicht. Der Satellit belegt dabei ~11 KB
+  Arbeitsspeicher, nur solange der Assistent läuft.
+- **Über Bluetooth** kommen nur Zustand und Wert ans Panel; Einheiten von Drehzahl, Tempo und Kilometerstand fehlen
+  dort – über WLAN (MQTT/UDP) oder RS485 kommt alles.
 
 ## Mitschnitt-Assistent (eigenes Fahrzeug)
 

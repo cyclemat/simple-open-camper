@@ -13,9 +13,13 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "i18n/i18n.h"
-#include "pt_ext.h"
 #include "sat_proto.h"
+#if VEHCAN_NO_SD
+#include "vehcan_emb.h"   // Herstellerdateien fest in der Firmware (Satellit)
+#else
+#include "pt_ext.h"
 #include "sdcard.h"
+#endif
 
 namespace {
 
@@ -94,7 +98,11 @@ struct LEnt {
   uint8_t base[8], prev[8], noisy[8], act[8];
   uint32_t n;
 };
+#if VEHCAN_NO_SD
+const int LSIZE = 256;            // Satellit (oft ohne PSRAM): ~11 KB im internen RAM, nur waehrend des Assistenten
+#else
 const int LSIZE = 512;
+#endif
 LEnt *volatile s_lt = nullptr;
 volatile int s_lphase = 0;        // wie VehCanLearn.phase
 volatile int s_lids = 0;
@@ -103,7 +111,7 @@ uint32_t s_lbr = 0, s_lt0 = 0;
 std::string s_lmsg;
 std::vector<VehCanCand> s_cand;
 
-uint32_t hkey(uint32_t k) { return (k * 2654435761u) >> 23; }   // 9 Bit -> 0..511
+uint32_t hkey(uint32_t k) { return (k * 2654435761u) >> 23; }   // 9 Bit -> 0..511 (lt_get rechnet & (LSIZE - 1))
 
 LEnt *lt_get(uint32_t key, bool add) {
   LEnt *t = s_lt;
@@ -250,6 +258,114 @@ bool parse_sig(char **f, int n, Sig &s) {
   return true;
 }
 
+const size_t LINE_BUF = 1024;
+
+void *ps_alloc(size_t n) {
+  void *p = heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p ? p : malloc(n);
+}
+
+struct Loaded {
+  std::string err, name, hint;
+  uint32_t br = 0;
+  std::vector<Sig> sigs;
+};
+
+// T-Zeile (schon zerlegt) -> Name, Bitrate, Hinweis
+void type_head(char **fl, int n, const std::string &type, Loaded &L) {
+  L.name = n > 2 ? trim(fl[2]) : type;
+  L.br = n > 3 ? (uint32_t)(strtof(fl[3], nullptr) * 1000.0f + 0.5f) : 500000;
+  L.hint = n > 4 ? trim(fl[4]) : "";
+}
+
+void load_tail(Loaded &L, bool found, const std::string &type) {
+  if (!found) L.err = std::string(tr("Typ nicht in der Datei:")) + " " + type;
+  else if (!can_bitrate_ok(L.br)) L.err = std::string(tr("Bitrate nicht unterstützt:")) + " " + std::to_string(L.br / 1000) + " kbit/s";
+}
+
+#if VEHCAN_NO_SD
+// ---------------------------------------------------------------- Satellit: Dateien in der Firmware, eigene.txt im NVS
+std::string own_get() {
+  Preferences p;
+  if (!p.begin("vehcan", true)) return "";
+  std::string s = p.isKey("own") ? p.getString("own", "").c_str() : "";
+  p.end();
+  return s;
+}
+
+std::string own_put(const std::string &txt) {   // "" = ok
+  if (txt.size() > 3800) return tr("Zu viele eigene Signale – Speicher des Satelliten voll");
+  Preferences p;
+  if (!p.begin("vehcan", false)) return tr("Speichern fehlgeschlagen");
+  bool ok = p.putString("own", txt.c_str()) == txt.size();
+  p.end();
+  return ok ? "" : tr("Speichern fehlgeschlagen");
+}
+
+bool file_text(const std::string &file, std::string &out) {
+  out.clear();
+  if (file == VEHCAN_OWN_FILE) {
+    out = own_get();
+    return !out.empty();
+  }
+  for (int i = 0; i < VEHCAN_EMB_N; i++)
+    if (file == VEHCAN_EMB[i].file) {
+      out = VEHCAN_EMB[i].text;
+      return true;
+    }
+  return false;
+}
+
+// jede Zeile als veraenderbarer Puffer an fn; fn gibt false = aufhoeren
+template <class F>
+void each_line(const std::string &txt, F fn) {
+  std::vector<char> b;
+  size_t p = 0;
+  while (p < txt.size()) {
+    size_t e = txt.find('\n', p);
+    size_t n = (e == std::string::npos ? txt.size() : e) - p;
+    b.assign(txt.begin() + p, txt.begin() + p + n);
+    b.push_back(0);
+    if (!fn(b.data())) break;
+    if (e == std::string::npos) break;
+    p = e + 1;
+  }
+}
+
+Loaded load_type(const std::string &file, const std::string &type) {
+  Loaded L;
+  if (file.empty() || type.empty()) {
+    L.err = tr("Kein Fahrzeug gewählt");
+    return L;
+  }
+  std::string txt;
+  if (!file_text(file, txt)) {
+    L.err = std::string(tr("Datei fehlt:")) + " " + file;
+    return L;
+  }
+  bool in = false, found = false;
+  each_line(txt, [&](char *buf) {
+    if (buf[0] == 'T' && buf[1] == '|') {
+      if (in) return false;   // naechster Typ: fertig
+      char *fl[8];
+      int n = split(buf, fl, 8);
+      if (n < 2 || trim(fl[1]) != type) return true;
+      in = found = true;
+      type_head(fl, n, type, L);
+      return true;
+    }
+    if (!in || buf[0] != 'S' || buf[1] != '|') return true;
+    char *fs[10];
+    int m = split(buf, fs, 10);
+    Sig s;
+    if (parse_sig(fs, m, s) && L.sigs.size() < VEHCAN_MAX_SIG) L.sigs.push_back(s);
+    return true;
+  });
+  load_tail(L, found, type);
+  return L;
+}
+
+#else
 // ---------------------------------------------------------------- Index (wie truma_errtext.cpp)
 struct IdxHead {
   char magic[4];
@@ -259,17 +375,11 @@ struct IdxRec {
   uint32_t key, off;
 };
 const char IDX_MAGIC[4] = {'V', 'C', 'I', '1'};
-const size_t LINE_BUF = 1024;
 
 uint32_t fnv(const char *s, size_t n) {
   uint32_t h = 2166136261u;
   for (size_t i = 0; i < n; i++) h = (h ^ (uint8_t)s[i]) * 16777619u;
   return h;
-}
-
-void *ps_alloc(size_t n) {
-  void *p = heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  return p ? p : malloc(n);
 }
 
 int cmp_rec(const void *a, const void *b) {
@@ -332,12 +442,6 @@ bool build_index(const std::string &txt, const std::string &idx, IdxHead h) {
 }
 
 // ---------------------------------------------------------------- Typ laden (im Hilfs-Task)
-struct Loaded {
-  std::string err, name, hint;
-  uint32_t br = 0;
-  std::vector<Sig> sigs;
-};
-
 Loaded load_type(const std::string &file, const std::string &type) {
   Loaded L;
   if (!sd_ok()) {
@@ -401,9 +505,7 @@ Loaded load_type(const std::string &file, const std::string &type) {
     int n = split(buf, fl, 8);
     if (n < 2 || trim(fl[1]) != type) continue;
     found = true;
-    L.name = n > 2 ? trim(fl[2]) : type;
-    L.br = n > 3 ? (uint32_t)(strtof(fl[3], nullptr) * 1000.0f + 0.5f) : 500000;
-    L.hint = n > 4 ? trim(fl[4]) : "";
+    type_head(fl, n, type, L);
     // S-Zeilen bis zur naechsten T-Zeile
     while (fgets(buf, LINE_BUF, f)) {
       if (buf[0] == 'T' && buf[1] == '|') break;
@@ -417,10 +519,10 @@ Loaded load_type(const std::string &file, const std::string &type) {
   }
   free(buf);
   if (f) fclose(f);
-  if (!found) L.err = std::string(tr("Typ nicht in der Datei:")) + " " + type;
-  else if (!can_bitrate_ok(L.br)) L.err = std::string(tr("Bitrate nicht unterstützt:")) + " " + std::to_string(L.br / 1000) + " kbit/s";
+  load_tail(L, found, type);
   return L;
 }
+#endif   // VEHCAN_NO_SD
 
 void apply_tap() {
   bool want = s_cfg.on || s_lphase;
@@ -592,7 +694,9 @@ uint32_t vc_version() {
   return s_ver ^ (q ? 0x80000000u : 0);
 }
 
+#if !VEHCAN_NO_SD
 const PtExt VC_EXT = {VEHCAN_SAT_ID, "Fahrzeug-CAN", vc_points, vc_version, nullptr};
+#endif
 
 // ---------------------------------------------------------------- Einstellungen
 void load_cfg() {
@@ -628,10 +732,21 @@ void learn_free() {   // unter s_mtx
   free(t);
 }
 
+#if !VEHCAN_NO_SD
 const char *LIESMICH =
     "# Simple Open Camper - Fahrzeug-CAN\n"
     "# Je Hersteller eine Datei <hersteller>.txt (Vorlagen im Repo-Ordner FahrzeugSD_Files).\n"
     "# eigene.txt schreibt der Mitschnitt-Assistent. Die .idx-Dateien legt das Panel selbst an.\n";
+#endif
+
+// Text fuer "CAN laeuft nicht" (Panel: eigene Einstellung, Satellit: Pins in der Fahrzeug-Karte)
+const char *can_off_text() {
+#if VEHCAN_NO_SD
+  return tr("CAN-Pins fehlen – RX/TX in der Karte Fahrzeug-CAN eintragen und speichern.");
+#else
+  return tr("CAN-Bus ist aus – erst unter Einstellungen → RS485 / CAN die Pins eintragen und einschalten.");
+#endif
+}
 
 }  // namespace
 
@@ -641,11 +756,13 @@ void vehcan_begin() {
     std::lock_guard<std::mutex> l(s_mtx);
     load_cfg();
   }
+#if !VEHCAN_NO_SD
   pt_ext_add(&VC_EXT);
   if (sd_ok() && !fs_exists(VEHCAN_DIR)) {
     fs_mkdirs(VEHCAN_DIR);
     fs_write(std::string(VEHCAN_DIR) + "/LIESMICH.txt", LIESMICH, strlen(LIESMICH));
   }
+#endif
   std::lock_guard<std::mutex> l(s_mtx);
   if (!s_cfg.on) return;
   can_force_listen(500000);   // sofort nur mithoeren – die Bitrate des Typs kommt mit dem Laden
@@ -699,7 +816,12 @@ VehCanInfo vehcan_info() {
   portEXIT_CRITICAL(&s_mux);
   i.quiet = bus_quiet(millis());
   if (i.state == "ok") i.state = i.quiet ? tr("Bus ruht (Fahrzeug schläft oder Zündung aus)") : tr("empfängt");
+#if VEHCAN_NO_SD
+  if (!can_config().on) i.state = tr("CAN-Pins fehlen – RX/TX eintragen");
+  else if (!can_status().running) i.state = std::string("CAN: ") + can_status().state;
+#else
   if (!can_config().on) i.state = tr("CAN-Bus ist aus – Einstellungen → RS485 / CAN");
+#endif
   return i;
 }
 
@@ -727,6 +849,32 @@ std::vector<VehCanVal> vehcan_values() {
 
 std::vector<VehCanFile> vehcan_files() {
   std::vector<VehCanFile> r;
+#if VEHCAN_NO_SD
+  for (int i = 0; i <= VEHCAN_EMB_N; i++) {   // letzter Durchlauf: eigene.txt aus dem NVS
+    VehCanFile f;
+    std::string txt;
+    if (i < VEHCAN_EMB_N) {
+      f.file = VEHCAN_EMB[i].file;
+      txt = VEHCAN_EMB[i].text;
+    } else {
+      f.file = VEHCAN_OWN_FILE;
+      txt = own_get();
+      if (txt.empty()) break;
+    }
+    f.name = f.file.substr(0, f.file.size() - 4);
+    f.size = (long)txt.size();
+    each_line(txt, [&](char *buf) {
+      if (buf[0] == 'T' && buf[1] == '|') return false;   // H-Zeile steht vor den Typen
+      if (buf[0] != 'H' || buf[1] != '|') return true;
+      char *fl[3];
+      int k = split(buf, fl, 3);
+      if (k > 1 && *fl[1]) f.name = trim(fl[1]);
+      return false;
+    });
+    r.push_back(f);
+  }
+  return r;
+#else
   if (!sd_ok()) return r;
   char *buf = (char *)ps_alloc(LINE_BUF);
   if (!buf) return r;
@@ -753,10 +901,32 @@ std::vector<VehCanFile> vehcan_files() {
   }
   free(buf);
   return r;
+#endif
 }
 
 std::vector<VehCanType> vehcan_types(const std::string &file, std::string *err) {
   std::vector<VehCanType> r;
+#if VEHCAN_NO_SD
+  std::string txt;
+  if (!file_text(file, txt)) {
+    if (err) *err = tr("Datei fehlt");
+    return r;
+  }
+  each_line(txt, [&](char *buf) {
+    if (buf[0] != 'T' || buf[1] != '|') return true;
+    char *fl[6];
+    int n = split(buf, fl, 6);
+    VehCanType t;
+    t.key = trim(fl[1]);
+    if (t.key.empty()) return true;
+    t.name = n > 2 ? trim(fl[2]) : t.key;
+    t.bitrate = n > 3 ? (uint32_t)(strtof(fl[3], nullptr) * 1000.0f + 0.5f) : 0;
+    t.hint = n > 4 ? trim(fl[4]) : "";
+    r.push_back(t);
+    return r.size() < 200;
+  });
+  return r;
+#else
   if (!sd_ok()) {
     if (err) *err = tr("Keine SD-Karte");
     return r;
@@ -786,12 +956,13 @@ std::vector<VehCanType> vehcan_types(const std::string &file, std::string *err) 
   free(buf);
   if (f) fclose(f);
   return r;
+#endif
 }
 
 bool vehcan_point_known(const std::string &key) { return pt_of(key.c_str(), key.size()) >= 0; }
 
 std::string vehcan_learn(const std::string &what, uint32_t bitrate) {
-  if (!can_config().on) return tr("CAN-Bus ist aus – erst unter Einstellungen → RS485 / CAN die Pins eintragen und einschalten.");
+  if (!can_config().on) return can_off_text();
   std::lock_guard<std::mutex> l(s_mtx);
   uint32_t now = millis();
   if (what == "stopp") {
@@ -815,7 +986,7 @@ std::string vehcan_learn(const std::string &what, uint32_t bitrate) {
   if (what == "ruhe") {
     if (s_lphase == 5) return tr("Bitrate wird noch gesucht");
     LEnt *t = s_lt;
-    if (!t) t = (LEnt *)heap_caps_malloc(LSIZE * sizeof(LEnt), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!t) t = (LEnt *)ps_alloc(LSIZE * sizeof(LEnt));   // PSRAM, sonst intern (Satellit)
     if (!t) return tr("Kein Speicher für den Mitschnitt");
     s_lphase = 0;
     vTaskDelay(pdMS_TO_TICKS(5));
@@ -913,7 +1084,9 @@ std::string vehcan_learn_save(const std::string &point, size_t idx) {
   int pt = pt_of(point.c_str(), point.size());
   if (pt < 0) return tr("Unbekannter Punkt");
   if (PTS[pt].flags & PF_VALUE) return tr("Werte (Drehzahl, Tempo …) kann der Assistent nicht finden – nur Ein/Aus-Punkte");
+#if !VEHCAN_NO_SD
   if (!sd_ok()) return tr("Keine SD-Karte");
+#endif
   VehCanCand c;
   uint32_t br;
   {
@@ -925,11 +1098,15 @@ std::string vehcan_learn_save(const std::string &point, size_t idx) {
   char sline[96];
   snprintf(sline, sizeof(sline), c.ext ? "S|%s|%08lX|%u|1|i|=%u" : "S|%s|%03lX|%u|1|i|=%u", PTS[pt].key, (unsigned long)c.id,
            (unsigned)(c.byte * 8 + c.bit), c.act ? 1u : 0u);
+#if VEHCAN_NO_SD
+  std::string txt = own_get();
+#else
   std::string path = std::string(VEHCAN_DIR) + "/" + VEHCAN_OWN_FILE;
   size_t len = 0;
   uint8_t *data = fs_exists(path) ? fs_read_all(path, 65536, len) : nullptr;
   std::string txt = data ? std::string((const char *)data, len) : std::string();
   if (data) heap_caps_free(data);
+#endif
   if (txt.empty()) txt = "# Mit dem Mitschnitt-Assistenten angelegt (Simple Open Camper). Von Hand aenderbar.\nH|Eigene Fahrzeuge\n";
   // Zeilen durchgehen: Block "eigene" finden, alte Zeile fuer den Punkt entfernen, neue ans Blockende
   std::vector<std::string> lines;
@@ -970,10 +1147,18 @@ std::string vehcan_learn_save(const std::string &point, size_t idx) {
   lines.insert(lines.begin() + end, sline);
   std::string out;
   for (auto &l : lines) out += l + "\n";
+#if VEHCAN_NO_SD
+  {
+    std::string e = own_put(out);
+    if (!e.empty()) return e;
+  }
+  log_i("Fahrzeug-CAN: %s -> NVS (eigene.txt)", sline);
+#else
   fs_mkdirs(VEHCAN_DIR);
   if (!fs_write(path, out.data(), out.size())) return tr("Speichern auf der SD-Karte fehlgeschlagen");
   remove((std::string(VEHCAN_DIR) + "/eigene.idx").c_str());
   log_i("Fahrzeug-CAN: %s -> %s", sline, path.c_str());
+#endif
   std::lock_guard<std::mutex> l(s_mtx);
   if (s_cfg.on && s_cfg.file == VEHCAN_OWN_FILE && s_cfg.type == VEHCAN_OWN_TYPE) {
     s_job_load = true;
@@ -1038,6 +1223,19 @@ void vehcan_debug(const char *arg) {
   log_printf("Assistent: fahrzeug suche | fahrzeug ruhe [kbit] | fahrzeug aktion | fahrzeug fertig | fahrzeug speichern <punkt> <Nr.> | fahrzeug stopp\n");
 }
 
+#if VEHCAN_NO_SD
+// ---------------------------------------------------------------- Satellit: Punkte ans Panel weitergeben
+void vehcan_sat_points(std::vector<SatPoint> &out) {
+  for (auto &p : vc_points()) {
+    p.idx = (uint8_t)(p.idx + VEHCAN_SAT_IDX_BASE);
+    p.id = sat_point_id(p.kind, p.idx);
+    out.push_back(p);
+  }
+}
+uint32_t vehcan_sat_version() { return vc_version(); }
+const char *vehcan_license() { return VEHCAN_LICENSE; }
+#endif
+
 #else   // ---------------------------------------------------------------- ausgebaut
 
 void vehcan_begin() {}
@@ -1052,5 +1250,10 @@ VehCanLearn vehcan_learn_state() { return VehCanLearn(); }
 std::string vehcan_learn_save(const std::string &, size_t) { return "nicht verfügbar"; }
 bool vehcan_point_known(const std::string &) { return false; }
 void vehcan_debug(const char *) {}
+#if VEHCAN_NO_SD
+void vehcan_sat_points(std::vector<SatPoint> &) {}
+uint32_t vehcan_sat_version() { return 0; }
+const char *vehcan_license() { return ""; }
+#endif
 
 #endif

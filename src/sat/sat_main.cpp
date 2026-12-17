@@ -31,6 +31,8 @@
 #include "sat_ir.h"
 #include "sat_trumac.h"
 #include "../dbglog.h"
+#include "../can.h"
+#include "../vehcan.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
 static const uint32_t AP_OFF_MS = 120000;     // so lange verbunden und niemand im Einrichtungs-WLAN: abschalten
@@ -194,6 +196,8 @@ void setup() {
   sat_io_begin();
   sat_ir_begin();       // IR-Sender (MaxxFan …) – ab Werk aus (kein Pin)
   sat_trumac_begin();   // Truma Trumatic C (Bedienteil-Ersatz) – ab Werk aus
+  can_begin();          // CAN-Bus (nur fuers Fahrzeug-CAN, nur mithoeren) – ohne Pins aus
+  vehcan_begin();       // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug, Werte ans Panel) – ab Werk aus, nie senden
   lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)
   wifi_begin();

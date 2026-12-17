@@ -69,6 +69,9 @@ Werte wie Drehzahl oder Tempo findet der Assistent nicht – die müssen von Han
 `python tools/opendbc_export.py` holt die DBC-Dateien von GitHub und schreibt die Dateien hier neu. Welche Signale
 welchem Punkt entsprechen, steht in der Tabelle `TYPES` im Skript.
 
+**Satelliten** haben keine SD-Karte: Dort stecken diese Dateien fest in der Firmware (`src/vehcan_emb.h`). Nach jeder
+Änderung in diesem Ordner `python tools/make_vehcan_files.py` laufen lassen und `src/vehcan_emb.h` mit committen.
+
 ---
 
 ## English
@@ -98,4 +101,5 @@ factor + offset). Point names are listed in the table above.
 action (e.g. open the driver door) and its undo, and lists the bits that changed exactly with it. “Apply” writes an S
 line to `/panel/fahrzeug/eigene.txt`. It finds on/off signals only, not values like RPM.
 
-**Regenerate:** `python tools/opendbc_export.py`.
+**Regenerate:** `python tools/opendbc_export.py`. **Satellites** have no SD card – these files are built into their
+firmware (`src/vehcan_emb.h`): after any change here run `python tools/make_vehcan_files.py` and commit that file too.

@@ -1,7 +1,7 @@
 # 🚗 Vehicle CAN: doors, ignition, engine
 
 **Settings → Vehicle** (editor: tab Vehicle, section “Vehicle CAN”) · Status: *beta, not tested on any vehicle* ·
-Connection: CAN bus · since 0.2.47 · panels only (not satellites, not Victron Edition)
+Connection: CAN bus · since 0.2.47 · panels, since 0.2.48 satellites too ([see below](#on-a-satellite-since-0248)) · not Victron Edition
 
 The panel **listens** to the CAN bus of the base vehicle: ignition, engine running, doors, sliding doors, tailgate,
 bonnet, central locking, handbrake, reverse gear and a few values (engine speed, speed, fuel, odometer, outside and
@@ -21,7 +21,8 @@ The values appear like the ports of a satellite called **“Fahrzeug”**: as ti
 
 > **Important:** the panel's CAN port then belongs **to the vehicle alone**. A [battery on the CAN bus](EN-Battery-CAN-Bus)
 > or [RV-C](EN-Vehicle-RV-C) at the same time is not possible – those are different wires and the panel has only one
-> CAN port. Satellites cannot do vehicle CAN (yet).
+> CAN port. Alternative: vehicle CAN on a [satellite](#on-a-satellite-since-0248) – then the panel's CAN port stays
+> free.
 
 ### Where to tap?
 
@@ -105,6 +106,27 @@ The file format is described in the
 
 **Bus asleep:** if no message arrives for three seconds, the vehicle is asleep. Ignition, engine and reverse gear then
 count as off, doors keep their last state (shown as “Bus asleep – last state”).
+
+## On a satellite (since 0.2.48)
+
+Satellites (ESP32, ESP32-C3, C3 with OLED, C6, S3 – not the CYDs and not the 16-relay board) can do vehicle CAN too –
+handy when the satellite sits close to the OBD socket or tap and the panel far back in the living area. The satellite
+**only listens**, just like the panel, and **passes the values on to the panel**: they appear in the device list under
+the satellite as its own points (`input201`… for ignition, doors …, `analog201`… for engine speed, speed …,
+`temp201`/`temp202` for outside and coolant temperature) – for tiles, rules and the [alarm system](EN-Alarm-System),
+via MQTT, UDP, RS485 or Bluetooth like all satellite values.
+
+- **Wiring:** a 3.3 V CAN transceiver (e.g. SN65HVD230) on two free GPIOs: **CRX → RX pin**, **CTX → TX pin**, 3V3 and
+  GND from the satellite, CAN-H/CAN-L to the tap (no termination resistor, see above).
+- **No SD card needed:** the manufacturer files from `FahrzeugSD_Files/` are built into the satellite firmware. Own
+  signals from the capture assistant are stored in the satellite's settings memory (manufacturer “Eigene Fahrzeuge”,
+  vehicle “Eigenes Fahrzeug”).
+- **Setup:** satellite web interface → card **“Fahrzeug-CAN”**: enter RX/TX, switch on, choose manufacturer and
+  vehicle, **Speichern** (save). Status and values are shown below.
+- **Capture assistant:** in the same card, steps as described below (quiet → action → undo → apply). Saved pins are
+  enough, it does not need to be switched on. It uses ~11 KB of RAM on the satellite, only while it runs.
+- **Via Bluetooth** only state and value reach the panel; units of engine speed, speed and odometer are missing
+  there – via Wi-Fi (MQTT/UDP) or RS485 everything arrives.
 
 ## Capture assistant (own vehicle)
 

@@ -5,6 +5,8 @@
 #include "../updater_link.h"
 #include "sat_io.h"
 #include "sat_send.h"
+#include "../can.h"
+#include "../vehcan.h"   // vor sat_page.h (Karte Fahrzeug-CAN nur mit WITH_VEHCAN)
 #include "sat_page.h"
 #include "sat_display.h"
 #include "sat_oled.h"
@@ -28,6 +30,7 @@
 #include <ArduinoJson.h>
 #include <Update.h>
 #include "esp_ota_ops.h"
+#include "driver/gpio.h"
 #include <WebServer.h>
 #include <WiFi.h>
 #include <new>
@@ -84,9 +87,134 @@ static bool body(JsonDocument &d) {
 
 static const char *vic_type(VicKind k) { return k == VIC_SOLAR ? "solar" : k == VIC_SHUNT ? "shunt" : k == VIC_DCDC ? "dcdc" : "other"; }
 
+#if WITH_VEHCAN
+// ---------------------------------------------------------------- Fahrzeug-CAN (src/vehcan.h): Zustand, Werte, Assistent
+static void vc_json(JsonObject o) {
+  VehCanCfg c = vehcan_cfg();
+  VehCanInfo i = vehcan_info();
+  CanConfig cc = can_config();
+  o["on"] = c.on;
+  o["file"] = c.file;
+  o["type"] = c.type;
+  o["tx"] = cc.tx;
+  o["rx"] = cc.rx;
+  o["state"] = i.state;
+  o["tname"] = i.type_name;
+  o["hint"] = i.hint;
+  o["br"] = i.bitrate;
+  o["sigs"] = i.sigs;
+  o["frames"] = i.frames;
+  o["hits"] = i.hits;
+  o["quiet"] = i.quiet;
+  JsonArray va = o["vals"].to<JsonArray>();
+  for (auto &v : vehcan_values()) {
+    JsonObject x = va.add<JsonObject>();
+    x["k"] = v.key;
+    x["n"] = v.name;
+    x["u"] = v.unit;
+    x["b"] = v.bin;
+    x["d"] = v.door;
+    x["s"] = v.seen;
+    x["on"] = v.on;
+    if (!v.bin && v.seen) x["v"] = v.value;
+    x["a"] = v.age_s;
+  }
+  VehCanLearn l = vehcan_learn_state();
+  JsonObject lo = o["learn"].to<JsonObject>();
+  lo["ph"] = l.phase;
+  lo["br"] = l.bitrate;
+  lo["ids"] = l.ids;
+  lo["fr"] = l.frames;
+  lo["noisy"] = l.noisy;
+  lo["secs"] = l.secs;
+  lo["msg"] = l.msg;
+  JsonArray ca = lo["cand"].to<JsonArray>();
+  for (auto &k : l.cand) {
+    JsonObject x = ca.add<JsonObject>();
+    x["id"] = k.id;
+    x["ext"] = k.ext;
+    x["by"] = k.byte;
+    x["bit"] = k.bit;
+    x["act"] = k.act;
+  }
+}
+
+// GET: Herstellerdateien mit Typen (einmal beim Laden der Seite)
+static void h_vehcan_get() {
+  JsonDocument d;
+  d["lic"] = vehcan_license();   // opendbc (MIT) – Lizenztext gehoert zu den eingebetteten Dateien
+  JsonArray fa = d["files"].to<JsonArray>();
+  for (auto &f : vehcan_files()) {
+    JsonObject x = fa.add<JsonObject>();
+    x["file"] = f.file;
+    x["name"] = f.name;
+    JsonArray ta = x["types"].to<JsonArray>();
+    for (auto &ty : vehcan_types(f.file)) {
+      JsonObject y = ta.add<JsonObject>();
+      y["key"] = ty.key;
+      y["name"] = ty.name;
+      y["br"] = ty.bitrate;
+      y["hint"] = ty.hint;
+    }
+  }
+  send_json(d);
+}
+
+// POST: {"on","file","type","tx","rx"} | {"learn":"ruhe|aktion|zurueck|suche|stopp","br"} | {"save":{"pt","idx"}}
+static void h_vehcan_post() {
+  JsonDocument d;
+  if (!body(d)) return;
+  if (d["learn"].is<const char *>()) {
+    std::string e = vehcan_learn(d["learn"].as<const char *>(), d["br"] | 0u);
+    if (!e.empty()) return send_err(e.c_str());
+    return send_ok();
+  }
+  if (d["save"].is<JsonObject>()) {
+    std::string e = vehcan_learn_save(d["save"]["pt"] | "", d["save"]["idx"] | 0u);
+    if (!e.empty()) return send_err(e.c_str());
+    return send_ok();
+  }
+  int tx = d["tx"] | -1, rx = d["rx"] | -1;
+  bool on = d["on"] | false;
+  bool pins = tx >= 0 || rx >= 0;
+  if (pins) {
+    if (tx < 0 || rx < 0) return send_err("Bitte RX- und TX-Pin eintragen (oder beide leer).");
+    if (tx == rx) return send_err("RX und TX müssen verschiedene Pins sein.");
+    if (!GPIO_IS_VALID_OUTPUT_GPIO((gpio_num_t)tx) || !GPIO_IS_VALID_GPIO((gpio_num_t)rx))
+      return send_err("Diesen GPIO gibt es auf diesem Chip nicht (oder er kann nicht senden).");
+    for (int p : {tx, rx}) {
+      String o = sat_io_pin_owner(p);
+      if (!o.isEmpty() && o != "Fahrzeug-CAN") return send_err("GPIO " + String(p) + " ist schon belegt: " + o);
+    }
+  }
+  if (on && !pins) return send_err("Erst RX- und TX-Pin des CAN-Transceivers eintragen.");
+  VehCanCfg c;
+  c.on = on;
+  c.file = d["file"] | "";
+  c.type = d["type"] | "";
+  if (on && (c.file.empty() || c.type.empty())) return send_err("Bitte Hersteller und Fahrzeug wählen.");
+  CanConfig cc = can_config();
+  if (cc.tx != tx || cc.rx != rx || cc.on != pins || !cc.listen_only || cc.inv_reply) {
+    cc.on = pins;   // der CAN-Bus des Satelliten gehoert allein dem Fahrzeug: immer nur mithoeren
+    cc.tx = (int8_t)tx;
+    cc.rx = (int8_t)rx;
+    cc.listen_only = true;
+    cc.inv_reply = false;
+    cc.bitrate = 500000;
+    can_set_config(cc);
+  }
+  std::string e = vehcan_set_cfg(c);
+  if (!e.empty()) return send_err(e.c_str());
+  send_ok();
+}
+#endif
+
 // ---------------------------------------------------------------- Zustand
 static void h_state() {
   JsonDocument d;
+#if WITH_VEHCAN
+  vc_json(d["vc"].to<JsonObject>());   // Fahrzeug-CAN
+#endif
   sat_ir_json(d["ir"].to<JsonObject>());   // IR-Sender (MaxxFan …)
 #if WITH_SAT_TRUMAC
   sat_trumac_json(d["tc"].to<JsonObject>());   // Truma Trumatic C
@@ -776,6 +904,10 @@ void sat_web_begin() {
              if (!e.isEmpty()) return send_err(e.c_str());
              send_ok();
            }));
+#endif
+#if WITH_VEHCAN
+  s_srv.on("/api/vehcan", HTTP_GET, G(h_vehcan_get));
+  s_srv.on("/api/vehcan", HTTP_POST, G(h_vehcan_post));
 #endif
   s_srv.on("/api/io", HTTP_GET, G(h_io_get));
 #if SAT_REMOTE

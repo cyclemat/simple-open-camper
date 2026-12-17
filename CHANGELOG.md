@@ -17,6 +17,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   wie mit einem Modul. (2) Bis zu 8 andere Knoten verfolgen: Position und Abstand mit Richtung als Werte „Meshtastic“
   (Kachel, Regeln wie „Abstand größer 500 m → Nachricht“). Geschwindigkeit/Richtung aus zwei Meldungen, wenn das Gerät
   sie nicht schickt.
+- **Fahrzeug-CAN an Satelliten** (Beta, an keinem Fahrzeug getestet): ESP32-, C3-, C3-OLED-, C6- und S3-Satelliten
+  lesen das Fahrzeug-CAN mit (CAN-Transceiver z. B. SN65HVD230 an zwei freien GPIOs) und geben Zündung, Türen,
+  Tempo usw. als eigene Punkte ans Panel weiter (`input201`…, `analog201`…, `temp201`…) – über MQTT, UDP, RS485 oder
+  Bluetooth, für Kacheln, Regeln und die Alarmanlage. Nur mithören, nie senden. Die Hersteller-Dateien stecken fest in
+  der Satelliten-Firmware (keine SD-Karte nötig); Karte „Fahrzeug-CAN“ in der Satelliten-Weboberfläche mit Pins,
+  Fahrzeugwahl, Werten und Mitschnitt-Assistent (eigene Signale im Einstellungsspeicher). Nicht bei CYDs und der
+  16-Relais-Platine.
 
 ## 0.2.47 – 2026-12-17
 

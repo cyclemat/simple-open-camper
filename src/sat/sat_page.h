@@ -782,6 +782,54 @@ $('#tcCard').querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>post('/api/t
 $('#tcSt').onchange=()=>post('/api/trumac',{op:'temp',v:+$('#tcSt').value}).then(load).catch(e=>toast(e.message,true));
 )HTML";
 #endif
+#if WITH_VEHCAN
+// Fahrzeug-CAN (src/vehcan.cpp): Pins, Fahrzeug, Werte, Mitschnitt-Assistent – Werte gehen als Punkte ans Panel
+static const char SAT_PAGE_VC_CARD[] PROGMEM = R"HTML(<div class="card" id="vcCard"><h2>Fahrzeug-CAN (Beta)</h2>
+<p class="hint">Liest Zündung, Motor, Türen, Heckklappe, Handbremse, Tempo, Tank usw. vom CAN-Bus des Basisfahrzeugs mit und gibt sie als Punkte ans Panel weiter – dort als Kacheln, in Regeln und als Melder der Alarmanlage. Der Satellit hört nur mit und sendet nie etwas auf den Fahrzeugbus. Dafür braucht es einen CAN-Transceiver mit 3,3 V (z. B. SN65HVD230) an zwei freien GPIOs: CRX an RX, CTX an TX, CAN-H/CAN-L an den Fahrzeugbus (Abschlusswiderstand 120 Ω am Transceiver entfernen). Wo man abgreift und welche Bitrate gilt: Wiki-Seite „Fahrzeug-CAN“. Beta, an keinem Fahrzeug getestet. Ab Werk aus.</p>
+<div class="row"><label class="ck"><input type="checkbox" id="vcOn">Fahrzeug-CAN einschalten</label></div>
+<div class="row"><label class="f"><span>RX (GPIO, an CRX des Transceivers)</span><input id="vcRx" type="number" min="-1" max="48"></label><label class="f"><span>TX (GPIO, an CTX des Transceivers)</span><input id="vcTx" type="number" min="-1" max="48"></label></div>
+<div class="row"><label class="f"><span>Hersteller</span><select id="vcFile"></select></label><label class="f"><span>Fahrzeug</span><select id="vcType"></select></label></div>
+<p class="hint" id="vcTh"></p>
+<div class="row"><button class="p" id="bVcSave" style="flex:none">Speichern</button></div>
+<p class="hint" id="vcStat"></p>
+<div id="vcVals"></div>
+<h2 style="margin-top:16px">Mitschnitt-Assistent</h2>
+<p class="hint">Für Fahrzeuge ohne Vorlage oder fehlende Signale: Ruhe aufnehmen (nichts am Fahrzeug tun), dann eine Aktion ausführen (z. B. Fahrertür öffnen) und wieder rückgängig machen (Tür zu). Der Satellit nennt die Bits, die genau dabei umgesprungen sind; „Übernehmen“ speichert sie unter Hersteller „Eigene Fahrzeuge“, Fahrzeug „Eigenes Fahrzeug“. Nur Ein/Aus-Punkte. Vorher RX/TX eintragen und speichern (Einschalten ist dafür nicht nötig).</p>
+<div class="row"><label class="f"><span>Bitrate</span><select id="vcLbr"><option value="0">wie Fahrzeug bzw. gefunden</option><option value="500000">500 kbit/s</option><option value="250000">250 kbit/s</option><option value="125000">125 kbit/s</option><option value="100000">100 kbit/s</option><option value="50000">50 kbit/s</option></select></label></div>
+<div class="row"><button data-vl="suche" style="flex:none">Bitrate suchen</button><button data-vl="ruhe" style="flex:none">1. Ruhe aufnehmen</button><button data-vl="aktion" style="flex:none">2. Aktion beginnt</button><button data-vl="zurueck" id="bVcZ" style="flex:none">3. Aktion erledigt</button><button data-vl="stopp" style="flex:none">Abbrechen</button></div>
+<p class="hint" id="vcLst"></p>
+<div id="vcCand"></div>
+<details class="hint"><summary>Herkunft der Fahrzeugdaten</summary><p>Die meisten Hersteller-Dateien sind aus opendbc (github.com/commaai/opendbc) erzeugt, die Ducato-Datei aus rene-o/x290-body-can und danderik88/fiat-ducato-x250-wican. Lizenz von opendbc:</p><pre id="vcLic" class="mono" style="white-space:pre-wrap;font-size:12px"></pre></details></div>
+)HTML";
+static const char SAT_PAGE_VC_JS[] PROGMEM = R"HTML(// ---------------- Fahrzeug-CAN
+let vcFilled=false,vcFiles=[],vcCandSig='';
+const VC_PTS=[['zuendung','Zündung'],['motor','Motor läuft'],['tuer_fl','Fahrertür'],['tuer_fr','Beifahrertür'],['tuer_hl','Tür hinten links'],['tuer_hr','Tür hinten rechts'],['schiebe_l','Schiebetür links'],['schiebe_r','Schiebetür rechts'],['heck','Heckklappe / Hecktüren'],['haube','Motorhaube'],['verriegelt','Zentralverriegelung zu'],['handbremse','Handbremse'],['rueckwaerts','Rückwärtsgang']];
+async function vcLoadFiles(sel){try{const r=await fetch('/api/vehcan');const j=await r.json();vcFiles=j.files||[];$('#vcLic').textContent=j.lic||''}catch(e){vcFiles=[]}
+ const f=$('#vcFile');f.innerHTML='';f.add(new Option('– wählen –',''));vcFiles.forEach(x=>f.add(new Option(x.name,x.file)));if(sel)f.value=sel.file||'';vcTypes(sel&&sel.type)}
+function vcTypes(t){const f=vcFiles.find(x=>x.file==$('#vcFile').value),s=$('#vcType');s.innerHTML='';
+ (f?f.types:[]).forEach(y=>s.add(new Option(y.name+(y.br?' ('+(y.br/1000)+' kbit/s)':''),y.key)));if(t)s.value=t;vcHint()}
+function vcHint(){const f=vcFiles.find(x=>x.file==$('#vcFile').value),y=f&&f.types.find(z=>z.key==$('#vcType').value);$('#vcTh').textContent=y&&y.hint?'Abgriff: '+y.hint:''}
+$('#vcFile').onchange=()=>vcTypes();$('#vcType').onchange=vcHint;
+function vcVal(x){return !x.s?'–':x.b?(x.d?(x.on?'offen':'zu'):(x.on?'an':'aus')):num(x.v,x.u=='V'?1:0,x.u)}
+function vcRender(){const V=S.vc;if(!V)return;
+ if(!vcFilled){vcFilled=true;$('#vcOn').checked=V.on;$('#vcRx').value=V.rx;$('#vcTx').value=V.tx;vcLoadFiles(V)}
+ $('#vcStat').textContent=!V.on?'Aus.':V.state+(V.tname?' · '+V.tname:'')+(V.br?' · '+(V.br/1000)+' kbit/s':'')+' · '+V.sigs+' Signale · '+V.frames+' Nachrichten, davon passend '+V.hits;
+ $('#vcVals').innerHTML=V.on&&V.vals.length?'<p class="hint">'+V.vals.map(x=>esc(x.n)+': <b>'+esc(vcVal(x))+'</b>'+(x.s&&x.a>5?' (vor '+x.a+' s)':'')).join(' · ')+'</p>':'';
+ const L=V.learn,ph=L.ph;$('#bVcZ').textContent=ph==3?'4. Rückgängig erledigt':'3. Aktion erledigt';
+ $('#vcLst').textContent=ph==5?(L.msg||'Suche Bitrate …'):ph==1?'Ruhe wird aufgenommen ('+L.secs+' s, '+(L.br/1000)+' kbit/s, '+L.ids+' Kennungen, '+L.fr+' Nachrichten) – nichts am Fahrzeug tun, mindestens 10 s, dann „Aktion beginnt“.':
+  ph==2?'Jetzt die Aktion ausführen (z. B. Fahrertür öffnen), dann „Aktion erledigt“. ('+L.secs+' s; Bits, die sich schon in Ruhe ändern: '+L.noisy+')':ph==3?'Jetzt rückgängig machen (z. B. Tür wieder zu), dann „Rückgängig erledigt“.':
+  ph==4?(L.msg||L.cand.length+' Kandidaten – passenden Punkt wählen und übernehmen.'):(L.msg||'');
+ const sig=ph==4?JSON.stringify(L.cand):'';if(sig===vcCandSig)return;vcCandSig=sig;
+ $('#vcCand').innerHTML=ph==4?L.cand.map((c,i)=>'<div class="row" style="align-items:center"><span class="mono" style="flex:2">'+(i+1)+') '+(c.ext?'x':'0x')+c.id.toString(16).toUpperCase()+' · Byte '+c.by+' Bit '+c.bit+' (aktiv = '+(c.act?1:0)+')</span><select data-vcp="'+i+'">'+VC_PTS.map(p=>'<option value="'+p[0]+'">'+p[1]+'</option>').join('')+'</select><button data-vcs="'+i+'" style="flex:none">Übernehmen</button></div>').join(''):'';
+ $('#vcCand').querySelectorAll('[data-vcs]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vcs;
+  post('/api/vehcan',{save:{pt:$('[data-vcp="'+i+'"]').value,idx:i}}).then(()=>{toast('Gespeichert unter „Eigene Fahrzeuge“.');vcLoadFiles({file:$('#vcFile').value,type:$('#vcType').value})}).catch(e=>toast(e.message,true))})}
+{const r4=render;render=function(){r4();vcRender()}}
+$('#bVcSave').onclick=()=>{const g=id=>{const v=$(id).value;return v===''?-1:+v};
+ post('/api/vehcan',{on:$('#vcOn').checked,tx:g('#vcTx'),rx:g('#vcRx'),file:$('#vcFile').value,type:$('#vcType').value})
+ .then(()=>{toast('Gespeichert.');vcFilled=false;load()}).catch(e=>toast(e.message,true))};
+$('#vcCard').querySelectorAll('[data-vl]').forEach(b=>b.onclick=()=>post('/api/vehcan',{learn:b.dataset.vl,br:+$('#vcLbr').value}).then(load).catch(e=>toast(e.message,true)));
+)HTML";
+#endif
 static const char SAT_PAGE_END[] PROGMEM = R"HTML(load();ioLoad();setInterval(load,3000);
 </script></body></html>)HTML";
 static const char *const SAT_PAGE_PARTS[] = {
@@ -807,6 +855,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #endif
 #if !defined(WITH_SAT_TRUMAC) || WITH_SAT_TRUMAC
     SAT_PAGE_TC_CARD,
+#endif
+#if WITH_VEHCAN
+    SAT_PAGE_VC_CARD,
 #endif
 #if SAT_PAGE_DP
     SAT_PAGE_DP_CARD,
@@ -838,6 +889,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #endif
 #if !defined(WITH_SAT_TRUMAC) || WITH_SAT_TRUMAC
     SAT_PAGE_TC_JS,
+#endif
+#if WITH_VEHCAN
+    SAT_PAGE_VC_JS,
 #endif
     SAT_PAGE_END,
 };
