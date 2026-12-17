@@ -468,6 +468,10 @@ static void sio_click(const std::string &key, bool long_press) {
     ui_water_open(key);
     return;
   }
+  if (!long_press && ui_ipixel_is_key(key)) {   // iPixel-LED-Anzeige: Lauftext, GIF von der SD-Karte, an/aus
+    ui_ipixel_open(key);
+    return;
+  }
   SatPoint p;
   if (!panelsat_point_get(key, p)) {
 #if WITH_SATELLITES

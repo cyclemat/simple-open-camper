@@ -3,6 +3,22 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.50 – in Arbeit
+
+**Neu**
+- **GPS-Standort vom Handy** *(Beta)*: neue GPS-Quelle „Handy (App S.O.C. Live)“. Die App S.O.C. Live (Android und iPhone, ab 0.2.50) schickt
+  auf Knopfdruck „GPS erneuern“ bzw. beim Öffnen den Standort des Handys ans Panel – für Wetter-Standort, Uhrzeit und
+  `{GPS}` in Regeln, ohne GPS-Modul. Gilt 24 Stunden; „Fährt“ und Wegfahr-Alarm gibt es damit nicht. Ist GPS aus,
+  schaltet es sich mit dieser Quelle selbst ein.
+- **LED-Anzeigen (iPixel Color)** *(Beta, an keiner Anzeige getestet)*: die LED-Pixelanzeigen der App „iPixel Color“
+  (16 × 16 bis 640 × 64 Pixel) direkt per Bluetooth bedienen. Kachel am Panel antippen: **Lauftext** eintippen (Farbe,
+  Bewegung, Tempo), **GIF-Animationen und Bilder von der SD-Karte** (Ordner `panel/ipixel`) senden, Helligkeit, an/aus,
+  Uhr. **Gruppen** (z. B. Augen links + rechts) bekommen alles gemeinsam und starten gleichzeitig; Seiten-Dateien
+  `name_links.gif` / `name_rechts.gif`. Editor: Einstellungen → **LED-Anzeigen** (suchen, einrichten, PIN, senden,
+  Dateien hochladen). Regel-Aktion **„LED-Anzeige“** (Lauftext mit `{Kachel}`-Platzhaltern, Datei, an/aus, Uhr).
+  Serieller Befehl `ipixel` (mit Rohbefehl und Mitschnitt der Antworten). Nur kurze Verbindungen zum Senden, keine
+  eigene Aufgabe; Puffer nur während des Sendens im PSRAM. Nicht auf dem runden 1,46"-Panel und den Satelliten.
+
 ## 0.2.49 – 2026-12-17
 
 **Behoben**

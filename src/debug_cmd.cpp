@@ -26,6 +26,7 @@
 #include "weather.h"
 #include "nbus.h"
 #include "cc1101.h"
+#include "ipixel.h"
 #include "meshtastic.h"
 #include "modem.h"
 #include "rs485.h"
@@ -574,6 +575,10 @@ static void run(const char *cmd) {
     log_printf("3) Zeigt die Kachel keine/falsche Werte: Hex-Zeile einsenden, am besten mit einem HCI-Snoop-\n");
     log_printf("   Mitschnitt der Original-App (Android-Entwickleroptionen) - siehe Wiki \"Akku Enerdrive/TBS\".\n");
     log_printf("Debug-Log wieder aus mit \"log aus\".\n");
+#endif
+#if WITH_IPIXEL
+  } else if (!strcmp(cmd, "ipixel") || !strncmp(cmd, "ipixel ", 7)) {
+    ipixel_debug(s_raw + 6);   // iPixel-LED-Anzeigen: Stand, suchen, Text/Datei senden, Rohbefehl
 #endif
 #if WITH_CC1101
   } else if (!strcmp(cmd, "cc1101")) {

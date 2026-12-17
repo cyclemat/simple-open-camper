@@ -142,6 +142,7 @@
   - [CBE DS-300 (I²C, P4)](E-Block-CBE-DS300)
   - [Nordelettronica (RS485)](E-Block-Nordelettronica)
 - **[Shelly (BT)](Shelly-Bluetooth)**
+- **[LED-Anzeigen (iPixel)](LED-Anzeige-iPixel)**
 - **[Zigbee (Funkmodul)](Zigbee)**
 - **[Wasserwaage](Wasserwaage)**
 - **[Ton & Musik (P4)](Ton-und-Musik)**

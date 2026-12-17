@@ -173,6 +173,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [CBE DS-300 (I²C, P4)](EN-E-Block-CBE-DS300)
   - [Nordelettronica (RS485)](EN-E-Block-Nordelettronica)
 - **[Shelly (BT)](EN-Shelly-Bluetooth)**
+- **[LED displays (iPixel)](EN-LED-Display-iPixel)**
 - **[Zigbee (radio module)](EN-Zigbee)**
 - **[Spirit level](EN-Spirit-Level)**
 - **[Sound & music (P4)](EN-Sound-and-Music)**

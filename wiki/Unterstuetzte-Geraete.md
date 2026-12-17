@@ -148,6 +148,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | alle Zigbee-Hersteller | dasselbe ohne Zigbee2MQTT, mit ESP32-H2-Funkmodul (P4, rundes Panel) | Zigbee direkt | Beta, ungetestet | [Zigbee](Zigbee) |
 | Shelly | Gen1, Gen2+ | WLAN / MQTT | freigegeben | [MQTT](MQTT) |
 | Shelly | Gen2, Gen3, Gen4 | BT Verbindung | Beta, ungetestet | [Shelly (BT)](Shelly-Bluetooth) |
+| iPixel Color (No-Name) | LED-Pixelanzeigen 16×16 … 640×64 (Lauftext, GIF, Bilder) | BT Verbindung | Beta, ungetestet | [LED-Anzeigen](LED-Anzeige-iPixel) |
 | ESPHome, Tasmota, OpenMQTTGateway | Geräte mit Home-Assistant-Discovery | WLAN / MQTT | Beta | [ESPHome, Tasmota & Co.](ESPHome-Tasmota) |
 | WLED | LED-Streifen | WLAN / MQTT | freigegeben | [WLED](WLED) |
 | Waveshare | Modbus RTU Relay (8/16/32 Kanäle) | RS485 | Beta | [RS485 und Modbus](RS485) |

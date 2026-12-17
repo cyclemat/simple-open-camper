@@ -149,6 +149,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | all Zigbee makers | the same without Zigbee2MQTT, with ESP32-H2 radio module (P4, round panel) | Zigbee direct | beta, untested | [Zigbee](EN-Zigbee) |
 | Shelly | Gen1, Gen2+ | Wi-Fi / MQTT | released | [MQTT](EN-MQTT) |
 | Shelly | Gen2, Gen3, Gen4 | BT connection | beta, untested | [Shelly (BT)](EN-Shelly-Bluetooth) |
+| iPixel Color (no-name) | LED pixel displays 16×16 … 640×64 (scrolling text, GIF, pictures) | BT connection | beta, untested | [LED displays](EN-LED-Display-iPixel) |
 | ESPHome, Tasmota, OpenMQTTGateway | devices with Home Assistant discovery | Wi-Fi / MQTT | beta | [ESPHome, Tasmota & Co.](EN-ESPHome-Tasmota) |
 | WLED | LED strips | Wi-Fi / MQTT | released | [WLED](EN-WLED) |
 | Waveshare | Modbus RTU Relay (8/16/32 channels) | RS485 | beta | [RS485 and Modbus](EN-RS485) |

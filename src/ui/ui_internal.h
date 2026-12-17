@@ -78,6 +78,8 @@ void ui_scale_update();
 bool ui_water_is_key(const std::string &key);   // Wassertank am Durchflusszaehler (Tank voll / nachgefuellt)
 void ui_water_open(const std::string &key);
 void ui_water_update();
+bool ui_ipixel_is_key(const std::string &key);   // iPixel-LED-Anzeige: Lauftext, Animationen von der SD-Karte
+void ui_ipixel_open(const std::string &key);
 
 // ui_heat.cpp (Truma-Heizung: CP Plus per LIN, iNet X per Bluetooth)
 bool ui_heat_get(const std::string &key, TrumaHeatInfo &out);

@@ -23,6 +23,7 @@
 #include "audio.h"
 #include "notify.h"
 #include "meshtastic.h"
+#include "ipixel.h"
 #include "gps.h"
 #include "i18n/i18n.h"
 
@@ -419,6 +420,29 @@ void run_steps(int i) {
     } else if (k == "mesh") {   // Textnachricht ins Meshtastic-Netz (Ziel leer = eingestelltes Standard-Ziel)
       std::string err;
       if (!mesh_send(fill_vals(a["text"] | ""), a["to"] | "", a["ch"] | -1, &err)) trace("  Meshtastic-Nachricht nicht gesendet: " + err);
+#if WITH_IPIXEL
+    } else if (k == "ipixel") {   // iPixel-LED-Anzeige: Lauftext (mit Platzhaltern), Datei von der SD-Karte, an/aus …
+      std::string to = a["to"] | "*", d = a["do"] | "text", err;
+      if (d == "text") {
+        IpxText t;
+        t.text = fill_vals(a["text"] | "");
+        const char *c = a["color"] | "#F3A43B";
+        if (*c == '#') c++;
+        if (strlen(c) == 6) t.color = (uint32_t)strtoul(c, nullptr, 16);
+        t.effect = a["effect"] | 1;
+        t.speed = a["speed"] | 50;
+        err = ipixel_send_text(to, t);
+      } else if (d == "file") {
+        err = ipixel_send_file(to, a["file"] | "");
+      } else if (d == "on" || d == "off") {
+        err = ipixel_power(to, d == "on");
+      } else if (d == "bri") {
+        err = ipixel_brightness(to, a["v"] | 80);
+      } else if (d == "clock") {
+        err = ipixel_clock(to, a["v"] | 1);
+      }
+      if (!err.empty()) trace("  LED-Anzeige: " + err);
+#endif
 #if WITH_AUDIO
     } else if (k == "sound") {   // Hinweiston bzw. Ansage (unterbricht Musik kurz)
       std::string f = a["file"] | "";

@@ -52,6 +52,7 @@
 #include "heat_decoke.h"   // Entkoken (Combi D)
 #include "freshjet.h"      // Dometic FreshJet (Klimaanlage per Bluetooth)
 #include "carawater.h"     // CARAWATER-Wasserpumpe (Bluetooth)
+#include "ipixel.h"        // iPixel-LED-Anzeigen (Bluetooth)
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
 #include "rvc.h"           // RV-C am CAN-Bus
 #include "n2k.h"           // NMEA 2000 am CAN-Bus (eigene Firmware)
@@ -335,6 +336,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["hymer"] = (bool)WITH_HYMER;
   d["feat"]["hobby"] = (bool)WITH_HOBBY;
   d["feat"]["carawater"] = (bool)WITH_CARAWATER;
+  d["feat"]["ipixel"] = (bool)WITH_IPIXEL;
   d["feat"]["lippert"] = (bool)WITH_LIPPERT;
   d["feat"]["seelevel"] = (bool)WITH_SEELEVEL;
   d["feat"]["blesens"] = (bool)WITH_BLESENS;
@@ -2487,6 +2489,114 @@ static esp_err_t h_cw_post(httpd_req_t *req) {
   if (d["on"].is<bool>()) carawater_set_on(d["on"].as<bool>());
   if (!d["pick"].isNull()) carawater_pick(d["pick"]["mac"] | "", d["pick"]["type"] | 0);
   if (d["forget"] | false) carawater_forget();
+  return send_ok(req);
+}
+#endif
+
+#if WITH_IPIXEL
+// iPixel-LED-Anzeigen: eingerichtete und gefundene Anzeigen, Dateien auf der SD-Karte, Sendestand
+static esp_err_t h_ipx_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  JsonArray da = d["devs"].to<JsonArray>();
+  for (auto &x : ipixel_list()) {
+    JsonObject o = da.add<JsonObject>();
+    o["mac"] = x.mac;
+    o["n"] = x.n;
+    o["name"] = x.name;
+    o["side"] = x.side;
+    o["grp"] = x.grp;
+    o["pin"] = !x.pin.empty();
+    o["w"] = x.w;
+    o["h"] = x.h;
+    o["bri"] = x.bri;
+    o["on"] = x.on;
+    o["status"] = x.status;
+    o["last"] = x.last;
+    if (x.seen_ms) {
+      o["rssi"] = x.rssi;
+      o["age"] = (millis() - x.seen_ms) / 1000;
+    }
+  }
+  JsonArray fa = d["found"].to<JsonArray>();
+  for (auto &x : ipixel_found()) {
+    JsonObject o = fa.add<JsonObject>();
+    o["mac"] = x.mac;
+    o["name"] = x.name;
+    o["type"] = x.type;
+    o["rssi"] = x.rssi;
+    o["side"] = x.around;
+    o["have"] = x.configured;
+  }
+  d["searching"] = ipixel_searching();
+  d["sd"] = sd_ok();
+  JsonArray fl = d["files"].to<JsonArray>();
+  for (auto &n : ipixel_files()) fl.add(n);
+  int pct = 0;
+  std::string what;
+  d["busy"] = ipixel_busy(&pct, &what);
+  d["pct"] = pct;
+  d["what"] = what;
+  d["result"] = ipixel_last_result();
+  d["slot"] = ipixel_sync_slot();
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static uint32_t ipx_color(JsonVariantConst v, uint32_t def) {
+  if (v.is<uint32_t>()) return v.as<uint32_t>() & 0xFFFFFF;
+  const char *c = v | "";
+  if (*c == '#') c++;
+  return strlen(c) == 6 ? (uint32_t)strtoul(c, nullptr, 16) : def;
+}
+// POST ?upload=<name> (Datei als Inhalt) oder JSON: {"search":ms} | {"add":{mac,type,name}} | {"remove":mac} |
+// {"set":{mac,name,side,grp,pin}} | {"slot":n} | {"text":{to,text,color,effect,speed,rainbow,bg}} | {"file":{to,name}} |
+// {"power":{to,on}} | {"bri":{to,v}} | {"clock":{to,style}} | {"del":name}
+static esp_err_t h_ipx_post(httpd_req_t *req) {
+  std::string up = query(req, "upload");
+  if (!up.empty()) {
+    size_t got;
+    if (req->content_len > IPX_FILE_MAX) return send_err(req, "400 Bad Request", "Datei ist zu groß (höchstens 512 KB)");
+    char *buf = read_body(req, IPX_FILE_MAX, got);
+    if (!buf) return send_err(req, "500 Internal Server Error", "Übertragung abgebrochen");
+    std::string err = ipixel_store_file(up, (const uint8_t *)buf, got);
+    heap_caps_free(buf);
+    if (!err.empty()) return send_err(req, "400 Bad Request", err);
+    return send_ok(req);
+  }
+  size_t len;
+  char *body = read_body(req, 4096, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err;
+  if (!d["search"].isNull()) ipixel_search(d["search"] | 0);
+  if (!d["add"].isNull()) err = ipixel_add(d["add"]["mac"] | "", d["add"]["type"] | 0, d["add"]["name"] | "");
+  if (!d["remove"].isNull()) ipixel_remove(d["remove"] | "");
+  if (!d["set"].isNull()) {
+    JsonObject o = d["set"];
+    std::string pin = o["pin"] | "";
+    err = ipixel_set(o["mac"] | "", o["name"] | "", o["side"] | -1, o["grp"] | -1, o["pin"].isNull() ? nullptr : &pin);
+  }
+  if (!d["slot"].isNull()) ipixel_set_sync_slot(d["slot"] | 1);
+  if (!d["text"].isNull()) {
+    JsonObject o = d["text"];
+    IpxText t;
+    t.text = o["text"] | "";
+    t.color = ipx_color(o["color"], t.color);
+    t.bg = ipx_color(o["bg"], 0);
+    t.effect = o["effect"] | 1;
+    t.speed = o["speed"] | 50;
+    t.rainbow = o["rainbow"] | 0;
+    err = t.text.empty() ? std::string("Text fehlt") : ipixel_send_text(o["to"] | "", t, o["group"] | true);
+  }
+  if (!d["file"].isNull()) err = ipixel_send_file(d["file"]["to"] | "", d["file"]["name"] | "", d["file"]["group"] | true);
+  if (!d["power"].isNull()) err = ipixel_power(d["power"]["to"] | "", d["power"]["on"] | true, d["power"]["group"] | true);
+  if (!d["bri"].isNull()) err = ipixel_brightness(d["bri"]["to"] | "", d["bri"]["v"] | 80, d["bri"]["group"] | true);
+  if (!d["clock"].isNull()) err = ipixel_clock(d["clock"]["to"] | "", d["clock"]["style"] | 1, d["clock"]["group"] | true);
+  if (!d["del"].isNull()) err = ipixel_delete_file(d["del"] | "");
+  if (!err.empty()) return send_err(req, "400 Bad Request", err);
   return send_ok(req);
 }
 #endif
@@ -4682,6 +4792,10 @@ void web_start() {
 #if WITH_CARAWATER
   reg("/api/carawater", HTTP_GET, h_cw_get);
   reg("/api/carawater", HTTP_POST, h_cw_post);
+#endif
+#if WITH_IPIXEL
+  reg("/api/ipixel", HTTP_GET, h_ipx_get);
+  reg("/api/ipixel", HTTP_POST, h_ipx_post);
 #endif
 #if WITH_LIPPERT
   reg("/api/lippert", HTTP_GET, h_lp_get);

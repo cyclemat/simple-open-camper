@@ -3449,4 +3449,55 @@
 {"Mit dem Standort vom Handy gibt es keinen Wegfahr-Alarm (das Handy ist meist nicht im Fahrzeug)", "Sin alarma de desplazamiento con la ubicación del móvil (el móvil no suele estar en el vehículo)"},  // GPS-Quelle Handy (gps.cpp)
 {"Ungültiger Standort", "Ubicación no válida"},  // GPS-Quelle Handy (gps.cpp)
 {"Am Panel ist ein GPS-Modul bzw. Meshtastic als Quelle eingestellt – der Standort vom Handy wird nicht gebraucht", "El panel usa un módulo GPS o Meshtastic como fuente – no hace falta la ubicación del móvil"},  // GPS-Quelle Handy (gps.cpp)
+// iPixel-LED-Anzeigen (ipixel.cpp, ui_ipixel.cpp)
+{"Keine LED-Anzeige gefunden.", "No se encontró ninguna pantalla LED."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Es warten schon zu viele Aufträge.", "Ya hay demasiadas tareas en espera."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"nicht erreichbar – eingeschaltet, in Reichweite, iPixel-App geschlossen?", "no accesible: ¿encendida, al alcance, app iPixel cerrada?"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Dienst 00FA fehlt – keine iPixel-Anzeige?", "Falta el servicio 00FA: ¿no es una pantalla iPixel?"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Meldungen nicht abonnierbar", "No se pueden suscribir las notificaciones"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Anzeige verlangt eine PIN – unter Einstellungen eintragen", "La pantalla pide un PIN: introdúcelo en los ajustes"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Anzeige meldet ihre Größe nicht", "La pantalla no indica su tamaño"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Senden abgebrochen", "Envío cancelado"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Anzeige hat nicht quittiert", "La pantalla no confirmó"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Anzeige hat die Daten abgelehnt", "La pantalla rechazó los datos"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Datei zu groß oder nicht lesbar", "Archivo demasiado grande o ilegible"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Bilder gehen auf dieser Anzeige nur als GIF", "En esta pantalla las imágenes solo funcionan como GIF"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Gesendet", "Enviado"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Nicht alle Anzeigen erreicht", "No se alcanzaron todas las pantallas"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Ungültige Adresse.", "Dirección no válida."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Höchstens 6 LED-Anzeigen.", "Como máximo 6 pantallas LED."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"LED-Anzeige nicht gefunden.", "Pantalla LED no encontrada."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Die PIN besteht nur aus Ziffern.", "El PIN solo tiene cifras."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Die PIN hat 4 oder 6 Ziffern.", "El PIN tiene 4 o 6 cifras."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Ungültiger Dateiname.", "Nombre de archivo no válido."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Keine SD-Karte.", "Sin tarjeta SD."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Die Uhrzeit ist noch nicht bekannt.", "La hora aún no se conoce."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Uhr", "Reloj"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Nur GIF, PNG oder JPG.", "Solo GIF, PNG o JPG."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Schreiben auf die SD-Karte fehlgeschlagen", "Error al escribir en la tarjeta SD"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"iPixel (Bluetooth)", "iPixel (Bluetooth)"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Läuft nach links", "A la izquierda"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Läuft nach rechts", "A la derecha"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Steht", "Fijo"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Blinkt", "Parpadea"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Atmet", "Respira"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Schneeflocken", "Copos de nieve"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Laser", "Láser"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Lauftext", "Texto en movimiento"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Was soll auf der LED-Anzeige stehen?", "¿Qué debe mostrar la pantalla LED?"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Bitte erst einen Text eingeben.", "Primero escribe un texto."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Wird gesendet …", "Enviando …"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Helligkeit wird gesendet …", "Enviando brillo …"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Uhr wird gesendet …", "Enviando reloj …"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Gruppe %u", "Grupo %u"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"startet gleichzeitig", "arranca a la vez"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Sende", "Enviando"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Die Anzeige wird nur zum Senden kurz verbunden. iPixel-App am Handy vorher schließen.", "La pantalla solo se conecta un momento para enviar. Cierra antes la app iPixel del móvil."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Text", "Texto"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Tempo", "Velocidad"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Text senden", "Enviar texto"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Animationen und Bilder (SD-Karte)", "Animaciones e imágenes (tarjeta SD)"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Noch keine Dateien. GIF-, PNG- oder JPG-Dateien in der Panelgröße in den Ordner „panel/ipixel“ der SD-Karte legen (oder in der Weboberfläche hochladen). Für Paare: „augen_links.gif“ und „augen_rechts.gif“.", "Aún no hay archivos. Copia archivos GIF, PNG o JPG del tamaño de la pantalla en la carpeta „panel/ipixel“ de la tarjeta SD (o súbelos en la interfaz web). Para parejas: „ojos_left.gif“ y „ojos_right.gif“."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Keine SD-Karte eingesteckt.", "No hay tarjeta SD."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Uhr zeigen", "Mostrar reloj"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
 // clang-format on

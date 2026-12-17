@@ -11,6 +11,7 @@
 #include "votronic.h"
 #include "freshjet.h"   // Dometic FreshJet (Klimaanlage)
 #include "carawater.h"  // CARAWATER-Wasserpumpe
+#include "ipixel.h"     // iPixel-LED-Anzeigen
 #include "seelevel.h"   // Garnet SeeLevel (nur Werbepakete)
 #include "blesens.h"    // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate)
 #include "victron_ctl.h"
@@ -493,6 +494,7 @@ class ScanCB : public NimBLEScanCallbacks {
     if (votronic_ble_needed() && votronic_on_adv(dev)) return;
     if (freshjet_ble_needed() && freshjet_on_adv(dev)) return;
     if (carawater_ble_needed() && carawater_on_adv(dev)) return;
+    if (ipixel_on_adv(dev)) return;   // iPixel-LED-Anzeigen (merkt Signal/Adresse auch ohne Auftrag)
     if (seelevel_ble_needed() && seelevel_on_adv(dev)) return;
   if (shb_ble_needed() && shb_on_adv(dev)) return;   // HobbyConnect-Box
     bool truma = false;
@@ -884,7 +886,8 @@ static bool ble_needed_soon() {
          (inetx_enabled() && ble_proto_on(BLE_P_INETX)) || (hymer_enabled() && ble_proto_on(BLE_P_HYMER)) ||
          (inetbox_enabled() && ble_proto_on(BLE_P_INETBOX)) ||
          ble_proto_on(BLE_P_SAT) || hobby_ble_needed() || votronic_ble_needed() || vctl_ble_needed() || shb_ble_needed() ||
-         freshjet_ble_needed() || carawater_ble_needed() || seelevel_ble_needed() || blesens_ble_needed();
+         freshjet_ble_needed() || carawater_ble_needed() || seelevel_ble_needed() || blesens_ble_needed() ||
+         ipixel_ble_needed();
 }
 
 static void worker(void *) {
@@ -1035,6 +1038,16 @@ static void worker(void *) {
       }
     }
     carawater_ble_loop();
+    // iPixel-LED-Anzeigen: nur zum Senden kurz verbinden (Text, Bild/GIF, an/aus …), danach trennen (ipixel.cpp)
+    if (ipixel_ble_needed()) {
+      ipixel_scan_wanted(want_passive, want_active);
+      if (ipixel_want_connect()) {
+        ble_init();
+        scan_stop();
+        ipixel_connect_now();
+        scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
+      }
+    }
     // Weitere Bluetooth-Geraete: Werbepakete; Junctek/LevelMate mit Dauerverbindung (blesens.cpp)
     if (blesens_ble_needed()) {
       blesens_scan_wanted(want_passive, want_active);

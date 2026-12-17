@@ -37,6 +37,7 @@
 #include "votronic.h"
 #include "freshjet.h"
 #include "carawater.h"
+#include "ipixel.h"
 #include "lippert.h"
 #include "rvc.h"
 #include "n2k.h"
@@ -280,6 +281,7 @@ void setup() {
   hobby_begin();
   freshjet_begin();    // Dometic FreshJet (Klimaanlage per Bluetooth) – ab Werk aus
   carawater_begin();   // CARAWATER-Wasserpumpe per Bluetooth – ab Werk aus
+  ipixel_begin();      // iPixel-LED-Anzeigen – nichts eingerichtet = nichts aktiv
   lippert_begin();     // Lippert OneControl (WLAN-Gateway) – ab Werk aus
   seelevel_begin();    // Garnet SeeLevel (Bluetooth-Werbung) – ab Werk aus
   starlink_begin();    // Starlink lokal (gRPC) – ab Werk aus
