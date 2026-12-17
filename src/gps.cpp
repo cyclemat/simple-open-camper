@@ -39,6 +39,7 @@ const uint32_t TIME_EVERY_MS = 600000;   // Uhrzeit hoechstens alle 10 min nachs
 const uint32_t OUT_MS = 10000;        // Wegfahr-Alarm: so lange ausserhalb (GPS-Spruenge)
 const uint32_t IN_MS = 30000;         // … und so lange wieder innen, bis er endet
 const uint32_t MESH_FIX_MS = 900000;  // Quelle Meshtastic: Position gilt so lange (das Geraet meldet seltener)
+const uint32_t PHONE_FIX_MS = 86400000;   // Quelle Handy: Position gilt 24 h (kommt nur beim Oeffnen der App / Knopf)
 const uint32_t TONE_FOR_MS = 120000;  // Alarmton hoechstens 2 min (die Nachricht aufs Handy ist das Wichtige)
 const uint32_t BAUDS[] = {9600, 38400, 115200, 57600, 4800};
 
@@ -82,6 +83,13 @@ constexpr float GPS_MIN_KMH = 10.0f;   // darunter Geschwindigkeit 0 (Positions-
 double s_alat = NAN, s_alon = NAN;
 float s_dist = NAN;
 uint32_t s_mesh_ms = 0;   // Quelle Meshtastic: Empfangszeit der zuletzt uebernommenen Position
+// Quelle Handy: zuletzt von der App geschickter Standort (nur RAM – nach einem Neustart schickt ihn die App beim Oeffnen neu)
+struct Phone {
+  bool have = false;
+  double lat = NAN, lon = NAN;
+  float alt = NAN, acc = NAN;
+  uint32_t ms = 0;
+} s_ph;
 bool s_alarm = false;
 uint32_t s_out_since = 0, s_in_since = 0, s_alarm_ms = 0, s_tone_ms = 0;
 // Code zum Ausschalten am Panel (pincode.h): nur SHA-256(Salz + Code), NVS "pinh"/"pins"
@@ -695,6 +703,34 @@ void mesh_feed(uint32_t now) {
   }
 }
 
+// Quelle Handy: Standort aus der App frisch halten (aus gps_loop, jede Sekunde)
+void phone_feed(uint32_t now) {
+  std::string st;
+  {
+    Lock l;
+    uint32_t age = s_ph.have ? now - s_ph.ms : 0;
+    bool ok = s_ph.have && age < PHONE_FIX_MS;
+    if (!s_ph.have) {
+      st = tr("Warte auf den Standort vom Handy (App S.O.C. Live → „GPS erneuern“)");
+    } else if (!ok) {
+      st = std::string(tr("Standort vom Handy ist zu alt")) + " (" + std::to_string(age / 3600000) + " h)";
+    } else {
+      s.data_ms = now;
+      fix_update(s_ph.lat, s_ph.lon, NAN, NAN, now);   // keine Geschwindigkeit: Faehrt bleibt aus
+      s.alt = s_ph.alt;
+      std::string a = age < 120000    ? std::to_string(age / 1000) + " s"
+                      : age < 7200000 ? std::to_string(age / 60000) + " min"
+                                      : std::to_string(age / 3600000) + " h";
+      st = std::string(tr("Standort vom Handy")) + " (" + a + (isnan(s_ph.acc) ? "" : ", \xC2\xB1 " + num(s_ph.acc, 0) + " m") + ")";
+    }
+    if (!ok && s.fix) {
+      s.fix = false;
+      s_ver++;
+    }
+  }
+  set_status(st);
+}
+
 void push(const std::string &title, const std::string &text, int prio) {
 #if WITH_NOTIFY
   std::string err;
@@ -737,7 +773,7 @@ std::string gps_set(const GpsCfg &in) {
   bool ok_baud = !c.baud;
   for (uint32_t b : BAUDS) ok_baud |= c.baud == b;
   if (!ok_baud) return tr("Diese Baudrate gibt es hier nicht");
-  if (c.src > GPS_SRC_MESH) c.src = GPS_SRC_UART;
+  if (c.src > GPS_SRC_PHONE) c.src = GPS_SRC_UART;
   if (c.on && c.src == GPS_SRC_MESH && !WITH_MESHTASTIC) return tr("Meshtastic ist in dieser Firmware nicht enthalten");
   if (c.on && c.src == GPS_SRC_UART) {
     if (serport_is_ext(c.uart)) {   // SC16IS752: Pins haengen am Baustein
@@ -785,6 +821,11 @@ std::string gps_set(const GpsCfg &in) {
     if (restart) {
       s = St();
       s_mesh_ms = 0;
+      if (c.src != GPS_SRC_PHONE) s_ph = Phone();
+    }
+    if (c.src == GPS_SRC_PHONE) {   // mit dem Handy-Standort gibt es keinen Wegfahr-Alarm
+      s_armed = false;
+      s_alarm = false;
     }
     save();
     s_ver++;
@@ -827,6 +868,41 @@ GpsInfo gps_info() {
   return i;
 }
 
+std::string gps_phone(double lat, double lon, float alt, float acc, uint32_t epoch) {
+  if (isnan(lat) || isnan(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat == 0 && lon == 0))
+    return tr("Ungültiger Standort");
+  GpsCfg c = gps_cfg();
+  if (!c.on) {   // GPS aus: mit Quelle Handy einschalten (braucht keine Pins)
+    c.on = true;
+    c.src = GPS_SRC_PHONE;
+    std::string e = gps_set(c);
+    if (!e.empty()) return e;
+  } else if (c.src != GPS_SRC_PHONE) {
+    return tr("Am Panel ist ein GPS-Modul bzw. Meshtastic als Quelle eingestellt – der Standort vom Handy wird nicht gebraucht");
+  }
+  bool want_time = false;
+  {
+    Lock l;
+    s_ph.have = true;
+    s_ph.lat = lat;
+    s_ph.lon = lon;
+    s_ph.alt = alt;
+    s_ph.acc = acc;
+    s_ph.ms = millis();
+    s_ver++;
+    if (epoch > 1700000000u && (!s.time_ms || millis() - s.time_ms >= TIME_EVERY_MS)) {
+      s.time_ms = millis();
+      want_time = true;
+    }
+  }
+  phone_feed(millis());   // sofort uebernehmen (Wetter, Kacheln)
+  if (want_time && net_set_time_gps(epoch)) {   // nur, wenn das Panel keine Internetzeit hat
+    Lock l;
+    s.time_set = true;
+  }
+  return "";
+}
+
 bool gps_pin_set() {
   Lock l;
   return s_pin.has;
@@ -856,6 +932,7 @@ std::string gps_arm(bool on) {
   Lock l;
   if (on) {
     if (!s_cfg.on) return tr("Der GPS-Empfänger ist ausgeschaltet");
+    if (s_cfg.src == GPS_SRC_PHONE) return tr("Mit dem Standort vom Handy gibt es keinen Wegfahr-Alarm (das Handy ist meist nicht im Fahrzeug)");
     if (!s.fix || millis() - s.fix_ms >= FIX_MS) return tr("Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden");
     s_armed = true;
     s_alat = s.lat;
@@ -882,6 +959,7 @@ void gps_loop() {
     {
       Lock l;
       feed = s_cfg.on && s_cfg.src == GPS_SRC_MESH;
+      if (s_cfg.on && s_cfg.src == GPS_SRC_PHONE) phone_feed(now);   // Sperre ist rekursiv
     }
     if (feed) mesh_feed(now);
   }
@@ -953,6 +1031,8 @@ void gps_debug() {
   GpsCfg c = gps_cfg();
   if (c.src == GPS_SRC_MESH)
     log_printf("GPS: %s, Quelle Meshtastic-Geraet\n", c.on ? "an" : "aus");
+  else if (c.src == GPS_SRC_PHONE)
+    log_printf("GPS: %s, Quelle Handy (App), Alter %ld s\n", c.on ? "an" : "aus", (long)i.age_s);
   else
     log_printf("GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d\n", c.on ? "an" : "aus", c.uart, c.rx, c.tx,
                c.baud ? std::to_string(c.baud).c_str() : "auto", (unsigned long)i.baud, i.running);

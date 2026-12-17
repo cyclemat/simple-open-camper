@@ -24,6 +24,7 @@
 #include "notify.h"
 #include "meshtastic.h"
 #include "gps.h"
+#include "ticker.h"
 #include "i18n/i18n.h"
 
 namespace {
@@ -419,6 +420,13 @@ void run_steps(int i) {
     } else if (k == "mesh") {   // Textnachricht ins Meshtastic-Netz (Ziel leer = eingestelltes Standard-Ziel)
       std::string err;
       if (!mesh_send(fill_vals(a["text"] | ""), a["to"] | "", a["ch"] | -1, &err)) trace("  Meshtastic-Nachricht nicht gesendet: " + err);
+    } else if (k == "ticker") {   // Lauftext setzen (Platzhalter wie bei Nachrichten; leer = zurueck zum eingestellten Text)
+#if WITH_TICKER
+      std::string key = a["key"] | "";
+      if (!ticker_set_text(key, fill_vals(a["text"] | ""))) s.err = "Lauftext fehlt: " + key;
+#else
+      s.err = "Diese Firmware hat keine Lauftexte";
+#endif
 #if WITH_AUDIO
     } else if (k == "sound") {   // Hinweiston bzw. Ansage (unterbricht Musik kurz)
       std::string f = a["file"] | "";

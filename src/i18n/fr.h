@@ -3443,4 +3443,15 @@
 {"Position vom Meshtastic-Gerät", "Position de l’appareil Meshtastic"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Signal", "signal"},  // src/shelly_ble.cpp
 {"seit dem Start kein Bluetooth-Signal vom Shelly empfangen – Bluetooth am Shelly an, in Reichweite?", "aucun signal Bluetooth du Shelly depuis le démarrage – Bluetooth activé sur le Shelly, à portée ?"},  // src/shelly_ble.cpp
+{"Warte auf den Standort vom Handy (App S.O.C. Live → „GPS erneuern“)", "En attente de la position du téléphone (appli S.O.C. Live → « Actualiser le GPS »)"},  // GPS-Quelle Handy (gps.cpp)
+{"Standort vom Handy ist zu alt", "La position du téléphone est trop ancienne"},  // GPS-Quelle Handy (gps.cpp)
+{"Standort vom Handy", "Position du téléphone"},  // GPS-Quelle Handy (gps.cpp)
+{"Mit dem Standort vom Handy gibt es keinen Wegfahr-Alarm (das Handy ist meist nicht im Fahrzeug)", "Pas d’alarme de déplacement avec la position du téléphone (le téléphone n’est généralement pas dans le véhicule)"},  // GPS-Quelle Handy (gps.cpp)
+{"Ungültiger Standort", "Position invalide"},  // GPS-Quelle Handy (gps.cpp)
+{"Am Panel ist ein GPS-Modul bzw. Meshtastic als Quelle eingestellt – der Standort vom Handy wird nicht gebraucht", "Le panneau utilise un module GPS ou Meshtastic comme source – la position du téléphone n’est pas nécessaire"},  // GPS-Quelle Handy (gps.cpp)
+{"Höchstens 8 Lauftexte.", "8 textes défilants au maximum."},  // Lauftext (ticker.cpp)
+{"Lauftext", "Texte défilant"},  // Lauftext (ticker.cpp)
+{"Willkommen an Bord!", "Bienvenue à bord !"},  // Lauftext (ticker.cpp)
+{"Lauftext nicht gefunden", "Texte défilant introuvable"},  // Lauftext (ticker.cpp)
+{"Speichern ging nicht", "Échec de l’enregistrement"},  // Lauftext (ticker.cpp)
 // clang-format on

@@ -8,6 +8,7 @@
 #include "settings.h"
 #include "z2m.h"
 #include "vswitch.h"
+#include "ticker.h"
 #include "truma.h"
 #include "victron.h"
 #include "cerbo.h"
@@ -331,6 +332,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["ha"] = (bool)WITH_HA_LINK;
   d["feat"]["rules"] = (bool)WITH_RULES;
   d["feat"]["alarm"] = (bool)WITH_ALARM;
+  d["feat"]["ticker"] = (bool)WITH_TICKER;
   d["feat"]["zbd"] = (bool)WITH_ZB_DIRECT;
   d["feat"]["hymer"] = (bool)WITH_HYMER;
   d["feat"]["hobby"] = (bool)WITH_HOBBY;
@@ -695,6 +697,32 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["sat"] = panelsat_via_text(h.key);
     heat_state(o["state"].to<JsonObject>(), h);
   }
+#if WITH_TICKER
+  // Lauftexte (selbst angelegt): Einstellungen im Feld "tk", aktueller Text in state.text
+  for (auto &t : ticker_all()) {
+    JsonObject o = arr.add<JsonObject>();
+    o["key"] = t.key;
+    o["ieee"] = "TXT";
+    o["name"] = t.name;
+    auto it = lay.names.find(t.key);
+    o["label"] = it != lay.names.end() && !it->second.empty() ? it->second : t.name;
+    o["model"] = "Lauftext";
+    o["vendor"] = "S.O.C.";
+    o["kind"] = "ticker";
+    o["online"] = true;
+    JsonObject tk = o["tk"].to<JsonObject>();
+    tk["t"] = t.text;
+    tk["c"] = t.color;
+    tk["b"] = t.bg;
+    tk["s"] = t.speed;
+    tk["z"] = t.size;
+    tk["m"] = t.mode;
+    tk["i"] = t.icon;
+    JsonObject st = o["state"].to<JsonObject>();
+    st["text"] = t.shown();
+    st["rule"] = !t.live.empty();
+  }
+#endif
   // Victron (Instant Readout)
   for (auto &v : victron_list()) {
     JsonObject o = arr.add<JsonObject>();
@@ -2607,7 +2635,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   GpsCfg c = gps_cfg();
   JsonObject o = d["cfg"].to<JsonObject>();
   o["on"] = c.on;
-  o["src"] = c.src;   // 0 = Modul am Kabel, 1 = Meshtastic-Geraet
+  o["src"] = c.src;   // 0 = Modul am Kabel, 1 = Meshtastic-Geraet, 2 = Handy (App)
   o["uart"] = c.uart;
   o["rx"] = c.rx;
   o["tx"] = c.tx;
@@ -2657,6 +2685,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   return send_json(req, s);
 }
 // POST {"cfg":{… fehlende Felder bleiben}} | {"arm":true|false} | {"pin":"1234"|""} (Code setzen/entfernen)
+//      | {"phone":{"lat","lon","alt","acc","t"}} (Standort vom Handy, App „GPS erneuern“; t = Unixzeit des Handys)
 static esp_err_t h_gps_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 512, len);
@@ -2670,7 +2699,7 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
     JsonObject o = d["cfg"];
     GpsCfg c = gps_cfg();
     if (o["on"].is<bool>()) c.on = o["on"];
-    if (o["src"].is<int>()) c.src = (uint8_t)constrain((int)o["src"], 0, 1);
+    if (o["src"].is<int>()) c.src = (uint8_t)constrain((int)o["src"], 0, GPS_SRC_PHONE);
     if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_LAST);
     if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
     if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
@@ -2682,7 +2711,13 @@ static esp_err_t h_gps_post(httpd_req_t *req) {
   }
   if (err.empty() && d["pin"].is<const char *>()) err = gps_set_pin(d["pin"].as<std::string>());
   if (err.empty() && d["arm"].is<bool>()) err = gps_arm(d["arm"].as<bool>());
+  if (err.empty() && d["phone"].is<JsonObject>()) {
+    JsonObject p = d["phone"];
+    err = gps_phone(p["lat"] | (double)NAN, p["lon"] | (double)NAN, p["alt"] | (float)NAN, p["acc"] | (float)NAN, p["t"] | 0u);
+  }
   if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  // "phone":true sagt der App, dass das Panel den Standort genommen hat (aeltere Firmware antwortet nur "ok")
+  if (d["phone"].is<JsonObject>()) return send_json(req, "{\"ok\":true,\"phone\":true}");
   return send_ok(req);
 }
 #endif
@@ -3974,6 +4009,55 @@ static esp_err_t h_vsw_post(httpd_req_t *req) {
   return send_err(req, "400 Bad Request", "Unbekannter Befehl");
 }
 
+#if WITH_TICKER
+// Lauftexte: {"add":{"n":"Name","t":"Text",…}} -> {"ok":true,"key":"txt:2"}, {"save":{"key":"txt:2","n":…,"t":…,"c":…,
+// "b":…,"s":…,"z":…,"m":…,"i":…}}, {"remove":"txt:2"}, {"text":{"key":"txt:2","t":"…"}} (nur bis Neustart, "" = zurueck)
+static void ticker_from(JsonVariantConst j, Ticker &t) {
+  if (j["n"].is<const char *>()) t.name = j["n"].as<const char *>();
+  if (j["t"].is<const char *>()) t.text = j["t"].as<const char *>();
+  if (j["c"].is<uint32_t>()) t.color = j["c"].as<uint32_t>() & 0xFFFFFF;
+  if (j["b"].is<uint32_t>()) t.bg = j["b"].as<uint32_t>() & 0xFFFFFF;
+  if (j["s"].is<int>()) t.speed = (uint8_t)constrain(j["s"].as<int>(), 1, 5);
+  if (j["z"].is<int>()) t.size = (uint8_t)constrain(j["z"].as<int>(), 0, 3);
+  if (j["m"].is<int>()) t.mode = (uint8_t)constrain(j["m"].as<int>(), 0, 2);
+  if (j["i"].is<const char *>()) t.icon = j["i"].as<const char *>();
+}
+static esp_err_t h_ticker_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 2048, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["add"].is<JsonObject>()) {
+    Ticker t;
+    ticker_from(d["add"], t);
+    std::string err, key = ticker_add(t, err);
+    if (key.empty()) return send_err(req, "400 Bad Request", err);
+    return send_json(req, "{\"ok\":true,\"key\":\"" + key + "\"}");
+  }
+  if (d["save"].is<JsonObject>()) {
+    std::string key = d["save"]["key"] | "";
+    Ticker t;
+    if (!ticker_get(key, t)) return send_err(req, "404 Not Found", tr("Lauftext nicht gefunden"));
+    ticker_from(d["save"], t);
+    std::string err = ticker_save(key, t);
+    if (!err.empty()) return send_err(req, "400 Bad Request", err);
+    return send_ok(req);
+  }
+  if (d["remove"].is<const char *>()) {
+    if (!ticker_remove(d["remove"].as<const char *>())) return send_err(req, "404 Not Found", tr("Lauftext nicht gefunden"));
+    return send_ok(req);
+  }
+  if (d["text"].is<JsonObject>()) {
+    if (!ticker_set_text(d["text"]["key"] | "", d["text"]["t"] | "")) return send_err(req, "404 Not Found", tr("Lauftext nicht gefunden"));
+    return send_ok(req);
+  }
+  return send_err(req, "400 Bad Request", "Unbekannter Befehl");
+}
+#endif
+
 static esp_err_t h_rules_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 64 * 1024, len);
@@ -4773,6 +4857,9 @@ void web_start() {
   reg("/api/rules", HTTP_GET, h_rules_get);
   reg("/api/rules", HTTP_POST, h_rules_post);
   reg("/api/vswitch", HTTP_POST, h_vsw_post);
+#if WITH_TICKER
+  reg("/api/ticker", HTTP_POST, h_ticker_post);
+#endif
 #if WITH_NOTIFY
   reg("/api/notify", HTTP_GET, h_notify_get);
   reg("/api/notify", HTTP_POST, h_notify_post);

@@ -15,7 +15,7 @@ window.SIM_setup = function () {
   const N = (de, en) => EN ? en : de;
   S.info = Object.assign({}, S.info, {fw: SIM_VERSION, lang: LANG, time_valid: true,
     feat: {gxov: true, heatpage: true, levelpage: true, ebpage: true, wxpage: true, weather: true, alpage: true, alarm: true,
-      planpage: true, gps: true, rules: true}});
+      planpage: true, gps: true, rules: true, ticker: true}});
 
   const list = S.devices.slice();
   const add = d => { d.ieee = d.ieee || d.key; d.online = d.online !== false; list.push(d); return d.key; };
@@ -37,6 +37,11 @@ window.SIM_setup = function () {
   const alsio = (id, name, kind, st) => add({key: 'satio:Alarmanlage/' + id, ieee: 'Alarmanlage/' + id, name, model: kind, vendor: 'Satellit',
     kind: 'satio', sio: kind, sat: N('Alarmanlage', 'Alarm system'), state: Object.assign({ok: true}, st)});
   const AL = [alsio('switch1', N('Alarm Abwesend', 'Alarm away'), 'switch', {on: false}), alsio('switch2', N('Alarm Nacht', 'Alarm night'), 'switch', {on: false})];
+  // Lauftext ueber die ganze Breite
+  const TK = add({key: 'txt:1', ieee: 'TXT', name: N('Begrüßung', 'Welcome'), vendor: 'S.O.C.', model: 'Lauftext', kind: 'ticker',
+    tk: {t: N('Willkommen an Bord!  ·  Frischwasser 72 %  ·  Morgen 18 °C und sonnig', 'Welcome aboard!  ·  Fresh water 72 %  ·  Tomorrow 18 °C and sunny'),
+      c: 0xF3A43B, b: 0, s: 3, z: 2, m: 0, i: 'broadcast'}, state: {}});
+  list[list.length - 1].state.text = list[list.length - 1].tk.t;
   setDevices(list);
   SIM.HK = HK;
   const k = n => list[n].key;   // Demo-Liste aus loadDemo (0 Decke, 1 Stehlampe, 2 Lightstrip, 3 Esstisch, 4 Kueche, 5 Flur, 6 Nachttisch, 7 Kaffee, 9 Bad, 10 Arbeitszimmer)
@@ -59,7 +64,7 @@ window.SIM_setup = function () {
       {key: VIC('battery'), x: 620, y: 148, w: 184, h: 116}, {key: VIC('solar'), x: 820, y: 148, w: 184, h: 116},
       {key: 'truma:d4:12:7f:30:5c:e1', x: 20, y: 280, w: 184, h: 116}, {key: EB[3], x: 220, y: 280, w: 184, h: 116},
       {key: k(7), x: 420, y: 280, w: 184, h: 116, icon: 'coffee'}, {key: AL[0], x: 620, y: 280, w: 184, h: 116},
-      {key: EB[7], x: 820, y: 280, w: 184, h: 116}]},
+      {key: EB[7], x: 820, y: 280, w: 184, h: 116}, {key: TK, x: 20, y: 412, w: 984, h: 116}]},
     {id: 'gx', name: 'Victron', kind: 'gx', tiles: []},
     {id: 'heat', name: N('Heizung', 'Heating'), kind: 'heat', tiles: []},
     {id: 'lev', name: N('Wasserwaage', 'Level'), kind: 'level', tiles: []},

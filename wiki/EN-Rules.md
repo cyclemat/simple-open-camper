@@ -85,10 +85,11 @@ the end press **Save** (top right in the editor) – only then does the panel ta
 | **Message on the panel** | notice on the screen |
 | **Notify phone** (title, text, priority) | push notification via ntfy – see below |
 | **Meshtastic message to** … (text) | message over the LoRa mesh, no internet – see [Meshtastic](EN-Meshtastic) *(beta)* |
+| **Set scrolling text** … **to** … (text) | change the text of a scrolling-text tile (empty = back to the configured one) – see [Scrolling text](EN-Scrolling-Text) *(beta, from 0.2.50)* |
 | **Play sound** (gong / beep / alarm or announcement) | P4 with speaker only, see [Sound & music](EN-Sound-and-Music) |
 | **Music** play / pause / resume / volume | P4 with speaker only |
 
-**Values in text:** in "message on the panel", "notify phone" and "Meshtastic message", `{name of a tile}` is replaced
+**Values in text:** in "message on the panel", "notify phone", "Meshtastic message" and "set scrolling text", `{name of a tile}` is replaced
 by its current value, e.g. `Battery {House battery}` → "Battery 18 %". Since 0.2.36 also (names stay German):
 
 | Placeholder | becomes |

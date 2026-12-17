@@ -65,6 +65,15 @@ Panel ein GPS, stelle hier **Quelle: „Meshtastic-Gerät (GPS im Gerät)“** e
 unten (Uhrzeit, Fährt, Wegfahr-Alarm) läuft genauso. Das Gerät meldet seltener als ein Modul – für den Wegfahr-Alarm
 am Meshtastic-Gerät ein kurzes Positions-Intervall einstellen. Eine Position gilt hier 15 min lang.
 
+**Ohne GPS-Modul: Standort vom Handy** *(ab 0.2.50, Beta)* – die [App S.O.C. Live](App) (Android und iPhone, ab 0.2.50) kann den
+Standort des Handys ans Panel schicken. In der App die Einrichtung öffnen (Android: **Zurück-Taste lange drücken**,
+iPhone: **mit zwei Fingern eine Sekunde drücken**) → **„GPS erneuern“**; mit
+**„Beim Öffnen der App automatisch schicken“** passiert das bei jedem Öffnen (höchstens alle 5 min). Ist GPS am Panel
+noch aus, schaltet es sich dabei mit **Quelle „Handy (App S.O.C. Live)“** selbst ein. Der Standort gilt 24 Stunden –
+für Wetter-Standort, Uhrzeit (wenn kein Internet) und Platzhalter wie `{GPS}` in Regeln. **„Fährt“ und den
+Wegfahr-Alarm gibt es damit nicht** – das Handy ist ja meist nicht im Fahrzeug. Die App schickt den Standort nur,
+solange sie offen ist, nie im Hintergrund.
+
 ## Wegfahr-Alarm
 
 1. Radius einstellen (10–5000 m, ab Werk 50 m).

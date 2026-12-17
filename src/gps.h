@@ -12,6 +12,9 @@
 //     gibt es Meldung, Ton und (falls eingerichtet) eine Nachricht aufs Handy (notify.h).
 // Quelle (ab 0.2.48, Beta): statt eines Moduls am Kabel kann die Position vom Meshtastic-Geraet kommen (meshtastic.h,
 // GPS im Meshtastic-Geraet). Dann kein Task und kein UART: gps_loop() uebernimmt die Position jede Sekunde.
+// Quelle Handy (ab 0.2.50, Beta): die App S.O.C. Live schickt auf Knopfdruck „GPS erneuern“ (und beim Oeffnen) den
+// Standort des Handys (POST /api/gps {"phone":{…}}). Gilt 24 h als aktuell, kein Faehrt, KEIN Wegfahr-Alarm (das Handy
+// ist ja meist nicht im Fahrzeug).
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -29,6 +32,7 @@
 
 #define GPS_SRC_UART 0   // GPS-Modul am Kabel
 #define GPS_SRC_MESH 1   // GPS im Meshtastic-Geraet
+#define GPS_SRC_PHONE 2  // Standort vom Handy (App S.O.C. Live)
 
 struct GpsCfg {
   bool on = false;
@@ -74,6 +78,9 @@ std::string gps_arm(bool on);                 // Wegfahr-Alarm scharf/aus; Fehle
 bool gps_pin_set();                           // ist ein Code eingerichtet?
 std::string gps_set_pin(const std::string &pin);   // "" = Code entfernen; Fehlertext oder ""
 bool gps_disarm_pin(const std::string &pin, std::string *err);   // Code pruefen und ausschalten (Sperre nach 5 Fehlern)
+// Standort vom Handy (App): ist GPS aus, wird es mit Quelle Handy eingeschaltet; bei Quelle Modul/Meshtastic abgelehnt.
+// alt/acc NAN = unbekannt, epoch 0 = keine Uhrzeit. Fehlertext oder ""
+std::string gps_phone(double lat, double lon, float alt, float acc, uint32_t epoch);
 bool gps_uses(int uart, int rx, int tx);      // fuer andere Kabel-Module: belegt GPS diese Schnittstelle/Pins?
 int gps_uart_count();
 void gps_debug();                             // serieller Befehl "gps"
@@ -87,6 +94,7 @@ inline std::string gps_arm(bool) { return "GPS ist in dieser Firmware nicht enth
 inline bool gps_pin_set() { return false; }
 inline std::string gps_set_pin(const std::string &) { return "GPS ist in dieser Firmware nicht enthalten"; }
 inline bool gps_disarm_pin(const std::string &, std::string *) { return false; }
+inline std::string gps_phone(double, double, float, float, uint32_t) { return "GPS ist in dieser Firmware nicht enthalten"; }
 inline bool gps_uses(int, int, int) { return false; }
 inline int gps_uart_count() { return 0; }
 inline void gps_debug() {}

@@ -3,6 +3,18 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.50 – in Arbeit
+
+**Neu**
+- **GPS-Standort vom Handy** *(Beta)*: neue GPS-Quelle „Handy (App S.O.C. Live)“. Die App S.O.C. Live (Android und iPhone, ab 0.2.50) schickt
+  auf Knopfdruck „GPS erneuern“ bzw. beim Öffnen den Standort des Handys ans Panel – für Wetter-Standort, Uhrzeit und
+  `{GPS}` in Regeln, ohne GPS-Modul. Gilt 24 Stunden; „Fährt“ und Wegfahr-Alarm gibt es damit nicht. Ist GPS aus,
+  schaltet es sich mit dieser Quelle selbst ein.
+- **Lauftext-Kacheln** *(Beta)*: im Editor unter Kacheln → Geräteliste → „Lauftext anlegen“. Eigener Text, der durch
+  die Kachel läuft, fest steht oder blinkt – mit Schriftfarbe, Hintergrund, Tempo, Schriftgröße und Symbol (bis 8 je
+  Panel). Neue Regel-Aktion **„Lauftext setzen“** mit Platzhaltern wie `{Name einer Kachel}`, `{Uhrzeit}`, `{GPS}`.
+  Läuft auch in der Live-Ansicht, der App und im Simulator. Keine eigene Aufgabe im Hintergrund (LVGL-Animation).
+
 ## 0.2.49 – 2026-12-17
 
 **Behoben**
