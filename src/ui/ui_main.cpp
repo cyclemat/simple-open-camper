@@ -2262,6 +2262,17 @@ static void wifi_banner_update() {
 }
 static void status_cb(lv_event_t *) { ui_settings_open(SEC_INFO); }
 
+// Reiter reichen bis kurz vor Uhr und Statussymbole. Vorher fest LCD_H_RES - 324: im Hochformat (600 breit) wurde der
+// letzte Reiter abgeschnitten, obwohl bis zum WLAN-Symbol noch Platz war (Issue #22). Die Breite der Symbole aendert
+// sich (Akku, Uhrzeit da/nicht da) – deshalb bei jeder Statusaktualisierung nachziehen.
+static void tabs_fit() {
+  if (!s_tabs || !s_status || lv_obj_has_flag(s_status, LV_OBJ_FLAG_HIDDEN)) return;
+  lv_obj_update_layout(s_bar);
+  lv_coord_t w = lv_obj_get_x(s_status) - lv_obj_get_x(s_tabs);
+  if (w < 120) w = 120;
+  if (lv_obj_get_width(s_tabs) != w) lv_obj_set_width(s_tabs, w);
+}
+
 static void status_update() {
   struct tm tm;
   if (net_time_valid() && getLocalTime(&tm, 0)) {
@@ -2295,6 +2306,7 @@ static void status_update() {
     lv_obj_add_flag(s_ic_batt, LV_OBJ_FLAG_HIDDEN);
     lv_obj_add_flag(s_batt, LV_OBJ_FLAG_HIDDEN);
   }
+  tabs_fit();
   wifi_banner_update();
 }
 

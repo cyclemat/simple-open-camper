@@ -3,6 +3,13 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.49 – in Arbeit
+
+**Behoben**
+- **Kopfleiste: letzter Reiter abgeschnitten** (Issue #22): Die Seiten-Reiter hatten eine feste Breite – im Hochformat
+  wurde der letzte Reiter („Meteo“) abgeschnitten, obwohl bis zu den Statussymbolen Platz war. Die Reiter reichen jetzt
+  bis kurz vor Uhr und Symbole (auch quer etwas mehr Platz).
+
 ## 0.2.48 – 2026-12-17
 
 **Neu**
