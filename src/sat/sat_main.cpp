@@ -196,8 +196,10 @@ void setup() {
   sat_io_begin();
   sat_ir_begin();       // IR-Sender (MaxxFan …) – ab Werk aus (kein Pin)
   sat_trumac_begin();   // Truma Trumatic C (Bedienteil-Ersatz) – ab Werk aus
+#if WITH_CAN   // nicht in Sonderfirmwares ohne can.cpp (Zusatzdisplay rund, SmartShunt)
   can_begin();          // CAN-Bus (nur fuers Fahrzeug-CAN, nur mithoeren) – ohne Pins aus
   vehcan_begin();       // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug, Werte ans Panel) – ab Werk aus, nie senden
+#endif
   lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)
   wifi_begin();
