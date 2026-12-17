@@ -167,6 +167,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [Starlink](Fahrzeug-Starlink)
   - [GPS-Empfänger](Fahrzeug-GPS)
   - [Fahrzeug-CAN (Türen, Motor)](Fahrzeug-CAN)
+  - [Fahrzeug-CAN mitschneiden](Fahrzeug-CAN-Mitschnitt)
   - [Wetter](Fahrzeug-Wetter)
 - **E-Blocks**
   - [Überblick](E-Blocks)

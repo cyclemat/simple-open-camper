@@ -18,6 +18,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   **Fiat Ducato / Citroën Jumper / Peugeot Boxer** (X290 und X250, Karosserie-CAN 50 kbit/s) in `fiat.txt` – von
   Hand aus zwei am Fahrzeug gemessenen MIT-Projekten übertragen (rene-o, danderik88); X290 mit Zündung und Türen
   einzeln, X250 nur Sammelmeldung „Tür offen“.
+  Wiki: ausführliche Anleitung **Fahrzeug-CAN mitschneiden** (Bus finden, Tipps je Signal, Kandidaten deuten,
+  Ergebnisse teilen) und Issue-Vorlage „Fahrzeug-Signale“ zum Einsenden.
 - CAN-Bus: zusätzlich 50 und 100 kbit/s.
 
 **Behoben**

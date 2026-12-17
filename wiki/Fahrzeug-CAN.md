@@ -110,6 +110,8 @@ dann als aus, Türen behalten ihren letzten Stand (Anzeige „Bus ruht – letzt
 
 ## Mitschnitt-Assistent (eigenes Fahrzeug)
 
+> **Ausführliche Anleitung mit Tipps je Signal:** [Fahrzeug-CAN mitschneiden](Fahrzeug-CAN-Mitschnitt)
+
 Für Fahrzeuge ohne Datei – oder wenn die Datei nicht passt – findet der Assistent Ein/Aus-Signale selbst:
 
 1. **Gesucht wird** wählen, z. B. „Fahrertür“. Bitrate: „wie Typ bzw. gefunden“ oder fest; unbekannt → **Bitrate
@@ -128,7 +130,7 @@ Werte (Drehzahl, Tempo, Tank …) findet der Assistent nicht – die müssen von
 Der Speicher für den Mitschnitt (~23 KB im PSRAM) wird nur während des Assistenten belegt.
 
 **Ergebnisse teilen:** Wer für sein Fahrzeug Signale gefunden hat, schickt die Zeilen aus `eigene.txt` gern als
-Issue (mit Fahrzeug, Baujahr und Abgriffstelle) – dann kommen sie in die Dateien für alle.
+[Issue „Fahrzeug-Signale“](https://github.com/cyclemat/simple-open-camper/issues/new?template=fahrzeug-signale.md) (mit Fahrzeug, Baujahr und Abgriffstelle) – dann kommen sie in die Dateien für alle.
 
 ### Seriell (ohne Weboberfläche)
 
@@ -140,7 +142,7 @@ Issue (mit Fahrzeug, Baujahr und Abgriffstelle) – dann kommen sie in die Datei
 | `fahrzeug suche` | Bitrate suchen |
 | `fahrzeug ruhe [kbit]` | Ruhe aufnehmen (optional mit fester Bitrate) |
 | `fahrzeug aktion` / `fahrzeug fertig` | Aktion begonnen / rückgängig gemacht |
-| `fahrzeug speichern <punkt> <Nr.>` | Kandidat Nr. als Punkt in `eigene.txt` (z. B. `fahrzeug speichern tuer_fl 0`) |
+| `fahrzeug speichern <punkt> <Nr.>` | Kandidat Nr. als Punkt in `eigene.txt` (Nr. ab 1, z. B. `fahrzeug speichern tuer_fl 1`) |
 | `fahrzeug stopp` | Assistent beenden |
 
 ## Fehlersuche

@@ -108,6 +108,8 @@ count as off, doors keep their last state (shown as “Bus asleep – last state
 
 ## Capture assistant (own vehicle)
 
+> **Detailed guide with tips for each signal:** [Capturing vehicle CAN](EN-Vehicle-CAN-Capture)
+
 For vehicles without a file – or when the file does not fit – the assistant finds on/off signals by itself:
 
 1. Choose **Looking for**, e.g. “Driver door”. Bit rate: “as type or found” or fixed; unknown → **Find bit rate**
@@ -124,7 +126,8 @@ For vehicles without a file – or when the file does not fit – the assistant 
 The assistant cannot find values (engine speed, speed, fuel …) – those have to be entered in the file by hand.
 The capture memory (~23 KB in PSRAM) is only used while the assistant runs.
 
-**Share results:** if you found signals for your vehicle, please send the lines from `eigene.txt` as an issue (with
+**Share results:** if you found signals for your vehicle, please send the lines from `eigene.txt` as an
+[issue "Vehicle signals"](https://github.com/cyclemat/simple-open-camper/issues/new?template=fahrzeug-signale.md) (with
 vehicle, model year and tap location) – they will be added to the files for everyone.
 
 ### Serial (without web interface)
@@ -137,7 +140,7 @@ The same works on the serial console (USB) with the command `fahrzeug`:
 | `fahrzeug suche` | find bit rate |
 | `fahrzeug ruhe [kbit]` | record idle (optionally with a fixed bit rate) |
 | `fahrzeug aktion` / `fahrzeug fertig` | action started / undone |
-| `fahrzeug speichern <point> <no.>` | save candidate no. as point in `eigene.txt` (e.g. `fahrzeug speichern tuer_fl 0`) |
+| `fahrzeug speichern <point> <no.>` | save candidate no. as point in `eigene.txt` (no. from 1, e.g. `fahrzeug speichern tuer_fl 1`) |
 | `fahrzeug stopp` | stop the assistant |
 
 ## Troubleshooting
