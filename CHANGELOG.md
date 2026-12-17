@@ -25,6 +25,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Fahrzeugwahl, Werten und Mitschnitt-Assistent (eigene Signale im Einstellungsspeicher). Nicht bei CYDs und der
   16-Relais-Platine.
 
+**Behoben**
+- **Shelly per Bluetooth ließ sich ohne MQTT nicht schalten** (Victron-Beta #15): Live-Ansicht, Display und Regeln
+  meldeten „Keine Verbindung zum MQTT-Broker.“, obwohl Shellys per Bluetooth gar keinen Broker brauchen.
+- **Shelly per Bluetooth: Verbindung** (Beta): Schlägt die Verbindung fehl, obwohl der Shelly gerade gesendet hat,
+  versucht das Panel es sofort ein zweites Mal. Das Debug-Log nennt jetzt NimBLE-Fehler, Dauer, Adresstyp und das
+  zuletzt empfangene Signal; die Statuszeile sagt, wenn seit dem Start gar kein Funksignal vom Shelly ankam.
+
 ## 0.2.47 – 2026-12-17
 
 **Neu**

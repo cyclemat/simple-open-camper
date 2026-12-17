@@ -3441,4 +3441,6 @@
 {"Warte auf eine Position vom Meshtastic-Gerät (hat es GPS und ist die Position eingeschaltet?)", "Esperando una posición del dispositivo Meshtastic (¿tiene GPS y está activada la posición?)"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Letzte Position vom Meshtastic-Gerät ist zu alt", "La última posición del dispositivo Meshtastic es demasiado antigua"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Position vom Meshtastic-Gerät", "Posición del dispositivo Meshtastic"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
+{"Signal", "señal"},  // src/shelly_ble.cpp
+{"seit dem Start kein Bluetooth-Signal vom Shelly empfangen – Bluetooth am Shelly an, in Reichweite?", "sin señal Bluetooth del Shelly desde el arranque – ¿Bluetooth activado en el Shelly, al alcance?"},  // src/shelly_ble.cpp
 // clang-format on

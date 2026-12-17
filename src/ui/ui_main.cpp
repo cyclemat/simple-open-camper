@@ -682,6 +682,12 @@ static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, 
   s_tiles.push_back(tu);
 }
 
+// Schaltet ueber den MQTT-Broker (Zigbee2MQTT, Shelly per WLAN, WLED)? Zigbee direkt (H2-Modul), virtuelle Schalter,
+// iNet-X-Licht und Shelly per Bluetooth brauchen keinen Broker.
+static bool needs_mqtt(const std::string &key) {
+  return !zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !shb_is_key(key);
+}
+
 static void tile_event(lv_event_t *e) {
   lv_event_code_t code = lv_event_get_code(e);
   size_t idx = (size_t)(intptr_t)lv_event_get_user_data(e);
@@ -725,7 +731,7 @@ static void tile_event(lv_event_t *e) {
       ui_toast(ui_dev_gone_text(key));
       return;
     }
-    if (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected()) {
+    if (needs_mqtt(key) && !z2m_connected()) {
       ui_toast("Keine Verbindung zum MQTT-Broker.");
       return;
     }
@@ -2473,7 +2479,7 @@ bool ui_tile_set(const std::string &key, char what, int value) {
   }
 #endif
   ControlView v;
-  if (!z2m_get(key, v) || (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected())) return false;
+  if (!z2m_get(key, v) || (needs_mqtt(key) && !z2m_connected())) return false;
   switch (what) {
     case 'b':
       if (!v.has_bri) return false;
@@ -2512,7 +2518,7 @@ bool ui_tile_action(const std::string &key, std::string *err) {
     if (err) *err = tr("Gerät nicht gefunden.");
     return false;
   }
-  if (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul), virtuelle Schalter: kein MQTT
+  if (needs_mqtt(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul), virtuelle Schalter: kein MQTT
     if (err) *err = tr("Keine Verbindung zum MQTT-Broker.");
     return false;
   }
@@ -2540,7 +2546,7 @@ bool ui_tile_switch(const std::string &key, bool on, std::string *err) {
     if (err) *err = tr("Gerät nicht gefunden.");
     return false;
   }
-  if (!zbd_is_key(key) && !vsw_is_key(key) && !inetx_light_is_key(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul), virtuelle Schalter: kein MQTT
+  if (needs_mqtt(key) && !z2m_connected()) {   // Zigbee direkt (H2-Modul), virtuelle Schalter: kein MQTT
     if (err) *err = tr("Keine Verbindung zum MQTT-Broker.");
     return false;
   }
