@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.47 – in Arbeit
+## 0.2.47 – 2026-12-17
 
 **Neu**
 - **Fahrzeug-CAN** (Beta, an keinem Fahrzeug getestet): Das Panel liest am CAN-Bus des Basisfahrzeugs Zündung,
