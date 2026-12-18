@@ -12,12 +12,15 @@ The cheap LED pixel displays you control with the phone app **„iPixel Color“
   left and a right eye blinking in sync
 - via **rules**: text with values of tiles (e.g. „Battery 85 %“), play a file, on/off
 
+**Where to buy?** These displays are sold cheaply at **Action**, for example – look for the „iPixel Color“ app on
+the box.
+
 P4 and S3 panels (not the round 1.46" panel, not the satellites).
 
 ## Setting up
 
 1. Switch the display on and **close the iPixel app on the phone** – the display accepts only one Bluetooth connection.
-2. Editor → **Settings → LED displays** → „Search for displays“ (30 seconds).
+2. Editor → **Settings → LED displays** → „Search for displays“ (20 seconds).
 3. **Add** the display found. It gets an „iPixel“ tile in the device list – drag it onto the panel.
 4. In the display's **Settings**: name, **pair side** (single / left / right), **group** (1–4) and – only if one is set on
    the display – the **PIN** (4 or 6 digits). Displays that announce a 4-digit PIN are taken over automatically.

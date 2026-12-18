@@ -12,12 +12,15 @@ z. B. 64 × 16 fürs Heckfenster, 32 × 32 oder 64 × 64 als „Augen“), kann 
   z. B. ein linkes und ein rechtes Auge, die synchron blinzeln
 - per **Regel**: Text mit Werten von Kacheln (z. B. „Akku 85 %“), Datei abspielen, an/aus
 
+**Wo kaufen?** Solche Anzeigen gibt es zum Beispiel günstig bei **Action** – erkennbar daran, dass die Packung die
+App „iPixel Color“ nennt.
+
 P4 und S3-Panels (nicht das runde 1,46"-Panel, nicht die Satelliten).
 
 ## Einrichten
 
 1. Anzeige einschalten und die **iPixel-App am Handy schließen** – die Anzeige nimmt nur eine Bluetooth-Verbindung an.
-2. Editor → **Einstellungen → LED-Anzeigen** → „Anzeigen suchen“ (30 Sekunden).
+2. Editor → **Einstellungen → LED-Anzeigen** → „Anzeigen suchen“ (20 Sekunden).
 3. Gefundene Anzeige **hinzufügen**. Sie bekommt eine Kachel „iPixel“ in der Geräteliste – aufs Panel ziehen.
 4. Unter **Einstellungen** der Anzeige: Name, **Paar-Seite** (allein / links / rechts), **Gruppe** (1–4) und – nur wenn an
    der Anzeige eine gesetzt ist – die **PIN** (4 oder 6 Ziffern). Anzeigen mit 4-stelliger PIN in der Werbung übernimmt
