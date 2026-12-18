@@ -60,9 +60,15 @@ FB 3J-PF (FCC 2BNB6-PLUSFAN-RC). Mitschnitt mit nice!nano (nRF52840), Firmware `
 - Assistent: Port-Suche (überspringt Bluetooth-COMs), nimmt 8 Tasten + Koppeln auf, optionaler Sende-Test.
 - WICHTIG: Bekannter muss mit SEINER Fernbedienung aufnehmen (eigene Kennung Byte 29–32) und an SEINEN Lüfter senden.
 
-## Panel-Sender (geplant, erst nach erfolgreichem Replay-Test)
-- P4 hat keinen passenden 2,4-GHz-Funk → nice!nano bleibt als UART-Funkzusatz am Panel.
-- Dann Panel-Befehl `fan <taste>` + 8 gespeicherte Pakete. Baue ich erst, wenn der Lüfter ein Replay annimmt.
+## Panel-Anschluss (UART, ab 2026-12-18 eingebaut, an Draht noch ungetestet = Beta)
+- Zweite serielle Schnittstelle: **TX = P0.06, RX = P0.08, GND**, 115200 8N1, 3,3 V (UARTE1, register-direkt).
+- Verdrahtung: nano TX (P0.06) → Panel RX; nano RX (P0.08) ← Panel TX; GND gemeinsam.
+- Das Panel schickt dieselben Textbefehle wie über USB (z. B. `txadd …`, `txgo 3 hop`). Antworten auf UART-Befehle
+  kommen über die UART zurück; der schnelle Sniff-Strom NICHT (nur die Quelle des letzten Befehls bekommt die Ausgabe).
+
+## Panel-Sender (nächster Schritt, erst nach erfolgreichem Replay-Test)
+- P4 hat keinen passenden 2,4-GHz-Funk → nice!nano bleibt als UART-Funkzusatz am Panel (siehe oben).
+- Dann komfortabler Panel-Befehl `fan <taste>` + gespeicherte Pakete. Baue ich erst, wenn der Lüfter ein Replay annimmt.
 
 ## Offen
 - Mehrere steigende Zähler (Byte 0, 2–3, 23, 35) – Rollcode? Akzeptiert der Lüfter ein wiederholtes Paket?

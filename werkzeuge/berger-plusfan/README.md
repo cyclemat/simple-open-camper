@@ -18,6 +18,14 @@ Ein **nice!nano (nRF52840)** am USB. Die Firmware (`src/main.cpp`, PlatformIO) h
 mit und sendet **nur auf Befehl** (`txgo`, max. 10 s). A nice!nano over USB; the
 firmware listens and transmits **only on command**.
 
+### Panel-Anschluss (UART) · *(Beta, an Draht noch ungetestet)*
+Zweite serielle Schnittstelle, damit der Stick später am Panel sitzen kann und dort
+dieselben Befehle bekommt: **TX = P0.06, RX = P0.08, GND**, 115200 8N1, 3,3 V.
+Verdrahtung: nano TX → Panel RX, nano RX ← Panel TX, GND gemeinsam.
+Second UART so the stick can sit at the panel later: TX = P0.06, RX = P0.08, GND,
+115200 8N1, 3.3 V. Antworten auf UART-Befehle kommen über die UART zurück, der
+schnelle Sniff-Strom nicht. *(Noch nicht an echter Verdrahtung getestet.)*
+
 ## Bauen / build
 ```
 pio run

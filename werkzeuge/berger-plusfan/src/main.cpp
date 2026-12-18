@@ -16,10 +16,14 @@
 //   txpow <dBm>               Sendeleistung -20..8 (Standard 0)
 //   stop                      anhalten
 //
+// Panel-Anschluss (UART, 115200 8N1, 3,3 V): TX = P0.06, RX = P0.08, dazu GND.
+// Das Panel schickt dieselben Befehle; Antworten auf UART-Befehle kommen zurueck.
+//
 // Rohpakete: "P <ms> <MHz> <rate> <dBm> <hex>" – die Bytes direkt nach dem Adressmuster, ohne Pruefsumme,
 // ohne Entwuerfelung. Auswertung am PC.
 #include <Arduino.h>
 #include <Adafruit_TinyUSB.h>   // USB-Seriell (PlatformIO bindet die Bibliothek sonst nicht ein)
+#include <stdarg.h>
 
 namespace {
 
@@ -70,6 +74,81 @@ Preset s_addr = PRESETS[0];
 char s_addr_name[40] = "00 AA big";
 
 String s_line;
+
+// ----------------------------------------------------------------------------
+// Zweite serielle Schnittstelle (UART) fuer das Panel. Dieselben Befehle wie
+// ueber USB; Antworten auf UART-Befehle gehen auch ueber die UART zurueck.
+// Second UART for the panel: same commands as over USB.
+//   Pin TX = P0.06  -> an RX des Panels / to panel RX
+//   Pin RX = P0.08  <- an TX des Panels / from panel TX
+//   dazu GND verbinden. 115200 8N1, 3,3 V.
+#ifndef PANEL_UART_TX
+#define PANEL_UART_TX 6   // P0.06
+#endif
+#ifndef PANEL_UART_RX
+#define PANEL_UART_RX 8   // P0.08
+#endif
+volatile uint8_t s_urx = 0;
+volatile uint8_t s_utx = 0;
+String s_uline;
+bool s_from_uart = false;   // kam der letzte Befehl ueber die UART? steuert, wohin Antworten gehen
+
+void panel_uart_begin() {
+  NRF_P0->DIRSET = 1u << PANEL_UART_TX;
+  NRF_P0->OUTSET = 1u << PANEL_UART_TX;   // Ruhepegel high
+  NRF_UARTE1->CONFIG = 0;                 // 8N1, keine Flusskontrolle
+  NRF_UARTE1->BAUDRATE = UARTE_BAUDRATE_BAUDRATE_Baud115200;
+  NRF_UARTE1->PSEL.TXD = PANEL_UART_TX;   // Port 0
+  NRF_UARTE1->PSEL.RXD = PANEL_UART_RX;
+  NRF_UARTE1->ENABLE = (UARTE_ENABLE_ENABLE_Enabled << UARTE_ENABLE_ENABLE_Pos);
+  NRF_UARTE1->RXD.PTR = (uint32_t)&s_urx;
+  NRF_UARTE1->RXD.MAXCNT = 1;
+  NRF_UARTE1->SHORTS = UARTE_SHORTS_ENDRX_STARTRX_Msk;   // nach jedem Byte wieder empfangen
+  NRF_UARTE1->EVENTS_ENDRX = 0;
+  NRF_UARTE1->TASKS_STARTRX = 1;
+}
+
+void panel_tx(uint8_t c) {
+  s_utx = c;
+  NRF_UARTE1->TXD.PTR = (uint32_t)&s_utx;
+  NRF_UARTE1->TXD.MAXCNT = 1;
+  NRF_UARTE1->EVENTS_ENDTX = 0;
+  NRF_UARTE1->TASKS_STARTTX = 1;
+  uint32_t t = micros();
+  while (!NRF_UARTE1->EVENTS_ENDTX && micros() - t < 2000) {
+  }
+  NRF_UARTE1->EVENTS_ENDTX = 0;
+  NRF_UARTE1->TASKS_STOPTX = 1;
+}
+
+int panel_rx() {   // -1 wenn kein Byte da
+  if (!NRF_UARTE1->EVENTS_ENDRX) return -1;
+  NRF_UARTE1->EVENTS_ENDRX = 0;
+  return s_urx;
+}
+
+// Ausgabe-Verteiler: immer USB, zusaetzlich UART, wenn der Befehl von dort kam.
+class Tee : public Print {
+ public:
+  size_t write(uint8_t c) override {
+    Serial.write(c);
+    if (s_from_uart) panel_tx(c);
+    return 1;
+  }
+  size_t write(const uint8_t *b, size_t n) override {
+    for (size_t i = 0; i < n; i++) write(b[i]);
+    return n;
+  }
+  int printf(const char *fmt, ...) {
+    char buf[256];
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    write((const uint8_t *)buf, n < (int)sizeof(buf) ? n : (int)sizeof(buf) - 1);
+    return n;
+  }
+} OUT;
 
 void led(bool on) {
   // nice!nano: blaue LED an P0.15
@@ -166,12 +245,12 @@ void do_scan(bool all) {
   }
   if (!hit) return;
   led(true);
-  Serial.printf("S %lu", (unsigned long)millis());
+  OUT.printf("S %lu", (unsigned long)millis());
   for (int i = 0; i < n; i++) {
     int f = all ? i : FB_CH[i];
-    if (peak[i] >= s_thresh) Serial.printf(" %d:%d", 2400 + f, peak[i]);
+    if (peak[i] >= s_thresh) OUT.printf(" %d:%d", 2400 + f, peak[i]);
   }
-  Serial.println();
+  OUT.println();
   led(false);
 }
 
@@ -186,7 +265,7 @@ void poll_rx(int freq) {
   if (rssi < s_min_rssi) return;
   s_pkts++;
   led(true);
-  Serial.printf("P %lu %d %s %d ", (unsigned long)millis(), 2400 + freq, s_rate == 250 ? "250k" : s_rate == 1 ? "1M" : "2M",
+  OUT.printf("P %lu %d %s %d ", (unsigned long)millis(), 2400 + freq, s_rate == 250 ? "250k" : s_rate == 1 ? "1M" : "2M",
                 rssi);
   static char hx[2 * 256 + 1];
   static const char *H = "0123456789ABCDEF";
@@ -195,7 +274,7 @@ void poll_rx(int freq) {
     hx[2 * i + 1] = H[copy[i] & 15];
   }
   hx[2 * s_len] = 0;
-  Serial.println(hx);
+  OUT.println(hx);
   led(false);
 }
 
@@ -228,7 +307,7 @@ void tx_step() {
   if ((int32_t)(millis() - s_tx_end) >= 0) {
     s_mode = M_IDLE;
     led(false);
-    Serial.printf("Senden beendet, %lu Pakete\n", (unsigned long)s_tx_sent);
+    OUT.printf("Senden beendet, %lu Pakete\n", (unsigned long)s_tx_sent);
     return;
   }
   if (s_tx_hop && millis() - s_tx_hopt >= 64) {
@@ -243,20 +322,21 @@ void tx_step() {
 }
 
 void help() {
-  Serial.println(F("nRF52840-Sniffer. Befehle:"));
-  Serial.println(F("  scan [schwelle]          16 FB-Kanaele, Signalstaerke (Standard -75 dBm)"));
-  Serial.println(F("  scanall [schwelle]       alle Kanaele 2400..2483 MHz"));
-  Serial.println(F("  sniff <MHz> [1|2|250]    Rohpakete auf einer Frequenz"));
-  Serial.println(F("  hop [1|2|250] [ms]       Rohpakete reihum auf den 16 FB-Kanaelen"));
-  Serial.println(F("  preset <0..7>            Adressmuster ohne bekannte Adresse"));
-  Serial.println(F("  addr <hex> [big|little]  feste Adresse 3..5 Byte"));
-  Serial.println(F("  rssi <dBm> | len <n> | stop | status"));
-  Serial.println(F("  txclr | txadd <hex> | txgo <sek> [MHz|hop] | txpow <dBm>   (Senden nur auf Befehl)"));
-  for (int i = 0; i < N_PRESETS; i++) Serial.printf("  preset %d = %s\n", i, PRESETS[i].name);
+  OUT.println(F("nRF52840-Sniffer. Befehle:"));
+  OUT.println(F("  scan [schwelle]          16 FB-Kanaele, Signalstaerke (Standard -75 dBm)"));
+  OUT.println(F("  scanall [schwelle]       alle Kanaele 2400..2483 MHz"));
+  OUT.println(F("  sniff <MHz> [1|2|250]    Rohpakete auf einer Frequenz"));
+  OUT.println(F("  hop [1|2|250] [ms]       Rohpakete reihum auf den 16 FB-Kanaelen"));
+  OUT.println(F("  preset <0..7>            Adressmuster ohne bekannte Adresse"));
+  OUT.println(F("  addr <hex> [big|little]  feste Adresse 3..5 Byte"));
+  OUT.println(F("  rssi <dBm> | len <n> | stop | status"));
+  OUT.println(F("  txclr | txadd <hex> | txgo <sek> [MHz|hop] | txpow <dBm>   (Senden nur auf Befehl)"));
+  for (int i = 0; i < N_PRESETS; i++) OUT.printf("  preset %d = %s\n", i, PRESETS[i].name);
+  OUT.println(F("  Panel-UART: TX=P0.06 RX=P0.08 GND, 115200 8N1"));
 }
 
 void status() {
-  Serial.printf("Modus %d, Rate %d, Frequenz %d MHz, Adresse \"%s\" (BALEN %u), min. %d dBm, %d Byte, Pakete %lu\n",
+  OUT.printf("Modus %d, Rate %d, Frequenz %d MHz, Adresse \"%s\" (BALEN %u), min. %d dBm, %d Byte, Pakete %lu\n",
                 (int)s_mode, s_rate, 2400 + s_freq, s_addr_name, s_addr.balen, s_min_rssi, s_len,
                 (unsigned long)s_pkts);
 }
@@ -286,20 +366,20 @@ void command(String l) {
   } else if (c == "stop") {
     radio_off();
     s_mode = M_IDLE;
-    Serial.println(F("angehalten"));
+    OUT.println(F("angehalten"));
   } else if (c == "status") {
     status();
   } else if (c == "scan" || c == "scanall") {
     if (n > 1) s_thresh = a[1].toInt();
     radio_common(2);
     s_mode = c == "scan" ? M_SCAN : M_SCANALL;
-    Serial.printf("Scan %s, Schwelle %d dBm – jetzt Tasten an der FB druecken\n", c == "scan" ? "16 FB-Kanaele" : "2400..2483 MHz",
+    OUT.printf("Scan %s, Schwelle %d dBm – jetzt Tasten an der FB druecken\n", c == "scan" ? "16 FB-Kanaele" : "2400..2483 MHz",
                   s_thresh);
   } else if (c == "sniff") {
     int mhz = n > 1 ? a[1].toInt() : 2402;
     if (mhz >= 2400) mhz -= 2400;
     if (mhz < 0 || mhz > 100) {
-      Serial.println(F("Frequenz 2400..2500"));
+      OUT.println(F("Frequenz 2400..2500"));
       return;
     }
     s_freq = mhz;
@@ -331,7 +411,7 @@ void command(String l) {
     String h = a[1];
     int nb = h.length() / 2;
     if (nb < 3 || nb > 5) {
-      Serial.println(F("addr: 3..5 Byte hex, z. B. addr E7E7E7E7E7"));
+      OUT.println(F("addr: 3..5 Byte hex, z. B. addr E7E7E7E7E7"));
       return;
     }
     uint8_t b[5];
@@ -356,30 +436,30 @@ void command(String l) {
     status();
   } else if (c == "txclr") {
     s_tx_n = 0;
-    Serial.println(F("Sendeliste leer"));
+    OUT.println(F("Sendeliste leer"));
   } else if (c == "txadd") {
     int nb = a[1].length() / 2;
     if (s_tx_n >= TX_MAX || nb < 1 || nb > 250) {
-      Serial.println(F("txadd: Liste voll oder 1..250 Byte hex"));
+      OUT.println(F("txadd: Liste voll oder 1..250 Byte hex"));
       return;
     }
     for (int i = 0; i < nb; i++) s_tx[s_tx_n][i] = strtoul(a[1].substring(i * 2, i * 2 + 2).c_str(), nullptr, 16);
     s_tx_len[s_tx_n++] = nb;
-    Serial.printf("Sendeliste: %d Paket(e), letztes %d Byte\n", s_tx_n, nb);
+    OUT.printf("Sendeliste: %d Paket(e), letztes %d Byte\n", s_tx_n, nb);
   } else if (c == "txpow") {
     int v = a[1].toInt();
     const int ok[] = {-20, -16, -12, -8, -4, 0, 2, 3, 4, 5, 6, 7, 8};
     bool good = false;
     for (int x : ok) good |= x == v;
     if (!good) {
-      Serial.println(F("txpow: -20 -16 -12 -8 -4 0 2..8"));
+      OUT.println(F("txpow: -20 -16 -12 -8 -4 0 2..8"));
       return;
     }
     s_tx_pow = v;
-    Serial.printf("Sendeleistung %d dBm\n", s_tx_pow);
+    OUT.printf("Sendeleistung %d dBm\n", s_tx_pow);
   } else if (c == "txgo") {
     if (!s_tx_n) {
-      Serial.println(F("Sendeliste leer (txadd)"));
+      OUT.println(F("Sendeliste leer (txadd)"));
       return;
     }
     int sek = constrain(n > 1 ? a[1].toInt() : 2, 1, 10);
@@ -397,10 +477,10 @@ void command(String l) {
     s_tx_end = millis() + sek * 1000u;
     s_mode = M_TX;
     led(true);
-    Serial.printf("Sende %d Paket(e) %d s %s, %d dBm, Adresse \"%s\"\n", s_tx_n, sek, s_tx_hop ? "hop" : "fest", s_tx_pow,
+    OUT.printf("Sende %d Paket(e) %d s %s, %d dBm, Adresse \"%s\"\n", s_tx_n, sek, s_tx_hop ? "hop" : "fest", s_tx_pow,
                   s_addr_name);
   } else {
-    Serial.println(F("unbekannt – help"));
+    OUT.println(F("unbekannt – help"));
   }
 }
 
@@ -411,10 +491,11 @@ void setup() {
   led(true);
   Serial.begin(115200);
   hfclk();
+  panel_uart_begin();
   uint32_t t = millis();
   while (!Serial && millis() - t < 3000) delay(10);
   led(false);
-  Serial.println(F("\nnRF52840-Sniffer bereit (sendet nur auf txgo) – 'help'"));
+  OUT.println(F("\nnRF52840-Sniffer bereit (USB + Panel-UART P0.06/P0.08) – 'help'"));
 }
 
 void loop() {
@@ -422,10 +503,24 @@ void loop() {
     char ch = Serial.read();
     if (ch == '\r') continue;
     if (ch == '\n') {
+      s_from_uart = false;
       command(s_line);
       s_line = "";
     } else if (s_line.length() < 620) {
       s_line += ch;
+    }
+  }
+  int uc;
+  while ((uc = panel_rx()) >= 0) {
+    char ch = (char)uc;
+    if (ch == '\r') continue;
+    if (ch == '\n') {
+      s_from_uart = true;
+      command(s_uline);
+      s_from_uart = false;
+      s_uline = "";
+    } else if (s_uline.length() < 620) {
+      s_uline += ch;
     }
   }
   switch (s_mode) {
