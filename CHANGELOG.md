@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.50 – in Arbeit
+## 0.2.50 – 2026-12-18
 
 **Neu**
 - **GPS-Standort vom Handy** *(Beta)*: neue GPS-Quelle „Handy (App S.O.C. Live)“. Die App S.O.C. Live (Android und iPhone, ab 0.2.50) schickt
