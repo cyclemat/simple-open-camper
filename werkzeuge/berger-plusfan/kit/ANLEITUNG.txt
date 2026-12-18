@@ -1,0 +1,75 @@
+===========================================================================
+ Berger Plus Fan - Funk-Assistent   (Windows)
+ radio assistant for the Berger Plus Fan roof vent
+===========================================================================
+
+Was ist das? / What is this?
+  Ein kleiner USB-Stick-Computer (nice!nano) hoert den Funk deiner
+  Dachluefter-Fernbedienung mit und kann ihn testweise zuruecksenden.
+  A small USB board (nice!nano) listens to your roof-vent remote's radio
+  and can transmit it back for a test.
+
+Du brauchst / you need:
+  - den nice!nano (das kleine Board) + USB-Kabel
+  - deine Dachluefter-Fernbedienung (mit Batterie)
+  - fuer den Sende-Test: den kompletten Dachluefter am Strom
+  - the nice!nano board + USB cable
+  - your roof-vent remote (with battery)
+  - for the replay test: the complete roof vent, powered
+
+---------------------------------------------------------------------------
+ SCHRITT 1 - Firmware aufspielen (nur einmal) / STEP 1 - flash (once only)
+---------------------------------------------------------------------------
+  1. nice!nano per USB anstecken. / plug in the nice!nano via USB.
+  2. Den RST-Kontakt ZWEIMAL schnell gegen GND tippen (wie Doppelklick).
+     Tap the RST pad to GND TWICE quickly (like a double-click).
+  3. Es erscheint ein Laufwerk "NICENANO". / a drive "NICENANO" appears.
+  4. Die Datei "firmware.uf2" (in diesem Ordner) auf das Laufwerk ziehen.
+     Drag "firmware.uf2" (in this folder) onto that drive.
+  5. Das Laufwerk verschwindet, das Board startet neu. Fertig.
+     The drive disappears, the board restarts. Done.
+
+---------------------------------------------------------------------------
+ SCHRITT 2 - Assistent starten / STEP 2 - run the assistant
+---------------------------------------------------------------------------
+  Doppelklick auf "START.bat".
+  Double-click "START.bat".
+
+  Falls Windows warnt ("Windows hat den PC geschuetzt"):
+  If Windows warns ("Windows protected your PC"):
+     -> "Weitere Informationen" -> "Trotzdem ausfuehren"
+     -> "More info" -> "Run anyway"
+
+  Der Assistent fuehrt dich durch:
+  The assistant walks you through:
+    TEIL 1: jede Taste der Fernbedienung aufnehmen.
+            PART 1: record each button of the remote.
+    TEIL 2 (freiwillig): einzelne Tasten an den Luefter zuruecksenden
+            und schauen, ob er reagiert.
+            PART 2 (optional): send single buttons back to the fan
+            and see if it reacts.
+
+---------------------------------------------------------------------------
+ SCHRITT 3 - zurueckschicken / STEP 3 - send back
+---------------------------------------------------------------------------
+  Nach TEIL 1 entsteht hier der Ordner "aufnahmen".
+  After PART 1 a folder "aufnahmen" appears here.
+  Bitte diesen Ordner zuruecksenden. / Please send that folder back.
+  Beim Sende-Test bitte notieren, welche Taste den Luefter bewegt hat.
+  In the replay test, please note which button moved the fan.
+
+---------------------------------------------------------------------------
+ Hinweise / notes
+---------------------------------------------------------------------------
+  - WICHTIG: Tasten an der Fernbedienung MINDESTENS 3 SEKUNDEN halten, sonst
+    sendet sie nicht. IMPORTANT: hold remote buttons for AT LEAST 3 seconds,
+    otherwise the remote does not send.
+  - Das Board sendet NUR im Sende-Test und nur wenige Sekunden.
+    The board transmits ONLY during the replay test, for a few seconds.
+  - Es schadet dem Luefter nicht; es sind dieselben Funkbefehle wie von
+    der Fernbedienung. It does not harm the fan; same radio commands as
+    the remote.
+  - Reagiert der Luefter im Test nicht, ist das in Ordnung - dann sagt uns
+    das, dass der Luefter einen wechselnden Code prueft. If the fan does
+    not react, that is fine - it tells us the fan checks a rolling code.
+===========================================================================
