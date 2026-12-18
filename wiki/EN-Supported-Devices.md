@@ -42,7 +42,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Truma | iNet Box · iNet X | BT connection | iNet Box beta, iNet X released | [iNet Box](EN-Truma-iNet-Box), [iNet X](EN-Truma-iNet-X) |
 | Truma | Aventa / Saphir (air con) | via CP Plus (LIN) · Aventa 2nd gen. also BT · Saphir also IR | beta | [Air conditioning](EN-Air-Conditioning) |
 | Alde | Compact 3020, 3030, 3030 Plus | LIN | beta | [Alde](EN-Heater-Alde) |
-| Vevor, Hcalory, HeaterCC, Booyood (Nordkapp) and others | diesel heaters (AirHeaterBLE, MVP2, Booyood V1–V2.1) | BT connection | beta, untested | [Diesel heater](EN-Heater-Diesel) |
+| Vevor, Hcalory, HeaterCC, Booyood (Nordkapp) and others | diesel heaters (AirHeaterBLE, MVP2, Booyood V1–V2.1) | BT connection | Nordkapp Air tested, others beta | [Diesel heater](EN-Heater-Diesel) |
 | Autoterm / Planar | Air 2D, 4D | UART (5 V) or BT adapter (Autoterm Connect 2) | beta, untested | [Autoterm](EN-Heater-Autoterm) |
 | Webasto | Thermo Top, Air Top | W-Bus (cable) | beta, untested | [Webasto](EN-Heater-Webasto) |
 | Dometic | FreshJet (FJX, FJZ, 1700 …) | BT connection | beta, untested | [Air conditioning](EN-Air-Conditioning) |
@@ -64,7 +64,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Offgridtec (Topband) | batteries with the "Offgridtec Akku Viewer" app | BT connection (assign by hand) | beta, untested | [Offgridtec](EN-Battery-Offgridtec) |
 | Overkill Solar | BMS and batteries (JBD) | BT connection | test status open | [JBD](EN-Battery-JBD) |
 | Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
-| Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | beta, untested | [Renogy](EN-Battery-Renogy) |
+| Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | DC-DC charger (MPPT), Smart Shunt, LiFePO4 batteries tested; rest beta | [Renogy](EN-Battery-Renogy) |
 | SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app), incl. Offgridtec | BT connection | tested by a user | [SmartBat](EN-Battery-SmartBat) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |

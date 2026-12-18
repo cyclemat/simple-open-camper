@@ -1,6 +1,9 @@
 # 🔋 Renogy
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Beta, an keinem Gerät getestet* · Anbindung: Bluetooth, Verbindung
+**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *DC-DC-Lader mit MPPT, Smart Shunt und LiFePO4-Akkus getestet (2026-12-18), übrige Geräte Beta* · Anbindung: Bluetooth, Verbindung
+
+> ✅ **Getestet (2026-12-18):** Renogy **DC-DC-Lader mit MPPT**, **Smart Shunt** und **LiFePO4-Akkus** laufen an
+> echter Hardware. Laderegler (Rover/Wanderer/Adventurer), Wechselrichter und die übrigen Modelle sind noch ungetestet.
 
 ## Erkennung
 

@@ -1,10 +1,10 @@
 # 🔥 Diesel heater
 
-**Settings → Gas/Heating → [Heating](EN-Heating)** · Status: *beta, untested* · Connection: Bluetooth
+**Settings → Gas/Heating → [Heating](EN-Heating)** · Status: *Nordkapp Air tested (2026-12-18), others beta* · Connection: Bluetooth
 
 - Chinese diesel heaters with Bluetooth: **Vevor/Hcalory** with the "AirHeaterBLE" app (also the encrypted variant) and
   **HeaterCC/AirHeater**. Names like BYD-…, Heater…, "Air Heater", HC-…, BAC-…, CRONUS…, Hcalory…, boygu… are detected.
-- **Booyood** (e.g. **Nordkapp**, "Booyood" app): all three protocol versions – the new **V2.1** ("FE AA", encrypted
+- **Booyood** (e.g. **Nordkapp**, "Booyood" app) – ✅ **Nordkapp Air tested** (2026-12-18): all three protocol versions – the new **V2.1** ("FE AA", encrypted
   with the heater's MAC, login with the PIN) is detected automatically too. Protocol:
   [docs/protokolle/booyood_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/booyood_ble.md).
 - Set up under **Gas/Heating → Search heater** (editor: Gas/Heating tab), shows up as "Dieselheizung". Close the app first.

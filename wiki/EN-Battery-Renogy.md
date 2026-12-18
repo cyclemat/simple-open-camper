@@ -1,6 +1,9 @@
 # 🔋 Renogy
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *beta, not tested on any device* · Connection: Bluetooth, connection
+**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *DC-DC charger with MPPT, Smart Shunt and LiFePO4 batteries tested (2026-12-18), other devices beta* · Connection: Bluetooth, connection
+
+> ✅ **Tested (2026-12-18):** Renogy **DC-DC charger with MPPT**, **Smart Shunt** and **LiFePO4 batteries** run
+> on real hardware. Charge controllers (Rover/Wanderer/Adventurer), inverters and the other models are still untested.
 
 ## Detection
 

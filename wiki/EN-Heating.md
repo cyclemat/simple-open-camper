@@ -31,7 +31,7 @@
 | [Truma iNet Box](EN-Truma-iNet-Box) | Bluetooth | beta |
 | [Truma iNet X](EN-Truma-iNet-X) | Bluetooth |  |
 | [Alde Compact](EN-Heater-Alde) | wired, LIN bus | beta |
-| [Diesel heater](EN-Heater-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | beta, untested |
+| [Diesel heater](EN-Heater-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | Nordkapp Air tested, others beta |
 | [Autoterm Air 2D/4D (Planar)](EN-Heater-Autoterm) | cable (UART, 5 V) or Bluetooth adapter | beta, untested |
 | [Webasto (Thermo Top, Air Top)](EN-Heater-Webasto) | cable (W-Bus) | beta, untested |
 | [Truma Trumatic C 3402/4002/6002](EN-Heater-Trumatic-C) (replace analogue control panel) | cable at the panel connector, satellite only | beta, untested |

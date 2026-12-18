@@ -45,7 +45,7 @@
 | [Liontron](Akku-Liontron) | Bluetooth, nur mithören (EKOcast) · ältere: JBD | ✓ | Beta, an keinem Akku getestet |
 | [Offgridtec](Akku-Offgridtec) (App „Offgridtec Akku Viewer“, Topband) | Bluetooth, Verbindung, nur zuhören | ✓ | Beta, an keinem Akku getestet |
 | [Power Quarry / Shentec](Akku-Power-Quarry) | Bluetooth, Verbindung ohne Kopplung | ✓ | getestet am VB037 (2026-11-13), andere Modelle Beta |
-| [Renogy](Akku-Renogy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Gerät getestet |
+| [Renogy](Akku-Renogy) | Bluetooth, Verbindung | ✓ | DC-DC-Lader (MPPT), Smart Shunt, LiFePO4-Akkus getestet; Rest Beta |
 | [SmartBat](Akku-SmartBat) (App „LiFePO4 Power“) | Bluetooth, Verbindung | ✓ (Typ B) | von Nutzer getestet |
 | [Super B](Akku-Super-B) | Bluetooth, Verbindung mit Kopplung | – | Beta, an keinem Akku getestet |
 | [Vatrer](Akku-Vatrer) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |

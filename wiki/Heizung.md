@@ -31,7 +31,7 @@
 | [Truma iNet Box](Truma-iNet-Box) | Bluetooth | Beta |
 | [Truma iNet X](Truma-iNet-X) | Bluetooth |  |
 | [Alde Compact](Heizung-Alde) | Kabel am LIN-Bus | Beta |
-| [Dieselheizung](Heizung-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | Beta, ungetestet |
+| [Dieselheizung](Heizung-Diesel) (Vevor/Hcalory, HeaterCC, Booyood …) | Bluetooth | Nordkapp Air getestet, andere Beta |
 | [Autoterm Air 2D/4D (Planar)](Heizung-Autoterm) | Kabel (UART, 5 V) oder Bluetooth-Adapter | Beta, ungetestet |
 | [Webasto (Thermo Top, Air Top)](Heizung-Webasto) | Kabel (W-Bus) | Beta, ungetestet |
 | [Truma Trumatic C 3402/4002/6002](Heizung-Trumatic-C) (analoges Bedienteil ersetzen) | Kabel am Bedienteil-Stecker, nur Satellit | Beta, ungetestet |

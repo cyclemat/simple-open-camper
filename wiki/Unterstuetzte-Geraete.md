@@ -41,7 +41,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Truma | iNet Box · iNet X | BT Verbindung | iNet Box Beta, iNet X freigegeben | [iNet Box](Truma-iNet-Box), [iNet X](Truma-iNet-X) |
 | Truma | Aventa / Saphir (Klima) | über CP Plus (LIN) · Aventa 2. Gen. auch BT · Saphir auch IR | Beta | [Klimaanlage](Klimaanlage) |
 | Alde | Compact 3020, 3030, 3030 Plus | LIN | Beta | [Alde](Heizung-Alde) |
-| Vevor, Hcalory, HeaterCC, Booyood (Nordkapp) u. a. | Dieselheizungen (AirHeaterBLE, MVP2, Booyood V1–V2.1) | BT Verbindung | Beta, ungetestet | [Dieselheizung](Heizung-Diesel) |
+| Vevor, Hcalory, HeaterCC, Booyood (Nordkapp) u. a. | Dieselheizungen (AirHeaterBLE, MVP2, Booyood V1–V2.1) | BT Verbindung | Nordkapp Air getestet, andere Beta | [Dieselheizung](Heizung-Diesel) |
 | Autoterm / Planar | Air 2D, 4D | UART (5 V) oder BT-Adapter (Autoterm Connect 2) | Beta, ungetestet | [Autoterm](Heizung-Autoterm) |
 | Webasto | Thermo Top, Air Top | W-Bus (Kabel) | Beta, ungetestet | [Webasto](Heizung-Webasto) |
 | Dometic | FreshJet (FJX, FJZ, 1700 …) | BT Verbindung | Beta, ungetestet | [Klimaanlage](Klimaanlage) |
@@ -63,7 +63,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Offgridtec (Topband) | Akkus mit App „Offgridtec Akku Viewer“ | BT Verbindung (von Hand zuordnen) | Beta, ungetestet | [Offgridtec](Akku-Offgridtec) |
 | Overkill Solar | BMS und Akkus (JBD) | BT Verbindung | Teststand offen | [JBD](Akku-JBD) |
 | Power Quarry / Shentec | CBT-BMS (binär und ASCII) | BT Verbindung | VB037 getestet, andere Beta | [Power Quarry](Akku-Power-Quarry) |
-| Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | Beta, ungetestet | [Renogy](Akku-Renogy) |
+| Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | DC-DC-Lader (MPPT), Smart Shunt, LiFePO4-Akkus getestet; Rest Beta | [Renogy](Akku-Renogy) |
 | SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“), u. a. Offgridtec | BT Verbindung | von Nutzer getestet | [SmartBat](Akku-SmartBat) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |

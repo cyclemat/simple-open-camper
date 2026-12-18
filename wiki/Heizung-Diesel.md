@@ -1,10 +1,10 @@
 # 🔥 Dieselheizung
 
-**Einstellungen → Gas/Heizung → [Heizung](Heizung)** · Stand: *Beta, ungetestet* · Anbindung: Bluetooth
+**Einstellungen → Gas/Heizung → [Heizung](Heizung)** · Stand: *Nordkapp Air getestet (2026-12-18), andere Beta* · Anbindung: Bluetooth
 
 - China-Dieselheizungen mit Bluetooth: **Vevor/Hcalory** mit der App „AirHeaterBLE“ (auch verschlüsselte Variante) und
   **HeaterCC/AirHeater**. Namen wie BYD-…, Heater…, „Air Heater“, HC-…, BAC-…, CRONUS…, Hcalory…, boygu… werden erkannt.
-- **Booyood** (z. B. **Nordkapp**, App „Booyood“): alle drei Protokollversionen – auch die neue **V2.1** („FE AA“,
+- **Booyood** (z. B. **Nordkapp**, App „Booyood“) – ✅ **Nordkapp Air getestet** (2026-12-18): alle drei Protokollversionen – auch die neue **V2.1** („FE AA“,
   verschlüsselt mit der MAC der Heizung, Anmeldung mit der PIN) wird automatisch erkannt. Protokoll:
   [docs/protokolle/booyood_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/booyood_ble.md).
 - Einrichten unter **Gas/Heizung → Heizung suchen** (Editor: Reiter Gas/Heizung), erscheint als „Dieselheizung“. App vorher schließen.
