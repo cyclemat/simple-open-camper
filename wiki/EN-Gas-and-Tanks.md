@@ -20,6 +20,7 @@
 | [Senso4s Basic / Plus](EN-Gas-Senso4s) | Bluetooth, listen only | beta, untested |
 | [Gasolina](EN-Gas-Gasolina) | Bluetooth, listen only | beta, untested |
 | [SkyRC PTS01 / Berger Smart Level Gas](EN-Gas-SkyRC-PTS01) | Bluetooth, listen only | beta, untested |
+| [Rotarex DIMES](EN-Gas-Rotarex-DIMES) | Bluetooth, listen only | beta, untested |
 | [Simarine STR1 / STR2 / STR3](EN-Gas-Simarine) | Bluetooth, listen only | STR1 tested, STR2/STR3 beta |
 | [Garnet SeeLevel II](EN-Gas-SeeLevel) (709-BT/BTP3/BTP7) | Bluetooth, listen only | beta, untested |
 | [AquaMeter water meter](EN-Gas-AquaMeter) | Bluetooth, short connections | beta, untested |

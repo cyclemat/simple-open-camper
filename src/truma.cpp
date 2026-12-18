@@ -515,7 +515,10 @@ class ScanCB : public NimBLEScanCallbacks {
         }
         return;
       }
-      if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : std::string())) return;
+      // Rotarex DIMES wirbt mit Company-ID 0xFFFF (mehrdeutig) – nur mit seiner Dienst-UUID eindeutig
+      static const NimBLEUUID RTX_UUID("2b67836a-183d-45da-a1bf-381b05e1bde8");
+      bool rtx = mid == 0xFFFF && dev->isAdvertisingService(RTX_UUID);
+      if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : std::string(), rtx)) return;
       truma = mid == MANUFACTURER_ID;
     }
     if (!ble_proto_on(BLE_P_TRUMA)) return;

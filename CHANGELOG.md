@@ -18,6 +18,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Dateien hochladen). Regel-Aktion **„LED-Anzeige“** (Lauftext mit `{Kachel}`-Platzhaltern, Datei, an/aus, Uhr).
   Serieller Befehl `ipixel` (mit Rohbefehl und Mitschnitt der Antworten). Nur kurze Verbindungen zum Senden, keine
   eigene Aufgabe; Puffer nur während des Sendens im PSRAM. Nicht auf dem runden 1,46"-Panel und den Satelliten.
+- **Rotarex DIMES (Gasflaschen-Füllstand)** *(Beta, an keinem Sensor getestet)*: der LPG-Füllstandssensor Rotarex DIMES
+  (SRG-1-WAVE) wird im Mopeka-Modul mitgelesen – rein aus den Werbepaketen, keine Verbindung. Füllstand, Batterie und
+  Flaschengröße als eigene Kachel. Pro Flasche gibt es den Schalter **„Anzeige wie App (EU)“**: aus zeigt den Rohwert
+  des Sensors, ein rechnet ihn wie die Hersteller-App um (EU-Kurve). Einrichten über Einstellungen → Gas/Heizung → Mopeka.
 
 **Behoben**
 - **Debug-Log verlor beim Start Zeichen** („… Zeichen verloren“): Die Durchflusszähler fragten beim Start für jeden

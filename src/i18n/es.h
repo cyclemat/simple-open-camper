@@ -1103,6 +1103,9 @@
 {"Mopeka", "Mopeka"},  // src/mopeka.cpp:76
 {"Warte auf Sensor … (misst alle 15 Minuten)", "Esperando al sensor … (mide cada 15 minutos)"},  // src/mopeka.cpp:543
 {"Kein Empfang – außer Reichweite?", "Sin recepción – ¿fuera de alcance?"},  // src/mopeka.cpp:544
+{"OK (Rohwert)", "OK (valor bruto)"},  // src/mopeka.cpp
+{"OK (Anzeige wie App)", "OK (como en la app)"},  // src/mopeka.cpp
+{"Sensorfehler – Füllstand nicht lesbar", "Error del sensor – nivel no legible"},  // src/mopeka.cpp
 {"Nicht bereit – Nullabgleich in der Senso4s-App", "No está listo – puesta a cero en la app Senso4s"},  // src/mopeka.cpp:545
 {"Einstellfehler – Flaschengewicht/Inhalt in der Senso4s-App prüfen", "Error de ajuste – compruebe peso/contenido de la botella en la app Senso4s"},  // src/mopeka.cpp:546
 {"Batterien leer", "Pilas agotadas"},  // src/mopeka.cpp:547

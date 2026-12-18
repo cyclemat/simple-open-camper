@@ -24,6 +24,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Senso4s | Basic, Plus (Gasflaschen-Waage) | BT mithören | Beta, ungetestet | [Senso4s](Gas-Senso4s) |
 | Gasolina | GSO-GCio4 (Gaso-1) | BT mithören | Beta, ungetestet | [Gasolina](Gas-Gasolina) |
 | SkyRC / Berger | PTS01 (Berger Smart Level Gas) | BT mithören | Beta, ungetestet | [SkyRC PTS01](Gas-SkyRC-PTS01) |
+| Rotarex | DIMES (SRG-1-WAVE, LPG-Flasche) | BT mithören | Beta, ungetestet | [Rotarex DIMES](Gas-Rotarex-DIMES) |
 | Simarine | STR1, STR2, STR3 (Tanksensoren) | BT mithören | STR1 getestet, STR2/3 Beta | [Simarine](Gas-Simarine) |
 | AquaMeter | Wasserzähler mit Tankinhalt | BT kurz verbinden | Beta, ungetestet | [AquaMeter](Gas-AquaMeter) |
 | Garnet | SeeLevel II 709-BT/BTP3/BTP7 | BT mithören | Beta, ungetestet | [SeeLevel](Gas-SeeLevel) |

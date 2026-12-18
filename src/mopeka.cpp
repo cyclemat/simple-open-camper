@@ -39,6 +39,13 @@ static const uint16_t MODEL_GASOLINA = 0x300;
 //   [0..1] Laufzeit (BE), [2] Temperatur (Bit 7 = minus), [3] Batterie %, [4..9] Lage, [10] Qualitaet.
 //   Fuellhoehe cm = Laufzeit * 0,937 * c / 1e6 * 100, c = Schallgeschwindigkeit im Fluessiggas (100 % Propan).
 static const uint16_t MODEL_PTS01 = 0x400;
+// Rotarex DIMES (BETA, ungetestet): LPG-Fuellstandssensor, Name "SRG-1-WAVE" (Scan-Antwort),
+//   Dienst-UUID 2b67836a-183d-45da-a1bf-381b05e1bde8, Company-ID 0xFFFF. Herstellerdaten nach der ID:
+//   [0] Zaehler, [1] Batterie %, [2] Fuellstand % (roh; 0xFC..0xFF = Fehler), [3] 0x00.
+//   Die Hersteller-App zeigt nicht den Rohwert, sondern round(0,7*roh + 14,07) (EU-Umrechnung) – per Schalter.
+static const uint16_t MODEL_ROTAREX = 0x500;
+static const uint16_t MID_ROTAREX = 0xFFFF;
+static const uint32_t ROTAREX_STALE_MS = 60 * 60 * 1000;
 
 static const MopekaTank TANKS[] = {
     {"11 kg (Europa)", 38, 366, 11},
@@ -73,6 +80,7 @@ const char *mopeka_model_text(uint16_t m) {
     case 0x201: return "Senso4s Plus";
     case 0x300: return "Gasolina";
     case 0x400: return "SkyRC PTS01";
+    case 0x500: return "Rotarex DIMES";
     default: return "Mopeka";
   }
 }
@@ -202,9 +210,10 @@ struct Sensor {
   uint32_t good_ms = 0;      // letzter brauchbarer Messwert
   bool echo_lost = false;
   int shown_pct = -1, shown_batt = -1, shown_temp = -999, shown_q = -1;
-  // Senso4s: Fuellstand und Batterie direkt in %, Fehler-/Warncode (0 = keiner)
+  // Senso4s / Rotarex: Fuellstand und Batterie direkt in %, Fehler-/Warncode (0 = keiner)
   int s4_pct = -1, s4_batt = -1;
   uint8_t s4_code = 0;
+  bool app_scale = false;    // Rotarex: Anzeige wie Hersteller-App (EU) statt Rohwert
   int dbatt = -1;            // Batterie direkt in % (Gasolina, PTS01), sonst aus der Spannung
   bool no_temp = false, no_q = false;
 };
@@ -243,8 +252,15 @@ static int batt_pct(float v) {
 }
 
 static bool is_senso(uint16_t model) { return (model & 0xFF00) == MODEL_SENSO; }
+static bool is_rotarex(uint16_t model) { return model == MODEL_ROTAREX; }
 
 static int pct_of(const Sensor &s) {
+  if (is_rotarex(s.model)) {
+    int raw = s.s4_pct < 0 ? 0 : s.s4_pct;
+    if (!s.app_scale) return raw;
+    int p = (int)lroundf(0.7f * raw + 14.07f);   // EU-Umrechnung wie die Rotarex-App
+    return p < 0 ? 0 : p > 100 ? 100 : p;
+  }
   if (is_senso(s.model)) return s.s4_pct < 0 ? 0 : s.s4_pct;
   // Gilt fuer beide Richtungen: von unten (leer < voll) und von oben (leer > voll)
   if (s.full_mm == s.empty_mm) return 0;
@@ -272,6 +288,7 @@ static void save_config() {
     snprintf(k, sizeof(k), "a%u", (unsigned)i); s_prefs.putString(k, s.name.c_str());
     StoredTank t = {s.tank, s.empty_mm, s.full_mm, (uint16_t)lroundf(s.capacity * 10), s.model};
     snprintf(k, sizeof(k), "t%u", (unsigned)i); s_prefs.putBytes(k, &t, sizeof(t));
+    snprintf(k, sizeof(k), "p%u", (unsigned)i); s_prefs.putUChar(k, s.app_scale ? 1 : 0);
   }
   s_prefs.end();
 }
@@ -295,6 +312,7 @@ static void load_config() {
       s.capacity = t.cap_x10 / 10.0f;
       s.model = t.model;
     }
+    snprintf(k, sizeof(k), "p%d", i); s.app_scale = s_prefs.getUChar(k, 0) != 0;
     if (!s.mac.empty()) s_sens.push_back(s);
   }
   s_prefs.end();
@@ -381,6 +399,39 @@ static bool senso_adv(const std::string &mac, const uint8_t *p, int rssi) {
   return true;
 }
 
+// Rotarex DIMES: Fuellstand und Batterie direkt in %, kein Echo/keine Temperatur.
+static bool rotarex_adv(const std::string &mac, const uint8_t *p, size_t n, int rssi) {
+  if (n < 3 || p[1] > 100) return false;   // Batterie > 100 % -> das war kein Rotarex-Paket
+  uint16_t model = MODEL_ROTAREX;
+  Lock l;
+  note_found(mac, model, rssi, false);
+  for (auto &s : s_sens) {
+    if (s.mac != mac) continue;
+    uint32_t now = millis();
+    s.rssi = rssi;
+    s.when_ms = now;
+    if (s.model != model) { s.model = model; s_ver++; }
+    uint8_t lv = p[2], code = 0;
+    if (lv <= 100) {
+      s.s4_pct = lv;
+      s.has = true;
+      s.good_ms = now;
+    } else {
+      code = lv;   // 0xFC..0xFF = Fehler, der Wert bleibt der letzte gemessene
+    }
+    s.s4_batt = p[1];
+    int pct = pct_of(s);
+    if (pct != s.shown_pct || s.s4_batt != s.shown_batt || code != s.s4_code) {
+      s.shown_pct = pct;
+      s.shown_batt = s.s4_batt;
+      s.s4_code = code;
+      s_ver++;
+    }
+    break;
+  }
+  return true;
+}
+
 static bool apply_reading(const std::string &mac, uint16_t model, const Reading &r, int rssi);
 
 // Debug-Log (nur wenn eingeschaltet): Rohdaten von Gasolina/PTS01 – Protokoll nur aus der App, noch ungeprueft.
@@ -398,11 +449,16 @@ static void raw_log(uint16_t model, const std::string &mac, const uint8_t *md, s
         (unsigned)len, hx, (int)r.mm, r.bpct, r.no_temp ? -99 : r.temp, r.ok ? 1 : 0);
 }
 
-bool mopeka_on_adv(const std::string &mac_in, const uint8_t *md, size_t len, int rssi, const std::string &name) {
+bool mopeka_on_adv(const std::string &mac_in, const uint8_t *md, size_t len, int rssi, const std::string &name,
+                   bool rotarex) {
   if (len < 2) return false;
   uint16_t mid = md[0] | (md[1] << 8);
   const uint8_t *p = md + 2;
   size_t n = len - 2;
+  if (rotarex && mid == MID_ROTAREX && n >= 3) {   // nur wenn der Scanner die Rotarex-Dienst-UUID gesehen hat
+    if (!s_mtx) return true;
+    return rotarex_adv(lower(mac_in), p, n, rssi);
+  }
   if (mid == MID_GASOLINA) {
     Reading r;
     if (!parse_gasolina(p, n, r)) return false;
@@ -532,6 +588,22 @@ static MopekaInfo info_of(const Sensor &s) {
   m.quality = s.quality;
   m.rssi = s.rssi;
   m.age_s = s.when_ms ? (int32_t)((millis() - s.when_ms) / 1000) : -1;
+  if (is_rotarex(s.model)) {   // Rotarex DIMES: Prozent direkt, Umschalter Rohwert <-> App-Anzeige
+    m.app_capable = true;
+    m.app_scale = s.app_scale;
+    m.medium = MOP_PROPANE;
+    m.unit = "kg";
+    m.battery = s.s4_batt < 0 ? 0 : s.s4_batt;   // percent/amount schon oben aus pct_of (beachtet app_scale)
+    m.battery_v = 0;
+    m.temperature = MOPEKA_NO_VALUE;
+    m.quality = MOPEKA_NO_VALUE;
+    m.level_mm = MOPEKA_NO_VALUE;
+    if (!s.when_ms) m.status = "Warte auf Sensor …";
+    else if (millis() - s.when_ms > ROTAREX_STALE_MS) m.status = "Kein Empfang – außer Reichweite?";
+    else if (s.s4_code >= 0xFC) m.status = "Sensorfehler – Füllstand nicht lesbar";
+    else m.status = s.app_scale ? "OK (Anzeige wie App)" : "OK (Rohwert)";
+    return m;
+  }
   if (is_senso(s.model)) {   // Waage: keine Temperatur, kein Echo, keine Fuellhoehe
     m.medium = MOP_PROPANE;
     m.unit = "kg";
@@ -678,6 +750,24 @@ std::string mopeka_set_tank(const std::string &mac, int tank, int empty_mm, int 
     for (auto &s : s_sens)
       if (s.mac == mac) {
         apply_tank(s, tank, empty_mm, full_mm, capacity);
+        found = true;
+      }
+    if (!found) return "Sensor nicht gefunden";
+    s_ver++;
+  }
+  save_config();
+  return "";
+}
+
+std::string mopeka_set_appscale(const std::string &mac, bool on) {
+  {
+    Lock l;
+    bool found = false;
+    for (auto &s : s_sens)
+      if (s.mac == mac) {
+        if (!is_rotarex(s.model)) return "Dieser Sensor liefert keinen Prozentwert";
+        s.app_scale = on;
+        s.shown_pct = -1;   // Anzeige neu rechnen
         found = true;
       }
     if (!found) return "Sensor nicht gefunden";

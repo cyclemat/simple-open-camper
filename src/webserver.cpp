@@ -419,6 +419,10 @@ static void mop_state(JsonObject st, const MopekaInfo &m) {
   st["age"] = m.age_s;
   st["busy"] = false;
   st["status"] = m.status;
+  if (m.app_capable) {   // Rotarex DIMES: Umschalter Rohwert <-> Anzeige wie App
+    st["app"] = true;
+    st["appscale"] = m.app_scale;
+  }
 }
 
 // Truma-Heizung (CP Plus / iNet X)
@@ -1551,7 +1555,7 @@ static esp_err_t h_mopeka_get(httpd_req_t *req) {
 }
 
 // Aktionen: {"scan":true} {"add":{"mac","name","tank"}} {"remove":"mac"} {"rename":{"mac","name"}}
-//           {"tank":{"mac","tank":0..n|-1,"empty","full","capacity"}}
+//           {"tank":{"mac","tank":0..n|-1,"empty","full","capacity"}} {"appscale":{"mac","on"}}
 static esp_err_t h_mopeka_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 2048, len);
@@ -1571,6 +1575,10 @@ static esp_err_t h_mopeka_post(httpd_req_t *req) {
     int t = d["tank"]["tank"] | 0;
     std::string err = mopeka_set_tank(d["tank"]["mac"] | "", t < 0 ? MOPEKA_TANK_CUSTOM : t, d["tank"]["empty"] | 0,
                                       d["tank"]["full"] | 0, d["tank"]["capacity"] | 0.0f);
+    if (!err.empty()) return send_err(req, "400 Bad Request", err);
+  }
+  if (!d["appscale"].isNull()) {
+    std::string err = mopeka_set_appscale(d["appscale"]["mac"] | "", d["appscale"]["on"] | false);
     if (!err.empty()) return send_err(req, "400 Bad Request", err);
   }
   return send_ok(req);

@@ -49,6 +49,7 @@
     - [Senso4s](Gas-Senso4s)
     - [Gasolina](Gas-Gasolina)
     - [SkyRC PTS01 (Berger Gas)](Gas-SkyRC-PTS01)
+    - [Rotarex DIMES](Gas-Rotarex-DIMES)
     - [Simarine STRx](Gas-Simarine)
     - [Garnet SeeLevel](Gas-SeeLevel)
     - [AquaMeter (Wasser)](Gas-AquaMeter)

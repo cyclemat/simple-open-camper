@@ -25,6 +25,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Senso4s | Basic, Plus (cylinder scale) | BT listen | beta, untested | [Senso4s](EN-Gas-Senso4s) |
 | Gasolina | GSO-GCio4 (Gaso-1) | BT listen | beta, untested | [Gasolina](EN-Gas-Gasolina) |
 | SkyRC / Berger | PTS01 (Berger Smart Level Gas) | BT listen | beta, untested | [SkyRC PTS01](EN-Gas-SkyRC-PTS01) |
+| Rotarex | DIMES (SRG-1-WAVE, LPG cylinder) | BT listen | beta, untested | [Rotarex DIMES](EN-Gas-Rotarex-DIMES) |
 | Simarine | STR1, STR2, STR3 (tank sensors) | BT listen | STR1 tested, STR2/3 beta | [Simarine](EN-Gas-Simarine) |
 | AquaMeter | water meter with tank contents | BT short connections | beta, untested | [AquaMeter](EN-Gas-AquaMeter) |
 | Garnet | SeeLevel II 709-BT/BTP3/BTP7 | BT listen | beta, untested | [SeeLevel](EN-Gas-SeeLevel) |

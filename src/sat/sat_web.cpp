@@ -350,6 +350,10 @@ static void h_state() {
     o["battery"] = x.battery;
     o["age"] = x.age_s;
     o["status"] = x.status;
+    if (x.app_capable) {   // Rotarex DIMES: Umschalter Rohwert <-> Anzeige wie App
+      o["app"] = true;
+      o["appscale"] = x.app_scale;
+    }
   }
   JsonArray mf = mo["found"].to<JsonArray>();
   for (auto &f : mopeka_found()) {
@@ -634,6 +638,10 @@ static void h_mopeka() {
   if (!d["tank"].isNull()) {
     std::string err = mopeka_set_tank(d["tank"]["mac"] | "", d["tank"]["tank"] | 0, d["tank"]["empty"] | 38, d["tank"]["full"] | 366,
                                       d["tank"]["capacity"] | 11.0f);
+    if (!err.empty()) return send_err(err.c_str());
+  }
+  if (!d["appscale"].isNull()) {
+    std::string err = mopeka_set_appscale(d["appscale"]["mac"] | "", d["appscale"]["on"] | false);
     if (!err.empty()) return send_err(err.c_str());
   }
   send_ok();
