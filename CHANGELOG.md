@@ -22,6 +22,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (SRG-1-WAVE) wird im Mopeka-Modul mitgelesen – rein aus den Werbepaketen, keine Verbindung. Füllstand, Batterie und
   Flaschengröße als eigene Kachel. Pro Flasche gibt es den Schalter **„Anzeige wie App (EU)“**: aus zeigt den Rohwert
   des Sensors, ein rechnet ihn wie die Hersteller-App um (EU-Kurve). Einrichten über Einstellungen → Gas/Heizung → Mopeka.
+- **Diagnose-Bericht auf SD-Karte**: neuer serieller Befehl `report` (bzw. `bericht`) schreibt den internen RAM, den
+  Start-Verlauf und die Stack-Reserve jeder Task als eigene Datei nach `panel/diagnose/` auf die SD-Karte – zum Aufspüren
+  von Speicher-Engpässen, ohne serielles Kabel.
 
 **Behoben**
 - **Debug-Log verlor beim Start Zeichen** („… Zeichen verloren“): Die Durchflusszähler fragten beim Start für jeden

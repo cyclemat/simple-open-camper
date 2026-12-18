@@ -28,6 +28,7 @@
 #include "cc1101.h"
 #include "ipixel.h"
 #include "meshtastic.h"
+#include "sdcard.h"
 #include "modem.h"
 #include "rs485.h"
 #include "serport.h"
@@ -223,7 +224,7 @@ static void send_screenshot() {
 
 // ---------------------------------------------------------------- Status
 static void ram_line(const char *name, uint32_t caps) {
-  log_printf("  %-8s frei %5u KB, Tiefstwert %5u KB, groesster Block %5u KB, gesamt %5u KB\n", name,
+  outf("  %-8s frei %5u KB, Tiefstwert %5u KB, groesster Block %5u KB, gesamt %5u KB\n", name,
              (unsigned)(heap_caps_get_free_size(caps) / 1024), (unsigned)(heap_caps_get_minimum_free_size(caps) / 1024),
              (unsigned)(heap_caps_get_largest_free_block(caps) / 1024), (unsigned)(heap_caps_get_total_size(caps) / 1024));
 }
@@ -284,6 +285,39 @@ static void print_info() {
   if (bv > 0) log_printf("Akku: %.2f V\n", bv);
   log_printf("Hintergrundbeleuchtung: %u %%%s\n", board_backlight(), board_is_dimmed() ? " (Ruhezustand)" : "");
   log_printf("==========================================\n\n");
+}
+
+// Vollen Diagnose-Bericht (RAM, Start-Verlauf, Task-Reserven) als eigene Datei auf die SD-Karte schreiben.
+// Zeigt ohne serielles Kabel, wohin der interne RAM geht und welche Tasks wieviel Stack frei haben (zum Kuerzen /
+// ins PSRAM Verschieben). Unabhaengig vom Debug-Log.
+static void write_report() {
+  if (!sd_ok()) {
+    log_printf("Keine SD-Karte – Bericht nicht moeglich (%s).\n", sd_status());
+    return;
+  }
+  std::string txt;
+  s_sink = &txt;
+  uint32_t up = millis() / 1000;
+  outf("===== %s %s – Diagnose-Bericht =====\n", FW_NAME, FW_VERSION);
+  outf("Laufzeit %luh %02lum %02lus, letzter Start: %s\n", (unsigned long)(up / 3600), (unsigned long)(up / 60 % 60),
+       (unsigned long)(up % 60), reset_reason());
+  { std::string cr = dbglog_crash(); if (!cr.empty()) outf("%s", cr.c_str()); }
+  outf("\nSpeicher:\n");
+  ram_line("intern", MALLOC_CAP_INTERNAL);
+  ram_line("DMA", MALLOC_CAP_DMA);
+  ram_line("PSRAM", MALLOC_CAP_SPIRAM);
+  print_boot();
+  print_tasks();
+  s_sink = nullptr;
+
+  std::string dir = std::string(SD_DIR) + "/diagnose";
+  fs_mkdirs(dir);
+  char name[80];
+  snprintf(name, sizeof(name), "%s/bericht-%05lus.txt", dir.c_str(), (unsigned long)(up % 100000));
+  if (fs_write(name, txt.data(), txt.size()))
+    log_printf("Diagnose-Bericht geschrieben: %s (%u Byte)\n", name, (unsigned)txt.size());
+  else
+    log_printf("Konnte den Bericht nicht schreiben (%s).\n", name);
 }
 
 #if HAS_C6
@@ -519,6 +553,8 @@ static void run(const char *cmd) {
     print_tasks();
   } else if (!strcmp(cmd, "boot")) {
     print_boot();
+  } else if (!strcmp(cmd, "report") || !strcmp(cmd, "bericht")) {
+    write_report();   // RAM + Start-Verlauf + Task-Reserven als Datei auf die SD-Karte
 #if WITH_VICTRON_CTL
   } else if (!strcmp(cmd, "vctl")) {
     vctl_print_debug();
@@ -740,7 +776,7 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
