@@ -19,7 +19,7 @@ alarm**. The values appear like the ports of a satellite called **"GPS"**.
 
 If a "NEO-6M" also lists GLONASS, it is often a clone with a different chip – the panel accepts any NMEA output.
 
-**Where to buy:** [GPS module on Amazon](https://link.amazon/B0j4vNdo6)
+**Where to buy:** [GPS module on Amazon](https://link.amazon/B0j4vNdo6) · [GPS antenna on Amazon](https://link.amazon/B02YhHAwh)
 
 ## What works
 

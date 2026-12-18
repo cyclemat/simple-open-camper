@@ -19,7 +19,7 @@ Fahrzeug auf. Die Werte erscheinen wie die Anschlüsse eines Satelliten **„GPS
 
 Steht auf einem „NEO-6M“ auch GLONASS, ist es oft ein Nachbau mit anderem Chip – das Panel nimmt jede NMEA-Ausgabe.
 
-**Bezugsquelle:** [GPS-Modul bei Amazon](https://link.amazon/B0j4vNdo6)
+**Bezugsquelle:** [GPS-Modul bei Amazon](https://link.amazon/B0j4vNdo6) · [GPS-Antenne bei Amazon](https://link.amazon/B02YhHAwh)
 
 ## Was geht
 
