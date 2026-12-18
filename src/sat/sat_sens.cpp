@@ -1764,12 +1764,19 @@ void sat_sens_begin() {
   if (p.begin("satsens", true)) {
     String s = p.getString("cfg", "");
 #if SENS_FLOW
+    // nur vorhandene Schluessel lesen: getDouble() meldet sonst je fehlendem Wert eine Fehlerzeile
+    // (16 Steckplaetze x 4 = bis 7 KB Log beim Start, Debug-Log verlor dadurch Zeichen)
+    auto gd = [&p](const char *pre, int i, double def) {
+      String k = pre + String(i);
+      return p.isKey(k.c_str()) ? p.getDouble(k.c_str(), def) : def;
+    };
     for (int i = 0; i < SAT_SENS_MAX; i++) {
-      s_liters[i] = s_saved[i] = p.getDouble(("fl" + String(i)).c_str(), 0);
-      s_tank[i] = s_tsaved[i] = p.getDouble(("ft" + String(i)).c_str(), -1);
-      s_today[i] = s_dsaved[i] = p.getDouble(("fd" + String(i)).c_str(), 0);
-      s_yday[i] = p.getDouble(("fy" + String(i)).c_str(), 0);
-      s_dkey[i] = s_ksaved[i] = p.getInt(("fk" + String(i)).c_str(), 0);
+      s_liters[i] = s_saved[i] = gd("fl", i, 0);
+      s_tank[i] = s_tsaved[i] = gd("ft", i, -1);
+      s_today[i] = s_dsaved[i] = gd("fd", i, 0);
+      s_yday[i] = gd("fy", i, 0);
+      String k = "fk" + String(i);
+      s_dkey[i] = s_ksaved[i] = p.isKey(k.c_str()) ? p.getInt(k.c_str(), 0) : 0;
     }
 #endif
     p.end();

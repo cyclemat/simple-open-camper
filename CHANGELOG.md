@@ -19,6 +19,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Serieller Befehl `ipixel` (mit Rohbefehl und Mitschnitt der Antworten). Nur kurze Verbindungen zum Senden, keine
   eigene Aufgabe; Puffer nur während des Sendens im PSRAM. Nicht auf dem runden 1,46"-Panel und den Satelliten.
 
+**Behoben**
+- **Debug-Log verlor beim Start Zeichen** („… Zeichen verloren“): Die Durchflusszähler fragten beim Start für jeden
+  der 16 Steckplätze gespeicherte Werte ab, auch für leere – jeder fehlende Wert schrieb eine Fehlerzeile (bis ~7 KB),
+  der Zwischenpuffer lief über. Jetzt werden nur vorhandene Werte gelesen.
+
 ## 0.2.49 – 2026-12-17
 
 **Behoben**
