@@ -3567,5 +3567,16 @@
 {"Prüfung fehlgeschlagen", "Verification failed"},  // src/btmod_hci.cpp
 {"BT-Modul ist nicht der Funkteil (eingeschaltet?)", "BT module is not the radio part (switched on?)"},  // src/btmod_hci.cpp
 {"Kein gültiges Abbild", "No valid image"},  // src/btmod_hci.cpp
+{"Panel-Firmware", "Panel firmware"},  // src/ui/ui_settings.cpp (panel online update)
+{"Online-Update", "Online update"},  // src/ui/ui_settings.cpp (panel online update)
+{"Update läuft …", "Update running …"},  // src/ui/ui_settings.cpp (panel online update)
+{"Update verfügbar", "Update available"},  // src/ui/ui_settings.cpp (panel online update)
+{"Aktuell", "Up to date"},  // src/ui/ui_settings.cpp (panel online update)
+{"Noch nicht geprüft", "Not checked yet"},  // src/ui/ui_settings.cpp (panel online update)
+{"Aus dem Internet aktualisieren", "Update from the internet"},  // src/ui/ui_settings.cpp (panel online update)
+{"Das Panel sucht einmal am Tag nach einer neuen Firmware. Aktualisiert wird nur auf Knopfdruck; die Einstellungen bleiben dabei erhalten.", "The panel checks once a day for new firmware. It only updates at the push of a button; your settings are kept."},  // src/ui/ui_settings.cpp (panel online update)
+{"Panel-Firmware aktualisieren?", "Update panel firmware?"},  // src/ui/ui_settings.cpp (panel online update)
+{"Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung.", "Downloads the latest panel firmware from the internet and installs it (about a minute). The panel then restarts. Your settings are kept. Requires an internet connection."},  // src/ui/ui_settings.cpp (panel online update)
+{"Panel-Update läuft – bitte warten, das Panel startet danach neu.", "Panel update running – please wait, the panel will restart afterwards."},  // src/ui/ui_settings.cpp (panel online update)
 {"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "The radio chip for Wi-Fi and Bluetooth has its own firmware. With “Load our radio chip firmware” the panel writes our own version (with switchable Bluetooth) from the internet to the radio chip – only at the push of a button, then restart."},  // src/ui/ui_settings.cpp (C6 SOC)
 // clang-format on

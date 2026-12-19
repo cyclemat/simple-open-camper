@@ -18,6 +18,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   unter Info) gibt es die Knöpfe **„Modul-Firmware aktualisieren“** (lädt das Abbild aus dem Internet) und **„Aus
   SD-Datei btmod.bin“** (von der SD-Karte). Während des Updates ist Bluetooth kurz aus, danach läuft das Modul wieder
   normal. Seriell: `btmodupd` (aus dem Internet) bzw. `btmodupd sd`.
+- **Panel aktualisiert sich selbst aus dem Internet** *(Beta)*: Das Panel sucht **einmal am Tag** nach einer neuen
+  Firmware (nur wenn online) und zeigt unter Einstellungen → Info → Panel-Firmware und im Webeditor „Update verfügbar:
+  0.2.xx". Mit dem Knopf **„Aus dem Internet aktualisieren"** lädt es die passende Firmware (je Board und Sprache
+  automatisch) selbst herunter und installiert sie in den freien Programmbereich (etwa eine Minute), danach Neustart –
+  **ohne SD-Karte und ohne PC**, die Einstellungen bleiben erhalten. Fällt das Update aus, startet das Panel wieder mit
+  der alten Firmware. Aktualisiert wird nur auf Knopfdruck (die Prüfung läuft nicht dauerhaft im Speicher). Seriell:
+  `panelupd` bzw. `panelupd check`.
 - **Kleine Displays (5″): Kachelnamen zweizeilig** *(Beta)*: neuer Schalter unter Einstellungen → Anzeige. Ist er an,
   brechen lange Kachelnamen auf vollen Kacheln auf zwei Zeilen um und werden eine Schriftstufe kleiner geschrieben,
   statt mit „…“ abgeschnitten zu werden – gedacht für kleine 5″-Panels mit derselben Auflösung wie die 7″/10″. Ab Werk

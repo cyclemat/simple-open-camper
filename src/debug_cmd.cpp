@@ -46,6 +46,7 @@
 #include "lin_sniff.h"   // LIN-Mitschnitt, Befehl "lin" (nur Panels mit CP Plus)
 #include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
 #include "btmod_update.h"   // Befehl "btmodupd": Modul-Firmware ueber das Kabel aufspielen
+#include "panel_update.h"   // Befehl "panelupd": Panel-Firmware aus dem Internet aktualisieren
 #if defined(BOARD_P4) && BOARD_P4
 // P4: WLAN und Bluetooth laufen im ESP32-C6 (ESP-Hosted). Dessen Firmware laesst sich vom P4 aus aktualisieren:
 // Befehl "c6update" laedt sie von espressif.github.io (WLAN mit Internet noetig) und schreibt sie in den C6.
@@ -756,6 +757,21 @@ static void run(const char *cmd) {
     if (btmod_update_start(src, err)) log_printf("BT-Modul-Update laeuft (%s) ...\n", src ? "SD-Datei" : "Internet");
     else log_printf("BT-Modul-Update nicht moeglich: %s\n", err.c_str());
 #endif
+#if WITH_PANEL_UPDATE
+  } else if (!strncmp(cmd, "panelupd", 8) && (cmd[8] == 0 || cmd[8] == ' ')) {
+    // panelupd | panelupd check – Panel-Firmware aus dem Internet aktualisieren bzw. nur nach neuer Version schauen
+    const char *a = cmd[8] ? cmd + 9 : "";
+    if (!strcmp(a, "check")) {
+      panel_update_check_now();
+      log_printf("Online-Pruefung angestossen ...\n");
+    } else {
+      PanelUpdInfo pu = panel_update_get();
+      if (!pu.online.empty()) log_printf("Online: %s (eigene %s)%s\n", pu.online.c_str(), FW_VERSION, pu.avail ? " – Update verfuegbar" : "");
+      std::string err;
+      if (panel_update_start(err)) log_printf("Panel-Update laeuft ... (Neustart danach)\n");
+      else log_printf("Panel-Update nicht moeglich: %s\n", err.c_str());
+    }
+#endif
 #if WITH_ZB_DIRECT
   } else if (!strncmp(cmd, "zb", 2) && (cmd[2] == 0 || cmd[2] == ' ')) {
     zbd_debug(cmd + 2);   // zb | zb list | zb permit [s] | zb refresh | zb trace | zb diag | zb raw {"c":…}
@@ -797,6 +813,9 @@ static void run(const char *cmd) {
     if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");
 #if WITH_BTMOD_UPDATE
     log_printf("BT-Modul-Firmware: btmodupd (aus dem Internet), btmodupd sd (aus /sd/btmod.bin)\n");
+#endif
+#if WITH_PANEL_UPDATE
+    log_printf("Panel-Firmware online: panelupd (jetzt aktualisieren), panelupd check (nach neuer Version schauen)\n");
 #endif
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
 #if WITH_LIN_SNIFF

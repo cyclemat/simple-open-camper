@@ -3522,5 +3522,16 @@
 {"Prüfung fehlgeschlagen", "Échec de la vérification"},  // src/btmod_hci.cpp
 {"BT-Modul ist nicht der Funkteil (eingeschaltet?)", "Le module BT n'est pas la partie radio (est-il allumé ?)"},  // src/btmod_hci.cpp
 {"Kein gültiges Abbild", "Image non valide"},  // src/btmod_hci.cpp
+{"Panel-Firmware", "Micrologiciel du panneau"},  // src/ui/ui_settings.cpp (panel online update)
+{"Online-Update", "Mise à jour en ligne"},  // src/ui/ui_settings.cpp (panel online update)
+{"Update läuft …", "Mise à jour en cours …"},  // src/ui/ui_settings.cpp (panel online update)
+{"Update verfügbar", "Mise à jour disponible"},  // src/ui/ui_settings.cpp (panel online update)
+{"Aktuell", "À jour"},  // src/ui/ui_settings.cpp (panel online update)
+{"Noch nicht geprüft", "Pas encore vérifié"},  // src/ui/ui_settings.cpp (panel online update)
+{"Aus dem Internet aktualisieren", "Mettre à jour depuis internet"},  // src/ui/ui_settings.cpp (panel online update)
+{"Das Panel sucht einmal am Tag nach einer neuen Firmware. Aktualisiert wird nur auf Knopfdruck; die Einstellungen bleiben dabei erhalten.", "Le panneau vérifie une fois par jour s'il existe un nouveau micrologiciel. La mise à jour se fait uniquement sur appui ; les réglages sont conservés."},  // src/ui/ui_settings.cpp (panel online update)
+{"Panel-Firmware aktualisieren?", "Mettre à jour le micrologiciel du panneau ?"},  // src/ui/ui_settings.cpp (panel online update)
+{"Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung.", "Télécharge le dernier micrologiciel du panneau depuis internet et l'installe (environ une minute). Le panneau redémarre ensuite. Les réglages sont conservés. Nécessite une connexion internet."},  // src/ui/ui_settings.cpp (panel online update)
+{"Panel-Update läuft – bitte warten, das Panel startet danach neu.", "Mise à jour du panneau en cours – patiente, le panneau redémarrera ensuite."},  // src/ui/ui_settings.cpp (panel online update)
 {"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "La puce radio pour le Wi-Fi et le Bluetooth a son propre micrologiciel. Avec « Charger notre micrologiciel de la puce radio », le panneau écrit notre propre version (avec Bluetooth désactivable) depuis Internet dans la puce radio – uniquement sur pression d'un bouton, puis redémarrage."},  // src/ui/ui_settings.cpp (C6 SOC)
 // clang-format on

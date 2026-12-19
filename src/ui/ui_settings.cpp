@@ -3,6 +3,7 @@
 #include "../c6_update.h"
 #include "../btmod.h"
 #include "../btmod_update.h"
+#include "../panel_update.h"
 #include "../i18n/i18n.h"
 #include "theme.h"
 #include "../app_config.h"
@@ -3382,6 +3383,19 @@ static void c6_soc_cb(lv_event_t *) {
              });
 }
 #endif
+#if WITH_PANEL_UPDATE
+// Online-Update der Panel-Firmware selbst: Stand (taeglich geprueft) anzeigen, laden nur auf Knopfdruck.
+static void panel_upd_cb(lv_event_t *) {
+  ui_confirm("Panel-Firmware aktualisieren?",
+             "Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das "
+             "Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung.",
+             "Aktualisieren", false, [] {
+               std::string err;
+               if (!panel_update_start(err)) ui_toast(err.c_str());
+               else ui_toast("Panel-Update läuft – bitte warten, das Panel startet danach neu.");
+             });
+}
+#endif
 #if WITH_BTMOD_UPDATE
 static void btmod_upd_start(int src) {
   std::string err;
@@ -3421,6 +3435,25 @@ static void build_info() {
   lv_obj_t *row = button_row();
   if (!SOC_VICTRON_EDITION) ui_button(row, ICON_REFRESH, "Zustände neu abfragen", false, refresh_cb, nullptr);
   ui_button(row, ICON_POWER, "Neu starten", false, reboot_cb, nullptr);
+#if WITH_PANEL_UPDATE
+  {   // Panel-Firmware aus dem Internet aktualisieren (taeglich geprueft, laden nur auf Knopfdruck)
+    subheading("Panel-Firmware");
+    PanelUpdInfo pu = panel_update_get();
+    std::string line;
+    if (pu.state == 1) line = std::string(tr("Update läuft …")) + (pu.msg.empty() ? "" : " " + pu.msg);
+    else if (pu.avail) line = std::string(tr("Update verfügbar")) + ": " + pu.online;
+    else if (!pu.online.empty()) line = std::string(tr("Aktuell")) + " (" FW_VERSION ")";
+    else line = tr("Noch nicht geprüft");
+    ui_row(group(), "Online-Update", line.c_str(), nullptr, nullptr, false);
+    lv_obj_t *pr = button_row();
+    ui_button(pr, ICON_REFRESH, "Aus dem Internet aktualisieren", pu.avail, panel_upd_cb, nullptr);
+    lv_obj_t *ph = ui_label(s_content, "Das Panel sucht einmal am Tag nach einer neuen Firmware. Aktualisiert wird nur "
+                                       "auf Knopfdruck; die Einstellungen bleiben dabei erhalten.",
+                            F_SMALL, C_TEXT3);
+    lv_label_set_long_mode(ph, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(ph, lv_pct(100));
+  }
+#endif
 #if WITH_C6_UPDATE
   subheading("Funkmodul (ESP32-C6)");
   {

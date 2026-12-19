@@ -83,6 +83,7 @@
 #include "c6_update.h"
 #include "btmod.h"   // Zusatz-Bluetooth-Modul (Stand in GET /api/rs485)
 #include "btmod_update.h"   // Firmware-Update des BT-Moduls ueber die Leitung
+#include "panel_update.h"   // Online-Update der Panel-Firmware selbst
 #if defined(BOARD_P4) && BOARD_P4
 #include "board_p4.h"   // p4_board(): Vorgabe-Pins fuer das externe Bluetooth-Modul (RS485-Seite)
 #endif
@@ -324,6 +325,14 @@ static esp_err_t h_info(httpd_req_t *req) {
     d["c6"]["file"] = ci.file;
     d["c6"]["state"] = ci.state;
     d["c6"]["msg"] = ci.msg;
+  }
+#endif
+#if WITH_PANEL_UPDATE
+  {   // Online-Update der Panel-Firmware: Stand + ob online eine neuere Version liegt (Update nur per POST /api/panelupd)
+    std::string pj;
+    panel_update_info_json(pj);
+    JsonDocument pd;
+    if (!deserializeJson(pd, pj)) d["pupd"] = pd;
   }
 #endif
   d["screen"]["w"] = LCD_H_RES;
@@ -4491,6 +4500,28 @@ static esp_err_t h_btmodupd_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_PANEL_UPDATE
+// POST /api/panelupd {} = Panel-Firmware jetzt aus dem Internet laden und installieren (danach Neustart).
+// {"check":true} = nur sofort nach einer neuen Version schauen (ohne zu installieren). Stand in /api/info "pupd".
+static esp_err_t h_panelupd_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 128, len);
+  bool check = false;
+  if (body) {
+    JsonDocument d(&s_ps);
+    if (!deserializeJson(d, body, len)) check = d["check"] | false;
+    heap_caps_free(body);
+  }
+  if (check) {
+    panel_update_check_now();
+    return send_ok(req);
+  }
+  std::string err;
+  if (!panel_update_start(err)) return send_err(req, "409 Conflict", err);
+  return send_ok(req);
+}
+#endif
+
 // ---------------------------------------------------------------- OTA
 static esp_err_t h_ota(httpd_req_t *req) {
   const esp_partition_t *part = esp_ota_get_next_update_partition(nullptr);
@@ -4958,6 +4989,9 @@ void web_start() {
 #endif
 #if WITH_BTMOD_UPDATE
   reg("/api/btmodupd", HTTP_POST, h_btmodupd_post);
+#endif
+#if WITH_PANEL_UPDATE
+  reg("/api/panelupd", HTTP_POST, h_panelupd_post);
 #endif
   reg("/api/backup", HTTP_GET, h_backup_get);
   reg("/api/backup", HTTP_POST, h_backup_post);
