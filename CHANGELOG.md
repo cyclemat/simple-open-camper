@@ -8,8 +8,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 **Behoben**
 - **Rotarex DIMES (Gasflaschen-Füllstand) wurde nicht gefunden** *(Beta)*: Die Erkennung hing allein daran, dass der
   Bluetooth-Stack die 128-Bit-Dienst-UUID als „Dienst“ meldet – auf manchen Panels (P4 über den C6-Funkchip) kam das
-  nicht durch. Jetzt wird die Kennung zusätzlich direkt im Werbepaket gesucht. Im Debug-Log steht zu jedem Gerät mit
-  Hersteller-ID 0xFFFF, ob die Rotarex-Kennung erkannt wurde (zur Fehlersuche).
+  nicht durch. Jetzt wird der Sensor auf drei Wegen erkannt: UUID als Dienst, UUID direkt im Werbepaket, oder über
+  seinen Namen „SRG-1-WAVE“ (in der Suche). Ein einmal von Hand eingetragener Rotarex wird außerdem auch ohne UUID
+  gelesen – und sein Gerät ist dann in der Bluetooth-Whitelist freigeschaltet. Im Debug-Log steht zu jedem Gerät mit
+  Hersteller-ID 0xFFFF, ob der Rotarex erkannt wurde (zur Fehlersuche).
 
 ## 0.2.50 – 2026-12-18
 

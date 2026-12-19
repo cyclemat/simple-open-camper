@@ -72,6 +72,7 @@ static inline bool mopeka_is_key(const std::string &k) { return k.rfind(MOPEKA_K
 // md = komplette Herstellerdaten inkl. der zwei Bytes Hersteller-ID. true = war ein Mopeka-Paket.
 // name = Geraetename aus dem Werbepaket (SkyRC PTS01 erkennt man nur daran).
 // rotarex = der Scanner hat die Rotarex-DIMES-Dienst-UUID im Paket gesehen (Company-ID 0xFFFF ist sonst mehrdeutig).
+bool mopeka_is_rotarex(const std::string &mac);    // MAC ist als Rotarex DIMES eingerichtet (dann ohne UUID vertrauen)
 bool mopeka_on_adv(const std::string &mac, const uint8_t *md, size_t len, int rssi, const std::string &name = std::string(),
                    bool rotarex = false);
 

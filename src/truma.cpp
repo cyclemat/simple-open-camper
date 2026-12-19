@@ -541,11 +541,14 @@ class ScanCB : public NimBLEScanCallbacks {
       static const NimBLEUUID RTX_UUID("2b67836a-183d-45da-a1bf-381b05e1bde8");
       bool rtx = false;
       if (mid == 0xFFFF) {
-        bool svc = dev->isAdvertisingService(RTX_UUID), raw = adv_has_rtx_uuid(dev);
-        rtx = svc || raw;
+        bool svc = dev->isAdvertisingService(RTX_UUID);       // UUID als Dienst gemeldet
+        bool raw = adv_has_rtx_uuid(dev);                     // UUID direkt im Roh-Werbepaket
+        bool named = dev->haveName() && dev->getName().rfind("SRG-1-WAVE", 0) == 0;  // Name (nur aktiver Scan)
+        bool known = mopeka_is_rotarex(mac);                  // schon von Hand als Rotarex eingetragen
+        rtx = svc || raw || named || known;
         if (dbglog_on())
-          log_w("BLE 0xFFFF %s: Rotarex %s (Service %d, Roh %d, %u Byte)", mac.c_str(),
-                rtx ? "erkannt" : "nicht erkannt", svc ? 1 : 0, raw ? 1 : 0, (unsigned)md.size());
+          log_w("BLE 0xFFFF %s: Rotarex %s (Dienst %d, Roh %d, Name %d, bekannt %d)", mac.c_str(),
+                rtx ? "erkannt" : "nicht erkannt", svc ? 1 : 0, raw ? 1 : 0, named ? 1 : 0, known ? 1 : 0);
       }
       if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : std::string(), rtx)) return;
       truma = mid == MANUFACTURER_ID;

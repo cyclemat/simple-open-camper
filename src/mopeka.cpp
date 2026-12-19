@@ -449,6 +449,17 @@ static void raw_log(uint16_t model, const std::string &mac, const uint8_t *md, s
         (unsigned)len, hx, (int)r.mm, r.bpct, r.no_temp ? -99 : r.temp, r.ok ? 1 : 0);
 }
 
+// Ist dieser MAC bereits als Rotarex DIMES eingerichtet? Dann vertrauen wir ihm auch ohne gesehene Dienst-UUID
+// (0xFFFF ist sonst mehrdeutig) – der Nutzer hat ihn ja von Hand als Rotarex eingetragen.
+bool mopeka_is_rotarex(const std::string &mac) {
+  if (!s_mtx) return false;
+  std::string m = lower(mac);
+  Lock l;
+  for (auto &s : s_sens)
+    if (s.mac == m && is_rotarex(s.model)) return true;
+  return false;
+}
+
 bool mopeka_on_adv(const std::string &mac_in, const uint8_t *md, size_t len, int rssi, const std::string &name,
                    bool rotarex) {
   if (len < 2) return false;
