@@ -12,6 +12,13 @@
 6. Beim ersten Öffnen des Editors (`http://<panel>/`) ein eigenes **Zugangspasswort** festlegen (ab Werk
    `panelsat`). Vergessen? Am Panel unter **Einstellungen → Netzwerk** zurücksetzen (rundes Panel: seriell `webpw`).
 
+> 💡 **Nur CrowPanel P4:** WLAN und Bluetooth laufen beim P4 über einen eigenen Funkchip (ESP32-C6) mit **eigener
+> Firmware**. Das Flashen oben betrifft nur das Panel – der Funkchip wird davon nicht berührt. Für die beste WLAN-/
+> Bluetooth-Stabilität (und das abschaltbare Bluetooth) einmal unter **Einstellungen → Info → Funkmodul** bzw. im
+> Editor unter **Info** den Knopf **„Unsere Funkchip-Firmware laden“** drücken – das Panel holt die passende
+> Funkchip-Firmware aus dem Internet und schreibt sie selbst, danach startet es neu. Nötig nur, wenn WLAN/Bluetooth
+> zicken; der Online-Flasher kann den Funkchip nicht erreichen. Mehr dazu: [Weboberfläche](Weboberflaeche).
+
 ### 📁 Fertige Firmware ohne neu zu bauen
 
 **⚡ [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/) (am einfachsten):** im Browser öffnen (Chrome oder Edge am PC), Gerät per USB anschließen,

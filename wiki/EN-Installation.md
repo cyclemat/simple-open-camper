@@ -13,3 +13,10 @@
 5. The panel then guides you through the setup.
 6. When you first open the editor (`http://<panel>/`), set your own **access password** (factory default
    `panelsat`). Forgotten? Reset it on the panel under **Settings → Network** (round panel: serial command `webpw`).
+
+> 💡 **CrowPanel P4 only:** on the P4, Wi-Fi and Bluetooth run on a separate radio chip (ESP32-C6) with its **own
+> firmware**. Flashing above only touches the panel – it does not change the radio chip. For the best Wi-Fi/Bluetooth
+> stability (and the switchable Bluetooth), once press **“Load our radio chip firmware”** under **Settings → Info →
+> Radio module**, or in the editor under **Info** – the panel fetches the matching radio-chip firmware from the
+> internet and writes it itself, then restarts. Only needed if Wi-Fi/Bluetooth act up; the online flasher cannot reach
+> the radio chip. More: [Web interface](EN-Web-Interface).
