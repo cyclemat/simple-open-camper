@@ -63,6 +63,8 @@ struct Settings {
   bool bar_min = false;        // Kopfleiste: nur das Einstellungs-Symbol (ohne Reiter, Uhr, Statussymbole);
                                // Seiten wechseln dann nur durch Wischen, unten zeigen Punkte die Seite
                                // (wie open-simple-HA Display)
+  bool small_tiles = false;    // Kleine Displays (5"): Kachelnamen zweizeilig + eine Schriftstufe kleiner, engere
+                               // Abstaende. Ab Werk aus (7"/10" unveraendert). Reines UI-Rendering, kein Neu-Flash.
   String tz;
   // LED-Ring (nur Boards mit UI_LEDRING, z. B. CrowPanel 1.46")
   bool ring_knob = true;       // beim Drehen zeigt ein Lichtpunkt die Stelle in der Geraeteliste

@@ -5,6 +5,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.51 – in Arbeit
 
+**Neu**
+- **Kleine Displays (5″): Kachelnamen zweizeilig** *(Beta)*: neuer Schalter unter Einstellungen → Anzeige. Ist er an,
+  brechen lange Kachelnamen auf vollen Kacheln auf zwei Zeilen um und werden eine Schriftstufe kleiner geschrieben,
+  statt mit „…“ abgeschnitten zu werden – gedacht für kleine 5″-Panels mit derselben Auflösung wie die 7″/10″. Ab Werk
+  aus; 7″- und 10″-Displays bleiben unverändert. Reines Umschalten der Darstellung, kein neues Flashen nötig.
+
 **Behoben**
 - **Rotarex DIMES (Gasflaschen-Füllstand) wurde nicht gefunden** *(Beta)*: Die Erkennung hing allein daran, dass der
   Bluetooth-Stack die 128-Bit-Dienst-UUID als „Dienst“ meldet – auf manchen Panels (P4 über den C6-Funkchip) kam das

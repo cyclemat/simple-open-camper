@@ -1223,6 +1223,7 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   d["display"]["saver"] = st.saver;
   d["display"]["saver_recolor"] = st.saver_recolor;
   d["display"]["bar_min"] = st.bar_min;
+  d["display"]["small_tiles"] = st.small_tiles;
   d["display"]["saver_logo"] = LittleFS.exists("/saver_logo.bin");
   d["display"]["splash_ok"] = splash_available();
   d["display"]["splash"] = !splash_custom_path().empty();
@@ -1306,6 +1307,7 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
     if (di["saver"].is<int>()) st->saver = constrain((int)di["saver"], 0, 4);
     if (di["saver_recolor"].is<bool>()) st->saver_recolor = di["saver_recolor"].as<bool>();
     if (di["bar_min"].is<bool>()) st->bar_min = di["bar_min"].as<bool>();
+    if (di["small_tiles"].is<bool>()) st->small_tiles = di["small_tiles"].as<bool>();
 #if UI_LEDRING
     if (di["ring_knob"].is<bool>()) st->ring_knob = di["ring_knob"].as<bool>();
     if (di["ring_warn"].is<bool>()) st->ring_warn = di["ring_warn"].as<bool>();

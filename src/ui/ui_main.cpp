@@ -653,11 +653,16 @@ static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, 
   const lv_font_t *ifont = tu.small ? F_ICON_S : (tu.big ? F_ICON_L : F_ICON_M);
   tu.icon = ui_icon(o, heat ? ICON_FLAME : vic ? ICON_BATTERY : ICON_GAS, ifont, C_TEXT2);
   tu.pct = ui_label(o, "", tu.big ? F_BIG : F_TITLE, C_TEXT);
-  tu.name = ui_label(o, "", tu.big ? F_TITLE : F_BODY, C_TEXT);
+  // Kleine Displays (5"): in vollen Kacheln (kein Raster, nicht kompakt/gross) den Namen zweizeilig umbrechen und eine
+  // Schriftstufe kleiner zeigen, statt ihn mit "…" zu kuerzen. 7"/10" bleiben unveraendert (Schalter ab Werk aus).
+  bool two = g_settings.small_tiles && !tu.small && !tu.big && UI_GRID <= 1;
+  const lv_font_t *nf = two ? F_SMALL : (tu.big ? F_TITLE : F_BODY);
+  tu.name = ui_label(o, "", nf, C_TEXT);
   tu.sub = ui_label(o, "", F_SMALL, C_TEXT2);
-  lv_label_set_long_mode(tu.name, LV_LABEL_LONG_DOT);
-  // eine Zeile: LONG_DOT kuerzt nur bei fester Hoehe – sonst bricht ein langer Name um und waechst ueber Symbol und Wert
-  lv_obj_set_height(tu.name, lv_font_get_line_height(tu.big ? F_TITLE : F_BODY));
+  lv_label_set_long_mode(tu.name, two ? LV_LABEL_LONG_WRAP : LV_LABEL_LONG_DOT);
+  // feste Hoehe: einzeilig -> LONG_DOT kuerzt (sonst bricht ein langer Name um und waechst ueber Symbol und Wert);
+  // zweizeilig -> fit_line laesst die Kuerzung bewusst weg (>= 2 Zeilen), der Name darf umbrechen
+  lv_obj_set_height(tu.name, (two ? 2 : 1) * lv_font_get_line_height(nf));
   if (tu.small) {
     lv_obj_align(tu.icon, LV_ALIGN_LEFT_MID, 14, 0);
     lv_obj_set_width(tu.name, t.w - 64 - 70);
@@ -671,8 +676,10 @@ static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, 
     lv_obj_align(tu.icon, LV_ALIGN_TOP_LEFT, pad, pad - 2);
     lv_obj_align(tu.pct, LV_ALIGN_TOP_RIGHT, -pad, pad - 4);
     lv_obj_set_width(tu.name, t.w - 2 * pad);
-    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -9 : -16);
-    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -29 : -38);
+    int subY = two ? -10 : (UI_GRID > 1 ? -9 : -16);
+    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, subY);
+    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad,
+                 two ? subY - lv_font_get_line_height(F_SMALL) - 2 : (UI_GRID > 1 ? -29 : -38));
   }
   if (vic || heat || sio) {
     // Victron-/Heizungszeilen koennen lang werden ("Wiederholte Absorption · 13,4 V")
@@ -972,11 +979,14 @@ static void create_tile(const Tile &t) {
 
   const lv_font_t *ifont = tu.small ? F_ICON_S : (tu.big ? F_ICON_L : F_ICON_M);
   tu.icon = ui_icon(o, ICON_BULB, ifont, C_TEXT2);
-  tu.name = ui_label(o, "", tu.big ? F_TITLE : F_BODY, C_TEXT);
+  // Kleine Displays (5"): volle Kacheln mit zweizeiligem, kleinerem Namen (siehe create_gas_tile)
+  bool two = g_settings.small_tiles && !tu.small && !tu.big && UI_GRID <= 1;
+  const lv_font_t *nf = two ? F_SMALL : (tu.big ? F_TITLE : F_BODY);
+  tu.name = ui_label(o, "", nf, C_TEXT);
   tu.sub = ui_label(o, "", F_SMALL, C_TEXT2);
-  lv_label_set_long_mode(tu.name, LV_LABEL_LONG_DOT);
-  // eine Zeile: LONG_DOT kuerzt nur bei fester Hoehe – sonst bricht ein langer Name um und waechst ueber Symbol und Wert
-  lv_obj_set_height(tu.name, lv_font_get_line_height(tu.big ? F_TITLE : F_BODY));
+  lv_label_set_long_mode(tu.name, two ? LV_LABEL_LONG_WRAP : LV_LABEL_LONG_DOT);
+  // feste Hoehe: einzeilig kuerzen bzw. genau zwei Zeilen (fit_line laesst >= 2 Zeilen bewusst stehen)
+  lv_obj_set_height(tu.name, (two ? 2 : 1) * lv_font_get_line_height(nf));
 
   if (tu.small) {
     // Kompakt: Icon links, Name und Zustand rechts daneben
@@ -988,8 +998,10 @@ static void create_tile(const Tile &t) {
     int pad = tu.big ? 18 : (UI_GRID > 1 ? 10 : 14);   // Raster: wie create_gas_tile, Balken bleibt ganz unten
     lv_obj_align(tu.icon, LV_ALIGN_TOP_LEFT, pad, pad - 2);
     lv_obj_set_width(tu.name, t.w - 2 * pad);
-    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -13 : -16);
-    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad, UI_GRID > 1 ? -33 : -38);
+    int subY = two ? -14 : (UI_GRID > 1 ? -13 : -16);
+    lv_obj_align(tu.sub, LV_ALIGN_BOTTOM_LEFT, pad, subY);
+    lv_obj_align(tu.name, LV_ALIGN_BOTTOM_LEFT, pad,
+                 two ? subY - lv_font_get_line_height(F_SMALL) - 2 : (UI_GRID > 1 ? -33 : -38));
     if (t.h >= 100) {
       tu.track = lv_obj_create(o);
       ui_plain(tu.track);
