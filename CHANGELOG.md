@@ -16,7 +16,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Zigbee-Programm, danach zurück – jedes Abbild wird vorher geprüft, der jeweils andere Bereich bleibt lauffähig.
   Zigbee ist dabei etwa zwei Minuten unterbrochen, das Panel läuft weiter. Seriell: `h2upd`, `h2upd sd`, `h2upd check`.
   Wirkt erst, wenn das Modul einmal die neue Komplett-Datei mit dem Update-Empfänger bekommen hat (sonst meldet es
-  „Firmware zu alt“).
+  „Firmware zu alt“). **Wichtig beim Umstieg:** Dieses eine erste Aufspielen der update-fähigen Firmware geht noch per
+  USB und **löscht das Zigbee-Netz** – die gekoppelten Geräte müssen danach einmal neu angelernt werden. **Ab dann**
+  bleiben Netz und Geräte bei jedem weiteren Update über die Leitung erhalten (es wird nur das Programm geschrieben,
+  die Einstellungen bleiben). / **Important when switching over:** this one-time first flash of the update-capable
+  firmware still goes over USB and **wipes the Zigbee network** – paired devices have to be re-added once. **From then
+  on**, the network and devices are kept across every further over-the-wire update.
 - **Eigene Funkchip-Firmware per Knopfdruck laden (nur P4)** *(Beta)*: Das CrowPanel P4 funkt WLAN und Bluetooth über
   einen eigenen ESP32-C6-Funkchip. Unter Einstellungen → Info → Funkmodul (und im Webeditor unter Info) gibt es jetzt
   den Knopf **„Unsere Funkchip-Firmware laden“**: das Panel lädt unsere eigene C6-Firmware (mit abschaltbarem Bluetooth
