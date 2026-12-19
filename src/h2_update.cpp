@@ -47,6 +47,11 @@ static int ver_num(const char *s, int idx) {
 static bool ver_newer(const char *online, const char *mine) {
   if (!online || !online[0]) return false;   // keine Online-Version -> kein Update
   if (!mine || !mine[0]) return false;        // laufende Version unbekannt -> nicht blind aktualisieren
+  // Laufende Version muss wie x.y.z aussehen (echte Nummer). Vor dem ersten Flash mit Update-Empfaenger
+  // meldet das Modul als Version einen Git-Kurz-Hash (z. B. "78a2210", kein Punkt) -> dann NICHT anbieten
+  // (das alte Modul koennte ein Update ohnehin nicht annehmen und meldet "zu alt").
+  { bool dot = false; for (const char *p = mine; *p; p++) if (*p == '.') { dot = true; break; }
+    if (!dot) return false; }
   for (int i = 0; i < 4; i++) {
     int a = ver_num(online, i), b = ver_num(mine, i);
     if (a < 0) a = 0;

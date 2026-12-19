@@ -181,6 +181,29 @@ def read_versions(p):
 def main():
     ver = re.search(r'SOC_VERSION\s+"([^"]+)"', open(os.path.join(ROOT, 'src', 'soc_version.h'), encoding='utf-8').read()).group(1)
     sha = run('git', 'rev-parse', '--short=7', 'HEAD')
+    # Das Funkmodul ESP32-H2 hat ZWEI Programme mit EIGENEN Versionsreihen (nicht die SOC-Version):
+    #   Zigbee-Programm  = Untermodul zigbee-h2-coordinator, Version ZB_H2_FW (zigbee-h2/include/zb_link.h)
+    #   Bluetooth-Programm (h2-bt/) = eigene Version in h2-bt/version.txt (ESP-IDF legt sie auch in den App-Kopf)
+    # Sonst erkennt das Online-Update am Panel keine passende Version (es vergleicht die vom Modul gemeldete
+    # Version mit der Zeile in versionen.txt).
+    def _h2ver(rel, pat):
+        p = os.path.join(ROOT, *rel)
+        if not os.path.exists(p):
+            return None
+        t = open(p, encoding='utf-8').read()
+        if pat:
+            m = re.search(pat, t)
+            return m.group(1) if m else None
+        return t.strip() or None
+    zb_fw = _h2ver(('zigbee-h2', 'include', 'zb_link.h'), r'ZB_H2_FW\s+"([^"]+)"')
+    bt_fw = _h2ver(('h2-bt', 'version.txt'), None)
+    # Datei-Schluessel in versionen.txt -> eigene Version statt SOC-Version
+    H2_VER = {}
+    if zb_fw:
+        H2_VER['zigbee-modul-h2.bin'] = zb_fw
+        H2_VER['ota/zigbee-modul-h2.bin'] = zb_fw
+    if bt_fw:
+        H2_VER['ota/h2-bt-programm.bin'] = bt_fw
     if run('git', 'status', '--porcelain', '--', 'src', 'web', 'platformio.ini', 'p4', 'p4-sock32', 'p4-rund4', 'crowpanel146', 'crowpanel146-sock32', 'satellite', 'shunt', 'h2', 'h2-bt', 'zigbee-h2'):
         print('WARNUNG: Quelltext hat nicht committete Aenderungen – Version/Commit passt dann nicht genau.')
     print(f'Version {ver} ({sha})')
@@ -293,7 +316,7 @@ def main():
                 prev[k] = cur.get(k, 'unbekannt')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
-            cur[k] = f'{ver} ({sha})'
+            cur[k] = f'{H2_VER.get(k, ver)} ({sha})'
     print(f'{len(changed)} Datei(en) neu:', ', '.join(changed) or '–')
     if DRY:
         return

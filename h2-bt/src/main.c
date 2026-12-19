@@ -15,12 +15,15 @@
 // SPDX-FileCopyrightText: 2015-2024 Espressif Systems (Shanghai) CO LTD
 // SPDX-License-Identifier: Apache-2.0
 
+#include <stdlib.h>
 #include <string.h>
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "nvs_flash.h"
+#include "nvs.h"
 #include "esp_bt.h"
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
@@ -43,6 +46,8 @@ __attribute__((used)) const char g_fw_tag[] = "SOC-FW-TAG:h2bt:esp32h2";
 #define H4_ACL 0x02
 #define H4_EVT 0x04
 #define OP_SOC_ZIGBEE 0xFFF0   // OGF 0x3F (Hersteller), OCF 0x3F0
+
+#define ZBD_BAUD 115200   // Zigbee-Leitung (Panel src/zb_direct.cpp); das H2-Update laeuft darueber, nicht ueber HCI
 
 static const char *TAG = "h2bt";
 static bool s_valid = false;   // erstes gueltiges HCI-Paket vom Panel gesehen -> Programm als gut markiert
@@ -134,6 +139,136 @@ static void rx_task(void *arg) {
   }
 }
 
+// ---------------------------------------------------------------- H2-Firmware-Update (Zigbee-Bereich schreiben)
+// Das Panel kann den laufenden (Zigbee-)Bereich nicht selbst schreiben. Darum setzt die Zigbee-Firmware einen Merker
+// (NVS "h2upd"/"pend") und bootet in dieses Programm. Hier empfangen wir das Zigbee-Abbild ueber die Leitung (jetzt
+// 115200 Baud + JSON, nicht HCI) und schreiben den Zigbee-Bereich (ota_0), dann zurueck. Protokoll: src/zb_direct.cpp.
+static uint32_t ms_now(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
+
+static bool upd_pending(void) {
+  nvs_handle_t h;
+  uint8_t pend = 0;
+  if (nvs_open("h2upd", NVS_READONLY, &h) == ESP_OK) {
+    nvs_get_u8(h, "pend", &pend);
+    nvs_close(h);
+  }
+  return pend != 0;
+}
+static void upd_clear(void) {
+  nvs_handle_t h;
+  if (nvs_open("h2upd", NVS_READWRITE, &h) == ESP_OK) {
+    nvs_erase_key(h, "pend");
+    nvs_commit(h);
+    nvs_close(h);
+  }
+}
+
+static void link_send(const char *s) { uart_write_bytes(HCI_UART, s, strlen(s)); }
+
+// Eine JSON-Zeile (bis '\n') lesen. Rueckgabe: Laenge, oder -1 bei Zeitueberschreitung ohne vollstaendige Zeile.
+static int link_read_line(char *buf, size_t max, uint32_t timeout_ms) {
+  size_t n = 0;
+  uint32_t t0 = ms_now();
+  for (;;) {
+    uint8_t ch;
+    int k = uart_read_bytes(HCI_UART, &ch, 1, pdMS_TO_TICKS(50));
+    if (k == 1) {
+      if (ch == '\n' || ch == '\r') {
+        if (n) {
+          buf[n] = 0;
+          return (int)n;
+        }
+      } else if (n < max - 1) {
+        buf[n++] = ch;
+      }
+    } else if (ms_now() - t0 > timeout_ms) {
+      buf[n] = 0;
+      return -1;
+    }
+  }
+}
+
+// Genau `size` Bytes von der Leitung in den OTA-Bereich schreiben. NULL = ok, sonst Fehlertext.
+static const char *fw_recv(esp_ota_handle_t h, size_t size) {
+  static uint8_t buf[1024];
+  size_t got = 0;
+  uint32_t last = ms_now();
+  while (got < size) {
+    size_t want = size - got > sizeof buf ? sizeof buf : size - got;
+    int n = uart_read_bytes(HCI_UART, buf, want, pdMS_TO_TICKS(300));
+    if (n <= 0) {
+      if (ms_now() - last > 20000) return "Zeitueberschreitung beim Empfang";
+      continue;
+    }
+    if (esp_ota_write(h, buf, (size_t)n) != ESP_OK) return "Schreiben fehlgeschlagen";
+    got += (size_t)n;
+    last = ms_now();
+  }
+  return NULL;
+}
+
+// Wird nur aufgerufen, wenn der Update-Merker gesetzt ist. Kehrt nie zurueck (startet immer neu).
+static void run_update_receiver(void) {
+  uart_set_baudrate(HCI_UART, ZBD_BAUD);   // Leitung auf die Zigbee-Baudrate, JSON statt HCI
+  uart_flush_input(HCI_UART);
+  esp_ota_mark_app_valid_cancel_rollback();   // wir laufen bewusst hier -> kein Rueckfall
+  const esp_partition_t *zb = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL);
+  ESP_LOGW(TAG, "H2-Update: warte auf das Zigbee-Abbild (115200 Baud)");
+  uint32_t start = ms_now(), last_wait = 0;
+  static char line[256];
+  for (;;) {
+    uint32_t t = ms_now();
+    if (t - start > 150000) {   // ~2,5 min nichts empfangen -> Abbruch; Zigbee-Bereich ist unberuehrt -> zurueck dorthin
+      upd_clear();
+      if (zb) esp_ota_set_boot_partition(zb);
+      vTaskDelay(pdMS_TO_TICKS(50));
+      esp_restart();
+    }
+    if (t - last_wait > 1000) {   // dem Panel melden, dass wir bereit sind
+      last_wait = t;
+      link_send("{\"t\":\"fwwait\"}\n");
+    }
+    int len = link_read_line(line, sizeof line, 300);
+    if (len <= 0 || !strstr(line, "fwupd")) continue;
+    char *sp = strstr(line, "\"size\":");
+    size_t size = sp ? (size_t)strtoul(sp + 7, NULL, 10) : 0;
+    if (!zb || size < 100 * 1024 || size > zb->size) {
+      link_send("{\"t\":\"fwerr\",\"e\":\"ungueltige Groesse\"}\n");
+      continue;   // noch nichts geschrieben -> weiter warten
+    }
+    esp_ota_handle_t h;
+    if (esp_ota_begin(zb, size, &h) != ESP_OK) {   // ab hier ist der Zigbee-Bereich angefasst
+      link_send("{\"t\":\"fwerr\",\"e\":\"OTA-Start fehlgeschlagen\"}\n");
+      upd_clear();                                 // Boot bleibt bei uns (ota_1) -> Bluetooth startet, Nutzer per USB neu
+      vTaskDelay(pdMS_TO_TICKS(50));
+      esp_restart();
+    }
+    link_send("{\"t\":\"fwrdy\"}\n");
+    const char *err = fw_recv(h, size);
+    if (err) {
+      esp_ota_abort(h);
+      char m[96];
+      snprintf(m, sizeof m, "{\"t\":\"fwerr\",\"e\":\"%s\"}\n", err);
+      link_send(m);
+      upd_clear();
+      vTaskDelay(pdMS_TO_TICKS(50));
+      esp_restart();
+    }
+    if (esp_ota_end(h) != ESP_OK) {
+      link_send("{\"t\":\"fwerr\",\"e\":\"Abbild ungueltig\"}\n");
+      upd_clear();
+      vTaskDelay(pdMS_TO_TICKS(50));
+      esp_restart();
+    }
+    link_send("{\"t\":\"fwok\"}\n");
+    uart_wait_tx_done(HCI_UART, pdMS_TO_TICKS(200));
+    esp_ota_set_boot_partition(zb);   // -> neues Zigbee-Programm
+    upd_clear();
+    vTaskDelay(pdMS_TO_TICKS(100));
+    esp_restart();
+  }
+}
+
 void app_main(void) {
   esp_err_t r = nvs_flash_init();   // NVS (gemeinsam mit der Zigbee-Firmware) braucht der Funkteil fuer die PHY-Kalibrierung
   if (r != ESP_OK) ESP_LOGE(TAG, "NVS: %s", esp_err_to_name(r));   // nie loeschen – gehoert auch der Zigbee-Firmware
@@ -149,6 +284,11 @@ void app_main(void) {
   if (uart_driver_install(HCI_UART, 4096, 8192, 0, NULL, 0) != ESP_OK || uart_param_config(HCI_UART, &c) != ESP_OK ||
       uart_set_pin(HCI_UART, HCI_TX, HCI_RX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK) {
     ESP_LOGE(TAG, "UART laesst sich nicht einrichten");
+    return;
+  }
+
+  if (upd_pending()) {   // das Panel will den Zigbee-Bereich aktualisieren -> hier empfangen, kein Bluetooth starten
+    run_update_receiver();   // kehrt nie zurueck (startet immer neu)
     return;
   }
 
