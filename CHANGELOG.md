@@ -3,7 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.51 – in Arbeit
+## 0.2.51 – 2026-12-19
+
+> ⚠️ **Testphase – bitte lesen:** Die neuen Flash-/Update-Funktionen dieser Version sind **ganz frisch und noch nicht
+> an echter Hardware durchgetestet** (*Beta*): das Aktualisieren des **Zigbee-Funkmoduls (ESP32-H2)**, des
+> **Bluetooth-Moduls** und des **Panels** über die Leitung bzw. online sowie der **Funkchip-Lader (C6)**. Auch die
+> neuen Einträge im Online-Flasher (u. a. das H2-Funkmodul) sind Test-Einträge. Bitte mit Bedacht einsetzen, am besten
+> vorher eine Sicherung/SD anlegen, und Fehler melden. *Hinweis zum H2-Modul: Das erste Aufspielen der update-fähigen
+> Firmware geht noch per USB und löscht einmalig das Zigbee-Netz (Geräte danach neu koppeln) – ab dann bleiben Netz und
+> Geräte bei jedem Update über die Leitung erhalten.*
 
 **Neu**
 - **Zigbee-Funkmodul (ESP32-H2) per Knopfdruck aktualisieren (nur P4)** *(Beta)*: Das Zigbee-Funkmodul am P4 trägt zwei
