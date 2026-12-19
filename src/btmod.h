@@ -47,6 +47,10 @@ uint32_t btmod_hci_packets();
 std::string btmod_hci_status();
 // Firmware des Moduls (Antwort auf den Hersteller-Befehl 0xFFE0, z. B. "0.2.43 satbt:esp32c3"); "" = noch unbekannt
 std::string btmod_hci_fw();
+// Modul-Firmware ueber die HCI-Leitung aktualisieren: pausiert HCI, Hersteller-Befehl 0xFFE1 -> Kabel-Updater (app1),
+// dann das "fw"-Protokoll (wie bei RS485-Satelliten). img = APP-Abbild des Moduls (0xE9, Chip 5) im Speicher.
+// Blockiert ~1 min, Modul startet nach Erfolg neu. Rueckgabe "" = ok, sonst Fehlertext. progress darf nullptr sein.
+std::string btmod_hci_fw_update(const uint8_t *img, size_t size, void (*progress)(size_t done, size_t total));
 // Gespeicherte Einstellung: BT-Modul eingeschaltet und auf einem dieser Pins (z. B. H2-Steckplatz von Zigbee direkt)
 bool btmod_hci_claims(int a, int b);
 #else
@@ -54,6 +58,9 @@ inline bool btmod_hci_on() { return false; }
 inline std::string btmod_hci_fw() { return ""; }
 inline int btmod_hci_uart() { return -1; }
 inline bool btmod_hci_claims(int, int) { return false; }
+inline std::string btmod_hci_fw_update(const uint8_t *, size_t, void (*)(size_t, size_t)) {
+  return "BT-Modul in dieser Firmware nicht enthalten";
+}
 #endif
 
 #if WITH_BTMOD_PANEL

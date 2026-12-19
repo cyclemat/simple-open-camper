@@ -2,6 +2,7 @@
 #include "ui_internal.h"
 #include "../c6_update.h"
 #include "../btmod.h"
+#include "../btmod_update.h"
 #include "../i18n/i18n.h"
 #include "theme.h"
 #include "../app_config.h"
@@ -3381,6 +3382,25 @@ static void c6_soc_cb(lv_event_t *) {
              });
 }
 #endif
+#if WITH_BTMOD_UPDATE
+static void btmod_upd_start(int src) {
+  std::string err;
+  if (!btmod_update_start(src, err)) ui_toast(err.c_str());
+  else ui_toast("BT-Modul-Update läuft – bitte warten (etwa eine Minute).");
+}
+static void btmod_upd_net_cb(lv_event_t *) {
+  ui_confirm("BT-Modul aktualisieren?",
+             "Lädt die Firmware des BT-Moduls aus dem Internet und spielt sie über das Kabel ein (etwa eine Minute). "
+             "Währenddessen ist Bluetooth kurz aus. Nur mit Internetverbindung.",
+             "Aktualisieren", false, [] { btmod_upd_start(0); });
+}
+static void btmod_upd_sd_cb(lv_event_t *) {
+  ui_confirm("BT-Modul aus SD-Datei aktualisieren?",
+             "Spielt die Datei btmod.bin von der SD-Karte über das Kabel ins BT-Modul (etwa eine Minute). "
+             "Währenddessen ist Bluetooth kurz aus.",
+             "Aktualisieren", false, [] { btmod_upd_start(1); });
+}
+#endif
 
 static void build_info() {
   heading("Info", nullptr);
@@ -3426,6 +3446,18 @@ static void build_info() {
   if (btmod_hci_on()) {   // externes BT-Modul ist der Funkteil: dessen Firmware
     subheading("BT-Modul");
     s_btm_val = ui_row(group(), "Firmware", "", nullptr, nullptr, false);
+#if WITH_BTMOD_UPDATE
+    lv_obj_t *br = button_row();
+    ui_button(br, ICON_REFRESH, "Modul-Firmware aktualisieren", true, btmod_upd_net_cb, nullptr);
+    ui_button(br, ICON_REFRESH, "Aus SD-Datei btmod.bin", false, btmod_upd_sd_cb, nullptr);
+    lv_obj_t *bh = ui_label(s_content,
+                            "Die Firmware des BT-Moduls wird über das Kabel (RX/TX) eingespielt – aus dem Internet oder "
+                            "von der SD-Datei btmod.bin. Während des Updates ist Bluetooth kurz aus; danach läuft das "
+                            "Modul wieder normal.",
+                            F_SMALL, C_TEXT3);
+    lv_label_set_long_mode(bh, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(bh, lv_pct(100));
+#endif
   }
 #endif
   // Debug-Log (Fehlersuche): auch am Bildschirm schaltbar, Dateien auf der SD-Karte

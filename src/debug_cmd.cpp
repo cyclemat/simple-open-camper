@@ -45,6 +45,7 @@
 #include "bms.h"         // Befehl "renogy scan" (ohne Akkus leere Ersatzfunktion)
 #include "lin_sniff.h"   // LIN-Mitschnitt, Befehl "lin" (nur Panels mit CP Plus)
 #include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
+#include "btmod_update.h"   // Befehl "btmodupd": Modul-Firmware ueber das Kabel aufspielen
 #if defined(BOARD_P4) && BOARD_P4
 // P4: WLAN und Bluetooth laufen im ESP32-C6 (ESP-Hosted). Dessen Firmware laesst sich vom P4 aus aktualisieren:
 // Befehl "c6update" laedt sie von espressif.github.io (WLAN mit Internet noetig) und schreibt sie in den C6.
@@ -746,6 +747,15 @@ static void run(const char *cmd) {
     const char *a = cmd[5] ? cmd + 6 : "";
     if (!strncmp(a, "debug", 5)) btmod_debug(atoi(a + 5));
     log_printf("%s\n", btmod_status().c_str());
+#if WITH_BTMOD_UPDATE
+  } else if (!strncmp(cmd, "btmodupd", 8) && (cmd[8] == 0 || cmd[8] == ' ')) {
+    // btmodupd | btmodupd sd – Firmware des BT-Moduls ueber das Kabel aufspielen (Internet bzw. /sd/btmod.bin)
+    const char *a = cmd[8] ? cmd + 9 : "";
+    int src = !strcmp(a, "sd") ? 1 : 0;
+    std::string err;
+    if (btmod_update_start(src, err)) log_printf("BT-Modul-Update laeuft (%s) ...\n", src ? "SD-Datei" : "Internet");
+    else log_printf("BT-Modul-Update nicht moeglich: %s\n", err.c_str());
+#endif
 #if WITH_ZB_DIRECT
   } else if (!strncmp(cmd, "zb", 2) && (cmd[2] == 0 || cmd[2] == ' ')) {
     zbd_debug(cmd + 2);   // zb | zb list | zb permit [s] | zb refresh | zb trace | zb diag | zb raw {"c":…}
@@ -785,6 +795,9 @@ static void run(const char *cmd) {
                HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");
+#if WITH_BTMOD_UPDATE
+    log_printf("BT-Modul-Firmware: btmodupd (aus dem Internet), btmodupd sd (aus /sd/btmod.bin)\n");
+#endif
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
 #if WITH_LIN_SNIFF
     log_printf("LIN-Bus (CP Plus): lin, lin assistent [still] [alles], lin mitschnitt [still] [alles], lin stop\n");

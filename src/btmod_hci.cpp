@@ -14,6 +14,7 @@
 #include "btmod.h"
 #if WITH_BTMOD_HCI
 #include <Arduino.h>
+#include <ArduinoJson.h>
 #include <atomic>
 #include <string>
 #include "driver/gpio.h"
@@ -22,10 +23,13 @@
 #include "freertos/task.h"
 #include "host/ble_hs.h"
 #include "host/ble_hs_mbuf.h"
+#include "mbedtls/base64.h"
+#include "mbedtls/md5.h"
 #include "nimble/hci_common.h"
 #include "nimble/transport.h"
 #include "i18n/i18n.h"
 #include "rs485.h"
+#include "sat_proto.h"   // sat_line_seal/sat_line_open (gleicher Zeilenrahmen wie der Kabel-Updater)
 #include "settings.h"
 #include "zb_direct.h"   // ZBD_RX/ZBD_TX: Pins des H2-Steckplatzes
 #if defined(BTMOD_HCI_CTRL)
@@ -66,10 +70,15 @@ uint32_t s_open_ms = 0, s_kick_ms = 0, s_kicks = 0;
 // (Command Complete, Status 0, danach der Text). Aeltere Module reichen ihn an ihren Controller weiter, der ihn mit
 // einem Fehler ablehnt. Beides wird hier abgefangen und nie an den Host gegeben (der hat den Befehl nicht geschickt).
 const uint8_t FW_OP_LO = 0xE0, FW_OP_HI = 0xFF;
+const uint8_t FW_UPD_LO = 0xE1;   // 0xFFE1 = "in den Kabel-Updater wechseln" (Firmware-Update des Moduls)
 char s_fw[40] = "";
 volatile uint8_t s_fw_st = 0;   // 0 unbekannt, 1 Version da, 2 altes Modul (kennt die Abfrage nicht)
 uint32_t s_fw_ask = 0;
 uint8_t s_fw_tries = 0;
+
+// Waehrend eines Modul-Firmware-Updates: HCI pausiert (rx_task gestoppt, Host-Befehle verworfen), die Leitung gehoert
+// dem "fw"-Protokoll (btmod_hci_fw_update). Danach wird der Funkteil neu abgeglichen.
+volatile bool s_updating = false;
 
 void fw_ask() {
   if (s_fw_st || s_fw_tries >= 5 || !ble_hs_synced()) return;
@@ -244,20 +253,184 @@ void hci_close() {
   s_stop = true;
   for (int i = 0; i < 5 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(100));
 }
+
+// ---------------------------------------------------------------- Firmware-Update des Moduls ("fw"-Protokoll)
+// Eine Zeile (bis '\n') von der UART lesen; Rueckgabe = Laenge ohne '\n', -1 bei Zeitueberschreitung.
+int upd_read_line(char *buf, int max, uint32_t timeout_ms) {
+  uint32_t start = millis();
+  int len = 0;
+  bool skip = false;
+  while (millis() - start < timeout_ms) {
+    uint8_t c;
+    if (uart_read_bytes((uart_port_t)s_uart, &c, 1, pdMS_TO_TICKS(20)) <= 0) continue;
+    if (c == '\n') {
+      if (skip || len == 0) {
+        len = 0;
+        skip = false;
+        continue;
+      }
+      return len;
+    }
+    if (len < max - 1) buf[len++] = (char)c;
+    else skip = true;
+  }
+  return -1;
+}
+void upd_send_line(const JsonDocument &d) {
+  std::string j;
+  serializeJson(d, j);
+  std::string s = sat_line_seal(j);
+  uart_write_bytes((uart_port_t)s_uart, s.data(), s.size());
+  uart_wait_tx_done((uart_port_t)s_uart, pdMS_TO_TICKS(300));
+}
+// Zeile senden und auf {"sat":<to>,"fw":{...}} warten (andere Zeilen verwerfen).
+bool upd_txn(const std::string &to, const JsonDocument &req, JsonDocument &resp, uint32_t wait_ms, char *line, int lmax) {
+  upd_send_line(req);
+  uint32_t start = millis();
+  while (millis() - start < wait_ms) {
+    int n = upd_read_line(line, lmax, wait_ms - (millis() - start));
+    if (n <= 0) continue;
+    size_t ln = n;
+    if (!sat_line_open(line, ln)) continue;
+    resp.clear();
+    if (deserializeJson(resp, line, ln)) continue;
+    std::string from = resp["sat"] | "";
+    if (from == to && resp["fw"].is<JsonObjectConst>()) return true;
+  }
+  return false;
+}
+// Kennung des Updaters ermitteln (Rundruf {"who":1} -> der Updater meldet sich mit "type":"info").
+std::string upd_discover(char *line, int lmax) {
+  for (int t = 0; t < 8; t++) {
+    uart_flush_input((uart_port_t)s_uart);
+    JsonDocument q;
+    q["who"] = 1;
+    upd_send_line(q);
+    uint32_t start = millis();
+    while (millis() - start < 1500) {
+      int n = upd_read_line(line, lmax, 1500 - (millis() - start));
+      if (n <= 0) continue;
+      size_t ln = n;
+      if (!sat_line_open(line, ln)) continue;
+      JsonDocument d;
+      if (deserializeJson(d, line, ln)) continue;
+      std::string sat = d["sat"] | "";
+      if (!sat.empty() && (d["type"] == "info" || (d["d"]["upd"] | 0))) return sat;
+    }
+  }
+  return "";
+}
+// Das "fw"-Protokoll fahren (begin/data/end) – der Updater schreibt app0 und startet neu.
+std::string upd_run(const uint8_t *img, size_t size, void (*progress)(size_t, size_t)) {
+  const int LMAX = SAT_RS485_LINE_MAX + 1;
+  char *line = (char *)malloc(LMAX);
+  if (!line) return tr("kein Speicher");
+  std::string id = upd_discover(line, LMAX);
+  if (id.empty()) {
+    free(line);
+    return tr("Modul meldet sich nicht im Updater");
+  }
+  char md5[33];
+  uint8_t h[16];
+  mbedtls_md5(img, size, h);
+  for (int i = 0; i < 16; i++) snprintf(md5 + i * 2, 3, "%02x", h[i]);
+  JsonDocument q, r;
+  q["to"] = id;
+  {
+    JsonObject f = q["fw"].to<JsonObject>();
+    f["op"] = "begin";
+    f["size"] = (uint32_t)size;
+    f["md5"] = md5;
+    f["tag"] = "satbt:esp32c3";   // Modul ist ein ESP32-C3 Super Mini
+  }
+  if (!upd_txn(id, q, r, 5000, line, LMAX)) {
+    free(line);
+    return tr("Updater antwortet nicht");
+  }
+  if (!(r["fw"]["ok"] | false)) {
+    std::string e = r["fw"]["err"] | "abgelehnt";
+    free(line);
+    return e;
+  }
+  char *b64 = (char *)malloc(1024);
+  if (!b64) {
+    free(line);
+    return tr("kein Speicher");
+  }
+  size_t off = 0, shown = 0;
+  const size_t CHUNK = 512;
+  uint8_t tries = 0;
+  while (off < size) {
+    size_t n = size - off < CHUNK ? size - off : CHUNK, olen = 0;
+    mbedtls_base64_encode((unsigned char *)b64, 1024, &olen, img + off, n);
+    b64[olen] = 0;
+    q.clear();
+    q["to"] = id;
+    {
+      JsonObject f = q["fw"].to<JsonObject>();
+      f["op"] = "data";
+      f["off"] = (uint32_t)off;
+      f["d"] = (const char *)b64;
+    }
+    if (!upd_txn(id, q, r, 3000, line, LMAX)) {
+      if (++tries >= 8) {
+        free(b64);
+        free(line);
+        return tr("Verbindung zum Modul abgerissen");
+      }
+      continue;
+    }
+    if (!(r["fw"]["ok"] | false)) {
+      std::string e = r["fw"]["err"] | "abgelehnt";
+      free(b64);
+      free(line);
+      return e;
+    }
+    tries = 0;
+    size_t at = r["fw"]["off"] | (uint32_t)0;
+    off = at < size ? at : size;
+    if (progress && (off - shown >= size / 50 || off == size)) {
+      shown = off;
+      progress(off, size);
+    }
+  }
+  free(b64);
+  q.clear();
+  q["to"] = id;
+  q["fw"]["op"] = "end";
+  bool ok = upd_txn(id, q, r, 20000, line, LMAX) && (r["fw"]["ok"] | false);
+  std::string e;
+  if (!ok) {
+    const char *err = r["fw"]["err"] | "";
+    e = *err ? err : tr("Prüfung fehlgeschlagen");
+  }
+  free(line);
+  return e;
+}
 }   // namespace
 
 extern "C" void __wrap_ble_transport_ll_init(void) {
+  if (s_updating) return;   // waehrend des Updates gehoert die Leitung dem "fw"-Protokoll, nicht dem Host
   if (s_on) hci_open();
   else __real_ble_transport_ll_init();
 }
 
 extern "C" void __wrap_ble_transport_ll_deinit(void) {
+  if (s_updating) return;
   if (s_on) hci_close();
   else __real_ble_transport_ll_deinit();
 }
 
 extern "C" int __wrap_ble_transport_to_ll_cmd_impl(void *buf) {
   if (!s_on) return __real_ble_transport_to_ll_cmd_impl(buf);
+  if (s_updating) {   // Host-Befehle waehrend des Updates verwerfen (wuerden die Leitung stoeren)
+#if MYNEWT_VAL(MP_RUNTIME_ALLOC)
+    ble_transport_free(BLE_HCI_CMD, buf);
+#else
+    ble_transport_free(buf);
+#endif
+    return 0;
+  }
   uint8_t data[260];
   int len = 3 + ((uint8_t *)buf)[CMD_OFS + 2];
   data[0] = H4_CMD;
@@ -273,6 +446,10 @@ extern "C" int __wrap_ble_transport_to_ll_cmd_impl(void *buf) {
 
 extern "C" int __wrap_ble_transport_to_ll_acl_impl(struct os_mbuf *om) {
   if (!s_on) return __real_ble_transport_to_ll_acl_impl(om);
+  if (s_updating) {
+    os_mbuf_free_chain(om);
+    return 0;
+  }
   uint8_t data[1 + BLE_HCI_DATA_HDR_SZ + 300];
   int len = OS_MBUF_PKTLEN(om);
   if (len + 1 > (int)sizeof(data)) {
@@ -359,6 +536,25 @@ std::string btmod_hci_status() {
     if (!fw.empty()) return std::string(b) + " – " + tr("Firmware des Moduls") + " " + fw;
   }
   return b;
+}
+
+std::string btmod_hci_fw_update(const uint8_t *img, size_t size, void (*progress)(size_t, size_t)) {
+  if (!s_on || s_uart < 0) return tr("BT-Modul ist nicht der Funkteil (eingeschaltet?)");
+  if (!img || size < 1024) return tr("Kein gültiges Abbild");
+  s_updating = true;   // HCI anhalten: rx_task beenden, Host-Befehle verwerfen – die Leitung gehoert dem Update
+  hci_close();
+  uart_flush_input((uart_port_t)s_uart);
+  // In den Kabel-Updater wechseln (Hersteller-Befehl 0xFFE1); das Modul startet in app1 (updcable) neu
+  const uint8_t go[] = {H4_CMD, FW_UPD_LO, FW_OP_HI, 0x00};
+  uart_write_bytes((uart_port_t)s_uart, go, sizeof go);
+  uart_wait_tx_done((uart_port_t)s_uart, pdMS_TO_TICKS(200));
+  vTaskDelay(pdMS_TO_TICKS(2500));   // Modul bootet in den Updater
+  uart_flush_input((uart_port_t)s_uart);
+  std::string err = upd_run(img, size, progress);
+  s_updating = false;   // HCI wieder aufnehmen – nach Erfolg startet das Modul als Funkteil neu und gleicht ab
+  hci_open();
+  if (ble_hs_synced()) ble_hs_sched_reset(BLE_HS_ECONTROLLER);
+  return err;
 }
 #if defined(BTMOD_HCI_CTRL)
 // Eingebauter Controller (S3): mit Modul nicht starten – NimBLEDevice::init ruft diese Funktionen selbst auf

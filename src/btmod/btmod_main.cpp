@@ -7,12 +7,15 @@
 // Leitung: UART1, ab Werk RX 20 / TX 21, fest 460800 Baud (BTMOD_HCI_BAUD in btmod.h). Andere Pins per USB-Befehl
 // "pins RX TX" (gespeichert in NVS "btmod"). USB-Befehle: pins, status, debug 0|1|2, neustart, hilfe.
 // Diagnose nur auf Befehl: debug 1 bis zum Neustart, 2 dauerhaft (Zaehler alle 10 s auf USB).
-// Firmware kommt per USB (Updates: firmware.bin an 0x10000, die Pins bleiben).
+// Firmware kommt per USB (Komplett-Flash inkl. Kabel-Updater in app1) oder – nach einem Komplett-Flash – vom Panel ueber
+// dieselbe Leitung (HCI-Befehl 0xFFE1 "in den Updater", danach spielt das Panel die neue Firmware per Kabel auf).
 #ifdef SOC_BTMOD
 #include <Arduino.h>
 #include <HardwareSerial.h>
 #include <Preferences.h>
 #include "esp_bt.h"
+#include "esp_ota_ops.h"
+#include "esp_partition.h"
 #include "../soc_version.h"
 
 #define TAG_PREFIX "SOC-FW-TAG:"
@@ -81,9 +84,47 @@ static void fw_answer() {
   s_last_host_ms = millis() | 1;
 }
 
+// Hersteller-Befehl 0xFFE1 vom Panel: in den Kabel-Updater (app1) wechseln, damit das Panel neue Modul-Firmware ueber
+// dieselbe Leitung aufspielen kann (wir haben am Modul nur RX/TX, keinen BOOT/EN-Pin fuer den ROM-Lader). Der Updater
+// (src/updcable/) liest seine Leitung aus NVS "sat" – die setzen wir hier auf unsere HCI-Pins (reiner UART, kein DE)
+// und merken die akzeptierte Kennung, dann Neustart nach app1. Kommt binnen 5 min keine Firmware, kehrt der Updater von
+// selbst zur alten Modul-Firmware zurueck (back_to_firmware). Ab Werk ist app1 beim Komplett-Flash dabei.
+static void enter_updater() {
+  uint8_t e[7] = {0x04, 0x0E, 0x04, 1, 0xE1, 0xFF, 0x00};   // Command Complete, Status OK -> Panel weiss: angenommen
+  s_ser.write(e, sizeof(e));
+  s_ser.flush();
+  Preferences p;
+  if (p.begin("sat", false)) {                 // Updater-Leitung = unsere HCI-Pins, Vollduplex
+    p.putUChar("modes", p.getUChar("modes", 0) | 0x08);   // Bit 0x08: Kabel-/RS485-Weg aktiv (Updater prueft das)
+    p.putChar("rsu", 1);                        // UART1 (wie im Betrieb)
+    p.putChar("rsrx", s_rx);
+    p.putChar("rstx", s_tx);
+    p.putChar("rsde", -1);                      // kein Umschaltpin -> reiner UART
+    p.putULong("rsbd", 460800);                 // eine der Update-Baudraten (Updater sucht sonst selbst)
+    p.end();
+  }
+  if (p.begin("satupd", false)) {               // nur Firmware mit unserer BT-Modul-Kennung annehmen
+    const char *tag = g_fw_tag + strlen(TAG_PREFIX);
+    if (p.getString("tag", "") != tag) p.putString("tag", tag);
+    p.end();
+  }
+  const esp_partition_t *u = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, nullptr);
+  esp_app_desc_t d;
+  if (u && u->size <= 0x80000 && esp_ota_get_partition_description(u, &d) == ESP_OK &&
+      esp_ota_set_boot_partition(u) == ESP_OK) {
+    delay(300);
+    ESP.restart();
+  }
+  // Kein gueltiger Updater in app1 (nicht komplett geflasht): weiterlaufen, das Panel meldet eine Zeitueberschreitung.
+}
+
 static void to_ctrl() {
   if (s_have >= 4 && s_buf[0] == 0x01 && s_buf[1] == 0xE0 && s_buf[2] == 0xFF) {
     fw_answer();
+    return;
+  }
+  if (s_have >= 4 && s_buf[0] == 0x01 && s_buf[1] == 0xE1 && s_buf[2] == 0xFF) {
+    enter_updater();
     return;
   }
   uint32_t t = millis();

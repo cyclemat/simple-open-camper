@@ -82,6 +82,7 @@
 #include "user_icons.h"
 #include "c6_update.h"
 #include "btmod.h"   // Zusatz-Bluetooth-Modul (Stand in GET /api/rs485)
+#include "btmod_update.h"   // Firmware-Update des BT-Moduls ueber die Leitung
 #if defined(BOARD_P4) && BOARD_P4
 #include "board_p4.h"   // p4_board(): Vorgabe-Pins fuer das externe Bluetooth-Modul (RS485-Seite)
 #endif
@@ -3716,6 +3717,14 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     bm["hci"] = true;
     bm["bt_off_now"] = btm_boot();
     bm["status"] = btmod_hci_status();
+#if WITH_BTMOD_UPDATE
+    {   // Firmware-Update des Moduls (Knopf): Stand + ob eine SD-Datei btmod.bin da ist
+      std::string uj;
+      btmod_update_info_json(uj);
+      JsonDocument ud;
+      if (!deserializeJson(ud, uj)) bm["upd"] = ud;
+    }
+#endif
 #if WITH_ZB_DIRECT
     bm["h2_rx"] = ZBD_RX;   // Vorgabe "H2-Steckplatz": Leitung von Zigbee direkt (beide schliessen sich aus)
     bm["h2_tx"] = ZBD_TX;
@@ -4464,6 +4473,24 @@ static esp_err_t h_c6_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_BTMOD_UPDATE
+// POST /api/btmodupd {"source":0} = aus dem Internet (oeffentliches Abbild), {"source":1} = von /sd/btmod.bin.
+// Spielt die Firmware des externen BT-Moduls ueber die HCI-Leitung ein; Stand in /api/info "btmod.upd".
+static esp_err_t h_btmodupd_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 256, len);
+  int source = 0;
+  if (body) {
+    JsonDocument d(&s_ps);
+    if (!deserializeJson(d, body, len)) source = d["source"] | 0;
+    heap_caps_free(body);
+  }
+  std::string err;
+  if (!btmod_update_start(source, err)) return send_err(req, "409 Conflict", err);
+  return send_ok(req);
+}
+#endif
+
 // ---------------------------------------------------------------- OTA
 static esp_err_t h_ota(httpd_req_t *req) {
   const esp_partition_t *part = esp_ota_get_next_update_partition(nullptr);
@@ -4928,6 +4955,9 @@ void web_start() {
   reg("/api/saver_logo", HTTP_POST, h_logo_post);
 #if WITH_C6_UPDATE
   reg("/api/c6", HTTP_POST, h_c6_post);
+#endif
+#if WITH_BTMOD_UPDATE
+  reg("/api/btmodupd", HTTP_POST, h_btmodupd_post);
 #endif
   reg("/api/backup", HTTP_GET, h_backup_get);
   reg("/api/backup", HTTP_POST, h_backup_post);

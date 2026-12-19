@@ -12,6 +12,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   und Bluetooth-Vorfilter) aus dem Internet und schreibt sie selbst in den Funkchip – ohne SD-Karte, nur auf Knopfdruck,
   danach Neustart. So bekommt man die passende Funkchip-Firmware auch dann, wenn der Online-Flasher den C6 nicht
   erreicht. Seriell: `c6soc`.
+- **BT-Modul-Firmware per Knopfdruck aktualisieren (nur P4 mit externem BT-Modul)** *(Beta)*: Nutzt ein CrowPanel P4 den
+  externen ESP32-C3-Super-Mini als Bluetooth-Funkteil (über RX/TX), lässt sich dessen Firmware jetzt direkt vom Panel
+  über das Kabel neu einspielen – ohne das Modul abzuklemmen. Unter Einstellungen → Info → BT-Modul (und im Webeditor
+  unter Info) gibt es die Knöpfe **„Modul-Firmware aktualisieren“** (lädt das Abbild aus dem Internet) und **„Aus
+  SD-Datei btmod.bin“** (von der SD-Karte). Während des Updates ist Bluetooth kurz aus, danach läuft das Modul wieder
+  normal. Seriell: `btmodupd` (aus dem Internet) bzw. `btmodupd sd`.
 - **Kleine Displays (5″): Kachelnamen zweizeilig** *(Beta)*: neuer Schalter unter Einstellungen → Anzeige. Ist er an,
   brechen lange Kachelnamen auf vollen Kacheln auf zwei Zeilen um und werden eine Schriftstufe kleiner geschrieben,
   statt mit „…“ abgeschnitten zu werden – gedacht für kleine 5″-Panels mit derselben Auflösung wie die 7″/10″. Ab Werk

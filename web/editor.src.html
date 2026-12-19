@@ -6716,6 +6716,9 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
         ${info.c6 ? `<h3 style="font-size:13px;margin:18px 0 8px">Funkmodul (ESP32-C6)</h3>
         <p class="hint" style="margin-top:0">Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip (etwa eine Minute), danach startet es neu. Keine Automatik – nur auf Knopfdruck.</p>${c6FiltHTML(info.c6)}
         <div class="row" style="flex-wrap:wrap"><button class="btn small primary" id="bC6Soc" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Unsere Funkchip-Firmware laden</button>${info.c6.update ? `<button class="btn small" id="bC6Upd" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Original aktualisieren</button>` : ''}${info.c6.file ? `<button class="btn small" id="bC6File" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('upload', 16)}Aus SD-Datei c6.bin</button>` : ''}</div>${c6BtHTML(info.c6)}` : ''}
+        ${info.btmod && info.btmod.hci && info.btmod.upd ? `<h3 style="font-size:13px;margin:18px 0 8px">BT-Modul</h3>
+        <p class="hint" style="margin-top:0">Nutzt dieses Panel den externen ESP32-C3 als Bluetooth-Funkteil, lässt sich seine Firmware hier über das Kabel (RX/TX) neu einspielen – aus dem Internet oder von der SD-Datei btmod.bin. Während des Updates ist Bluetooth kurz aus (etwa eine Minute), danach läuft das Modul wieder normal.${info.btmod.upd.state === 1 ? ` <b style="color:var(--signal)">${esc(info.btmod.upd.msg || 'Update läuft …')}</b>` : info.btmod.upd.state === 3 ? ` <span style="color:var(--danger)">${esc(info.btmod.upd.msg)}</span>` : ''}</p>
+        <div class="row" style="flex-wrap:wrap"><button class="btn small primary" id="bBmNet" ${info.btmod.upd.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Modul-Firmware aktualisieren</button>${info.btmod.upd.sd ? `<button class="btn small" id="bBmSd" ${info.btmod.upd.state === 1 ? 'disabled' : ''}>${icon('upload', 16)}Aus SD-Datei btmod.bin</button>` : ''}</div>` : ''}
         <h3 style="font-size:13px;margin:18px 0 8px">Firmware aktualisieren</h3>
         <label class="field"><span>Datei firmware.bin aus .pio/build/waveshare-7b/</span><input type="file" id="otaFile" accept=".bin"></label>
         <div class="progress" id="otaProg" hidden><span></span></div>
@@ -6828,6 +6831,12 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
       const file = !!e.target.closest('#bC6File');
       confirmDlg('Funkmodul aktualisieren?', file ? 'Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.' : 'Lädt die passende Firmware aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.', 'Aktualisieren')
         .then(ok => { if (ok && !S.demo) post('/api/c6', {file}).then(() => toast('Funkmodul-Update läuft – das Panel startet danach neu.')).catch(er => toast(er.message, 'error')); });
+      return;
+    }
+    if (e.target.closest('#bBmNet') || e.target.closest('#bBmSd')) {
+      const sd = !!e.target.closest('#bBmSd');
+      confirmDlg('BT-Modul aktualisieren?', sd ? 'Spielt die Datei btmod.bin von der SD-Karte über das Kabel ins BT-Modul (etwa eine Minute). Währenddessen ist Bluetooth kurz aus.' : 'Lädt die Firmware des BT-Moduls aus dem Internet und spielt sie über das Kabel ein (etwa eine Minute). Währenddessen ist Bluetooth kurz aus. Nur mit Internetverbindung.', 'Aktualisieren')
+        .then(ok => { if (ok && !S.demo) post('/api/btmodupd', {source: sd ? 1 : 0}).then(() => toast('BT-Modul-Update läuft – bitte warten (etwa eine Minute).')).catch(er => toast(er.message, 'error')); });
       return;
     }
     if (e.target.closest('#bBoard')) {

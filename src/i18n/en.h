@@ -3553,5 +3553,19 @@
 {"Jetzt laden", "Load now"},  // src/ui/ui_settings.cpp (C6 SOC)
 {"Unsere Funkchip-Firmware laden", "Load our radio chip firmware"},  // src/ui/ui_settings.cpp (C6 SOC)
 {"Original aktualisieren", "Update original"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Modul-Firmware aktualisieren", "Update module firmware"},  // src/ui/ui_settings.cpp (BT module)
+{"Aus SD-Datei btmod.bin", "From SD file btmod.bin"},  // src/ui/ui_settings.cpp (BT module)
+{"BT-Modul aktualisieren?", "Update BT module?"},  // src/ui/ui_settings.cpp (BT module)
+{"Lädt die Firmware des BT-Moduls aus dem Internet und spielt sie über das Kabel ein (etwa eine Minute). Währenddessen ist Bluetooth kurz aus. Nur mit Internetverbindung.", "Downloads the BT module firmware from the internet and installs it over the cable (about a minute). Bluetooth is briefly off during this. Requires an internet connection."},  // src/ui/ui_settings.cpp (BT module)
+{"BT-Modul aus SD-Datei aktualisieren?", "Update BT module from SD file?"},  // src/ui/ui_settings.cpp (BT module)
+{"Spielt die Datei btmod.bin von der SD-Karte über das Kabel ins BT-Modul (etwa eine Minute). Währenddessen ist Bluetooth kurz aus.", "Installs the file btmod.bin from the SD card into the BT module over the cable (about a minute). Bluetooth is briefly off during this."},  // src/ui/ui_settings.cpp (BT module)
+{"BT-Modul-Update läuft – bitte warten (etwa eine Minute).", "BT module update running – please wait (about a minute)."},  // src/ui/ui_settings.cpp (BT module)
+{"Die Firmware des BT-Moduls wird über das Kabel (RX/TX) eingespielt – aus dem Internet oder von der SD-Datei btmod.bin. Während des Updates ist Bluetooth kurz aus; danach läuft das Modul wieder normal.", "The BT module firmware is installed over the cable (RX/TX) – from the internet or from the SD file btmod.bin. Bluetooth is briefly off during the update; afterwards the module runs normally again."},  // src/ui/ui_settings.cpp (BT module)
+{"Modul meldet sich nicht im Updater", "Module does not report in the updater"},  // src/btmod_hci.cpp
+{"Updater antwortet nicht", "Updater is not responding"},  // src/btmod_hci.cpp
+{"Verbindung zum Modul abgerissen", "Connection to the module lost"},  // src/btmod_hci.cpp
+{"Prüfung fehlgeschlagen", "Verification failed"},  // src/btmod_hci.cpp
+{"BT-Modul ist nicht der Funkteil (eingeschaltet?)", "BT module is not the radio part (switched on?)"},  // src/btmod_hci.cpp
+{"Kein gültiges Abbild", "No valid image"},  // src/btmod_hci.cpp
 {"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "The radio chip for Wi-Fi and Bluetooth has its own firmware. With “Load our radio chip firmware” the panel writes our own version (with switchable Bluetooth) from the internet to the radio chip – only at the push of a button, then restart."},  // src/ui/ui_settings.cpp (C6 SOC)
 // clang-format on
