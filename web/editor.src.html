@@ -6714,8 +6714,8 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
         <dt>Laufzeit</dt><dd class="num">${Math.floor(up / 86400)} d ${Math.floor(up / 3600) % 24} h ${Math.floor(up / 60) % 60} min</dd>
         <dt>Projekt</dt><dd>${/*@@FULL{*/'<a href="https://github.com/cyclemat/simple-open-camper" target="_blank" rel="noopener" data-notr>github.com/cyclemat/simple-open-camper</a>'/*@@FULL}*//*@@ED{'<a href="https://github.com/cyclemat/simply-open-camper-victron-beta" target="_blank" rel="noopener" data-notr>github.com/cyclemat/simply-open-camper-victron-beta</a>'@@ED}*/}</dd></dl>
         ${info.c6 ? `<h3 style="font-size:13px;margin:18px 0 8px">Funkmodul (ESP32-C6)</h3>
-        <p class="hint" style="margin-top:0">Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, lädt das Panel die richtige aus dem Internet und schreibt sie selbst (etwa eine Minute), danach startet es neu. Keine Automatik – nur auf Knopfdruck.</p>${c6FiltHTML(info.c6)}
-        <div class="row" style="flex-wrap:wrap">${info.c6.update ? `<button class="btn small primary" id="bC6Upd" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Funkmodul aktualisieren</button>` : ''}${info.c6.file ? `<button class="btn small" id="bC6File" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('upload', 16)}Aus SD-Datei c6.bin</button>` : ''}</div>${c6BtHTML(info.c6)}` : ''}
+        <p class="hint" style="margin-top:0">Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip (etwa eine Minute), danach startet es neu. Keine Automatik – nur auf Knopfdruck.</p>${c6FiltHTML(info.c6)}
+        <div class="row" style="flex-wrap:wrap"><button class="btn small primary" id="bC6Soc" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Unsere Funkchip-Firmware laden</button>${info.c6.update ? `<button class="btn small" id="bC6Upd" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Original aktualisieren</button>` : ''}${info.c6.file ? `<button class="btn small" id="bC6File" ${info.c6.state === 1 ? 'disabled' : ''}>${icon('upload', 16)}Aus SD-Datei c6.bin</button>` : ''}</div>${c6BtHTML(info.c6)}` : ''}
         <h3 style="font-size:13px;margin:18px 0 8px">Firmware aktualisieren</h3>
         <label class="field"><span>Datei firmware.bin aus .pio/build/waveshare-7b/</span><input type="file" id="otaFile" accept=".bin"></label>
         <div class="progress" id="otaProg" hidden><span></span></div>
@@ -6819,6 +6819,11 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
     if (md) { draft.net.mode = +md.dataset.mode; render(); return; }
     /*@@FULL{*/if (e.target.closest('#bDevReload')) { if (!S.demo) post('/api/refresh', {devices: true}).then(() => toast('Geräteliste wird von Zigbee2MQTT geholt – dauert einige Sekunden.')).catch(er => toast(er.message, 'error')); return; }/*@@FULL}*/
     if (e.target.closest('#bRefresh')) { if (!S.demo) post('/api/refresh', {}).then(() => toast('Zustände werden neu abgefragt.')).catch(er => toast(er.message, 'error')); return; }
+    if (e.target.closest('#bC6Soc')) {
+      confirmDlg('Simple-Open-Camper-Firmware laden?', 'Lädt unsere eigene Funkchip-Firmware (mit abschaltbarem Bluetooth) aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.', 'Laden')
+        .then(ok => { if (ok && !S.demo) post('/api/c6', {soc: true}).then(() => toast('Funkmodul-Update läuft – das Panel startet danach neu.')).catch(er => toast(er.message, 'error')); });
+      return;
+    }
     if (e.target.closest('#bC6Upd') || e.target.closest('#bC6File')) {
       const file = !!e.target.closest('#bC6File');
       confirmDlg('Funkmodul aktualisieren?', file ? 'Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.' : 'Lädt die passende Firmware aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.', 'Aktualisieren')

@@ -3503,4 +3503,10 @@
 {"Noch keine Dateien. GIF-, PNG- oder JPG-Dateien in der Panelgröße in den Ordner „panel/ipixel“ der SD-Karte legen (oder in der Weboberfläche hochladen). Für Paare: „augen_links.gif“ und „augen_rechts.gif“.", "Aún no hay archivos. Copia archivos GIF, PNG o JPG del tamaño de la pantalla en la carpeta „panel/ipixel“ de la tarjeta SD (o súbelos en la interfaz web). Para parejas: „ojos_left.gif“ y „ojos_right.gif“."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
 {"Keine SD-Karte eingesteckt.", "No hay tarjeta SD."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
 {"Uhr zeigen", "Mostrar reloj"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Simple-Open-Camper-Firmware laden?", "¿Cargar el firmware de Simple Open Camper?"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Lädt unsere eigene Funkchip-Firmware (mit abschaltbarem Bluetooth) aus dem Internet und schreibt sie in den Funkchip. Danach startet das Panel neu. Nur mit Internetverbindung.", "Descarga nuestro propio firmware del chip de radio (con Bluetooth desactivable) de internet y lo escribe en el chip de radio. Después el panel se reinicia. Solo con conexión a internet."},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Jetzt laden", "Cargar ahora"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Unsere Funkchip-Firmware laden", "Cargar nuestro firmware del chip de radio"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Original aktualisieren", "Actualizar el original"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "El chip de radio para wifi y Bluetooth tiene su propio firmware. Con «Cargar nuestro firmware del chip de radio» el panel escribe nuestra propia versión (con Bluetooth desactivable) de internet en el chip de radio, solo al pulsar un botón, después se reinicia."},  // src/ui/ui_settings.cpp (C6 SOC)
 // clang-format on

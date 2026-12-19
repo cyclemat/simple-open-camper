@@ -20,6 +20,7 @@ struct C6Info {
 C6Info c6_info();
 void c6_info_json(std::string &out);                     // JSON-Objekt fuer /api/info "c6"
 bool c6_update_start(bool from_file, std::string &err);  // false = laeuft schon / nicht bereit / keine Datei / kein WLAN
+bool c6_update_soc(std::string &err);                    // unsere Firmware (c6.bin) aus dem GitHub-Release laden, ohne SD
 bool c6_update_file(const char *path, std::string &msg); // Datei direkt schreiben (blockiert; serieller Befehl)
 #else
 #define WITH_C6_UPDATE 0

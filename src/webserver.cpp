@@ -4443,18 +4443,23 @@ static esp_err_t h_logo_post(httpd_req_t *req) {
 
 // ---------------------------------------------------------------- Funkchip ESP32-C6 (P4)
 #if WITH_C6_UPDATE
-// POST /api/c6 {"file":false} = Update aus dem Internet, {"file":true} = aus /sd/c6.bin; Stand in /api/info "c6"
+// POST /api/c6 {"file":false} = Update aus dem Internet (Original), {"file":true} = aus /sd/c6.bin,
+// {"soc":true} = unsere Firmware (c6.bin) aus dem GitHub-Release laden (ohne SD); Stand in /api/info "c6"
 static esp_err_t h_c6_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 512, len);
-  bool file = false;
+  bool file = false, soc = false;
   if (body) {
     JsonDocument d(&s_ps);
-    if (!deserializeJson(d, body, len)) file = d["file"] | false;
+    if (!deserializeJson(d, body, len)) {
+      file = d["file"] | false;
+      soc = d["soc"] | false;
+    }
     heap_caps_free(body);
   }
   std::string err;
-  if (!c6_update_start(file, err)) return send_err(req, "409 Conflict", err);
+  bool ok = soc ? c6_update_soc(err) : c6_update_start(file, err);
+  if (!ok) return send_err(req, "409 Conflict", err);
   return send_ok(req);
 }
 #endif

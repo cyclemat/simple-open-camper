@@ -6,6 +6,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.51 – in Arbeit
 
 **Neu**
+- **Eigene Funkchip-Firmware per Knopfdruck laden (nur P4)** *(Beta)*: Das CrowPanel P4 funkt WLAN und Bluetooth über
+  einen eigenen ESP32-C6-Funkchip. Unter Einstellungen → Info → Funkmodul (und im Webeditor unter Info) gibt es jetzt
+  den Knopf **„Unsere Funkchip-Firmware laden“**: das Panel lädt unsere eigene C6-Firmware (mit abschaltbarem Bluetooth
+  und Bluetooth-Vorfilter) aus dem Internet und schreibt sie selbst in den Funkchip – ohne SD-Karte, nur auf Knopfdruck,
+  danach Neustart. So bekommt man die passende Funkchip-Firmware auch dann, wenn der Online-Flasher den C6 nicht
+  erreicht. Seriell: `c6soc`.
 - **Kleine Displays (5″): Kachelnamen zweizeilig** *(Beta)*: neuer Schalter unter Einstellungen → Anzeige. Ist er an,
   brechen lange Kachelnamen auf vollen Kacheln auf zwei Zeilen um und werden eine Schriftstufe kleiner geschrieben,
   statt mit „…“ abgeschnitten zu werden – gedacht für kleine 5″-Panels mit derselben Auflösung wie die 7″/10″. Ab Werk

@@ -6,6 +6,8 @@
 #include "esp32-hal-hosted.h"
 #include "ESP_HostedOTA.h"
 #include "esp_heap_caps.h"
+#include "esp_http_client.h"
+#include "esp_crt_bundle.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "app.h"
@@ -16,10 +18,12 @@
 #include "c6_filter.h"    // Bluetooth-Vorfilter (eigene C6-Firmware)
 
 #define C6_FILE "/sd/c6.bin"
+// Unsere eigene C6-Firmware (BLE-Vorfilter + abschaltbares BT), feste Adresse des jeweils neuesten Releases.
+#define C6_SOC_URL "https://github.com/cyclemat/soc-c6-hosted/releases/latest/download/c6.bin"
 
 static volatile int s_state = 0;
 static std::string s_msg;
-static bool s_from_file = false;
+static int s_source = 0;   // 0 = Internet (Espressif-Original), 1 = /sd/c6.bin, 2 = unser Release (c6.bin aus GitHub)
 
 static std::string ver(void (*get)(uint32_t *, uint32_t *, uint32_t *)) {
   uint32_t a = 0, b = 0, c = 0;
@@ -104,10 +108,97 @@ bool c6_update_file(const char *path, std::string &msg) {
   return ok;
 }
 
+// Abbild per HTTPS laden (unser GitHub-Release) und in Haeppchen in den Funkchip schreiben – ohne SD-Karte, nichts wird
+// am Stueck im Speicher gehalten. TLS gegen das CA-Bundle; GitHub leitet auf den Objektspeicher um (302) -> von Hand folgen.
+static bool c6_update_url(const char *url, std::string &msg) {
+  if (!hostedIsInitialized()) {
+    msg = "Funkchip nicht bereit";
+    return false;
+  }
+  esp_http_client_config_t cfg = {};
+  cfg.url = url;
+  cfg.method = HTTP_METHOD_GET;
+  cfg.timeout_ms = 20000;
+  cfg.buffer_size = 2048;
+  cfg.buffer_size_tx = 1024;
+  cfg.crt_bundle_attach = esp_crt_bundle_attach;
+  cfg.max_redirection_count = 5;
+  esp_http_client_handle_t c = esp_http_client_init(&cfg);
+  if (!c) {
+    msg = "kein Speicher";
+    return false;
+  }
+  bool ok = false;
+  do {
+    if (esp_http_client_open(c, 0) != ESP_OK) {
+      msg = "keine Verbindung (Internet?)";
+      break;
+    }
+    esp_http_client_fetch_headers(c);
+    int st = esp_http_client_get_status_code(c);
+    for (int hop = 0; (st == 301 || st == 302 || st == 303 || st == 307 || st == 308) && hop < 5; hop++) {
+      esp_http_client_set_redirection(c);            // Location-Kopf uebernehmen
+      if (esp_http_client_open(c, 0) != ESP_OK) {
+        msg = "Weiterleitung fehlgeschlagen";
+        st = -1;
+        break;
+      }
+      esp_http_client_fetch_headers(c);
+      st = esp_http_client_get_status_code(c);
+    }
+    if (st != 200) {
+      if (msg.empty()) msg = "Server meldet " + std::to_string(st) + " (Release vorhanden?)";
+      break;
+    }
+    int64_t len = esp_http_client_get_content_length(c);
+    if (len < 16 || len > 4 * 1024 * 1024) {
+      msg = "unerwartete Dateigroesse";
+      break;
+    }
+    uint8_t *buf = (uint8_t *)heap_caps_malloc(2048, MALLOC_CAP_SPIRAM);
+    if (!buf) buf = (uint8_t *)malloc(2048);
+    if (!buf) {
+      msg = "kein Speicher";
+      break;
+    }
+    // Ersten Block lesen und Abbild-Kopf pruefen (0xE9, Chip-Kennung 13 = ESP32-C6), BEVOR der OTA-Vorgang beginnt
+    int first = esp_http_client_read(c, (char *)buf, 2048);
+    if (first < 16 || buf[0] != 0xE9 || (buf[12] | buf[13] << 8) != 13) {
+      msg = "geladene Datei ist keine ESP32-C6-Firmware";
+      free(buf);
+      break;
+    }
+    log_i("Funkchip-Update aus %s (%lld Byte)", url, (long long)len);
+    ok = hostedBeginUpdate() && hostedWriteUpdate(buf, first);
+    int64_t done = first;
+    while (ok) {
+      int k = esp_http_client_read(c, (char *)buf, 2048);
+      if (k < 0) {
+        ok = false;
+        break;
+      }
+      if (k == 0) break;
+      ok = hostedWriteUpdate(buf, k);
+      done += k;
+    }
+    free(buf);
+    if (ok && done != len) {
+      ok = false;
+      msg = "unvollstaendig geladen";
+    }
+    ok = ok && hostedEndUpdate() && hostedActivateUpdate();
+    if (!ok && msg.empty()) msg = "Schreiben in den Funkchip fehlgeschlagen";
+  } while (0);
+  esp_http_client_close(c);
+  esp_http_client_cleanup(c);
+  return ok;
+}
+
 static void c6_task(void *) {
   std::string msg;
   bool ok;
-  if (s_from_file) ok = c6_update_file(C6_FILE, msg);
+  if (s_source == 1) ok = c6_update_file(C6_FILE, msg);
+  else if (s_source == 2) ok = c6_update_url(C6_SOC_URL, msg);   // unsere Firmware aus dem GitHub-Release
   else {
     ok = updateEspHostedSlave();   // Download von espressif.github.io und Schreiben per SDIO (Arduino-Bibliothek)
     if (!ok) msg = "Download oder Schreiben fehlgeschlagen – WLAN mit Internet? Einzelheiten im seriellen Log";
@@ -124,7 +215,7 @@ static void c6_task(void *) {
   vTaskDelete(nullptr);
 }
 
-bool c6_update_start(bool from_file, std::string &err) {
+static bool c6_start_src(int source, std::string &err) {
   if (s_state == 1) {
     err = "Das Update läuft schon";
     return false;
@@ -133,15 +224,15 @@ bool c6_update_start(bool from_file, std::string &err) {
     err = "Funkchip nicht bereit";
     return false;
   }
-  if (from_file && !fs_exists(C6_FILE)) {
+  if (source == 1 && !fs_exists(C6_FILE)) {
     err = "Keine Datei c6.bin auf der SD-Karte";
     return false;
   }
-  if (!from_file && !net_connected() && !modem_online()) {
+  if (source != 1 && !net_connected() && !modem_online()) {
     err = "Kein WLAN – das Update kommt aus dem Internet";
     return false;
   }
-  s_from_file = from_file;
+  s_source = source;
   s_msg.clear();
   s_state = 1;
   // eigener Task: HTTPS-Download + SDIO-Schreiben (~1 min) blockieren weder Oberflaeche noch Webserver
@@ -152,4 +243,7 @@ bool c6_update_start(bool from_file, std::string &err) {
   }
   return true;
 }
+
+bool c6_update_start(bool from_file, std::string &err) { return c6_start_src(from_file ? 1 : 0, err); }
+bool c6_update_soc(std::string &err) { return c6_start_src(2, err); }   // unsere Firmware aus dem GitHub-Release
 #endif

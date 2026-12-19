@@ -3503,4 +3503,10 @@
 {"Noch keine Dateien. GIF-, PNG- oder JPG-Dateien in der Panelgröße in den Ordner „panel/ipixel“ der SD-Karte legen (oder in der Weboberfläche hochladen). Für Paare: „augen_links.gif“ und „augen_rechts.gif“.", "Pas encore de fichiers. Place des fichiers GIF, PNG ou JPG à la taille de l'afficheur dans le dossier « panel/ipixel » de la carte SD (ou téléverse-les dans l'interface web). Pour les paires : « yeux_left.gif » et « yeux_right.gif »."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
 {"Keine SD-Karte eingesteckt.", "Aucune carte SD insérée."},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
 {"Uhr zeigen", "Afficher l'horloge"},  // src/ipixel.cpp, src/ui/ui_ipixel.cpp
+{"Simple-Open-Camper-Firmware laden?", "Charger le micrologiciel de Simple Open Camper ?"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Lädt unsere eigene Funkchip-Firmware (mit abschaltbarem Bluetooth) aus dem Internet und schreibt sie in den Funkchip. Danach startet das Panel neu. Nur mit Internetverbindung.", "Télécharge notre propre micrologiciel de la puce radio (avec Bluetooth désactivable) depuis Internet et l'écrit dans la puce radio. Le panneau redémarre ensuite. Uniquement avec une connexion Internet."},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Jetzt laden", "Charger maintenant"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Unsere Funkchip-Firmware laden", "Charger notre micrologiciel de la puce radio"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Original aktualisieren", "Mettre à jour l'original"},  // src/ui/ui_settings.cpp (C6 SOC)
+{"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "La puce radio pour le Wi-Fi et le Bluetooth a son propre micrologiciel. Avec « Charger notre micrologiciel de la puce radio », le panneau écrit notre propre version (avec Bluetooth désactivable) depuis Internet dans la puce radio – uniquement sur pression d'un bouton, puis redémarrage."},  // src/ui/ui_settings.cpp (C6 SOC)
 // clang-format on

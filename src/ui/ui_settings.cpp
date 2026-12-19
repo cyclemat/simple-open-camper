@@ -3370,6 +3370,16 @@ static void c6_file_cb(lv_event_t *) {
   ui_confirm("Funkmodul aus SD-Datei aktualisieren?", "Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.",
              "Aktualisieren", false, [] { c6_start(true); });
 }
+static void c6_soc_cb(lv_event_t *) {
+  ui_confirm("Simple-Open-Camper-Firmware laden?",
+             "Lädt unsere eigene Funkchip-Firmware (mit abschaltbarem Bluetooth) aus dem Internet und schreibt sie in den Funkchip. "
+             "Danach startet das Panel neu. Nur mit Internetverbindung.",
+             "Jetzt laden", false, [] {
+               std::string err;
+               if (!c6_update_soc(err)) ui_toast(err.c_str());
+               else ui_toast("Funkmodul-Update läuft – bitte warten, das Panel startet danach neu.");
+             });
+}
 #endif
 
 static void build_info() {
@@ -3397,13 +3407,15 @@ static void build_info() {
     lv_obj_t *cg = group();
     s_c6_val = ui_row(cg, "Firmware im Funkchip", "", nullptr, nullptr, false);
     C6Info ci = c6_info();
-    if (ci.update || ci.file) {
+    if (ci.ready) {
       lv_obj_t *cr = button_row();
-      if (ci.update) ui_button(cr, ICON_REFRESH, "Funkmodul aktualisieren", true, c6_update_cb, nullptr);
+      ui_button(cr, ICON_REFRESH, "Unsere Funkchip-Firmware laden", true, c6_soc_cb, nullptr);
+      if (ci.update) ui_button(cr, ICON_REFRESH, "Original aktualisieren", false, c6_update_cb, nullptr);
       if (ci.file) ui_button(cr, ICON_REFRESH, "Aus SD-Datei c6.bin", false, c6_file_cb, nullptr);
     }
-    lv_obj_t *ch = ui_label(s_content, "Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, "
-                                       "lädt das Panel die richtige aus dem Internet und schreibt sie selbst – nur auf Knopfdruck, danach Neustart.",
+    lv_obj_t *ch = ui_label(s_content, "Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ "
+                                       "schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – "
+                                       "nur auf Knopfdruck, danach Neustart.",
                             F_SMALL, C_TEXT3);
     lv_label_set_long_mode(ch, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(ch, lv_pct(100));

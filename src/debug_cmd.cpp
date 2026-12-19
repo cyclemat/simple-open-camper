@@ -725,6 +725,10 @@ static void run(const char *cmd) {
     std::string err;
     if (c6_update_start(true, err)) log_printf("Funkchip-Update aus /sd/c6.bin laeuft – Panel startet danach neu.\n");
     else log_printf("Nicht moeglich: %s\n", err.c_str());
+  } else if (!strcmp(cmd, "c6soc")) {
+    std::string err;   // unsere Firmware (BLE-Vorfilter + abschaltbares BT) aus dem GitHub-Release, ohne SD
+    if (c6_update_soc(err)) log_printf("Funkchip-Update: lade unsere c6.bin aus dem Release ... Panel startet danach neu.\n");
+    else log_printf("Funkchip-Update nicht moeglich: %s\n", err.c_str());
   } else if (!strncmp(cmd, "c6filter", 8) && (cmd[8] == 0 || cmd[8] == ' ')) {
     // c6filter | c6filter aus | c6filter an – Bluetooth-Vorfilter im C6 (nur mit eigener C6-Firmware); aus/an gilt
     // bis zum Neustart (zum Vergleichen: kommen ohne Filter mehr Werte an?)
@@ -778,7 +782,7 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
     log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
-               HAS_C6 ? ", c6update (Funkchip aus dem Internet), c6datei (Funkchip aus /sd/c6.bin), c6filter [aus|an]" : "",
+               HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
