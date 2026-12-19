@@ -1,8 +1,8 @@
 // Online-Update des Zigbee-Funkmoduls (ESP32-H2) ueber die Leitung (RX/TX, ohne Reset-Pin).
 // "Combi": ein Knopf hebt BEIDE Programme des Moduls auf ihren eigenen neuesten Stand – jedes aber nur, wenn fuer
 // genau dieses Programm wirklich eine neuere Version vorliegt:
-//   - Zigbee-Programm (ota_0): eigene Versionsreihe (zigbee-h2-coordinator, z. B. 1.1.0)
-//   - BT-Programm   (ota_1): = SOC-Version (h2-bt aus dem Hauptrepo, z. B. 0.2.5x)
+//   - Zigbee-Programm (ota_0): eigene Versionsreihe (zigbee-h2-coordinator, z. B. 1.1.1)
+//   - BT-Programm   (ota_1): eigene Versionsreihe (h2-bt/version.txt, z. B. 1.1.0)
 // Technik ueber Kreuz: erst den BT-Bereich aus dem laufenden Zigbee schreiben, dann in den BT-Bereich booten und von
 // dort den Zigbee-Bereich schreiben (siehe zbd_fw_update in zb_direct.*). Wirkt erst, wenn im Modul beide Programme
 // den Update-Empfaenger haben (zuerst einmal ueber die Komplett-Datei/USB aufspielen).
@@ -31,6 +31,7 @@ H2UpdInfo h2_update_get();
 void h2_update_tick();                 // taeglich pruefen (aus dem main-Loop)
 void h2_update_check_now();            // sofort pruefen (Knopf/serieller Befehl)
 bool h2_update_start(int source, std::string &err);   // source: 0 Internet, 1 SD-Karte
+bool h2_update_force_sd(std::string &err);             // TEST: beide SD-Abbilder erzwungen senden (ohne Versionscheck)
 void h2_update_info_json(std::string &out);
 int h2_update_state();
 
@@ -44,6 +45,10 @@ inline H2UpdInfo h2_update_get() { return {}; }
 inline void h2_update_tick() {}
 inline void h2_update_check_now() {}
 inline bool h2_update_start(int, std::string &err) {
+  err = "Nicht verfügbar";
+  return false;
+}
+inline bool h2_update_force_sd(std::string &err) {
   err = "Nicht verfügbar";
   return false;
 }

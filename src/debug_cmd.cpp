@@ -780,6 +780,11 @@ static void run(const char *cmd) {
     if (!strcmp(a, "check")) {
       h2_update_check_now();
       log_printf("H2-Online-Pruefung angestossen ...\n");
+    } else if (!strcmp(a, "sd force")) {
+      // TEST: beide SD-Abbilder erzwungen senden (ohne Versionscheck) – fuer den Entwicklungstest
+      std::string err;
+      if (h2_update_force_sd(err)) log_printf("H2-TEST: beide SD-Abbilder werden erzwungen gesendet ... (etwa zwei Minuten)\n");
+      else log_printf("H2-Test nicht moeglich: %s\n", err.c_str());
     } else {
       H2UpdInfo hu = h2_update_get();
       log_printf("Zigbee: %s%s, BT: %s%s\n", hu.zb_run.empty() ? "?" : hu.zb_run.c_str(),
@@ -836,7 +841,7 @@ static void run(const char *cmd) {
     log_printf("Panel-Firmware online: panelupd (jetzt aktualisieren), panelupd check (nach neuer Version schauen)\n");
 #endif
 #if WITH_H2_UPDATE
-    log_printf("Funkmodul (H2) online: h2upd (beide Programme aktualisieren), h2upd sd (aus SD-Dateien), h2upd check (pruefen)\n");
+    log_printf("Funkmodul (H2) online: h2upd (beide Programme aktualisieren), h2upd sd (aus SD-Dateien), h2upd check (pruefen), h2upd sd force (TEST: erzwungen aus SD)\n");
 #endif
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
 #if WITH_LIN_SNIFF

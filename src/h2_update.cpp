@@ -32,6 +32,7 @@ static volatile bool s_zb_avail = false, s_bt_avail = false;
 static volatile bool s_chk_run = false, s_upd_run = false;
 static uint32_t s_last_chk = 0;
 static int s_source = 0;
+static volatile bool s_force = false;   // TEST: beide SD-Abbilder erzwungen senden (ohne Versionscheck)
 
 // idx-te Zahl aus "1.1.0" bzw. "0.2.51"; -1 wenn nicht vorhanden.
 static int ver_num(const char *s, int idx) {
@@ -283,7 +284,9 @@ static void upd_task(void *) {
   uint8_t *bt = nullptr, *zb = nullptr;
   size_t bt_size = 0, zb_size = 0;
   std::string msg;
-  bool want_bt = s_bt_avail, want_zb = s_zb_avail;
+  bool force = s_force;   // beim Test-Weg beide erzwingen (ohne Versionscheck); sofort zuruecksetzen
+  s_force = false;
+  bool want_bt = force || s_bt_avail, want_zb = force || s_zb_avail;
   // Erst BT, dann Zigbee (Reihenfolge wie beim Schreiben)
   if (want_bt) {
     s_msg = "BT-Programm wird geladen …";
@@ -381,6 +384,36 @@ bool h2_update_start(int source, std::string &err) {
   if (xTaskCreatePinnedToCore(upd_task, "h2upd", 16384, nullptr, 3, nullptr, 0) != pdPASS) {
     s_state = 3;
     s_upd_run = false;
+    err = "Kein Speicher für den Update-Task";
+    return false;
+  }
+  return true;
+}
+
+// TEST: beide Abbilder von der SD-Karte ERZWUNGEN ueber die Leitung senden – unabhaengig von der Online-Erkennung
+// (fuer den Entwicklungstest des Ueber-Kreuz-Flashs, solange online noch keine neuere Version steht). Nur seriell.
+bool h2_update_force_sd(std::string &err) {
+  if (s_state == 1 || s_upd_run) {
+    err = "Das Update läuft schon";
+    return false;
+  }
+  if (!zbd_present()) {
+    err = "Kein Zigbee-Funkmodul erreichbar";
+    return false;
+  }
+  if (!fs_exists(H2_ZB_SD) || !fs_exists(H2_BT_SD)) {
+    err = "Beide Dateien müssen auf der SD liegen: zigbee-modul-h2.bin + h2-bt-programm.bin";
+    return false;
+  }
+  s_source = 1;
+  s_force = true;
+  s_msg.clear();
+  s_state = 1;
+  s_upd_run = true;
+  if (xTaskCreatePinnedToCore(upd_task, "h2upd", 16384, nullptr, 3, nullptr, 0) != pdPASS) {
+    s_state = 3;
+    s_upd_run = false;
+    s_force = false;
     err = "Kein Speicher für den Update-Task";
     return false;
   }
