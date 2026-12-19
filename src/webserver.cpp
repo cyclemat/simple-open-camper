@@ -84,6 +84,7 @@
 #include "btmod.h"   // Zusatz-Bluetooth-Modul (Stand in GET /api/rs485)
 #include "btmod_update.h"   // Firmware-Update des BT-Moduls ueber die Leitung
 #include "panel_update.h"   // Online-Update der Panel-Firmware selbst
+#include "h2_update.h"       // Online-Update des Zigbee-Funkmoduls (ESP32-H2)
 #if defined(BOARD_P4) && BOARD_P4
 #include "board_p4.h"   // p4_board(): Vorgabe-Pins fuer das externe Bluetooth-Modul (RS485-Seite)
 #endif
@@ -333,6 +334,14 @@ static esp_err_t h_info(httpd_req_t *req) {
     panel_update_info_json(pj);
     JsonDocument pd;
     if (!deserializeJson(pd, pj)) d["pupd"] = pd;
+  }
+#endif
+#if WITH_H2_UPDATE
+  {   // Online-Update des Zigbee-Funkmoduls (H2): Stand beider Programme + ob je ein Update vorliegt
+    std::string hj;
+    h2_update_info_json(hj);
+    JsonDocument hd;
+    if (!deserializeJson(hd, hj)) d["h2upd"] = hd;
   }
 #endif
   d["screen"]["w"] = LCD_H_RES;
@@ -4522,6 +4531,32 @@ static esp_err_t h_panelupd_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_H2_UPDATE
+// POST /api/h2upd {} = Zigbee-Funkmodul (H2) jetzt aktualisieren (beide Programme, jedes nur bei neuerer Version).
+// {"source":1} = aus SD-Dateien statt Internet. {"check":true} = nur sofort pruefen. Stand in /api/info "h2upd".
+static esp_err_t h_h2upd_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 128, len);
+  bool check = false;
+  int source = 0;
+  if (body) {
+    JsonDocument d(&s_ps);
+    if (!deserializeJson(d, body, len)) {
+      check = d["check"] | false;
+      source = d["source"] | 0;
+    }
+    heap_caps_free(body);
+  }
+  if (check) {
+    h2_update_check_now();
+    return send_ok(req);
+  }
+  std::string err;
+  if (!h2_update_start(source, err)) return send_err(req, "409 Conflict", err);
+  return send_ok(req);
+}
+#endif
+
 // ---------------------------------------------------------------- OTA
 static esp_err_t h_ota(httpd_req_t *req) {
   const esp_partition_t *part = esp_ota_get_next_update_partition(nullptr);
@@ -4992,6 +5027,9 @@ void web_start() {
 #endif
 #if WITH_PANEL_UPDATE
   reg("/api/panelupd", HTTP_POST, h_panelupd_post);
+#endif
+#if WITH_H2_UPDATE
+  reg("/api/h2upd", HTTP_POST, h_h2upd_post);
 #endif
   reg("/api/backup", HTTP_GET, h_backup_get);
   reg("/api/backup", HTTP_POST, h_backup_post);

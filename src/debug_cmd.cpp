@@ -47,6 +47,7 @@
 #include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
 #include "btmod_update.h"   // Befehl "btmodupd": Modul-Firmware ueber das Kabel aufspielen
 #include "panel_update.h"   // Befehl "panelupd": Panel-Firmware aus dem Internet aktualisieren
+#include "h2_update.h"       // Befehl "h2upd": Zigbee-Funkmodul (ESP32-H2) ueber das Kabel aktualisieren
 #if defined(BOARD_P4) && BOARD_P4
 // P4: WLAN und Bluetooth laufen im ESP32-C6 (ESP-Hosted). Dessen Firmware laesst sich vom P4 aus aktualisieren:
 // Befehl "c6update" laedt sie von espressif.github.io (WLAN mit Internet noetig) und schreibt sie in den C6.
@@ -772,6 +773,23 @@ static void run(const char *cmd) {
       else log_printf("Panel-Update nicht moeglich: %s\n", err.c_str());
     }
 #endif
+#if WITH_H2_UPDATE
+  } else if (!strncmp(cmd, "h2upd", 5) && (cmd[5] == 0 || cmd[5] == ' ')) {
+    // h2upd | h2upd check | h2upd sd – Zigbee-Funkmodul (H2) ueber das Kabel aktualisieren bzw. nur pruefen
+    const char *a = cmd[5] ? cmd + 6 : "";
+    if (!strcmp(a, "check")) {
+      h2_update_check_now();
+      log_printf("H2-Online-Pruefung angestossen ...\n");
+    } else {
+      H2UpdInfo hu = h2_update_get();
+      log_printf("Zigbee: %s%s, BT: %s%s\n", hu.zb_run.empty() ? "?" : hu.zb_run.c_str(),
+                 hu.zb_avail ? (" -> " + hu.zb_new).c_str() : "", hu.bt_run.empty() ? "?" : hu.bt_run.c_str(),
+                 hu.bt_avail ? (" -> " + hu.bt_new).c_str() : "");
+      std::string err;
+      if (h2_update_start(!strcmp(a, "sd") ? 1 : 0, err)) log_printf("H2-Update laeuft ... (etwa zwei Minuten)\n");
+      else log_printf("H2-Update nicht moeglich: %s\n", err.c_str());
+    }
+#endif
 #if WITH_ZB_DIRECT
   } else if (!strncmp(cmd, "zb", 2) && (cmd[2] == 0 || cmd[2] == ' ')) {
     zbd_debug(cmd + 2);   // zb | zb list | zb permit [s] | zb refresh | zb trace | zb diag | zb raw {"c":…}
@@ -816,6 +834,9 @@ static void run(const char *cmd) {
 #endif
 #if WITH_PANEL_UPDATE
     log_printf("Panel-Firmware online: panelupd (jetzt aktualisieren), panelupd check (nach neuer Version schauen)\n");
+#endif
+#if WITH_H2_UPDATE
+    log_printf("Funkmodul (H2) online: h2upd (beide Programme aktualisieren), h2upd sd (aus SD-Dateien), h2upd check (pruefen)\n");
 #endif
     if (WITH_TRUMA_INETBOX) log_printf("Truma iNet Box: inetbox (alle Werte der Box roh)\n");
 #if WITH_LIN_SNIFF

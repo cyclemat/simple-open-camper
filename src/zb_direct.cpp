@@ -16,6 +16,7 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "mbedtls/md5.h"   // Pruefsumme des H2-Abbilds (zusaetzlich zur Bildpruefung im Modul)
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
 #include "btmod.h"
 #include "rules.h"
@@ -65,6 +66,8 @@ std::vector<ZDev> s_devs;
 std::deque<std::string> s_log;   // letzte Meldungen des Moduls
 uint32_t s_seen_ms = 0;          // letzte Nachricht vom Modul
 std::string s_fw, s_coord;
+std::string s_btver;             // Version des Bluetooth-Programms (ota_1) laut Modul
+volatile bool s_fwbusy = false;  // laeuft gerade ein H2-Firmware-Update? -> rx_task pausiert, write_line schweigt
 bool s_ready = false;
 uint16_t s_pan = 0;
 uint8_t s_ch = 0;
@@ -106,6 +109,7 @@ ZDev &get(const std::string &ieee) {
 }
 
 void write_line(const std::string &s) {
+  if (s_fwbusy) return;   // waehrend eines Firmware-Updates gehoert die Leitung dem Update
   uart_write_bytes(ZBD_UART, s.data(), s.size());
   uart_write_bytes(ZBD_UART, "\n", 1);
 }
@@ -140,6 +144,7 @@ void on_line(const char *line) {
         ask_devices = true;
       }
       if (j["fw"].is<const char *>()) s_fw = j["fw"].as<const char *>();
+      if (j["btver"].is<const char *>()) s_btver = j["btver"].as<const char *>();
       if (t == "info") {
         bool was = s_ready;
         s_ready = j["ready"] | false;
@@ -325,6 +330,11 @@ void rx_task(void *) {
   uint8_t tmp[128];
   uint32_t last_info = 0;
   for (;;) {
+    if (s_fwbusy) {   // Firmware-Update laeuft: Leitung ruhen lassen, nichts einlesen
+      n = 0;
+      vTaskDelay(pdMS_TO_TICKS(50));
+      continue;
+    }
     int got = uart_read_bytes(ZBD_UART, tmp, sizeof(tmp), pdMS_TO_TICKS(200));
     for (int i = 0; i < got; i++) {
       char c = (char)tmp[i];
@@ -547,6 +557,7 @@ ZbdInfo zbd_info() {
   Lock l;
   i.ready = s_ready;
   i.fw = s_fw;
+  i.btver = s_btver;
   i.coord = s_coord;
   i.pan = s_pan;
   i.ch = s_ch;
@@ -1033,6 +1044,168 @@ void zbd_debug(const char *args) {
   log_printf("%s\n", s.c_str());
 }
 
+// ---------------------------------------------------------------- H2-Firmware-Update ueber die Leitung (RX/TX)
+// "Combi"-Update ueber Kreuz: der ESP32 kann nur den NICHT laufenden Programmbereich schreiben. Darum erst den
+// BT-Bereich (ota_1) aus dem laufenden Zigbee schreiben, dann in den (frisch geschriebenen) BT-Bereich booten und von
+// dort den Zigbee-Bereich (ota_0) schreiben, zurueck. Jedes Abbild wird vom Modul vor dem Umschalten geprueft -> der
+// jeweils andere, gepruefte Bereich bleibt lauffaehig (brick-sicher). Protokoll auf derselben JSON-Zeilen-Leitung:
+//   Panel -> Modul:  {"c":"fwupd","slot":"bt"|"zigbee","size":N,"md5":"hex32"}   dann N Rohbytes
+//   Modul -> Panel:  {"t":"fwrdy"}            (Bereich geoeffnet, Rohbytes jetzt schicken)
+//                    {"t":"fwok"}             (geschrieben + geprueft)
+//                    {"t":"fwerr","e":"..."}  (Fehler mit Text)
+//                    {"t":"fwwait"}           (BT-Programm nach Neustart: wartet auf das Zigbee-Abbild)
+// slot == laufendes Programm -> es kann sich nicht selbst schreiben: das Zigbee-Programm bootet dann nur in den
+// BT-Bereich ("prepare"), das eigentliche Schreiben uebernimmt das BT-Programm nach dem Neustart.
+
+bool zbd_fw_busy() { return s_fwbusy; }
+
+static std::string fw_md5_hex(const uint8_t *img, size_t size) {
+  uint8_t h[16];
+  mbedtls_md5(img, size, h);
+  static const char *x = "0123456789abcdef";
+  std::string s;
+  for (int i = 0; i < 16; i++) {
+    s += x[h[i] >> 4];
+    s += x[h[i] & 0xF];
+  }
+  return s;
+}
+
+// Eine JSON-Zeile direkt von der Leitung lesen (rx_task pausiert waehrend des Updates). "" = Zeitueberschreitung.
+static std::string fw_read_line(uint32_t timeout_ms) {
+  std::string line;
+  uint32_t t0 = millis();
+  for (;;) {
+    uint8_t b;
+    int k = uart_read_bytes(ZBD_UART, &b, 1, pdMS_TO_TICKS(50));
+    if (k == 1) {
+      if (b == '\n' || b == '\r') {
+        if (!line.empty()) return line;
+      } else if (line.size() < ZB_LINK_MAX_LINE) {
+        line += (char)b;
+      }
+    } else if (millis() - t0 > timeout_ms) {
+      return line;
+    }
+  }
+}
+
+static void fw_write_line(const std::string &s) {
+  uart_write_bytes(ZBD_UART, s.data(), s.size());
+  uart_write_bytes(ZBD_UART, "\n", 1);
+  uart_wait_tx_done(ZBD_UART, pdMS_TO_TICKS(500));
+}
+
+// Ein Abbild in einen Programmbereich des Moduls streamen (Handshake, Rohbytes, Ergebnis). "" = Erfolg.
+static std::string fw_stream(const char *slot, const uint8_t *img, size_t size,
+                             void (*progress)(int, const char *), const char *stage) {
+  uart_flush_input(ZBD_UART);
+  std::string md5 = fw_md5_hex(img, size);
+  fw_write_line(std::string("{\"c\":\"fwupd\",\"slot\":\"") + slot + "\",\"size\":" + std::to_string(size) +
+                ",\"md5\":\"" + md5 + "\"}");
+  // auf "bereit" warten (Modul oeffnet erst den Programmbereich)
+  for (uint32_t t0 = millis();;) {
+    std::string l = fw_read_line(6000);
+    if (l.empty()) return tr("Modul meldet sich nicht im Update-Modus");
+    JsonDocument j;
+    if (!deserializeJson(j, l)) {
+      std::string t = j["t"] | "";
+      if (t == "fwrdy") break;
+      if (t == "fwerr") return std::string(tr("Modul: ")) + (const char *)(j["e"] | "Fehler");
+      if (t == "err")   // altes Modul ohne Update-Empfaenger: kennt den Befehl "fwupd" nicht
+        return tr("Modul-Firmware ist zu alt für das Update (erst Komplett-Datei aufspielen)");
+    }
+    if (millis() - t0 > 8000) return tr("Modul ist nicht bereit für das Update");
+  }
+  // Rohbytes streamen
+  size_t sent = 0;
+  int last_pct = -1;
+  while (sent < size) {
+    size_t chunk = size - sent > 1024 ? 1024 : size - sent;
+    int w = uart_write_bytes(ZBD_UART, (const char *)img + sent, chunk);
+    if (w < 0) return tr("Übertragung abgebrochen");
+    sent += (size_t)w;
+    if ((sent & 8191) < 1024) uart_wait_tx_done(ZBD_UART, pdMS_TO_TICKS(2000));
+    if (progress) {
+      int pct = (int)(sent * 100 / size);
+      if (pct != last_pct) {
+        progress(pct, stage);
+        last_pct = pct;
+      }
+    }
+  }
+  uart_wait_tx_done(ZBD_UART, pdMS_TO_TICKS(3000));
+  // auf Ergebnis warten (Modul prueft Abbild + MD5 -> kann einige Sekunden dauern)
+  std::string l = fw_read_line(30000);
+  if (l.empty()) return tr("Keine Bestätigung vom Modul");
+  JsonDocument j;
+  if (deserializeJson(j, l)) return tr("Modul antwortet nicht verständlich");
+  std::string t = j["t"] | "";
+  if (t == "fwok") return "";
+  if (t == "fwerr") return std::string(tr("Modul: ")) + (const char *)(j["e"] | "Fehler");
+  return tr("Unerwartete Antwort vom Modul");
+}
+
+std::string zbd_fw_update(const uint8_t *bt_img, size_t bt_size, const uint8_t *zb_img, size_t zb_size,
+                          void (*progress)(int, const char *)) {
+  if (!s_started) return tr("Zigbee-Funkmodul ist nicht aktiv");
+  if (s_fwbusy) return tr("Ein Update läuft bereits");
+  if ((!bt_img || !bt_size) && (!zb_img || !zb_size)) return tr("Nichts zu aktualisieren");
+  s_fwbusy = true;
+  vTaskDelay(pdMS_TO_TICKS(300));   // rx_task die Leitung freigeben lassen
+  uart_flush_input(ZBD_UART);
+  std::string err;
+  do {
+    // Schritt A: BT-Bereich (ota_1) aus dem laufenden Zigbee schreiben (Zigbee bleibt dabei online)
+    if (bt_img && bt_size) {
+      err = fw_stream("bt", bt_img, bt_size, progress, tr("BT-Programm"));
+      if (!err.empty()) break;
+    }
+    // Schritt B: Zigbee-Bereich (ota_0) ueber den Umweg BT-Programm schreiben
+    if (zb_img && zb_size) {
+      // laufendes Zigbee kann sich nicht selbst schreiben -> in den BT-Bereich booten ("prepare")
+      fw_write_line("{\"c\":\"fwupd\",\"slot\":\"zigbee\"}");
+      // nach dem Neustart meldet sich das BT-Programm mit "fwwait"
+      bool waited = false;
+      for (uint32_t t0 = millis(); millis() - t0 < 40000;) {
+        std::string l = fw_read_line(2000);
+        if (l.empty()) continue;
+        JsonDocument j;
+        if (deserializeJson(j, l)) continue;
+        std::string t = j["t"] | "";
+        if (t == "fwwait") {
+          waited = true;
+          break;
+        }
+        if (t == "fwerr") {
+          err = std::string(tr("Modul: ")) + (const char *)(j["e"] | "Fehler");
+          break;
+        }
+      }
+      if (!err.empty()) break;
+      if (!waited) {
+        err = tr("Das Modul ist nicht in den Update-Modus gewechselt");
+        break;
+      }
+      // jetzt das Zigbee-Abbild an das BT-Programm streamen -> es schreibt ota_0
+      err = fw_stream("zigbee", zb_img, zb_size, progress, tr("Zigbee-Programm"));
+      if (!err.empty()) break;
+      // BT-Programm schaltet zurueck auf Zigbee und startet neu -> auf das Zigbee-Programm warten
+      for (uint32_t t0 = millis(); millis() - t0 < 40000;) {
+        std::string l = fw_read_line(2000);
+        if (l.empty()) continue;
+        JsonDocument j;
+        if (deserializeJson(j, l)) continue;
+        std::string t = j["t"] | "";
+        if (t == "hello" || t == "info") break;
+      }
+    }
+  } while (0);
+  uart_flush_input(ZBD_UART);
+  s_fwbusy = false;   // rx_task laeuft weiter und holt sich frische "info"
+  return err;
+}
+
 #include "zb_points.inc"   // alle Werte als Punkte, Bedienfenster fuer Rollo/Thermostat/Schloss/Luefter
 
 #else   // ohne WITH_ZB_DIRECT: leere Funktionen
@@ -1055,6 +1228,10 @@ uint32_t zbd_structure_sig() { return 0; }
 void zbd_remove(const std::string &) {}
 void zbd_rename(const std::string &, const std::string &) {}
 void zbd_reset_network() {}
+bool zbd_fw_busy() { return false; }
+std::string zbd_fw_update(const uint8_t *, size_t, const uint8_t *, size_t, void (*)(int, const char *)) {
+  return "Zigbee-Funkmodul ist auf diesem Panel nicht verfügbar";
+}
 void zbd_config_open(const std::string &) {}
 bool zbd_config_get(std::vector<ZbdCfgItem> &) { return false; }
 void zbd_config_close() {}

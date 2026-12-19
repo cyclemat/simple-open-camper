@@ -6722,6 +6722,9 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
         ${info.pupd ? `<h3 style="font-size:13px;margin:18px 0 8px">Panel-Firmware (online)</h3>
         <p class="hint" style="margin-top:0">Das Panel sucht einmal am Tag nach einer neuen Firmware und aktualisiert sich auf Knopfdruck direkt aus dem Internet – die Einstellungen bleiben erhalten.${info.pupd.avail ? ` <b style="color:var(--signal)">Update verfügbar: ${esc(info.pupd.online)}</b>` : info.pupd.online ? ` Aktuell (${esc(info.fw || '')}).` : ''}${info.pupd.state === 1 ? ` <b style="color:var(--signal)">${esc(info.pupd.msg || 'Update läuft …')}</b>` : info.pupd.state === 3 ? ` <span style="color:var(--danger)">${esc(info.pupd.msg)}</span>` : ''}</p>
         <div class="row" style="flex-wrap:wrap"><button class="btn small ${info.pupd.avail ? 'primary' : ''}" id="bPanelUpd" ${info.pupd.state === 1 ? 'disabled' : ''}>${icon('refresh', 16)}Aus dem Internet aktualisieren</button></div>` : ''}
+        ${info.h2upd ? `<h3 style="font-size:13px;margin:18px 0 8px">Funkmodul ESP32-H2 (online)</h3>
+        <p class="hint" style="margin-top:0">Beide Programme des Zigbee-Funkmoduls werden über das Kabel aktualisiert – jedes nur, wenn es eine neuere Version gibt. Zigbee: ${esc(info.h2upd.zb_run || '?')}${info.h2upd.zb_avail ? ` → <b style="color:var(--signal)">${esc(info.h2upd.zb_new)}</b>` : ''} · BT: ${esc(info.h2upd.bt_run || '?')}${info.h2upd.bt_avail ? ` → <b style="color:var(--signal)">${esc(info.h2upd.bt_new)}</b>` : ''}.${info.h2upd.state === 1 ? ` <b style="color:var(--signal)">${esc(info.h2upd.msg || 'Update läuft …')}</b>` : info.h2upd.state === 3 ? ` <span style="color:var(--danger)">${esc(info.h2upd.msg)}</span>` : ''}</p>
+        <div class="row" style="flex-wrap:wrap"><button class="btn small ${info.h2upd.avail ? 'primary' : ''}" id="bH2Upd" ${info.h2upd.state === 1 || !info.h2upd.avail ? 'disabled' : ''}>${icon('refresh', 16)}Funkmodul aktualisieren</button></div>` : ''}
         <h3 style="font-size:13px;margin:18px 0 8px">Firmware aktualisieren</h3>
         <label class="field"><span>Datei firmware.bin aus .pio/build/waveshare-7b/</span><input type="file" id="otaFile" accept=".bin"></label>
         <div class="progress" id="otaProg" hidden><span></span></div>
@@ -6845,6 +6848,11 @@ ${info && info.ledring ? `<h3 style="font-size:13px;margin:16px 0 8px">LED-Ring<
     if (e.target.closest('#bPanelUpd')) {
       confirmDlg('Panel-Firmware aktualisieren?', 'Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Die Einstellungen bleiben erhalten.', 'Aktualisieren')
         .then(ok => { if (ok && !S.demo) post('/api/panelupd', {}).then(() => toast('Panel-Update läuft – das Panel startet danach neu.')).catch(er => toast(er.message, 'error')); });
+      return;
+    }
+    if (e.target.closest('#bH2Upd')) {
+      confirmDlg('Funkmodul aktualisieren?', 'Spielt die neueste Firmware des Zigbee-Funkmoduls über das Kabel ein (beide Programme, etwa zwei Minuten). Zigbee ist dabei kurz unterbrochen; das Panel läuft weiter. Nur mit Internetverbindung.', 'Aktualisieren')
+        .then(ok => { if (ok && !S.demo) post('/api/h2upd', {}).then(() => toast('Funkmodul-Update läuft – bitte warten (etwa zwei Minuten).')).catch(er => toast(er.message, 'error')); });
       return;
     }
     if (e.target.closest('#bBoard')) {

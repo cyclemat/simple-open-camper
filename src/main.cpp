@@ -15,6 +15,7 @@
 #include "layout.h"
 #include "net.h"
 #include "panel_update.h"
+#include "h2_update.h"
 #include "settings.h"
 #include "ui/ui.h"
 #include "web_server.h"
@@ -353,6 +354,7 @@ void loop() {
     panelsat_time_tick();   // Uhrzeit an die Satelliten (alle 5 min bzw. bei neuem Satelliten)
     panelsat_hb_tick();     // Lebenszeichen: Satelliten folgen dem Panel ins selbe WLAN (nur mit Ausweich-WLAN)
     panel_update_tick();    // Online-Update: einmal am Tag nach einer neuen Panel-Firmware schauen (nur Pruefung)
+    h2_update_tick();       // einmal am Tag nach neuer Zigbee-Funkmodul-Firmware (H2) schauen (nur Pruefung)
     static bool brk = false;   // eingebauter Broker: einmal nach dem Start einschalten (wenn gewuenscht)
     if (!brk && millis() > 3000) {
       brk = true;

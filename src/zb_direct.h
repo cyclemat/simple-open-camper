@@ -38,6 +38,7 @@ void zbd_debug(const char *args);                  // serieller Befehl "zb …"
 struct ZbdInfo {
   bool started = false, present = false, ready = false;
   std::string fw, coord;
+  std::string btver;   // Version des Bluetooth-Programms (ota_1) laut Modul, "" = keins/alt
   uint16_t pan = 0;
   uint8_t ch = 0;
   int open = 0;   // Anlernen offen: Restsekunden
@@ -70,6 +71,16 @@ void zbd_config_close();
 bool zbd_set(const std::string &ieee, const std::string &json_values);   // {"name":wert,…}
 std::vector<std::pair<std::string, std::string>> zbd_values(const std::string &ieee);   // Name -> Wert (Text)
 void zbd_reset_network();                          // neues Netz (alle Geraete neu anlernen!)
+
+// H2-Firmware-Update ueber die Leitung (RX/TX, ohne Reset-Pin) – "Combi": beide Programme (Zigbee ota_0, BT ota_1)
+// nacheinander ueber Kreuz schreiben. Nur aufrufen, wenn das Modul die neue Update-Firmware hat (sonst "fw"-Fehler).
+// Vorgehen: erst BT-Bereich aus dem laufenden Zigbee schreiben, dann in den BT-Bereich booten und von dort den
+// Zigbee-Bereich schreiben, zurueck. Ein Abbild = nullptr -> dieser Bereich bleibt (schon aktuell).
+// progress(pct, stage): Fortschritt 0..100 je Abschnitt; stage = kurzer Text ("BT-Programm"/"Zigbee-Programm").
+// Rueckgabe "" = Erfolg, sonst eine deutsche Fehlermeldung. Laeuft lange (~1 min) -> nur aus einem eigenen Task.
+std::string zbd_fw_update(const uint8_t *bt_img, size_t bt_size, const uint8_t *zb_img, size_t zb_size,
+                          void (*progress)(int pct, const char *stage));
+bool zbd_fw_busy();   // true waehrend eines laufenden H2-Updates (rx_task pausiert)
 
 // Schaltbare Kanaele (Lampen, Steckdosen, Relais) wie Zigbee2MQTT-Geraete: Schluessel "zb:<ieee>" bzw. "zb:<ieee>#l2".
 // z2m.cpp reicht z2m_get/z2m_all/z2m_toggle … fuer diese Schluessel hierher weiter (wie bei Shelly/WLED) – damit gibt

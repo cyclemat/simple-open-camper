@@ -6,6 +6,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.51 – in Arbeit
 
 **Neu**
+- **Zigbee-Funkmodul (ESP32-H2) per Knopfdruck aktualisieren (nur P4)** *(Beta)*: Das Zigbee-Funkmodul am P4 trägt zwei
+  Programme – das Zigbee-Programm und (umschaltbar) ein Bluetooth-Funkteil. Beide lassen sich jetzt direkt vom Panel
+  über das Kabel (RX/TX, ohne Reset-Pin) aktualisieren. Unter Einstellungen → Info → Funkmodul (ESP32-H2) und im
+  Webeditor unter Info stehen beide Versionen; einmal am Tag wird (nur online) nach neuer Firmware geschaut. Der Knopf
+  **„Funkmodul aktualisieren“** bringt **beide Programme in einem Rutsch** auf ihren neuesten Stand – jedes aber nur,
+  wenn es dafür wirklich eine neuere Version gibt. Technisch läuft das über Kreuz: erst wird aus dem laufenden Zigbee
+  das Bluetooth-Programm geschrieben, dann bootet das Modul kurz ins Bluetooth-Programm und schreibt von dort das
+  Zigbee-Programm, danach zurück – jedes Abbild wird vorher geprüft, der jeweils andere Bereich bleibt lauffähig.
+  Zigbee ist dabei etwa zwei Minuten unterbrochen, das Panel läuft weiter. Seriell: `h2upd`, `h2upd sd`, `h2upd check`.
+  Wirkt erst, wenn das Modul einmal die neue Komplett-Datei mit dem Update-Empfänger bekommen hat (sonst meldet es
+  „Firmware zu alt“).
 - **Eigene Funkchip-Firmware per Knopfdruck laden (nur P4)** *(Beta)*: Das CrowPanel P4 funkt WLAN und Bluetooth über
   einen eigenen ESP32-C6-Funkchip. Unter Einstellungen → Info → Funkmodul (und im Webeditor unter Info) gibt es jetzt
   den Knopf **„Unsere Funkchip-Firmware laden“**: das Panel lädt unsere eigene C6-Firmware (mit abschaltbarem Bluetooth

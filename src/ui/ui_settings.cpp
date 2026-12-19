@@ -4,6 +4,7 @@
 #include "../btmod.h"
 #include "../btmod_update.h"
 #include "../panel_update.h"
+#include "../h2_update.h"
 #include "../i18n/i18n.h"
 #include "theme.h"
 #include "../app_config.h"
@@ -3415,6 +3416,19 @@ static void btmod_upd_sd_cb(lv_event_t *) {
              "Aktualisieren", false, [] { btmod_upd_start(1); });
 }
 #endif
+#if WITH_H2_UPDATE
+// Online-Update des Zigbee-Funkmoduls (H2): beide Programme ueber Kreuz, jedes nur bei neuerer Version.
+static void h2_upd_cb(lv_event_t *) {
+  ui_confirm("Funkmodul aktualisieren?",
+             "Spielt die neueste Firmware des Zigbee-Funkmoduls über das Kabel ein (beide Programme, etwa zwei Minuten). "
+             "Zigbee ist dabei kurz unterbrochen; das Panel läuft weiter. Nur mit Internetverbindung.",
+             "Aktualisieren", false, [] {
+               std::string err;
+               if (!h2_update_start(0, err)) ui_toast(err.c_str());
+               else ui_toast("Funkmodul-Update läuft – bitte warten (etwa zwei Minuten).");
+             });
+}
+#endif
 
 static void build_info() {
   heading("Info", nullptr);
@@ -3472,6 +3486,35 @@ static void build_info() {
                             F_SMALL, C_TEXT3);
     lv_label_set_long_mode(ch, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(ch, lv_pct(100));
+  }
+#endif
+#if WITH_H2_UPDATE
+  if (zbd_enabled()) {   // Zigbee-Funkmodul (ESP32-H2) am Kabel: Firmware-Update beider Programme
+    subheading("Funkmodul (ESP32-H2)");
+    H2UpdInfo hu = h2_update_get();
+    std::string zb = tr("Zigbee-Programm") + std::string(": ") +
+                     (hu.zb_run.empty() ? std::string(tr("unbekannt")) : hu.zb_run) +
+                     (hu.zb_avail ? std::string("  →  ") + hu.zb_new + " " + tr("(neu)") : "");
+    std::string bt = tr("BT-Programm") + std::string(": ") +
+                     (hu.bt_run.empty() ? std::string(tr("unbekannt")) : hu.bt_run) +
+                     (hu.bt_avail ? std::string("  →  ") + hu.bt_new + " " + tr("(neu)") : "");
+    ui_row(group(), "Zigbee-Programm", zb.c_str(), nullptr, nullptr, false);
+    ui_row(group(), "BT-Programm", bt.c_str(), nullptr, nullptr, false);
+    std::string line;
+    if (hu.state == 1) line = std::string(tr("Update läuft …")) + (hu.msg.empty() ? "" : " " + hu.msg);
+    else if (hu.avail) line = tr("Update verfügbar");
+    else if (!hu.zb_run.empty()) line = tr("Aktuell");
+    else line = tr("Noch nicht geprüft");
+    ui_row(group(), "Online-Update", line.c_str(), nullptr, nullptr, false);
+    lv_obj_t *hr = button_row();
+    ui_button(hr, ICON_REFRESH, "Funkmodul aktualisieren", hu.avail, h2_upd_cb, nullptr);
+    lv_obj_t *hh = ui_label(s_content,
+                            "Das Panel sucht einmal am Tag nach neuer Firmware für das Zigbee-Funkmodul. Beim Aktualisieren "
+                            "werden beide Programme des Moduls (Zigbee und das Bluetooth-Funkteil) über das Kabel auf ihren "
+                            "neuesten Stand gebracht – jedes aber nur, wenn es wirklich eine neuere Version gibt.",
+                            F_SMALL, C_TEXT3);
+    lv_label_set_long_mode(hh, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(hh, lv_pct(100));
   }
 #endif
 #if WITH_BTMOD_HCI
