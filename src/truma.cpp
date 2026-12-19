@@ -24,6 +24,7 @@ __attribute__((weak)) bool web_busy() { return false; }
 __attribute__((weak)) bool bt_panel_off() { return false; }
 #include "sat_proto.h"
 #include "c6_filter.h"   // P4: Bluetooth-Vorfilter im Funkchip (eigene C6-Firmware)
+#include "dbglog.h"      // Debug-Log (dbglog_on): Diagnose nur wenn eingeschaltet
 #include "btmod.h"       // externes BT-Modul am Kabel (Bluetooth am Panel aus)
 
 #include <Arduino.h>
@@ -466,6 +467,26 @@ __attribute__((weak)) void satpair_connect_now() {}
 
 static void wl_note(const NimBLEAdvertisedDevice *dev);   // Whitelist: Adresstyp eingerichteter Geraete lernen (unten)
 
+// Sucht die Rotarex-DIMES-Dienst-UUID (2b67836a-…) direkt im Roh-Werbepaket. Robuster als isAdvertisingService:
+// manche Bluetooth-Stacks bzw. der Weg ueber den C6-Funkchip (P4) melden eine 128-Bit-UUID nicht als "Service".
+// RTX_LE = dieselbe UUID in der Reihenfolge, wie sie im Werbepaket steht (little endian).
+static bool adv_has_rtx_uuid(const NimBLEAdvertisedDevice *dev) {
+  static const uint8_t RTX_LE[16] = {0xE8, 0xBD, 0xE1, 0x05, 0x1B, 0x38, 0xBF, 0xA1,
+                                     0xDA, 0x45, 0x3D, 0x18, 0x6A, 0x83, 0x67, 0x2B};
+  const std::vector<uint8_t> &pl = dev->getPayload();
+  size_t i = 0;
+  while (i + 1 < pl.size()) {
+    uint8_t len = pl[i];
+    if (len == 0 || i + 1 + len > pl.size()) break;
+    uint8_t type = pl[i + 1];
+    if ((type == 0x06 || type == 0x07) && len >= 17)          // (un)vollstaendige Liste 128-Bit-Dienste
+      for (size_t o = i + 2; o + 16 <= i + 1 + (size_t)len; o += 16)
+        if (memcmp(&pl[o], RTX_LE, 16) == 0) return true;
+    i += len + 1;
+  }
+  return false;
+}
+
 class ScanCB : public NimBLEScanCallbacks {
  public:   // auch fuer Pakete vom externen BT-Modul (btmod_tick)
   void onResult(const NimBLEAdvertisedDevice *dev) override {
@@ -515,9 +536,17 @@ class ScanCB : public NimBLEScanCallbacks {
         }
         return;
       }
-      // Rotarex DIMES wirbt mit Company-ID 0xFFFF (mehrdeutig) – nur mit seiner Dienst-UUID eindeutig
+      // Rotarex DIMES wirbt mit Company-ID 0xFFFF (mehrdeutig) – nur mit seiner Dienst-UUID eindeutig.
+      // isAdvertisingService reicht nicht ueberall (C6-Weg) -> zusaetzlich die UUID im Roh-Werbepaket suchen.
       static const NimBLEUUID RTX_UUID("2b67836a-183d-45da-a1bf-381b05e1bde8");
-      bool rtx = mid == 0xFFFF && dev->isAdvertisingService(RTX_UUID);
+      bool rtx = false;
+      if (mid == 0xFFFF) {
+        bool svc = dev->isAdvertisingService(RTX_UUID), raw = adv_has_rtx_uuid(dev);
+        rtx = svc || raw;
+        if (dbglog_on())
+          log_w("BLE 0xFFFF %s: Rotarex %s (Service %d, Roh %d, %u Byte)", mac.c_str(),
+                rtx ? "erkannt" : "nicht erkannt", svc ? 1 : 0, raw ? 1 : 0, (unsigned)md.size());
+      }
       if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : std::string(), rtx)) return;
       truma = mid == MANUFACTURER_ID;
     }

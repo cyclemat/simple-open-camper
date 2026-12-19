@@ -3,6 +3,14 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.51 – in Arbeit
+
+**Behoben**
+- **Rotarex DIMES (Gasflaschen-Füllstand) wurde nicht gefunden** *(Beta)*: Die Erkennung hing allein daran, dass der
+  Bluetooth-Stack die 128-Bit-Dienst-UUID als „Dienst“ meldet – auf manchen Panels (P4 über den C6-Funkchip) kam das
+  nicht durch. Jetzt wird die Kennung zusätzlich direkt im Werbepaket gesucht. Im Debug-Log steht zu jedem Gerät mit
+  Hersteller-ID 0xFFFF, ob die Rotarex-Kennung erkannt wurde (zur Fehlersuche).
+
 ## 0.2.50 – 2026-12-18
 
 **Neu**
