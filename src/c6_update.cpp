@@ -108,8 +108,10 @@ bool c6_update_file(const char *path, std::string &msg) {
   return ok;
 }
 
-// Abbild per HTTPS laden (unser GitHub-Release) und in Haeppchen in den Funkchip schreiben – ohne SD-Karte, nichts wird
-// am Stueck im Speicher gehalten. TLS gegen das CA-Bundle; GitHub leitet auf den Objektspeicher um (302) -> von Hand folgen.
+// Abbild per HTTPS laden (unser GitHub-Release) und in den Funkchip schreiben – ohne SD-Karte. WICHTIG: erst die GANZE
+// Datei ins PSRAM laden und die Verbindung schliessen, DANN in den C6 schreiben. Download (WLAN) und C6-OTA laufen beide
+// ueber dieselbe SDIO-Leitung zum C6; gleichzeitig behindern sie sich und das Schreiben scheitert. Getrennt = robust.
+// TLS gegen das CA-Bundle; GitHub leitet auf den Objektspeicher um (302) -> von Hand folgen.
 static bool c6_update_url(const char *url, std::string &msg) {
   if (!hostedIsInitialized()) {
     msg = "Funkchip nicht bereit";
@@ -128,7 +130,10 @@ static bool c6_update_url(const char *url, std::string &msg) {
     msg = "kein Speicher";
     return false;
   }
+  uint8_t *img = nullptr;   // ganzes Abbild im PSRAM
+  int64_t len = 0;
   bool ok = false;
+  // ---- 1) Ganze Datei ins PSRAM laden (waehrenddessen wird NICHT in den C6 geschrieben) ----
   do {
     if (esp_http_client_open(c, 0) != ESP_OK) {
       msg = "keine Verbindung (Internet?)";
@@ -150,47 +155,57 @@ static bool c6_update_url(const char *url, std::string &msg) {
       if (msg.empty()) msg = "Server meldet " + std::to_string(st) + " (Release vorhanden?)";
       break;
     }
-    int64_t len = esp_http_client_get_content_length(c);
+    len = esp_http_client_get_content_length(c);
     if (len < 16 || len > 4 * 1024 * 1024) {
       msg = "unerwartete Dateigroesse";
       break;
     }
-    uint8_t *buf = (uint8_t *)heap_caps_malloc(2048, MALLOC_CAP_SPIRAM);
-    if (!buf) buf = (uint8_t *)malloc(2048);
-    if (!buf) {
-      msg = "kein Speicher";
+    img = (uint8_t *)heap_caps_malloc(len, MALLOC_CAP_SPIRAM);
+    if (!img) {
+      msg = "zu wenig PSRAM fuer die Firmware";
       break;
     }
-    // Ersten Block lesen und Abbild-Kopf pruefen (0xE9, Chip-Kennung 13 = ESP32-C6), BEVOR der OTA-Vorgang beginnt
-    int first = esp_http_client_read(c, (char *)buf, 2048);
-    if (first < 16 || buf[0] != 0xE9 || (buf[12] | buf[13] << 8) != 13) {
-      msg = "geladene Datei ist keine ESP32-C6-Firmware";
-      free(buf);
-      break;
-    }
-    log_i("Funkchip-Update aus %s (%lld Byte)", url, (long long)len);
-    ok = hostedBeginUpdate() && hostedWriteUpdate(buf, first);
-    int64_t done = first;
-    while (ok) {
-      int k = esp_http_client_read(c, (char *)buf, 2048);
+    int64_t got = 0;
+    while (got < len) {
+      int want = (int)((len - got > 4096) ? 4096 : (len - got));
+      int k = esp_http_client_read(c, (char *)img + got, want);
       if (k < 0) {
-        ok = false;
+        msg = "Download abgebrochen";
         break;
       }
-      if (k == 0) break;
-      ok = hostedWriteUpdate(buf, k);
-      done += k;
+      if (k == 0) break;   // EOF
+      got += k;
     }
-    free(buf);
-    if (ok && done != len) {
-      ok = false;
-      msg = "unvollstaendig geladen";
+    if (got != len) {
+      if (msg.empty()) msg = "unvollstaendig geladen";
+      break;
     }
-    ok = ok && hostedEndUpdate() && hostedActivateUpdate();
-    if (!ok && msg.empty()) msg = "Schreiben in den Funkchip fehlgeschlagen";
+    // Abbild-Kopf pruefen (0xE9, Chip-Kennung 13 = ESP32-C6)
+    if (img[0] != 0xE9 || (img[12] | img[13] << 8) != 13) {
+      msg = "geladene Datei ist keine ESP32-C6-Firmware";
+      break;
+    }
+    ok = true;
   } while (0);
+  // Download-Verbindung IMMER schliessen, bevor in den C6 geschrieben wird (keine Funk-Konkurrenz)
   esp_http_client_close(c);
   esp_http_client_cleanup(c);
+  if (!ok) {
+    if (img) heap_caps_free(img);
+    return false;
+  }
+  // ---- 2) Jetzt aus dem PSRAM in den C6 schreiben (kein Netzwerkverkehr nebenher) ----
+  log_i("Funkchip-Update: %lld Byte geladen, schreibe in den C6 ...", (long long)len);
+  ok = hostedBeginUpdate();
+  int64_t done = 0;
+  while (ok && done < len) {
+    size_t n = (size_t)((len - done > 2048) ? 2048 : (len - done));
+    ok = hostedWriteUpdate(img + done, n);
+    done += n;
+  }
+  heap_caps_free(img);
+  ok = ok && done == len && hostedEndUpdate() && hostedActivateUpdate();
+  if (!ok && msg.empty()) msg = "Schreiben in den Funkchip fehlgeschlagen";
   return ok;
 }
 
