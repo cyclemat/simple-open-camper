@@ -12,6 +12,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   seinen Namen „SRG-1-WAVE“ (in der Suche). Ein einmal von Hand eingetragener Rotarex wird außerdem auch ohne UUID
   gelesen – und sein Gerät ist dann in der Bluetooth-Whitelist freigeschaltet. Im Debug-Log steht zu jedem Gerät mit
   Hersteller-ID 0xFFFF, ob der Rotarex erkannt wurde (zur Fehlersuche).
+- **Victron-Übersicht/Füllstände: Klima-Kacheln mit langem Namen überlappten** *(Beta)*: Bei Temperatur-/Klimasensoren
+  mit langem Namen (z. B. „NIVI Temp Innen“) brach der Name in eine zweite Zeile um und lag über der Unterzeile
+  („Luftfeuchte“) – besonders auf kleinen Displays zu sehen. Der Name wird jetzt auf eine Zeile begrenzt und notfalls
+  mit „…“ gekürzt.
+- **Wetter-Seite: Sonnenaufgang/-untergang brach mitten in der Uhrzeit um** *(Beta)*: „08:08 – 16:18“ passte in schmalen
+  Kacheln nicht in eine Zeile und brach mitten in der Zahl um. Der Wert wird jetzt bei Platzmangel eine Schriftstufe
+  kleiner und auf eine Zeile festgenagelt.
 
 ## 0.2.50 – 2026-12-18
 

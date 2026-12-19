@@ -892,6 +892,7 @@ void build_brief() {
     c = Chip();
     c.obj = mk_panel(s_area, chip_x(i), chip_y(i), cw, GS(70), 14);
     c.name = mk_label(c.obj, F_SMALL, C_TEXT2, GS(14), GS(10), cw - GS(100));
+    lv_obj_set_height(c.name, lv_font_get_line_height(F_SMALL));   // eine Zeile: langer Name wird gekuerzt, bricht nicht in die Unterzeile
     c.value = ui_label(c.obj, "", F_SMALL, C_TEXT);
     lv_obj_align(c.value, LV_ALIGN_TOP_RIGHT, -GS(14), GS(10));
     c.bar = mk_bar(c.obj, GS(14), GS(44), cw - GS(28), GS(6), C_BLUE);
@@ -1059,6 +1060,7 @@ void build_levels() {
       lv_obj_t *ic = ui_icon(o, level_icon(l), F_ICON_S, tank ? lv_color_hex(l.color) : C_BLUE);
       lv_obj_set_pos(ic, GS(14), GS(12));
       lv_obj_t *nm = mk_label(o, F_SMALL, C_TEXT2, GS(48), GS(16), w - GS(62));
+      lv_obj_set_height(nm, lv_font_get_line_height(F_SMALL));   // eine Zeile: langer Name wird gekuerzt, bricht nicht
       set_txt(nm, l.name);
       t.value = mk_label(o, F_VALUE, C_TEXT, GS(14), GS(42), w - GS(28));
       const lv_font_t *fa = tank && !SMALL ? F_BODY : F_SMALL;

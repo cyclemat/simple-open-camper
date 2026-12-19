@@ -116,9 +116,17 @@ static void stat(lv_obj_t *par, int x, int y, int w, const char *name, const std
   lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
   lv_obj_set_width(n, w);
   lv_obj_set_pos(n, x, y);
-  lv_obj_t *v = ui_label(par, val.c_str(), F_BODY, C_TEXT);
+  // Wert: passt er bei F_BODY nicht in die Breite (schmale Kacheln auf kleinen Displays, z. B.
+  // "Sonne 08:08 – 16:18"), eine Stufe kleiner zeichnen und auf eine Zeile festnageln – dann bricht
+  // die Uhrzeit nie mitten in der Zahl um, sondern wird notfalls mit "…" gekürzt.
+  const lv_font_t *vf = F_BODY;
+  lv_point_t sz;
+  lv_txt_get_size(&sz, val.c_str(), F_BODY, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+  if (sz.x > w) vf = F_SMALL;
+  lv_obj_t *v = ui_label(par, val.c_str(), vf, C_TEXT);
   lv_label_set_long_mode(v, LV_LABEL_LONG_DOT);
   lv_obj_set_width(v, w);
+  lv_obj_set_height(v, lv_font_get_line_height(vf));
   lv_obj_set_pos(v, x, y + lv_font_get_line_height(F_SMALL) + WP(2));
 }
 
