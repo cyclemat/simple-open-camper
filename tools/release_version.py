@@ -17,6 +17,22 @@ if not m2:
 new = "%s%d%s" % (m2.group(1), int(m2.group(2)) + 1, m2.group(3))
 open(p, "w", encoding="utf-8", newline="\n").write(s.replace('"%s"' % old, '"%s"' % new, 1))
 print(new)
+
+# Funkmodul ESP32-H2: seit 0.2.51 ist das Zigbee-Programm im Haupt-Repo (frueher Untermodul
+# zigbee-h2-coordinator). Beide H2-Programme tragen jetzt dieselbe Nummer wie die Haupt-Firmware:
+#   Zigbee-Programm      = zigbee-h2/include/zb_link.h  (#define ZB_H2_FW "...")
+#   Bluetooth-Programm   = h2-bt/version.txt            (ESP-IDF stempelt sie in den App-Kopf)
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+zbp = os.path.join(ROOT, "zigbee-h2", "include", "zb_link.h")
+if os.path.exists(zbp):
+    zs = open(zbp, encoding="utf-8").read()
+    zs2 = re.sub(r'(#define ZB_H2_FW ")[^"]+(")', lambda mm: mm.group(1) + new + mm.group(2), zs, count=1)
+    if zs2 != zs:
+        open(zbp, "w", encoding="utf-8", newline="\n").write(zs2)
+btp = os.path.join(ROOT, "h2-bt", "version.txt")
+if os.path.exists(btp):
+    open(btp, "w", encoding="utf-8", newline="\n").write(new + "\n")
+
 # Simulator (GitHub Pages) mit dem aktuellen Editor und der neuen Versionsnummer neu erzeugen
 import subprocess
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_simulator.py")], check=False)

@@ -233,30 +233,56 @@ jobs:
           include-hidden-files: true   # die Ordner heissen .pio/...
           retention-days: 30
 
-  # Zigbee-Funkmodul (ESP32-H2): wird nicht hier gebaut, sondern im eigenen Repo zigbee-h2-coordinator (Untermodul
-  # zigbee-h2/). Geladen wird das Release zur Version im Untermodul (ZB_H2_FW in zigbee-h2/include/zb_link.h):
-  # Programm/Bootloader/Partitionen in die Ablage wie lokal (h2/.pio/build/zigbee-h2/), dazu die Treiberliste.
+  # Zigbee-Funkmodul (ESP32-H2): Zigbee-Programm. Seit 0.2.51 im Haupt-Repo (frueher eigenes Repo
+  # zigbee-h2-coordinator) und hier selbst gebaut: eigenes PlatformIO-Projekt zigbee-h2/ (pio run -e zigbee-h2),
+  # dazu die Treiberliste (zb_drivers.bin/.md) aus zigbee-herdsman-converters. Ablage wie lokal
+  # (h2/.pio/build/zigbee-h2/); release_local.py baut daraus mit h2-bt die gemeinsame H2-Datei.
   zigbee-h2:
-    name: Zigbee-Modul (aus zigbee-h2-coordinator)
+    name: Zigbee-Modul (ESP32-H2)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          submodules: true
-      - name: Release laden
-        env:
-          GH_TOKEN: ${{ github.token }}
+          python-version: '3.12'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: PlatformIO installieren
         run: |
+          python -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install "platformio==6.2.0" "pioarduino==6.2.0"
+          echo "$HOME/.platformio/penv/bin" >> "$GITHUB_PATH"
+      - name: Cache (Plattform, Pakete, Framework)
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.platformio/platforms
+            ~/.platformio/packages
+            ~/.platformio/.cache
+            zigbee-h2/.pio
+          key: pio3-zigbee-h2-${{ hashFiles('zigbee-h2/platformio.ini') }}-${{ github.sha }}
+          restore-keys: |
+            pio3-zigbee-h2-${{ hashFiles('zigbee-h2/platformio.ini') }}-
+            pio3-zigbee-h2-
+      - name: Zigbee-Programm bauen
+        run: |
+          pio --version
+          pio run -d zigbee-h2 -e zigbee-h2
           V=$(sed -n 's/^#define ZB_H2_FW "\(.*\)"/\1/p' zigbee-h2/include/zb_link.h)
-          echo "Zigbee-Modul $V"
           B=dist/h2/.pio/build/zigbee-h2
           mkdir -p "$B"
-          gh release download "v$V" -R cyclemat/zigbee-h2-coordinator -D "$B" \
-            -p firmware.bin -p firmware.factory.bin -p bootloader.bin -p partitions.bin
-          gh release download "v$V" -R cyclemat/zigbee-h2-coordinator -D dist -p zb_drivers.bin -p zb_drivers.md
-          ls -lR dist
-          echo "Zigbee-Modul $V aus zigbee-h2-coordinator" >> "$GITHUB_STEP_SUMMARY"
+          cp zigbee-h2/.pio/build/zigbee-h2/{firmware,bootloader,partitions,firmware.factory}.bin "$B/"
+          ls -l "$B"
+          echo "Zigbee-Modul $V (im Haupt-Repo gebaut)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Treiberliste erzeugen
+        run: |
+          V=$(tr -d '[:space:]' < zigbee-h2/tools/z2m_version.txt)
+          echo "zigbee-herdsman-converters $V"
+          npm install --prefix z2m --no-audit --no-fund --omit=dev "zigbee-herdsman-converters@$V"
+          node zigbee-h2/tools/z2m_drivers.js z2m/node_modules dist/zb_drivers.bin dist/zb_drivers.md
+          cat dist/zb_drivers.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         with:
           name: zigbee-h2
