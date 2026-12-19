@@ -333,7 +333,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A release flasher/online
+          # zigbee-h2/tools/z2m_version.txt kann zb_drivers_update.py beim Release auf die neueste
+          # Treiberversion heben (seit H2 im Haupt-Repo getrackt) – mitnehmen, sonst blockiert es den Rebase.
+          git add -A release flasher/online zigbee-h2/tools/z2m_version.txt
+          # Reste (heruntergeladene Artefakte sind untracked; getrackte Streuaenderungen verwerfen, damit der
+          # Rebase nicht an "unstaged changes" scheitert – committet wird nur das oben Eingestufte)
+          git checkout -- . 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Keine geaenderte Firmware – nichts zu committen"
             exit 0
