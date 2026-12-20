@@ -35,6 +35,7 @@
 #include "serport.h"
 #include "can.h"
 #include "swiftcan.h"
+#include "masterbus.h"
 #include "vehcan.h"
 #include <lwip/sockets.h>
 #include "dbglog.h"
@@ -682,6 +683,10 @@ static void run(const char *cmd) {
     log_printf("DO%d %s\n", i, on ? "ein" : "aus");
 #endif
 #if WITH_CAN
+  } else if (!strncmp(cmd, "masterbus", 9)) {   // Mastervolt MasterBus: Geraete, Felder, Werte ("masterbus neu" loescht die Zuordnung)
+    const char *a = cmd + 9;
+    while (*a == ' ') a++;
+    masterbus_debug(a);
   } else if (!strcmp(cmd, "swift")) {   // Swift/Sterling-Wohnwagen am CAN-Bus: letzte Rohdaten je Nachricht
     swiftcan_debug();
   } else if (!strcmp(cmd, "can")) {   // CAN-Bus: Stand und (falls an) die letzten Nachrichten

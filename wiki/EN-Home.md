@@ -117,6 +117,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [CAN bus](EN-CAN-Bus)
     - [RV-C](EN-Vehicle-RV-C)
     - [Swift / Sterling](EN-Vehicle-Swift-Sterling)
+    - [Mastervolt MasterBus](EN-Vehicle-Mastervolt-MasterBus)
     - [NMEA 2000 (Boat Edition)](EN-NMEA2000-Boats)
 - **Batteries (BMS)**
   - [Operation and device list](EN-Batteries)
@@ -165,6 +166,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Lippert OneControl](EN-Vehicle-Lippert-OneControl)
   - [RV-C (RV CAN bus)](EN-Vehicle-RV-C)
   - [Swift / Sterling (Sargent CAN)](EN-Vehicle-Swift-Sterling)
+  - [Mastervolt MasterBus](EN-Vehicle-Mastervolt-MasterBus)
   - [Starlink](EN-Vehicle-Starlink)
   - [GPS receiver](EN-Vehicle-GPS)
   - [Vehicle CAN (doors, engine)](EN-Vehicle-CAN)

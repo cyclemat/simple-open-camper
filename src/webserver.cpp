@@ -55,6 +55,7 @@
 #include "ipixel.h"        // iPixel-LED-Anzeigen (Bluetooth)
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
 #include "swiftcan.h"      // Swift/Sterling-Wohnwagen am CAN-Bus
+#include "masterbus.h"     // Mastervolt MasterBus am CAN-Bus
 #include "rvc.h"           // RV-C am CAN-Bus
 #include "n2k.h"           // NMEA 2000 am CAN-Bus (eigene Firmware)
 #include "cbe.h"           // E-Block CBE DS-300 (nur P4)
@@ -3473,6 +3474,14 @@ static esp_err_t h_can_get(httpd_req_t *req) {
     d["swift_n"] = swiftcan_count();
   }
 #endif
+#if WITH_MASTERBUS
+  {
+    MbusCfg mc = masterbus_cfg();
+    d["mbus"] = mc.on;
+    d["mbus_tx"] = mc.tx;
+    d["mbus_st"] = masterbus_status();
+  }
+#endif
 #if WITH_RVC
   RvcCfg rc = rvc_cfg();
   d["rvc"] = rc.on;
@@ -3659,6 +3668,44 @@ static esp_err_t h_can_post(httpd_req_t *req) {
       }
       if (!c.inv_reply) c.listen_only = !sc.tx;
       swiftcan_set_cfg(sc);
+    }
+  }
+#endif
+#if WITH_MASTERBUS
+  {   // MasterBus: 250 kbit/s; ein Protokoll je Bus – RV-C, NMEA 2000 und Swift gehen beim Einschalten aus
+    MbusCfg mc = masterbus_cfg();
+    bool mc_ch = false;
+    if (d["mbus"].is<bool>()) { mc.on = d["mbus"]; if (!mc.on) mc.tx = false; mc_ch = true; }
+    if (d["mbus_tx"].is<bool>()) { mc.tx = d["mbus_tx"].as<bool>() && mc.on; mc_ch = true; }
+    bool other = false;   // ein anderes Protokoll wurde eingeschaltet: MasterBus aus
+#if WITH_RVC
+    other |= rvc_cfg().on;
+#endif
+#if WITH_N2K
+    other |= n2k_cfg().on;
+#endif
+#if WITH_SWIFTCAN
+    other |= swiftcan_cfg().on;
+#endif
+    if (mc.on && other && !(d["mbus"].is<bool>() && d["mbus"].as<bool>())) { mc.on = mc.tx = false; mc_ch = true; }
+    if (mc_ch) {
+      if (mc.on) {
+        c.bitrate = 250000;
+#if WITH_RVC
+        RvcCfg r4 = rvc_cfg();
+        if (r4.on || r4.tx) { r4.on = r4.tx = false; rvc_set_cfg(r4); }
+#endif
+#if WITH_N2K
+        N2kCfg n4 = n2k_cfg();
+        if (n4.on) { n4.on = false; n2k_set_cfg(n4); }
+#endif
+#if WITH_SWIFTCAN
+        SwiftCfg s4 = swiftcan_cfg();
+        if (s4.on) { s4.on = s4.tx = false; swiftcan_set_cfg(s4); }
+#endif
+        if (!c.inv_reply) c.listen_only = !mc.tx;
+      }
+      masterbus_set_cfg(mc);
     }
   }
 #endif

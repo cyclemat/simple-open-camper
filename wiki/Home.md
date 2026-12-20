@@ -118,6 +118,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [CAN-Bus](CAN-Bus)
     - [RV-C](Fahrzeug-RV-C)
     - [Swift / Sterling](Fahrzeug-Swift-Sterling)
+    - [Mastervolt MasterBus](Fahrzeug-Mastervolt-MasterBus)
     - [NMEA 2000 (Boots-Edition)](NMEA2000-Boote)
 - **Akkus (BMS)**
   - [Bedienung und Geräteliste](Akkus)
@@ -166,6 +167,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [Lippert OneControl](Fahrzeug-Lippert-OneControl)
   - [RV-C (Wohnmobil-CAN)](Fahrzeug-RV-C)
   - [Swift / Sterling (Sargent-CAN)](Fahrzeug-Swift-Sterling)
+  - [Mastervolt MasterBus](Fahrzeug-Mastervolt-MasterBus)
   - [Starlink](Fahrzeug-Starlink)
   - [GPS-Empfänger](Fahrzeug-GPS)
   - [Fahrzeug-CAN (Türen, Motor)](Fahrzeug-CAN)

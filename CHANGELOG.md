@@ -3,6 +3,17 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.55 – in Arbeit
+
+**Neu**
+- **Mastervolt MasterBus** *(Beta, an keinem Mastervolt-Gerät getestet; nur lesen)*: Das Panel hängt sich an den
+  MasterBus (CAN, 250 kbit/s) und zeigt die Messwerte der Geräte – CombiMaster, ChargeMaster, MasterShunt, MLI Ultra,
+  DC Distribution und andere. Die Geräte beschreiben ihre Werte selbst (Namen, Einheiten, Auswahltexte); alles steht
+  in der Geräteliste unter „MasterBus“. Messwerte gibt es nur auf Anfrage, deshalb muss „Geräte abfragen (Panel
+  sendet)“ eingeschaltet werden; ohne Mastervolt-Bedienpanel am Bus sendet das Panel auch dessen Lebenszeichen.
+  Einstellungen der Geräte ändert das Panel nicht. Einstellungen → RS485 / CAN → CAN-Bus, serieller Befehl
+  `masterbus`. Protokollwissen aus dem Projekt keesverruijt/masterbus (Apache-2.0), eigene Umsetzung.
+
 ## 0.2.54 – 2026-12-20
 
 **Behoben**

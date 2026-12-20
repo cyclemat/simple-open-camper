@@ -1,0 +1,710 @@
+// Mastervolt MasterBus am CAN-Bus – siehe masterbus.h und docs/protokolle/mastervolt_masterbus.md.
+// BETA, an keinem Mastervolt-Geraet getestet. NUR LESEN.
+//
+// 250 kbit/s, 29-Bit-Kennungen: Kennung = Klasse << 24 | Geraeteadresse (24 Bit, Bit 23 = "obere Haelfte").
+//   04  Geraet meldet sich (8 Byte, von selbst, alle ein bis zwei Sekunden)
+//   05  Lebenszeichen des Bus-Masters (0 Byte)
+//   07 -> 06  Eigenschaften: [09,n] Text-Nr. (3 = Geraetename), [08,02] Zahl der Monitoring-Gruppen,
+//             [30,lo,hi,seq] Text in Stuecken zu 4 Zeichen
+//   19 -> 09 / 11 (gibt es nicht)   Gruppen des Reiters Monitoring: [28,g,0] Name, [07,g,0] Zahl der Felder (float),
+//             [03,g,0,i] Feld-Nr.
+//   18 -> 08 / 10 an Adresse | 800000   Feldeigenschaften: [02,f,0] Art, [28,f,0] Name, [2C,f,0] Einheit,
+//             [26,f,0,o] Text der Auswahl o
+//   18 -> 08 / 10 an die Adresse   Wert lesen: [f,0] -> [f,0,b0..b3] (float, 7FC00000 = kein Wert)
+// Antworten tragen keine Kennzeichnung der Anfrage – zugeordnet wird ueber Kennung und die ersten Nutzbytes.
+#include "app_config.h"
+#include "masterbus.h"
+#if WITH_MASTERBUS
+#include <Arduino.h>
+#include <Preferences.h>
+#include <esp_random.h>
+#include <map>
+#include <math.h>
+#include <mutex>
+#include <vector>
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "pt_ext.h"
+#include "sat_proto.h"
+#include "i18n/i18n.h"
+
+namespace {
+
+const uint32_t LOST_MS = 30000;       // Geraet meldet sich nicht mehr
+const uint32_t MASTER_MS = 5000;      // so lange kein fremdes Lebenszeichen -> das Panel sendet es selbst
+const int MAX_DEV = 12, MAX_FIELDS = 48, MAX_GROUPS = 24, MAX_SLOTS = 240;
+const uint8_t OWN_CLASS = 0x1C;       // Produktklasse, die kein Mastervolt-Geraet nutzt (Quelle: PROTOCOL.md §3a)
+
+enum : uint8_t { VIZ_FLOAT = 1, VIZ_GRAY = 2, VIZ_LIST = 3, VIZ_CHECK = 5, VIZ_TIME = 7 };
+
+std::recursive_mutex s_mtx;
+struct Lock {
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
+
+struct Field {
+  uint8_t id = 0, viz = 0, slot = 0, miss = 0;
+  int16_t opt = -1;          // Auswahl: Index, zu dem text gehoert
+  float v = NAN;
+  uint32_t ms = 0;           // letzter Wert (millis), 0 = noch keiner
+  uint32_t next = 0;         // stummes Feld: fruehestens dann wieder fragen
+  std::string name, group, unit, text;
+};
+struct Dev {
+  uint32_t addr = 0;
+  uint8_t type = 0;
+  uint8_t stage = 0;         // 0 neu, 1 eingelesen, 2 Einlesen gescheitert (spaeter nochmal)
+  uint32_t seen = 0, retry = 0;
+  std::string name;
+  std::vector<Field> f;
+};
+
+MbusCfg s_cfg;
+uint32_t s_ver = 1;
+int s_sub = 0;
+TaskHandle_t s_task = nullptr;
+volatile bool s_stop = false;
+SemaphoreHandle_t s_sem = nullptr;
+std::vector<Dev> s_dev;
+std::vector<uint32_t> s_slots;        // feste Nummer je Wert: (Adresse << 8 | Feld), Nummer = Stelle + 1
+bool s_slots_dirty = false;
+uint32_t s_own = 0;                   // eigene Adresse fuer das Lebenszeichen
+uint32_t s_master_ms = 0;             // letztes fremdes Lebenszeichen
+bool s_master_seen = false;
+uint32_t s_req = 0, s_tmo = 0, s_txfail = 0;
+uint32_t s_busy_addr = 0;             // wird gerade eingelesen (0 = keins)
+
+struct Pend {
+  bool active = false, got = false, na = false;
+  uint32_t ok = 0, nak = 0;
+  uint8_t m[4] = {}, mlen = 0;
+  int16_t idx3 = -1;
+  uint8_t len = 0, d[8] = {};
+} s_pend;
+
+bool alive(const Dev &d) { return d.seen && millis() - d.seen < LOST_MS; }
+Dev *find(uint32_t addr) {
+  for (auto &d : s_dev)
+    if (d.addr == addr) return &d;
+  return nullptr;
+}
+float f32(const uint8_t *p) {
+  float v;
+  memcpy(&v, p, 4);
+  return v;
+}
+bool differs(float a, float b) {
+  if (isnan(a) != isnan(b)) return true;
+  if (isnan(a)) return false;
+  return fabsf(a - b) > 0.005f * (fabsf(b) > 1 ? fabsf(b) : 1.0f);
+}
+
+void set_value(Dev &d, Field &f, float v) {
+  if (!f.ms || differs(f.v, v)) s_ver++;
+  f.v = v;
+  f.ms = millis();
+  if (!f.ms) f.ms = 1;
+  f.miss = 0;
+  (void)d;
+}
+
+void on_frame(const CanFrame &fr) {
+  if (!fr.ext || fr.rtr) return;
+  const uint8_t cls = (fr.id >> 24) & 0x1F;
+  const uint32_t addr = fr.id & 0x7FFFFF;
+  Lock l;
+  if (s_pend.active && !s_pend.got && (fr.id == s_pend.ok || fr.id == s_pend.nak) && fr.len >= s_pend.mlen &&
+      memcmp(fr.data, s_pend.m, s_pend.mlen) == 0 && (s_pend.idx3 < 0 || (fr.len > 3 && fr.data[3] == s_pend.idx3))) {
+    s_pend.got = true;
+    s_pend.na = fr.id != s_pend.ok;
+    s_pend.len = fr.len;
+    memcpy(s_pend.d, fr.data, 8);
+    if (s_sem) xSemaphoreGive(s_sem);
+  }
+  if (cls == 0x04 && !(fr.id & 0x800000)) {   // Geraet meldet sich
+    Dev *d = find(addr);
+    if (!d) {
+      if ((int)s_dev.size() >= MAX_DEV) return;
+      Dev n;
+      n.addr = addr;
+      n.type = fr.len ? fr.data[0] : 0;
+      s_dev.push_back(n);
+      d = &s_dev.back();
+      s_ver++;
+    }
+    if (!alive(*d)) s_ver++;
+    d->seen = millis();
+    if (!d->seen) d->seen = 1;
+  } else if (cls == 0x05) {   // Lebenszeichen eines anderen Masters (eigene Rahmen empfaengt das Panel nicht)
+    s_master_ms = millis();
+    s_master_seen = true;
+  } else if (cls == 0x08 && !(fr.id & 0x800000) && fr.len == 6 && fr.data[1] == 0) {   // Wert (auch fuer andere Master)
+    if (Dev *d = find(addr))
+      for (auto &f : d->f)
+        if (f.id == fr.data[0]) set_value(*d, f, f32(fr.data + 2));
+  }
+}
+
+// Eine Anfrage senden und auf die passende Antwort warten. false = keine Antwort / nicht gesendet.
+// na = das Geraet antwortet "gibt es nicht".
+bool xfer(uint32_t tx_id, const uint8_t *p, uint8_t n, uint32_t ok, uint32_t nak, uint8_t mlen, int idx3, uint8_t out[8],
+          uint8_t *olen, bool *na, int tries = 3, uint32_t to_ms = 150) {
+  for (int t = 0; t < tries && !s_stop; t++) {
+    {
+      Lock l;
+      s_pend = Pend();
+      s_pend.ok = ok;
+      s_pend.nak = nak;
+      s_pend.mlen = mlen;
+      memcpy(s_pend.m, p, mlen);
+      s_pend.idx3 = (int16_t)idx3;
+      s_pend.active = true;
+    }
+    xSemaphoreTake(s_sem, 0);
+    CanFrame f;
+    f.ext = true;
+    f.id = tx_id;
+    f.len = n;
+    memcpy(f.data, p, n);
+    s_req++;
+    if (!can_send(f)) {
+      s_txfail++;
+      {
+        Lock l;
+        s_pend.active = false;
+      }
+      vTaskDelay(pdMS_TO_TICKS(50));
+      return false;
+    }
+    xSemaphoreTake(s_sem, pdMS_TO_TICKS(to_ms));
+    Lock l;
+    s_pend.active = false;
+    if (s_pend.got) {
+      memcpy(out, s_pend.d, 8);
+      if (olen) *olen = s_pend.len;
+      if (na) *na = s_pend.na;
+      return true;
+    }
+    s_tmo++;
+  }
+  return false;
+}
+
+// Eigenschaft (Klasse 07 -> 06). Die Ablehnung kommt von der oberen Adresshaelfte.
+bool prop(uint32_t addr, const uint8_t *p, uint8_t n, uint8_t out[8], uint8_t *olen, int tries = 3) {
+  bool na = false;
+  if (!xfer((0x07u << 24) | addr, p, n, (0x06u << 24) | addr, (0x06u << 24) | addr | 0x800000, n, -1, out, olen, &na, tries))
+    return false;
+  return !na;
+}
+
+// Bytes ausserhalb von ASCII: gueltiges UTF-8 bleibt, alles andere wird als Latin-1 gelesen ("°C" kommt je nach
+// Geraet so oder so). Steuerzeichen fallen weg.
+std::string clean(const std::string &in) {
+  std::string o;
+  for (size_t i = 0; i < in.size(); i++) {
+    uint8_t c = (uint8_t)in[i];
+    if (c < 0x20) continue;
+    if (c < 0x80) {
+      o += (char)c;
+      continue;
+    }
+    int n = (c & 0xE0) == 0xC0 ? 1 : (c & 0xF0) == 0xE0 ? 2 : 0;
+    bool ok = n > 0;
+    for (int k = 1; ok && k <= n; k++)
+      if (i + k >= in.size() || ((uint8_t)in[i + k] & 0xC0) != 0x80) ok = false;
+    if (ok) {
+      o.append(in, i, n + 1);
+      i += n;
+    } else {
+      o += (char)(0xC0 | (c >> 6));
+      o += (char)(0x80 | (c & 0x3F));
+    }
+  }
+  while (!o.empty() && o.back() == ' ') o.pop_back();
+  return o;
+}
+
+bool get_string(uint32_t addr, uint16_t sid, std::string &out) {
+  std::string s;
+  for (uint8_t seq = 0; seq < 16 && !s_stop; seq++) {
+    uint8_t rq[4] = {0x30, (uint8_t)(sid & 0xFF), (uint8_t)(sid >> 8), seq}, d[8], n = 0;
+    if (!prop(addr, rq, 4, d, &n)) return seq > 0 ? (out = clean(s), true) : false;
+    bool end = n < 8;
+    for (int i = 4; i < n; i++) {
+      if (!d[i]) {
+        end = true;
+        break;
+      }
+      s += (char)d[i];
+    }
+    if (end) break;
+  }
+  out = clean(s);
+  return true;
+}
+
+uint8_t slot_of(uint32_t addr, uint8_t fid) {
+  const uint32_t key = (addr << 8) | fid;
+  for (size_t i = 0; i < s_slots.size(); i++)
+    if (s_slots[i] == key) return (uint8_t)(i + 1);
+  if ((int)s_slots.size() >= MAX_SLOTS) return 0;
+  s_slots.push_back(key);
+  s_slots_dirty = true;
+  return (uint8_t)s_slots.size();
+}
+void save_slots() {
+  std::vector<uint32_t> c;
+  {
+    Lock l;
+    if (!s_slots_dirty) return;
+    c = s_slots;
+    s_slots_dirty = false;
+  }
+  Preferences p;
+  if (p.begin("mbus", false)) {
+    if (c.empty()) p.remove("slots");
+    else p.putBytes("slots", c.data(), c.size() * 4);
+    p.end();
+  }
+}
+
+// Monitoring-Reiter eines Geraets einlesen (mehrere hundert Anfragen, je nach Geraet einige Sekunden).
+bool discover(uint32_t addr) {
+  const uint32_t G_RQ = (0x19u << 24) | addr, G_OK = (0x09u << 24) | addr, G_NA = (0x11u << 24) | addr;
+  const uint32_t hi = addr | 0x800000;
+  const uint32_t P_RQ = (0x18u << 24) | hi, P_OK = (0x08u << 24) | hi, P_NA = (0x10u << 24) | hi;
+  uint8_t d[8], n = 0;
+  bool na = false;
+  std::map<uint16_t, std::string> strs;   // Texte wiederholen sich (Einheiten) – je Geraet nur einmal holen
+  auto text = [&](uint16_t sid, std::string &out) {
+    auto it = strs.find(sid);
+    if (it != strs.end()) {
+      out = it->second;
+      return true;
+    }
+    if (!get_string(addr, sid, out)) return false;
+    if (strs.size() < 96) strs[sid] = out;
+    return true;
+  };
+
+  std::string dname;
+  {
+    uint8_t rq[2] = {0x09, 0x03};
+    if (prop(addr, rq, 2, d, &n) && n >= 4) text((uint16_t)(d[2] | (d[3] << 8)), dname);
+  }
+  int groups = 0;
+  {
+    uint8_t rq[2] = {0x08, 0x02};
+    if (!prop(addr, rq, 2, d, &n) || n < 4) return false;
+    groups = d[2] | (d[3] << 8);
+  }
+  if (groups > MAX_GROUPS) groups = MAX_GROUPS;
+  std::vector<Field> fields;
+  for (int g = 0; g < groups && !s_stop && (int)fields.size() < MAX_FIELDS; g++) {
+    uint8_t rq[4] = {0x07, (uint8_t)g, 0, 0};
+    if (!xfer(G_RQ, rq, 3, G_OK, G_NA, 2, -1, d, &n, &na) || na || n < 8) continue;
+    float cf = f32(d + 4);
+    if (isnan(cf) || cf < 1 || cf > 64) continue;   // manche Geraete melden unsinnige Zahlen (Quelle: PROTOCOL.md §5)
+    int cnt = (int)cf;
+    std::string gname;
+    rq[0] = 0x28;
+    if (xfer(G_RQ, rq, 3, G_OK, G_NA, 2, -1, d, &n, &na) && !na && n >= 6) text((uint16_t)(d[4] | (d[5] << 8)), gname);
+    for (int i = 0; i < cnt && !s_stop && (int)fields.size() < MAX_FIELDS; i++) {
+      uint8_t rf[4] = {0x03, (uint8_t)g, 0, (uint8_t)i};
+      if (!xfer(G_RQ, rf, 4, G_OK, G_NA, 2, i, d, &n, &na) || na || n < 6) continue;
+      uint16_t fid = d[4] | (d[5] << 8);
+      if (fid > 254) continue;
+      bool dup = false;
+      for (auto &x : fields) dup |= x.id == fid;
+      if (dup) continue;
+      Field f;
+      f.id = (uint8_t)fid;
+      f.group = gname;
+      fields.push_back(f);
+    }
+  }
+  std::vector<Field> keep;
+  for (auto &f : fields) {
+    if (s_stop) return false;
+    uint8_t rq[3] = {0x02, f.id, 0};
+    if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na) || na || n < 5) continue;
+    f.viz = d[4];
+    if (f.viz != VIZ_FLOAT && f.viz != VIZ_GRAY && f.viz != VIZ_LIST && f.viz != VIZ_CHECK && f.viz != VIZ_TIME) continue;
+    rq[0] = 0x28;
+    if (xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na) && !na && n >= 6) {
+      uint16_t sid = d[4] | (d[5] << 8);
+      if (sid) text(sid, f.name);
+    }
+    if (f.name.empty()) {
+      char b[16];
+      snprintf(b, sizeof(b), "%u", (unsigned)f.id);
+      f.name = b;
+    }
+    if (f.viz == VIZ_FLOAT || f.viz == VIZ_GRAY) {   // Einheit fehlt oft ganz – nur ein Versuch
+      rq[0] = 0x2C;
+      if (xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 1) && !na && n >= 6) {
+        uint16_t sid = d[4] | (d[5] << 8);
+        if (sid) text(sid, f.unit);
+      }
+    }
+    keep.push_back(f);
+  }
+  Lock l;
+  Dev *dv = find(addr);
+  if (!dv) return false;
+  for (auto &f : keep) f.slot = slot_of(addr, f.id);
+  if (dname.empty()) {
+    char b[24];
+    snprintf(b, sizeof(b), "MasterBus %06lX", (unsigned long)addr);
+    dname = b;
+  }
+  dv->name = dname;
+  dv->f = std::move(keep);
+  dv->stage = 1;
+  s_ver++;
+  return true;
+}
+
+std::string time_text(float t) {
+  if (isnan(t) || isinf(t) || t < 0) return "";
+  uint32_t s = (uint32_t)t;
+  char b[24];
+  if (s >= 86400) snprintf(b, sizeof(b), "%lu d %02lu:%02lu", (unsigned long)(s / 86400), (unsigned long)(s % 86400 / 3600),
+                           (unsigned long)(s % 3600 / 60));
+  else snprintf(b, sizeof(b), "%02lu:%02lu", (unsigned long)(s / 3600), (unsigned long)(s % 3600 / 60));
+  return b;
+}
+
+// Einen Wert abfragen; bei Auswahlfeldern den Text der Auswahl nachholen.
+void poll_field(uint32_t addr, uint8_t fid) {
+  uint8_t rq[2] = {fid, 0}, d[8], n = 0;
+  bool na = false;
+  bool ok = xfer((0x18u << 24) | addr, rq, 2, (0x08u << 24) | addr, (0x10u << 24) | addr, 2, -1, d, &n, &na, 1, 300);
+  uint8_t viz = 0;
+  int want = -1;
+  {
+    Lock l;
+    Dev *dv = find(addr);
+    if (!dv) return;
+    for (auto &f : dv->f) {
+      if (f.id != fid) continue;
+      if (ok && !na && n >= 6) set_value(*dv, f, f32(d + 2));
+      else if (++f.miss > 5) {   // antwortet nicht: nur noch selten fragen
+        f.miss = 6;
+        f.next = millis() + 30000;
+      }
+      viz = f.viz;
+      if (viz == VIZ_LIST && f.ms && !isnan(f.v) && (int)lroundf(f.v) != f.opt) want = (int)lroundf(f.v);
+      if (viz == VIZ_TIME && f.ms) f.text = time_text(f.v);
+    }
+  }
+  if (want < 0 || want > 255) return;
+  const uint32_t hi = addr | 0x800000;
+  uint8_t ro[4] = {0x26, fid, 0, (uint8_t)want};
+  std::string label;
+  if (xfer((0x18u << 24) | hi, ro, 4, (0x08u << 24) | hi, (0x10u << 24) | hi, 2, want, d, &n, &na, 2) && !na && n >= 6) {
+    uint16_t sid = d[4] | (d[5] << 8);
+    if (sid) get_string(addr, sid, label);
+  }
+  if (label.empty()) {
+    char b[12];
+    snprintf(b, sizeof(b), "%d", want);
+    label = b;
+  }
+  Lock l;
+  if (Dev *dv = find(addr))
+    for (auto &f : dv->f)
+      if (f.id == fid) {
+        f.opt = (int16_t)want;
+        f.text = label;
+        s_ver++;
+      }
+}
+
+void task(void *) {
+  uint32_t hb = 0;
+  while (!s_stop) {
+    const uint32_t cycle = millis();
+    bool tx;
+    {
+      Lock l;
+      tx = s_cfg.tx;
+    }
+    CanStatus cs = can_status();
+    if (!tx || !cs.running) {
+      vTaskDelay(pdMS_TO_TICKS(500));
+      continue;
+    }
+    auto beat = [&]() {   // Lebenszeichen nur, wenn kein anderer Master am Bus ist
+      if (millis() - hb < 1000) return;
+      hb = millis();
+      bool other;
+      {
+        Lock l;
+        other = s_master_seen && millis() - s_master_ms < MASTER_MS;
+      }
+      if (other) return;
+      CanFrame f;
+      f.ext = true;
+      f.id = (0x05u << 24) | s_own;
+      f.len = 0;
+      can_send(f);
+    };
+    beat();
+    // 1) neue Geraete einlesen
+    uint32_t todo = 0;
+    {
+      Lock l;
+      for (auto &d : s_dev)
+        if (alive(d) && (d.stage == 0 || (d.stage == 2 && (int32_t)(millis() - d.retry) > 0))) {
+          todo = d.addr;
+          break;
+        }
+      s_busy_addr = todo;
+    }
+    if (todo) {
+      bool ok = discover(todo);
+      {
+        Lock l;
+        s_busy_addr = 0;
+        if (Dev *d = find(todo))
+          if (!ok) {
+            d->stage = 2;
+            d->retry = millis() + 30000;
+          }
+      }
+      save_slots();
+      continue;
+    }
+    // 2) Werte reihum abfragen
+    std::vector<std::pair<uint32_t, uint8_t>> q;
+    {
+      Lock l;
+      for (auto &d : s_dev) {
+        if (d.stage != 1 || !alive(d)) continue;
+        for (auto &f : d.f)
+          if (f.slot && (f.miss <= 5 || (int32_t)(millis() - f.next) > 0)) q.push_back({d.addr, f.id});
+      }
+    }
+    for (auto &x : q) {
+      if (s_stop) break;
+      beat();
+      poll_field(x.first, x.second);
+      vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    while (!s_stop && millis() - cycle < 2000) {
+      beat();
+      vTaskDelay(pdMS_TO_TICKS(100));
+    }
+  }
+  {
+    Lock l;
+    s_task = nullptr;
+  }
+  vTaskDelete(nullptr);
+}
+
+uint8_t class_of_unit(const std::string &u) {
+  if (u == "V") return SC_VOLTAGE;
+  if (u == "A") return SC_CURRENT;
+  if (u == "W" || u == "kW") return SC_POWER;
+  if (u == "\xC2\xB0" "C") return SC_TEMP;
+  return SC_NONE;
+}
+
+std::vector<SatPoint> mb_points() {
+  std::vector<SatPoint> r;
+  Lock l;
+  if (!s_cfg.on) return r;
+  for (auto &d : s_dev) {
+    if (d.stage != 1) continue;
+    std::string dn = d.name;
+    for (auto &o : s_dev)   // zwei gleiche Geraete: Adresse anhaengen, damit die Namen eindeutig bleiben
+      if (&o != &d && o.stage == 1 && o.name == d.name) {
+        char b[8];
+        snprintf(b, sizeof(b), " %04lX", (unsigned long)(d.addr & 0xFFFF));
+        dn += b;
+        break;
+      }
+    const bool live = alive(d);
+    for (auto &f : d.f) {
+      if (!f.slot) continue;
+      SatPoint p;
+      p.kind = f.viz == VIZ_CHECK ? SP_INPUT : SP_ANALOG;
+      p.idx = f.slot;
+      p.id = sat_point_id(p.kind, p.idx);
+      bool dup = false;   // gleicher Feldname in mehreren Gruppen: Gruppe davor
+      for (auto &o : d.f) dup |= &o != &f && o.name == f.name;
+      p.name = dn + " " + (dup && !f.group.empty() ? f.group + " " : "") + f.name;
+      p.unit = f.unit;
+      p.cls = p.kind == SP_INPUT ? SC_ONOFF : class_of_unit(f.unit);
+      const bool fresh = live && f.ms && millis() - f.ms < LOST_MS;
+      p.age_s = f.ms ? (int32_t)((millis() - f.ms) / 1000) : -1;
+      if (!fresh) {
+        p.status = tr("Kein Empfang");
+      } else if (f.viz == VIZ_CHECK) {
+        p.on = !isnan(f.v) && f.v != 0;
+        p.value = p.on ? 1 : 0;
+        p.ok = true;
+      } else if (f.viz == VIZ_LIST || f.viz == VIZ_TIME) {
+        p.ctl = SPC_TEXT;
+        p.status = f.text;
+        p.ok = !f.text.empty();
+      } else {
+        p.value = f.v;
+        p.ok = !isnan(f.v);
+        if (!p.ok) p.status = tr("Kein Wert");
+      }
+      r.push_back(std::move(p));
+    }
+  }
+  return r;
+}
+uint32_t mb_version() { return s_ver; }
+const PtExt MB_EXT = {MBUS_SAT_ID, "Mastervolt MasterBus (CAN)", mb_points, mb_version, nullptr};
+
+void apply() {
+  bool on;
+  {
+    Lock l;
+    on = s_cfg.on;
+  }
+  if (on) {
+    if (!s_sem) s_sem = xSemaphoreCreateBinary();
+    if (!s_sub) s_sub = can_subscribe(0, 0, on_frame);   // alles; on_frame nimmt nur 29-Bit-Rahmen
+    if (!s_task && s_sem) {
+      s_stop = false;
+      if (xTaskCreate(task, "masterbus", 5120, nullptr, 3, &s_task) != pdPASS) s_task = nullptr;
+    }
+  } else {
+    s_stop = true;
+    for (int i = 0; i < 40 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(50));
+    if (s_sub) {
+      can_unsubscribe(s_sub);
+      s_sub = 0;
+    }
+    Lock l;
+    s_dev.clear();
+    s_dev.shrink_to_fit();
+    s_master_seen = false;
+    s_ver++;
+  }
+}
+
+}   // namespace
+
+void masterbus_begin() {
+  Preferences p;
+  if (p.begin("mbus", false)) {
+    s_cfg.on = p.getBool("on", false);
+    s_cfg.tx = p.getBool("tx", false);
+    size_t n = p.getBytesLength("slots");
+    if (n >= 4 && n <= MAX_SLOTS * 4) {
+      s_slots.resize(n / 4);
+      p.getBytes("slots", s_slots.data(), n);
+    }
+    uint32_t low = p.getULong("own", 0) & 0x3FFFF;
+    if (!low) {
+      low = (esp_random() & 0x3FFFF) | 1;
+      p.putULong("own", low);
+    }
+    s_own = ((uint32_t)OWN_CLASS << 18) | low;
+    p.end();
+  }
+  pt_ext_add(&MB_EXT);
+  apply();
+}
+MbusCfg masterbus_cfg() {
+  Lock l;
+  return s_cfg;
+}
+void masterbus_set_cfg(const MbusCfg &c) {
+  {
+    Lock l;
+    s_cfg = c;
+    if (!s_cfg.on) s_cfg.tx = false;
+    s_ver++;
+  }
+  Preferences p;
+  if (p.begin("mbus", false)) {
+    p.putBool("on", c.on);
+    p.putBool("tx", c.on && c.tx);
+    p.end();
+  }
+  apply();
+}
+int masterbus_devices() {
+  Lock l;
+  int n = 0;
+  for (auto &d : s_dev) n += alive(d);
+  return n;
+}
+int masterbus_fields() {
+  Lock l;
+  int n = 0;
+  for (auto &d : s_dev)
+    if (d.stage == 1)
+      for (auto &f : d.f) n += f.slot != 0;
+  return n;
+}
+std::string masterbus_status() {
+  MbusCfg c = masterbus_cfg();
+  if (!c.on) return "";
+  CanStatus cs = can_status();
+  if (!cs.running) return tr("CAN-Bus läuft nicht");
+  if (can_config().bitrate != 250000) return tr("MasterBus braucht 250 kbit/s");
+  int nd = masterbus_devices();
+  if (!nd) return tr("Noch kein Gerät gehört");
+  char b[96];
+  if (!c.tx) {
+    snprintf(b, sizeof(b), tr("%d Geräte gehört – zum Lesen der Werte „Geräte abfragen“ einschalten"), nd);
+    return b;
+  }
+  uint32_t busy;
+  {
+    Lock l;
+    busy = s_busy_addr;
+  }
+  if (busy) snprintf(b, sizeof(b), tr("%d Geräte, liest gerade ein Gerät ein …"), nd);
+  else snprintf(b, sizeof(b), tr("%d Geräte, %d Werte"), nd, masterbus_fields());
+  return b;
+}
+void masterbus_debug(const char *arg) {
+  if (arg && !strcmp(arg, "neu")) {   // Zuordnung Wert -> Nummer loeschen (Kacheln zeigen danach evtl. andere Werte)
+    {
+      Lock l;
+      s_slots.clear();
+      s_slots_dirty = true;
+      for (auto &d : s_dev) {
+        d.stage = 0;
+        d.f.clear();
+      }
+      s_ver++;
+    }
+    save_slots();
+    log_printf("MasterBus: Zuordnung geloescht, Geraete werden neu eingelesen\n");
+    return;
+  }
+  Lock l;
+  log_printf("MasterBus: %s, abfragen %s, eigene Adresse %06lX, anderer Master %s\n", s_cfg.on ? "an" : "aus",
+             s_cfg.tx ? "ja" : "nein", (unsigned long)s_own,
+             s_master_seen && millis() - s_master_ms < MASTER_MS ? "ja" : "nein (Panel sendet das Lebenszeichen)");
+  log_printf("  Anfragen %lu, ohne Antwort %lu, nicht gesendet %lu, Nummern vergeben %u von %d\n", (unsigned long)s_req,
+             (unsigned long)s_tmo, (unsigned long)s_txfail, (unsigned)s_slots.size(), MAX_SLOTS);
+  for (auto &d : s_dev) {
+    log_printf("  %06lX Typ %02X \"%s\": %s, %s, %u Werte\n", (unsigned long)d.addr, d.type, d.name.c_str(),
+               alive(d) ? "meldet sich" : "stumm",
+               d.stage == 1 ? "eingelesen" : d.stage == 2 ? "Einlesen gescheitert" : "noch nicht eingelesen",
+               (unsigned)d.f.size());
+    for (auto &f : d.f)
+      log_printf("    Feld %3u Art %u Nr. %3u [%s] %s = %.3f %s %s%s\n", f.id, f.viz, f.slot, f.group.c_str(),
+                 f.name.c_str(), f.v, f.unit.c_str(), f.text.c_str(), f.ms ? "" : " (noch kein Wert)");
+  }
+}
+
+#endif

@@ -3600,4 +3600,11 @@
     {"Luftfeuchte innen", "Humedad interior"},  // swiftcan.cpp
     {"Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).", "Conmutar no está permitido (Ajustes > Bus CAN)."},  // swiftcan.cpp
     {"Noch kein Zustand vom Bus – Befehl nicht gesendet.", "Aún sin estado del bus – orden no enviada."},  // swiftcan.cpp
+    {"Kein Wert", "Sin valor"},  // masterbus.cpp
+    {"CAN-Bus läuft nicht", "El bus CAN no funciona"},  // masterbus.cpp
+    {"MasterBus braucht 250 kbit/s", "MasterBus necesita 250 kbit/s"},  // masterbus.cpp
+    {"Noch kein Gerät gehört", "Aún no se ha oído ningún dispositivo"},  // masterbus.cpp
+    {"%d Geräte gehört – zum Lesen der Werte „Geräte abfragen“ einschalten", "%d dispositivos oídos – active «Consultar dispositivos» para leer los valores"},  // masterbus.cpp
+    {"%d Geräte, liest gerade ein Gerät ein …", "%d dispositivos, leyendo un dispositivo …"},  // masterbus.cpp
+    {"%d Geräte, %d Werte", "%d dispositivos, %d valores"},  // masterbus.cpp
 // clang-format on
