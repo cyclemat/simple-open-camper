@@ -35,6 +35,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Tanksensoren“ (Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC). **Suchdauer wählbar** (3, 10 oder 30 Minuten) mit
   Restzeit und „Suche beenden“ – für Sensoren, die nur selten senden. Vor dem Modell steht „Mopeka“ nur noch bei
   Mopeka-Sensoren.
+- **Fehlende Zeichen am Display**: Der Pfeil „→“ in Menüpfaden, das tiefgestellte „₂“ in „CO₂“, die Kreise der
+  Tanksonden-Anzeige und das französische „œ“ fehlen in der Panel-Schrift und erschienen als Lücke – ersetzt durch
+  „>“, „CO2“, „•/–“ und „oe“.
 - **Weboberfläche: „Speichern“ lässt die Einstellungen offen.** Das Einstellungsfenster schließt nach dem Speichern
   nicht mehr von selbst (nur noch, wenn das Panel dafür neu starten muss).
 - **Panel-Online-Update installiert nur noch eine neuere Version**: Ist das Panel schon aktuell, meldet der Knopf

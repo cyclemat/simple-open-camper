@@ -971,8 +971,8 @@
 {"Wasserwaage", "Nivel"},  // src/level.cpp:350
 {"Kein Sensor gewählt – in der Weboberfläche einstellen.", "Ningún sensor elegido: configúrelo en la interfaz web."},  // src/level.cpp:358
 {"Sensor liefert keine Neigung.", "El sensor no envía inclinación."},  // src/level.cpp:362
-{"MPU-6050 antwortet nicht – Anschluss prüfen (Einstellungen → Sensoren → Sensoren am Kabel).", "El MPU-6050 no responde – comprueba la conexión (Ajustes → Sensores → Sensores por cable)."},  // src/level.cpp:368
-{"Erst in den Einstellungen unter Sensoren → Sensoren am Kabel einen MPU-6050 anlegen.", "Primero añade un MPU-6050 en los ajustes, en Sensores → Sensores por cable."},  // src/level.cpp:369
+{"MPU-6050 antwortet nicht – Anschluss prüfen (Einstellungen > Sensoren > Sensoren am Kabel).", "El MPU-6050 no responde – comprueba la conexión (Ajustes > Sensores > Sensores por cable)."},  // src/level.cpp:368
+{"Erst in den Einstellungen unter Sensoren > Sensoren am Kabel einen MPU-6050 anlegen.", "Primero añade un MPU-6050 en los ajustes, en Sensores > Sensores por cable."},  // src/level.cpp:369
 {"Ausgerichtet", "Nivelado"},  // src/level.cpp:386
 {"Rechts ", "Lado derecho "},  // src/level.cpp:389
 {"Links ", "Lado izquierdo "},  // src/level.cpp:389
@@ -1153,7 +1153,7 @@
 {"Illuminance", ""},  // src/mqtt_disco.cpp:1170
 {"Helligkeit", "Brillo"},  // src/mqtt_disco.cpp:1170
 {"CarbonDioxide", ""},  // src/mqtt_disco.cpp:1171
-{"CO₂", "CO₂"},  // src/mqtt_disco.cpp:1171
+{"CO2", "CO2"},  // src/mqtt_disco.cpp:1171
 {"eCO2", ""},  // src/mqtt_disco.cpp:1172
 {"VOC", "COV"},  // src/mqtt_disco.cpp:1173
 {"Voltage", ""},  // src/mqtt_disco.cpp:1174
@@ -1523,7 +1523,7 @@
 {"Batterie %u Temperatur", ""},  // src/rvc.cpp:165
 {"Raumtemperatur %u", ""},  // src/rvc.cpp:180
 {"Licht %u", ""},  // src/rvc.cpp:185
-{"Schalten über RV-C ist nicht erlaubt (Einstellungen → CAN-Bus).", ""},  // src/rvc.cpp:203
+{"Schalten über RV-C ist nicht erlaubt (Einstellungen > CAN-Bus).", ""},  // src/rvc.cpp:203
 {"CAN sendet nicht (aus oder nur mithören).", ""},  // src/rvc.cpp:213
 {"RV-C (CAN)", ""},  // src/rvc.cpp:224
 {"RV-C", ""},  // src/rvc.h:15
@@ -1630,7 +1630,7 @@
 {"Ethernet langsam", ""},  // src/starlink.cpp:418
 {"Warnung", "Advertencia"},  // src/starlink.cpp:422
 {"Starlink verstaut", ""},  // src/starlink.cpp:424
-{"Verstauen ist nicht erlaubt (Einstellungen → Fahrzeug).", ""},  // src/starlink.cpp:431
+{"Verstauen ist nicht erlaubt (Einstellungen > Fahrzeug).", ""},  // src/starlink.cpp:431
 {"Starlink (WLAN)", ""},  // src/starlink.cpp:438
 {"Starlink", ""},  // src/starlink.h:18
 {"wartet auf WLAN", "esperando WiFi"},  // src/tailscale.cpp:64
@@ -2180,7 +2180,7 @@
 {"Wassertemperatur", "Temperatura del agua"},  // src/ui/ui_boatpage.cpp:414
 {"CampAmp  ***  ", "CampAmp  ***  "},  // src/ui/ui_campamp.cpp:195
 {"Lang drücken auf die Kachel Musik öffnet dieses Fenster", "Mantenga pulsado el mosaico Música para abrir esta ventana"},  // src/ui/ui_campamp.cpp:195
-{"Ton ist ausgeschaltet – im Editor unter Einstellungen → Ton & Musik einschalten.", "El sonido está desactivado: actívelo en el editor en Ajustes → Ton & Musik."},  // src/ui/ui_campamp.cpp:225
+{"Ton ist ausgeschaltet – im Editor unter Einstellungen > Ton & Musik einschalten.", "El sonido está desactivado: actívelo en el editor en Ajustes > Ton & Musik."},  // src/ui/ui_campamp.cpp:225
 {"C A M P A M P", "C A M P A M P"},  // src/ui/ui_campamp.cpp:254
 {"kHz", "kHz"},  // src/ui/ui_campamp.cpp:289
 {"Lautstärke", "Volumen"},  // src/ui/ui_campamp.cpp:296
@@ -2265,7 +2265,7 @@
 {"Leergewicht der Flasche (kg)", "Peso en vacío de la bombona (kg)"},  // src/ui/ui_gas.cpp:677
 {"Steht auf der Flasche (z. B. „TG 14,5 kg“ oder „Leergewicht“). Für eine nicht ganz volle Flasche.", "Viene en la bombona (p. ej. «TG 14,5 kg» o «tara»). Para una bombona que no está del todo llena."},  // src/ui/ui_gas.cpp:678
 {"Bitte das Leergewicht in kg angeben.", "Indica el peso en vacío en kg."},  // src/ui/ui_gas.cpp:685
-{"Waage noch nicht kalibriert: Weboberfläche → Einstellungen → Sensoren, „Tara“ ohne Last, dann ein bekanntes Gewicht auflegen und „Kalibrieren“.", "Báscula aún sin calibrar: interfaz web → Ajustes → Sensores, «Tara» sin carga, luego colocar un peso conocido y «Calibrar»."},  // src/ui/ui_gas.cpp:734
+{"Waage noch nicht kalibriert: Weboberfläche > Einstellungen > Sensoren, „Tara“ ohne Last, dann ein bekanntes Gewicht auflegen und „Kalibrieren“.", "Báscula aún sin calibrar: interfaz web > Ajustes > Sensores, «Tara» sin carga, luego colocar un peso conocido y «Calibrar»."},  // src/ui/ui_gas.cpp:734
 {"Flaschengröße wählen, dann mit voller Flasche „Flasche gewechselt“ drücken.", "Elige el tamaño y pulsa «Bombona cambiada» con una bombona llena."},  // src/ui/ui_gas.cpp:735
 {"Weniger als das Leergewicht – keine Flasche auf der Waage?", "Menos que el peso en vacío – ¿no hay bombona en la báscula?"},  // src/ui/ui_gas.cpp:737
 {"Waage am Satelliten: ", "Báscula en el satélite: "},  // src/ui/ui_gas.cpp:738
@@ -2433,8 +2433,8 @@
 {"Verbinde das Panel mit deinem WLAN (dort, wo auch der Cerbo GX ist). Victron-Geräte, Gasflaschen und Akkus per Bluetooth laufen auch ohne WLAN.", "Conecte el panel a su WiFi (donde también está el Cerbo GX). Los dispositivos Victron, las botellas de gas y las baterías por Bluetooth funcionan también sin WiFi."},  // src/ui/ui_main.cpp:1061
 {"Verbinde das Panel mit deinem Camp-WLAN – oder lass es im Router-Modus ein eigenes WLAN für deinen Zigbee-Hub öffnen.", "Conecte el panel a su Wi-Fi de casa – o deje que abra su propio Wi-Fi para su hub Zigbee en modo router."},  // src/ui/ui_main.cpp:1064
 {"Kein MQTT-Broker eingerichtet", "No hay broker MQTT configurado"},  // src/ui/ui_main.cpp:1070
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes → MQTT introduzca la dirección, active el broker integrado o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:1073
-{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes → MQTT introduzca la dirección o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:1076
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen > MQTT die Adresse eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes > MQTT introduzca la dirección, active el broker integrado o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:1073
+{"MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen > MQTT die Adresse eintragen oder MQTT ausschalten, wenn du es nicht brauchst.", "MQTT está activado, pero aún no hay ningún broker configurado. En Ajustes > MQTT introduzca la dirección o desactive MQTT si no lo necesita."},  // src/ui/ui_main.cpp:1076
 {"Panel-WLAN ist bereit", "El Wi-Fi del panel está listo"},  // src/ui/ui_main.cpp:1083
 {"Verbinde Handy, Satelliten oder Zigbee-Hub mit dem WLAN „%s“, Passwort %s. Einen MQTT-Broker in diesem WLAN findet das Panel von selbst. Stand: %s", "Conecte el móvil, los satélites o el hub Zigbee a la red Wi-Fi «%s», contraseña %s. El panel encuentra por sí solo un bróker MQTT en esta red. Estado: %s"},  // src/ui/ui_main.cpp:1085
 {"Noch keine Geräte auf dem Panel", "Aún no hay dispositivos en el panel"},  // src/ui/ui_main.cpp:1092
@@ -2973,7 +2973,7 @@
 {"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, lädt das Panel die richtige aus dem Internet und schreibt sie selbst – nur auf Knopfdruck, danach Neustart.", ""},  // src/ui/ui_settings.cpp:3334
 {"Fehlersuche (Debug-Log)", "Diagnóstico (registro de depuración)"},  // src/ui/ui_settings.cpp:3342
 {"Debug-Log auf die SD-Karte schreiben", "Escribir el registro de depuración en la tarjeta SD"},  // src/ui/ui_settings.cpp:3347
-{"Alle Meldungen mit Uhrzeit, alle 60 s Speicher, WLAN und Verbindungen. Dateien je bis 1 MB, die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen → Info.", "Todos los mensajes con hora, cada 60 s memoria, WiFi y conexiones. Archivos de hasta 1 MB cada uno, los 10 últimos. Ver y descargar en el editor en Ajustes → Info."},  // src/ui/ui_settings.cpp:3358
+{"Alle Meldungen mit Uhrzeit, alle 60 s Speicher, WLAN und Verbindungen. Dateien je bis 1 MB, die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen > Info.", "Todos los mensajes con hora, cada 60 s memoria, WiFi y conexiones. Archivos de hasta 1 MB cada uno, los 10 últimos. Ver y descargar en el editor en Ajustes > Info."},  // src/ui/ui_settings.cpp:3358
 {"Projekt auf GitHub", "Proyecto en GitHub"},  // src/ui/ui_settings.cpp:3371
 {"Unterstütze das Projekt", "Apoya el proyecto"},  // src/ui/ui_settings.cpp:3372
 {"Gefällt dir das Panel? Über eine kleine Spende freue ich mich:", "¿Te gusta el panel? Me alegraría una pequeña donación:"},  // src/ui/ui_settings.cpp:3379
@@ -3272,7 +3272,7 @@
 {"Autoterm (Bluetooth-Adapter)", "Autoterm (adaptador Bluetooth)"},  // src/autoterm_proto.h
 {"Uhrenmodul DS3231 / DS1307 (I²C)", "Módulo de reloj DS3231 / DS1307 (I²C)"},  // Uhrenmodul (sat_sens / ui_settings)
 {"antwortet nicht – Pins/Adresse in der Weboberfläche prüfen", "no responde – revisa pines/dirección en la interfaz web"},  // Uhrenmodul (sat_sens / ui_settings)
-{"Uhrenmodul eingeschaltet – Pins und Typ: Weboberfläche → Sensoren", "Módulo de reloj activado – pines y tipo: interfaz web → Sensores"},  // Uhrenmodul (sat_sens / ui_settings)
+{"Uhrenmodul eingeschaltet – Pins und Typ: Weboberfläche > Sensoren", "Módulo de reloj activado – pines y tipo: interfaz web > Sensores"},  // Uhrenmodul (sat_sens / ui_settings)
 {"Uhrenmodul ausgeschaltet", "Módulo de reloj desactivado"},  // Uhrenmodul (sat_sens / ui_settings)
 {"Uhr läuft", "Reloj en marcha"},  // Uhrenmodul (sat_sens / ui_settings)
 {"Uhr neu gestellt", "Reloj ajustado de nuevo"},  // Uhrenmodul (sat_sens / ui_settings)
@@ -3364,18 +3364,18 @@
 {"Gasalarm", "Alarma de gas"},  // Alarmanlage (alarm.cpp)
 {"Wegfahr-Alarm: ", "Alarma de arranque: "},  // Alarmanlage (alarm.cpp)
 {"Zu viele Melder (höchstens 24)", "Demasiados detectores (24 como máximo)"},  // Alarmanlage (alarm.cpp)
-{"Die Alarmanlage ist ausgeschaltet (Einstellungen → Alarmanlage)", "El sistema de alarma está desactivado (Ajustes → Sistema de alarma)"},  // Alarmanlage (alarm.cpp)
+{"Die Alarmanlage ist ausgeschaltet (Einstellungen > Alarmanlage)", "El sistema de alarma está desactivado (Ajustes > Sistema de alarma)"},  // Alarmanlage (alarm.cpp)
 {"Nicht scharf – offen bzw. aktiv: ", "No armada – abierto o activo: "},  // Alarmanlage (alarm.cpp)
 {"Der Gasalarm schaltet sich nur über die Gasmelder ein", "La alarma de gas solo la activan los detectores de gas"},  // Alarmanlage (alarm.cpp)
 {"Alarmanlage ausschalten?", "¿Desactivar el sistema de alarma?"},  // Alarmanlage (alarm.cpp)
 {"Zum Testen erst die Alarmanlage ausschalten", "Desactiva el sistema de alarma antes de probar"},  // Alarmanlage (alarm.cpp)
 {"ALARM", "ALARMA"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"Ausschalten in ", "Desactivar en "},  // Alarmanlage-Seite (ui_alarmpage.cpp)
-{"Die Alarmanlage ist aus – in der Weboberfläche einrichten: Einstellungen → Alarmanlage.", "La alarma está desactivada: configúrala en la interfaz web: Ajustes → Alarma."},  // Alarmanlage-Seite (ui_alarmpage.cpp)
+{"Die Alarmanlage ist aus – in der Weboberfläche einrichten: Einstellungen > Alarmanlage.", "La alarma está desactivada: configúrala en la interfaz web: Ajustes > Alarma."},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"Leise", "Silenciar"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"Melder", "Sensores"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"Nicht scharf", "No armada"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
-{"Noch keine Melder – in der Weboberfläche unter Einstellungen → Alarmanlage hinzufügen.", "Aún no hay sensores: añádelos en la interfaz web en Ajustes → Alarma."},  // Alarmanlage-Seite (ui_alarmpage.cpp)
+{"Noch keine Melder – in der Weboberfläche unter Einstellungen > Alarmanlage hinzufügen.", "Aún no hay sensores: añádelos en la interfaz web en Ajustes > Alarma."},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"Wegbewegt", "Movido"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"aktiv", "activo"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
 {"immer aktiv", "siempre activo"},  // Alarmanlage-Seite (ui_alarmpage.cpp)
@@ -3415,8 +3415,8 @@
 {"Keine Bitrate passt – Bus schläft (Zündung an?) oder Verkabelung/CAN-H/CAN-L prüfen.", "Ninguna velocidad encaja – bus dormido (¿encendido?) o revisa el cableado/CAN-H/CAN-L."},  // Fahrzeug-CAN (vehcan.cpp)
 {"Kein Speicher für den Lade-Task", "Sin memoria para la tarea de carga"},  // Fahrzeug-CAN (vehcan.cpp)
 {"Kein Speicher für den Mitschnitt", "Sin memoria para la captura"},  // Fahrzeug-CAN (vehcan.cpp)
-{"CAN-Bus ist aus – Einstellungen → RS485 / CAN", "El bus CAN está apagado – Ajustes → RS485 / CAN"},  // Fahrzeug-CAN (vehcan.cpp)
-{"CAN-Bus ist aus – erst unter Einstellungen → RS485 / CAN die Pins eintragen und einschalten.", "El bus CAN está apagado – primero introduce los pines en Ajustes → RS485 / CAN y actívalo."},  // Fahrzeug-CAN (vehcan.cpp)
+{"CAN-Bus ist aus – Einstellungen > RS485 / CAN", "El bus CAN está apagado – Ajustes > RS485 / CAN"},  // Fahrzeug-CAN (vehcan.cpp)
+{"CAN-Bus ist aus – erst unter Einstellungen > RS485 / CAN die Pins eintragen und einschalten.", "El bus CAN está apagado – primero introduce los pines en Ajustes > RS485 / CAN y actívalo."},  // Fahrzeug-CAN (vehcan.cpp)
 {"Noch keine Nachrichten empfangen – Bitrate oder Verkabelung prüfen (Zündung an?)", "Aún no se han recibido mensajes – revisa la velocidad o el cableado (¿encendido?)"},  // Fahrzeug-CAN (vehcan.cpp)
 {"Bitte mindestens 5 s Ruhe aufnehmen", "Graba al menos 5 s de reposo"},  // Fahrzeug-CAN (vehcan.cpp)
 {"Erst die Ruhe aufnehmen", "Primero graba el reposo"},  // Fahrzeug-CAN (vehcan.cpp)
@@ -3440,13 +3440,13 @@
 {"Knoten unbekannt (noch nicht in der Geräteliste)", "Nodo desconocido (aún no está en la lista de dispositivos)"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Keine Position gemeldet", "No ha informado ninguna posición"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Eigene Position unbekannt (GPS)", "Posición propia desconocida (GPS)"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
-{"Meshtastic ist ausgeschaltet – unter Netzwerk → Meshtastic einrichten", "Meshtastic está desactivado – configúralo en Red → Meshtastic"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
+{"Meshtastic ist ausgeschaltet – unter Netzwerk > Meshtastic einrichten", "Meshtastic está desactivado – configúralo en Red > Meshtastic"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Warte auf eine Position vom Meshtastic-Gerät (hat es GPS und ist die Position eingeschaltet?)", "Esperando una posición del dispositivo Meshtastic (¿tiene GPS y está activada la posición?)"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Letzte Position vom Meshtastic-Gerät ist zu alt", "La última posición del dispositivo Meshtastic es demasiado antigua"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Position vom Meshtastic-Gerät", "Posición del dispositivo Meshtastic"},  // Meshtastic-Positionen (meshtastic.cpp, gps.cpp)
 {"Signal", "señal"},  // src/shelly_ble.cpp
 {"seit dem Start kein Bluetooth-Signal vom Shelly empfangen – Bluetooth am Shelly an, in Reichweite?", "sin señal Bluetooth del Shelly desde el arranque – ¿Bluetooth activado en el Shelly, al alcance?"},  // src/shelly_ble.cpp
-{"Warte auf den Standort vom Handy (App S.O.C. Live → „GPS erneuern“)", "Esperando la ubicación del móvil (app S.O.C. Live → «Actualizar GPS»)"},  // GPS-Quelle Handy (gps.cpp)
+{"Warte auf den Standort vom Handy (App S.O.C. Live > „GPS erneuern“)", "Esperando la ubicación del móvil (app S.O.C. Live > «Actualizar GPS»)"},  // GPS-Quelle Handy (gps.cpp)
 {"Standort vom Handy ist zu alt", "La ubicación del móvil es demasiado antigua"},  // GPS-Quelle Handy (gps.cpp)
 {"Standort vom Handy", "Ubicación del móvil"},  // GPS-Quelle Handy (gps.cpp)
 {"Mit dem Standort vom Handy gibt es keinen Wegfahr-Alarm (das Handy ist meist nicht im Fahrzeug)", "Sin alarma de desplazamiento con la ubicación del móvil (el móvil no suele estar en el vehículo)"},  // GPS-Quelle Handy (gps.cpp)

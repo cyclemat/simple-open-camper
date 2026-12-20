@@ -428,7 +428,7 @@ uint32_t sk_version() { return s_ver; }
 bool sk_switch(uint8_t idx, bool on, std::string *err) {
   Lock l;
   if (idx != 1 || !s_ctl || !s_task) {
-    if (err) *err = tr("Verstauen ist nicht erlaubt (Einstellungen → Fahrzeug).");
+    if (err) *err = tr("Verstauen ist nicht erlaubt (Einstellungen > Fahrzeug).");
     return false;
   }
   s_want_stow = on ? 1 : 0;

@@ -222,7 +222,7 @@ static void tick(lv_timer_t *) {
 
 void ui_campamp_open() {
   if (!audio_cfg().on) {
-    ui_toast("Ton ist ausgeschaltet – im Editor unter Einstellungen → Ton & Musik einschalten.");
+    ui_toast("Ton ist ausgeschaltet – im Editor unter Einstellungen > Ton & Musik einschalten.");
     return;
   }
   if (s_a) lv_obj_del(s_a->ov);

@@ -744,7 +744,7 @@ const char *can_off_text() {
 #if VEHCAN_NO_SD
   return tr("CAN-Pins fehlen – RX/TX in der Karte Fahrzeug-CAN eintragen und speichern.");
 #else
-  return tr("CAN-Bus ist aus – erst unter Einstellungen → RS485 / CAN die Pins eintragen und einschalten.");
+  return tr("CAN-Bus ist aus – erst unter Einstellungen > RS485 / CAN die Pins eintragen und einschalten.");
 #endif
 }
 
@@ -820,7 +820,7 @@ VehCanInfo vehcan_info() {
   if (!can_config().on) i.state = tr("CAN-Pins fehlen – RX/TX eintragen");
   else if (!can_status().running) i.state = std::string("CAN: ") + can_status().state;
 #else
-  if (!can_config().on) i.state = tr("CAN-Bus ist aus – Einstellungen → RS485 / CAN");
+  if (!can_config().on) i.state = tr("CAN-Bus ist aus – Einstellungen > RS485 / CAN");
 #endif
   return i;
 }

@@ -266,7 +266,7 @@ std::string set_mode(Mode m) {
   bool gps_on = false, gps_off = false;
   {
     Lock l;
-    if (m != M_OFF && !s_cfg.on) return tr("Die Alarmanlage ist ausgeschaltet (Einstellungen → Alarmanlage)");
+    if (m != M_OFF && !s_cfg.on) return tr("Die Alarmanlage ist ausgeschaltet (Einstellungen > Alarmanlage)");
     if (m == M_OFF) {
       if (s_mode == M_OFF) return "";
       gps_off = has_gps(s_mode);

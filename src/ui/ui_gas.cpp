@@ -733,7 +733,7 @@ void ui_scale_update() {
     lv_dropdown_set_selected(s_sc->dd, sel);
   }
   std::string st;
-  if (!s.cal) st = tr("Waage noch nicht kalibriert: Weboberfläche → Einstellungen → Sensoren, „Tara“ ohne Last, dann ein bekanntes Gewicht auflegen und „Kalibrieren“.");
+  if (!s.cal) st = tr("Waage noch nicht kalibriert: Weboberfläche > Einstellungen > Sensoren, „Tara“ ohne Last, dann ein bekanntes Gewicht auflegen und „Kalibrieren“.");
   else if (s.cap <= 0) st = tr("Flaschengröße wählen, dann mit voller Flasche „Flasche gewechselt“ drücken.");
   else if (!s.ok) st = s.status.c_str();
   else if (s.net < -0.5f) st = tr("Weniger als das Leergewicht – keine Flasche auf der Waage?");

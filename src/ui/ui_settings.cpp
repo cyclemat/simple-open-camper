@@ -871,7 +871,7 @@ static void rtcmod_cb(lv_event_t *e) {
     else lv_obj_add_state(sw, LV_STATE_CHECKED);
     return;
   }
-  ui_toast(tr(on ? "Uhrenmodul eingeschaltet – Pins und Typ: Weboberfläche → Sensoren" : "Uhrenmodul ausgeschaltet"));
+  ui_toast(tr(on ? "Uhrenmodul eingeschaltet – Pins und Typ: Weboberfläche > Sensoren" : "Uhrenmodul ausgeschaltet"));
   if (s_rtcmod_val) lv_label_set_text(s_rtcmod_val, rtcmod_text().c_str());
 }
 
@@ -3518,10 +3518,10 @@ static void build_info() {
     H2UpdInfo hu = h2_update_get();
     std::string zb = tr("Zigbee-Programm") + std::string(": ") +
                      (hu.zb_run.empty() ? std::string(tr("unbekannt")) : hu.zb_run) +
-                     (hu.zb_avail ? std::string("  →  ") + hu.zb_new + " " + tr("(neu)") : "");
+                     (hu.zb_avail ? std::string("  >  ") + hu.zb_new + " " + tr("(neu)") : "");
     std::string bt = tr("BT-Programm") + std::string(": ") +
                      (hu.bt_run.empty() ? std::string(tr("unbekannt")) : hu.bt_run) +
-                     (hu.bt_avail ? std::string("  →  ") + hu.bt_new + " " + tr("(neu)") : "");
+                     (hu.bt_avail ? std::string("  >  ") + hu.bt_new + " " + tr("(neu)") : "");
     ui_row(group(), "Zigbee-Programm", zb.c_str(), nullptr, nullptr, false);
     ui_row(group(), "BT-Programm", bt.c_str(), nullptr, nullptr, false);
     std::string line;
@@ -3578,7 +3578,7 @@ static void build_info() {
     lv_label_set_long_mode(s_dbg_state, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(s_dbg_state, lv_pct(100));
     lv_obj_t *h = ui_label(s_content, "Alle Meldungen mit Uhrzeit, alle 60 s Speicher, WLAN und Verbindungen. Dateien je bis 1 MB, "
-                                      "die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen → Info.", F_SMALL, C_TEXT3);
+                                      "die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen > Info.", F_SMALL, C_TEXT3);
     lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(h, lv_pct(100));
   }

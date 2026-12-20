@@ -134,7 +134,7 @@ static void update(const std::vector<SatPoint> &ps) {
     if (p.ok) {
       if (p.kind == SP_TANK) {
         v = num(p.value, 0) + " %";
-        for (int k = 0; k < p.probes_n; k++) sub += (p.probes >> k) & 1 ? "\xE2\x97\x8F " : "\xE2\x97\x8B ";
+        for (int k = 0; k < p.probes_n; k++) sub += (p.probes >> k) & 1 ? "\xE2\x80\xA2 " : "\xE2\x80\x93 ";
         if (p.odd) sub += tr("Sonden widersprüchlich");
       } else if (p.kind == SP_TEMP) {
         v = num(p.value, 1) + " °C";

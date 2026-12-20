@@ -667,7 +667,7 @@ void mesh_feed(uint32_t now) {
     Lock l;
     uint32_t age = have ? now - p.ms : 0;
     if (!mon) {
-      st = tr("Meshtastic ist ausgeschaltet – unter Netzwerk → Meshtastic einrichten");
+      st = tr("Meshtastic ist ausgeschaltet – unter Netzwerk > Meshtastic einrichten");
     } else if (!have) {
       st = tr("Warte auf eine Position vom Meshtastic-Gerät (hat es GPS und ist die Position eingeschaltet?)");
     } else if (age >= MESH_FIX_MS) {
@@ -711,7 +711,7 @@ void phone_feed(uint32_t now) {
     uint32_t age = s_ph.have ? now - s_ph.ms : 0;
     bool ok = s_ph.have && age < PHONE_FIX_MS;
     if (!s_ph.have) {
-      st = tr("Warte auf den Standort vom Handy (App S.O.C. Live → „GPS erneuern“)");
+      st = tr("Warte auf den Standort vom Handy (App S.O.C. Live > „GPS erneuern“)");
     } else if (!ok) {
       st = std::string(tr("Standort vom Handy ist zu alt")) + " (" + std::to_string(age / 3600000) + " h)";
     } else {

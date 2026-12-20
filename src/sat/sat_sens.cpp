@@ -1494,7 +1494,7 @@ int values_of(const Cfg &c, Val *v) {
     case ST_SHT4X:
     case ST_AHT20:
     case ST_DHT22: v[0] = {"Temperatur", SC_TEMP, "°C", 1}; v[1] = {"Feuchte", SC_HUMIDITY, "%", 0}; return 2;
-    case ST_SCD4X: v[0] = {"CO₂", SC_CO2, "ppm", 0}; v[1] = {"Temperatur", SC_TEMP, "°C", 1}; v[2] = {"Feuchte", SC_HUMIDITY, "%", 0}; return 3;
+    case ST_SCD4X: v[0] = {"CO2", SC_CO2, "ppm", 0}; v[1] = {"Temperatur", SC_TEMP, "°C", 1}; v[2] = {"Feuchte", SC_HUMIDITY, "%", 0}; return 3;
     case ST_INA219:
     case ST_INA226: v[0] = {"Spannung", SC_VOLTAGE, "V", 2}; v[1] = {"Strom", SC_CURRENT, "A", 2}; v[2] = {"Leistung", SC_POWER, "W", 0}; return 3;
     case ST_HX711:

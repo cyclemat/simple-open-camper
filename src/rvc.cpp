@@ -200,7 +200,7 @@ bool rv_send(uint8_t idx, uint8_t lvl2, std::string *err) {   // lvl2 = Helligke
     c = s_cfg;
   }
   if (!c.tx) {
-    if (err) *err = tr("Schalten über RV-C ist nicht erlaubt (Einstellungen → CAN-Bus).");
+    if (err) *err = tr("Schalten über RV-C ist nicht erlaubt (Einstellungen > CAN-Bus).");
     return false;
   }
   CanFrame f;

@@ -599,7 +599,7 @@ static void sio_click(const std::string &key, bool long_press) {
   std::string info = p.name + ": " + sio_text(p, false).value;
   if (p.kind == SP_TANK && p.probes_n) {
     info += "  ·  ";
-    for (int i = 0; i < p.probes_n; i++) info += (p.probes >> i) & 1 ? "\xE2\x97\x8F" : "\xE2\x97\x8B";
+    for (int i = 0; i < p.probes_n; i++) info += (p.probes >> i) & 1 ? "\xE2\x80\xA2" : "\xE2\x80\x93";
   }
   std::string via = panelsat_via_text(key);
   if (!via.empty()) info += "\n" + via;
@@ -1186,10 +1186,10 @@ static void build_onboarding(int mode) {
       title = "Kein MQTT-Broker eingerichtet";
 #if !SOC_VICTRON_EDITION
 #if WITH_BROKER
-      text = "MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse "
+      text = "MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen > MQTT die Adresse "
              "eintragen, den eingebauten Broker einschalten oder MQTT ausschalten, wenn du es nicht brauchst.";
 #else
-      text = "MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen → MQTT die Adresse "
+      text = "MQTT ist eingeschaltet, aber es ist noch kein Broker eingerichtet. Unter Einstellungen > MQTT die Adresse "
              "eintragen oder MQTT ausschalten, wenn du es nicht brauchst.";
 #endif
 #endif

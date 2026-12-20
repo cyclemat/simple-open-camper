@@ -353,8 +353,8 @@ static void refresh(bool force) {
   AlarmView v = alarm_view();
   if (!v.on || v.det.empty()) {
     if (force || !s_a.built_msg)
-      message(!v.on ? tr("Die Alarmanlage ist aus – in der Weboberfläche einrichten: Einstellungen → Alarmanlage.")
-                    : tr("Noch keine Melder – in der Weboberfläche unter Einstellungen → Alarmanlage hinzufügen."));
+      message(!v.on ? tr("Die Alarmanlage ist aus – in der Weboberfläche einrichten: Einstellungen > Alarmanlage.")
+                    : tr("Noch keine Melder – in der Weboberfläche unter Einstellungen > Alarmanlage hinzufügen."));
     return;
   }
   if (force || s_a.built_msg || !s_a.left) build_frame();
