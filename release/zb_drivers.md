@@ -1,72 +1,72 @@
-## Zigbee-Treiberliste (zigbee-herdsman-converters 26.141.0)
+## Zigbee-Treiberliste (zigbee-herdsman-converters 26.144.0)
 
 | | |
 |---|---|
-| Geraetedefinitionen | 4759 |
-| Kennungen (Modell/Hersteller) | 7660 |
-| davon Tuya | 822 |
-| Tuya-Datenpunkte erkannt | 4706 von 6690 |
-| Werte zur Laufzeit erzeugt (Liste unvollstaendig) | 268 |
-| ohne Kennung uebersprungen | 6 |
-| Groesse | 1624 KB von 1984 KB (81.9 %) |
-| davon Definitionen / gemeinsame Bloecke / Index / Texte | 130 KB / 1049 KB (4318 Bloecke) / 90 KB / 355 KB |
+| Geraetedefinitionen | 4782 |
+| Kennungen (Modell/Hersteller) | 7689 |
+| davon Tuya | 828 |
+| Tuya-Datenpunkte erkannt | 4688 von 6709 |
+| Werte zur Laufzeit erzeugt (Liste unvollstaendig) | 275 |
+| ohne Kennung uebersprungen | 4 |
+| Groesse | 1634 KB von 1984 KB (82.4 %) |
+| davon Definitionen / gemeinsame Bloecke / Index / Texte | 131 KB / 1055 KB (4351 Bloecke) / 90 KB / 358 KB |
 
 ### Haeufigste Umrechner (fz) – Reihenfolge fuer den Code im Modul
 
 | Umrechner | Geraete |
 |---|---|
-| `fz.on_off` | 2565 |
-| `fz.brightness` | 1713 |
-| `fz.level_config` | 1708 |
-| `fz.power_on_behavior` | 1657 |
-| `fz.color_colortemp` | 1188 |
-| `m:manuSpecificTuya:commandMcuSyncTime/commandMcuGatewayConnectionStatus/commandDataResponse/commandDataReport/commandDataReportAlt/commandActiveStatusReport/commandActiveStatusReportAlt` | 743 |
-| `tuya.fz.mcu_version` | 743 |
-| `m:manuSpecificPhilips2:attributeReport/readResponse` | 587 |
-| `tuya.fz.datapoints` | 545 |
-| `m:genPowerCfg:attributeReport/readResponse` | 537 |
-| `fz.battery` | 483 |
+| `fz.on_off` | 2570 |
+| `fz.brightness` | 1716 |
+| `fz.level_config` | 1711 |
+| `fz.power_on_behavior` | 1662 |
+| `fz.color_colortemp` | 1189 |
+| `m:manuSpecificTuya:commandMcuSyncTime/commandMcuGatewayConnectionStatus/commandDataResponse/commandDataReport/commandDataReportAlt/commandActiveStatusReport/commandActiveStatusReportAlt` | 749 |
+| `tuya.fz.mcu_version` | 749 |
+| `m:manuSpecificPhilips2:attributeReport/readResponse` | 588 |
+| `tuya.fz.datapoints` | 551 |
+| `m:genPowerCfg:attributeReport/readResponse` | 545 |
+| `fz.battery` | 482 |
 | `fz.metering` | 309 |
+| `m:msTemperatureMeasurement:attributeReport/readResponse` | 259 |
 | `fz.electrical_measurement` | 253 |
-| `m:msTemperatureMeasurement:attributeReport/readResponse` | 253 |
-| `fz.command_stop` | 191 |
-| `m:ssIasZone:commandStatusChangeNotification/attributeReport/readResponse` | 188 |
-| `fz.command_move` | 187 |
-| `m:msRelativeHumidity:attributeReport/readResponse` | 178 |
+| `m:ssIasZone:commandStatusChangeNotification/attributeReport/readResponse` | 192 |
+| `fz.command_stop` | 192 |
+| `fz.command_move` | 188 |
+| `m:msRelativeHumidity:attributeReport/readResponse` | 181 |
 | `fz.temperature` | 148 |
-| `fz.command_step` | 138 |
+| `fz.command_step` | 139 |
 | `m:genOnOff:attributeReport/readResponse` | 135 |
+| `m:msIlluminanceMeasurement:attributeReport/readResponse` | 133 |
 | `fz.command_on` | 130 |
-| `m:msIlluminanceMeasurement:attributeReport/readResponse` | 130 |
+| `m:genOnOff:commandOn/commandOff/commandOffWithEffect/commandToggle` | 129 |
 | `fz.command_off` | 128 |
-| `m:genOnOff:commandOn/commandOff/commandOffWithEffect/commandToggle` | 128 |
 | `lumi.fz.lumi_specific` | 123 |
 | `fz.thermostat` | 120 |
 | `m:hvacThermostat:attributeReport/readResponse` | 117 |
-| `fz.command_move_to_level` | 99 |
+| `fz.command_move_to_level` | 100 |
 | `fz.cover_position_tilt` | 92 |
 | `fz.humidity` | 80 |
 | `tuya.fz.power_on_behavior_1` | 72 |
 | `fz.ias_contact_alarm_1` | 71 |
-| `m:genBasic:attributeReport/readResponse` | 68 |
+| `m:genBasic:attributeReport/readResponse` | 69 |
+| `m:genMultistateInput:attributeReport/readResponse` | 68 |
 | `fz.command_move_to_color_temp` | 67 |
-| `m:genMultistateInput:attributeReport/readResponse` | 67 |
 | `m:genBasic:attributeReport` | 65 |
 | `m:genLevelCtrl:attributeReport/readResponse` | 63 |
 | `m:hvacUserInterfaceCfg:attributeReport/readResponse` | 61 |
-| `m:msOccupancySensing:attributeReport/readResponse` | 59 |
+| `m:msOccupancySensing:attributeReport/readResponse` | 60 |
 | `fz.command_move_to_color` | 59 |
 | `m:manuSpecificLumi:attributeReport/readResponse` | 59 |
 | `fz.ias_occupancy_alarm_1` | 58 |
+| `m:genAnalogInput:attributeReport/readResponse` | 54 |
 | `fz.command_step_color_temperature` | 52 |
 | `lumi.fz.lumi_action_multistate` | 52 |
 | `tuya.fz.on_off_countdown` | 51 |
 | `fz.command_move_hue` | 51 |
-| `m:genAnalogInput:attributeReport/readResponse` | 51 |
+| `fz.lock` | 49 |
 | `fz.command_recall` | 48 |
-| `fz.lock` | 48 |
+| `m:genTime:attributeReport/readResponse` | 48 |
 | `fz.identify` | 47 |
-| `m:genTime:attributeReport/readResponse` | 47 |
 | `tuya.fz.brightness` | 46 |
 | `fz.lock_operation_event` | 46 |
 | `tuya.fz.indicator_mode` | 45 |
