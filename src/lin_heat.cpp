@@ -16,6 +16,7 @@
 #include "wbus.h"
 #include "thetford.h"
 #include "i18n/i18n.h"
+#include "btmod.h"
 #if PANEL_SATELLITE
 // Satellit: eigene Pruefung (RS485 zum Panel, GPIO-Karte) – src/sat/sat_heat.cpp
 std::string sat_lin_busy(int uart, int rx, int tx);
@@ -123,6 +124,7 @@ std::string busy(int uart, int rx, int tx) {
   }
   if ((hobby_cfg().uart_on && hobby_cfg().uart == uart) || (votronic_cfg().uart_on && votronic_cfg().uart == uart))
     return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
+  if (btmod_hci_uart() >= 0 && btmod_hci_uart() == uart) return tr("Diese Schnittstelle nutzt schon das BT-Modul");
   if (gps_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger");
   if (mesh_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon Meshtastic");
   if (modem_uses(uart, rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");

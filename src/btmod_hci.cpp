@@ -487,6 +487,11 @@ bool btmod_hci_begin(int8_t rx, int8_t tx) {
   c.stop_bits = UART_STOP_BITS_1;
   c.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
   c.source_clk = UART_SCLK_DEFAULT;
+  // Schon belegt: nicht anfassen – ein uart_driver_delete risse dem anderen Modul den Treiber weg (Absturz)
+  if (uart_is_driver_installed((uart_port_t)u)) {
+    s_err = tr("Keine freie serielle Schnittstelle für das BT-Modul");
+    return false;
+  }
   if (uart_driver_install((uart_port_t)u, 4096, 2048, 0, nullptr, 0) != ESP_OK ||
       uart_param_config((uart_port_t)u, &c) != ESP_OK || uart_set_pin((uart_port_t)u, tx, rx, -1, -1) != ESP_OK) {
     uart_driver_delete((uart_port_t)u);

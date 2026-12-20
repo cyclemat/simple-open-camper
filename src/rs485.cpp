@@ -18,6 +18,10 @@
 #include "settings.h"         // BT-Modul: Pins und an/aus (Settings.btm_*)
 #include "zb_direct.h"
 #include "lin_heat.h"
+#include "gps.h"
+#include "meshtastic.h"
+#include "modem.h"
+#include "nbus.h"
 #include "bms.h"
 #include "bms_wire.h"
 #include "i18n/i18n.h"
@@ -1584,6 +1588,8 @@ bool uart_free(int bus, int u, int rx, int tx) {
     if (o != bus && s_cfg[o].on && s_task[o] && s_cfg[o].uart == u) return false;
   if ((hobby_cfg().uart_on && hobby_cfg().uart == u) || (votronic_cfg().uart_on && votronic_cfg().uart == u)) return false;
   if (lin_uses(u, rx, tx)) return false;
+  // GPS, Meshtastic, Modem und N-BUS halten ihre Schnittstelle selbst – sonst nimmt das BT-Modul dieselbe
+  if (gps_uses(u, rx, tx) || mesh_uses(u, rx, tx) || modem_uses(u, rx, tx) || nbus_uses(u, rx, tx)) return false;
 #if WITH_ZB_DIRECT
   if (zbd_enabled() && u == (int)ZBD_UART) return false;
 #endif

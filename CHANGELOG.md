@@ -6,12 +6,19 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.54 – in Arbeit
 
 **Behoben**
+- **Neustart-Schleife mit GPS und BT-Modul zugleich**: Das BT-Modul sucht sich seine serielle Schnittstelle selbst
+  (von oben, am P4 zuerst UART4) und kannte dabei GPS, Meshtastic, Modem und N-BUS nicht. Lag eines davon auf
+  derselben Schnittstelle, riss das BT-Modul ihm den Treiber weg und das Panel stürzte nach jedem Start ab. Jetzt
+  weicht das BT-Modul aus, fasst eine belegte Schnittstelle nicht mehr an, und GPS, Meshtastic, Modem, N-BUS und die
+  Heizung am Kabel lehnen die Schnittstelle des BT-Moduls ab.
 - **Debug-Log ohne Speicherkarte brauchte zu viel Arbeitsspeicher** (Victron-Beta #12) *(Ursache vermutet, nicht
   nachgestellt)*: Geräte ohne PSRAM (Victron-Display CYD, kleine Satelliten) sammelten ohne Karte bis zu 16 KB im
   internen Speicher und waren danach im WLAN nicht mehr erreichbar. Jetzt höchstens 2 KB; das Log steht weiter im
   Ringpuffer und lässt sich in der Weboberfläche ansehen.
 
 **Verbessert**
+- **BT-Modul zeigt seine Schnittstelle**: In der Statuszeile steht jetzt, welche serielle Schnittstelle das Modul
+  belegt (z. B. „UART4“).
 - **Wiki Swift / Sterling**: Aderfarben der Sargent-Datenleitung und wie man sie vor dem Anklemmen nachmisst.
 
 ## 0.2.53 – 2026-12-20

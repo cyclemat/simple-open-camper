@@ -26,6 +26,7 @@
 #include "meshtastic.h"
 #include "modem.h"
 #include "nbus.h"
+#include "btmod.h"
 #include "i18n/i18n.h"
 #include "pincode.h"
 #include <esp_random.h>
@@ -796,6 +797,7 @@ std::string gps_set(const GpsCfg &in) {
       return tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel");
     if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart))
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
+    if (btmod_hci_uart() >= 0 && btmod_hci_uart() == c.uart) return tr("Diese Schnittstelle nutzt schon das BT-Modul");
     if (mesh_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon Meshtastic");
     if (modem_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");
     if (nbus_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon der N-BUS (Büttner / Dometic)");

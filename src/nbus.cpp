@@ -3,6 +3,7 @@
 #include "app_config.h"
 #include "panel_pins.h"
 #include "nbus.h"
+#include "btmod.h"
 #if WITH_NBUS
 #include <Arduino.h>
 #include <Preferences.h>
@@ -220,6 +221,7 @@ std::string nbus_set(const NbusCfg &in) {
       std::string e = panel_pins_io_conflict({c.rx});
       if (!e.empty()) return e;
     }
+    if (btmod_hci_uart() >= 0 && btmod_hci_uart() == c.uart) return tr("Diese Schnittstelle nutzt schon das BT-Modul");
     if (gps_uses(c.uart, c.rx, -1)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon der GPS-Empfänger");
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) || pin_hit(lc.en, c.rx)))

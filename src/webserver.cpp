@@ -3818,6 +3818,7 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     bm["hci"] = true;
     bm["bt_off_now"] = btm_boot();
     bm["status"] = btmod_hci_status();
+    bm["uart"] = btmod_hci_uart();   // belegte Schnittstelle (-1 = keine) – in der Oberflaeche zur Orientierung
 #if WITH_BTMOD_UPDATE
     {   // Firmware-Update des Moduls (Knopf): Stand + ob eine SD-Datei btmod.bin da ist
       std::string uj;

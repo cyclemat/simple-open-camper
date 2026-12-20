@@ -5441,7 +5441,7 @@ async function openSettings(tab = 'net') {
       ${bm.h2_rx != null ? `<div class="row" style="margin:8px 0"><button class="btn small" id="bBmH2" style="flex:none">${esc(T('H2-Steckplatz'))}</button></div>
       <p class="hint" style="margin-top:0">${esc(TF('Steckt im Zigbee-Steckplatz ein ESP32-H2 mit der Firmware „BT-Modul“: der Knopf stellt die Pins des Steckplatzes ein (RX {}, TX {}). Zigbee direkt ist dann aus – beide nutzen dieselbe Leitung.', bm.h2_rx, bm.h2_tx))}</p>
       <p class="hint" style="margin-top:0">${esc(T('H2-Steckplatz: braucht die Funkmodul-Firmware ab 1.1.0 (Zigbee + Bluetooth in einer Datei, Online-Flasher → „Funkmodul ESP32-H2“). Das Panel schaltet das Modul nach dem Neustart selbst um – zurück zu Zigbee: BT-Modul ausschalten und neu starten.'))}</p>` : ''}
-      ${bm.on ? `<p class="hint" style="margin-top:0">Stand: ${esc(bm.status || '–')}</p>` : ''}
+      ${bm.on ? `<p class="hint" style="margin-top:0">Stand: ${esc(bm.status || '–')}${bm.uart >= 0 ? ' · UART' + bm.uart : ''}</p>` : ''}
       ${bm.on && !bm.bt_off_now ? `<p class="hint" style="color:var(--signal)">${esc(T('Neustart nötig: erst danach schaltet das Panel sein eigenes Bluetooth aus und das Modul übernimmt.'))}</p>` : ''}
       ${!bm.on && bm.bt_off_now ? `<p class="hint" style="color:var(--signal)">${esc(T('Neustart nötig, damit das Panel Bluetooth wieder selbst macht (außer „Bluetooth am Panel ausschalten“ ist an).'))}</p>` : ''}
       <p class="hint">${esc(T('Verdrahtung: RX-Pin des Panels an TX des Moduls, TX-Pin des Panels an RX des Moduls, dazu GND und 3,3 V. Welche GPIOs frei sind, hängt vom Panel ab. Eingeschaltet macht das Panel kein eigenes Bluetooth mehr (nach einem Neustart), der Funkchip hat die ganze Funkzeit für das WLAN.'))}</p>

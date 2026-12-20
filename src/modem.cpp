@@ -20,6 +20,7 @@
 #include "lin_heat.h"
 #include "meshtastic.h"
 #include "nbus.h"
+#include "btmod.h"
 #include "votronic.h"
 #include "hobby.h"
 #include "zb_direct.h"
@@ -381,6 +382,7 @@ std::string modem_set(const ModemCfg &in) {
       std::string e = panel_pins_io_conflict({c.rx, c.tx, c.rts, c.cts, c.rst});   // Schalter/Sensoren am Kabel, Board
       if (!e.empty()) return e;
     }
+    if (btmod_hci_uart() >= 0 && btmod_hci_uart() == c.uart) return tr("Diese Schnittstelle nutzt schon das BT-Modul");
     for (int8_t p : all)
       if (p >= 0 && (gps_uses(c.uart, p, p) || mesh_uses(c.uart, p, p) || nbus_uses(c.uart, p, p)))
         return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS, Meshtastic oder der N-BUS");
