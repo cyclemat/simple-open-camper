@@ -55,7 +55,8 @@ void settings_load() {
   prefs.begin("panel", true);
   g_settings.net_mode = prefs.getUChar("net_mode", NET_STA);
   g_settings.web_mode = prefs.getUChar("web_mode", 0) ? 1 : 0;
-  g_settings.mqtt_on = prefs.getBool("mqtt_on", !SOC_VICTRON_EDITION);   // Victron-Edition: nur fuer Shellys
+  bool mqtt_on_saved = prefs.isKey("mqtt_on");
+  g_settings.mqtt_on = prefs.getBool("mqtt_on", false);   // ab Werk aus (0.2.52); ohne gespeicherten Wert siehe unten
   g_settings.ap_ssid = prefs.getString("ap_ssid", "");
   g_settings.ap_pass = prefs.getString("ap_pass", "");
 #if UI_WEB_SETUP
@@ -71,6 +72,16 @@ void settings_load() {
   g_settings.wifi_pass = prefs.getString("wifi_pass", "");
   g_settings.hostname = prefs.getString("hostname", DEFAULT_HOSTNAME);
   g_settings.mqtt_host = prefs.getString("mqtt_host", "");
+  // Aeltere Geraete ohne gespeicherten Schalter: MQTT bleibt an, wenn schon ein Broker eingerichtet ist.
+  if (!mqtt_on_saved) g_settings.mqtt_on = !g_settings.mqtt_host.isEmpty() || g_settings.broker_on;
+#if WITH_BROKER && !SOC_VICTRON_EDITION
+  // Ganz neues Geraet (noch nie etwas gespeichert): der eingebaute Broker laeuft ab Werk, das Panel nutzt ihn selbst.
+  // Bestehende Geraete behalten, was sie hatten.
+  if (!prefs.isKey("net_mode")) {
+    g_settings.broker_on = true;
+    g_settings.mqtt_on = true;
+  }
+#endif
   g_settings.mqtt_port = prefs.getUShort("mqtt_port", 1883);
   g_settings.mqtt_user = prefs.getString("mqtt_user", "");
   g_settings.mqtt_pass = prefs.getString("mqtt_pass", "");

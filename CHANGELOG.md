@@ -26,6 +26,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **MQTT ab Werk**: Ein neues Panel mit eingebautem Broker (P4) startet ihn von selbst und nutzt ihn – Geräte können
+  sich sofort mit dem Panel verbinden. Panels ohne eingebauten Broker starten mit ausgeschaltetem MQTT (einschalten
+  unter Einstellungen → MQTT). Schon eingerichtete Panels behalten ihre Einstellung.
 - **MQTT ohne Zigbee2MQTT-Zwang**: Der Starthinweis „Kein MQTT-Broker eingerichtet“ erscheint nicht mehr – MQTT ist
   kein Muss. Die Statuszeile der Weboberfläche sagt nur noch „MQTT verbunden“ (mit Zahl der schaltbaren Geräte, wenn
   es welche gibt) statt „Zigbee2MQTT meldet sich nicht“; ist MQTT aus oder nicht eingerichtet, steht dort „MQTT aus“

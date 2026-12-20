@@ -1125,7 +1125,7 @@ static int onboard_mode() {
              (WITH_BOATPAGE && p.kind == "boat") || (WITH_WEATHERPAGE && p.kind == "weather") || (WITH_PLANPAGE && p.kind == "plan") ||
              (WITH_ALARMPAGE && p.kind == "alarm");
   }
-  if (!SOC_VICTRON_EDITION && total == 0 && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
+  if (!SOC_VICTRON_EDITION && total == 0 && g_settings.mqtt_on && settings_mqtt_auto_active() && !z2m_connected()) return OB_ROUTER_WAIT;
   if (total == 0 && !gx_page) return OB_EMPTY_ALL;
   if (s_page < (int)s_lay.pages.size() && s_lay.pages[s_page].tiles.empty() &&
       !(WITH_GXOV && s_lay.pages[s_page].kind == "gx") && !(WITH_HEATPAGE && s_lay.pages[s_page].kind == "heat") &&
