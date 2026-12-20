@@ -23,6 +23,7 @@ struct H2UpdInfo {
   int state = 0;        // 0 Leerlauf, 1 laeuft, 2 fertig, 3 Fehler
   bool avail = false;   // irgendein Update verfuegbar
   bool zb_avail = false, bt_avail = false;
+  bool checked = false;   // online schon geprueft (sonst ist "kein Update" noch keine Aussage)
   std::string zb_run, zb_new, bt_run, bt_new;   // laufende bzw. neueste Versionen ("" = unbekannt)
   std::string msg;      // Fortschritt/Fehlertext
 };
@@ -38,7 +39,7 @@ int h2_update_state();
 #else   // Platzhalter, wenn nicht gebaut
 struct H2UpdInfo {
   int state = 0;
-  bool avail = false, zb_avail = false, bt_avail = false;
+  bool avail = false, zb_avail = false, bt_avail = false, checked = false;
   std::string zb_run, zb_new, bt_run, bt_new, msg;
 };
 inline H2UpdInfo h2_update_get() { return {}; }

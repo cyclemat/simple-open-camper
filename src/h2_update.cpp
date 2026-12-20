@@ -84,6 +84,7 @@ H2UpdInfo h2_update_get() {
   i.zb_avail = s_zb_avail;
   i.bt_avail = s_bt_avail;
   i.avail = s_zb_avail || s_bt_avail;
+  i.checked = !s_zb_new.empty() || !s_bt_new.empty();
   i.msg = s_msg;
   ZbdInfo z = zbd_info();
   i.zb_run = z.fw;
@@ -98,7 +99,7 @@ void h2_update_info_json(std::string &out) {
         ",\"zb_avail\":" + (i.zb_avail ? "true" : "false") + ",\"bt_avail\":" + (i.bt_avail ? "true" : "false") +
         ",\"zb_run\":" + jstr(i.zb_run) + ",\"zb_new\":" + jstr(i.zb_new) + ",\"bt_run\":" + jstr(i.bt_run) +
         ",\"bt_new\":" + jstr(i.bt_new) + ",\"msg\":" + jstr(i.msg) + ",\"busy\":" + (i.state == 1 ? "true" : "false") +
-        "}";
+        ",\"checked\":" + (i.checked ? "true" : "false") + "}";
 }
 
 // GET mit Folgen der GitHub-302 von Hand; liefert geoeffneten Client (Status 200) oder nullptr + msg.
@@ -277,6 +278,14 @@ static uint8_t *load_img(const char *sd_path, const char *url, int source, size_
 
 static void progress(int pct, const char *stage) {
   s_msg = std::string(stage) + " " + std::to_string(pct) + " %";
+  // Fortschritt auch seriell (Abschnittswechsel und alle 10 %), damit man beim Mitlesen sieht, dass es laeuft
+  static std::string last_stage;
+  static int last_step = -1;
+  if (last_stage != stage || pct / 10 != last_step) {
+    last_stage = stage;
+    last_step = pct / 10;
+    log_printf("H2-Update: %s\n", s_msg.c_str());
+  }
 }
 
 // Update-Task (Knopf): nur die wirklich veralteten Programme laden und ueber Kreuz schreiben.
@@ -290,6 +299,7 @@ static void upd_task(void *) {
   // Erst BT, dann Zigbee (Reihenfolge wie beim Schreiben)
   if (want_bt) {
     s_msg = "BT-Programm wird geladen …";
+    log_printf("H2-Update: BT-Programm wird geladen\n");
     bt = load_img(H2_BT_SD, H2_BT_URL, s_source, bt_size, msg);
     if (!bt) {
       s_msg = "BT-Programm: " + msg;
@@ -302,6 +312,7 @@ static void upd_task(void *) {
   }
   if (want_zb) {
     s_msg = "Zigbee-Programm wird geladen …";
+    log_printf("H2-Update: Zigbee-Programm wird geladen\n");
     zb = load_img(H2_ZB_SD, H2_ZB_URL, s_source, zb_size, msg);
     if (!zb) {
       if (bt) heap_caps_free(bt);
@@ -323,9 +334,11 @@ static void upd_task(void *) {
     s_zb_avail = s_zb_avail && !want_zb;   // erledigte Bereiche nicht mehr als "verfuegbar" melden
     s_bt_avail = s_bt_avail && !want_bt;
     app_toast("Funkmodul aktualisiert.");
+    log_printf("H2-Update: fertig\n");
   } else {
     s_msg = err;
     s_state = 3;
+    log_printf("H2-Update: FEHLER – %s\n", err.c_str());
     app_toast("H2-Update fehlgeschlagen: %s", err.c_str());
   }
   s_upd_run = false;

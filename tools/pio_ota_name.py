@@ -9,7 +9,16 @@ import sys
 Import("env")  # noqa: F821  (von PlatformIO bereitgestellt)
 
 try:
-    here = os.path.dirname(os.path.abspath(__file__))
+    # PlatformIO fuehrt Pre-Skripte per exec aus – dort gibt es KEIN __file__ (0.2.51: deshalb fehlte das Online-Update
+    # in allen Panels). Der Ordner tools/ liegt im Projektordner (Hauptprojekt) oder eine Ebene darueber (p4-sock32 …).
+    proj = env.subst("$PROJECT_DIR")
+    here = None
+    for cand in (os.path.join(proj, "tools"), os.path.join(proj, "..", "tools")):
+        if os.path.exists(os.path.join(cand, "release_local.py")):
+            here = os.path.abspath(cand)
+            break
+    if not here:
+        raise RuntimeError("tools/release_local.py nicht gefunden")
     if here not in sys.path:
         sys.path.insert(0, here)
     from release_local import PANELS  # (env, verzeichnis, release-name)
@@ -27,5 +36,7 @@ try:
             val = '\\"%s\\"' % name
         env.Append(CPPDEFINES=[("SOC_OTA_NAME", val)])
         print("pio_ota_name: SOC_OTA_NAME=%s (%s)" % (name, pioenv))
+    else:
+        print("pio_ota_name: %s steht nicht in der Release-Liste – Online-Update aus" % pioenv)
 except Exception as ex:
     print("pio_ota_name: kein SOC_OTA_NAME (%s)" % ex)

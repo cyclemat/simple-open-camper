@@ -3503,7 +3503,7 @@ static void build_info() {
     std::string line;
     if (hu.state == 1) line = std::string(tr("Update läuft …")) + (hu.msg.empty() ? "" : " " + hu.msg);
     else if (hu.avail) line = tr("Update verfügbar");
-    else if (!hu.zb_run.empty()) line = tr("Aktuell");
+    else if (hu.checked && !hu.zb_run.empty()) line = tr("Aktuell");   // erst nach einer Online-Pruefung
     else line = tr("Noch nicht geprüft");
     ui_row(group(), "Online-Update", line.c_str(), nullptr, nullptr, false);
     lv_obj_t *hr = button_row();

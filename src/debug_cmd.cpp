@@ -775,7 +775,7 @@ static void run(const char *cmd) {
 #endif
 #if WITH_H2_UPDATE
   } else if (!strncmp(cmd, "h2upd", 5) && (cmd[5] == 0 || cmd[5] == ' ')) {
-    // h2upd | h2upd check | h2upd sd – Zigbee-Funkmodul (H2) ueber das Kabel aktualisieren bzw. nur pruefen
+    // h2upd | h2upd check | h2upd status | h2upd sd – Zigbee-Funkmodul (H2) ueber das Kabel aktualisieren bzw. nur pruefen
     const char *a = cmd[5] ? cmd + 6 : "";
     if (!strcmp(a, "check")) {
       h2_update_check_now();
@@ -790,8 +790,13 @@ static void run(const char *cmd) {
       log_printf("Zigbee: %s%s, BT: %s%s\n", hu.zb_run.empty() ? "?" : hu.zb_run.c_str(),
                  hu.zb_avail ? (" -> " + hu.zb_new).c_str() : "", hu.bt_run.empty() ? "?" : hu.bt_run.c_str(),
                  hu.bt_avail ? (" -> " + hu.bt_new).c_str() : "");
+      static const char *const ST[] = {"Leerlauf", "laeuft", "fertig", "Fehler"};
+      log_printf("Stand: %s%s%s, online %s\n", ST[hu.state & 3], hu.msg.empty() ? "" : " – ", hu.msg.c_str(),
+                 hu.checked ? "geprueft" : "noch nicht geprueft");
       std::string err;
-      if (h2_update_start(!strcmp(a, "sd") ? 1 : 0, err)) log_printf("H2-Update laeuft ... (etwa zwei Minuten)\n");
+      if (a[0] && strcmp(a, "sd")) {   // "h2upd status" und alles Unbekannte: nur anzeigen, NICHT starten
+        if (strcmp(a, "status")) log_printf("Befehle: h2upd (starten) | h2upd sd | h2upd check | h2upd status\n");
+      } else if (h2_update_start(!strcmp(a, "sd") ? 1 : 0, err)) log_printf("H2-Update laeuft ... (etwa zwei Minuten)\n");
       else log_printf("H2-Update nicht moeglich: %s\n", err.c_str());
     }
 #endif

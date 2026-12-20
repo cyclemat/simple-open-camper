@@ -3,6 +3,24 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.52 – in Arbeit
+
+**Behoben**
+- **Online-Update der Panel-Firmware fehlte in 0.2.51**: Der Abschnitt „Panel-Firmware“ (Einstellungen → Info) mit dem
+  Knopf „Aus dem Internet aktualisieren“ war wegen eines Fehlers im Bau-Skript in keiner veröffentlichten Firmware
+  enthalten. Jetzt wird er mitgebaut *(Beta, am Gerät noch nicht getestet)*. Wer 0.2.51 hat, muss einmal noch auf dem
+  bisherigen Weg (Flasher oder Datei im Editor) aktualisieren.
+- **Funkmodul (ESP32-H2)**: „Online-Update: Aktuell“ erschien schon, bevor das Panel online nachgesehen hatte – jetzt
+  steht dort bis zur ersten Prüfung „Noch nicht geprüft“.
+- **Funkchip (C6)**: Bei geöffneter Info-Seite fragte das Panel jede Sekunde den Funkchip nach einem Update und schrieb
+  jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
+
+**Verbessert**
+- **Funkmodul-Update über die Leitung am echten Gerät getestet** (P4 + ESP32-H2, 0.2.50 → 0.2.51, Zigbee-Netz blieb
+  erhalten). Der Fortschritt steht jetzt auch im seriellen Protokoll; `h2upd status` zeigt den Stand, ohne ein Update
+  zu starten.
+- Wiki Zigbee: Hinweis, das Funkmodul nach dem Aufspielen per USB einmal neu zu starten.
+
 ## 0.2.51 – 2026-12-19
 
 > ⚠️ **Testphase – bitte lesen:** Die neuen Flash-/Update-Funktionen dieser Version sind **ganz frisch und noch nicht

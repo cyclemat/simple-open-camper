@@ -38,7 +38,12 @@ C6Info c6_info() {
   i.ready = hostedIsInitialized();
   i.fw = ver(hostedGetSlaveVersion);
   i.host = ver(hostedGetHostVersion);
-  i.update = i.ready && hostedHasUpdate();
+  // Nur EINMAL fragen: hostedHasUpdate() geht ueber die Leitung zum Funkchip und schreibt bei abweichender Version
+  // jedes Mal eine Warnung ins Log – die Info-Seite ruft c6_info() aber jede Sekunde auf. Die Antwort aendert sich
+  // erst nach einem Funkchip-Update, und das endet mit einem Neustart.
+  static int8_t has_upd = -1;
+  if (i.ready && has_upd < 0) has_upd = hostedHasUpdate() ? 1 : 0;
+  i.update = i.ready && has_upd == 1;
   i.file = fs_exists(C6_FILE);
   i.state = s_state;
   i.msg = s_msg;

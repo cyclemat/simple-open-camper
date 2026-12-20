@@ -35,6 +35,11 @@ Tuya devices (most covers and radiator thermostats) work with any module firmwar
 thermostats, locks and fans need **Zigbee module firmware 1.1.0 or later** (online flasher →
 “Funkmodul ESP32-H2 (Zigbee + Bluetooth)”, via the module's USB-C socket).
 
+> **After flashing via USB:** restart the module once (press its RST button or cut power briefly) before using it in
+> the panel again – otherwise it stays silent (“Zigbee program: unknown”).
+> From module firmware 0.2.51 the P4 can also update it without USB: Settings → Info → **Radio module (ESP32-H2)**
+> → “Update radio module” (network and paired devices are kept).
+
 **Aqara/Xiaomi** *(beta, not tested with an Aqara device)*: from module firmware 1.1.0 the manufacturer data of
 Aqara devices is read as well (battery, temperature/humidity/pressure, door contact, water leak, plug power) plus the
 clicks of Aqara buttons (single/double/triple/hold). Older Aqara devices sometimes drop off the network when routed

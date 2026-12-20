@@ -35,6 +35,11 @@ Tuya-Geräte (die meisten Rollos und Heizkörperthermostate) laufen mit jeder Mo
 -Thermostate, -Schlösser und -Lüfter brauchen die **Zigbee-Modul-Firmware ab 1.1.0** (Online-Flasher →
 „Funkmodul ESP32-H2 (Zigbee + Bluetooth)“, über die USB-C-Buchse des Moduls).
 
+> **Nach dem Aufspielen per USB:** Das Modul einmal neu starten (RST-Taste am Modul drücken oder kurz stromlos machen),
+> bevor es wieder im Panel arbeitet – sonst bleibt es am Panel stumm („Zigbee-Programm: unbekannt“).
+> Ab Modul-Firmware 0.2.51 geht das Aktualisieren am P4 auch ohne USB: Einstellungen → Info → **Funkmodul (ESP32-H2)**
+> → „Funkmodul aktualisieren“ (Netz und angelernte Geräte bleiben erhalten).
+
 **Aqara/Xiaomi** *(Beta, ohne Aqara-Gerät getestet)*: Ab Modul-Firmware 1.1.0 werden auch die Herstellerdaten der
 Aqara-Geräte gelesen (Akku, Temperatur/Feuchte/Luftdruck, Türkontakt, Wassermelder, Steckdosen-Leistung) und die
 Klicks der Aqara-Taster (einfach/doppelt/dreifach/halten). Ältere Aqara-Geräte fallen manchmal aus dem Netz, wenn sie
