@@ -227,10 +227,32 @@ static void send_screenshot() {
 #endif
 
 // ---------------------------------------------------------------- Status
+// Interne Reserve (P4, main.cpp reserve_internal_pool): eigener Bereich ohne MALLOC_CAP_DEFAULT. Er steckt als belegter
+// Block im normalen internen Heap UND ist als eigener Heap angemeldet -> "gesamt" zaehlte ihn doppelt. Erkennung nur
+// ueber oeffentliche Funktionen: alles Interne minus das Interne, das malloc() offensteht, ist die Reserve.
+static size_t reserve_total() {
+#ifdef APP_DMA_RESERVE
+  size_t all = heap_caps_get_total_size(MALLOC_CAP_INTERNAL), def = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DEFAULT);
+  return all > def && all - def >= APP_DMA_RESERVE / 2 ? all - def : 0;
+#else
+  return 0;
+#endif
+}
 static void ram_line(const char *name, uint32_t caps) {
+  size_t tot = heap_caps_get_total_size(caps), res = (caps & MALLOC_CAP_SPIRAM) ? 0 : reserve_total();
+  if (res < tot) tot -= res;
   outf("  %-8s frei %5u KB, Tiefstwert %5u KB, groesster Block %5u KB, gesamt %5u KB\n", name,
              (unsigned)(heap_caps_get_free_size(caps) / 1024), (unsigned)(heap_caps_get_minimum_free_size(caps) / 1024),
-             (unsigned)(heap_caps_get_largest_free_block(caps) / 1024), (unsigned)(heap_caps_get_total_size(caps) / 1024));
+             (unsigned)(heap_caps_get_largest_free_block(caps) / 1024), (unsigned)(tot / 1024));
+}
+// Zeile nur, wenn es die Reserve gibt: wie viel davon frei ist (in "intern"/"DMA frei" enthalten; Tiefstwert zaehlt
+// die IDF fuer nachtraeglich angemeldete Bereiche nicht)
+static void reserve_line() {
+  size_t res = reserve_total();
+  if (!res) return;
+  size_t all = heap_caps_get_free_size(MALLOC_CAP_INTERNAL), def = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DEFAULT);
+  outf("  Reserve  frei %5u KB von %u KB (nur fuer Treiber: intern/DMA; in \"intern\" und \"DMA\" enthalten)\n",
+       (unsigned)((all > def ? all - def : 0) / 1024), (unsigned)(res / 1024));
 }
 
 static const char *reset_reason() {
@@ -259,6 +281,7 @@ static void print_info() {
   log_printf("Speicher:\n");
   ram_line("intern", MALLOC_CAP_INTERNAL);
   ram_line("DMA", MALLOC_CAP_DMA);
+  reserve_line();
   ram_line("PSRAM", MALLOC_CAP_SPIRAM);
   log_printf("Netz: %s, WLAN \"%s\" %d dBm, IP %s\n", net_status_text(), net_ssid().c_str(), net_rssi(), net_ip().c_str());
   log_printf("Panel-WLAN: %s \"%s\", Kanal %u, %d Teilnehmer, %s\n", net_ap_active() ? "an" : "aus", g_settings.ap_ssid.c_str(),
@@ -309,6 +332,7 @@ static void write_report() {
   outf("\nSpeicher:\n");
   ram_line("intern", MALLOC_CAP_INTERNAL);
   ram_line("DMA", MALLOC_CAP_DMA);
+  reserve_line();
   ram_line("PSRAM", MALLOC_CAP_SPIRAM);
   print_boot();
   print_tasks();

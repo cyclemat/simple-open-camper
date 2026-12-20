@@ -1207,6 +1207,7 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   d["mqtt"]["port"] = st.mqtt_port;
   d["mqtt"]["user"] = st.mqtt_user;
   d["mqtt"]["base"] = st.mqtt_base;
+  d["mqtt"]["base_def"] = DEFAULT_MQTT_BASE;   // Vorgabe: leeres Feld im Editor = dieser Wert
   d["mqtt"]["has_pass"] = !st.mqtt_pass.isEmpty();
   d["mqtt"]["auto"] = st.mqtt_auto;
   {
@@ -1290,7 +1291,13 @@ static esp_err_t h_settings_post(httpd_req_t *req) {
     if (m["host"].is<const char *>()) st->mqtt_host = (const char *)m["host"];
     if (m["port"].is<int>()) st->mqtt_port = constrain((int)m["port"], 1, 65535);
     if (m["user"].is<const char *>()) st->mqtt_user = (const char *)m["user"];
-    if (m["base"].is<const char *>()) st->mqtt_base = (const char *)m["base"];
+    if (m["base"].is<const char *>()) {   // Rand-Leerzeichen und "/" vorn/hinten weg; leer = Vorgabe (siehe unten)
+      String b = (const char *)m["base"];
+      b.trim();
+      while (b.startsWith("/")) b.remove(0, 1);
+      while (b.endsWith("/")) b.remove(b.length() - 1);
+      if (b.indexOf('#') < 0 && b.indexOf('+') < 0) st->mqtt_base = b;   // Platzhalterzeichen: alten Wert behalten
+    }
     if (m["pass"].is<const char *>() && strlen((const char *)m["pass"]) > 0) st->mqtt_pass = (const char *)m["pass"];
     if (m["clear_pass"] | false) st->mqtt_pass = "";
     if (m["auto"].is<bool>()) st->mqtt_auto = m["auto"].as<bool>();
@@ -1596,7 +1603,7 @@ static esp_err_t h_mopeka_post(httpd_req_t *req) {
     mopeka_discovery_start(mn < 1 ? 3 : (uint32_t)mn);
   }
   if (!d["add"].isNull()) {
-    std::string err = mopeka_add(d["add"]["mac"] | "", d["add"]["name"] | "", d["add"]["tank"] | 0);
+    std::string err = mopeka_add(d["add"]["mac"] | "", d["add"]["name"] | "", d["add"]["tank"] | 0, d["add"]["model"] | -1);
     if (!err.empty()) return send_err(req, "400 Bad Request", err);
   }
   if (d["remove"].is<const char *>()) mopeka_remove(d["remove"].as<const char *>());

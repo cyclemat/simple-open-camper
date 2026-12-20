@@ -494,13 +494,13 @@
 {"Guition JC1060P470 7\" (V2)", ""},  // src/board_p4_boards.cpp:230
 {"Guition JC8012P4A1 10,1\" (V1)", ""},  // src/board_p4_boards.cpp:232
 {"Guition JC8012P4A1 10,1\" (V2)", ""},  // src/board_p4_boards.cpp:233
-{"GSL3680 nicht gefunden", ""},  // src/board_p4_hw.cpp:382
+{"GSL3680 nicht gefunden", "GSL3680 not found"},  // src/board_p4_hw.cpp:382
 {"GSL3680 @0x40", ""},  // src/board_p4_hw.cpp:403
-{"GSL3680: Firmware laedt nicht", ""},  // src/board_p4_hw.cpp:403
+{"GSL3680: Firmware laedt nicht", "GSL3680: firmware does not load"},  // src/board_p4_hw.cpp:403
 {"GSL3680: Tabelle fehlt im Build", ""},  // src/board_p4_hw.cpp:406
-{"BT-Modul: keins gefunden", ""},  // src/btmod.cpp:179
+{"BT-Modul: keins gefunden", "BT module: none found"},  // src/btmod.cpp:179
 {"BT-Modul %s: Diagnose %d %s", ""},  // src/btmod.cpp:183
-{"nicht geschickt (nicht verbunden?)", ""},  // src/btmod.cpp:183
+{"nicht geschickt (nicht verbunden?)", "not sent (not connected?)"},  // src/btmod.cpp:183
 {"BT-Modul %s: %s, Auftrag Suche %u mit %u Adressen, Pakete %u (verworfen %u), Info ", ""},  // src/btmod.cpp:191
 {"nicht verbunden", "not connected"},  // src/btmod.cpp:192
 {"BT-Modul: Satelliten sind in dieser Firmware nicht enthalten", ""},  // src/btmod.h:79
@@ -513,9 +513,9 @@
 {"C6-Vorfilter: noch nicht geprueft (Bluetooth nicht gestartet)", ""},  // src/c6_filter.cpp:121
 {"C6-Vorfilter: Original-Firmware im Funkchip, kein Vorfilter", ""},  // src/c6_filter.cpp:122
 {"C6-Vorfilter: Filter-Firmware v%u, filtert nach %u Geraeten%s", ""},  // src/c6_filter.cpp:125
-{" (es gab Fehler)", ""},  // src/c6_filter.cpp:126
+{" (es gab Fehler)", " (there were errors)"},  // src/c6_filter.cpp:126
 {"C6-Vorfilter: Filter-Firmware v%u, laesst alles durch%s%s", ""},  // src/c6_filter.cpp:128
-{" (per Befehl aus)", ""},  // src/c6_filter.cpp:129
+{" (per Befehl aus)", " (off by command)"},  // src/c6_filter.cpp:129
 {"Datei ", "File"},  // src/c6_update.cpp:71
 {" nicht gefunden (SD-Karte eingesteckt?)", " not found (SD card inserted?)"},  // src/c6_update.cpp:71
 {" ist keine Firmware für den ESP32-C6", " is not a firmware for the ESP32-C6"},  // src/c6_update.cpp:82
@@ -1374,22 +1374,22 @@
 {"antwortet nicht mehr", "not responding anymore"},  // src/rs485.cpp:364
 {"Firmware fuer %s: %u Byte", ""},  // src/rs485.cpp:410
 {"Firmware fuer %s: %s (bei %u Byte)", ""},  // src/rs485.cpp:414
-{"Satellit startet in den Updater …", ""},  // src/rs485.cpp:434
-{"Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)", ""},  // src/rs485.cpp:443
-{"abgebrochen (Anschluss ausgeschaltet)", ""},  // src/rs485.cpp:452
-{"Verbindung abgerissen", ""},  // src/rs485.cpp:467
-{"Prüfe die Firmware im Satelliten …", ""},  // src/rs485.cpp:484
-{"keine Antwort nach dem Prüfen", ""},  // src/rs485.cpp:488
+{"Satellit startet in den Updater …", "Satellite is starting the updater …"},  // src/rs485.cpp:434
+{"Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)", "Satellite does not respond (firmware too old for cable updates?)"},  // src/rs485.cpp:443
+{"abgebrochen (Anschluss ausgeschaltet)", "aborted (port switched off)"},  // src/rs485.cpp:452
+{"Verbindung abgerissen", "Connection lost"},  // src/rs485.cpp:467
+{"Prüfe die Firmware im Satelliten …", "Checking the firmware in the satellite …"},  // src/rs485.cpp:484
+{"keine Antwort nach dem Prüfen", "no response after checking"},  // src/rs485.cpp:488
 {"Firmware fuer %s: fertig, Satellit startet neu", ""},  // src/rs485.cpp:490
-{"Fertig – der Satellit startet neu.", ""},  // src/rs485.cpp:491
+{"Fertig – der Satellit startet neu.", "Done – the satellite restarts."},  // src/rs485.cpp:491
 {"Bus %d: %lu Baud", ""},  // src/rs485.cpp:515
 {"Bus %d Satelliten: UART%d RX %d TX %d DE %d, %lu Baud", "Bus %d satellites: UART%d RX %d TX %d DE %d, %lu baud"},  // src/rs485.cpp:560
-{"Teste %lu Baud …", ""},  // src/rs485.cpp:584
-{"Kein Satellit verbunden – nichts zu testen.", ""},  // src/rs485.cpp:596
-{"Läuft schon mit der höchsten Rate.", ""},  // src/rs485.cpp:598
-{"Erfolgreich: läuft jetzt mit %lu Baud.", ""},  // src/rs485.cpp:614
+{"Teste %lu Baud …", "Testing %lu baud …"},  // src/rs485.cpp:584
+{"Kein Satellit verbunden – nichts zu testen.", "No satellite connected – nothing to test."},  // src/rs485.cpp:596
+{"Läuft schon mit der höchsten Rate.", "Already running at the highest rate."},  // src/rs485.cpp:598
+{"Erfolgreich: läuft jetzt mit %lu Baud.", "Success: now running at %lu baud."},  // src/rs485.cpp:614
 {"Bus %d: %lu Baud fehlerhaft (%u ok, %u Fehler, %u/%u verbunden)", ""},  // src/rs485.cpp:617
-{"Höhere Raten liefen nicht sauber – bleibt bei %lu Baud.", ""},  // src/rs485.cpp:624
+{"Höhere Raten liefen nicht sauber – bleibt bei %lu Baud.", "Higher rates did not run cleanly – staying at %lu baud."},  // src/rs485.cpp:624
 {"Bus %d: %u Fehler bei %lu Baud – eine Stufe langsamer", ""},  // src/rs485.cpp:638
 {"Bus %d: Antwort nur auf %d Baud – bleibe dort", ""},  // src/rs485.cpp:663
 {"Bus %d: ein Satellit hoert nur %d Baud – stelle eine Stufe langsamer", ""},  // src/rs485.cpp:666
@@ -1425,9 +1425,9 @@
 {"Gerät antwortet", "Device responds"},  // src/rs485.cpp:1560
 {"Keine Antwort – Adresse, Baudrate und A/B prüfen", "No response – check address, baud rate and A/B"},  // src/rs485.cpp:1560
 {"Dieser Modus läuft schon am anderen Anschluss", "This mode is already running on the other port"},  // src/rs485.cpp:1631
-{"Diese Schnittstelle nutzt schon das BT-Modul", ""},  // src/rs485.cpp:1635
+{"Diese Schnittstelle nutzt schon das BT-Modul", "This port is already used by the BT module"},  // src/rs485.cpp:1635
 {"Diese Schnittstelle nutzt schon der andere Anschluss", "This UART is already used by the other port"},  // src/rs485.cpp:1635
-{"Diese Pins nutzt schon ein anderer Anschluss", ""},  // src/rs485.cpp:1640
+{"Diese Pins nutzt schon ein anderer Anschluss", "These pins are already used by another port"},  // src/rs485.cpp:1640
 {"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "This UART or these pins are already used by the heating (LIN)"},  // src/rs485.cpp:1654
 {"Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten", "Batteries on the RS485 cable are not included in this firmware"},  // src/rs485.cpp:1670
 {"Satelliten sind in dieser Firmware nicht enthalten", "Satellites are not included in this firmware"},  // src/rs485.cpp:1682
@@ -1439,12 +1439,12 @@
 {"  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx", "  Modbus address %d: %s (%s), %d channels, %s, relays %08lx"},  // src/rs485.cpp:1801
 {"  Wandler-Echo: %s", "  Converter echo: %s"},  // src/rs485.cpp:1803
 {"Satelliten sind in dieser Firmware nicht enthalten.", ""},  // src/rs485.cpp:1870
-{"Keine Firmware-Datei (.bin für ESP32)", ""},  // src/rs485.cpp:1873
-{"Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)", ""},  // src/rs485.cpp:1887
-{"Es läuft schon ein Update", ""},  // src/rs485.cpp:1890
-{"Satellit unbekannt", ""},  // src/rs485.cpp:1891
-{"Kein Anschluss im Modus „Satelliten“ eingeschaltet", ""},  // src/rs485.cpp:1894
-{"Warte auf den Anschluss …", ""},  // src/rs485.cpp:1909
+{"Keine Firmware-Datei (.bin für ESP32)", "Not a firmware file (.bin for ESP32)"},  // src/rs485.cpp:1873
+{"Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)", "Not a satellite firmware (ID missing – firmware 0.2.32 or later needed)"},  // src/rs485.cpp:1887
+{"Es läuft schon ein Update", "An update is already running"},  // src/rs485.cpp:1890
+{"Satellit unbekannt", "Unknown satellite"},  // src/rs485.cpp:1891
+{"Kein Anschluss im Modus „Satelliten“ eingeschaltet", "No port switched on in „Satellites“ mode"},  // src/rs485.cpp:1894
+{"Warte auf den Anschluss …", "Waiting for the port …"},  // src/rs485.cpp:1909
 {"Aufbaubatterie", "House battery"},  // src/rs485.cpp:1994
 {"Licht innen", "Light inside"},  // src/rs485.cpp:1997
 {"Licht außen", "Light outside"},  // src/rs485.cpp:1997
@@ -1482,10 +1482,10 @@
 {"Die Relaisplatine ist gerade nicht erreichbar.", "The relay board cannot be reached right now."},  // src/rs485.cpp:2141
 {"RS485 ist in dieser Firmware nicht enthalten", ""},  // src/rs485.h:146
 {"Uhrzeit", "Time"},  // src/rules.cpp:84
-{"Datum", ""},  // src/rules.cpp:84
-{"GPS-Karte", ""},  // src/rules.cpp:95
-{"GPS-Tempo", ""},  // src/rules.cpp:95
-{"GPS-Höhe", ""},  // src/rules.cpp:95
+{"Datum", "Date"},  // src/rules.cpp:84
+{"GPS-Karte", "GPS map"},  // src/rules.cpp:95
+{"GPS-Tempo", "GPS speed"},  // src/rules.cpp:95
+{"GPS-Höhe", "GPS altitude"},  // src/rules.cpp:95
 {"kein GPS-Empfang", "no GPS reception"},  // src/rules.cpp:98
 {"Gerät fehlt: ", "Device missing:"},  // src/rules.cpp:368
 {"Gerät lässt sich nicht schalten", "Device cannot be switched"},  // src/rules.cpp:375
@@ -1691,7 +1691,7 @@
 {" 0x%04X %d,", " 0x%04X %d,"},  // src/truma.cpp:404
 {"Staerkste Sender:", "Strongest senders:"},  // src/truma.cpp:406
 {"  %s %4d dBm %5lu Pakete  %-9s %s", "  %s %4d dBm %5lu packets  %-9s %s"},  // src/truma.cpp:412
-{"BT am Panel aus (Einstellung)", ""},  // src/truma.cpp:424
+{"BT am Panel aus (Einstellung)", "BT on the panel off (setting)"},  // src/truma.cpp:424
 {"BT aus", "BT off"},  // src/truma.cpp:424
 {"BT ", "BT "},  // src/truma.cpp:426
 {"Suche steht", "scan stopped"},  // src/truma.cpp:426
@@ -1705,7 +1705,7 @@
 {"Kein Speicher fuer die Zaehlung", "Not enough memory for the count"},  // src/truma.cpp:450
 {"SOC-Panel", "SOC-Panel"},  // src/truma.cpp:549
 {"Nicht gefunden – außer Reichweite?", "Not found – out of range?"},  // src/truma.cpp:909
-{"Bluetooth am Panel ausgeschaltet (Einstellung)", ""},  // src/truma.cpp:1123
+{"Bluetooth am Panel ausgeschaltet (Einstellung)", "Bluetooth on the panel switched off (setting)"},  // src/truma.cpp:1123
 {"Bluetooth aus", "Bluetooth off"},  // src/truma.cpp:1123
 {"kein Scan", "no scan"},  // src/truma.cpp:1125
 {"aktive Suche (90 %%)", "active scan (90 %%)"},  // src/truma.cpp:1128
@@ -1718,7 +1718,7 @@
 {"passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", "passive %d %%%s, %s, heard %u of %u set-up devices, whitelist %u"},  // src/truma.cpp:1145
 {" (Web/App in Benutzung)", " (web/app in use)"},  // src/truma.cpp:1146
 {", C6-Vorfilter ", ""},  // src/truma.cpp:1148
-{" Geraete", ""},  // src/truma.cpp:1148
+{" Geraete", " devices"},  // src/truma.cpp:1148
 {"Es sind höchstens vier Gasflaschen möglich", "At most four gas bottles are possible"},  // src/truma.cpp:1241
 {"Gasflasche ", "Gas bottle"},  // src/truma.cpp:1245
 {"Keine Antwort von der Combi (LIN)", "No response from the Combi (LIN)"},  // src/truma_combi.cpp:349
@@ -1935,7 +1935,7 @@
 {"W-BUS", "W-BUS"},  // src/wbus.cpp:266
 {"Zustand %02X, Flags %02X, Fehler %u (erster %02X)", "State %02X, flags %02X, errors %u (first %02X)"},  // src/wbus.cpp:338
 {"WLED ", "WLED "},  // src/wled.cpp:188
-{"Sensoren am Kabel", ""},  // src/wsens.cpp:18
+{"Sensoren am Kabel", "Wired sensors"},  // src/wsens.cpp:18
 {"Sensoren", "Sensors"},  // src/wsens.h:9
 {"Noch keine Geräteliste empfangen", "No device list received yet"},  // src/z2m.cpp:80
 {"Geräteliste empfangen (%u KB), wird ausgewertet …", "Device list received (%u KB), processing …"},  // src/z2m.cpp:213
@@ -3113,12 +3113,12 @@
 {" – Details in VictronConnect.", " – details in VictronConnect."},  // src/ui/ui_victron.cpp:1207
 {"Dieses Victron-Gerät ist nicht mehr eingerichtet.", "This Victron device is no longer set up."},  // src/ui/ui_victron.cpp:1230
 {"PIN", "PIN"},  // src/ui/ui_victron.cpp:1372
-{"Firmware passt nicht zu diesem Satelliten (Kennung)", ""},  // src/updcable/updcable_main.cpp:141
-{"Firmware zu groß für den Firmware-Bereich", ""},  // src/updcable/updcable_main.cpp:144
-{"kein Update begonnen", ""},  // src/updcable/updcable_main.cpp:151
-{"Datenfehler", ""},  // src/updcable/updcable_main.cpp:159
-{"Firmware passt nicht zu diesem Chip", ""},  // src/updcable/updcable_main.cpp:164
-{"unbekannter Befehl", ""},  // src/updcable/updcable_main.cpp:191
+{"Firmware passt nicht zu diesem Satelliten (Kennung)", "Firmware does not match this satellite (ID)"},  // src/updcable/updcable_main.cpp:141
+{"Firmware zu groß für den Firmware-Bereich", "Firmware too large for the firmware area"},  // src/updcable/updcable_main.cpp:144
+{"kein Update begonnen", "no update started"},  // src/updcable/updcable_main.cpp:151
+{"Datenfehler", "Data error"},  // src/updcable/updcable_main.cpp:159
+{"Firmware passt nicht zu diesem Chip", "Firmware does not match this chip"},  // src/updcable/updcable_main.cpp:164
+{"unbekannter Befehl", "unknown command"},  // src/updcable/updcable_main.cpp:191
 {"Satellite-%02X%02X%02X%02X%02X%02X", ""},  // src/updcable/updcable_main.cpp:247
 // --- nicht mehr im Quelltext gefunden ---
 {"Kabel: UART%d RX %d, 1000 Baud", "Cable: UART%d RX %d, 1000 baud"},
@@ -3625,4 +3625,5 @@
 {"Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – bis zu vier", "Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – up to four"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
 {"Das ist ein Rotarex-DIMES-Gassensor – hier entfernen und unter Gas einrichten", "This is a Rotarex DIMES gas sensor – remove it here and set it up under Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 {"Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten", "This is a Rotarex DIMES gas sensor – please set it up under Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
+{"Unbekannter Sensortyp", "Unknown sensor type"},  // mopeka.cpp (0.2.52)
 // clang-format on

@@ -20,22 +20,22 @@
 {"Temperatur", "Temperatura"},  // src/autoterm.cpp:259
 {"Leistung", "Potencia"},  // src/autoterm.cpp:260
 {"Lüften", "Ventilar"},  // src/autoterm.cpp:261
-{"Keine Antwort der Heizung", ""},  // src/autoterm.cpp:285
+{"Keine Antwort der Heizung", "Sin respuesta de la calefacción"},  // src/autoterm.cpp:285
 {"Aus", "Apagado"},  // src/autoterm.cpp:286
 {"Startet", "Arrancando"},  // src/autoterm.cpp:287
 {"Läuft", "En marcha"},  // src/autoterm.cpp:288
-{"Fährt herunter", ""},  // src/autoterm.cpp:289
+{"Fährt herunter", "Apagándose"},  // src/autoterm.cpp:289
 {"Test", ""},  // src/autoterm.cpp:290
-{"Lüftet", ""},  // src/autoterm.cpp:291
-{"Unbekannter Zustand", ""},  // src/autoterm.cpp:292
+{"Lüftet", "Ventilando"},  // src/autoterm.cpp:291
+{"Unbekannter Zustand", "Estado desconocido"},  // src/autoterm.cpp:292
 {"Autoterm", ""},  // src/autoterm.cpp:331
-{"Alte Verschlüsselung (MiBeacon v2/v3) wird nicht unterstützt", ""},  // src/blesens.cpp:273
-{"Bindkey fehlt", ""},  // src/blesens.cpp:277
-{"Bindkey passt nicht", ""},  // src/blesens.cpp:299
+{"Alte Verschlüsselung (MiBeacon v2/v3) wird nicht unterstützt", "El cifrado antiguo (MiBeacon v2/v3) no es compatible"},  // src/blesens.cpp:273
+{"Bindkey fehlt", "Falta la bindkey"},  // src/blesens.cpp:277
+{"Bindkey passt nicht", "La bindkey no coincide"},  // src/blesens.cpp:299
 {"Luftfeuchte", "Humedad"},  // src/blesens.cpp:485
 {"Batterie", "Batería"},  // src/blesens.cpp:486
 {"Spannung", "Tensión"},  // src/blesens.cpp:489
-{"Ladestand", ""},  // src/blesens.cpp:490
+{"Ladestand", "Nivel de carga"},  // src/blesens.cpp:490
 {"Strom", "Corriente"},  // src/blesens.cpp:495
 {"Restkapazität", "Capacidad restante"},  // src/blesens.cpp:497
 {"Ah", "Ah"},  // src/blesens.cpp:497
@@ -47,56 +47,56 @@
 {"Ladestrom", "Corriente de carga"},  // src/blesens.cpp:508
 {"Frequenz", "Frecuencia"},  // src/blesens.cpp:510
 {"Hz", "Hz"},  // src/blesens.cpp:510
-{"lädt nicht", ""},  // src/blesens.cpp:511
-{"Konstantstrom", ""},  // src/blesens.cpp:511
-{"Konstantspannung", ""},  // src/blesens.cpp:511
+{"lädt nicht", "no carga"},  // src/blesens.cpp:511
+{"Konstantstrom", "Corriente constante"},  // src/blesens.cpp:511
+{"Konstantspannung", "Tensión constante"},  // src/blesens.cpp:511
 {"Erhaltung", "Flotación"},  // src/blesens.cpp:511
-{"Ausgleich", ""},  // src/blesens.cpp:511
+{"Ausgleich", "Ecualización"},  // src/blesens.cpp:511
 {"Pause", "Pausa"},  // src/blesens.cpp:511
 {"Einschalten", "Encender"},  // src/blesens.cpp:514
-{"Bereitschaft", ""},  // src/blesens.cpp:515
-{"Netzbetrieb", ""},  // src/blesens.cpp:516
-{"Batteriebetrieb", ""},  // src/blesens.cpp:517
-{"Störung", ""},  // src/blesens.cpp:518
-{"Energiesparen", ""},  // src/blesens.cpp:519
+{"Bereitschaft", "En espera"},  // src/blesens.cpp:515
+{"Netzbetrieb", "Funcionamiento con red"},  // src/blesens.cpp:516
+{"Batteriebetrieb", "Funcionamiento con batería"},  // src/blesens.cpp:517
+{"Störung", "Avería"},  // src/blesens.cpp:518
+{"Energiesparen", "Ahorro de energía"},  // src/blesens.cpp:519
 {"Wechselrichter", "Inversor"},  // src/blesens.cpp:528
-{"Neigung seitlich", ""},  // src/blesens.cpp:540
-{"Neigung vorn/hinten", ""},  // src/blesens.cpp:541
-{"Ausgleich vorne links", ""},  // src/blesens.cpp:544
-{"Ausgleich vorne rechts", ""},  // src/blesens.cpp:544
-{"Ausgleich hinten links", ""},  // src/blesens.cpp:544
-{"Ausgleich hinten rechts", ""},  // src/blesens.cpp:545
-{"Spannung (roh)", ""},  // src/blesens.cpp:555
-{"Druck (roh)", ""},  // src/blesens.cpp:556
-{"Temperatur (roh)", ""},  // src/blesens.cpp:557
-{"Beschleunigung (roh)", ""},  // src/blesens.cpp:558
+{"Neigung seitlich", "Inclinación lateral"},  // src/blesens.cpp:540
+{"Neigung vorn/hinten", "Inclinación delante/detrás"},  // src/blesens.cpp:541
+{"Ausgleich vorne links", "Compensación delante izquierda"},  // src/blesens.cpp:544
+{"Ausgleich vorne rechts", "Compensación delante derecha"},  // src/blesens.cpp:544
+{"Ausgleich hinten links", "Compensación detrás izquierda"},  // src/blesens.cpp:544
+{"Ausgleich hinten rechts", "Compensación detrás derecha"},  // src/blesens.cpp:545
+{"Spannung (roh)", "Tensión (bruto)"},  // src/blesens.cpp:555
+{"Druck (roh)", "Presión (bruto)"},  // src/blesens.cpp:556
+{"Temperatur (roh)", "Temperatura (bruto)"},  // src/blesens.cpp:557
+{"Beschleunigung (roh)", "Aceleración (bruto)"},  // src/blesens.cpp:558
 {"Gewicht", "Peso"},  // src/blesens.cpp:561
-{"Rad", ""},  // src/blesens.cpp:562
+{"Rad", "Rueda"},  // src/blesens.cpp:562
 {"Schalter nicht gefunden.", "Interruptor no encontrado."},  // src/blesens.cpp:579
-{"Xantrex ist gerade nicht verbunden.", ""},  // src/blesens.cpp:583
+{"Xantrex ist gerade nicht verbunden.", "Xantrex no está conectado en este momento."},  // src/blesens.cpp:583
 {"Bluetooth", "Bluetooth"},  // src/blesens.cpp:589
 {"Govee", ""},  // src/blesens.cpp:619
 {"Inkbird", ""},  // src/blesens.cpp:620
 {"Xiaomi (MiBeacon)", ""},  // src/blesens.cpp:621
-{"BM2 Batteriewächter", ""},  // src/blesens.cpp:622
+{"BM2 Batteriewächter", "BM2 monitor de batería"},  // src/blesens.cpp:622
 {"Junctek KG-F/KH-F", ""},  // src/blesens.cpp:623
 {"LevelMate Pro", ""},  // src/blesens.cpp:624
 {"Xantrex Freedom X", ""},  // src/blesens.cpp:625
-{"SkyRC Wasserwaage", ""},  // src/blesens.cpp:626
-{"SkyRC Batteriewächter", ""},  // src/blesens.cpp:627
-{"Berger/HY Nivellier-Kreisel", ""},  // src/blesens.cpp:628
-{"Berger/HY Achslast-Waage", ""},  // src/blesens.cpp:629
-{"Berger/HY Reifendruck (roh)", ""},  // src/blesens.cpp:630
-{"Empfängt", ""},  // src/blesens.cpp:647
+{"SkyRC Wasserwaage", "SkyRC nivel"},  // src/blesens.cpp:626
+{"SkyRC Batteriewächter", "SkyRC monitor de batería"},  // src/blesens.cpp:627
+{"Berger/HY Nivellier-Kreisel", "Berger/HY giroscopio de nivelación"},  // src/blesens.cpp:628
+{"Berger/HY Achslast-Waage", "Berger/HY báscula de eje"},  // src/blesens.cpp:629
+{"Berger/HY Reifendruck (roh)", "Berger/HY presión de neumáticos (bruto)"},  // src/blesens.cpp:630
+{"Empfängt", "Recibiendo"},  // src/blesens.cpp:647
 {"Verbinde …", "Conectando …"},  // src/blesens.cpp:648
-{"Wartet (nur eine Verbindung gleichzeitig, reihum)", ""},  // src/blesens.cpp:649
-{"Kein Empfang", ""},  // src/blesens.cpp:650
-{"Werbung", ""},  // src/blesens.cpp:756
-{"nicht erreichbar – App am Handy schließen", ""},  // src/blesens.cpp:885
-{"Dienst 1910 fehlt", ""},  // src/blesens.cpp:895
-{"Dienst FFF0 fehlt", ""},  // src/blesens.cpp:906
-{"Dienst AA10 fehlt", ""},  // src/blesens.cpp:929
-{"BT-Geräte", ""},  // src/blesens.h:30
+{"Wartet (nur eine Verbindung gleichzeitig, reihum)", "Espera (solo una conexión a la vez, por turnos)"},  // src/blesens.cpp:649
+{"Kein Empfang", "Sin recepción"},  // src/blesens.cpp:650
+{"Werbung", "Anuncio"},  // src/blesens.cpp:756
+{"nicht erreichbar – App am Handy schließen", "no accesible – cierra la app del móvil"},  // src/blesens.cpp:885
+{"Dienst 1910 fehlt", "Falta el servicio 1910"},  // src/blesens.cpp:895
+{"Dienst FFF0 fehlt", "Falta el servicio FFF0"},  // src/blesens.cpp:906
+{"Dienst AA10 fehlt", "Falta el servicio AA10"},  // src/blesens.cpp:929
+{"BT-Geräte", "Dispositivos BT"},  // src/blesens.h:30
 {"-Wunused-function", "-Wunused-function"},  // src/bms.cpp:4
 {"Super B", "Super B"},  // src/bms.cpp:24
 {"Power Quarry / Shentec", "Power Quarry / Shentec"},  // src/bms.cpp:26
@@ -180,17 +180,17 @@
 {"Warte auf Geraetedaten …", "Esperando datos del dispositivo …"},  // src/bms.cpp:1926
 {"Schluessel passt nicht", "La clave no coincide"},  // src/bms.cpp:1941
 {"Kein gueltiger Fuellstand", "Nivel de llenado no válido"},  // src/bms.cpp:1949
-{"Zelle zu hoch (Ausgleich)", ""},  // src/bms.cpp:2027
-{"Zelle zu tief", ""},  // src/bms.cpp:2027
-{"Akku zu hoch", ""},  // src/bms.cpp:2027
-{"Akku zu tief", ""},  // src/bms.cpp:2028
-{"zu warm", ""},  // src/bms.cpp:2028
-{"zu kalt", ""},  // src/bms.cpp:2028
-{"Ueberstrom Laden", ""},  // src/bms.cpp:2028
-{"Ueberstrom Entladen", ""},  // src/bms.cpp:2029
+{"Zelle zu hoch (Ausgleich)", "Celda demasiado alta (ecualización)"},  // src/bms.cpp:2027
+{"Zelle zu tief", "Celda demasiado baja"},  // src/bms.cpp:2027
+{"Akku zu hoch", "Batería demasiado alta"},  // src/bms.cpp:2027
+{"Akku zu tief", "Batería demasiado baja"},  // src/bms.cpp:2028
+{"zu warm", "demasiado caliente"},  // src/bms.cpp:2028
+{"zu kalt", "demasiado frío"},  // src/bms.cpp:2028
+{"Ueberstrom Laden", "Sobrecorriente de carga"},  // src/bms.cpp:2028
+{"Ueberstrom Entladen", "Sobrecorriente de descarga"},  // src/bms.cpp:2029
 {"0x%04X", "0x%04X"},  // src/bms.cpp:2036
-{"ab Werk", ""},  // src/bms.cpp:2050
-{" (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)", ""},  // src/bms.cpp:2053
+{"ab Werk", "de fábrica"},  // src/bms.cpp:2050
+{" (Grund-Firmware – laut Liontron mit LIONFlash neu aufspielen)", " (firmware base – según Liontron, volver a cargar con LIONFlash)"},  // src/bms.cpp:2053
 {"Gefunden: Akku am CAN-Bus%s%s", "Encontrada: batería en el bus CAN%s%s"},  // src/bms.cpp:2106
 {"Akku am CAN-Bus (", "Batería en el bus CAN ("},  // src/bms.cpp:2171
 {"CAN ist aus – für Akkus am CAN-Bus in den Einstellungen einschalten (Buchse „USB“ dann aus, Flashen über „UART“)", "CAN está apagado: actívalo en los ajustes para baterías en el bus CAN (toma «USB» apagada, flashear por «UART»)"},  // src/bms.cpp:2202
@@ -254,17 +254,17 @@
 {"Renogy-Register: fertig", ""},  // src/bms.cpp:3280
 {"passwordA2409PW", ""},  // src/bms.cpp:3374
 {"Dieselheizung (V2.1) %s: %s", "Calefactor diésel (V2.1) %s: %s"},  // src/bms.cpp:3549
-{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", ""},  // src/bms.cpp:3563
+{"Dieselheizung (V2.1): Anmeldung abgelehnt – im Feld PIN die PIN der Booyood-App eintragen (ab Werk 1234)", "Calefacción diésel (V2.1): acceso rechazado – introduce en el campo PIN el PIN de la app Booyood (de fábrica 1234)"},  // src/bms.cpp:3563
 {"Status", "Estado"},  // src/bms.cpp:3575
-{"Dieselheizung (V2.1): %s, Modus %d, %d", ""},  // src/bms.cpp:3586
-{"Antwort", ""},  // src/bms.cpp:3587
+{"Dieselheizung (V2.1): %s, Modus %d, %d", "Calefacción diésel (V2.1): %s, modo %d, %d"},  // src/bms.cpp:3586
+{"Antwort", "Respuesta"},  // src/bms.cpp:3587
 {"Dieselheizung (V2.1): keine Antwort auf den Befehl", "Calefactor diésel (V2.1): sin respuesta a la orden"},  // src/bms.cpp:3588
-{"Dieselheizung (V2.1): ausschalten", ""},  // src/bms.cpp:3591
-{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", ""},  // src/bms.cpp:3599
-{"Hcalory: keine Statusmeldung – PIN falsch (ab Werk 0000)? App getrennt?", ""},  // src/bms.cpp:3687
-{"Hcalory: Fehler %d aktiv – Einschalten gesperrt", ""},  // src/bms.cpp:3700
-{"Hcalory: Befehl gesendet", ""},  // src/bms.cpp:3716
-{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", ""},  // src/bms.cpp:3781
+{"Dieselheizung (V2.1): ausschalten", "Calefacción diésel (V2.1): apagar"},  // src/bms.cpp:3591
+{"Dieselheizung (V2.1): Fehler %d aktiv – Einschalten gesperrt", "Calefacción diésel (V2.1): error %d activo – encendido bloqueado"},  // src/bms.cpp:3599
+{"Hcalory: keine Statusmeldung – PIN falsch (ab Werk 0000)? App getrennt?", "Hcalory: sin mensaje de estado – ¿PIN incorrecto (de fábrica 0000)? ¿App desconectada?"},  // src/bms.cpp:3687
+{"Hcalory: Fehler %d aktiv – Einschalten gesperrt", "Hcalory: error %d activo – encendido bloqueado"},  // src/bms.cpp:3700
+{"Hcalory: Befehl gesendet", "Hcalory: orden enviada"},  // src/bms.cpp:3716
+{"Dieselheizung: Protokoll Booyood V2.1 erkannt (Version %d, Geraetetyp %d)", "Calefacción diésel: protocolo Booyood V2.1 detectado (versión %d, tipo de dispositivo %d)"},  // src/bms.cpp:3781
 {"Dieselheizung: %s", "Calefactor diésel: %s"},  // src/bms.cpp:3801
 {"Bitte an der Kühlbox die Settings-Taste drücken …", "Pulse la tecla Settings de la nevera …"},  // src/bms.cpp:3908
 {"Kuehlbox: gekoppelt (Bind %u)", "Nevera: emparejada (Bind %u)"},  // src/bms.cpp:3912
@@ -286,9 +286,9 @@
 {"RBT48105LFP-GC", ""},  // src/bms.cpp:4696
 {"RBT-L12150U-B1", ""},  // src/bms.cpp:4696
 {"Bluetti ", "Bluetti "},  // src/bms.cpp:5014
-{"Low-Byte zuerst", ""},  // src/bms.cpp:5151
-{"High-Byte zuerst", ""},  // src/bms.cpp:5151
-{"Register %2u-%2u:", ""},  // src/bms.cpp:5158
+{"Low-Byte zuerst", "Byte bajo primero"},  // src/bms.cpp:5151
+{"High-Byte zuerst", "Byte alto primero"},  // src/bms.cpp:5151
+{"Register %2u-%2u:", "Registros %2u-%2u:"},  // src/bms.cpp:5158
 {"EcoFlow-Seriennummer fehlt – bitte ueber die Suche neu hinzufuegen", "Falta el número de serie de EcoFlow – añádala de nuevo mediante la búsqueda"},  // src/bms.cpp:5248
 {"EcoFlow-Benutzer-ID fehlt – im Editor (Power Stations) anmelden", "Falta el ID de usuario de EcoFlow – inicie sesión en el editor (Power Stations)"},  // src/bms.cpp:5249
 {":015150000EFE~", ""},  // src/bms.cpp:5421
@@ -381,7 +381,7 @@
 {"Ladephase", "Fase de carga"},  // src/bms.cpp:6453
 {"Heute", "Hoy"},  // src/bms.cpp:6454
 {"Eingang", "Entrada"},  // src/bms.cpp:6461
-{"Ladeleistung", ""},  // src/bms.cpp:6463
+{"Ladeleistung", "Potencia de carga"},  // src/bms.cpp:6463
 {"Ausgang", "Salida"},  // src/bms.cpp:6470
 {"Netz", "Red"},  // src/bms.cpp:6471
 {"Ladezustand", "Estado de carga"},  // src/bms.cpp:6474
@@ -460,8 +460,8 @@
 {"Display: Pixeltakt %.2f MHz (%.1f Bilder/s, Vorgabe %.2f MHz), Puffer %u Zeilen, Flanken pclk %u hsync %u vsync %u", ""},  // src/board.cpp:520
 {"  vorgemerkt (nach \"lcd speichern\" und Neustart): Puffer %u Zeilen, Flanken pclk %u hsync %u vsync %u", ""},  // src/board.cpp:525
 {"  gespeichert: %s", ""},  // src/board.cpp:527
-{"ja (eigene Werte)", ""},  // src/board.cpp:527
-{"nein (Vorgaben der Firmware)", ""},  // src/board.cpp:527
+{"ja (eigene Werte)", "sí (valores propios)"},  // src/board.cpp:527
+{"nein (Vorgaben der Firmware)", "no (valores del firmware)"},  // src/board.cpp:527
 {"  lcd takt 14      Pixeltakt in MHz (%.0f-%.0f), wirkt sofort bis zum Neustart", ""},  // src/board.cpp:534
 {"  lcd puffer 20    Puffer-Zeilen (0 = aus, sonst 4-20 und Teiler von %d), nach Neustart", ""},  // src/board.cpp:536
 {"  lcd sync pclk 0  Flanke/Ruhepegel umschalten (pclk, hsync, vsync; 0/1), nach Neustart", ""},  // src/board.cpp:537
@@ -473,7 +473,7 @@
 {"Puffer %d Zeilen vorgemerkt (je Zeile %d KB internes RAM, zweimal) - \"lcd speichern\", dann Neustart", ""},  // src/board.cpp:563
 {"z. B. \"lcd sync pclk 0\", \"lcd sync hsync 1\", \"lcd sync vsync 1\"", ""},  // src/board.cpp:572
 {"vorgemerkt - \"lcd speichern\", dann Neustart (reboot)", ""},  // src/board.cpp:576
-{"Speichern fehlgeschlagen: %s", ""},  // src/board.cpp:586
+{"Speichern fehlgeschlagen: %s", "Error al guardar: %s"},  // src/board.cpp:586
 {"Gespeichert. Pixeltakt %.2f MHz, Puffer %u, Flanken %u/%u/%u - Puffer und Flanken wirken nach dem Neustart (reboot). Falls das Bild danach nicht stimmt: \"lcd zurueck\"", ""},  // src/board.cpp:590
 {"Display-Timing: Vorgaben der Firmware - Neustart ...", ""},  // src/board.cpp:600
 {"Unbekannt - \"lcd\" zeigt die Moeglichkeiten", ""},  // src/board.cpp:604
@@ -488,91 +488,91 @@
 {"ELECROW CrowPanel Advanced 9\" (V1.2)", ""},  // src/board_p4_boards.cpp:222
 {"ELECROW CrowPanel Advanced 10.1\" (V1.2)", ""},  // src/board_p4_boards.cpp:223
 {"ELECROW CrowPanel Advanced 5\" (V1.0)", ""},  // src/board_p4_boards.cpp:224
-{"Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4\")", ""},  // src/board_p4_boards.cpp:225
+{"Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (rund 4\")", "Waveshare ESP32-P4-WIFI6-Touch-LCD-4C (redondo 4\")"},  // src/board_p4_boards.cpp:225
 {"Guition JC1060P470 7\" (V1, schwarze Platine)", ""},  // src/board_p4_boards.cpp:226
 {"Guition JC1060P470 7\" (V1, gelbe Platine)", ""},  // src/board_p4_boards.cpp:228
 {"Guition JC1060P470 7\" (V2)", ""},  // src/board_p4_boards.cpp:230
 {"Guition JC8012P4A1 10,1\" (V1)", ""},  // src/board_p4_boards.cpp:232
 {"Guition JC8012P4A1 10,1\" (V2)", ""},  // src/board_p4_boards.cpp:233
-{"GSL3680 nicht gefunden", ""},  // src/board_p4_hw.cpp:382
+{"GSL3680 nicht gefunden", "GSL3680 no encontrado"},  // src/board_p4_hw.cpp:382
 {"GSL3680 @0x40", ""},  // src/board_p4_hw.cpp:403
-{"GSL3680: Firmware laedt nicht", ""},  // src/board_p4_hw.cpp:403
+{"GSL3680: Firmware laedt nicht", "GSL3680: el firmware no carga"},  // src/board_p4_hw.cpp:403
 {"GSL3680: Tabelle fehlt im Build", ""},  // src/board_p4_hw.cpp:406
-{"BT-Modul: keins gefunden", ""},  // src/btmod.cpp:179
+{"BT-Modul: keins gefunden", "Módulo BT: ninguno encontrado"},  // src/btmod.cpp:179
 {"BT-Modul %s: Diagnose %d %s", ""},  // src/btmod.cpp:183
-{"nicht geschickt (nicht verbunden?)", ""},  // src/btmod.cpp:183
+{"nicht geschickt (nicht verbunden?)", "no enviado (¿no conectado?)"},  // src/btmod.cpp:183
 {"BT-Modul %s: %s, Auftrag Suche %u mit %u Adressen, Pakete %u (verworfen %u), Info ", ""},  // src/btmod.cpp:191
 {"nicht verbunden", "no conectado"},  // src/btmod.cpp:192
 {"BT-Modul: Satelliten sind in dieser Firmware nicht enthalten", ""},  // src/btmod.h:79
-{"RX- und TX-Pin für das BT-Modul einstellen", ""},  // src/btmod_hci.cpp:255
-{"Keine freie serielle Schnittstelle für das BT-Modul", ""},  // src/btmod_hci.cpp:260
-{"Serielle Schnittstelle für das BT-Modul lässt sich nicht öffnen", ""},  // src/btmod_hci.cpp:273
-{"Wartet auf den Start von Bluetooth", ""},  // src/btmod_hci.cpp:301
-{"Keine Antwort vom Modul (UART%d, RX %d, TX %d) – Verdrahtung, Pins am Modul („pins“) und Firmware prüfen", ""},  // src/btmod_hci.cpp:304
-{"%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche", ""},  // src/btmod_hci.cpp:307
+{"RX- und TX-Pin für das BT-Modul einstellen", "Configura los pines RX y TX del módulo BT"},  // src/btmod_hci.cpp:255
+{"Keine freie serielle Schnittstelle für das BT-Modul", "No hay puerto serie libre para el módulo BT"},  // src/btmod_hci.cpp:260
+{"Serielle Schnittstelle für das BT-Modul lässt sich nicht öffnen", "No se puede abrir el puerto serie del módulo BT"},  // src/btmod_hci.cpp:273
+{"Wartet auf den Start von Bluetooth", "Esperando el inicio de Bluetooth"},  // src/btmod_hci.cpp:301
+{"Keine Antwort vom Modul (UART%d, RX %d, TX %d) – Verdrahtung, Pins am Modul („pins“) und Firmware prüfen", "Sin respuesta del módulo (UART%d, RX %d, TX %d) – revisa el cableado, los pines del módulo („pins“) y el firmware"},  // src/btmod_hci.cpp:304
+{"%s – UART%d, %lu Pakete empfangen, %lu gesendet, %lu verworfen, %lu Neuabgleiche", "%s – UART%d, %lu paquetes recibidos, %lu enviados, %lu descartados, %lu resincronizaciones"},  // src/btmod_hci.cpp:307
 {"C6-Vorfilter: noch nicht geprueft (Bluetooth nicht gestartet)", ""},  // src/c6_filter.cpp:121
 {"C6-Vorfilter: Original-Firmware im Funkchip, kein Vorfilter", ""},  // src/c6_filter.cpp:122
 {"C6-Vorfilter: Filter-Firmware v%u, filtert nach %u Geraeten%s", ""},  // src/c6_filter.cpp:125
-{" (es gab Fehler)", ""},  // src/c6_filter.cpp:126
+{" (es gab Fehler)", " (hubo errores)"},  // src/c6_filter.cpp:126
 {"C6-Vorfilter: Filter-Firmware v%u, laesst alles durch%s%s", ""},  // src/c6_filter.cpp:128
-{" (per Befehl aus)", ""},  // src/c6_filter.cpp:129
-{"Datei ", ""},  // src/c6_update.cpp:71
-{" nicht gefunden (SD-Karte eingesteckt?)", ""},  // src/c6_update.cpp:71
-{" ist keine Firmware für den ESP32-C6", ""},  // src/c6_update.cpp:82
-{"Funkchip nicht bereit", ""},  // src/c6_update.cpp:87
-{"Schreiben in den Funkchip fehlgeschlagen", ""},  // src/c6_update.cpp:103
-{"Download oder Schreiben fehlgeschlagen – WLAN mit Internet? Einzelheiten im seriellen Log", ""},  // src/c6_update.cpp:113
-{"Funkmodul aktualisiert – Panel startet neu.", ""},  // src/c6_update.cpp:118
-{"Funkmodul-Update fehlgeschlagen: %s", ""},  // src/c6_update.cpp:122
-{"Das Update läuft schon", ""},  // src/c6_update.cpp:129
-{"Keine Datei c6.bin auf der SD-Karte", ""},  // src/c6_update.cpp:137
-{"Kein WLAN – das Update kommt aus dem Internet", ""},  // src/c6_update.cpp:141
-{"Kein Speicher für den Update-Task", ""},  // src/c6_update.cpp:150
-{"läuft (nur mithören)", ""},  // src/can.cpp:77
+{" (per Befehl aus)", " (apagado por orden)"},  // src/c6_filter.cpp:129
+{"Datei ", "Archivo "},  // src/c6_update.cpp:71
+{" nicht gefunden (SD-Karte eingesteckt?)", " no encontrado (¿tarjeta SD insertada?)"},  // src/c6_update.cpp:71
+{" ist keine Firmware für den ESP32-C6", " no es un firmware para el ESP32-C6"},  // src/c6_update.cpp:82
+{"Funkchip nicht bereit", "Chip de radio no preparado"},  // src/c6_update.cpp:87
+{"Schreiben in den Funkchip fehlgeschlagen", "Error al escribir en el chip de radio"},  // src/c6_update.cpp:103
+{"Download oder Schreiben fehlgeschlagen – WLAN mit Internet? Einzelheiten im seriellen Log", "Descarga o escritura fallida – ¿WLAN con Internet? Detalles en el registro serie"},  // src/c6_update.cpp:113
+{"Funkmodul aktualisiert – Panel startet neu.", "Módulo de radio actualizado – el panel se reinicia."},  // src/c6_update.cpp:118
+{"Funkmodul-Update fehlgeschlagen: %s", "Actualización del módulo de radio fallida: %s"},  // src/c6_update.cpp:122
+{"Das Update läuft schon", "La actualización ya está en curso"},  // src/c6_update.cpp:129
+{"Keine Datei c6.bin auf der SD-Karte", "No hay archivo c6.bin en la tarjeta SD"},  // src/c6_update.cpp:137
+{"Kein WLAN – das Update kommt aus dem Internet", "Sin WLAN – la actualización viene de Internet"},  // src/c6_update.cpp:141
+{"Kein Speicher für den Update-Task", "Sin memoria para la tarea de actualización"},  // src/c6_update.cpp:150
+{"läuft (nur mithören)", "activo (solo escucha)"},  // src/can.cpp:77
 {"läuft (antwortet wie ein Wechselrichter)", "en marcha (responde como un inversor)"},  // src/can.cpp:77
-{"Bus aus (zu viele Fehler) – starte neu", ""},  // src/can.cpp:114
+{"Bus aus (zu viele Fehler) – starte neu", "Bus apagado (demasiados errores) – reiniciando"},  // src/can.cpp:114
 {"Pins fehlen (RX/TX eintragen)", "Faltan pines (introducir RX/TX)"},  // src/can.cpp:145
-{"Bitrate nicht unterstützt", ""},  // src/can.cpp:150
+{"Bitrate nicht unterstützt", "Velocidad no admitida"},  // src/can.cpp:150
 {"Treiber startet nicht (Pins pruefen)", "El controlador no arranca (comprobar pines)"},  // src/can.cpp:169
-{"Start fehlgeschlagen", ""},  // src/can.cpp:175
-{"kein Speicher für den CAN-Task", ""},  // src/can.cpp:183
+{"Start fehlgeschlagen", "Error al iniciar"},  // src/can.cpp:175
+{"kein Speicher für den CAN-Task", "sin memoria para la tarea CAN"},  // src/can.cpp:183
 {"nicht verfügbar", "no disponible"},  // src/can.cpp:309
 {" RTR", ""},  // src/can.cpp:324
 {"Wasserpumpe", "Bomba de agua"},  // src/carawater.cpp:198
-{"Druckstufe %u", ""},  // src/carawater.cpp:201
-{"Wasserdruck", ""},  // src/carawater.cpp:204
-{"Durchfluss", ""},  // src/carawater.cpp:205
-{"Wasser heute", ""},  // src/carawater.cpp:206
-{"Pumpe Spannung", ""},  // src/carawater.cpp:207
-{"Pumpe Strom", ""},  // src/carawater.cpp:208
-{"Pumpe Temperatur", ""},  // src/carawater.cpp:209
-{"Pumpe läuft", ""},  // src/carawater.cpp:211
-{"CARAWATER ist gerade nicht verbunden.", ""},  // src/carawater.cpp:218
+{"Druckstufe %u", "Nivel de presión %u"},  // src/carawater.cpp:201
+{"Wasserdruck", "Presión de agua"},  // src/carawater.cpp:204
+{"Durchfluss", "Caudal"},  // src/carawater.cpp:205
+{"Wasser heute", "Agua hoy"},  // src/carawater.cpp:206
+{"Pumpe Spannung", "Bomba tensión"},  // src/carawater.cpp:207
+{"Pumpe Strom", "Bomba corriente"},  // src/carawater.cpp:208
+{"Pumpe Temperatur", "Bomba temperatura"},  // src/carawater.cpp:209
+{"Pumpe läuft", "Bomba en marcha"},  // src/carawater.cpp:211
+{"CARAWATER ist gerade nicht verbunden.", "CARAWATER no está conectado en este momento."},  // src/carawater.cpp:218
 {"CARAWATER (Bluetooth)", ""},  // src/carawater.cpp:234
-{"Suche Pumpe (Name „ISP_…“) – CARAWATER-App schließen, dann unten wählen", ""},  // src/carawater.cpp:257
-{"nicht erreichbar – in Reichweite? CARAWATER-App geschlossen?", ""},  // src/carawater.cpp:355
-{"Dienst FF00 fehlt – keine CARAWATER-Pumpe?", ""},  // src/carawater.cpp:360
-{"Befehl wurde nicht angenommen", ""},  // src/carawater.cpp:422
-{"Relaisbaustein antwortet nicht", ""},  // src/cbe.cpp:175
-{"12-V-Verbraucher", ""},  // src/cbe.cpp:178
+{"Suche Pumpe (Name „ISP_…“) – CARAWATER-App schließen, dann unten wählen", "Buscando bomba (nombre „ISP_…“) – cierra la app CARAWATER y elige abajo"},  // src/carawater.cpp:257
+{"nicht erreichbar – in Reichweite? CARAWATER-App geschlossen?", "no accesible – ¿en alcance? ¿App CARAWATER cerrada?"},  // src/carawater.cpp:355
+{"Dienst FF00 fehlt – keine CARAWATER-Pumpe?", "Falta el servicio FF00 – ¿no es una bomba CARAWATER?"},  // src/carawater.cpp:360
+{"Befehl wurde nicht angenommen", "La orden no fue aceptada"},  // src/carawater.cpp:422
+{"Relaisbaustein antwortet nicht", "El módulo de relés no responde"},  // src/cbe.cpp:175
+{"12-V-Verbraucher", "Consumidores de 12 V"},  // src/cbe.cpp:178
 {"Temperatur %d", "Temperatura %d"},  // src/cbe.cpp:195
-{"Fühler offen oder kurzgeschlossen", ""},  // src/cbe.cpp:196
-{"Spannung %d", ""},  // src/cbe.cpp:201
+{"Fühler offen oder kurzgeschlossen", "Sonda abierta o en cortocircuito"},  // src/cbe.cpp:196
+{"Spannung %d", "Tensión %d"},  // src/cbe.cpp:201
 {"Eingang %d", "Entrada %d"},  // src/cbe.cpp:206
 {"CBE DS-300 (I2C)", ""},  // src/cbe.cpp:222
-{"E-Block ist nicht eingerichtet.", ""},  // src/cbe.cpp:376
-{"Relaisbaustein (PCF8574) antwortet nicht.", ""},  // src/cbe.cpp:384
+{"E-Block ist nicht eingerichtet.", "El bloque eléctrico no está configurado."},  // src/cbe.cpp:376
+{"Relaisbaustein (PCF8574) antwortet nicht.", "El módulo de relés (PCF8574) no responde."},  // src/cbe.cpp:384
 {"CBE", ""},  // src/cbe.h:20
-{"Kein CC1101 erkannt", ""},  // src/cc1101.cpp:159
-{"Modul antwortet nicht – Verdrahtung prüfen", ""},  // src/cc1101.cpp:159
+{"Kein CC1101 erkannt", "No se detecta ningún CC1101"},  // src/cc1101.cpp:159
+{"Modul antwortet nicht – Verdrahtung prüfen", "El módulo no responde – revisa el cableado"},  // src/cc1101.cpp:159
 {"Empfang", "Recepción"},  // src/cc1101.cpp:182
-{"Diese Frequenz kann der CC1101 nicht (300–348, 387–464, 779–928 MHz)", ""},  // src/cc1101.cpp:232
-{"SCK, MISO, MOSI und CS einstellen", ""},  // src/cc1101.cpp:236
+{"Diese Frequenz kann der CC1101 nicht (300–348, 387–464, 779–928 MHz)", "El CC1101 no admite esta frecuencia (300–348, 387–464, 779–928 MHz)"},  // src/cc1101.cpp:232
+{"SCK, MISO, MOSI und CS einstellen", "Configura SCK, MISO, MOSI y CS"},  // src/cc1101.cpp:236
 {"Diese Pins gibt es nicht oder sie sind doppelt", "Estos pines no existen o están repetidos"},  // src/cc1101.cpp:240
-{"Diese Pins nutzt schon der GPS-Empfänger", ""},  // src/cc1101.cpp:252
-{"Diese Pins nutzt schon Meshtastic bzw. das Mobilfunk-Modem", ""},  // src/cc1101.cpp:254
-{"Diese Pins nutzt schon die Heizung am Kabel", ""},  // src/cc1101.cpp:257
-{"Dieser Pin ist schon belegt:", ""},  // src/cc1101.cpp:262
+{"Diese Pins nutzt schon der GPS-Empfänger", "Estos pines ya los usa el receptor GPS"},  // src/cc1101.cpp:252
+{"Diese Pins nutzt schon Meshtastic bzw. das Mobilfunk-Modem", "Estos pines ya los usa Meshtastic o el módem móvil"},  // src/cc1101.cpp:254
+{"Diese Pins nutzt schon die Heizung am Kabel", "Estos pines ya los usa la calefacción por cable"},  // src/cc1101.cpp:257
+{"Dieser Pin ist schon belegt:", "Este pin ya está ocupado:"},  // src/cc1101.cpp:262
 {"CC1101: %s, SCK %d MISO %d MOSI %d CS %d GDO0 %d GDO2 %d, %lu kHz", ""},  // src/cc1101.cpp:303
 {"  %s – PARTNUM 0x%02X VERSION 0x%02X, MARCSTATE 0x%02X, RSSI %d dBm, eingestellt %lu kHz, Flanken %lu (%.0f/s)", ""},  // src/cc1101.cpp:305
 {"  Register:", ""},  // src/cc1101.cpp:310
@@ -656,14 +656,14 @@
 {"Hoch", "Alto"},  // src/freshjet.cpp:165
 {"Turbo", ""},  // src/freshjet.cpp:165
 {"Dometic FreshJet", ""},  // src/freshjet.cpp:171
-{"Entfeuchten (am Gerät gewählt)", ""},  // src/freshjet.cpp:196
+{"Entfeuchten (am Gerät gewählt)", "Deshumidificar (elegido en el aparato)"},  // src/freshjet.cpp:196
 {"Dometic", ""},  // src/freshjet.cpp:216
-{"Suche FreshJet … am Bedienteil + und − 3 s halten (Anzeige „BL“), dann unten wählen", ""},  // src/freshjet.cpp:247
-{"nicht erreichbar – in Reichweite? Dometic-App getrennt?", ""},  // src/freshjet.cpp:348
-{"Kopplung abgelehnt – am Bedienteil + und − 3 s halten (Anzeige „BL“)", ""},  // src/freshjet.cpp:350
-{"Dienst fehlt – kein FreshJet?", ""},  // src/freshjet.cpp:355
-{"setze %02X = %u", ""},  // src/freshjet.cpp:415
-{"Schreiben fehlgeschlagen", ""},  // src/freshjet.cpp:418
+{"Suche FreshJet … am Bedienteil + und − 3 s halten (Anzeige „BL“), dann unten wählen", "Buscando FreshJet … mantén + y − 3 s en el mando (indica „BL“) y elige abajo"},  // src/freshjet.cpp:247
+{"nicht erreichbar – in Reichweite? Dometic-App getrennt?", "no accesible – ¿en alcance? ¿App Dometic desconectada?"},  // src/freshjet.cpp:348
+{"Kopplung abgelehnt – am Bedienteil + und − 3 s halten (Anzeige „BL“)", "Emparejamiento rechazado – mantén + y − 3 s en el mando (indica „BL“)"},  // src/freshjet.cpp:350
+{"Dienst fehlt – kein FreshJet?", "Falta el servicio – ¿no es un FreshJet?"},  // src/freshjet.cpp:355
+{"setze %02X = %u", "ajusto %02X = %u"},  // src/freshjet.cpp:415
+{"Schreiben fehlgeschlagen", "Error de escritura"},  // src/freshjet.cpp:418
 {"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/freshjet.cpp:420
 {"S", ""},  // src/gps.cpp:99
 {"N", ""},  // src/gps.cpp:99
@@ -684,42 +684,42 @@
 {"u-blox M9", ""},  // src/gps.cpp:301
 {"u-blox M10", ""},  // src/gps.cpp:302
 {"u-blox (HW ", ""},  // src/gps.cpp:302
-{"Die Firmware des Moduls kennt kein Galileo", ""},  // src/gps.cpp:332
-{"RX-Pin einstellen", ""},  // src/gps.cpp:497
-{"Daten unlesbar – Baudrate und Pins prüfen", ""},  // src/gps.cpp:499
-{"Warte auf Daten vom GPS-Modul …", ""},  // src/gps.cpp:500
+{"Die Firmware des Moduls kennt kein Galileo", "El firmware del módulo no conoce Galileo"},  // src/gps.cpp:332
+{"RX-Pin einstellen", "Configura el pin RX"},  // src/gps.cpp:497
+{"Daten unlesbar – Baudrate und Pins prüfen", "Datos ilegibles – revisa la velocidad y los pines"},  // src/gps.cpp:499
+{"Warte auf Daten vom GPS-Modul …", "Esperando datos del módulo GPS …"},  // src/gps.cpp:500
 {" Baud)", ""},  // src/gps.cpp:500
 {"Position", "Posición"},  // src/gps.cpp:502
 {"Satelliten", "Satélites"},  // src/gps.cpp:502
-{"Sucht Position", ""},  // src/gps.cpp:504
-{"Satelliten sichtbar", ""},  // src/gps.cpp:504
-{"Sucht Satelliten – die Antenne braucht freie Sicht zum Himmel", ""},  // src/gps.cpp:506
-{"GPS-Position", ""},  // src/gps.cpp:566
-{"Fährt", ""},  // src/gps.cpp:568
-{"Wegfahr-Alarm", ""},  // src/gps.cpp:569
-{"ausgelöst", ""},  // src/gps.cpp:570
-{"Wegfahr-Alarm scharf", ""},  // src/gps.cpp:571
-{"Geschwindigkeit", ""},  // src/gps.cpp:572
-{"Höhe", ""},  // src/gps.cpp:573
-{"Fahrtrichtung", ""},  // src/gps.cpp:574
-{"GPS-Satelliten", ""},  // src/gps.cpp:576
-{"Abstand zum Abstellort", ""},  // src/gps.cpp:578
-{"GPS-Empfänger (Kabel)", ""},  // src/gps.cpp:588
-{"Diese Baudrate gibt es hier nicht", ""},  // src/gps.cpp:666
-{"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", ""},  // src/gps.cpp:669
-{"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", ""},  // src/gps.cpp:670
-{"Schnittstelle und RX-Pin einstellen", ""},  // src/gps.cpp:673
-{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", ""},  // src/gps.cpp:680
+{"Sucht Position", "Buscando posición"},  // src/gps.cpp:504
+{"Satelliten sichtbar", "Satélites visibles"},  // src/gps.cpp:504
+{"Sucht Satelliten – die Antenne braucht freie Sicht zum Himmel", "Buscando satélites – la antena necesita vista libre al cielo"},  // src/gps.cpp:506
+{"GPS-Position", "Posición GPS"},  // src/gps.cpp:566
+{"Fährt", "En marcha"},  // src/gps.cpp:568
+{"Wegfahr-Alarm", "Alarma de movimiento"},  // src/gps.cpp:569
+{"ausgelöst", "disparada"},  // src/gps.cpp:570
+{"Wegfahr-Alarm scharf", "Alarma de movimiento armada"},  // src/gps.cpp:571
+{"Geschwindigkeit", "Velocidad"},  // src/gps.cpp:572
+{"Höhe", "Altitud"},  // src/gps.cpp:573
+{"Fahrtrichtung", "Rumbo"},  // src/gps.cpp:574
+{"GPS-Satelliten", "Satélites GPS"},  // src/gps.cpp:576
+{"Abstand zum Abstellort", "Distancia al lugar de estacionamiento"},  // src/gps.cpp:578
+{"GPS-Empfänger (Kabel)", "Receptor GPS (cable)"},  // src/gps.cpp:588
+{"Diese Baudrate gibt es hier nicht", "Esta velocidad no existe aquí"},  // src/gps.cpp:666
+{"Diesen SC16IS752 unter „Sensoren am Kabel“ einrichten", "Configura este SC16IS752 en „Sensores por cable“"},  // src/gps.cpp:669
+{"Für diese Geschwindigkeit ist der SC16IS752 zu langsam (bis 38400 Baud)", "El SC16IS752 es demasiado lento para esta velocidad (hasta 38400 baudios)"},  // src/gps.cpp:670
+{"Schnittstelle und RX-Pin einstellen", "Configura el puerto y el pin RX"},  // src/gps.cpp:673
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel", "Este puerto o estos pines ya los usa la calefacción por cable"},  // src/gps.cpp:680
 {"Diese Schnittstelle ist schon belegt (Hobby oder Votronic)", "Este puerto ya está ocupado (Hobby o Votronic)"},  // src/gps.cpp:682
-{"Diese Schnittstelle oder diese Pins nutzt schon Meshtastic", ""},  // src/gps.cpp:683
-{"Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem", ""},  // src/gps.cpp:684
+{"Diese Schnittstelle oder diese Pins nutzt schon Meshtastic", "Este puerto o estos pines ya los usa Meshtastic"},  // src/gps.cpp:683
+{"Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem", "Este puerto o estos pines ya los usa el módem móvil"},  // src/gps.cpp:684
 {"Diese Schnittstelle oder diese Pins nutzt schon das Zigbee-Modul", "Esta interfaz o estos pines ya los usa el módulo Zigbee"},  // src/gps.cpp:687
-{"Der GPS-Empfänger ist ausgeschaltet", ""},  // src/gps.cpp:748
-{"Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden", ""},  // src/gps.cpp:749
-{"Fahrzeug %.0f m vom Abstellort entfernt (Radius %u m)", ""},  // src/gps.cpp:798
-{"Wegfahr-Alarm vorbei – Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:814
-{"Wegfahr-Alarm vorbei", ""},  // src/gps.cpp:816
-{"Fahrzeug wieder am Abstellort", ""},  // src/gps.cpp:817
+{"Der GPS-Empfänger ist ausgeschaltet", "El receptor GPS está apagado"},  // src/gps.cpp:748
+{"Noch keine GPS-Position – Wegfahr-Alarm kann nicht scharf geschaltet werden", "Aún sin posición GPS – no se puede armar la alarma de movimiento"},  // src/gps.cpp:749
+{"Fahrzeug %.0f m vom Abstellort entfernt (Radius %u m)", "Vehículo a %.0f m del lugar de estacionamiento (radio %u m)"},  // src/gps.cpp:798
+{"Wegfahr-Alarm vorbei – Fahrzeug wieder am Abstellort", "Alarma de movimiento terminada – vehículo de nuevo en su sitio"},  // src/gps.cpp:814
+{"Wegfahr-Alarm vorbei", "Alarma de movimiento terminada"},  // src/gps.cpp:816
+{"Fahrzeug wieder am Abstellort", "Vehículo de nuevo en su sitio"},  // src/gps.cpp:817
 {"GPS: %s, UART%d RX %d TX %d, Baud %s (erkannt %lu), Task %d", ""},  // src/gps.cpp:836
 {"  %s – Zeilen %lu gueltig, %lu verworfen; Modul: %s; Systeme: %s", ""},  // src/gps.cpp:838
 {"  Fix %d, %.6f %.6f, Hoehe %.1f m, %.1f km/h, Sat %d/%d, HDOP %.1f, Alter %ld s, faehrt %d, Uhrzeit vom GPS %d", ""},  // src/gps.cpp:840
@@ -794,11 +794,11 @@
 {"Bordspannung", "Tensión de a bordo"},  // src/hobby.cpp:101
 {"Ultraheat Leistung", "Potencia Ultraheat"},  // src/hobby.cpp:103
 {"Kühlschrank Stufe", "Nivel de nevera"},  // src/hobby.cpp:104
-{"Kühlschrank Auto", ""},  // src/hobby.cpp:111
-{"Kühlschrank Gas", ""},  // src/hobby.cpp:112
-{"Kühlschrank 12 V", ""},  // src/hobby.cpp:113
-{"Kühlschrank 230 V", ""},  // src/hobby.cpp:114
-{"Kühlschrank Nachtmodus", ""},  // src/hobby.cpp:115
+{"Kühlschrank Auto", "Nevera auto"},  // src/hobby.cpp:111
+{"Kühlschrank Gas", "Nevera gas"},  // src/hobby.cpp:112
+{"Kühlschrank 12 V", "Nevera 12 V"},  // src/hobby.cpp:113
+{"Kühlschrank 230 V", "Nevera 230 V"},  // src/hobby.cpp:114
+{"Kühlschrank Nachtmodus", "Nevera modo noche"},  // src/hobby.cpp:115
 {"TH_", "TH_"},  // src/hobby.cpp:120
 {"[hobby] %s", "[hobby] %s"},  // src/hobby.cpp:173
 {"Kabel: UART%d RX %d TX %d, 115200 Baud", "Cable: UART%d RX %d TX %d, 115200 baudios"},  // src/hobby.cpp:400
@@ -816,7 +816,7 @@
 {"Hobby getrennt", "Hobby desconectado"},  // src/hobby.cpp:687
 {"Bordbatterie", "Batería de servicio"},  // src/hobby.cpp:741
 {"Truma (Hobby)", ""},  // src/hobby.cpp:847
-{"Heizung (Hobby CI-BUS)", ""},  // src/hobby.cpp:855
+{"Heizung (Hobby CI-BUS)", "Calefacción (Hobby CI-BUS)"},  // src/hobby.cpp:855
 {"Hobby", "Hobby"},  // src/hobby.cpp:930
 {"BLE/CI-BUS", ""},  // src/hobby.cpp:930
 {"Hobby: nicht gestartet", "Hobby: no iniciado"},  // src/hobby.cpp:952
@@ -988,42 +988,42 @@
 {" auffahren", " sobre las cuñas"},  // src/level.cpp:411
 {"MPU-6050 nicht gefunden – Anschluss an CN1 prüfen (SDA = GPIO 27, SCL = GPIO 22).", "MPU-6050 no encontrado – comprueba la conexión en CN1 (SDA = GPIO 27, SCL = GPIO 22)."},  // src/level_mpu.cpp:79
 {"MPU-6050 antwortet nicht mehr.", "El MPU-6050 ya no responde."},  // src/level_mpu.cpp:87
-{"Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger", ""},  // src/lin_heat.cpp:121
+{"Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger", "Este puerto o estos pines ya los usa el receptor GPS"},  // src/lin_heat.cpp:121
 {"Diese Schnittstelle oder diese Pins nutzt schon RS485", "Esta interfaz o estos pines ya los usa RS485"},  // src/lin_heat.cpp:130
 {"Schnittstelle, RX- und TX-Pin einstellen", "Configure el puerto y los pines RX y TX"},  // src/lin_heat.cpp:145
 {"Roter Bus: eigene Schnittstelle und einen freien RX-Pin wählen", "Bus rojo: elige una interfaz propia y un pin RX libre"},  // src/lin_heat.cpp:155
-{"Bedienteil: eigene Schnittstelle und zwei freie Pins wählen", ""},  // src/lin_heat.cpp:164
+{"Bedienteil: eigene Schnittstelle und zwei freie Pins wählen", "Mando: elige un puerto propio y dos pines libres"},  // src/lin_heat.cpp:164
 {"Die Schnittstelle ließ sich nicht einrichten", "No se pudo configurar la interfaz"},  // src/lin_heat.cpp:196
-{"Küche Deckenlicht", ""},  // src/lippert.cpp:65
-{"Küche Wandlicht", ""},  // src/lippert.cpp:65
-{"Wohnraum Deckenlicht", ""},  // src/lippert.cpp:65
-{"Eingangslicht", ""},  // src/lippert.cpp:66
-{"Markisenlicht", ""},  // src/lippert.cpp:66
-{"Schlafraum Licht", ""},  // src/lippert.cpp:67
-{"Wohnraum Licht", ""},  // src/lippert.cpp:67
-{"Küche Licht", ""},  // src/lippert.cpp:67
-{"Bett Deckenlicht", ""},  // src/lippert.cpp:68
-{"Umfeldlicht", ""},  // src/lippert.cpp:68
-{"Boiler Gas", ""},  // src/lippert.cpp:68
-{"Boiler Elektro", ""},  // src/lippert.cpp:69
-{"Tankheizung", ""},  // src/lippert.cpp:69
-{"Gastank", ""},  // src/lippert.cpp:71
-{"Generator-Tank", ""},  // src/lippert.cpp:71
-{"Markise", ""},  // src/lippert.cpp:72
-{"Stützen", ""},  // src/lippert.cpp:72
-{"Nivellierung", ""},  // src/lippert.cpp:73
-{"Stütze vorn", ""},  // src/lippert.cpp:73
-{"Stütze hinten", ""},  // src/lippert.cpp:73
-{"Dachhaube", ""},  // src/lippert.cpp:74
+{"Küche Deckenlicht", "Cocina luz de techo"},  // src/lippert.cpp:65
+{"Küche Wandlicht", "Cocina luz de pared"},  // src/lippert.cpp:65
+{"Wohnraum Deckenlicht", "Salón luz de techo"},  // src/lippert.cpp:65
+{"Eingangslicht", "Luz de entrada"},  // src/lippert.cpp:66
+{"Markisenlicht", "Luz del toldo"},  // src/lippert.cpp:66
+{"Schlafraum Licht", "Dormitorio luz"},  // src/lippert.cpp:67
+{"Wohnraum Licht", "Salón luz"},  // src/lippert.cpp:67
+{"Küche Licht", "Cocina luz"},  // src/lippert.cpp:67
+{"Bett Deckenlicht", "Cama luz de techo"},  // src/lippert.cpp:68
+{"Umfeldlicht", "Luz exterior"},  // src/lippert.cpp:68
+{"Boiler Gas", "Calentador gas"},  // src/lippert.cpp:68
+{"Boiler Elektro", "Calentador eléctrico"},  // src/lippert.cpp:69
+{"Tankheizung", "Calefacción del depósito"},  // src/lippert.cpp:69
+{"Gastank", "Depósito de gas"},  // src/lippert.cpp:71
+{"Generator-Tank", "Depósito del generador"},  // src/lippert.cpp:71
+{"Markise", "Toldo"},  // src/lippert.cpp:72
+{"Stützen", "Patas"},  // src/lippert.cpp:72
+{"Nivellierung", "Nivelación"},  // src/lippert.cpp:73
+{"Stütze vorn", "Pata delantera"},  // src/lippert.cpp:73
+{"Stütze hinten", "Pata trasera"},  // src/lippert.cpp:73
+{"Dachhaube", "Claraboya"},  // src/lippert.cpp:74
 {"Slide-out", ""},  // src/lippert.cpp:74
-{"Kein WLAN – Panel mit dem WLAN des OneControl-Gateways verbinden", ""},  // src/lippert.cpp:232
-{"Gateway nicht erreichbar:", ""},  // src/lippert.cpp:236
-{"Gateway hat die Anmeldung nicht beantwortet", ""},  // src/lippert.cpp:259
-{"Gateway erreichbar, aber noch keine Geräte gemeldet", ""},  // src/lippert.cpp:311
-{"Tank %u", ""},  // src/lippert.cpp:345
-{"Relais %u", ""},  // src/lippert.cpp:352
-{"OneControl ist gerade nicht verbunden.", ""},  // src/lippert.cpp:376
-{"OneControl (WLAN)", ""},  // src/lippert.cpp:383
+{"Kein WLAN – Panel mit dem WLAN des OneControl-Gateways verbinden", "Sin WLAN – conecta el panel a la WLAN de la pasarela OneControl"},  // src/lippert.cpp:232
+{"Gateway nicht erreichbar:", "Pasarela no accesible:"},  // src/lippert.cpp:236
+{"Gateway hat die Anmeldung nicht beantwortet", "La pasarela no respondió al inicio de sesión"},  // src/lippert.cpp:259
+{"Gateway erreichbar, aber noch keine Geräte gemeldet", "Pasarela accesible, pero aún sin dispositivos"},  // src/lippert.cpp:311
+{"Tank %u", "Depósito %u"},  // src/lippert.cpp:345
+{"Relais %u", "Relé %u"},  // src/lippert.cpp:352
+{"OneControl ist gerade nicht verbunden.", "OneControl no está conectado en este momento."},  // src/lippert.cpp:376
+{"OneControl (WLAN)", "OneControl (WLAN)"},  // src/lippert.cpp:383
 {"OneControl", ""},  // src/lippert.h:20
 {"MQTT ", "MQTT "},  // src/main.cpp:131
 {" · Cerbo ", " · Cerbo "},  // src/main.cpp:132
@@ -1037,22 +1037,22 @@
 {" · Sockets ", ""},  // src/main.cpp:154
 {" (TCP ", ""},  // src/main.cpp:154
 {", UDP ", ""},  // src/main.cpp:155
-{"Sockets fast voll (", ""},  // src/main.cpp:169
+{"Sockets fast voll (", "Sockets casi llenos ("},  // src/main.cpp:169
 {"nach 10 s", "tras 10 s"},  // src/main.cpp:308
 {"nach 60 s", "tras 60 s"},  // src/main.cpp:309
-{"Warte auf WLAN", ""},  // src/meshtastic.cpp:340
-{"Meshtastic-Gerät nicht erreichbar", ""},  // src/meshtastic.cpp:349
-{"Warte auf Antwort …", ""},  // src/meshtastic.cpp:361
-{"Meshtastic-Gerät antwortet nicht – Anschluss und Modus (PROTO) prüfen", ""},  // src/meshtastic.cpp:411
+{"Warte auf WLAN", "Esperando WLAN"},  // src/meshtastic.cpp:340
+{"Meshtastic-Gerät nicht erreichbar", "Dispositivo Meshtastic no accesible"},  // src/meshtastic.cpp:349
+{"Warte auf Antwort …", "Esperando respuesta …"},  // src/meshtastic.cpp:361
+{"Meshtastic-Gerät antwortet nicht – Anschluss und Modus (PROTO) prüfen", "El dispositivo Meshtastic no responde – revisa la conexión y el modo (PROTO)"},  // src/meshtastic.cpp:411
 {" \t\r", ""},  // src/meshtastic.cpp:524
-{"Kanal 0 bis 7", ""},  // src/meshtastic.cpp:577
-{"Adresse des Meshtastic-Geräts eintragen", ""},  // src/meshtastic.cpp:579
-{"Leere Nachricht", ""},  // src/meshtastic.cpp:657
-{"Meshtastic ist ausgeschaltet", ""},  // src/meshtastic.cpp:659
-{"Ziel unbekannt (noch nicht in der Geräteliste):", ""},  // src/meshtastic.cpp:662
-{"Gleiche Nachricht vor weniger als 1 Minute schon gesendet", ""},  // src/meshtastic.cpp:667
-{"Mehr als 30 Nachrichten in der letzten Stunde – Funkzeit schonen", ""},  // src/meshtastic.cpp:670
-{"Warteschlange voll", ""},  // src/meshtastic.cpp:671
+{"Kanal 0 bis 7", "Canal 0 a 7"},  // src/meshtastic.cpp:577
+{"Adresse des Meshtastic-Geräts eintragen", "Introduce la dirección del dispositivo Meshtastic"},  // src/meshtastic.cpp:579
+{"Leere Nachricht", "Mensaje vacío"},  // src/meshtastic.cpp:657
+{"Meshtastic ist ausgeschaltet", "Meshtastic está apagado"},  // src/meshtastic.cpp:659
+{"Ziel unbekannt (noch nicht in der Geräteliste):", "Destino desconocido (aún no está en la lista):"},  // src/meshtastic.cpp:662
+{"Gleiche Nachricht vor weniger als 1 Minute schon gesendet", "El mismo mensaje ya se envió hace menos de 1 minuto"},  // src/meshtastic.cpp:667
+{"Mehr als 30 Nachrichten in der letzten Stunde – Funkzeit schonen", "Más de 30 mensajes en la última hora – ahorra tiempo de radio"},  // src/meshtastic.cpp:670
+{"Warteschlange voll", "Cola llena"},  // src/meshtastic.cpp:671
 {"Meshtastic: %s, %s RX %d TX %d, %lu Baud, Kanal %u, Ziel \"%s\"", ""},  // src/meshtastic.cpp:682
 {"Meshtastic: %s, WLAN %s:%u, Kanal %u, Ziel \"%s\"", ""},  // src/meshtastic.cpp:685
 {"  %s – Task %d, verbunden %d, eigenes Geraet %s (%s), %u Geraete bekannt", ""},  // src/meshtastic.cpp:687
@@ -1060,19 +1060,19 @@
 {"  empfangen vor %ld s von %s: %s", ""},  // src/meshtastic.cpp:692
 {"  %s  %-5s %s", ""},  // src/meshtastic.cpp:693
 {"Meshtastic ist in dieser Firmware nicht enthalten", ""},  // src/meshtastic.h:69
-{"Verbinde mit dem Modem …", ""},  // src/modem.cpp:115
-{"Schalte das Modem ein …", ""},  // src/modem.cpp:129
-{"Modem antwortet nicht – Verdrahtung, Baudrate, Stromversorgung und SIM-PIN prüfen", ""},  // src/modem.cpp:136
-{"Suche Mobilfunknetz …", ""},  // src/modem.cpp:146
-{"Kein Mobilfunknetz – SIM-Karte, Antenne und Empfang prüfen", ""},  // src/modem.cpp:161
-{"Baue Datenverbindung auf …", ""},  // src/modem.cpp:167
-{"Datenverbindung abgelehnt – APN prüfen", ""},  // src/modem.cpp:171
-{"Keine Datenverbindung – APN prüfen", ""},  // src/modem.cpp:180
-{"Online", ""},  // src/modem.cpp:189
-{"Verbindung verloren – baue neu auf …", ""},  // src/modem.cpp:207
-{"Das Modem braucht eine eingebaute UART (nicht UART 10–19)", ""},  // src/modem.cpp:369
-{"Flusssteuerung: RTS und CTS beide eintragen oder beide leer (-1)", ""},  // src/modem.cpp:377
-{"Diese Schnittstelle oder diese Pins nutzt schon GPS bzw. Meshtastic", ""},  // src/modem.cpp:380
+{"Verbinde mit dem Modem …", "Conectando con el módem …"},  // src/modem.cpp:115
+{"Schalte das Modem ein …", "Encendiendo el módem …"},  // src/modem.cpp:129
+{"Modem antwortet nicht – Verdrahtung, Baudrate, Stromversorgung und SIM-PIN prüfen", "El módem no responde – revisa cableado, velocidad, alimentación y PIN de la SIM"},  // src/modem.cpp:136
+{"Suche Mobilfunknetz …", "Buscando red móvil …"},  // src/modem.cpp:146
+{"Kein Mobilfunknetz – SIM-Karte, Antenne und Empfang prüfen", "Sin red móvil – revisa la SIM, la antena y la cobertura"},  // src/modem.cpp:161
+{"Baue Datenverbindung auf …", "Estableciendo conexión de datos …"},  // src/modem.cpp:167
+{"Datenverbindung abgelehnt – APN prüfen", "Conexión de datos rechazada – revisa el APN"},  // src/modem.cpp:171
+{"Keine Datenverbindung – APN prüfen", "Sin conexión de datos – revisa el APN"},  // src/modem.cpp:180
+{"Online", "En línea"},  // src/modem.cpp:189
+{"Verbindung verloren – baue neu auf …", "Conexión perdida – reconectando …"},  // src/modem.cpp:207
+{"Das Modem braucht eine eingebaute UART (nicht UART 10–19)", "El módem necesita una UART integrada (no UART 10–19)"},  // src/modem.cpp:369
+{"Flusssteuerung: RTS und CTS beide eintragen oder beide leer (-1)", "Control de flujo: indica RTS y CTS ambos o deja ambos vacíos (-1)"},  // src/modem.cpp:377
+{"Diese Schnittstelle oder diese Pins nutzt schon GPS bzw. Meshtastic", "Este puerto o estos pines ya los usa el GPS o Meshtastic"},  // src/modem.cpp:380
 {"Modem: %s, Typ %u, UART%d RX %d TX %d RTS %d CTS %d RST %d PWR %d (%s), %lu Baud, APN \"%s\", PIN %s, %s", ""},  // src/modem.cpp:432
 {"immer Modem", ""},  // src/modem.cpp:434
 {"Ersatz", ""},  // src/modem.cpp:434
@@ -1298,21 +1298,21 @@
 {"Netz %s nicht gefunden", "Red %s no encontrada"},  // src/net.cpp:284
 {"Browser", "Navegador"},  // src/net.cpp:451
 {"von Hand", "a mano"},  // src/net.cpp:460
-{"kein Speicher", ""},  // src/notify.cpp:127
-{"keine Verbindung (", ""},  // src/notify.cpp:137
-{"Zugang verweigert (Zugangsschlüssel prüfen)", ""},  // src/notify.cpp:140
-{"zu viele Meldungen (Server-Grenze)", ""},  // src/notify.cpp:141
-{"Server meldet ", ""},  // src/notify.cpp:142
-{"Kein Kanal eingetragen", ""},  // src/notify.cpp:199
-{"Benachrichtigungen sind ausgeschaltet", ""},  // src/notify.cpp:200
-{"Zu viele Meldungen in dieser Stunde", ""},  // src/notify.cpp:209
-{"Gleiche Meldung gerade erst gesendet (Wiederholsperre)", ""},  // src/notify.cpp:217
-{"Zu wenig Speicher zum Senden", ""},  // src/notify.cpp:234
-{"nicht bereit", ""},  // src/notify.cpp:262
-{"Kanal: nur Buchstaben, Ziffern, - und _", ""},  // src/notify.cpp:275
-{"Kanal: höchstens 64 Zeichen", ""},  // src/notify.cpp:276
+{"kein Speicher", "sin memoria"},  // src/notify.cpp:127
+{"keine Verbindung (", "sin conexión ("},  // src/notify.cpp:137
+{"Zugang verweigert (Zugangsschlüssel prüfen)", "Acceso denegado (revisa la clave de acceso)"},  // src/notify.cpp:140
+{"zu viele Meldungen (Server-Grenze)", "demasiados mensajes (límite del servidor)"},  // src/notify.cpp:141
+{"Server meldet ", "El servidor indica "},  // src/notify.cpp:142
+{"Kein Kanal eingetragen", "No hay canal indicado"},  // src/notify.cpp:199
+{"Benachrichtigungen sind ausgeschaltet", "Las notificaciones están desactivadas"},  // src/notify.cpp:200
+{"Zu viele Meldungen in dieser Stunde", "Demasiados mensajes en esta hora"},  // src/notify.cpp:209
+{"Gleiche Meldung gerade erst gesendet (Wiederholsperre)", "El mismo mensaje se acaba de enviar (bloqueo de repetición)"},  // src/notify.cpp:217
+{"Zu wenig Speicher zum Senden", "Memoria insuficiente para enviar"},  // src/notify.cpp:234
+{"nicht bereit", "no preparado"},  // src/notify.cpp:262
+{"Kanal: nur Buchstaben, Ziffern, - und _", "Canal: solo letras, cifras, - y _"},  // src/notify.cpp:275
+{"Kanal: höchstens 64 Zeichen", "Canal: máximo 64 caracteres"},  // src/notify.cpp:276
 {"Simple Open Camper", "Simple Open Camper"},  // src/notify.cpp:290
-{"Testnachricht vom Panel – Benachrichtigungen kommen an. / Test message – notifications work.", ""},  // src/notify.cpp:291
+{"Testnachricht vom Panel – Benachrichtigungen kommen an. / Test message – notifications work.", "Mensaje de prueba del panel – las notificaciones llegan. / Test message – notifications work."},  // src/notify.cpp:291
 {"ntfy: %s, Server %s, Kanal %s, Schluessel %s, Sperre %d min, Nachtruhe %s %s-%s", ""},  // src/notify.cpp:301
 {"  gesendet %u, Fehler %u, verworfen %u, Warteschlange %u, Sender %s", ""},  // src/notify.cpp:305
 {"  zuletzt vor %u s: %s%s%s", ""},  // src/notify.cpp:308
@@ -1332,11 +1332,11 @@
 {"Dieses Licht kann das nicht.", "Esta luz no puede hacer eso."},  // src/panelsat.cpp:839
 {"Befehl zu lang.", "Orden demasiado larga."},  // src/panelsat.cpp:997
 {"GX", "GX"},  // src/panelsat.cpp:1128
-{"Klemme", ""},  // src/panelsat.cpp:1232
+{"Klemme", "Borne"},  // src/panelsat.cpp:1232
 {" DI", ""},  // src/panelsat.cpp:1269
 {"nicht lesbar", "no legible"},  // src/panelsat.cpp:1276
 {" DO", ""},  // src/panelsat.cpp:1286
-{"Hobby ist gerade nicht verbunden.", ""},  // src/panelsat.cpp:1436
+{"Hobby ist gerade nicht verbunden.", "Hobby no está conectado en este momento."},  // src/panelsat.cpp:1436
 {"Warm-/Kaltweiß", "Blanco cálido/frío"},  // src/panelsat.cpp:1480
 {"RGB", ""},  // src/panelsat.cpp:1480
 {"Hobby ist gerade nicht verbunden (Hauptschalter nur über das Kabel).", "Hobby no está conectado ahora (interruptor principal solo por cable)."},  // src/panelsat.cpp:1567
@@ -1370,26 +1370,26 @@
 {"Akkubetrieb", "con batería"},  // src/power.cpp:62
 {"wird ermittelt …", "detectando …"},  // src/power.cpp:63
 {"[rs485] %s", ""},  // src/rs485.cpp:117
-{"neuer Satellit: %s", ""},  // src/rs485.cpp:287
-{"antwortet nicht mehr", ""},  // src/rs485.cpp:364
+{"neuer Satellit: %s", "nuevo satélite: %s"},  // src/rs485.cpp:287
+{"antwortet nicht mehr", "ya no responde"},  // src/rs485.cpp:364
 {"Firmware fuer %s: %u Byte", ""},  // src/rs485.cpp:410
 {"Firmware fuer %s: %s (bei %u Byte)", ""},  // src/rs485.cpp:414
-{"Satellit startet in den Updater …", ""},  // src/rs485.cpp:434
-{"Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)", ""},  // src/rs485.cpp:443
-{"abgebrochen (Anschluss ausgeschaltet)", ""},  // src/rs485.cpp:452
-{"Verbindung abgerissen", ""},  // src/rs485.cpp:467
-{"Prüfe die Firmware im Satelliten …", ""},  // src/rs485.cpp:484
-{"keine Antwort nach dem Prüfen", ""},  // src/rs485.cpp:488
+{"Satellit startet in den Updater …", "El satélite inicia el actualizador …"},  // src/rs485.cpp:434
+{"Satellit antwortet nicht (Firmware zu alt für Updates per Kabel?)", "El satélite no responde (¿firmware demasiado antiguo para actualizar por cable?)"},  // src/rs485.cpp:443
+{"abgebrochen (Anschluss ausgeschaltet)", "cancelado (puerto apagado)"},  // src/rs485.cpp:452
+{"Verbindung abgerissen", "Conexión interrumpida"},  // src/rs485.cpp:467
+{"Prüfe die Firmware im Satelliten …", "Comprobando el firmware en el satélite …"},  // src/rs485.cpp:484
+{"keine Antwort nach dem Prüfen", "sin respuesta tras la comprobación"},  // src/rs485.cpp:488
 {"Firmware fuer %s: fertig, Satellit startet neu", ""},  // src/rs485.cpp:490
-{"Fertig – der Satellit startet neu.", ""},  // src/rs485.cpp:491
+{"Fertig – der Satellit startet neu.", "Listo – el satélite se reinicia."},  // src/rs485.cpp:491
 {"Bus %d: %lu Baud", ""},  // src/rs485.cpp:515
 {"Bus %d Satelliten: UART%d RX %d TX %d DE %d, %lu Baud", ""},  // src/rs485.cpp:560
-{"Teste %lu Baud …", ""},  // src/rs485.cpp:584
-{"Kein Satellit verbunden – nichts zu testen.", ""},  // src/rs485.cpp:596
-{"Läuft schon mit der höchsten Rate.", ""},  // src/rs485.cpp:598
-{"Erfolgreich: läuft jetzt mit %lu Baud.", ""},  // src/rs485.cpp:614
+{"Teste %lu Baud …", "Probando %lu baudios …"},  // src/rs485.cpp:584
+{"Kein Satellit verbunden – nichts zu testen.", "Ningún satélite conectado – nada que probar."},  // src/rs485.cpp:596
+{"Läuft schon mit der höchsten Rate.", "Ya funciona a la velocidad máxima."},  // src/rs485.cpp:598
+{"Erfolgreich: läuft jetzt mit %lu Baud.", "Correcto: ahora funciona a %lu baudios."},  // src/rs485.cpp:614
 {"Bus %d: %lu Baud fehlerhaft (%u ok, %u Fehler, %u/%u verbunden)", ""},  // src/rs485.cpp:617
-{"Höhere Raten liefen nicht sauber – bleibt bei %lu Baud.", ""},  // src/rs485.cpp:624
+{"Höhere Raten liefen nicht sauber – bleibt bei %lu Baud.", "Las velocidades superiores no funcionaron bien – se queda en %lu baudios."},  // src/rs485.cpp:624
 {"Bus %d: %u Fehler bei %lu Baud – eine Stufe langsamer", ""},  // src/rs485.cpp:638
 {"Bus %d: Antwort nur auf %d Baud – bleibe dort", ""},  // src/rs485.cpp:663
 {"Bus %d: ein Satellit hoert nur %d Baud – stelle eine Stufe langsamer", ""},  // src/rs485.cpp:666
@@ -1397,7 +1397,7 @@
 {"%d von %d Satelliten verbunden", "%d de %d satélites conectados"},  // src/rs485.cpp:751
 {"V%d.%02d", ""},  // src/rs485.cpp:877
 {"Relaisplatine %d", "Placa de relés %d"},  // src/rs485.cpp:901
-{"neue Relaisplatine: Adresse %d, %d Kanaele", ""},  // src/rs485.cpp:911
+{"neue Relaisplatine: Adresse %d, %d Kanaele", "nueva placa de relés: dirección %d, %d canales"},  // src/rs485.cpp:911
 {"Gestörte Antwort auf Adresse 1 – bitte nur EIN neues Gerät anstecken", "Respuesta dañada en la dirección 1: conecte solo UN dispositivo nuevo"},  // src/rs485.cpp:918
 {"Neues Gerät gefunden, aber alle Plätze sind belegt", "Dispositivo nuevo encontrado, pero no quedan plazas libres"},  // src/rs485.cpp:931
 {"Neues Gerät gefunden, die Adresse ließ sich aber nicht umstellen", "Dispositivo nuevo encontrado, pero no se pudo cambiar su dirección"},  // src/rs485.cpp:945
@@ -1415,19 +1415,19 @@
 {"%s-Akku verbunden", "Batería %s conectada"},  // src/rs485.cpp:1214
 {"Zu wenig Speicher", "Memoria insuficiente"},  // src/rs485.cpp:1219
 {"Bus %d Nordelettronica: UART%d RX %d TX %d DE %d%s", ""},  // src/rs485.cpp:1289
-{", Senden erlaubt", ""},  // src/rs485.cpp:1290
-{", nur mithoeren", ""},  // src/rs485.cpp:1290
-{"Nordelettronica: keine Daten – A/B tauschen, Bedienteil eingeschaltet?", ""},  // src/rs485.cpp:1374
-{"Nordelettronica verbunden (Panel fragt selbst ab)", ""},  // src/rs485.cpp:1375
-{"Nordelettronica verbunden (hört mit)", ""},  // src/rs485.cpp:1376
+{", Senden erlaubt", ", envío permitido"},  // src/rs485.cpp:1290
+{", nur mithoeren", ", solo escucha"},  // src/rs485.cpp:1290
+{"Nordelettronica: keine Daten – A/B tauschen, Bedienteil eingeschaltet?", "Nordelettronica: sin datos – intercambia A/B, ¿mando encendido?"},  // src/rs485.cpp:1374
+{"Nordelettronica verbunden (Panel fragt selbst ab)", "Nordelettronica conectado (el panel consulta por sí mismo)"},  // src/rs485.cpp:1375
+{"Nordelettronica verbunden (hört mit)", "Nordelettronica conectado (escucha)"},  // src/rs485.cpp:1376
 {"Bus %d Solar (%u) Adresse %u: UART%d RX %d TX %d", ""},  // src/rs485.cpp:1463
 {"Bus %d Solar: Ausgang %s %s", ""},  // src/rs485.cpp:1476
-{"Gerät antwortet", ""},  // src/rs485.cpp:1560
-{"Keine Antwort – Adresse, Baudrate und A/B prüfen", ""},  // src/rs485.cpp:1560
+{"Gerät antwortet", "El dispositivo responde"},  // src/rs485.cpp:1560
+{"Keine Antwort – Adresse, Baudrate und A/B prüfen", "Sin respuesta – revisa dirección, velocidad y A/B"},  // src/rs485.cpp:1560
 {"Dieser Modus läuft schon am anderen Anschluss", "Este modo ya funciona en el otro puerto"},  // src/rs485.cpp:1631
-{"Diese Schnittstelle nutzt schon das BT-Modul", ""},  // src/rs485.cpp:1635
+{"Diese Schnittstelle nutzt schon das BT-Modul", "Este puerto ya lo usa el módulo BT"},  // src/rs485.cpp:1635
 {"Diese Schnittstelle nutzt schon der andere Anschluss", "Esta interfaz ya la usa el otro puerto"},  // src/rs485.cpp:1635
-{"Diese Pins nutzt schon ein anderer Anschluss", ""},  // src/rs485.cpp:1640
+{"Diese Pins nutzt schon ein anderer Anschluss", "Estos pines ya los usa otro puerto"},  // src/rs485.cpp:1640
 {"Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)", "Esta interfaz o estos pines ya los usa la calefacción (LIN)"},  // src/rs485.cpp:1654
 {"Akkus am RS485-Kabel sind in dieser Firmware nicht enthalten", "Las baterías por cable RS485 no están incluidas en este firmware"},  // src/rs485.cpp:1670
 {"Satelliten sind in dieser Firmware nicht enthalten", "Los satélites no están incluidos en este firmware"},  // src/rs485.cpp:1682
@@ -1439,61 +1439,61 @@
 {"  Modbus Adresse %d: %s (%s), %d Kanaele, %s, Relais %08lx", ""},  // src/rs485.cpp:1801
 {"  Wandler-Echo: %s", ""},  // src/rs485.cpp:1803
 {"Satelliten sind in dieser Firmware nicht enthalten.", ""},  // src/rs485.cpp:1870
-{"Keine Firmware-Datei (.bin für ESP32)", ""},  // src/rs485.cpp:1873
-{"Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)", ""},  // src/rs485.cpp:1887
-{"Es läuft schon ein Update", ""},  // src/rs485.cpp:1890
-{"Satellit unbekannt", ""},  // src/rs485.cpp:1891
-{"Kein Anschluss im Modus „Satelliten“ eingeschaltet", ""},  // src/rs485.cpp:1894
-{"Warte auf den Anschluss …", ""},  // src/rs485.cpp:1909
-{"Aufbaubatterie", ""},  // src/rs485.cpp:1994
-{"Licht innen", ""},  // src/rs485.cpp:1997
-{"Licht außen", ""},  // src/rs485.cpp:1997
-{"PV Spannung", ""},  // src/rs485.cpp:2038
-{"PV Strom", ""},  // src/rs485.cpp:2039
-{"PV Leistung", ""},  // src/rs485.cpp:2040
-{"Batterie Leistung", ""},  // src/rs485.cpp:2043
-{"Last Spannung", ""},  // src/rs485.cpp:2045
-{"Last Strom", ""},  // src/rs485.cpp:2046
-{"Last Leistung", ""},  // src/rs485.cpp:2047
+{"Keine Firmware-Datei (.bin für ESP32)", "No es un archivo de firmware (.bin para ESP32)"},  // src/rs485.cpp:1873
+{"Keine Satelliten-Firmware (Kennung fehlt – Firmware ab 0.2.32 nötig)", "No es un firmware de satélite (falta el identificador – se necesita firmware 0.2.32 o posterior)"},  // src/rs485.cpp:1887
+{"Es läuft schon ein Update", "Ya hay una actualización en curso"},  // src/rs485.cpp:1890
+{"Satellit unbekannt", "Satélite desconocido"},  // src/rs485.cpp:1891
+{"Kein Anschluss im Modus „Satelliten“ eingeschaltet", "Ningún puerto activado en modo „Satélites“"},  // src/rs485.cpp:1894
+{"Warte auf den Anschluss …", "Esperando el puerto …"},  // src/rs485.cpp:1909
+{"Aufbaubatterie", "Batería de servicio"},  // src/rs485.cpp:1994
+{"Licht innen", "Luz interior"},  // src/rs485.cpp:1997
+{"Licht außen", "Luz exterior"},  // src/rs485.cpp:1997
+{"PV Spannung", "PV tensión"},  // src/rs485.cpp:2038
+{"PV Strom", "PV corriente"},  // src/rs485.cpp:2039
+{"PV Leistung", "PV potencia"},  // src/rs485.cpp:2040
+{"Batterie Leistung", "Batería potencia"},  // src/rs485.cpp:2043
+{"Last Spannung", "Carga tensión"},  // src/rs485.cpp:2045
+{"Last Strom", "Carga corriente"},  // src/rs485.cpp:2046
+{"Last Leistung", "Carga potencia"},  // src/rs485.cpp:2047
 {"Ertrag heute", "Rendimiento hoy"},  // src/rs485.cpp:2048
 {"Ausgang Spannung", "Tensión de salida"},  // src/rs485.cpp:2049
 {"Ausgang Strom", "Corriente de salida"},  // src/rs485.cpp:2050
-{"Ausgang Leistung", ""},  // src/rs485.cpp:2051
-{"Batterie Temperatur", ""},  // src/rs485.cpp:2055
-{"Gerät Temperatur", ""},  // src/rs485.cpp:2056
-{"Kühlkörper Temperatur", ""},  // src/rs485.cpp:2057
-{"Erhaltungsladung", ""},  // src/rs485.cpp:2061
-{"Hauptladung", ""},  // src/rs485.cpp:2061
+{"Ausgang Leistung", "Salida potencia"},  // src/rs485.cpp:2051
+{"Batterie Temperatur", "Batería temperatura"},  // src/rs485.cpp:2055
+{"Gerät Temperatur", "Dispositivo temperatura"},  // src/rs485.cpp:2056
+{"Kühlkörper Temperatur", "Disipador temperatura"},  // src/rs485.cpp:2057
+{"Erhaltungsladung", "Carga de mantenimiento"},  // src/rs485.cpp:2061
+{"Hauptladung", "Carga principal"},  // src/rs485.cpp:2061
 {"Ausgleichsladung", "Ecualización"},  // src/rs485.cpp:2061
-{"Startverzögerung", ""},  // src/rs485.cpp:2066
-{"Wartet", ""},  // src/rs485.cpp:2066
-{"Sanftanlauf", ""},  // src/rs485.cpp:2066
-{"Wechselrichterbetrieb", ""},  // src/rs485.cpp:2066
-{"Wechsel auf Netz", ""},  // src/rs485.cpp:2067
-{"Wechsel auf Wechselrichter", ""},  // src/rs485.cpp:2067
-{"Batterie wird aktiviert", ""},  // src/rs485.cpp:2067
-{"Aus (Benutzer)", ""},  // src/rs485.cpp:2067
-{"Laderegler lädt", ""},  // src/rs485.cpp:2071
-{"Wechselrichter läuft", ""},  // src/rs485.cpp:2071
-{"Last-Ausgang", ""},  // src/rs485.cpp:2074
-{"Schalten ist nicht erlaubt.", ""},  // src/rs485.cpp:2107
-{"Nordelettronica: keine Verbindung.", ""},  // src/rs485.cpp:2118
-{"Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).", ""},  // src/rs485.cpp:2122
+{"Startverzögerung", "Retardo de arranque"},  // src/rs485.cpp:2066
+{"Wartet", "Esperando"},  // src/rs485.cpp:2066
+{"Sanftanlauf", "Arranque suave"},  // src/rs485.cpp:2066
+{"Wechselrichterbetrieb", "Modo inversor"},  // src/rs485.cpp:2066
+{"Wechsel auf Netz", "Cambio a red"},  // src/rs485.cpp:2067
+{"Wechsel auf Wechselrichter", "Cambio a inversor"},  // src/rs485.cpp:2067
+{"Batterie wird aktiviert", "Activando la batería"},  // src/rs485.cpp:2067
+{"Aus (Benutzer)", "Apagado (usuario)"},  // src/rs485.cpp:2067
+{"Laderegler lädt", "El regulador carga"},  // src/rs485.cpp:2071
+{"Wechselrichter läuft", "Inversor en marcha"},  // src/rs485.cpp:2071
+{"Last-Ausgang", "Salida de carga"},  // src/rs485.cpp:2074
+{"Schalten ist nicht erlaubt.", "No está permitido conmutar."},  // src/rs485.cpp:2107
+{"Nordelettronica: keine Verbindung.", "Nordelettronica: sin conexión."},  // src/rs485.cpp:2118
+{"Schalten ist in den RS485-Einstellungen nicht erlaubt (nur mithören).", "Conmutar no está permitido en los ajustes RS485 (solo escucha)."},  // src/rs485.cpp:2122
 {"Die Relaisplatine ist gerade nicht erreichbar.", "La placa de relés no está accesible en este momento."},  // src/rs485.cpp:2141
 {"RS485 ist in dieser Firmware nicht enthalten", ""},  // src/rs485.h:146
 {"Uhrzeit", "Hora"},  // src/rules.cpp:84
-{"Datum", ""},  // src/rules.cpp:84
-{"GPS-Karte", ""},  // src/rules.cpp:95
-{"GPS-Tempo", ""},  // src/rules.cpp:95
-{"GPS-Höhe", ""},  // src/rules.cpp:95
-{"kein GPS-Empfang", ""},  // src/rules.cpp:98
+{"Datum", "Fecha"},  // src/rules.cpp:84
+{"GPS-Karte", "Mapa GPS"},  // src/rules.cpp:95
+{"GPS-Tempo", "Velocidad GPS"},  // src/rules.cpp:95
+{"GPS-Höhe", "Altitud GPS"},  // src/rules.cpp:95
+{"kein GPS-Empfang", "sin recepción GPS"},  // src/rules.cpp:98
 {"Gerät fehlt: ", "Falta el dispositivo: "},  // src/rules.cpp:368
 {"Gerät lässt sich nicht schalten", "El dispositivo no se puede conmutar"},  // src/rules.cpp:375
 {"Gerät ist nicht dimmbar", "El dispositivo no es regulable"},  // src/rules.cpp:392
 {"Regel fehlt: ", "Falta la regla: "},  // src/rules.cpp:403
 {"Regel „%s“ an", "Regla «%s» activada"},  // src/rules.cpp:408
 {"Regel „%s“ aus", "Regla «%s» desactivada"},  // src/rules.cpp:408
-{"  Handy-Nachricht nicht gesendet: ", ""},  // src/rules.cpp:415
+{"  Handy-Nachricht nicht gesendet: ", "  Mensaje al móvil no enviado: "},  // src/rules.cpp:415
 {"Diese Firmware kann keine Handy-Nachrichten senden", "Este firmware no puede enviar notificaciones al móvil"},  // src/rules.cpp:417
 {"  Fehler: ", "  Error: "},  // src/rules.cpp:443
 {"  Regel \"", "  Regla \""},  // src/rules.cpp:449
@@ -1513,18 +1513,18 @@
 {"  [%u] %s", "  [%u] %s"},  // src/rules.cpp:687
 {"Letzte Ereignisse:", "Últimos eventos:"},  // src/rules.cpp:689
 {"Regeln sind in dieser Firmware nicht eingebaut", "Las reglas no están incluidas en este firmware"},  // src/rules.cpp:711
-{"Frischwasser 2", ""},  // src/rvc.cpp:122
-{"Schwarzwasser 2", ""},  // src/rvc.cpp:123
-{"Grauwasser 2", ""},  // src/rvc.cpp:124
-{"Gastank 2", ""},  // src/rvc.cpp:125
-{"Batterie %u Spannung", ""},  // src/rvc.cpp:156
-{"Batterie %u Strom", ""},  // src/rvc.cpp:158
-{"Batterie %u Ladestand", ""},  // src/rvc.cpp:161
-{"Batterie %u Temperatur", ""},  // src/rvc.cpp:165
-{"Raumtemperatur %u", ""},  // src/rvc.cpp:180
-{"Licht %u", ""},  // src/rvc.cpp:185
-{"Schalten über RV-C ist nicht erlaubt (Einstellungen > CAN-Bus).", ""},  // src/rvc.cpp:203
-{"CAN sendet nicht (aus oder nur mithören).", ""},  // src/rvc.cpp:213
+{"Frischwasser 2", "Agua limpia 2"},  // src/rvc.cpp:122
+{"Schwarzwasser 2", "Aguas negras 2"},  // src/rvc.cpp:123
+{"Grauwasser 2", "Aguas grises 2"},  // src/rvc.cpp:124
+{"Gastank 2", "Depósito de gas 2"},  // src/rvc.cpp:125
+{"Batterie %u Spannung", "Batería %u tensión"},  // src/rvc.cpp:156
+{"Batterie %u Strom", "Batería %u corriente"},  // src/rvc.cpp:158
+{"Batterie %u Ladestand", "Batería %u nivel de carga"},  // src/rvc.cpp:161
+{"Batterie %u Temperatur", "Batería %u temperatura"},  // src/rvc.cpp:165
+{"Raumtemperatur %u", "Temperatura ambiente %u"},  // src/rvc.cpp:180
+{"Licht %u", "Luz %u"},  // src/rvc.cpp:185
+{"Schalten über RV-C ist nicht erlaubt (Einstellungen > CAN-Bus).", "Conmutar por RV-C no está permitido (Ajustes > Bus CAN)."},  // src/rvc.cpp:203
+{"CAN sendet nicht (aus oder nur mithören).", "CAN no envía (apagado o solo escucha)."},  // src/rvc.cpp:213
 {"RV-C (CAN)", ""},  // src/rvc.cpp:224
 {"RV-C", ""},  // src/rvc.h:15
 {"SOC-SAT-PAIR-ENC", "SOC-SAT-PAIR-ENC"},  // src/sat_pair_crypto.h:82
@@ -1536,28 +1536,28 @@
 {"keine Karte eingesteckt", "no hay tarjeta"},  // src/sdcard.cpp:53
 {"keine SD-Karte am Gerät", "no hay tarjeta SD en el dispositivo"},  // src/sdcard.cpp:88
 {"SPI-Bus nicht verfügbar", "Bus SPI no disponible"},  // src/sdcard.cpp:101
-{"Kurzschluss", ""},  // src/seelevel.cpp:63
-{"Sensor antwortet nicht", ""},  // src/seelevel.cpp:64
-{"Prüfsumme falsch", ""},  // src/seelevel.cpp:65
-{"Tank abgeschaltet", ""},  // src/seelevel.cpp:66
-{"Tank startet", ""},  // src/seelevel.cpp:67
-{"Sensorfehler", ""},  // src/seelevel.cpp:68
-{"Küchenwasser", ""},  // src/seelevel.cpp:80
-{"Küchenwasser 2", ""},  // src/seelevel.cpp:81
-{"Chemie", ""},  // src/seelevel.cpp:82
-{"Chemie 2", ""},  // src/seelevel.cpp:83
-{"Grauwasser 3", ""},  // src/seelevel.cpp:90
-{"Temperatur %u", ""},  // src/seelevel.cpp:141
+{"Kurzschluss", "Cortocircuito"},  // src/seelevel.cpp:63
+{"Sensor antwortet nicht", "El sensor no responde"},  // src/seelevel.cpp:64
+{"Prüfsumme falsch", "Suma de comprobación incorrecta"},  // src/seelevel.cpp:65
+{"Tank abgeschaltet", "Depósito desactivado"},  // src/seelevel.cpp:66
+{"Tank startet", "Depósito iniciando"},  // src/seelevel.cpp:67
+{"Sensorfehler", "Error del sensor"},  // src/seelevel.cpp:68
+{"Küchenwasser", "Agua de cocina"},  // src/seelevel.cpp:80
+{"Küchenwasser 2", "Agua de cocina 2"},  // src/seelevel.cpp:81
+{"Chemie", "Químico"},  // src/seelevel.cpp:82
+{"Chemie 2", "Químico 2"},  // src/seelevel.cpp:83
+{"Grauwasser 3", "Aguas grises 3"},  // src/seelevel.cpp:90
+{"Temperatur %u", "Temperatura %u"},  // src/seelevel.cpp:141
 {"SeeLevel (Bluetooth)", ""},  // src/seelevel.cpp:161
-{"Suche SeeLevel …", ""},  // src/seelevel.cpp:187
+{"Suche SeeLevel …", "Buscando SeeLevel …"},  // src/seelevel.cpp:187
 {"SeeLevel", ""},  // src/seelevel.h:17
-{"Ungültige Schnittstelle", ""},  // src/serport.cpp:202
+{"Ungültige Schnittstelle", "Puerto no válido"},  // src/serport.cpp:202
 {" (SC16IS752 ", ""},  // src/serport.cpp:240
 {"Kanal", "Canal"},  // src/serport.cpp:240
 {"UART ", ""},  // src/serport.cpp:271
-{"antwortet nicht", ""},  // src/serport.cpp:272
+{"antwortet nicht", "no responde"},  // src/serport.cpp:272
 {"Adresse", "Dirección"},  // src/serport.cpp:272
-{"gefunden", ""},  // src/serport.cpp:273
+{"gefunden", "encontrado"},  // src/serport.cpp:273
 {"SOC-Panel-%04X", "SOC-Panel-%04X"},  // src/settings.cpp:127
 {"Gen2+", "Gen2+"},  // src/shelly.cpp:527
 {"Gen1", "Gen1"},  // src/shelly.cpp:527
@@ -1592,46 +1592,46 @@
 {"MQTT verbinden …", "Conectando MQTT …"},  // src/splash.cpp:146
 {"Geräte laden …", "Cargando dispositivos …"},  // src/splash.cpp:146
 {"Bereit", "Listo"},  // src/splash.cpp:292
-{"Kein WLAN – Panel mit dem Starlink-WLAN verbinden", ""},  // src/starlink.cpp:197
-{"Schüssel nicht erreichbar:", ""},  // src/starlink.cpp:201
+{"Kein WLAN – Panel mit dem Starlink-WLAN verbinden", "Sin WLAN – conecta el panel a la WLAN de Starlink"},  // src/starlink.cpp:197
+{"Schüssel nicht erreichbar:", "Antena no accesible:"},  // src/starlink.cpp:201
 {"PRI * HTTP/2.0\r", ""},  // src/starlink.cpp:205
 {"SM\r", ""},  // src/starlink.cpp:205
-{"Schüssel antwortet nicht (gRPC)", ""},  // src/starlink.cpp:272
-{"Antwort unvollständig", ""},  // src/starlink.cpp:277
-{"Keine Statusdaten in der Antwort", ""},  // src/starlink.cpp:310
-{"Überhitzt – abgeschaltet", ""},  // src/starlink.cpp:364
-{"kein Zeitplan", ""},  // src/starlink.cpp:365
-{"keine Satelliten", ""},  // src/starlink.cpp:366
-{"Hindernis", ""},  // src/starlink.cpp:367
+{"Schüssel antwortet nicht (gRPC)", "La antena no responde (gRPC)"},  // src/starlink.cpp:272
+{"Antwort unvollständig", "Respuesta incompleta"},  // src/starlink.cpp:277
+{"Keine Statusdaten in der Antwort", "Sin datos de estado en la respuesta"},  // src/starlink.cpp:310
+{"Überhitzt – abgeschaltet", "Sobrecalentada – apagada"},  // src/starlink.cpp:364
+{"kein Zeitplan", "sin plan horario"},  // src/starlink.cpp:365
+{"keine Satelliten", "sin satélites"},  // src/starlink.cpp:366
+{"Hindernis", "Obstáculo"},  // src/starlink.cpp:367
 {"kein Empfang", "sin recepción"},  // src/starlink.cpp:368
-{"keine Pings", ""},  // src/starlink.cpp:369
-{"Motor bewegt sich", ""},  // src/starlink.cpp:370
-{"Kabeltest", ""},  // src/starlink.cpp:371
+{"keine Pings", "sin pings"},  // src/starlink.cpp:369
+{"Motor bewegt sich", "El motor se mueve"},  // src/starlink.cpp:370
+{"Kabeltest", "Prueba de cable"},  // src/starlink.cpp:371
 {"Ruhezustand", "Reposo"},  // src/starlink.cpp:372
-{"sucht Himmel", ""},  // src/starlink.cpp:373
-{"Funk gesperrt", ""},  // src/starlink.cpp:374
-{"Download", ""},  // src/starlink.cpp:400
-{"Upload", ""},  // src/starlink.cpp:401
-{"Latenz", ""},  // src/starlink.cpp:402
-{"Paketverlust", ""},  // src/starlink.cpp:403
-{"Hindernisse", ""},  // src/starlink.cpp:404
-{"Azimut", ""},  // src/starlink.cpp:405
-{"Neigung", ""},  // src/starlink.cpp:406
+{"sucht Himmel", "busca el cielo"},  // src/starlink.cpp:373
+{"Funk gesperrt", "Radio bloqueada"},  // src/starlink.cpp:374
+{"Download", "Descarga"},  // src/starlink.cpp:400
+{"Upload", "Subida"},  // src/starlink.cpp:401
+{"Latenz", "Latencia"},  // src/starlink.cpp:402
+{"Paketverlust", "Pérdida de paquetes"},  // src/starlink.cpp:403
+{"Hindernisse", "Obstáculos"},  // src/starlink.cpp:404
+{"Azimut", "Acimut"},  // src/starlink.cpp:405
+{"Neigung", "Inclinación"},  // src/starlink.cpp:406
 {"Laufzeit", "Tiempo activo"},  // src/starlink.cpp:407
 {"Ethernet", ""},  // src/starlink.cpp:409
-{"Starlink online", ""},  // src/starlink.cpp:411
-{"Hindernis jetzt", ""},  // src/starlink.cpp:413
-{"Starlink Warnung", ""},  // src/starlink.cpp:415
-{"Motor klemmt", ""},  // src/starlink.cpp:417
-{"Überhitzt", ""},  // src/starlink.cpp:417
-{"Gedrosselt (Hitze)", ""},  // src/starlink.cpp:417
-{"Unerwarteter Ort", ""},  // src/starlink.cpp:417
-{"Mast nicht senkrecht", ""},  // src/starlink.cpp:418
-{"Ethernet langsam", ""},  // src/starlink.cpp:418
+{"Starlink online", "Starlink en línea"},  // src/starlink.cpp:411
+{"Hindernis jetzt", "Obstáculo ahora"},  // src/starlink.cpp:413
+{"Starlink Warnung", "Starlink aviso"},  // src/starlink.cpp:415
+{"Motor klemmt", "Motor atascado"},  // src/starlink.cpp:417
+{"Überhitzt", "Sobrecalentada"},  // src/starlink.cpp:417
+{"Gedrosselt (Hitze)", "Limitada (calor)"},  // src/starlink.cpp:417
+{"Unerwarteter Ort", "Ubicación inesperada"},  // src/starlink.cpp:417
+{"Mast nicht senkrecht", "Mástil no vertical"},  // src/starlink.cpp:418
+{"Ethernet langsam", "Ethernet lento"},  // src/starlink.cpp:418
 {"Warnung", "Advertencia"},  // src/starlink.cpp:422
-{"Starlink verstaut", ""},  // src/starlink.cpp:424
-{"Verstauen ist nicht erlaubt (Einstellungen > Fahrzeug).", ""},  // src/starlink.cpp:431
-{"Starlink (WLAN)", ""},  // src/starlink.cpp:438
+{"Starlink verstaut", "Starlink recogida"},  // src/starlink.cpp:424
+{"Verstauen ist nicht erlaubt (Einstellungen > Fahrzeug).", "Recoger no está permitido (Ajustes > Vehículo)."},  // src/starlink.cpp:431
+{"Starlink (WLAN)", "Starlink (WLAN)"},  // src/starlink.cpp:438
 {"Starlink", ""},  // src/starlink.h:18
 {"wartet auf WLAN", "esperando WiFi"},  // src/tailscale.cpp:64
 {"verbindet …", "conectando …"},  // src/tailscale.cpp:65
@@ -1642,24 +1642,24 @@
 {"startet …", "iniciando …"},  // src/tailscale.cpp:193
 {"Tailscale ", "Tailscale "},  // src/tailscale.cpp:233
 {" Geräte)", " dispositivos)"},  // src/tailscale.cpp:233
-{"Störung Gas", ""},  // src/thetford.cpp:181
-{"Störung 12-V-Heizung", ""},  // src/thetford.cpp:182
-{"Störung 12 V", ""},  // src/thetford.cpp:183
-{"Störung D+", ""},  // src/thetford.cpp:184
-{"Störung 230-V-Heizung", ""},  // src/thetford.cpp:185
-{"Störung Steuerung", ""},  // src/thetford.cpp:186
-{"Störung 230 V", ""},  // src/thetford.cpp:187
-{"Keine Energiequelle", ""},  // src/thetford.cpp:188
-{"Störung Temperaturfühler", ""},  // src/thetford.cpp:189
-{"Kein Kühlschrank am Bus", ""},  // src/thetford.cpp:212
-{"Energie:", ""},  // src/thetford.cpp:219
-{"Nacht", ""},  // src/thetford.cpp:220
-{"Kühlschrank Störung", ""},  // src/thetford.cpp:225
-{"D+ (Motor läuft)", ""},  // src/thetford.cpp:228
-{"Kühlstufe", ""},  // src/thetford.cpp:230
-{"Gefrierfach-Stufe", ""},  // src/thetford.cpp:231
-{"Kühlschrank Netzspannung", ""},  // src/thetford.cpp:232
-{"Kühlschrank Bordspannung", ""},  // src/thetford.cpp:233
+{"Störung Gas", "Avería gas"},  // src/thetford.cpp:181
+{"Störung 12-V-Heizung", "Avería calefacción 12 V"},  // src/thetford.cpp:182
+{"Störung 12 V", "Avería 12 V"},  // src/thetford.cpp:183
+{"Störung D+", "Avería D+"},  // src/thetford.cpp:184
+{"Störung 230-V-Heizung", "Avería calefacción 230 V"},  // src/thetford.cpp:185
+{"Störung Steuerung", "Avería control"},  // src/thetford.cpp:186
+{"Störung 230 V", "Avería 230 V"},  // src/thetford.cpp:187
+{"Keine Energiequelle", "Sin fuente de energía"},  // src/thetford.cpp:188
+{"Störung Temperaturfühler", "Avería sonda de temperatura"},  // src/thetford.cpp:189
+{"Kein Kühlschrank am Bus", "Ninguna nevera en el bus"},  // src/thetford.cpp:212
+{"Energie:", "Energía:"},  // src/thetford.cpp:219
+{"Nacht", "Noche"},  // src/thetford.cpp:220
+{"Kühlschrank Störung", "Nevera avería"},  // src/thetford.cpp:225
+{"D+ (Motor läuft)", "D+ (motor en marcha)"},  // src/thetford.cpp:228
+{"Kühlstufe", "Nivel de frío"},  // src/thetford.cpp:230
+{"Gefrierfach-Stufe", "Nivel del congelador"},  // src/thetford.cpp:231
+{"Kühlschrank Netzspannung", "Nevera tensión de red"},  // src/thetford.cpp:232
+{"Kühlschrank Bordspannung", "Nevera tensión de a bordo"},  // src/thetford.cpp:233
 {"Thetford (CI-Bus)", ""},  // src/thetford.cpp:237
 {"Thetford", ""},  // src/thetford.h:20
 {"Kein Empfang – Sensor schlaeft (Rad steht) oder ausser Reichweite", "Sin recepción – el sensor duerme (rueda parada) o fuera de alcance"},  // src/tpms.cpp:213
@@ -1691,34 +1691,34 @@
 {" 0x%04X %d,", " 0x%04X %d,"},  // src/truma.cpp:404
 {"Staerkste Sender:", "Emisores más fuertes:"},  // src/truma.cpp:406
 {"  %s %4d dBm %5lu Pakete  %-9s %s", "  %s %4d dBm %5lu paquetes  %-9s %s"},  // src/truma.cpp:412
-{"BT am Panel aus (Einstellung)", ""},  // src/truma.cpp:424
-{"BT aus", ""},  // src/truma.cpp:424
+{"BT am Panel aus (Einstellung)", "BT del panel apagado (ajuste)"},  // src/truma.cpp:424
+{"BT aus", "BT apagado"},  // src/truma.cpp:424
 {"BT ", ""},  // src/truma.cpp:426
-{"Suche steht", ""},  // src/truma.cpp:426
-{"sucht aktiv", ""},  // src/truma.cpp:426
-{" (Whitelist ", ""},  // src/truma.cpp:427
+{"Suche steht", "Búsqueda parada"},  // src/truma.cpp:426
+{"sucht aktiv", "busca activamente"},  // src/truma.cpp:426
+{" (Whitelist ", " (lista blanca "},  // src/truma.cpp:427
 {" (C6-Vorfilter ", ""},  // src/truma.cpp:429
-{" (sparsam)", ""},  // src/truma.cpp:431
-{" (Whitelist abgeschaltet: nichts empfangen)", ""},  // src/truma.cpp:432
-{" Pakete/min (Victron ", ""},  // src/truma.cpp:435
-{", verbunden ", ""},  // src/truma.cpp:441
+{" (sparsam)", " (ahorro)"},  // src/truma.cpp:431
+{" (Whitelist abgeschaltet: nichts empfangen)", " (lista blanca desactivada: nada recibido)"},  // src/truma.cpp:432
+{" Pakete/min (Victron ", " paquetes/min (Victron "},  // src/truma.cpp:435
+{", verbunden ", ", conectado "},  // src/truma.cpp:441
 {"Kein Speicher fuer die Zaehlung", "Sin memoria para el recuento"},  // src/truma.cpp:450
 {"SOC-Panel", "SOC-Panel"},  // src/truma.cpp:549
 {"Nicht gefunden – außer Reichweite?", "No encontrado – ¿fuera de alcance?"},  // src/truma.cpp:909
-{"Bluetooth am Panel ausgeschaltet (Einstellung)", ""},  // src/truma.cpp:1123
-{"Bluetooth aus", ""},  // src/truma.cpp:1123
-{"kein Scan", ""},  // src/truma.cpp:1125
-{"aktive Suche (90 %%)", ""},  // src/truma.cpp:1128
-{"Whitelist", ""},  // src/truma.cpp:1139
-{"offen (mehr als 12 Geraete)", ""},  // src/truma.cpp:1140
-{"offen (Liontron-Akku eingerichtet)", ""},  // src/truma.cpp:1141
-{"offen (Lernfenster)", ""},  // src/truma.cpp:1142
-{"offen (keine eingerichteten Geraete)", ""},  // src/truma.cpp:1143
-{"offen (Suche/Kopplung oder nichts gesehen)", ""},  // src/truma.cpp:1144
+{"Bluetooth am Panel ausgeschaltet (Einstellung)", "Bluetooth del panel apagado (ajuste)"},  // src/truma.cpp:1123
+{"Bluetooth aus", "Bluetooth apagado"},  // src/truma.cpp:1123
+{"kein Scan", "sin escaneo"},  // src/truma.cpp:1125
+{"aktive Suche (90 %%)", "búsqueda activa (90 %%)"},  // src/truma.cpp:1128
+{"Whitelist", "Lista blanca"},  // src/truma.cpp:1139
+{"offen (mehr als 12 Geraete)", "abierto (más de 12 dispositivos)"},  // src/truma.cpp:1140
+{"offen (Liontron-Akku eingerichtet)", "abierto (batería Liontron configurada)"},  // src/truma.cpp:1141
+{"offen (Lernfenster)", "abierto (ventana de aprendizaje)"},  // src/truma.cpp:1142
+{"offen (keine eingerichteten Geraete)", "abierto (sin dispositivos configurados)"},  // src/truma.cpp:1143
+{"offen (Suche/Kopplung oder nichts gesehen)", "abierto (búsqueda/emparejamiento o nada visto)"},  // src/truma.cpp:1144
 {"passiv %d %%%s, %s, %u von %u eingerichteten Geraeten gehoert, Whitelist %u", ""},  // src/truma.cpp:1145
-{" (Web/App in Benutzung)", ""},  // src/truma.cpp:1146
+{" (Web/App in Benutzung)", " (Web/app en uso)"},  // src/truma.cpp:1146
 {", C6-Vorfilter ", ""},  // src/truma.cpp:1148
-{" Geraete", ""},  // src/truma.cpp:1148
+{" Geraete", " dispositivos"},  // src/truma.cpp:1148
 {"Es sind höchstens vier Gasflaschen möglich", "Se admiten como máximo cuatro bombonas de gas"},  // src/truma.cpp:1241
 {"Gasflasche ", "Bombona de gas"},  // src/truma.cpp:1245
 {"Keine Antwort von der Combi (LIN)", "Sin respuesta de la Combi (LIN)"},  // src/truma_combi.cpp:349
@@ -1740,8 +1740,8 @@
 {"Störung – in der Weboberfläche zurücksetzen", "Avería – restablézcala en la interfaz web"},  // src/truma_combi.cpp:769
 {"CP Plus hat den Befehl abgelehnt (Code %u)", "El CP Plus rechazó la orden (código %u)"},  // src/truma_cpplus.cpp:290
 {"Keine Rückmeldung vom CP Plus", "Sin respuesta del CP Plus"},  // src/truma_cpplus.cpp:453
-{"Truma Klima (CP Plus)", ""},  // src/truma_cpplus.cpp:546
-{"Warte auf Status der Klimaanlage …", ""},  // src/truma_cpplus.cpp:567
+{"Truma Klima (CP Plus)", "Truma clima (CP Plus)"},  // src/truma_cpplus.cpp:546
+{"Warte auf Status der Klimaanlage …", "Esperando el estado del aire acondicionado …"},  // src/truma_cpplus.cpp:567
 {"Truma", ""},  // src/truma_cpplus.cpp:615
 {"LIN", ""},  // src/truma_cpplus.cpp:615
 {"Truma CP Plus", "Truma CP Plus"},  // src/truma_cpplus.cpp:695
@@ -1752,9 +1752,9 @@
 {"SOC Panel", "SOC Panel"},  // src/truma_inetbox.cpp:183
 {"Box antwortet nicht – trenne", "La caja no responde – desconectando"},  // src/truma_inetbox.cpp:264
 {"iNet Box: Geblaese roh %u, Soll roh %u, Wasser roh %u", ""},  // src/truma_inetbox.cpp:350
-{"Dienst %s", ""},  // src/truma_inetbox.cpp:354
+{"Dienst %s", "Servicio %s"},  // src/truma_inetbox.cpp:354
 {"  %s %s%s%s: %s", ""},  // src/truma_inetbox.cpp:362
-{"(nicht lesbar)", ""},  // src/truma_inetbox.cpp:364
+{"(nicht lesbar)", "(no legible)"},  // src/truma_inetbox.cpp:364
 {"iNet Box: Liste fertig", ""},  // src/truma_inetbox.cpp:370
 {"Kopplung abgelehnt – Bluetooth-Taste an der iNet Box drücken", "Emparejamiento rechazado – pulsa el botón Bluetooth de la iNet Box"},  // src/truma_inetbox.cpp:383
 {"Verschlüsselung abgelehnt – neu koppeln?", "Cifrado rechazado – ¿volver a emparejar?"},  // src/truma_inetbox.cpp:384
@@ -1798,14 +1798,14 @@
 {"Dieses Gerät hat noch die alte Speicheraufteilung – einmal per USB neu aufspielen.", "Este dispositivo aún tiene la distribución de memoria antigua – vuelva a flashearlo una vez por USB."},  // src/updater_link.cpp:25
 {"Kein Updater vorhanden – einmal per USB aufspielen (Umgebung …-updater).", "No hay actualizador – flashéelo una vez por USB (entorno …-updater)."},  // src/updater_link.cpp:26
 {"Der Updater lässt sich nicht starten.", "No se puede iniciar el actualizador."},  // src/updater_link.cpp:33
-{"Datei nicht lesbar oder größer als 300 KB", ""},  // src/user_icons.cpp:92
-{"Kein gültiges PNG", ""},  // src/user_icons.cpp:100
-{"Bild höchstens 512 × 512 Pixel", ""},  // src/user_icons.cpp:106
-{"Kein Speicher", ""},  // src/user_icons.cpp:121
-{"Name: 1–20 Zeichen aus a–z, 0–9, - und _", ""},  // src/user_icons.cpp:239
-{"Datei ist kein PNG", ""},  // src/user_icons.cpp:243
-{"Zu wenig Speicher im Panel", ""},  // src/user_icons.cpp:248
-{"Speichern im Flash fehlgeschlagen", ""},  // src/user_icons.cpp:253
+{"Datei nicht lesbar oder größer als 300 KB", "Archivo ilegible o mayor de 300 KB"},  // src/user_icons.cpp:92
+{"Kein gültiges PNG", "PNG no válido"},  // src/user_icons.cpp:100
+{"Bild höchstens 512 × 512 Pixel", "Imagen de 512 × 512 píxeles como máximo"},  // src/user_icons.cpp:106
+{"Kein Speicher", "Sin memoria"},  // src/user_icons.cpp:121
+{"Name: 1–20 Zeichen aus a–z, 0–9, - und _", "Nombre: 1–20 caracteres de a–z, 0–9, - y _"},  // src/user_icons.cpp:239
+{"Datei ist kein PNG", "El archivo no es un PNG"},  // src/user_icons.cpp:243
+{"Zu wenig Speicher im Panel", "Memoria insuficiente en el panel"},  // src/user_icons.cpp:248
+{"Speichern im Flash fehlgeschlagen", "Error al guardar en la flash"},  // src/user_icons.cpp:253
 {"Warte auf Daten …", "Esperando datos …"},  // src/victron.cpp:117
 {"Schlüssel passt nicht", "La clave no coincide"},  // src/victron.cpp:363
 {"Gerätetyp 0x%02X wird nicht unterstützt", "El tipo de dispositivo 0x%02X no es compatible"},  // src/victron.cpp:375
@@ -1916,26 +1916,26 @@
 {"S-BC %s verbunden", "S-BC %s conectado"},  // src/votronic.cpp:785
 {"Virtueller Schalter", "Interruptor virtual"},  // src/vswitch.cpp:77
 {"Höchstens 16 virtuelle Schalter.", "Como máximo 16 interruptores virtuales."},  // src/vswitch.cpp:142
-{"Nachlauf", ""},  // src/wbus.cpp:105
-{"Abschalten", ""},  // src/wbus.cpp:106
-{"Brennt (Teillast)", ""},  // src/wbus.cpp:108
-{"Brennt (Volllast)", ""},  // src/wbus.cpp:109
-{"Brennstoff-Förderung", ""},  // src/wbus.cpp:110
-{"Gebläse-Anlauf", ""},  // src/wbus.cpp:111
-{"Glühstift", ""},  // src/wbus.cpp:112
+{"Nachlauf", "Postfuncionamiento"},  // src/wbus.cpp:105
+{"Abschalten", "Apagando"},  // src/wbus.cpp:106
+{"Brennt (Teillast)", "Arde (carga parcial)"},  // src/wbus.cpp:108
+{"Brennt (Volllast)", "Arde (plena carga)"},  // src/wbus.cpp:109
+{"Brennstoff-Förderung", "Alimentación de combustible"},  // src/wbus.cpp:110
+{"Gebläse-Anlauf", "Arranque del ventilador"},  // src/wbus.cpp:111
+{"Glühstift", "Bujía de incandescencia"},  // src/wbus.cpp:112
 {"Verriegelt", "Bloqueado"},  // src/wbus.cpp:113
-{"Initialisierung", ""},  // src/wbus.cpp:114
-{"Abkühlen", ""},  // src/wbus.cpp:115
+{"Initialisierung", "Inicialización"},  // src/wbus.cpp:114
+{"Abkühlen", "Enfriando"},  // src/wbus.cpp:115
 {"Webasto (W-Bus)", ""},  // src/wbus.cpp:212
-{"Zustand %02X", ""},  // src/wbus.cpp:242
-{" · noch ", ""},  // src/wbus.cpp:249
+{"Zustand %02X", "Estado %02X"},  // src/wbus.cpp:242
+{" · noch ", " · quedan "},  // src/wbus.cpp:249
 {" min", ""},  // src/wbus.cpp:249
-{" · Fehlerspeicher: %u (zuletzt %02X)", ""},  // src/wbus.cpp:253
+{" · Fehlerspeicher: %u (zuletzt %02X)", " · memoria de errores: %u (último %02X)"},  // src/wbus.cpp:253
 {"Webasto", ""},  // src/wbus.cpp:266
 {"W-BUS", ""},  // src/wbus.cpp:266
 {"Zustand %02X, Flags %02X, Fehler %u (erster %02X)", ""},  // src/wbus.cpp:338
 {"WLED ", "WLED "},  // src/wled.cpp:188
-{"Sensoren am Kabel", ""},  // src/wsens.cpp:18
+{"Sensoren am Kabel", "Sensores por cable"},  // src/wsens.cpp:18
 {"Sensoren", "Sensores"},  // src/wsens.h:9
 {"Noch keine Geräteliste empfangen", "Aún no se ha recibido la lista de dispositivos"},  // src/z2m.cpp:80
 {"Geräteliste empfangen (%u KB), wird ausgewertet …", "Lista de dispositivos recibida (%u KB), procesando …"},  // src/z2m.cpp:213
@@ -2203,11 +2203,11 @@
 {"Wert", "Valor"},  // src/ui/ui_detail.cpp:794
 {"Auswahl", "Selección"},  // src/ui/ui_detail.cpp:802
 {"CBE DS-300", ""},  // src/ui/ui_ebpage.cpp:41
-{"E-Block", ""},  // src/ui/ui_ebpage.cpp:51
-{" ausschalten? Alles an dieser Leitung geht aus.", ""},  // src/ui/ui_ebpage.cpp:97
+{"E-Block", "Bloque eléctrico"},  // src/ui/ui_ebpage.cpp:51
+{" ausschalten? Alles an dieser Leitung geht aus.", " ¿apagar? Todo lo de esta línea se apaga."},  // src/ui/ui_ebpage.cpp:97
 {"Ausschalten", "Apagar"},  // src/ui/ui_ebpage.cpp:98
-{"Sonden widersprüchlich", ""},  // src/ui/ui_ebpage.cpp:137
-{"Kein E-Block eingerichtet – Einstellungen, E-Block (CBE) bzw. RS485 (Nordelettronica).", ""},  // src/ui/ui_ebpage.cpp:171
+{"Sonden widersprüchlich", "Sondas contradictorias"},  // src/ui/ui_ebpage.cpp:137
+{"Kein E-Block eingerichtet – Einstellungen, E-Block (CBE) bzw. RS485 (Nordelettronica).", "Ningún bloque eléctrico configurado – Ajustes, Bloque eléctrico (CBE) o RS485 (Nordelettronica)."},  // src/ui/ui_ebpage.cpp:171
 {"Zeitpunkt unbekannt", "Hora desconocida"},  // src/ui/ui_gas.cpp:33
 {"gerade eben", "ahora mismo"},  // src/ui/ui_gas.cpp:34
 {"vor %ld Min.", "hace %ld min"},  // src/ui/ui_gas.cpp:35
@@ -2315,24 +2315,24 @@
 {"Übersicht", "Vista general"},  // src/ui/ui_gxov.cpp:1662
 {"Füllstände", "Niveles"},  // src/ui/ui_gxov.cpp:1662
 {"Meldungen", "Notificaciones"},  // src/ui/ui_gxov.cpp:1662
-{"Keine offenen Meldungen.", ""},  // src/ui/ui_gxov.cpp:1977
-{"Knopf drücken = quittieren", ""},  // src/ui/ui_gxov.cpp:2024
-{"Drücken = ändern, Drehen = abbrechen", ""},  // src/ui/ui_gxov.cpp:2068
+{"Keine offenen Meldungen.", "No hay avisos pendientes."},  // src/ui/ui_gxov.cpp:1977
+{"Knopf drücken = quittieren", "Pulsar el botón = confirmar"},  // src/ui/ui_gxov.cpp:2024
+{"Drücken = ändern, Drehen = abbrechen", "Pulsar = cambiar, girar = cancelar"},  // src/ui/ui_gxov.cpp:2068
 {"Zurück", "Atrás"},  // src/ui/ui_gxov.cpp:2104
-{"Drehen = blättern · Drücken = ändern", ""},  // src/ui/ui_gxov.cpp:2292
-{"Oben/unten tippen = blättern", ""},  // src/ui/ui_gxov.cpp:2292
+{"Drehen = blättern · Drücken = ändern", "Girar = pasar · Pulsar = cambiar"},  // src/ui/ui_gxov.cpp:2292
+{"Oben/unten tippen = blättern", "Tocar arriba/abajo = pasar"},  // src/ui/ui_gxov.cpp:2292
 {"Heiß", "Caliente"},  // src/ui/ui_heat.cpp:64
-{"Klima", ""},  // src/ui/ui_heat.cpp:73
+{"Klima", "Clima"},  // src/ui/ui_heat.cpp:73
 {"Stufe %d", "Nivel %d"},  // src/ui/ui_heat.cpp:83
-{"Klima aus", ""},  // src/ui/ui_heat.cpp:90
+{"Klima aus", "Clima apagado"},  // src/ui/ui_heat.cpp:90
 {"Heizung aus", "Calefacción apagada"},  // src/ui/ui_heat.cpp:90
 {"Ziel ", "Objetivo"},  // src/ui/ui_heat.cpp:92
 {"  ·  Boiler ", "  ·  Calentador"},  // src/ui/ui_heat.cpp:96
-{"  ·  Lüfter ", ""},  // src/ui/ui_heat.cpp:97
+{"  ·  Lüfter ", "  ·  Ventilador "},  // src/ui/ui_heat.cpp:97
 {"Lüften Stufe %d", "Ventilación nivel %d"},  // src/ui/ui_heat.cpp:153
-{"nach Neustart abgebrochen", ""},  // src/ui/ui_heat.cpp:232
-{"Entkoken nicht möglich – Heizung nicht erreichbar.", ""},  // src/ui/ui_heat.cpp:248
-{"Entkoken fertig – Heizung aus.", ""},  // src/ui/ui_heat.cpp:286
+{"nach Neustart abgebrochen", "cancelado tras el reinicio"},  // src/ui/ui_heat.cpp:232
+{"Entkoken nicht möglich – Heizung nicht erreichbar.", "Descarbonizar no es posible – calefacción no accesible."},  // src/ui/ui_heat.cpp:248
+{"Entkoken fertig – Heizung aus.", "Descarbonizado terminado – calefacción apagada."},  // src/ui/ui_heat.cpp:286
 {"Was tun", "Qué hacer"},  // src/ui/ui_heat.cpp:360
 {"Für die Werkstatt", "Para el taller"},  // src/ui/ui_heat.cpp:364
 {"Quelle: %s auf der SD-Karte", "Fuente: %s en la tarjeta SD"},  // src/ui/ui_heat.cpp:368
@@ -2344,15 +2344,15 @@
 {"Suche auf der SD-Karte …", "Buscando en la tarjeta SD …"},  // src/ui/ui_heat.cpp:442
 {"Suche konnte nicht gestartet werden.", "No se pudo iniciar la búsqueda."},  // src/ui/ui_heat.cpp:446
 {"Noch kein Status vom Bedienteil – bitte kurz warten.", "Aún no hay estado del panel de control – espere un momento."},  // src/ui/ui_heat.cpp:474
-{"Entkoken starten?", ""},  // src/ui/ui_heat.cpp:575
-{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", ""},  // src/ui/ui_heat.cpp:576
-{"Starten", ""},  // src/ui/ui_heat.cpp:578
+{"Entkoken starten?", "¿Iniciar el descarbonizado?"},  // src/ui/ui_heat.cpp:575
+{"Die Heizung läuft 45 Minuten mit Diesel auf Stufe „Hoch“ bei 30 °C und schaltet sich danach aus. Fenster oder Dachluke öffnen, wenn es zu warm wird.", "La calefacción funciona 45 minutos con diésel en el nivel „Alto“ a 30 °C y después se apaga. Abre una ventana o la claraboya si hace demasiado calor."},  // src/ui/ui_heat.cpp:576
+{"Starten", "Iniciar"},  // src/ui/ui_heat.cpp:578
 {"Boiler", "Calentador"},  // src/ui/ui_heat.cpp:621
 {"Eco 40°", "Eco 40°"},  // src/ui/ui_heat.cpp:625
 {"Heiß 60°", "Caliente 60°"},  // src/ui/ui_heat.cpp:625
-{"Entkoken", ""},  // src/ui/ui_heat.cpp:631
-{"Läuft – noch %d min", ""},  // src/ui/ui_heat.cpp:635
-{"45 min starten", ""},  // src/ui/ui_heat.cpp:639
+{"Entkoken", "Descarbonizar"},  // src/ui/ui_heat.cpp:631
+{"Läuft – noch %d min", "En marcha – quedan %d min"},  // src/ui/ui_heat.cpp:635
+{"45 min starten", "Iniciar 45 min"},  // src/ui/ui_heat.cpp:639
 {"Elektro", "Eléctrico"},  // src/ui/ui_heat.cpp:648
 {"1 kW", "1 kW"},  // src/ui/ui_heat.cpp:649
 {"2 kW", "2 kW"},  // src/ui/ui_heat.cpp:649
@@ -2377,7 +2377,7 @@
 {"Combi fährt herunter", "Combi apagándose"},  // src/ui/ui_heatpage.cpp:331
 {"Combi fährt hoch", "Combi arrancando"},  // src/ui/ui_heatpage.cpp:332
 {"Combi: kein Zustand", "Combi: sin estado"},  // src/ui/ui_heatpage.cpp:333
-{"Keine Lüfterwahl", ""},  // src/ui/ui_heatpage.cpp:364
+{"Keine Lüfterwahl", "Sin selección de ventilador"},  // src/ui/ui_heatpage.cpp:364
 {"Mix 900", "Mixto 900"},  // src/ui/ui_heatpage.cpp:379
 {"Mix 1800", "Mixto 1800"},  // src/ui/ui_heatpage.cpp:379
 {"Elektro 900", "Eléctrico 900"},  // src/ui/ui_heatpage.cpp:379
@@ -2400,12 +2400,12 @@
 {"Brenner aus", "Quemador apagado"},  // src/ui/ui_heatpage.cpp:476
 {"Störung zurücksetzen", "Restablecer avería"},  // src/ui/ui_heatpage.cpp:484
 {"ABC", "ABC"},  // src/ui/ui_input.cpp:11
-{"Noch kein Wert vom Sensor.", ""},  // src/ui/ui_levelpage.cpp:127
-{"längs ", ""},  // src/ui/ui_levelpage.cpp:129
-{"quer ", ""},  // src/ui/ui_levelpage.cpp:129
+{"Noch kein Wert vom Sensor.", "Aún sin valor del sensor."},  // src/ui/ui_levelpage.cpp:127
+{"längs ", "longitudinal "},  // src/ui/ui_levelpage.cpp:129
+{"quer ", "transversal "},  // src/ui/ui_levelpage.cpp:129
 {" cm", " cm"},  // src/ui/ui_levelpage.cpp:140
 {"Stützrad", "Rueda jockey"},  // src/ui/ui_levelpage.cpp:144
-{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", ""},  // src/ui/ui_levelpage.cpp:189
+{"Wasserwaage nicht eingerichtet – bitte in der Weboberfläche einrichten (Einstellungen, Wasserwaage).", "Nivel no configurado – configúralo en la interfaz web (Ajustes, Nivel)."},  // src/ui/ui_levelpage.cpp:189
 {"Deichsel", "Lanza"},  // src/ui/ui_levelpage.cpp:253
 {"Front", "Frente"},  // src/ui/ui_levelpage.cpp:266
 {"Heck", "Trasera"},  // src/ui/ui_levelpage.cpp:294
@@ -2949,28 +2949,28 @@
 {"Debug-Log läuft – alle Meldungen werden mitgeschrieben.", "Registro de depuración activo – se registran todos los mensajes."},  // src/ui/ui_settings.cpp:3217
 {"Debug-Log ist aus.", "El registro de depuración está apagado."},  // src/ui/ui_settings.cpp:3217
 {"aus (einschalten im Editor unter Netzwerk)", "apagado (activar en el editor en Red)"},  // src/ui/ui_settings.cpp:3226
-{" – passend wäre ", ""},  // src/ui/ui_settings.cpp:3236
-{" (passend)", ""},  // src/ui/ui_settings.cpp:3236
-{" – Update läuft …", ""},  // src/ui/ui_settings.cpp:3237
+{" – passend wäre ", " – lo adecuado sería "},  // src/ui/ui_settings.cpp:3236
+{" (passend)", " (adecuado)"},  // src/ui/ui_settings.cpp:3236
+{" – Update läuft …", " – actualización en curso …"},  // src/ui/ui_settings.cpp:3237
 {"oder http://%s.local/", "o http://%s.local/"},  // src/ui/ui_settings.cpp:3247
 {" (Bridge offline)", " (Bridge offline)"},  // src/ui/ui_settings.cpp:3255
 {"Zustände werden neu abgefragt.", "Se vuelven a consultar los estados."},  // src/ui/ui_settings.cpp:3276
 {"Panel neu starten?", "¿Reiniciar el panel?"},  // src/ui/ui_settings.cpp:3280
 {"Das dauert etwa zehn Sekunden.", "Tarda unos diez segundos."},  // src/ui/ui_settings.cpp:3280
 {"Neu starten", "Reiniciar"},  // src/ui/ui_settings.cpp:3280
-{"Funkmodul-Update läuft – bitte warten, das Panel startet danach neu.", ""},  // src/ui/ui_settings.cpp:3291
-{"Funkmodul aktualisieren?", ""},  // src/ui/ui_settings.cpp:3294
-{"Lädt die passende Firmware aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.", ""},  // src/ui/ui_settings.cpp:3295
-{"Aktualisieren", ""},  // src/ui/ui_settings.cpp:3296
-{"Funkmodul aus SD-Datei aktualisieren?", ""},  // src/ui/ui_settings.cpp:3299
-{"Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.", ""},  // src/ui/ui_settings.cpp:3299
+{"Funkmodul-Update läuft – bitte warten, das Panel startet danach neu.", "Actualización del módulo de radio en curso – espera, el panel se reinicia después."},  // src/ui/ui_settings.cpp:3291
+{"Funkmodul aktualisieren?", "¿Actualizar el módulo de radio?"},  // src/ui/ui_settings.cpp:3294
+{"Lädt die passende Firmware aus dem Internet und schreibt sie in den Funkchip (etwa eine Minute). Danach startet das Panel neu.", "Descarga el firmware adecuado de Internet y lo escribe en el chip de radio (alrededor de un minuto). Después el panel se reinicia."},  // src/ui/ui_settings.cpp:3295
+{"Aktualisieren", "Actualizar"},  // src/ui/ui_settings.cpp:3296
+{"Funkmodul aus SD-Datei aktualisieren?", "¿Actualizar el módulo de radio desde el archivo de la SD?"},  // src/ui/ui_settings.cpp:3299
+{"Schreibt die Datei c6.bin von der SD-Karte in den Funkchip. Danach startet das Panel neu.", "Escribe el archivo c6.bin de la tarjeta SD en el chip de radio. Después el panel se reinicia."},  // src/ui/ui_settings.cpp:3299
 {"Layout-Editor im Browser", "Editor de diseño en el navegador"},  // src/ui/ui_settings.cpp:3312
 {"Zustände neu abfragen", "Volver a consultar estados"},  // src/ui/ui_settings.cpp:3321
-{"Funkmodul (ESP32-C6)", ""},  // src/ui/ui_settings.cpp:3324
-{"Firmware im Funkchip", ""},  // src/ui/ui_settings.cpp:3327
-{"Funkmodul aktualisieren", ""},  // src/ui/ui_settings.cpp:3331
-{"Aus SD-Datei c6.bin", ""},  // src/ui/ui_settings.cpp:3332
-{"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, lädt das Panel die richtige aus dem Internet und schreibt sie selbst – nur auf Knopfdruck, danach Neustart.", ""},  // src/ui/ui_settings.cpp:3334
+{"Funkmodul (ESP32-C6)", "Módulo de radio (ESP32-C6)"},  // src/ui/ui_settings.cpp:3324
+{"Firmware im Funkchip", "Firmware del chip de radio"},  // src/ui/ui_settings.cpp:3327
+{"Funkmodul aktualisieren", "Actualizar el módulo de radio"},  // src/ui/ui_settings.cpp:3331
+{"Aus SD-Datei c6.bin", "Desde el archivo SD c6.bin"},  // src/ui/ui_settings.cpp:3332
+{"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Passt sie nicht zur Panel-Firmware, lädt das Panel die richtige aus dem Internet und schreibt sie selbst – nur auf Knopfdruck, danach Neustart.", "El chip de radio para WLAN y Bluetooth tiene su propio firmware. Si no coincide con el firmware del panel, el panel descarga el correcto de Internet y lo escribe él mismo – solo al pulsar el botón, después se reinicia."},  // src/ui/ui_settings.cpp:3334
 {"Fehlersuche (Debug-Log)", "Diagnóstico (registro de depuración)"},  // src/ui/ui_settings.cpp:3342
 {"Debug-Log auf die SD-Karte schreiben", "Escribir el registro de depuración en la tarjeta SD"},  // src/ui/ui_settings.cpp:3347
 {"Alle Meldungen mit Uhrzeit, alle 60 s Speicher, WLAN und Verbindungen. Dateien je bis 1 MB, die letzten 10. Ansehen und herunterladen im Editor unter Einstellungen > Info.", "Todos los mensajes con hora, cada 60 s memoria, WiFi y conexiones. Archivos de hasta 1 MB cada uno, los 10 últimos. Ver y descargar en el editor en Ajustes > Info."},  // src/ui/ui_settings.cpp:3358
@@ -3113,12 +3113,12 @@
 {" – Details in VictronConnect.", " – detalles en VictronConnect."},  // src/ui/ui_victron.cpp:1207
 {"Dieses Victron-Gerät ist nicht mehr eingerichtet.", "Este dispositivo Victron ya no está configurado."},  // src/ui/ui_victron.cpp:1230
 {"PIN", "PIN"},  // src/ui/ui_victron.cpp:1372
-{"Firmware passt nicht zu diesem Satelliten (Kennung)", ""},  // src/updcable/updcable_main.cpp:141
-{"Firmware zu groß für den Firmware-Bereich", ""},  // src/updcable/updcable_main.cpp:144
-{"kein Update begonnen", ""},  // src/updcable/updcable_main.cpp:151
-{"Datenfehler", ""},  // src/updcable/updcable_main.cpp:159
-{"Firmware passt nicht zu diesem Chip", ""},  // src/updcable/updcable_main.cpp:164
-{"unbekannter Befehl", ""},  // src/updcable/updcable_main.cpp:191
+{"Firmware passt nicht zu diesem Satelliten (Kennung)", "El firmware no corresponde a este satélite (identificador)"},  // src/updcable/updcable_main.cpp:141
+{"Firmware zu groß für den Firmware-Bereich", "Firmware demasiado grande para el área de firmware"},  // src/updcable/updcable_main.cpp:144
+{"kein Update begonnen", "ninguna actualización iniciada"},  // src/updcable/updcable_main.cpp:151
+{"Datenfehler", "Error de datos"},  // src/updcable/updcable_main.cpp:159
+{"Firmware passt nicht zu diesem Chip", "El firmware no corresponde a este chip"},  // src/updcable/updcable_main.cpp:164
+{"unbekannter Befehl", "orden desconocida"},  // src/updcable/updcable_main.cpp:191
 {"Satellite-%02X%02X%02X%02X%02X%02X", ""},  // src/updcable/updcable_main.cpp:247
 // --- nicht mehr im Quelltext gefunden ---
 {"Kabel: UART%d RX %d, 1000 Baud", "Cable: UART%d RX %d, 1000 baudios"},
@@ -3580,4 +3580,5 @@
 {"Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – bis zu vier", "Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – hasta cuatro"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
 {"Das ist ein Rotarex-DIMES-Gassensor – hier entfernen und unter Gas einrichten", "Esto es un sensor de gas Rotarex DIMES: elimínalo aquí y configúralo en Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 {"Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten", "Esto es un sensor de gas Rotarex DIMES: configúralo en Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
+{"Unbekannter Sensortyp", "Tipo de sensor desconocido"},  // mopeka.cpp (0.2.52)
 // clang-format on

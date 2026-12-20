@@ -89,6 +89,9 @@ std::vector<GxLevel> gxov_levels() {
         l.name = v.tank_names == 1 ? std::string(tr(vic_tank_name(1, c))) : n > 1 ? v.name + " " + std::to_string(c + 1) : v.name;
         l.src = tr("Bluetooth");
         l.pct = v.tank_pct[c];
+        // AquaMeter: Inhalt in Litern ("63,4 von 100 l") steht als Notiz am Geraet – nur uebernehmen, wenn es
+        // wirklich eine Mengenangabe ist (beginnt mit einer Ziffer), nicht bei Statustexten anderer Tankmodule
+        if (n == 1 && v.tank_names != 1 && !v.note.empty() && v.note[0] >= '0' && v.note[0] <= '9') l.amount = v.note;
         r.push_back(l);
       }
     } else if (v.kind == VIC_CLIMATE && !isnan(v.aux)) {
@@ -180,6 +183,7 @@ struct Chip {
 // Fuellstaende: Kachel je Tank/Sensor
 struct LvTile {
   lv_obj_t *fill = nullptr, *value = nullptr, *amount = nullptr;
+  std::string key;   // zum Antippen: oeffnet das Fenster des Geraets
 };
 
 // Werte fuer alle Unterseiten
@@ -496,6 +500,20 @@ void line_flow(int idx, int dir) {
     lv_anim_set_path_cb(&a, lv_anim_path_linear);
     lv_anim_start(&a);
   }
+}
+
+// Fuellstand-Kachel angetippt: Fenster des Geraets oeffnen (wie die normale Kachel). Nutzdaten = Index in s_lv.
+// Tanks und Fuehler des Cerbo GX ("gx:…") haben kein eigenes Fenster.
+void level_open_cb(lv_event_t *e) {
+  size_t i = (size_t)(intptr_t)lv_event_get_user_data(e);
+  if (i >= s_lv.size()) return;
+  std::string key = s_lv[i].key;
+  key = key.substr(0, key.find('#'));   // Tankmodul: "<schluessel>#<kanal>"
+  if (key.empty() || key.rfind("gx:", 0) == 0) return;
+  if (ui_scale_is_key(key)) ui_scale_open(key);
+  else if (ui_water_is_key(key)) ui_water_open(key);   // AquaMeter, Tank am Durchflusszaehler
+  else if (ui_gas_is_key(key)) ui_gas_open(key);
+  else if (victron_is_key(key)) ui_vic_open(key);
 }
 
 // ---------------------------------------------------------------- Uebersicht: Kaesten
@@ -1067,6 +1085,8 @@ void build_levels() {
       t.amount = mk_label(o, fa, tank ? C_TEXT : C_TEXT2, GS(14), h - (tank ? GS(58) : GS(34)), w - GS(28));
       lv_obj_t *src = mk_label(o, F_SMALL, C_TEXT2, GS(14), h - GS(30), w - GS(28));
       set_txt(src, tank ? l.src : "");
+      t.key = l.key;
+      if (!l.key.empty() && l.key.rfind("gx:", 0) != 0) make_clickable(o, level_open_cb, (void *)(intptr_t)s_lv.size());
       s_lv.push_back(t);
     }
   };

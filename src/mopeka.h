@@ -87,7 +87,9 @@ std::string mopeka_source_text(const std::string &model_text);
 bool mopeka_discovery_running();
 std::vector<MopekaFound> mopeka_found();
 
-std::string mopeka_add(const std::string &mac, const std::string &name, int tank);  // "" = ok
+// "" = ok. model: Typ beim Eintragen von Hand (0 Mopeka automatisch, 0x200 Senso4s, 0x300 Gasolina, 0x400 SkyRC PTS01,
+// 0x500 Rotarex DIMES), -1 = aus der Suche uebernehmen. Die Adresse darf Trennzeichen (: - . Leerzeichen) haben.
+std::string mopeka_add(const std::string &mac, const std::string &name, int tank, int model = -1);
 void mopeka_remove(const std::string &mac);
 void mopeka_rename(const std::string &mac, const std::string &name);
 // tank = Vorgabe; bei MOPEKA_TANK_CUSTOM gelten empty_mm/full_mm/capacity

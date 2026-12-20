@@ -26,6 +26,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **Panel auf Spanisch und Französisch**: rund 480 Texte, die bisher deutsch erschienen (Meldungen, Zustände,
+  Gerätenamen von Starlink, GPS, Meshtastic, Modem, Kühlschrank, Heizung …), sind übersetzt; dazu 40 fehlende
+  englische. Diagnosezeilen der seriellen Konsole bleiben deutsch.
 - **Rotarex DIMES wurde nie erkannt** (Issue #25) *(Beta, am echten Sensor ungetestet)*: Der Sensor sendet mit derselben
   Hersteller-Kennung (0xFFFF) wie unsere Satelliten; der Satelliten-Zweig stand davor und verwarf jedes Paket – die Suche
   konnte ihn in 0.2.50 und 0.2.51 nicht finden. Jetzt wird zuerst auf Rotarex geprüft. Wer den Sensor ersatzweise bei den
@@ -38,6 +41,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - **Fehlende Zeichen am Display**: Der Pfeil „→“ in Menüpfaden, das tiefgestellte „₂“ in „CO₂“, die Kreise der
   Tanksonden-Anzeige und das französische „œ“ fehlen in der Panel-Schrift und erschienen als Lücke – ersetzt durch
   „>“, „CO2“, „•/–“ und „oe“.
+- **Im Editor gewähltes Symbol gilt jetzt auch für Bluetooth-Kacheln** (AquaMeter, Akkus, Votronic …, Issue #30) – bisher
+  zeigte das Panel dort immer das feste Symbol. Wer dort früher ein Symbol gewählt hat, sieht es jetzt.
+- **Victron-Übersicht → Füllstände** (Issue #30) *(am Gerät ungetestet)*: Der AquaMeter zeigt dort die Liter, und
+  Füllstand-Kacheln lassen sich antippen (öffnet das Fenster des Geräts; nicht bei Tanks des Cerbo GX).
+- **Gas-/Tanksensor von Hand eintragen** *(Beta, an keinem Sensor getestet)*: Im Web-Editor unter Gas/Heizung per
+  Bluetooth-Adresse und Typ – für Sensoren, die so selten senden, dass die Suche sie nicht erwischt (Rotarex DIMES).
+- **Basis-Topic von Zigbee2MQTT** (Issue #29): Ein leeres Feld bedeutet die Vorgabe – das Feld zeigt sie jetzt als
+  Platzhalter und nach dem Speichern an; `+` und `#` werden abgelehnt, Schrägstriche am Rand entfernt.
+- **Speicher-Status am P4**: eigene Zeile für die interne Reserve, „gesamt“ zählt sie nicht mehr doppelt.
+- Spanisch/Französisch: „Durchfluss“ war nicht übersetzt.
 - **Weboberfläche: „Speichern“ lässt die Einstellungen offen.** Das Einstellungsfenster schließt nach dem Speichern
   nicht mehr von selbst (nur noch, wenn das Panel dafür neu starten muss).
 - **Panel-Online-Update installiert nur noch eine neuere Version**: Ist das Panel schon aktuell, meldet der Knopf

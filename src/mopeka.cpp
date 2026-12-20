@@ -731,9 +731,29 @@ static void apply_tank(Sensor &s, int tank, int empty_mm, int full_mm, float cap
   s.shown_pct = -1;
 }
 
-std::string mopeka_add(const std::string &mac_in, const std::string &name, int tank) {
-  std::string mac = lower(mac_in);
-  if (mac.size() != 17) return "Ungültige Bluetooth-Adresse";
+// Adresse pruefen und einheitlich schreiben: 12 Hex-Stellen, Trennzeichen geduldet -> "aa:bb:cc:dd:ee:ff"
+static bool norm_mac(const std::string &in, std::string &out) {
+  std::string hex;
+  for (char c : in) {
+    if (c == ':' || c == '-' || c == '.' || c == ' ') continue;
+    if (c >= 'A' && c <= 'F') c = (char)(c - 'A' + 'a');
+    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+    hex += c;
+  }
+  if (hex.size() != 12 || hex == "000000000000" || hex == "ffffffffffff") return false;
+  out.clear();
+  for (int i = 0; i < 12; i += 2) {
+    if (i) out += ':';
+    out += hex.substr(i, 2);
+  }
+  return true;
+}
+
+std::string mopeka_add(const std::string &mac_in, const std::string &name, int tank, int model) {
+  std::string mac;
+  if (!norm_mac(mac_in, mac)) return "Ungültige Bluetooth-Adresse";
+  if (model >= 0 && model != 0 && model != 0x200 && model != 0x300 && model != 0x400 && model != MODEL_ROTAREX)
+    return "Unbekannter Sensortyp";
   {
     Lock l;
     for (auto &s : s_sens)
@@ -743,6 +763,7 @@ std::string mopeka_add(const std::string &mac_in, const std::string &name, int t
     s.mac = mac;
     for (auto &f : s_found)
       if (f.mac == mac) s.model = f.model;
+    if (!s.model && model > 0) s.model = (uint16_t)model;   // von Hand eingetragen; ein gesehenes Modell hat Vorrang
     MopekaMedium med = (s.model & 0x100) ? MOP_PROPANE : medium_of(s.model);
     if (med == MOP_PROPANE) apply_tank(s, tank >= 0 && tank < (int)TANK_N ? tank : 0, 0, 0, 0);
     // Wasser und Messung von oben: keine passende Vorgabe – Startwerte, die man unter "Tank" anpasst

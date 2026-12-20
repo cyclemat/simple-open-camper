@@ -243,7 +243,8 @@ static void vic_paint(TileUi &t, bool force) {
   if (!force && sig == t.sig) return;
   t.sig = sig;
   (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
-  lv_label_set_text(t.icon, ui_vic_icon(found ? v.kind : VIC_UNKNOWN));
+  // im Editor gewaehltes Symbol hat Vorrang (z. B. Tropfen statt Badewanne beim AquaMeter)
+  lv_label_set_text(t.icon, t.icon_id.empty() ? ui_vic_icon(found ? v.kind : VIC_UNKNOWN) : icon_any(t.icon_id.c_str()));
   lv_label_set_text(t.pct, tt.value.c_str());
   lv_label_set_text(t.sub, tt.sub.c_str());
   lv_obj_set_style_text_color(t.icon, tt.accent, 0);
@@ -616,6 +617,7 @@ static void grid_open(const std::string &key);   // UI_GRID: Bedien- bzw. Datens
 static void create_gas_tile(const Tile &t, bool vic = false, bool heat = false, bool sio = false) {
   TileUi tu;
   tu.key = t.key;
+  tu.icon_id = t.icon;   // im Editor gewaehltes Symbol (leer = automatisch)
   tu.gas = !vic && !heat && !sio;
   tu.sio = sio;
   tu.vic = vic;

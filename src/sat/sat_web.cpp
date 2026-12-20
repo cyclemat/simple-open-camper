@@ -630,7 +630,7 @@ static void h_mopeka() {
   if (!body(d)) return;
   if (d["scan"] | false) mopeka_discovery_start();
   if (!d["add"].isNull()) {
-    std::string err = mopeka_add(d["add"]["mac"] | "", d["add"]["name"] | "", d["add"]["tank"] | 0);
+    std::string err = mopeka_add(d["add"]["mac"] | "", d["add"]["name"] | "", d["add"]["tank"] | 0, d["add"]["model"] | -1);
     if (!err.empty()) return send_err(err.c_str());
   }
   if (d["remove"].is<const char *>()) mopeka_remove(d["remove"].as<const char *>());
