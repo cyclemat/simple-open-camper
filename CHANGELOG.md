@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.54 – in Arbeit
+## 0.2.54 – 2026-12-20
 
 **Behoben**
 - **Neustart-Schleife mit GPS und BT-Modul zugleich**: Das BT-Modul sucht sich seine serielle Schnittstelle selbst
