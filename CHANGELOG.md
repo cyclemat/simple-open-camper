@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.52 – in Arbeit
+## 0.2.52 – 2026-12-20
 
 **Neu**
 - **Eigene MQTT-Topics** *(Beta, noch nicht an echter Hardware getestet)*: Unter Einstellungen → MQTT lassen sich
