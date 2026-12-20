@@ -349,7 +349,7 @@ void h2_update_tick() {
   if (s_chk_run || s_upd_run) return;
   if (!(net_connected() || modem_online())) return;
   uint32_t now = millis();
-  if (now < 40000) return;
+  if (now < 100000) return;   // 60 s nach der Panel-Pruefung (40 s): nicht zwei HTTPS-Abrufe gleichzeitig
   if (!zbd_present()) return;   // ohne erreichbares Modul nichts zu vergleichen
   if (s_last_chk && (uint32_t)(now - s_last_chk) < 24UL * 3600 * 1000) return;   // einmal am Tag
   s_last_chk = now;

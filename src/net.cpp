@@ -406,7 +406,7 @@ void net_loop() {
   bool now = s_got_ip && WiFi.status() == WL_CONNECTED;
   if (now) s_last_ok = millis();
   if (now && !s_was_connected) {
-    snprintf(s_status, sizeof(s_status), tr(s_on2 ? "Verbunden mit Ausweich-WLAN %s" : "Verbunden mit %s"), WiFi.SSID().c_str());
+    snprintf(s_status, sizeof(s_status), tr(s_on2 ? "Verbunden mit Ausweich-WLAN %s" : "Verbunden mit %s"), cur_ssid().c_str());
     log_i("WLAN verbunden, IP %s", WiFi.localIP().toString().c_str());
     start_mdns();
     enable_forwarding();
@@ -447,8 +447,32 @@ void net_loop() {
 
 bool net_connected() { return s_mode != NET_AP && s_mode != NET_OFF && s_got_ip && WiFi.status() == WL_CONNECTED; }
 String net_ip() { return net_connected() ? WiFi.localIP().toString() : String(""); }
-String net_ssid() { return net_connected() ? WiFi.SSID() : g_settings.wifi_ssid; }
-int net_rssi() { return net_connected() ? WiFi.RSSI() : 0; }
+// SSID und Signalstaerke NICHT bei jedem Aufruf beim Funkchip erfragen: am P4 ist das eine Anfrage an den C6 mit 5 s
+// Wartezeit. Antwortet der C6 nicht, stand sonst die ganze Bedienung (Oberflaeche und Webserver fragen staendig).
+// SSID: das Panel kennt das WLAN, mit dem es sich verbunden hat. Signal: hoechstens alle 10 s, nach Fehlern alle 60 s.
+String net_ssid() { return net_connected() ? cur_ssid() : g_settings.wifi_ssid; }
+int net_rssi() {
+  static int s_rssi = 0;
+  static uint32_t s_rssi_ms = 0;
+  static uint8_t s_rssi_fail = 0;
+  if (!net_connected()) {
+    s_rssi_ms = 0;
+    return 0;
+  }
+  uint32_t now = millis();
+  uint32_t every = s_rssi_fail >= 3 ? 60000 : 10000;
+  if (!s_rssi_ms || (uint32_t)(now - s_rssi_ms) >= every) {
+    s_rssi_ms = now ? now : 1;   // vor der Abfrage setzen: ein zweiter Task fragt nicht gleichzeitig
+    int r = WiFi.RSSI();         // 0 = keine Antwort
+    if (r) {
+      s_rssi = r;
+      s_rssi_fail = 0;
+    } else if (s_rssi_fail < 255 && ++s_rssi_fail == 3) {
+      log_w("WLAN-Funkchip antwortet nicht – Signalstaerke wird nur noch einmal je Minute abgefragt");
+    }
+  }
+  return s_rssi_fail >= 3 ? 0 : s_rssi;
+}
 const char *net_status_text() { return s_status; }
 
 bool net_ap_active() { return s_ap; }

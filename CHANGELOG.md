@@ -26,6 +26,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **Bedienung bleibt flüssig, wenn der WLAN-Funkchip nicht antwortet** *(P4, Beta)*: Name und Signalstärke des WLANs
+  werden nicht mehr bei jedem Bildaufbau und jeder Web-Anfrage beim Funkchip erfragt (je 5 s Wartezeit bei Ausfall).
+  Die Update-Prüfungen für Panel und Zigbee-Modul laufen nicht mehr gleichzeitig.
 - **MQTT ab Werk**: Ein neues Panel mit eingebautem Broker (P4) startet ihn von selbst und nutzt ihn – Geräte können
   sich sofort mit dem Panel verbinden. Panels ohne eingebauten Broker starten mit ausgeschaltetem MQTT (einschalten
   unter Einstellungen → MQTT). Schon eingerichtete Panels behalten ihre Einstellung.
