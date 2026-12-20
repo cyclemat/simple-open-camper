@@ -19,6 +19,15 @@
 #include "lwip/sockets.h"
 #include <fcntl.h>
 #include <unistd.h>
+#include "esp_system.h"
+#include "panel_update.h"
+#include "c6_update.h"
+// WLAN/Bluetooth ueber einen eigenen Funkchip (ESP32-C6 per esp-hosted) -> Waechter gegen stummen Funkchip
+#if defined(CONFIG_ESP_HOSTED_ENABLED) || defined(CONFIG_ESP_WIFI_REMOTE_ENABLED)
+#define NET_C6_WD 1
+#else
+#define NET_C6_WD 0
+#endif
 
 #if UI_WEB_SETUP
 // Einrichtung nur ueber den Browser (UI_WEB_SETUP, z. B. CrowPanel 1.46"): wie WLED 4.3.2.1 – Android zeigt die Anmeldeseite des WLANs nur
@@ -142,8 +151,22 @@ static void on_ntp_sync(struct timeval *) {
   sat_sens_rtc_store();             // ebenso ein Uhrenmodul am I2C (schreibt der Sensor-Task)
 }
 
+#if NET_C6_WD
+// Waechter fuer den Funkchip (P4 + C6): antwortet er laenger nicht, startet das Panel EINMAL neu. Die Merkzelle
+// uebersteht den Neustart – bleibt der Chip danach stumm, gibt es keine Neustart-Schleife.
+static volatile bool s_c6_dead = false;
+static RTC_NOINIT_ATTR uint32_t s_c6_wd_mark;
+static const uint32_t C6_WD_MARK = 0xC6DEAD01;
+static bool s_c6_wd_used = false;
+#endif
+
 void net_begin() {
   s_mode = g_settings.net_mode;
+#if NET_C6_WD
+  s_c6_wd_used = esp_reset_reason() == ESP_RST_SW && s_c6_wd_mark == C6_WD_MARK;   // letzter Start kam vom Waechter
+  s_c6_wd_mark = 0;
+  if (s_c6_wd_used) log_w("Letzter Neustart: WLAN-Funkchip hatte nicht geantwortet");
+#endif
   s_last_ok = millis();
 #if UI_WEB_SETUP
   // Kein Einstellungsmenue am Display: ohne Camp-WLAN gleich das Panel-WLAN dazu, damit man die Weboberflaeche
@@ -359,6 +382,29 @@ static bool wifi2_loop(bool now) {
 
 void net_loop() {
   if (s_mode == NET_OFF) return;
+#if NET_C6_WD
+  // Der Waechter fragt selbst nach (alle 30 s, net_rssi() drosselt): sonst merkt es niemand, wenn keiner zusieht.
+  static uint32_t s_wd_poll = 0;
+  if (s_mode != NET_AP && (uint32_t)(millis() - s_wd_poll) > 30000) {
+    s_wd_poll = millis();
+    (void)net_rssi();
+  }
+  if (s_c6_dead) {
+    s_c6_dead = false;
+    bool busy = panel_update_state() == 1;   // waehrend eines Updates nie neu starten
+#if WITH_C6_UPDATE
+    busy |= c6_update_running();
+#endif
+    if (!busy && !s_c6_wd_used && millis() > 300000) {
+      log_e("WLAN-Funkchip antwortet seit ueber 2 Minuten nicht – Panel startet neu");
+      s_c6_wd_mark = C6_WD_MARK;
+      delay(200);
+      // sonst wartet der Neustart noch 5 s auf eine Antwort des stummen Funkchips (esp_wifi_stop als Abschalt-Haken)
+      esp_unregister_shutdown_handler((shutdown_handler_t)esp_wifi_stop);
+      ESP.restart();
+    }
+  }
+#endif
   web_scan_loop();
 #if UI_WEB_SETUP
   // Camp-WLAN eingerichtet, aber 3 Minuten nicht erreichbar: Panel-WLAN zuschalten (sonst kaeme man nicht mehr an die
@@ -447,7 +493,7 @@ void net_loop() {
 
 bool net_connected() { return s_mode != NET_AP && s_mode != NET_OFF && s_got_ip && WiFi.status() == WL_CONNECTED; }
 String net_ip() { return net_connected() ? WiFi.localIP().toString() : String(""); }
-// SSID und Signalstaerke NICHT bei jedem Aufruf beim Funkchip erfragen: am P4 ist das eine Anfrage an den C6 mit 5 s
+// SSID und Signalstaerke NICHT bei jedem Aufruf beim Funkchip erfragen (Waechter s_c6_dead: siehe oben): am P4 ist das eine Anfrage an den C6 mit 5 s
 // Wartezeit. Antwortet der C6 nicht, stand sonst die ganze Bedienung (Oberflaeche und Webserver fragen staendig).
 // SSID: das Panel kennt das WLAN, mit dem es sich verbunden hat. Signal: hoechstens alle 10 s, nach Fehlern alle 60 s.
 String net_ssid() { return net_connected() ? cur_ssid() : g_settings.wifi_ssid; }
@@ -455,10 +501,16 @@ int net_rssi() {
   static int s_rssi = 0;
   static uint32_t s_rssi_ms = 0;
   static uint8_t s_rssi_fail = 0;
+  static uint32_t s_rssi_fail_ms = 0;   // Beginn der Fehlerserie
+  static uint32_t s_rssi_last_fail = 0;   // letzte Fehlabfrage: nur eine zusammenhaengende Stille zaehlt
   if (!net_connected()) {
     s_rssi_ms = 0;
+    s_rssi_fail = 0;
     return 0;
   }
+#if WITH_C6_UPDATE
+  if (c6_update_running()) return s_rssi;   // der Funkchip wird beschrieben und antwortet solange traege
+#endif
   uint32_t now = millis();
   uint32_t every = s_rssi_fail >= 3 ? 60000 : 10000;
   if (!s_rssi_ms || (uint32_t)(now - s_rssi_ms) >= every) {
@@ -467,8 +519,17 @@ int net_rssi() {
     if (r) {
       s_rssi = r;
       s_rssi_fail = 0;
-    } else if (s_rssi_fail < 255 && ++s_rssi_fail == 3) {
-      log_w("WLAN-Funkchip antwortet nicht – Signalstaerke wird nur noch einmal je Minute abgefragt");
+    } else {
+      if (s_rssi_fail && (uint32_t)(millis() - s_rssi_last_fail) > 100000) s_rssi_fail = 0;   // Luecke: neue Serie
+      if (!s_rssi_fail) s_rssi_fail_ms = millis();
+      s_rssi_last_fail = millis();
+      if (s_rssi_fail < 255 && ++s_rssi_fail == 3)
+        log_w("WLAN-Funkchip antwortet nicht – Signalstaerke wird nur noch einmal je Minute abgefragt");
+#if NET_C6_WD
+      // Seit ueber 2 Minuten keine Antwort: der Funkchip bleibt stumm, WLAN und Bluetooth sind weg. Nur ein Neustart
+      // holt ihn zurueck (er wird beim Start des P4 zurueckgesetzt). net_loop() fuehrt ihn aus.
+      if (s_rssi_fail >= 4 && (uint32_t)(millis() - s_rssi_fail_ms) > 120000) s_c6_dead = true;
+#endif
     }
   }
   return s_rssi_fail >= 3 ? 0 : s_rssi;

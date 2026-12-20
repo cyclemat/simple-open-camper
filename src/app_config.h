@@ -155,7 +155,14 @@
 // WLAN, Bluetooth und DMA (die fordern es ausdruecklich an). Waveshare hatte sonst ~8 KB intern frei (2026-11-17).
 #include "sdkconfig.h"
 #if BOARD_P4
-#define APP_EXTMEM_MIN CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL
+// P4 (0.2.52): 1024 statt Framework-Wert 4096. Empfangene WLAN-Pakete (~1,5 KB je Stueck, per malloc vom Funkchip-
+// Treiber kopiert) lagen sonst bis zum Auslesen intern – bei viel Verkehr brach der interne Speicher ein und der
+// Funkchip (C6) antwortete nicht mehr.
+#define APP_EXTMEM_MIN 1024
+// Interner Speicher, den malloc() NICHT anfassen darf: bleibt fuer Treiber, die ausdruecklich internen/DMA-Speicher
+// anfordern (Funkchip-Anbindung SDIO, Display, Task-Stacks). Die S3-Panels haben das ueber die sdkconfig
+// (SPIRAM_MALLOC_RESERVE_INTERNAL), im P4-Framework steht es auf 0 -> beim Start nachholen (main.cpp).
+#define APP_DMA_RESERVE 49152
 #else
 #define APP_EXTMEM_MIN 16
 #endif

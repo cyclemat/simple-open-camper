@@ -26,6 +26,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **Speicher (P4): Schutz gegen leeren internen Speicher** *(Beta)*: Empfangene WLAN-Daten liegen jetzt im PSRAM statt
+  intern, und 48 KB interner Speicher bleiben für die Treiber (Funkchip, Display) reserviert. Vorher konnte viel
+  Netzverkehr den internen Speicher fast leeren – der Funkchip antwortete dann nicht mehr, WLAN und Bluetooth fielen aus.
+- **Wächter für den Funkchip** *(P4, Beta)*: Antwortet der WLAN-/Bluetooth-Chip länger als 2 Minuten nicht, startet das
+  Panel einmal neu (nicht in den ersten 5 Minuten, nie zweimal hintereinander).
 - **Bedienung bleibt flüssig, wenn der WLAN-Funkchip nicht antwortet** *(P4, Beta)*: Name und Signalstärke des WLANs
   werden nicht mehr bei jedem Bildaufbau und jeder Web-Anfrage beim Funkchip erfragt (je 5 s Wartezeit bei Ausfall).
   Die Update-Prüfungen für Panel und Zigbee-Modul laufen nicht mehr gleichzeitig.

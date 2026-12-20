@@ -22,6 +22,7 @@
 #define C6_SOC_URL "https://github.com/cyclemat/soc-c6-hosted/releases/latest/download/c6.bin"
 
 static volatile int s_state = 0;
+bool c6_update_running() { return s_state == 1; }
 static std::string s_msg;
 static int s_source = 0;   // 0 = Internet (Espressif-Original), 1 = /sd/c6.bin, 2 = unser Release (c6.bin aus GitHub)
 

@@ -9,6 +9,7 @@
 #include "notify.h"
 #include "app_config.h"
 #include "esp_heap_caps.h"
+#include "esp_heap_caps_init.h"
 #include "esp_task_wdt.h"
 #include "mbedtls/platform.h"
 #include "board.h"
@@ -196,8 +197,34 @@ static void *tls_calloc(size_t n, size_t size) {
 }
 #endif
 
+#ifdef APP_DMA_RESERVE
+// Interne Reserve (app_config.h): ein Stueck internen DMA-Speicher als eigener Bereich OHNE MALLOC_CAP_DEFAULT anmelden.
+// malloc()/new kommen dort nicht hin, wohl aber alles, was ausdruecklich internen Speicher verlangt (Funkchip-Anbindung
+// INTERNAL|DMA, Task-Stacks INTERNAL). Die ESP-IDF-Funktion esp_psram_extram_reserve_dma_pool taugt am P4 nicht: ihr
+// Bereich traegt MALLOC_CAP_DEFAULT und stuende allen kleinen malloc() offen.
+// Hinweis fuer Messungen: der "Tiefstwert intern/DMA" zaehlt diesen Bereich nie mit (nachtraeglich angemeldet) und faellt
+// deshalb um bis zu APP_DMA_RESERVE niedriger aus als vor 0.2.52.
+static void reserve_internal_pool() {
+  void *p = heap_caps_malloc(APP_DMA_RESERVE, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+  if (!p) {
+    log_w("Interne Reserve (%u KB) nicht angelegt", (unsigned)(APP_DMA_RESERVE / 1024));
+    return;
+  }
+  const uint32_t caps[3] = {   // SOC_MEMORY_TYPE_NO_PRIOS
+    0, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL, MALLOC_CAP_8BIT | MALLOC_CAP_32BIT};
+  esp_err_t e = heap_caps_add_region_with_caps(caps, (intptr_t)p, (intptr_t)p + APP_DMA_RESERVE);
+  if (e != ESP_OK) {
+    log_w("Interne Reserve nicht angemeldet (Fehler %d)", (int)e);
+    heap_caps_free(p);
+  }
+}
+#endif
+
 void setup() {
   heap_caps_malloc_extmem_enable(APP_EXTMEM_MIN);   // kleine Speicherstuecke ins PSRAM (app_config.h)
+#ifdef APP_DMA_RESERVE
+  reserve_internal_pool();   // internen Speicher fuer Treiber freihalten (app_config.h)
+#endif
 #if APP_MBEDTLS_PSRAM
   mbedtls_platform_set_calloc_free(tls_calloc, free);
 #endif
