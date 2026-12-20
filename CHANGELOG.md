@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.53 – in Arbeit
+## 0.2.53 – 2026-12-20
 
 **Neu**
 - **Swift- und Sterling-Wohnwagen am CAN-Bus** *(Beta, an keinem Wohnwagen getestet)*: Das Panel liest den Bus der
