@@ -3531,7 +3531,7 @@
 {"Aus dem Internet aktualisieren", "Mettre à jour depuis internet"},  // src/ui/ui_settings.cpp (panel online update)
 {"Das Panel sucht einmal am Tag nach einer neuen Firmware. Aktualisiert wird nur auf Knopfdruck; die Einstellungen bleiben dabei erhalten.", "Le panneau vérifie une fois par jour s'il existe un nouveau micrologiciel. La mise à jour se fait uniquement sur appui ; les réglages sont conservés."},  // src/ui/ui_settings.cpp (panel online update)
 {"Panel-Firmware aktualisieren?", "Mettre à jour le micrologiciel du panneau ?"},  // src/ui/ui_settings.cpp (panel online update)
-{"Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung.", "Télécharge le dernier micrologiciel du panneau depuis internet et l'installe (environ une minute). Le panneau redémarre ensuite. Les réglages sont conservés. Nécessite une connexion internet."},  // src/ui/ui_settings.cpp (panel online update)
+{"Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung. Ist das Panel schon aktuell, passiert nichts.", "Télécharge le dernier micrologiciel du panneau depuis internet et l'installe (environ une minute). Le panneau redémarre ensuite. Les réglages sont conservés. Nécessite une connexion internet. Si le panneau est déjà à jour, rien ne se passe."},  // src/ui/ui_settings.cpp (panel online update)
 {"Panel-Update läuft – bitte warten, das Panel startet danach neu.", "Mise à jour du panneau en cours – patiente, le panneau redémarrera ensuite."},  // src/ui/ui_settings.cpp (panel online update)
 {"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "La puce radio pour le Wi-Fi et le Bluetooth a son propre micrologiciel. Avec « Charger notre micrologiciel de la puce radio », le panneau écrit notre propre version (avec Bluetooth désactivable) depuis Internet dans la puce radio – uniquement sur pression d'un bouton, puis redémarrage."},  // src/ui/ui_settings.cpp (C6 SOC)
 {"Modul meldet sich nicht im Update-Modus", "Le module ne répond pas en mode mise à jour"},  // H2-Online-Update (zb_direct/h2_update/ui_settings)
@@ -3567,4 +3567,8 @@
 {"Ungültige Anfrage.", "Requête invalide."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 {"Eigene MQTT-Topics", "Topics MQTT personnalisés"},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 {"Speichern fehlgeschlagen (Einstellungsspeicher voll?) – die Topics gelten nur bis zum Neustart.", "Échec de l'enregistrement (mémoire des réglages pleine ?) – les topics ne valent que jusqu'au prochain redémarrage."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
+{"Die Panel-Firmware ist aktuell (%s).", "Le firmware du panneau est à jour (%s)."},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Online-Version nicht lesbar", "Version en ligne illisible"},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Panel-Update nicht möglich: Online-Version nicht lesbar.", "Mise à jour du panneau impossible : version en ligne illisible."},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Suche nach neuer Panel-Firmware …", "Recherche d'un nouveau firmware du panneau …"},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
 // clang-format on

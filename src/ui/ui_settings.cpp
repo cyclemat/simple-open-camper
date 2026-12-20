@@ -3390,11 +3390,12 @@ static void c6_soc_cb(lv_event_t *) {
 static void panel_upd_cb(lv_event_t *) {
   ui_confirm("Panel-Firmware aktualisieren?",
              "Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das "
-             "Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung.",
+             "Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung. Ist das Panel schon aktuell, "
+             "passiert nichts.",
              "Aktualisieren", false, [] {
                std::string err;
                if (!panel_update_start(err)) ui_toast(err.c_str());
-               else ui_toast("Panel-Update läuft – bitte warten, das Panel startet danach neu.");
+               else ui_toast("Suche nach neuer Panel-Firmware …");
              });
 }
 #endif

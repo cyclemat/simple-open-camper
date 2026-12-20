@@ -774,7 +774,7 @@ static void run(const char *cmd) {
       PanelUpdInfo pu = panel_update_get();
       if (!pu.online.empty()) log_printf("Online: %s (eigene %s)%s\n", pu.online.c_str(), FW_VERSION, pu.avail ? " – Update verfuegbar" : "");
       std::string err;
-      if (panel_update_start(err)) log_printf("Panel-Update laeuft ... (Neustart danach)\n");
+      if (panel_update_start(err)) log_printf("Suche nach neuer Panel-Firmware ... (nur eine neuere Version wird installiert, danach Neustart)\n");
       else log_printf("Panel-Update nicht moeglich: %s\n", err.c_str());
     }
 #endif

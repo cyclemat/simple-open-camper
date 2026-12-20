@@ -16,6 +16,7 @@
 #include "modem.h"
 #include "net.h"
 #include "soc_version.h"
+#include "i18n/i18n.h"
 
 // Oeffentliche Flasher-Seite servt release/ (das Haupt-Repo ist privat, die Seite nicht).
 #define PU_BASE "https://cyclemat.github.io/simple-open-camper/release/"
@@ -114,9 +115,11 @@ static esp_http_client_handle_t http_open(const char *url, std::string &msg, int
 }
 
 // Taeglicher Pruef-Task: versionen.txt holen, eigene Zeile suchen, Version merken – danach beendet er sich selbst.
-static void chk_task(void *) {
+// versionen.txt holen und die eigene Zeile auswerten (s_online, s_avail). false = nicht lesbar.
+static bool fetch_online() {
   std::string msg;
   int64_t len = 0;
+  bool found = false;
   esp_http_client_handle_t c = http_open(VER_URL, msg, len);
   if (c) {
     const int CAP = 16384;
@@ -141,6 +144,7 @@ static void chk_task(void *) {
           if (ver[0]) {
             s_online = ver;
             s_avail = ver_newer(ver, SOC_VERSION);
+            found = true;
           }
           break;
         }
@@ -151,6 +155,11 @@ static void chk_task(void *) {
     esp_http_client_close(c);
     esp_http_client_cleanup(c);
   }
+  return found;
+}
+
+static void chk_task(void *) {
+  fetch_online();
   s_chk_run = false;
   vTaskDelete(nullptr);
 }
@@ -159,6 +168,23 @@ static void chk_task(void *) {
 static void upd_task(void *) {
   std::string msg;
   int64_t len = 0;
+  // Erst frisch nachsehen: installiert wird NUR eine echt neuere Version. Sonst holte der Knopf bei gleichem Stand
+  // dieselbe (oder bei einem Testbau eine aeltere) Firmware noch einmal (0.2.52).
+  bool known = fetch_online();
+  if (!known || !s_avail) {
+    if (known) {
+      s_msg.clear();
+      s_state = 0;
+      app_toast(tr("Die Panel-Firmware ist aktuell (%s)."), SOC_VERSION);
+    } else {
+      s_msg = tr("Online-Version nicht lesbar");
+      s_state = 3;
+      app_toast(tr("Panel-Update nicht möglich: Online-Version nicht lesbar."));
+    }
+    s_upd_run = false;
+    vTaskDelete(nullptr);
+    return;
+  }
   esp_http_client_handle_t c = http_open(IMG_URL, msg, len);
   if (!c) {
     s_msg = msg;

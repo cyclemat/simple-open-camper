@@ -26,6 +26,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **Panel-Online-Update installiert nur noch eine neuere Version**: Ist das Panel schon aktuell, meldet der Knopf
+  „Die Panel-Firmware ist aktuell“ und lädt nichts. Vorher holte er die veröffentlichte Firmware auch bei gleichem Stand
+  noch einmal – ein Testbau wurde so durch die ältere Release-Fassung ersetzt.
 - **Speicher (P4): Schutz gegen leeren internen Speicher** *(Beta)*: Empfangene WLAN-Daten liegen jetzt im PSRAM statt
   intern, und 48 KB interner Speicher bleiben für die Treiber (Funkchip, Display) reserviert. Vorher konnte viel
   Netzverkehr den internen Speicher fast leeren – der Funkchip antwortete dann nicht mehr, WLAN und Bluetooth fielen aus.

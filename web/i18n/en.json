@@ -2733,5 +2733,6 @@
  "MQTT senden an": "MQTT send to",
  "merken (retain)": "keep (retain)",
  "Schreibt den Inhalt auf ein Topic des MQTT-Brokers (Einstellungen → MQTT). {Name einer Kachel} im Inhalt wird durch ihren Wert ersetzt, {Uhrzeit} durch die Uhrzeit. „merken“: der Broker hebt die Nachricht für später verbundene Geräte auf; leerer Inhalt mit „merken“ löscht sie dort wieder. Achtung Schleife: nicht auf ein Topic schreiben, das dieselbe Regel auslöst.": "Writes the content to a topic of the MQTT broker (Settings → MQTT). {name of a tile} in the content is replaced by its value, {Uhrzeit} by the time. “keep”: the broker stores the message for devices connecting later; empty content with “keep” deletes it there again. Beware of loops: do not write to a topic that triggers the same rule.",
- "Panel nicht erreichbar – neuer Versuch läuft …": "Panel not reachable – retrying …"
+ "Panel nicht erreichbar – neuer Versuch läuft …": "Panel not reachable – retrying …",
+  "Suche nach neuer Panel-Firmware – gibt es eine, wird sie installiert und das Panel startet neu.": "Checking for new panel firmware – if there is one, it is installed and the panel restarts."
 }

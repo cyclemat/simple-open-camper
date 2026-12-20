@@ -3576,7 +3576,7 @@
 {"Aus dem Internet aktualisieren", "Update from the internet"},  // src/ui/ui_settings.cpp (panel online update)
 {"Das Panel sucht einmal am Tag nach einer neuen Firmware. Aktualisiert wird nur auf Knopfdruck; die Einstellungen bleiben dabei erhalten.", "The panel checks once a day for new firmware. It only updates at the push of a button; your settings are kept."},  // src/ui/ui_settings.cpp (panel online update)
 {"Panel-Firmware aktualisieren?", "Update panel firmware?"},  // src/ui/ui_settings.cpp (panel online update)
-{"Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung.", "Downloads the latest panel firmware from the internet and installs it (about a minute). The panel then restarts. Your settings are kept. Requires an internet connection."},  // src/ui/ui_settings.cpp (panel online update)
+{"Lädt die neueste Panel-Firmware aus dem Internet und installiert sie (etwa eine Minute). Danach startet das Panel neu. Einstellungen bleiben erhalten. Nur mit Internetverbindung. Ist das Panel schon aktuell, passiert nichts.", "Downloads the latest panel firmware from the internet and installs it (about a minute). The panel then restarts. Your settings are kept. Requires an internet connection. If the panel is already up to date, nothing happens."},  // src/ui/ui_settings.cpp (panel online update)
 {"Panel-Update läuft – bitte warten, das Panel startet danach neu.", "Panel update running – please wait, the panel will restart afterwards."},  // src/ui/ui_settings.cpp (panel online update)
 {"Der Funkchip für WLAN und Bluetooth hat eine eigene Firmware. Mit „Unsere Funkchip-Firmware laden“ schreibt das Panel unsere eigene Fassung (mit abschaltbarem Bluetooth) aus dem Internet in den Funkchip – nur auf Knopfdruck, danach Neustart.", "The radio chip for Wi-Fi and Bluetooth has its own firmware. With “Load our radio chip firmware” the panel writes our own version (with switchable Bluetooth) from the internet to the radio chip – only at the push of a button, then restart."},  // src/ui/ui_settings.cpp (C6 SOC)
 {"Modul meldet sich nicht im Update-Modus", "Module does not respond in update mode"},  // H2-Online-Update (zb_direct/h2_update/ui_settings)
@@ -3612,4 +3612,8 @@
 {"Ungültige Anfrage.", "Invalid request."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 {"Eigene MQTT-Topics", "Custom MQTT topics"},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 {"Speichern fehlgeschlagen (Einstellungsspeicher voll?) – die Topics gelten nur bis zum Neustart.", "Saving failed (settings storage full?) – the topics only apply until the next restart."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
+{"Die Panel-Firmware ist aktuell (%s).", "The panel firmware is up to date (%s)."},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Online-Version nicht lesbar", "Online version not readable"},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Panel-Update nicht möglich: Online-Version nicht lesbar.", "Panel update not possible: online version not readable."},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Suche nach neuer Panel-Firmware …", "Checking for new panel firmware …"},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
 // clang-format on
