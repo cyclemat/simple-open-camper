@@ -118,6 +118,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [RV-C](EN-Vehicle-RV-C)
     - [Swift / Sterling](EN-Vehicle-Swift-Sterling)
     - [Mastervolt MasterBus](EN-Vehicle-Mastervolt-MasterBus)
+    - [Mastervolt Mass Combi (serial)](EN-Vehicle-Mastervolt-Mass-Combi)
     - [NMEA 2000 (Boat Edition)](EN-NMEA2000-Boats)
 - **Batteries (BMS)**
   - [Operation and device list](EN-Batteries)
@@ -167,6 +168,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [RV-C (RV CAN bus)](EN-Vehicle-RV-C)
   - [Swift / Sterling (Sargent CAN)](EN-Vehicle-Swift-Sterling)
   - [Mastervolt MasterBus](EN-Vehicle-Mastervolt-MasterBus)
+  - [Mastervolt Mass Combi (serial)](EN-Vehicle-Mastervolt-Mass-Combi)
   - [Starlink](EN-Vehicle-Starlink)
   - [GPS receiver](EN-Vehicle-GPS)
   - [Vehicle CAN (doors, engine)](EN-Vehicle-CAN)

@@ -22,6 +22,7 @@
 #include "meshtastic.h"
 #include "modem.h"
 #include "nbus.h"
+#include "masscombi.h"
 #include "bms.h"
 #include "bms_wire.h"
 #include "i18n/i18n.h"
@@ -1589,7 +1590,8 @@ bool uart_free(int bus, int u, int rx, int tx) {
   if ((hobby_cfg().uart_on && hobby_cfg().uart == u) || (votronic_cfg().uart_on && votronic_cfg().uart == u)) return false;
   if (lin_uses(u, rx, tx)) return false;
   // GPS, Meshtastic, Modem und N-BUS halten ihre Schnittstelle selbst – sonst nimmt das BT-Modul dieselbe
-  if (gps_uses(u, rx, tx) || mesh_uses(u, rx, tx) || modem_uses(u, rx, tx) || nbus_uses(u, rx, tx)) return false;
+  if (gps_uses(u, rx, tx) || mesh_uses(u, rx, tx) || modem_uses(u, rx, tx) || nbus_uses(u, rx, tx) || masscombi_uses(u, rx, tx))
+    return false;
 #if WITH_ZB_DIRECT
   if (zbd_enabled() && u == (int)ZBD_UART) return false;
 #endif

@@ -20,6 +20,7 @@
 #include "lin_heat.h"
 #include "meshtastic.h"
 #include "nbus.h"
+#include "masscombi.h"
 #include "btmod.h"
 #include "votronic.h"
 #include "hobby.h"
@@ -384,9 +385,9 @@ std::string modem_set(const ModemCfg &in) {
     }
     if (btmod_hci_uart() >= 0 && btmod_hci_uart() == c.uart) return tr("Diese Schnittstelle nutzt schon das BT-Modul");
     for (int8_t p : all)
-      if (p >= 0 && (gps_uses(c.uart, p, p) || mesh_uses(c.uart, p, p) || nbus_uses(c.uart, p, p)))
+      if (p >= 0 && (gps_uses(c.uart, p, p) || mesh_uses(c.uart, p, p) || nbus_uses(c.uart, p, p) || masscombi_uses(c.uart, p, p)))
         return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS, Meshtastic oder der N-BUS");
-    if (gps_uses(c.uart, -1, -1) || mesh_uses(c.uart, -1, -1) || nbus_uses(c.uart, -1, -1))
+    if (gps_uses(c.uart, -1, -1) || mesh_uses(c.uart, -1, -1) || nbus_uses(c.uart, -1, -1) || masscombi_uses(c.uart, -1, -1))
       return tr("Diese Schnittstelle oder diese Pins nutzt schon GPS, Meshtastic oder der N-BUS");
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) || pin_hit(lc.rx, c.tx) ||

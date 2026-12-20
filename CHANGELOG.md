@@ -13,6 +13,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   sendet)“ eingeschaltet werden; ohne Mastervolt-Bedienpanel am Bus sendet das Panel auch dessen Lebenszeichen.
   Einstellungen der Geräte ändert das Panel nicht. Einstellungen → RS485 / CAN → CAN-Bus, serieller Befehl
   `masterbus`. Protokollwissen aus dem Projekt keesverruijt/masterbus (Apache-2.0), eigene Umsetzung.
+- **Mastervolt Mass Combi am seriellen Anschluss** *(Beta, an keinem Gerät getestet; nur lesen)*: Ältere Mass Combi
+  ohne MasterBus lassen sich über die serielle Buchse (QRS232, 19200 Baud) lesen – Batteriespannung und -strom,
+  Netz-Eingang, Ausgang, Landstrom, Lader/Wechselrichter an, Störung, Ladephase. Das Panel fragt nur vier
+  Messwert-Register ab oder hört nur mit; es schaltet nichts und ändert keine Einstellungen. Nur über einen galvanisch
+  getrennten Pegelwandler anschließen (5 V, Masse = Batterie-Minus). Einstellungen → Sensoren, serieller Befehl
+  `masscombi`. Belegt ist das Protokoll nur am Mass Combi 12/2200-100.
 
 ## 0.2.54 – 2026-12-20
 

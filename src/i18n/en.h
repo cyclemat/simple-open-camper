@@ -3652,4 +3652,13 @@
     {"%d Geräte gehört – zum Lesen der Werte „Geräte abfragen“ einschalten", "%d devices heard – switch on “Query devices” to read the values"},  // masterbus.cpp
     {"%d Geräte, liest gerade ein Gerät ein …", "%d devices, reading a device …"},  // masterbus.cpp
     {"%d Geräte, %d Werte", "%d devices, %d values"},  // masterbus.cpp
+    {"CAN-Bus steht auf „nur mithören“ – das Panel kann nicht abfragen", "CAN bus is set to “listen only” – the panel cannot query"},  // masterbus.cpp
+    {"Noch kein Gerät gehört – ohne Mastervolt-Bedienpanel am Bus „Geräte abfragen“ einschalten", "No device heard yet – without a Mastervolt control panel on the bus switch on “Query devices”"},  // masterbus.cpp
+    {"Lader", "Charger"},  // masscombi.cpp
+    {"Netz-Eingang Spannung", "Mains input voltage"},  // masscombi.cpp
+    {"Netz-Eingang Strom", "Mains input current"},  // masscombi.cpp
+    {"RX und TX müssen verschieden sein", "RX and TX must be different"},  // masscombi.cpp
+    {"Hört mit – noch keine Antwort des Geräts gesehen", "Listening – no reply from the device seen yet"},  // masscombi.cpp
+    {"Keine Antwort vom Gerät", "No reply from the device"},  // masscombi.cpp
+    {"Diese Schnittstelle oder dieser Pin nutzt schon der Mass Combi (QRS232)", "This port or pin is already used by the Mass Combi (QRS232)"},  // masscombi.cpp
 // clang-format on

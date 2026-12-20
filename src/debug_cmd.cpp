@@ -25,6 +25,7 @@
 #include "alarm.h"
 #include "weather.h"
 #include "nbus.h"
+#include "masscombi.h"
 #include "mqtt_user.h"
 #include "cc1101.h"
 #include "ipixel.h"
@@ -618,6 +619,10 @@ static void run(const char *cmd) {
     mqtt_user_debug();
 #endif
 #if WITH_NBUS
+  } else if (!strncmp(cmd, "masscombi", 9)) {   // Mastervolt Mass Combi (QRS232): Zustand, letzte Rohantworten; "masscombi mithoeren"
+    const char *a = cmd + 9;
+    while (*a == ' ') a++;
+    masscombi_debug(a);
   } else if (!strcmp(cmd, "nbus")) {
     nbus_debug();
 #endif

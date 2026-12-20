@@ -33,7 +33,7 @@ namespace {
 
 const uint32_t LOST_MS = 30000;       // Geraet meldet sich nicht mehr
 const uint32_t MASTER_MS = 5000;      // so lange kein fremdes Lebenszeichen -> das Panel sendet es selbst
-const int MAX_DEV = 12, MAX_FIELDS = 48, MAX_GROUPS = 24, MAX_SLOTS = 240;
+const int MAX_DEV = 20, MAX_FIELDS = 48, MAX_GROUPS = 24, MAX_SLOTS = 240;
 const uint8_t OWN_CLASS = 0x1C;       // Produktklasse, die kein Mastervolt-Geraet nutzt (Quelle: PROTOCOL.md §3a)
 
 enum : uint8_t { VIZ_FLOAT = 1, VIZ_GRAY = 2, VIZ_LIST = 3, VIZ_CHECK = 5, VIZ_TIME = 7 };
@@ -58,6 +58,7 @@ struct Dev {
   uint32_t addr = 0;
   uint8_t type = 0;
   uint8_t stage = 0;         // 0 neu, 1 eingelesen, 2 Einlesen gescheitert (spaeter nochmal)
+  uint8_t tries = 0;         // gescheiterte Einlese-Versuche
   uint32_t seen = 0, retry = 0;
   std::string name;
   std::vector<Field> f;
@@ -77,6 +78,7 @@ uint32_t s_master_ms = 0;             // letztes fremdes Lebenszeichen
 bool s_master_seen = false;
 uint32_t s_req = 0, s_tmo = 0, s_txfail = 0;
 uint32_t s_busy_addr = 0;             // wird gerade eingelesen (0 = keins)
+uint32_t s_hb = 0;                    // letztes eigenes Lebenszeichen
 
 struct Pend {
   bool active = false, got = false, na = false;
@@ -125,10 +127,15 @@ void on_frame(const CanFrame &fr) {
     memcpy(s_pend.d, fr.data, 8);
     if (s_sem) xSemaphoreGive(s_sem);
   }
-  if (cls == 0x04 && !(fr.id & 0x800000)) {   // Geraet meldet sich
+  if (cls == 0x04 && !(fr.id & 0x800000) && fr.len == 8) {   // Geraet meldet sich (immer 8 Byte)
     Dev *d = find(addr);
     if (!d) {
-      if ((int)s_dev.size() >= MAX_DEV) return;
+      if ((int)s_dev.size() >= MAX_DEV) {   // voll: ein stummes Geraet verdraengen (nicht das, das gerade eingelesen wird)
+        size_t k = 0;
+        while (k < s_dev.size() && (alive(s_dev[k]) || s_dev[k].addr == s_busy_addr)) k++;
+        if (k >= s_dev.size()) return;
+        s_dev.erase(s_dev.begin() + k);
+      }
       Dev n;
       n.addr = addr;
       n.type = fr.len ? fr.data[0] : 0;
@@ -149,11 +156,31 @@ void on_frame(const CanFrame &fr) {
   }
 }
 
+// Lebenszeichen des Bus-Masters, hoechstens einmal je Sekunde und nur, wenn kein anderer Master am Bus ist.
+// Laeuft auch waehrend des Einlesens mit (aus xfer), sonst bliebe es dabei viele Sekunden aus.
+void beat() {
+  if (millis() - s_hb < 1000) return;
+  s_hb = millis();
+  bool other;
+  {
+    Lock l;
+    other = s_master_seen && millis() - s_master_ms < MASTER_MS;
+  }
+  if (other || !s_own) return;
+  CanFrame f;
+  f.ext = true;
+  f.id = (0x05u << 24) | s_own;
+  f.len = 0;
+  can_send(f);
+}
+
 // Eine Anfrage senden und auf die passende Antwort warten. false = keine Antwort / nicht gesendet.
 // na = das Geraet antwortet "gibt es nicht".
 bool xfer(uint32_t tx_id, const uint8_t *p, uint8_t n, uint32_t ok, uint32_t nak, uint8_t mlen, int idx3, uint8_t out[8],
           uint8_t *olen, bool *na, int tries = 3, uint32_t to_ms = 150) {
   for (int t = 0; t < tries && !s_stop; t++) {
+    beat();
+    xSemaphoreTake(s_sem, 0);
     {
       Lock l;
       s_pend = Pend();
@@ -164,7 +191,6 @@ bool xfer(uint32_t tx_id, const uint8_t *p, uint8_t n, uint32_t ok, uint32_t nak
       s_pend.idx3 = (int16_t)idx3;
       s_pend.active = true;
     }
-    xSemaphoreTake(s_sem, 0);
     CanFrame f;
     f.ext = true;
     f.id = tx_id;
@@ -233,7 +259,7 @@ bool get_string(uint32_t addr, uint16_t sid, std::string &out) {
   std::string s;
   for (uint8_t seq = 0; seq < 16 && !s_stop; seq++) {
     uint8_t rq[4] = {0x30, (uint8_t)(sid & 0xFF), (uint8_t)(sid >> 8), seq}, d[8], n = 0;
-    if (!prop(addr, rq, 4, d, &n)) return seq > 0 ? (out = clean(s), true) : false;
+    if (!prop(addr, rq, 4, d, &n)) return false;   // auch mittendrin: ein abgeschnittener Text ist kein Erfolg
     bool end = n < 8;
     for (int i = 4; i < n; i++) {
       if (!d[i]) {
@@ -274,12 +300,13 @@ void save_slots() {
 }
 
 // Monitoring-Reiter eines Geraets einlesen (mehrere hundert Anfragen, je nach Geraet einige Sekunden).
-bool discover(uint32_t addr) {
+bool discover(uint32_t addr, bool accept_gaps) {
   const uint32_t G_RQ = (0x19u << 24) | addr, G_OK = (0x09u << 24) | addr, G_NA = (0x11u << 24) | addr;
   const uint32_t hi = addr | 0x800000;
   const uint32_t P_RQ = (0x18u << 24) | hi, P_OK = (0x08u << 24) | hi, P_NA = (0x10u << 24) | hi;
   uint8_t d[8], n = 0;
   bool na = false;
+  bool gaps = false;   // eine Antwort blieb aus (nicht: "gibt es nicht") -> spaeter nochmal einlesen
   std::map<uint16_t, std::string> strs;   // Texte wiederholen sich (Einheiten) – je Geraet nur einmal holen
   auto text = [&](uint16_t sid, std::string &out) {
     auto it = strs.find(sid);
@@ -287,7 +314,10 @@ bool discover(uint32_t addr) {
       out = it->second;
       return true;
     }
-    if (!get_string(addr, sid, out)) return false;
+    if (!get_string(addr, sid, out)) {
+      gaps = true;
+      return false;
+    }
     if (strs.size() < 96) strs[sid] = out;
     return true;
   };
@@ -307,16 +337,24 @@ bool discover(uint32_t addr) {
   std::vector<Field> fields;
   for (int g = 0; g < groups && !s_stop && (int)fields.size() < MAX_FIELDS; g++) {
     uint8_t rq[4] = {0x07, (uint8_t)g, 0, 0};
-    if (!xfer(G_RQ, rq, 3, G_OK, G_NA, 2, -1, d, &n, &na) || na || n < 8) continue;
+    if (!xfer(G_RQ, rq, 3, G_OK, G_NA, 2, -1, d, &n, &na)) {
+      gaps = true;
+      continue;
+    }
+    if (na || n < 8) continue;
     float cf = f32(d + 4);
-    if (isnan(cf) || cf < 1 || cf > 64) continue;   // manche Geraete melden unsinnige Zahlen (Quelle: PROTOCOL.md §5)
+    if (isnan(cf) || cf < 1 || cf > 256) continue;   // manche Geraete melden unsinnige Zahlen (Quelle: PROTOCOL.md §5)
     int cnt = (int)cf;
     std::string gname;
     rq[0] = 0x28;
     if (xfer(G_RQ, rq, 3, G_OK, G_NA, 2, -1, d, &n, &na) && !na && n >= 6) text((uint16_t)(d[4] | (d[5] << 8)), gname);
     for (int i = 0; i < cnt && !s_stop && (int)fields.size() < MAX_FIELDS; i++) {
       uint8_t rf[4] = {0x03, (uint8_t)g, 0, (uint8_t)i};
-      if (!xfer(G_RQ, rf, 4, G_OK, G_NA, 2, i, d, &n, &na) || na || n < 6) continue;
+      if (!xfer(G_RQ, rf, 4, G_OK, G_NA, 2, i, d, &n, &na)) {
+        gaps = true;
+        continue;
+      }
+      if (na || n < 6) continue;
       uint16_t fid = d[4] | (d[5] << 8);
       if (fid > 254) continue;
       bool dup = false;
@@ -332,7 +370,11 @@ bool discover(uint32_t addr) {
   for (auto &f : fields) {
     if (s_stop) return false;
     uint8_t rq[3] = {0x02, f.id, 0};
-    if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na) || na || n < 5) continue;
+    if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na)) {
+      gaps = true;
+      continue;
+    }
+    if (na || n < 5) continue;
     f.viz = d[4];
     if (f.viz != VIZ_FLOAT && f.viz != VIZ_GRAY && f.viz != VIZ_LIST && f.viz != VIZ_CHECK && f.viz != VIZ_TIME) continue;
     rq[0] = 0x28;
@@ -354,6 +396,7 @@ bool discover(uint32_t addr) {
     }
     keep.push_back(f);
   }
+  if (gaps && !accept_gaps) return false;   // unvollstaendig: nichts uebernehmen, der Task versucht es nochmal
   Lock l;
   Dev *dv = find(addr);
   if (!dv) return false;
@@ -427,7 +470,6 @@ void poll_field(uint32_t addr, uint8_t fid) {
 }
 
 void task(void *) {
-  uint32_t hb = 0;
   while (!s_stop) {
     const uint32_t cycle = millis();
     bool tx;
@@ -436,25 +478,11 @@ void task(void *) {
       tx = s_cfg.tx;
     }
     CanStatus cs = can_status();
-    if (!tx || !cs.running) {
+    CanConfig cc = can_config();
+    if (!tx || !cs.running || cc.bitrate != 250000 || cc.listen_only || can_forced()) {   // dann nichts senden
       vTaskDelay(pdMS_TO_TICKS(500));
       continue;
     }
-    auto beat = [&]() {   // Lebenszeichen nur, wenn kein anderer Master am Bus ist
-      if (millis() - hb < 1000) return;
-      hb = millis();
-      bool other;
-      {
-        Lock l;
-        other = s_master_seen && millis() - s_master_ms < MASTER_MS;
-      }
-      if (other) return;
-      CanFrame f;
-      f.ext = true;
-      f.id = (0x05u << 24) | s_own;
-      f.len = 0;
-      can_send(f);
-    };
     beat();
     // 1) neue Geraete einlesen
     uint32_t todo = 0;
@@ -468,7 +496,13 @@ void task(void *) {
       s_busy_addr = todo;
     }
     if (todo) {
-      bool ok = discover(todo);
+      bool last = false;   // dritter Versuch: auch ein lueckenhaftes Ergebnis nehmen
+      {
+        Lock l;
+        Dev *d = find(todo);
+        last = d && d->tries >= 2;
+      }
+      bool ok = discover(todo, last);
       {
         Lock l;
         s_busy_addr = 0;
@@ -476,6 +510,7 @@ void task(void *) {
           if (!ok) {
             d->stage = 2;
             d->retry = millis() + 30000;
+            if (d->tries < 255) d->tries++;
           }
       }
       save_slots();
@@ -521,6 +556,10 @@ std::vector<SatPoint> mb_points() {
   std::vector<SatPoint> r;
   Lock l;
   if (!s_cfg.on) return r;
+  size_t cnt = 0;
+  for (auto &d : s_dev)
+    if (d.stage == 1) cnt += d.f.size();
+  r.reserve(cnt);
   for (auto &d : s_dev) {
     if (d.stage != 1) continue;
     std::string dn = d.name;
@@ -569,21 +608,26 @@ uint32_t mb_version() { return s_ver; }
 const PtExt MB_EXT = {MBUS_SAT_ID, "Mastervolt MasterBus (CAN)", mb_points, mb_version, nullptr};
 
 void apply() {
-  bool on;
+  bool on, tx;
   {
     Lock l;
     on = s_cfg.on;
+    tx = s_cfg.on && s_cfg.tx;
   }
   if (on) {
     if (!s_sem) s_sem = xSemaphoreCreateBinary();
     if (!s_sub) s_sub = can_subscribe(0, 0, on_frame);   // alles; on_frame nimmt nur 29-Bit-Rahmen
-    if (!s_task && s_sem) {
+  }
+  if (tx && s_sem) {   // der Task laeuft nur, solange das Panel abfragen soll – Mitzaehlen der Geraete braucht ihn nicht
+    if (!s_task) {
       s_stop = false;
       if (xTaskCreate(task, "masterbus", 5120, nullptr, 3, &s_task) != pdPASS) s_task = nullptr;
     }
   } else {
     s_stop = true;
     for (int i = 0; i < 40 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(50));
+  }
+  if (!on) {
     if (s_sub) {
       can_unsubscribe(s_sub);
       s_sub = 0;
@@ -616,6 +660,7 @@ void masterbus_begin() {
     s_own = ((uint32_t)OWN_CLASS << 18) | low;
     p.end();
   }
+  if (!s_own) s_own = ((uint32_t)OWN_CLASS << 18) | (esp_random() & 0x3FFFF) | 1;   // Einstellungsspeicher nicht lesbar
   pt_ext_add(&MB_EXT);
   apply();
 }
@@ -658,8 +703,11 @@ std::string masterbus_status() {
   CanStatus cs = can_status();
   if (!cs.running) return tr("CAN-Bus läuft nicht");
   if (can_config().bitrate != 250000) return tr("MasterBus braucht 250 kbit/s");
+  if (c.tx && (can_config().listen_only || can_forced())) return tr("CAN-Bus steht auf „nur mithören“ – das Panel kann nicht abfragen");
   int nd = masterbus_devices();
-  if (!nd) return tr("Noch kein Gerät gehört");
+  if (!nd)
+    return c.tx ? tr("Noch kein Gerät gehört")
+                : tr("Noch kein Gerät gehört – ohne Mastervolt-Bedienpanel am Bus „Geräte abfragen“ einschalten");
   char b[96];
   if (!c.tx) {
     snprintf(b, sizeof(b), tr("%d Geräte gehört – zum Lesen der Werte „Geräte abfragen“ einschalten"), nd);
@@ -696,6 +744,7 @@ void masterbus_debug(const char *arg) {
              s_master_seen && millis() - s_master_ms < MASTER_MS ? "ja" : "nein (Panel sendet das Lebenszeichen)");
   log_printf("  Anfragen %lu, ohne Antwort %lu, nicht gesendet %lu, Nummern vergeben %u von %d\n", (unsigned long)s_req,
              (unsigned long)s_tmo, (unsigned long)s_txfail, (unsigned)s_slots.size(), MAX_SLOTS);
+  if (s_task) log_printf("  Task laeuft, Stack-Reserve %u Byte\n", (unsigned)uxTaskGetStackHighWaterMark(s_task));
   for (auto &d : s_dev) {
     log_printf("  %06lX Typ %02X \"%s\": %s, %s, %u Werte\n", (unsigned long)d.addr, d.type, d.name.c_str(),
                alive(d) ? "meldet sich" : "stumm",

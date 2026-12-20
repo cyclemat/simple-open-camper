@@ -56,6 +56,7 @@
 #include "alarm.h"
 #include "weather.h"
 #include "nbus.h"
+#include "masscombi.h"
 #include "cc1101.h"
 #include "meshtastic.h"
 #include "modem.h"
@@ -323,6 +324,7 @@ void setup() {
   mesh_begin();        // Meshtastic-Funkgeraet (Beta) – ab Werk aus
   gps_begin();         // GPS-Empfaenger am Kabel (NEO-6/7/M8) – ab Werk aus
   weather_begin();     // Wetter (Open-Meteo, Internet, Beta) – ab Werk aus
+  masscombi_begin();   // Mastervolt Mass Combi am seriellen Anschluss QRS232 (nur lesen, Beta) – ab Werk aus
   nbus_begin();        // Büttner / Dometic am N-BUS-Kabel (LIN, passiv mitlesen, Beta) – ab Werk aus
   debug_mark("geraete");
   blesens_begin();     // Weitere Bluetooth-Geraete (Govee, Inkbird, Xiaomi, BM2, Junctek, LevelMate) – ab Werk keine

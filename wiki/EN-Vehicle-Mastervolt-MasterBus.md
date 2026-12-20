@@ -26,8 +26,8 @@ Each value becomes a tile: numbers as a value, states as on/off, selections (e.g
 **Read only.** The panel does not change any device settings and does not switch anything – that would touch charge
 limits and protective functions and is deliberately not built in.
 
-**Not included:** devices without MasterBus (older Mass devices with their own serial port) and pure
-CZone / NMEA 2000 devices.
+**Not included:** pure CZone / NMEA 2000 devices. Older Mass Combi units without MasterBus: see
+[Mastervolt Mass Combi (serial)](EN-Vehicle-Mastervolt-Mass-Combi).
 
 ## Wiring
 

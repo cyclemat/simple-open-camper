@@ -19,6 +19,7 @@
 #include "gps.h"
 #include "modem.h"
 #include "nbus.h"
+#include "masscombi.h"
 #include "btmod.h"
 #include "lin_heat.h"
 #include "votronic.h"
@@ -877,6 +878,7 @@ std::string mesh_set(const MeshCfg &in) {
     if (gps_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der GPS-Empfänger");
     if (modem_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon das Mobilfunk-Modem");
     if (nbus_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon der N-BUS (Büttner / Dometic)");
+    if (masscombi_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon der Mass Combi (QRS232)");
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) ||
                                  pin_hit(lc.rx, c.tx) || pin_hit(lc.tx, c.tx) || pin_hit(lc.en, c.rx) || pin_hit(lc.en, c.tx)))

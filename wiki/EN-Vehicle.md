@@ -19,6 +19,7 @@
 | [RV-C](EN-Vehicle-RV-C) (RV CAN bus) | CAN bus | beta, untested |
 | [Swift / Sterling](EN-Vehicle-Swift-Sterling) (caravans, Sargent CAN) | CAN bus | beta, untested |
 | [Mastervolt MasterBus](EN-Vehicle-Mastervolt-MasterBus) (chargers, combis, batteries – read only) | CAN bus | beta, untested |
+| [Mastervolt Mass Combi](EN-Vehicle-Mastervolt-Mass-Combi) (older units, serial port – read only) | cable (serial) | beta, untested |
 | [Starlink](EN-Vehicle-Starlink) (local, no cloud) | Wi-Fi | beta, untested |
 | [GPS receiver](EN-Vehicle-GPS) (NEO-6M/7M/M8N, drive-away alarm) | cable (UART) | beta, untested |
 | [Vehicle CAN](EN-Vehicle-CAN) (doors, ignition, engine of the base vehicle, listen only) | CAN bus + SD card | beta, untested |

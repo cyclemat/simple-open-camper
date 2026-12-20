@@ -119,6 +119,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
     - [RV-C](Fahrzeug-RV-C)
     - [Swift / Sterling](Fahrzeug-Swift-Sterling)
     - [Mastervolt MasterBus](Fahrzeug-Mastervolt-MasterBus)
+    - [Mastervolt Mass Combi (seriell)](Fahrzeug-Mastervolt-Mass-Combi)
     - [NMEA 2000 (Boots-Edition)](NMEA2000-Boote)
 - **Akkus (BMS)**
   - [Bedienung und Geräteliste](Akkus)
@@ -168,6 +169,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [RV-C (Wohnmobil-CAN)](Fahrzeug-RV-C)
   - [Swift / Sterling (Sargent-CAN)](Fahrzeug-Swift-Sterling)
   - [Mastervolt MasterBus](Fahrzeug-Mastervolt-MasterBus)
+  - [Mastervolt Mass Combi (seriell)](Fahrzeug-Mastervolt-Mass-Combi)
   - [Starlink](Fahrzeug-Starlink)
   - [GPS-Empfänger](Fahrzeug-GPS)
   - [Fahrzeug-CAN (Türen, Motor)](Fahrzeug-CAN)

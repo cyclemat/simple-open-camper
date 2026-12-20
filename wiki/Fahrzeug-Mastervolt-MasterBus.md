@@ -27,8 +27,8 @@ Jeder Wert wird eine Kachel: Zahlen als Wert, Zustände als An/Aus, Auswahlen (z
 **Nur lesen.** Das Panel ändert keine Einstellungen der Geräte und schaltet nichts – das würde Ladegrenzen und
 Schutzfunktionen berühren und ist bewusst nicht eingebaut.
 
-**Nicht dabei:** Geräte ohne MasterBus (ältere Mass-Geräte mit eigenem seriellen Anschluss) und reine
-CZone-/NMEA-2000-Geräte.
+**Nicht dabei:** reine CZone-/NMEA-2000-Geräte. Ältere Mass Combi ohne MasterBus: siehe
+[Mastervolt Mass Combi (seriell)](Fahrzeug-Mastervolt-Mass-Combi).
 
 ## Anschluss
 

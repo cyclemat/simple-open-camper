@@ -21,6 +21,7 @@
 #include "meshtastic.h"
 #include "modem.h"
 #include "zb_direct.h"
+#include "masscombi.h"
 
 namespace {
 std::recursive_mutex s_mtx;
@@ -230,6 +231,7 @@ std::string nbus_set(const NbusCfg &in) {
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
     if (mesh_uses(c.uart, c.rx, -1)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon Meshtastic");
     if (modem_uses(c.uart, c.rx, -1)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon das Mobilfunk-Modem");
+    if (masscombi_uses(c.uart, c.rx, -1)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon der Mass Combi (QRS232)");
 #if WITH_ZB_DIRECT
     if (zbd_enabled() && (c.uart == (int)ZBD_UART || c.rx == ZBD_RX || c.rx == ZBD_TX))
       return tr("Diese Schnittstelle oder dieser Pin nutzt schon das Zigbee-Modul");
