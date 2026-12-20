@@ -20,6 +20,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   getrennten Pegelwandler anschließen (5 V, Masse = Batterie-Minus). Einstellungen → Sensoren, serieller Befehl
   `masscombi`. Belegt ist das Protokoll nur am Mass Combi 12/2200-100.
 
+**Verbessert**
+- **Weboberfläche: Verbindungssymbole in der Vorschau-Leiste zeigen den echten Zustand** – das WLAN- und das
+  MQTT-Symbol neben der Uhr sind grün, wenn verbunden, rot bei einem Fehler und blass, wenn ausgeschaltet
+  (mit Hinweistext beim Darüberfahren).
+
 ## 0.2.54 – 2026-12-20
 
 **Behoben**
