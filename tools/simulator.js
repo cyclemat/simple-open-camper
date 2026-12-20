@@ -15,7 +15,7 @@ window.SIM_setup = function () {
   const N = (de, en) => EN ? en : de;
   S.info = Object.assign({}, S.info, {fw: SIM_VERSION, lang: LANG, time_valid: true,
     feat: {gxov: true, heatpage: true, levelpage: true, ebpage: true, wxpage: true, weather: true, alpage: true, alarm: true,
-      planpage: true, gps: true, rules: true}});
+      planpage: true, gps: true, rules: true, mqttuser: true}});
 
   const list = S.devices.slice();
   const add = d => { d.ieee = d.ieee || d.key; d.online = d.online !== false; list.push(d); return d.key; };

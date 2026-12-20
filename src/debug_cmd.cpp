@@ -25,6 +25,7 @@
 #include "alarm.h"
 #include "weather.h"
 #include "nbus.h"
+#include "mqtt_user.h"
 #include "cc1101.h"
 #include "ipixel.h"
 #include "meshtastic.h"
@@ -585,6 +586,10 @@ static void run(const char *cmd) {
 #if WITH_WEATHER
   } else if (!strcmp(cmd, "wetter") || !strcmp(cmd, "weather")) {
     log_printf("%s", weather_debug().c_str());
+#endif
+#if WITH_MQTT_USER
+  } else if (!strcmp(cmd, "mqttuser")) {
+    mqtt_user_debug();
 #endif
 #if WITH_NBUS
   } else if (!strcmp(cmd, "nbus")) {

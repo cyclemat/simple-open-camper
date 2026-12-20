@@ -5,6 +5,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.52 – in Arbeit
 
+**Neu**
+- **Eigene MQTT-Topics** *(Beta, noch nicht an echter Hardware getestet)*: Unter Einstellungen → MQTT lassen sich
+  bis zu 16 beliebige Topics eintragen. Jedes wird ein Gerät in der Liste („MQTT-Topics“) und damit **Kachel**: als
+  **Wert** (Zahl oder Text, bei JSON über einen einfachen Pfad wie `DS18B20.Temperature` oder `sensors[0].val`) oder
+  als **Schalter** (Zustands-Topic, Befehls-Topic, Inhalt für an/aus, auf Wunsch retain). Ohne Home Assistant,
+  Zigbee2MQTT oder Discovery – für ESPEasy, Tasmota, eigene Basteleien. Serieller Befehl `mqttuser`.
+- **Regeln mit MQTT** *(Beta)*: neuer Auslöser „MQTT-Topic … meldet“ (löst bei jeder Nachricht aus, auf Wunsch nur
+  bei einem bestimmten Inhalt) und neue Aktion „MQTT senden an … Inhalt …“ (mit `{Name einer Kachel}` als
+  Platzhalter, auf Wunsch retain). Die Werte der eigenen Topics sind auch ohne Kachel in Bedingungen nutzbar.
+
 **Behoben**
 - **Online-Update der Panel-Firmware fehlte in 0.2.51**: Der Abschnitt „Panel-Firmware“ (Einstellungen → Info) mit dem
   Knopf „Aus dem Internet aktualisieren“ war wegen eines Fehlers im Bau-Skript in keiner veröffentlichten Firmware
@@ -25,6 +35,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   erhalten). Der Fortschritt steht jetzt auch im seriellen Protokoll; `h2upd status` zeigt den Stand, ohne ein Update
   zu starten.
 - Wiki Zigbee: Hinweis, das Funkmodul nach dem Aufspielen per USB einmal neu zu starten.
+- **Speicher (P4)**: Die Puffer der beiden MQTT-Verbindungen (Broker 6 KB, Cerbo GX 1,5 KB) liegen jetzt im PSRAM
+  statt im internen Speicher *(am Gerät noch nicht nachgemessen)*. Nachrichten der eigenen MQTT-Topics und deren
+  JSON-Auswertung laufen ebenfalls über PSRAM.
+- Editor: Text-Werte von MQTT-Geräten erscheinen in der Vorschau als Wert der Kachel (wie am Panel).
 
 ## 0.2.51 – 2026-12-19
 

@@ -49,6 +49,7 @@ the end press **Save** (top right in the editor) – only then does the panel ta
 |---|---|---|
 | **Button** … **key** 1–6 **short / double / long** | a Zigbee button is pressed | Tuya TS0044, key 1 short |
 | **Zigbee** … **reports** … **equal** … | a Zigbee device reports a new value; "equal" empty = any value | motion sensor `occupancy` = `true`, door contact `contact` = `false` |
+| **MQTT topic** … **reports** … **equals** … | a message arrives on a [custom MQTT topic](EN-MQTT#custom-mqtt-topics) – even with an unchanged value; "equals" empty = every message *(beta)* | push button on an ESP, `action` = `single` |
 | **Device** … **changes** | a tile is switched on/off or has a new value (only devices with a tile) | house battery, gas bottle, light |
 | **daily at** hh:mm | the time of day is reached | 07:30 light on |
 | **every** n seconds/minutes | a timer runs out | check every 5 minutes |
@@ -84,6 +85,7 @@ the end press **Save** (top right in the editor) – only then does the panel ta
 | **Rule** … on / off / toggle | enable or disable another rule |
 | **Message on the panel** | notice on the screen |
 | **Notify phone** (title, text, priority) | push notification via ntfy – see below |
+| **MQTT send to** … **content** … (keep) | writes to a topic of the MQTT broker, `{name of a tile}` is replaced – see [Custom MQTT topics](EN-MQTT#custom-mqtt-topics) *(beta)* |
 | **Meshtastic message to** … (text) | message over the LoRa mesh, no internet – see [Meshtastic](EN-Meshtastic) *(beta)* |
 | **Play sound** (gong / beep / alarm or announcement) | P4 with speaker only, see [Sound & music](EN-Sound-and-Music) |
 | **Music** play / pause / resume / volume | P4 with speaker only |

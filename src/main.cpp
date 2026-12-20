@@ -28,6 +28,7 @@
 #include "bms.h"
 #include "panelsat.h"
 #include "mqtt_disco.h"
+#include "mqtt_user.h"
 #include "ha_link.h"
 #include "mopeka.h"
 #include "truma_cpplus.h"
@@ -266,6 +267,7 @@ void setup() {
   panelsat_begin();    // Satelliten (MQTT/UDP/Bluetooth) – vor z2m und Bluetooth-Scan, die hineinliefern
   debug_mark(SOC_VICTRON_EDITION ? "module" : "satelliten");
   mqd_begin();
+  mqtt_user_begin();   // eigene MQTT-Topics (Beta) – ab Werk keine; vor z2m_begin, damit sie beim Verbinden abonniert werden
   ha_link_begin();      // Home Assistant (WebSocket /api/ha), ab Werk aus         // MQTT-Discovery (ESPHome …): Einstellungen vor dem ersten Verbinden
   z2m_begin();         // vor der Oberflaeche, damit das Geraetemodell existiert
   debug_mark("mqtt");
@@ -342,6 +344,7 @@ void loop() {
   rules_loop();
   alarm_loop();       // Alarmanlage: Melder, Verlassen/Betreten, Sirenen (nur wenn eingerichtet)
   pswitch_loop();     // Schalter am Kabel: Zustaende verzoegert speichern
+  mqtt_user_loop();   // eigene MQTT-Topics: empfangene Nachrichten auswerten (nur wenn welche warten)
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)
   n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)
   modem_loop();       // Mobilfunk: Weg ins Internet waehlen (nur wenn eingeschaltet)

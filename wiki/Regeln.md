@@ -48,6 +48,7 @@ unten. Am Ende **Speichern** (oben rechts im Editor) – erst dann übernimmt da
 |---|---|---|
 | **Taster** … **Taste** 1–6 **kurz / doppelt / lang** | ein Zigbee-Taster gedrückt wird | Tuya TS0044, Taste 1 kurz |
 | **Zigbee** … **meldet** … **gleich** … | ein Zigbee-Gerät einen neuen Wert meldet; „gleich“ leer = jeder Wert | Bewegungsmelder `occupancy` = `true`, Türkontakt `contact` = `false` |
+| **MQTT-Topic** … **meldet** … **gleich** … | auf einem [eigenen MQTT-Topic](MQTT#eigene-mqtt-topics) eine Nachricht ankommt – auch bei gleichem Wert; „gleich“ leer = jede Nachricht *(Beta)* | Taster an einem ESP, `action` = `single` |
 | **Gerät** … **ändert sich** | eine Kachel ein-/ausgeschaltet wird oder einen neuen Wert hat (nur Geräte mit Kachel) | Bordbatterie, Gasflasche, Licht |
 | **täglich um** hh:mm | die Uhrzeit erreicht ist | 07:30 Licht an |
 | **alle** n Sekunden/Minuten | ein Zeitgeber abläuft | alle 5 Minuten prüfen |
@@ -83,6 +84,7 @@ unten. Am Ende **Speichern** (oben rechts im Editor) – erst dann übernimmt da
 | **Regel** … ein / aus / umschalten | eine andere Regel aktivieren oder stilllegen |
 | **Meldung auf dem Panel** | Hinweis auf dem Bildschirm |
 | **Nachricht aufs Handy** (Titel, Text, Wichtigkeit) | Push-Nachricht über ntfy – siehe unten |
+| **MQTT senden an** … **Inhalt** … (merken) | schreibt auf ein Topic des MQTT-Brokers, `{Name einer Kachel}` wird ersetzt – siehe [Eigene MQTT-Topics](MQTT#eigene-mqtt-topics) *(Beta)* |
 | **Meshtastic-Nachricht an** … (Text) | Nachricht übers LoRa-Mesh, ohne Internet – siehe [Meshtastic](Meshtastic) *(Beta)* |
 | **Ton abspielen** (Gong / Piep / Alarm oder Ansage) | nur P4 mit Lautsprecher, siehe [Ton & Musik](Ton-und-Musik) |
 | **Musik** abspielen / Pause / weiter / Lautstärke | nur P4 mit Lautsprecher |

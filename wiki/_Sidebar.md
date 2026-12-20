@@ -22,6 +22,7 @@
   - [Meshtastic (LoRa)](Meshtastic)
 - **MQTT**
   - [Bedienung: Broker](MQTT)
+  - [Eigene MQTT-Topics](MQTT#eigene-mqtt-topics)
   - [ESPHome, Tasmota & Co.](ESPHome-Tasmota)
   - [WLED](WLED)
 - **Anzeige**

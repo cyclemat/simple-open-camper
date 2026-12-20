@@ -59,6 +59,7 @@
 #include "cbe.h"           // E-Block CBE DS-300 (nur P4)
 #include "wsens.h"         // Sensoren am Kabel (Treiber wie am Satelliten)
 #include "pswitch.h"       // Schalter am Kabel (Relais, Dimmer, Farblicht am Panel)
+#include "mqtt_user.h"     // eigene MQTT-Topics
 #include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
 #include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
 #include "blesens.h"       // Weitere Bluetooth-Geraete
@@ -371,6 +372,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["cbe"] = (bool)WITH_CBE;
   d["feat"]["wsens"] = (bool)WITH_WSENS;
   d["feat"]["pswitch"] = (bool)WITH_PSWITCH;
+  d["feat"]["mqttuser"] = (bool)WITH_MQTT_USER;
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
 #endif
@@ -3228,6 +3230,36 @@ static esp_err_t h_ws_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_MQTT_USER
+// Eigene MQTT-Topics: GET Eintraege + aktuelle Werte; POST {"items":[…]} speichert,
+// POST {"pub":{"topic","payload","retain"}} schreibt einmal auf ein Topic (zum Ausprobieren)
+static esp_err_t h_mqu_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  mqtt_user_json(d.to<JsonObject>());
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_mqu_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 12288, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (d["pub"].is<JsonObjectConst>()) {
+    std::string err;
+    if (!mqtt_user_publish(d["pub"]["topic"] | "", d["pub"]["payload"] | "", d["pub"]["retain"] | false, &err))
+      return send_err(req, "400 Bad Request", err);
+    return send_ok(req);
+  }
+  std::string err = mqtt_user_set(d.as<JsonObjectConst>());
+  if (!err.empty()) return send_err(req, "400 Bad Request", tr(err.c_str()));
+  return send_ok(req);
+}
+#endif
+
 #if WITH_PSWITCH
 // Schalter am Kabel: GET Einstellungen, Zustaende und freie Pins des Boards; POST {switches,sr} speichert,
 // {"act":{"idx":n,"on":bool}} bzw. {"act":{"idx":n,"bri":0..100}} schaltet zum Ausprobieren
@@ -4946,6 +4978,10 @@ void web_start() {
 #if WITH_WSENS
   reg("/api/wsens", HTTP_GET, h_ws_get);
   reg("/api/wsens", HTTP_POST, h_ws_post);
+#endif
+#if WITH_MQTT_USER
+  reg("/api/mqttuser", HTTP_GET, h_mqu_get);
+  reg("/api/mqttuser", HTTP_POST, h_mqu_post);
 #endif
 #if WITH_PSWITCH
   reg("/api/pswitch", HTTP_GET, h_psw_get);

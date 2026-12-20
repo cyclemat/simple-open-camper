@@ -11,6 +11,7 @@
 #include "truma_inetx.h"   // Ambiente-Licht der Truma Aventa
 #include "panelsat.h"
 #include "mqtt_disco.h"
+#include "mqtt_user.h"
 #include "layout.h"
 #include <LittleFS.h>
 
@@ -205,6 +206,8 @@ static void handle_avail(int di, const char *payload, size_t len) {
 }
 
 static void handle_message(const std::string &topic, char *payload, size_t len) {
+  mqu_handle(topic, payload, len);   // eigene MQTT-Topics: kopiert nur (PSRAM), ausgewertet wird in loop(); kein return –
+                                     // dasselbe Topic darf auch ein Zigbee-/Shelly-/Discovery-Topic sein
   const std::string b = s_base + "/bridge/";
   if (topic.compare(0, b.size(), b) == 0) {
     std::string sub = topic.substr(b.size());
@@ -458,7 +461,15 @@ static void start_client() {
 #endif
   cfg.task.priority = 5;
 
+#if BOARD_P4
+  // P4: Ein-/Ausgangspuffer (4096 + 2048 B) und Client-Struktur ins PSRAM statt in den knappen internen RAM.
+  // Der Task-Stack entsteht erst bei esp_mqtt_client_start und bleibt intern. Am S3 ist das ohnehin so (Grenze 16).
+  heap_caps_malloc_extmem_enable(16);
+#endif
   s_client = esp_mqtt_client_init(&cfg);
+#if BOARD_P4
+  heap_caps_malloc_extmem_enable(APP_EXTMEM_MIN);
+#endif
   if (!s_client) {
     snprintf(s_status, sizeof(s_status), "MQTT-Client konnte nicht starten");
     return;
@@ -775,7 +786,7 @@ static void sync_device_topics(bool force) {
   {
     Lock l;
     for (auto &t : s_subscribed)
-      if (s_topic_idx.count(t) && !want.count(t) && !mqd_wants_topic(t)) drop.push_back(t);   // Sensoren: mqtt_disco
+      if (s_topic_idx.count(t) && !want.count(t) && !mqd_wants_topic(t) && !mqu_wants_topic(t)) drop.push_back(t);   // Sensoren: mqtt_disco
   }
   for (auto &t : drop) unsubscribe(t);
   heap_caps_malloc_extmem_enable(16);   // Topic-Listen in den PSRAM
@@ -820,6 +831,7 @@ static void resubscribe_all() {
   for (auto &t : wled_topics()) topics.push_back(t);
   for (auto &t : panelsat_topics()) topics.push_back(t);
   for (auto &t : mqd_topics()) topics.push_back(t);
+  for (auto &t : mqu_topics()) topics.push_back(t);   // eigene MQTT-Topics (mqtt_user.cpp)
   subscribe_many(topics);
   shelly_on_connect();
   wled_on_connect();
@@ -899,6 +911,7 @@ static void worker(void *) {
     // MQTT-Discovery: Zustands-Topics neu entdeckter Geraete abonnieren
     if (s_connected) {
       std::vector<std::string> nt = mqd_take_new_topics();
+      for (auto &t : mqu_take_new_topics()) nt.push_back(t);   // eigene MQTT-Topics nach einer Aenderung
       if (!nt.empty()) subscribe_many(nt);
       mqd_after_subscribe();   // Zustand neu entdeckter Geraete abfragen
     }

@@ -9,6 +9,7 @@
 //             {"k":"tile","key":"…"}                                 Kachel aendert sich (an/aus, Pegel, Wert)
 //             {"k":"time","at":"07:30"}                              taeglich um
 //             {"k":"every","s":300}                                  alle n Sekunden
+//             {"k":"mqtt","key":"satio:MQTT-Topics/analog1","eq":"x"}  eigenes MQTT-Topic meldet (eq optional; mqtt_user.h)
 //             {"k":"start"} ],                                       nach dem Start des Panels
 //    "cond": Ausdruck oder null,
 //    "act":[  {"k":"zb","dev":"0x…","p":"state","v":"TOGGLE"}       Zigbee-Wert setzen
@@ -19,6 +20,8 @@
 //             {"k":"wait","s":120}                                   warten (neuer Ausloeser startet die Regel neu)
 //             {"k":"msg","text":"…"}                                 Hinweis auf dem Panel
 //             {"k":"push","title":"…","text":"…","prio":1..5}        Nachricht aufs Handy (ntfy, nur WITH_NOTIFY)
+//             {"k":"mesh","text":"…","to":"…"}                       Meshtastic-Nachricht
+//             {"k":"mqtt","topic":"…","payload":"…","retain":false}  auf ein MQTT-Topic schreiben (mqtt_user.h)
 //             In "text"/"title" wird {Kachelname} durch den aktuellen Wert der Kachel ersetzt.
 //             {"k":"sound","tone":0|1|2} | {"k":"sound","file":"…"}  Hinweiston (Gong/Piep/Alarm) bzw. Ansage aus /sounds
 //             {"k":"music","do":"play|pause|toggle|stop|next|prev"} | {"k":"music","vol":40} ]}   Musik (nur P4)
@@ -40,6 +43,8 @@ void rules_begin();
 void rules_loop();   // aus loop() des Panels (gleicher Task wie die Oberflaeche)
 // Zigbee-Meldung (aus zb_direct, beliebiger Task): Werte als JSON-Objekt {"name":wert,…}
 void rules_zb_event(const std::string &ieee, const std::string &json_values);
+// Eigenes MQTT-Topic hat gemeldet (aus mqtt_user_loop, also im Task von rules_loop): key = Punkt-Schluessel
+void rules_mqtt_event(const std::string &key, const std::string &value);
 
 // Fuer Webserver (/api/rules) und Panel-Einstellungen
 void rules_json(JsonObject out);             // Regeln, Arbeitsbereich, Zustand, Geraete/Kacheln zur Auswahl

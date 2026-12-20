@@ -14,6 +14,9 @@
 #include "freertos/semphr.h"
 #include "net.h"
 #include "i18n/i18n.h"
+#if defined(BOARD_P4) && BOARD_P4
+#include "app_config.h"   // APP_EXTMEM_MIN
+#endif
 
 // ---------------------------------------------------------------- Venus OS MQTT
 // Werte:     N/<Portal-ID>/<Dienst>/<Instanz>/<Pfad>   Inhalt {"value": <Zahl|Text|null>}
@@ -661,7 +664,13 @@ static void start_client() {
   cfg.buffer.out_size = 512;
   cfg.task.stack_size = CERBO_MQTT_STACK;
   cfg.task.priority = 4;
+#if defined(BOARD_P4) && BOARD_P4
+  heap_caps_malloc_extmem_enable(16);   // P4: Puffer (1024 + 512 B) und Client-Struktur ins PSRAM, Stack entsteht erst beim Start
+#endif
   s_client = esp_mqtt_client_init(&cfg);
+#if defined(BOARD_P4) && BOARD_P4
+  heap_caps_malloc_extmem_enable(APP_EXTMEM_MIN);
+#endif
   if (!s_client) {
     set_status(tr("MQTT-Client konnte nicht starten"));
     s_retry_ms = millis() | 1;

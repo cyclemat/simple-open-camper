@@ -24,6 +24,7 @@
 #include "notify.h"
 #include "meshtastic.h"
 #include "ipixel.h"
+#include "mqtt_user.h"
 #include "gps.h"
 #include "i18n/i18n.h"
 
@@ -420,6 +421,12 @@ void run_steps(int i) {
     } else if (k == "mesh") {   // Textnachricht ins Meshtastic-Netz (Ziel leer = eingestelltes Standard-Ziel)
       std::string err;
       if (!mesh_send(fill_vals(a["text"] | ""), a["to"] | "", a["ch"] | -1, &err)) trace("  Meshtastic-Nachricht nicht gesendet: " + err);
+    } else if (k == "mqtt") {   // auf ein MQTT-Topic schreiben (Inhalt mit Platzhaltern); wartet nie
+      std::string err;
+      if (!mqtt_user_publish(a["topic"] | "", fill_vals(a["payload"] | ""), a["retain"] | false, &err)) {
+        trace("  MQTT nicht gesendet: " + err);
+        s.err = err;
+      }
 #if WITH_IPIXEL
     } else if (k == "ipixel") {   // iPixel-LED-Anzeige: Lauftext (mit Platzhaltern), Datei von der SD-Karte, an/aus …
       std::string to = a["to"] | "*", d = a["do"] | "text", err;
@@ -534,6 +541,40 @@ void rules_zb_event(const std::string &ieee, const std::string &json_values) {
   xSemaphoreGive(s_qmx);
 }
 
+// Ausloeser "MQTT-Topic meldet": kommt aus mqtt_user_loop() (Hauptschleife, derselbe Task wie rules_loop) – darum
+// ohne Warteschlange. Loest bei jeder Nachricht aus, auch wenn sich der Wert nicht aendert (Taster).
+void rules_mqtt_event(const std::string &key, const std::string &value) {
+  if (!s_mx) return;
+  Lock l;
+  JsonArrayConst rs = rules_c();
+  if (s_st.size() != rs.size()) return;   // gleicht rules_loop beim naechsten Durchlauf ab
+  bool traced = false;
+  for (size_t i = 0; i < rs.size(); i++)
+    for (JsonVariantConst t : rs[i]["trig"].as<JsonArrayConst>()) {
+      if (strcmp(t["k"] | "", "mqtt") || key != (const char *)(t["key"] | "")) continue;
+      if (!traced) trace("MQTT " + key + " " + value);
+      traced = true;
+      if (!t["eq"].isNull()) {   // nur bei diesem Wert
+        Val a;
+        a.ok = true;
+        a.s = value;
+        std::string num = value;
+        for (auto &c : num)
+          if (c == ',') c = '.';
+        char *end = nullptr;
+        double n = strtod(num.c_str(), &end);
+        if (end != num.c_str() && !*end) {
+          a.num = true;
+          a.n = n;
+        }
+        Val b = from_json_text(json_value(t["eq"]));
+        if (!compare(a, "=", b)) continue;
+      }
+      fire(i);
+      break;
+    }
+}
+
 void rules_loop() {
   if (!s_mx) return;
   Lock l;
@@ -576,6 +617,9 @@ void rules_loop() {
         TileModel m;
         s_tiles.push_back({v.key, ui_tile_model(v.key, m) ? m.name : v.name});
       }
+    for (auto &v : mqtt_user_keys())   // eigene MQTT-Topics: ebenfalls ohne Kachel waehlbar
+      if (std::find_if(s_tiles.begin(), s_tiles.end(), [&](const std::pair<std::string, std::string> &x) { return x.first == v.first; }) == s_tiles.end())
+        s_tiles.push_back(v);
   }
   bool start_now = !s_started && now - s_boot_ms > 10000;   // nach dem Start: Kacheln und Werte sind dann da
   int mins = now_minutes();
@@ -731,6 +775,7 @@ void rules_run(int i) {
 void rules_begin() {}
 void rules_loop() {}
 void rules_zb_event(const std::string &, const std::string &) {}
+void rules_mqtt_event(const std::string &, const std::string &) {}
 void rules_json(JsonObject out) { out["enabled"] = false; }
 std::string rules_save(const char *, size_t) { return "Regeln sind in dieser Firmware nicht eingebaut"; }
 int rules_count() { return 0; }
