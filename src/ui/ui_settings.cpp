@@ -133,6 +133,7 @@ static lv_obj_t *button_row() {
   lv_obj_set_size(row, lv_pct(100), LV_SIZE_CONTENT);
   lv_obj_set_style_pad_ver(row, 6, 0);
   lv_obj_set_style_pad_column(row, 12, 0);
+  lv_obj_set_style_pad_row(row, 8, 0);   // wirkt nur, wenn die Zeile umbricht
   lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW_WRAP);
   return row;
 }
@@ -1260,7 +1261,7 @@ static void mop_found_cb(lv_event_t *e) {
   bool gas = f.model & 0x100 || (f.model != 0x04 && f.model != 0x05 && f.model != 0x0A && f.model != 0x0B && f.model != 0x12);
   InputOptions o;
   o.title = gas ? "Name der Gasflasche" : "Name des Tanks";
-  o.hint = tr("Mopeka ") + f.model_text + ", " + f.mac + tr(". Den Flaschentyp wählst du danach in der Detailansicht.");
+  o.hint = mopeka_source_text(f.model_text) + ", " + f.mac + tr(". Den Flaschentyp wählst du danach in der Detailansicht.");
   o.initial = (gas ? tr("Gasflasche ") : tr("Tank ")) + std::to_string(ui_gas_list().size() + 1);
   o.max_len = 32;
   o.on_ok = [f](const std::string &name, bool) {
@@ -1276,14 +1277,17 @@ static void mop_found_cb(lv_event_t *e) {
   ui_input_open(o);
 }
 
-static void mop_scan_cb(lv_event_t *) {
+// Suche starten; Nutzdaten = Suchdauer in Minuten (3 / 10 / 30). Selten sendende Sensoren brauchen laenger.
+static void mop_scan_cb(lv_event_t *e) {
   if (mopeka_list().size() >= MOPEKA_MAX_SENSORS) {
-    ui_toast("Es sind schon vier Mopeka-Sensoren eingerichtet.");
+    ui_toast("Es sind schon vier Sensoren eingerichtet.");
     return;
   }
-  mopeka_discovery_start();
+  int min = (int)(intptr_t)lv_event_get_user_data(e);
+  mopeka_discovery_start(min > 0 ? min : 3);
   ui_toast("Suche läuft. Am Sensor kurz die Sync-Taste drücken, dann ist er leicht zu erkennen.");
 }
+static void mop_stop_cb(lv_event_t *) { mopeka_discovery_stop(); }
 
 static std::vector<lv_obj_t *> s_mop_vals;
 static uint32_t s_mop_sig = 0;
@@ -1298,7 +1302,7 @@ static std::string mop_value(const MopekaInfo &m) {
 
 // Aufbau der Mopeka-Liste: aendert er sich, wird die Seite neu gebaut, sonst nur die Werte erneuert
 static uint32_t mop_structure_sig() {
-  uint32_t h = mopeka_discovery_running() ? 7 : 3;
+  uint32_t h = 3 + (mopeka_discovery_left_s() + 59) / 60 * 7;   // Restminuten: Ueberschrift zaehlt mit herunter
   for (auto &m : mopeka_list()) {
     for (char c : m.mac) h = h * 31 + c;
     for (char c : m.name) h = h * 31 + c;
@@ -1313,16 +1317,17 @@ static uint32_t mop_structure_sig() {
 static void build_mopeka(const Layout &lay) {
   s_mop_vals.clear();
   s_mop_sig = mop_structure_sig();
-  subheading("Mopeka");
+  subheading("Gas- und Tanksensoren");
   lv_obj_t *h = ui_label(s_content,
-                         "Pro Check, Pro Plus, Pro Universal, H2O, TD40 und die älteren Standard-Sensoren. Sie senden ihre "
-                         "Werte laufend – das Panel hört nur mit, die Mopeka-App bleibt nutzbar.",
+                         "Mopeka (Pro Check, Pro Plus, Pro Universal, H2O, TD40, ältere Standard-Sensoren), Senso4s, Gasolina, "
+                         "SkyRC PTS01 und Rotarex DIMES (Beta). Sie senden ihre Werte laufend – das Panel hört nur mit, die "
+                         "Hersteller-App bleibt nutzbar.",
                          F_SMALL, C_TEXT2);
   lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(h, lv_pct(100));
   auto list = mopeka_list();
   lv_obj_t *g = group();
-  if (list.empty()) ui_label(g, "Noch kein Mopeka-Sensor eingerichtet.", F_BODY, C_TEXT2);
+  if (list.empty()) ui_label(g, "Noch kein Sensor eingerichtet.", F_BODY, C_TEXT2);
   for (size_t i = 0; i < list.size(); i++) {
     GasView v;
     ui_gas_get(list[i].key, v);
@@ -1330,11 +1335,23 @@ static void build_mopeka(const Layout &lay) {
   }
   bool running = mopeka_discovery_running();
   lv_obj_t *row = button_row();
-  ui_button(row, ICON_SEARCH, running ? "Suche läuft …" : "Mopeka suchen", !running, mop_scan_cb, nullptr);
+  if (running) {
+    ui_button(row, ICON_SEARCH, "Suche beenden", false, mop_stop_cb, nullptr);
+  } else {   // Suchdauer waehlen: 3 Minuten reichen fast immer, selten sendende Sensoren brauchen laenger
+    ui_button(row, ICON_SEARCH, "Suchen (3 min)", true, mop_scan_cb, (void *)(intptr_t)3);
+    ui_button(row, nullptr, "10 min", false, mop_scan_cb, (void *)(intptr_t)10);
+    ui_button(row, nullptr, "30 min", false, mop_scan_cb, (void *)(intptr_t)30);
+  }
 
   s_mop_found = mopeka_found();
   if (running || !s_mop_found.empty()) {
-    subheading(running ? "Gefundene Mopeka-Sensoren (Suche läuft …)" : "Gefundene Mopeka-Sensoren");
+    if (running) {
+      char hd[96];
+      snprintf(hd, sizeof(hd), tr("Gefundene Sensoren (Suche läuft, noch %u min)"), (unsigned)((mopeka_discovery_left_s() + 59) / 60));
+      subheading(hd);
+    } else {
+      subheading("Gefundene Sensoren");
+    }
     lv_obj_t *fg = group();
     if (s_mop_found.empty()) ui_label(fg, "Noch nichts gefunden. Sync-Taste am Sensor drücken.", F_BODY, C_TEXT2);
     for (size_t i = 0; i < s_mop_found.size(); i++) {
@@ -2781,7 +2798,7 @@ static void build_gas() {
                              "wird nicht gesucht und belastet Funk und WLAN nicht.");
 #endif
   proto_switch("Truma LevelControl", "Gasflaschen, bis zu vier", BLE_P_TRUMA);
-  proto_switch("Mopeka", "Gas- und Tanksensoren, bis zu vier", BLE_P_MOPEKA);
+  proto_switch("Gas- und Tanksensoren", "Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – bis zu vier", BLE_P_MOPEKA);
   if (inetx_enabled()) proto_switch("Truma iNet X", "Heizung, Boiler und Klima über das Bedienteil", BLE_P_INETX);
   if (inetbox_enabled()) proto_switch("Truma iNet Box", "Heizung und Boiler über die klassische iNet Box (Beta)", BLE_P_INETBOX);
   Layout lay = layout_get();
@@ -2801,7 +2818,12 @@ void ui_settings_tick_gas() {
 void ui_settings_tick_mopeka() {
   if (!s_scr || s_sec != SEC_GAS || ui_input_is_open() || !ble_proto_on(BLE_P_MOPEKA)) return;
   if (mop_structure_sig() != s_mop_sig) {
+    lv_coord_t y = s_content ? lv_obj_get_scroll_y(s_content) : 0;   // Rollstand behalten (Restzeit zaehlt je Minute)
     show_section(SEC_GAS);
+    if (s_content && y > 0) {
+      lv_obj_update_layout(s_content);
+      lv_obj_scroll_to_y(s_content, y, LV_ANIM_OFF);
+    }
     return;
   }
   auto list = mopeka_list();

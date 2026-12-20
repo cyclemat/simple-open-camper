@@ -524,7 +524,35 @@ class ScanCB : public NimBLEScanCallbacks {
       mac = lower(dev->getAddress().toString());
       std::string md = dev->getManufacturerData();
       uint16_t mid = md.size() >= 2 ? ((uint8_t)md[0] | ((uint8_t)md[1] << 8)) : 0;
-      if (mid == SAT_ADV_COMPANY) {   // Satellit sendet Werte per Bluetooth
+      // Rotarex DIMES wirbt mit Company-ID 0xFFFF – dieselbe Kennung nutzen unsere Satelliten (SAT_ADV_COMPANY). Deshalb
+      // ZUERST pruefen, ob es ein Rotarex ist (Dienst-UUID, Name oder schon eingerichtet); bis 0.2.51 stand der
+      // Satelliten-Zweig davor und verschluckte jedes Rotarex-Paket (Issue #25).
+      // isAdvertisingService reicht nicht ueberall (C6-Weg) -> zusaetzlich die UUID im Roh-Werbepaket suchen.
+      static const NimBLEUUID RTX_UUID("2b67836a-183d-45da-a1bf-381b05e1bde8");
+      bool rtx = false;
+      if (mid == 0xFFFF) {
+        bool svc = dev->isAdvertisingService(RTX_UUID);       // UUID als Dienst gemeldet
+        bool raw = adv_has_rtx_uuid(dev);                     // UUID direkt im Roh-Werbepaket
+        bool named = dev->haveName() && dev->getName().rfind("SRG-1-WAVE", 0) == 0;  // Name (nur aktiver Scan)
+        bool known = mopeka_is_rotarex(mac);                  // schon als Rotarex eingerichtet
+        rtx = svc || raw || named || known;
+        // Satelliten senden mit derselben Kennung mehrmals je Sekunde -> nur Rotarex (bzw. waehrend der Gas-Suche
+        // auch Unerkanntes) vermerken, und hoechstens alle 30 s
+        if (dbglog_on() && (rtx || mopeka_discovery_running())) {
+          static uint32_t s_rtx_log[2];
+          uint32_t now_ms = millis();
+          uint32_t &last = s_rtx_log[rtx ? 1 : 0];
+          if (!last || now_ms - last > 30000) {
+            last = now_ms ? now_ms : 1;
+            log_w("BLE 0xFFFF %s: Rotarex %s (Dienst %d, Roh %d, Name %d, bekannt %d)", mac.c_str(),
+                  rtx ? "erkannt" : "nicht erkannt", svc ? 1 : 0, raw ? 1 : 0, named ? 1 : 0, known ? 1 : 0);
+          }
+        }
+#if WITH_BMS
+        if (rtx) bms_note_foreign(mac);   // steht er faelschlich bei den Bluetooth-Geraeten: dort nie verbinden
+#endif
+      }
+      if (mid == SAT_ADV_COMPANY && !rtx) {   // Satellit sendet Werte per Bluetooth
         if (ble_proto_on(BLE_P_SAT)) panelsat_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI());
         return;
       }
@@ -535,20 +563,6 @@ class ScanCB : public NimBLEScanCallbacks {
           vctl_on_adv(mac, dev->getAddress().getType());
         }
         return;
-      }
-      // Rotarex DIMES wirbt mit Company-ID 0xFFFF (mehrdeutig) – nur mit seiner Dienst-UUID eindeutig.
-      // isAdvertisingService reicht nicht ueberall (C6-Weg) -> zusaetzlich die UUID im Roh-Werbepaket suchen.
-      static const NimBLEUUID RTX_UUID("2b67836a-183d-45da-a1bf-381b05e1bde8");
-      bool rtx = false;
-      if (mid == 0xFFFF) {
-        bool svc = dev->isAdvertisingService(RTX_UUID);       // UUID als Dienst gemeldet
-        bool raw = adv_has_rtx_uuid(dev);                     // UUID direkt im Roh-Werbepaket
-        bool named = dev->haveName() && dev->getName().rfind("SRG-1-WAVE", 0) == 0;  // Name (nur aktiver Scan)
-        bool known = mopeka_is_rotarex(mac);                  // schon von Hand als Rotarex eingetragen
-        rtx = svc || raw || named || known;
-        if (dbglog_on())
-          log_w("BLE 0xFFFF %s: Rotarex %s (Dienst %d, Roh %d, Name %d, bekannt %d)", mac.c_str(),
-                rtx ? "erkannt" : "nicht erkannt", svc ? 1 : 0, raw ? 1 : 0, named ? 1 : 0, known ? 1 : 0);
       }
       if (ble_proto_on(BLE_P_MOPEKA) && mopeka_on_adv(mac, (const uint8_t *)md.data(), md.size(), dev->getRSSI(), dev->haveName() ? dev->getName() : std::string(), rtx)) return;
       truma = mid == MANUFACTURER_ID;

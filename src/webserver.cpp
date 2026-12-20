@@ -1540,6 +1540,7 @@ static esp_err_t h_truma_post(httpd_req_t *req) {
 static esp_err_t h_mopeka_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   d["scanning"] = mopeka_discovery_running();
+  d["left"] = mopeka_discovery_left_s();   // Restzeit der Suche in Sekunden
   d["max"] = MOPEKA_MAX_SENSORS;
   JsonArray ta = d["tanks"].to<JsonArray>();
   for (size_t i = 0; i < mopeka_tank_count(); i++) {
@@ -1589,7 +1590,11 @@ static esp_err_t h_mopeka_post(httpd_req_t *req) {
   DeserializationError e = deserializeJson(d, body, len);
   heap_caps_free(body);
   if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
-  if (d["scan"] | false) mopeka_discovery_start();
+  if (d["stop"] | false) mopeka_discovery_stop();
+  if (d["scan"] | false) {   // Suchdauer in Minuten (1 … 30)
+    int mn = d["min"] | 3;
+    mopeka_discovery_start(mn < 1 ? 3 : (uint32_t)mn);
+  }
   if (!d["add"].isNull()) {
     std::string err = mopeka_add(d["add"]["mac"] | "", d["add"]["name"] | "", d["add"]["tank"] | 0);
     if (!err.empty()) return send_err(req, "400 Bad Request", err);

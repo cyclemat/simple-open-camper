@@ -471,6 +471,9 @@ void bms_discovery_start();                           // 60 s aktiv suchen
 bool bms_discovery_running();
 std::vector<BmsFound> bms_found();
 std::vector<BmsSeen> bms_seen();                      // nicht zugeordnete Geraete der letzten Suche
+// Dieses Geraet gehoert einem anderen Modul (z. B. Rotarex-DIMES-Gassensor): steht es hier faelschlich als
+// Bluetooth-Geraet, wird es nicht mehr verbunden und bekommt einen Hinweis als Status.
+void bms_note_foreign(const std::string &mac);
 std::string bms_add(const std::string &mac, uint8_t addr_type, const std::string &name, BmsModel model,
                     int capacity_ah = 0, int cells = 0);   // "" = ok
 bool bms_want_poll();                                 // Power Quarry: Abfrage faellig (Scan-Task)

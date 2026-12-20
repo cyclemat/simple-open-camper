@@ -62,7 +62,7 @@ static GasView view_of(const MopekaInfo &m) {
   g.key = m.key;
   g.mac = m.mac;
   g.name = m.name;
-  g.source = tr("Mopeka ") + m.model_text;
+  g.source = mopeka_source_text(m.model_text);
   g.mopeka = true;
   g.water = m.medium != MOP_PROPANE;
   g.has = m.has;

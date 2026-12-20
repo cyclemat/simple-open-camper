@@ -3571,4 +3571,13 @@
 {"Online-Version nicht lesbar", "No se puede leer la versión en línea"},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
 {"Panel-Update nicht möglich: Online-Version nicht lesbar.", "Actualización del panel no posible: no se puede leer la versión en línea."},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
 {"Suche nach neuer Panel-Firmware …", "Buscando nuevo firmware del panel …"},  // Panel-Online-Update (panel_update.cpp, 0.2.52)
+{"Gas- und Tanksensoren", "Sensores de gas y depósito"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Mopeka (Pro Check, Pro Plus, Pro Universal, H2O, TD40, ältere Standard-Sensoren), Senso4s, Gasolina, SkyRC PTS01 und Rotarex DIMES (Beta). Sie senden ihre Werte laufend – das Panel hört nur mit, die Hersteller-App bleibt nutzbar.", "Mopeka (Pro Check, Pro Plus, Pro Universal, H2O, TD40, sensores Standard antiguos), Senso4s, Gasolina, SkyRC PTS01 y Rotarex DIMES (beta). Envían sus valores continuamente: el panel solo escucha, la app del fabricante sigue funcionando."},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Es sind schon vier Sensoren eingerichtet.", "Ya hay cuatro sensores configurados."},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Suche beenden", "Detener búsqueda"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Suchen (3 min)", "Buscar (3 min)"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Gefundene Sensoren (Suche läuft, noch %u min)", "Sensores encontrados (buscando, quedan %u min)"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – bis zu vier", "Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC – hasta cuatro"},  // Gas-/Tanksensoren: Rubrik umbenannt, Suchdauer (0.2.52)
+{"Das ist ein Rotarex-DIMES-Gassensor – hier entfernen und unter Gas einrichten", "Esto es un sensor de gas Rotarex DIMES: elimínalo aquí y configúralo en Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
+{"Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten", "Esto es un sensor de gas Rotarex DIMES: configúralo en Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 // clang-format on

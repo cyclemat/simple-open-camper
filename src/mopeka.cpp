@@ -19,7 +19,6 @@
 static const uint16_t MID_PRO = 0x0059;
 static const uint16_t MID_STD = 0x000D;
 static const size_t PRO_LEN = 10, STD_LEN = 23;
-static const uint32_t DISCOVERY_MS = 3 * 60 * 1000;
 static const size_t MAX_FOUND = 12;
 static const uint32_t STALE_MS = 10 * 60 * 1000;   // so lange ohne Paket: "kein Empfang"
 // Senso4s (Gasflaschen-Waage, BETA, ungetestet): Herstellerdaten 0x0059 (Nordic) bzw. 0x09CC, 12 Byte nach der ID:
@@ -401,7 +400,8 @@ static bool senso_adv(const std::string &mac, const uint8_t *p, int rssi) {
 
 // Rotarex DIMES: Fuellstand und Batterie direkt in %, kein Echo/keine Temperatur.
 static bool rotarex_adv(const std::string &mac, const uint8_t *p, size_t n, int rssi) {
-  if (n < 3 || p[1] > 100) return false;   // Batterie > 100 % -> das war kein Rotarex-Paket
+  if (n < 3) return false;
+  bool batt_ok = p[1] <= 100;   // > 100 = Batterie unbekannt; das Paket ist trotzdem ein Rotarex (Kennung geprueft)
   uint16_t model = MODEL_ROTAREX;
   Lock l;
   note_found(mac, model, rssi, false);
@@ -419,7 +419,7 @@ static bool rotarex_adv(const std::string &mac, const uint8_t *p, size_t n, int 
     } else {
       code = lv;   // 0xFC..0xFF = Fehler, der Wert bleibt der letzte gemessene
     }
-    s.s4_batt = p[1];
+    if (batt_ok) s.s4_batt = p[1];
     int pct = pct_of(s);
     if (pct != s.shown_pct || s.s4_batt != s.shown_batt || code != s.s4_code) {
       s.shown_pct = pct;
@@ -660,18 +660,48 @@ bool mopeka_get(const std::string &key, MopekaInfo &out) {
   return false;
 }
 
-void mopeka_discovery_start() {
+void mopeka_discovery_start(uint32_t minutes) {
+  if (minutes < 1) minutes = 1;
+  if (minutes > 30) minutes = 30;   // die Suche scannt aktiv – nicht endlos
   Lock l;
   s_found.clear();
-  s_disc_until = millis() + DISCOVERY_MS;
+  s_disc_until = millis() + minutes * 60000UL;
   s_disc = true;
   s_ver++;
+}
+
+void mopeka_discovery_stop() {
+  Lock l;
+  if (!s_disc) return;
+  s_disc = false;
+  s_ver++;
+}
+
+uint32_t mopeka_discovery_left_s() {
+  if (!mopeka_discovery_running()) return 0;
+  int32_t left = (int32_t)(s_disc_until - millis());
+  return left > 0 ? (uint32_t)left / 1000 + 1 : 0;
+}
+
+std::string mopeka_source_text(const std::string &model_text) {
+  static const char *OWN[] = {"Senso4s", "Gasolina", "SkyRC", "Rotarex", "Mopeka"};
+  for (const char *o : OWN)
+    if (model_text.rfind(o, 0) == 0) return model_text;
+  return "Mopeka " + model_text;
 }
 
 bool mopeka_discovery_running() {
   if (s_disc && (int32_t)(millis() - s_disc_until) >= 0) {
     s_disc = false;
     s_ver++;
+  }
+  if (s_disc) {   // jede volle Minute eine neue Version: die Restzeit in der Ueberschrift zaehlt herunter
+    static uint32_t s_left_min;
+    uint32_t m = (uint32_t)(s_disc_until - millis()) / 60000;
+    if (m != s_left_min) {
+      s_left_min = m;
+      s_ver++;
+    }
   }
   return s_disc;
 }

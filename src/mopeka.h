@@ -79,7 +79,11 @@ bool mopeka_on_adv(const std::string &mac, const uint8_t *md, size_t len, int rs
 std::vector<MopekaInfo> mopeka_list();
 bool mopeka_get(const std::string &key, MopekaInfo &out);
 
-void mopeka_discovery_start();                     // 3 Minuten nach Sensoren suchen
+void mopeka_discovery_start(uint32_t minutes = 3); // nach Sensoren suchen (1 … 30 Minuten, Vorgabe 3)
+void mopeka_discovery_stop();                      // Suche vorzeitig beenden (Fundliste bleibt)
+uint32_t mopeka_discovery_left_s();                // Restzeit der Suche in Sekunden (0 = läuft nicht)
+// Anzeige-Text "Hersteller + Modell": nur echte Mopeka-Modelle bekommen "Mopeka " davor (nicht Rotarex, Senso4s …)
+std::string mopeka_source_text(const std::string &model_text);
 bool mopeka_discovery_running();
 std::vector<MopekaFound> mopeka_found();
 

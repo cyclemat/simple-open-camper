@@ -6,7 +6,7 @@
 
 - Ultrasonic gas cylinder sensor by **SkyRC**, sold by Berger as "Smart Level Gas" ("Berger Smart Level" app).
   Bluetooth name **"PTS01"**. It broadcasts its readings openly – no connection, the app keeps working.
-- Set up like a Mopeka sensor: enable the **Mopeka** Bluetooth protocol, **Mopeka → Search** – the sensor shows up as
+- Set up like a Mopeka sensor: enable the **Gas and tank sensors** Bluetooth protocol, then **Gas/heating → Gas and tank sensors → Search** (search time 3, 10 or 30 minutes) – the sensor shows up as
   "SkyRC PTS01". Add it and choose the **cylinder size**.
 - Shown: level, fill height in mm, content in kg, temperature and battery.
 - The panel corrects the speed of sound for temperature and assumes **pure propane** (like the app at 100 % propane).

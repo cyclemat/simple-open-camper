@@ -1760,7 +1760,7 @@
  "Laden – Laderegler, Ladebooster, Wechselrichter": "Charging – charge controllers, DC-DC chargers, inverters",
  "Lade … (diese Firmware hat vielleicht keine Bluetooth-Geräte)": "",
  "Bluetooth-Geräte suchen": "Search Bluetooth devices",
- "Eine Suche für alle Bluetooth-Geräte: Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren, Kühlboxen, Heizungen und Victron. Die App des Herstellers vorher schließen. Nach dem Hinzufügen steht das Gerät in seinem Reiter.": "One search for all Bluetooth devices: batteries, battery monitors, charge controllers, power stations, sensors, cool boxes, heaters and Victron. Close the manufacturer's app first. Once added, the device appears in its own tab.",
+ "Eine Suche für alle Bluetooth-Geräte: Akkus, Batteriewächter, Laderegler, Power Stations, Sensoren, Kühlboxen, Heizungen und Victron. Die App des Herstellers vorher schließen. Nach dem Hinzufügen steht das Gerät in seinem Reiter. Gas- und Tanksensoren (Mopeka, Rotarex DIMES, Senso4s …) haben eine eigene Suche unter Gas.": "One search for all Bluetooth devices: batteries, battery monitors, charge controllers, power stations, sensors, cool boxes, heaters and Victron. Close the manufacturer's app first. Once added, the device appears in its own tab. Gas and tank sensors (Mopeka, Rotarex DIMES, Senso4s …) have their own search under Gas.",
  "Bluetooth-Geräte auswerten": "Read Bluetooth devices",
  "Suche läuft (etwa 1 Minute, Victron bis 3 Minuten) – die Liste füllt sich nach und nach.": "Searching (about 1 minute, Victron up to 3 minutes) – the list fills up as devices are found.",
  "Die Suche dauert etwa eine Minute.": "The search takes about one minute.",
@@ -2734,5 +2734,11 @@
  "merken (retain)": "keep (retain)",
  "Schreibt den Inhalt auf ein Topic des MQTT-Brokers (Einstellungen → MQTT). {Name einer Kachel} im Inhalt wird durch ihren Wert ersetzt, {Uhrzeit} durch die Uhrzeit. „merken“: der Broker hebt die Nachricht für später verbundene Geräte auf; leerer Inhalt mit „merken“ löscht sie dort wieder. Achtung Schleife: nicht auf ein Topic schreiben, das dieselbe Regel auslöst.": "Writes the content to a topic of the MQTT broker (Settings → MQTT). {name of a tile} in the content is replaced by its value, {Uhrzeit} by the time. “keep”: the broker stores the message for devices connecting later; empty content with “keep” deletes it there again. Beware of loops: do not write to a topic that triggers the same rule.",
  "Panel nicht erreichbar – neuer Versuch läuft …": "Panel not reachable – retrying …",
-  "Suche nach neuer Panel-Firmware – gibt es eine, wird sie installiert und das Panel startet neu.": "Checking for new panel firmware – if there is one, it is installed and the panel restarts."
+  "Suche nach neuer Panel-Firmware – gibt es eine, wird sie installiert und das Panel startet neu.": "Checking for new panel firmware – if there is one, it is installed and the panel restarts.",
+  "Gas- und Tanksensoren": "Gas and tank sensors",
+  "Suchdauer": "Search time",
+  "Drei Minuten reichen fast immer. Sendet ein Sensor nur selten, länger suchen.": "Three minutes are almost always enough. If a sensor only broadcasts rarely, search longer.",
+  "Gefundene Sensoren": "Sensors found",
+  "Suche läuft, noch": "searching,",
+  "Gas- und Tanksensoren (Mopeka, Rotarex, Senso4s …)": "Gas and tank sensors (Mopeka, Rotarex, Senso4s …)"
 }

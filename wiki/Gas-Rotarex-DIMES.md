@@ -4,7 +4,7 @@
 
 - Der **Rotarex DIMES** (Funkname „SRG-1-WAVE“) misst den Füllstand einer LPG-Gasflasche und sendet ihn offen per
   Bluetooth. Keine Kopplung, kein Passwort, die Rotarex-App bleibt nutzbar.
-- Einrichten wie ein Mopeka-Sensor: Bluetooth-Protokoll **Mopeka** einschalten, **Mopeka → Suchen** – der Sensor
+- Einrichten wie ein Mopeka-Sensor: Bluetooth-Protokoll **Gas- und Tanksensoren** einschalten, dann **Gas/Heizung → Gas- und Tanksensoren → Suchen** (Suchdauer 3, 10 oder 30 Minuten) – der Sensor
   erscheint als „Rotarex DIMES“. Flaschengröße wählen, dann rechnet das Panel die kg aus.
 
 ## Anzeige: Rohwert oder „wie App“

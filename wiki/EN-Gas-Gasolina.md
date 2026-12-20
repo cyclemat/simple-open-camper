@@ -6,7 +6,7 @@
 
 - The **Gasolina** ultrasonic sensor (GSO-GCio4, "Gaso-1") sticks under the gas cylinder and broadcasts the fill
   height openly over Bluetooth. No pairing, no password – the Gasolina app keeps working.
-- Set up like a Mopeka sensor: enable the **Mopeka** Bluetooth protocol, **Mopeka → Search** – the sensor shows up as
+- Set up like a Mopeka sensor: enable the **Gas and tank sensors** Bluetooth protocol, then **Gas/heating → Gas and tank sensors → Search** (search time 3, 10 or 30 minutes) – the sensor shows up as
   "Gasolina". Add it and choose the **cylinder size**; the panel then calculates percent and kg.
 - Shown: level, fill height in mm, content in kg and the battery. The sensor does not report a temperature.
 - If the sensor gets no echo, the status says "No echo – sensor mounted correctly?".

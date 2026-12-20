@@ -26,6 +26,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **Rotarex DIMES wurde nie erkannt** (Issue #25) *(Beta, am echten Sensor ungetestet)*: Der Sensor sendet mit derselben
+  Hersteller-Kennung (0xFFFF) wie unsere Satelliten; der Satelliten-Zweig stand davor und verwarf jedes Paket – die Suche
+  konnte ihn in 0.2.50 und 0.2.51 nicht finden. Jetzt wird zuerst auf Rotarex geprüft. Wer den Sensor ersatzweise bei den
+  Bluetooth-Geräten (z. B. als „Dometic CFX“) eingetragen hat: Er wird dort nicht mehr verbunden und zeigt den Hinweis,
+  ihn zu entfernen und unter Gas einzurichten; in der Handzuordnung taucht er nicht mehr auf.
+- **Gas- und Tanksensoren statt „Mopeka“**: Die Rubrik und der Bluetooth-Protokoll-Schalter heißen jetzt „Gas- und
+  Tanksensoren“ (Mopeka, Rotarex DIMES, Senso4s, Gasolina, SkyRC). **Suchdauer wählbar** (3, 10 oder 30 Minuten) mit
+  Restzeit und „Suche beenden“ – für Sensoren, die nur selten senden. Vor dem Modell steht „Mopeka“ nur noch bei
+  Mopeka-Sensoren.
+- **Weboberfläche: „Speichern“ lässt die Einstellungen offen.** Das Einstellungsfenster schließt nach dem Speichern
+  nicht mehr von selbst (nur noch, wenn das Panel dafür neu starten muss).
 - **Panel-Online-Update installiert nur noch eine neuere Version**: Ist das Panel schon aktuell, meldet der Knopf
   „Die Panel-Firmware ist aktuell“ und lädt nichts. Vorher holte er die veröffentlichte Firmware auch bei gleichem Stand
   noch einmal – ein Testbau wurde so durch die ältere Release-Fassung ersetzt.

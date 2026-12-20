@@ -6,7 +6,7 @@
 
 - Ultraschall-Sensor für Gasflaschen von **SkyRC**, bei Berger als „Smart Level Gas“ (App „Berger Smart Level“).
   Bluetooth-Name **„PTS01“**. Er sendet die Messwerte offen – keine Verbindung, die App bleibt nutzbar.
-- Einrichten wie ein Mopeka-Sensor: Bluetooth-Protokoll **Mopeka** einschalten, **Mopeka → Suchen** – der Sensor
+- Einrichten wie ein Mopeka-Sensor: Bluetooth-Protokoll **Gas- und Tanksensoren** einschalten, dann **Gas/Heizung → Gas- und Tanksensoren → Suchen** (Suchdauer 3, 10 oder 30 Minuten) – der Sensor
   erscheint als „SkyRC PTS01“. Hinzufügen und die **Flaschengröße** wählen.
 - Angezeigt werden Füllstand, Füllhöhe in mm, Inhalt in kg, Temperatur und Batterie.
 - Das Panel rechnet die Schallgeschwindigkeit mit der Temperatur und **reinem Propan** um (wie die App bei 100 %

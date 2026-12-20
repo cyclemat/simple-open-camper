@@ -263,6 +263,7 @@ struct Bat {
   uint8_t flags = 0;
   std::string model_text, serial, firmware, status = "Warte …";
   bool remove = false;
+  bool foreign = false;   // gehoert einem anderen Modul (Rotarex-Gassensor): nie verbinden, siehe bms_note_foreign
   // Power Quarry
   int cap_ah = 0;
   uint8_t cells = 4;
@@ -433,6 +434,14 @@ static Bat *find_mac(const std::string &mac) {
 
 static void set_status(Bat &b, const char *s) {
   b.status = s;
+  s_ver++;
+}
+
+// Lock halten. Falsch zugeordnetes fremdes Geraet stilllegen: kein Verbindungsaufbau mehr, Hinweis als Status.
+static void mark_foreign(Bat &b) {
+  b.foreign = true;
+  b.status = "Das ist ein Rotarex-DIMES-Gassensor – hier entfernen und unter Gas einrichten";
+  logf("%s: Rotarex-DIMES-Gassensor, wird hier nicht verbunden – entfernen und unter Gas einrichten", b.name.c_str());
   s_ver++;
 }
 
@@ -1982,7 +1991,7 @@ void ClientCB::onDisconnect(NimBLEClient *c, int reason) {
     if (b.client == c) {
       b.connected = false;
       b.next_try = millis() + RECONNECT_MS;
-      b.status = "Verbindung getrennt";
+      if (!b.foreign) b.status = "Verbindung getrennt";   // der Hinweis "gehoert zu den Gassensoren" bleibt stehen
       s_ver++;
       if (reason == 0x205 || reason == 0x206) b.auth_fail = true;   // Kopplung passt nicht (mehr)
       logf("%s: getrennt (Grund %d) nach %lu s, Signal zuletzt %d dBm", b.name.c_str(), reason,
@@ -3407,6 +3416,19 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
           svcs += (svcs.empty() ? "" : " ") + u.substr(0, 8);
         }
         if (!dev->isConnectable() || (name.empty() && svcs.empty())) return false;
+        // Rotarex DIMES (Gassensor) nicht zur Handzuordnung anbieten – er gehoert zu den Gas- und Tanksensoren
+        // (Name kommt nur mit der Scan-Antwort -> zusaetzlich an der Dienst-UUID erkennen; schon Vermerktes entfernen)
+        if (name.rfind("SRG-1-WAVE", 0) == 0 || svcs.find("2b67836a") != std::string::npos) {
+          std::string rm = lower(dev->getAddress().toString());
+          Lock l;
+          for (auto it = s_seen.begin(); it != s_seen.end(); ++it)
+            if (it->mac == rm) {
+              s_seen.erase(it);
+              s_ver++;
+              break;
+            }
+          return false;
+        }
         std::string mac = lower(dev->getAddress().toString());
         name = seen_name(name);
         Lock l;
@@ -3564,6 +3586,11 @@ bool bms_want_connect() {
     }
     for (auto &b : s_bats) {
       if (b.adv_only()) continue;   // nur Werbepakete, keine Verbindung
+      if (!b.foreign && b.name.rfind("SRG-1-WAVE", 0) == 0) mark_foreign(b);   // Rotarex DIMES, falsch zugeordnet
+      if (b.foreign) {   // nie verbinden; eine schon stehende Verbindung abbauen
+        if (b.client) dead.push_back(detach(b));
+        continue;
+      }
       // Bezug: letzter Wert dieser Verbindung, sonst der Verbindungsaufbau (last_ms kann noch von davor stammen)
       uint32_t ref = b.last_ms && (int32_t)(b.last_ms - b.conn_ms) >= 0 ? b.last_ms : b.conn_ms;
       bool stale = b.connected && now - ref > STALE_MS;
@@ -3588,7 +3615,7 @@ void bms_connect_now() {
     Lock l;
     uint32_t now = millis();
     for (auto &b : s_bats)
-      if (!b.connected && !b.adv_only() && (int32_t)(now - b.next_try) >= 0) {
+      if (!b.connected && !b.adv_only() && !b.foreign && (int32_t)(now - b.next_try) >= 0) {
         mac = b.mac;
         type = b.type;
         b.next_try = now + RETRY_MS;   // bis zum Ergebnis nicht erneut
@@ -7637,11 +7664,21 @@ std::vector<BmsFound> bms_found() {
   return out;
 }
 
+void bms_note_foreign(const std::string &mac_in) {
+  std::string mac = lower(mac_in);
+  Lock l;
+  Bat *b = find_mac(mac);
+  if (b && !b->foreign && !b->adv_only()) mark_foreign(*b);
+}
+
 std::string bms_add(const std::string &mac_in, uint8_t addr_type, const std::string &name, BmsModel model,
                     int capacity_ah, int cells) {
   std::string mac = lower(mac_in);
   if (mac.size() != 17) return "Ungültige Adresse";
+  if (name.rfind("SRG-1-WAVE", 0) == 0) return "Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten";
   Lock l;
+  for (auto &x : s_seen)
+    if (x.mac == mac && (x.name.rfind("SRG-1-WAVE", 0) == 0 || x.svc.find("2b67836a") != std::string::npos)) return "Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten";
   if (find_mac(mac)) return "Dieses Gerät ist schon eingerichtet";
   size_t n = 0;
   for (auto &b : s_bats) n += !b.remove;

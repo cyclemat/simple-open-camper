@@ -6,7 +6,7 @@
 
 - Der Ultraschall-Sensor **Gasolina** (GSO-GCio4, „Gaso-1“) klebt unter der Gasflasche und sendet die Füllhöhe offen
   per Bluetooth. Keine Kopplung, kein Passwort – die Gasolina-App bleibt nutzbar.
-- Einrichten wie ein Mopeka-Sensor: Bluetooth-Protokoll **Mopeka** einschalten, **Mopeka → Suchen** – der Sensor
+- Einrichten wie ein Mopeka-Sensor: Bluetooth-Protokoll **Gas- und Tanksensoren** einschalten, dann **Gas/Heizung → Gas- und Tanksensoren → Suchen** (Suchdauer 3, 10 oder 30 Minuten) – der Sensor
   erscheint als „Gasolina“. Hinzufügen und die **Flaschengröße** wählen, dann rechnet das Panel Prozent und kg aus.
 - Angezeigt werden Füllstand, Füllhöhe in mm, Inhalt in kg und die Batterie. Eine Temperatur liefert der Sensor nicht.
 - Meldet der Sensor kein Echo, steht im Status „Kein Echo – Sensor richtig angebracht?“.
