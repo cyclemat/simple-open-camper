@@ -20,6 +20,7 @@ FILES = [
     "src/truma.cpp", "src/truma.h", "src/mopeka.cpp", "src/mopeka.h", "src/truma_inetx.cpp", "src/truma_inetx.h",
     "src/hymer.cpp", "src/hymer.h", "src/hobby.h", "src/hymer_tls.cpp", "src/hymer_tls.h", "src/settings.h", "src/sat_proto.h", "src/app.h", "src/web_server.h", "src/hymer_cloud.h", "src/truma_heat.h", "src/victron.cpp", "src/victron.h", "src/net.h",
     # Orion per Bluetooth bedienen; votronic.h nur als leere Kopfdatei (truma.cpp bindet sie ein, im Display aus)
+    "src/nbus.h", "src/ipixel.h", "src/autoterm_proto.h",   # bms.cpp/truma.cpp binden sie ein (im Display aus)
     "src/victron_ctl.cpp", "src/victron_ctl.h", "src/votronic.h", "src/can.h", "src/rs485.h", "src/bms_wire.h",   # bms.cpp bindet sie ein (CAN-/RS485-Akku, im Display aus)
     "src/shelly_ble.h", "src/shelly_ble.cpp", "src/z2m.h",
     "src/level.cpp", "src/level.h", "src/level_mpu.cpp", "src/level_mpu.h", "src/panelsat.h",   # Wasserwaage (MPU-6050 an CN1, Ruuvi)

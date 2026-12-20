@@ -392,7 +392,13 @@ void task(void *) {
       }
     }
     if (!fp) {
-      if (fbuf.size() > 16384) fbuf.erase(0, fbuf.size() - 16384);   // ohne Karte nicht endlos sammeln
+      // Ohne Karte nicht endlos sammeln. Ohne PSRAM (CYD, kleine Satelliten) nur 2 KB: 16 KB aus dem internen
+      // Speicher haben dort das WLAN zum Stillstand gebracht (Victron-Beta #12); das Log steht ohnehin im Ringpuffer.
+      const size_t keep = heap_caps_get_total_size(MALLOC_CAP_SPIRAM) ? 16384 : 2048;
+      if (fbuf.size() > keep) {
+        fbuf.erase(0, fbuf.size() - keep);
+        if (keep < 16384 && fbuf.capacity() > 2 * keep) std::string(fbuf).swap(fbuf);
+      }
       continue;
     }
     if (now - t_file < FILE_MS || fbuf.empty()) continue;

@@ -33,6 +33,26 @@ viele Werte, rollt die Seite senkrecht.
 - Der Bus ist schon abgeschlossen: **keinen** 120-Ω-Widerstand zuschalten (Brücke am Transceiver-Modul entfernen).
 - Masse verbinden; das Panel über eine abgesicherte Leitung aus dem Bordnetz versorgen.
 
+### Aderfarben am Sargent-E-Block
+
+Übliche Farben der Datenleitung an Sargent-Geräten (EC-Serie) – *Angabe aus der Community, von uns an keinem
+Fahrzeug nachgemessen*:
+
+| Ader | Farbe | An das Panel bzw. den Transceiver |
+|---|---|---|
+| Data H (CAN High) | Grün (G) | CAN-H |
+| Data L (CAN Low) | Gelb (Y) | CAN-L |
+| Plus (+12 V) | Rot (R) | nicht an den Transceiver (3,3 V!) – nur als Versorgung über Sicherung und Spannungswandler |
+| Minus / Masse | Weiß (W) | GND |
+
+**Vor dem Anklemmen nachmessen.** Ausbauer (z. B. Auto-Trail, Swift) setzen manchmal eigene Zwischenkabel oder
+RJ45-/Molex-Adapter ein – dann können die Farben abweichen:
+
+- **Verdrilltes Paar:** Grün und Gelb sind im Datenkabel meist miteinander verdrillt.
+- **Ruhespannung** bei eingeschalteter Anlage, gemessen gegen Masse (Weiß bzw. Fahrzeugmasse):
+  CAN High (Grün) etwa **2,5 – 3,5 V**, CAN Low (Gelb) etwa **1,5 – 2,5 V**.
+- Liegen auf einer der beiden Adern 12 V oder 0 V, ist es nicht die Datenleitung – nicht anschließen.
+
 ## Einrichten
 
 1. **CAN einschalten**, TX-/RX-Pin eintragen.

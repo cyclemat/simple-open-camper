@@ -33,6 +33,26 @@ page scrolls vertically.
 - The bus is already terminated: do **not** add a 120 Ω resistor (remove the jumper on the transceiver module).
 - Connect ground; power the panel from a fused supply.
 
+### Wire colours at the Sargent unit
+
+Usual colours of the data loom on Sargent units (EC series) – *community information, not measured by us on a
+vehicle*:
+
+| Wire | Colour | To the panel / transceiver |
+|---|---|---|
+| Data H (CAN High) | Green (G) | CAN-H |
+| Data L (CAN Low) | Yellow (Y) | CAN-L |
+| Positive (+12 V) | Red (R) | not to the transceiver (3.3 V!) – only as supply through a fuse and a converter |
+| Negative / ground | White (W) | GND |
+
+**Check before you tap in.** Converters (e.g. Auto-Trail, Swift) sometimes use their own intermediate looms or
+RJ45/Molex adapters, so colours may differ:
+
+- **Twisted pair:** green and yellow are usually twisted together inside the data loom.
+- **Idle voltage** with the system powered on, measured against ground (white / chassis negative):
+  CAN High (green) about **2.5 – 3.5 V**, CAN Low (yellow) about **1.5 – 2.5 V**.
+- If one of the two wires shows 12 V or 0 V, it is not the data line – do not connect it.
+
 ## Setup
 
 1. **Switch CAN on**, enter the TX/RX pins.

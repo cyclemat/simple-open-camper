@@ -3,6 +3,17 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.54 – in Arbeit
+
+**Behoben**
+- **Debug-Log ohne Speicherkarte brauchte zu viel Arbeitsspeicher** (Victron-Beta #12) *(Ursache vermutet, nicht
+  nachgestellt)*: Geräte ohne PSRAM (Victron-Display CYD, kleine Satelliten) sammelten ohne Karte bis zu 16 KB im
+  internen Speicher und waren danach im WLAN nicht mehr erreichbar. Jetzt höchstens 2 KB; das Log steht weiter im
+  Ringpuffer und lässt sich in der Weboberfläche ansehen.
+
+**Verbessert**
+- **Wiki Swift / Sterling**: Aderfarben der Sargent-Datenleitung und wie man sie vor dem Anklemmen nachmisst.
+
 ## 0.2.53 – 2026-12-20
 
 **Neu**
