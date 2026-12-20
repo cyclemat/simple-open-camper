@@ -240,7 +240,13 @@ std::string status_line(bool full) {
     n += snprintf(b + n, sizeof(b) - n, ", PSRAM %u KB", (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
   if (full && n < (int)sizeof(b)) {
     if (WiFi.status() == WL_CONNECTED)
-      n += snprintf(b + n, sizeof(b) - n, ", WLAN %d dBm %s", net_rssi(), WiFi.localIP().toString().c_str());
+      n += snprintf(b + n, sizeof(b) - n, ", WLAN %d dBm %s",
+#if PANEL_SATELLITE
+                    (int)WiFi.RSSI(),   // der Satellit hat kein net.cpp (und keinen Funkchip, der haengen kann)
+#else
+                    net_rssi(),
+#endif
+                    WiFi.localIP().toString().c_str());
     else
       n += snprintf(b + n, sizeof(b) - n, ", WLAN getrennt");
   }
