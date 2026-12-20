@@ -685,6 +685,12 @@ void rules_json(JsonObject out) {
     x["key"] = t.first;
     x["name"] = t.second;
   }
+  for (auto &v : mqtt_user_keys())   // gerade erst angelegte MQTT-Topics (s_tiles wird nur alle 10 s neu gebaut)
+    if (std::find_if(s_tiles.begin(), s_tiles.end(), [&](const std::pair<std::string, std::string> &x) { return x.first == v.first; }) == s_tiles.end()) {
+      JsonObject x = tl.add<JsonObject>();
+      x["key"] = v.first;
+      x["name"] = v.second;
+    }
 }
 
 std::string rules_save(const char *body, size_t len) {

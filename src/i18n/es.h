@@ -3566,4 +3566,5 @@
 {"Topic fehlt.", "Falta el topic."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 {"Ungültige Anfrage.", "Solicitud no válida."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 {"Eigene MQTT-Topics", "Topics MQTT propios"},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
+{"Speichern fehlgeschlagen (Einstellungsspeicher voll?) – die Topics gelten nur bis zum Neustart.", "Error al guardar (¿memoria de ajustes llena?): los topics solo valen hasta el próximo reinicio."},  // Eigene MQTT-Topics (mqtt_user.cpp, 0.2.52)
 // clang-format on

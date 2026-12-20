@@ -911,7 +911,22 @@ static void worker(void *) {
     // MQTT-Discovery: Zustands-Topics neu entdeckter Geraete abonnieren
     if (s_connected) {
       std::vector<std::string> nt = mqd_take_new_topics();
-      for (auto &t : mqu_take_new_topics()) nt.push_back(t);   // eigene MQTT-Topics nach einer Aenderung
+      // Eigene MQTT-Topics nach einer Aenderung: nicht mehr gebrauchte abbestellen (wenn sie sonst niemand braucht) …
+      for (auto &t : mqu_take_dropped_topics()) {
+        bool other;
+        {
+          Lock l;
+          other = s_topic_idx.count(t) > 0;
+        }
+        auto in = [&](const std::vector<std::string> &v) { return std::find(v.begin(), v.end(), t) != v.end(); };
+        if (!other && !mqd_wants_topic(t) && !mqu_wants_topic(t) && !in(shelly_topics()) && !in(wled_topics()) && !in(panelsat_topics())) unsubscribe(t);
+      }
+      // … und neue/geaenderte (neu) abonnieren – auch wenn das Abo schon besteht: auf ein erneutes SUBSCRIBE schickt
+      // der Broker die gespeicherte (retained) Nachricht noch einmal, sonst bliebe der Eintrag ohne Wert
+      for (auto &t : mqu_take_new_topics()) {
+        s_subscribed.erase(t);
+        nt.push_back(t);
+      }
       if (!nt.empty()) subscribe_many(nt);
       mqd_after_subscribe();   // Zustand neu entdeckter Geraete abfragen
     }

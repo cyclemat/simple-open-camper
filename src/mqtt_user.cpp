@@ -59,7 +59,9 @@ SemaphoreHandle_t s_mtx = nullptr;
 volatile uint32_t s_ver = 1;
 volatile uint8_t s_count = 0;        // Zahl der Eintraege (ohne Sperre lesbar: 0 = Modul ruht)
 volatile bool s_pending = false;     // mindestens eine Nachricht wartet
-volatile bool s_sub_dirty = false;   // Topics haben sich geaendert -> Arbeits-Task abonniert neu
+// Nach einer Aenderung (unter s_mtx): Topics, die der Arbeits-Task (neu) abonnieren soll – auch schon abonnierte,
+// damit der Broker die gespeicherte (retained) Nachricht noch einmal schickt –, und solche, die keiner mehr braucht
+std::vector<std::string> s_resub, s_dropped;
 
 // Unter dieser Sperre nie panelsat_*/ui_tile_*/Regeln aufrufen (die fragen ueber points() wieder hier an)
 struct Lock {
@@ -138,7 +140,8 @@ Got extract(const char *p, size_t len, const std::string &path) {
     g.ok = true;
   } else {
     JsonDocument d(&s_ps);   // lebt nur fuer diese Auswertung
-    if (deserializeJson(d, p, len)) {
+    // 24 Ebenen statt der ueblichen 10 (laeuft in der Hauptschleife, jede Ebene kostet etwas Stack)
+    if (deserializeJson(d, p, len, DeserializationOption::NestingLimit(24))) {
       g.note = "Inhalt ist kein JSON";
       return g;
     }
@@ -212,10 +215,10 @@ std::string field(JsonObjectConst x, const char *k, size_t max) {
   size_t a = 0;
   while (a < s.size() && (unsigned char)s[a] <= ' ') a++;
   s.erase(0, a);
-  if (s.size() > max) {
-    s.resize(max);
-    while (!s.empty() && ((unsigned char)s.back() & 0xC0) == 0x80) s.pop_back();   // kein halbes UTF-8-Zeichen
-    if (!s.empty() && (unsigned char)s.back() >= 0xC0) s.pop_back();
+  if (s.size() > max) {   // kein halbes UTF-8-Zeichen: nicht vor einem Folgebyte abschneiden
+    size_t n = max;
+    while (n && ((unsigned char)s[n] & 0xC0) == 0x80) n--;
+    s.resize(n);
   }
   return s;
 }
@@ -262,17 +265,19 @@ std::string from_json(JsonArrayConst a, std::vector<Ent> &out) {
   return "";
 }
 
-void save_cfg(const std::vector<Ent> &v) {
+bool save_cfg(const std::vector<Ent> &v) {
   JsonDocument d(&s_ps);
   JsonArray a = d["items"].to<JsonArray>();
   for (auto &e : v) to_json(e, a.add<JsonObject>());
   std::string s;
   serializeJson(d, s);
   Preferences p;
-  p.begin("mqttuser", false);
+  if (!p.begin("mqttuser", false)) return false;
+  bool ok = true;
   if (v.empty()) p.remove("cfg");
-  else p.putBytes("cfg", s.data(), s.size());
+  else ok = p.putBytes("cfg", s.data(), s.size()) == s.size();
   p.end();
+  return ok;
 }
 
 // ---------------------------------------------------------------- Punkte
@@ -499,9 +504,18 @@ std::vector<std::string> mqu_topics() {
   return r;
 }
 std::vector<std::string> mqu_take_new_topics() {
-  if (!s_sub_dirty) return {};
-  s_sub_dirty = false;
-  return mqu_topics();
+  std::vector<std::string> r;
+  if (!s_mtx) return r;
+  Lock l;
+  r.swap(s_resub);
+  return r;
+}
+std::vector<std::string> mqu_take_dropped_topics() {
+  std::vector<std::string> r;
+  if (!s_mtx) return r;
+  Lock l;
+  r.swap(s_dropped);
+  return r;
 }
 bool mqu_wants_topic(const std::string &topic) {
   if (!s_mtx || !s_count) return false;
@@ -550,14 +564,30 @@ std::string mqtt_user_set(JsonObjectConst o) {
           e.state = old.state;
           e.value = old.value;
           e.text = old.text;
+          e.note = old.note;
           e.ms = old.ms;
           break;
         }
+    auto add = [](std::vector<std::string> &to, const std::string &t) {
+      if (!t.empty() && std::find(to.begin(), to.end(), t) == to.end()) to.push_back(t);
+    };
+    for (auto &e : v)   // neu oder geaendert (kein uebernommener Wert): (neu) abonnieren
+      if (!e.has) {
+        add(s_resub, e.topic);
+        s_dropped.erase(std::remove(s_dropped.begin(), s_dropped.end(), e.topic), s_dropped.end());
+      }
+    for (auto &old : s_ent) {   // Topics, die kein Eintrag mehr nutzt
+      bool used = false;
+      for (auto &e : v) used = used || e.topic == old.topic;
+      if (!used) {
+        add(s_dropped, old.topic);
+        s_resub.erase(std::remove(s_resub.begin(), s_resub.end(), old.topic), s_resub.end());
+      }
+    }
     free_pending(s_ent);
     s_ent.swap(v);
     s_count = (uint8_t)s_ent.size();
     s_ver = s_ver + 1;
-    s_sub_dirty = true;
   }
   std::vector<Ent> copy;
   {
@@ -565,7 +595,8 @@ std::string mqtt_user_set(JsonObjectConst o) {
     copy = s_ent;   // pend ist hier ueberall nullptr (gerade freigegeben), Laufzeitwerte stoeren beim Speichern nicht
     for (auto &e : copy) e.pend = nullptr;
   }
-  save_cfg(copy);   // Flash schreiben ausserhalb der Sperre (MQTT-Task wartet nur 20 ms)
+  // Flash schreiben ausserhalb der Sperre (MQTT-Task wartet nur 20 ms)
+  if (!save_cfg(copy)) return "Speichern fehlgeschlagen (Einstellungsspeicher voll?) – die Topics gelten nur bis zum Neustart.";
   return "";
 }
 

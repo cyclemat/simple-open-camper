@@ -40,7 +40,8 @@ bool mqtt_user_publish(const std::string &topic, const std::string &payload, boo
 std::vector<std::pair<std::string, std::string>> mqtt_user_keys();   // Punkt-Schluessel + Name (Auswahl im Regel-Editor)
 // Haken fuer z2m.cpp
 std::vector<std::string> mqu_topics();           // Arbeits-Task: alle Topics (nach dem Verbinden)
-std::vector<std::string> mqu_take_new_topics();  // Arbeits-Task: nach einer Aenderung einmal alle, sonst leer
+std::vector<std::string> mqu_take_new_topics();  // Arbeits-Task: nach einer Aenderung die (neu) zu abonnierenden, sonst leer
+std::vector<std::string> mqu_take_dropped_topics();   // Arbeits-Task: nicht mehr gebrauchte Topics (abbestellen)
 bool mqu_wants_topic(const std::string &topic);  // nicht abbestellen
 void mqu_handle(const std::string &topic, const char *payload, size_t len);   // MQTT-Task: nur kopieren
 #else
@@ -54,6 +55,7 @@ inline bool mqtt_user_publish(const std::string &, const std::string &, bool, st
 inline std::vector<std::pair<std::string, std::string>> mqtt_user_keys() { return {}; }
 inline std::vector<std::string> mqu_topics() { return {}; }
 inline std::vector<std::string> mqu_take_new_topics() { return {}; }
+inline std::vector<std::string> mqu_take_dropped_topics() { return {}; }
 inline bool mqu_wants_topic(const std::string &) { return false; }
 inline void mqu_handle(const std::string &, const char *, size_t) {}
 #endif
