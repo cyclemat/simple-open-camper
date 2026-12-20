@@ -44,6 +44,7 @@
 #include "ipixel.h"
 #include "lippert.h"
 #include "rvc.h"
+#include "swiftcan.h"
 #include "n2k.h"
 #include "cbe.h"
 #include "wsens.h"
@@ -329,6 +330,7 @@ void setup() {
   lin_begin();         // Heizung am LIN-Bus (Truma CP Plus oder Alde) – ab Werk aus, nach RS485 (prueft die Pins)
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
   vehcan_begin();      // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug, Signale von der SD) – ab Werk aus, nie senden
+  swiftcan_begin();    // Swift/Sterling-Wohnwagen am CAN-Bus – ab Werk aus
   rvc_begin();         // RV-C am CAN-Bus – ab Werk aus
   n2k_begin();         // NMEA 2000 am CAN-Bus (nur Firmware crowpanel-p4-n2k) – ab Werk aus
   cbe_begin();         // E-Block CBE DS-300 am I2C-Stecker (nur P4) – ab Werk aus

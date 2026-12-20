@@ -47,6 +47,12 @@ static std::vector<SatPoint> eb_points(std::string *title) {
     r.push_back(p);
   }
   if (r.size() > n) t += std::string(t.empty() ? "" : "  ·  ") + "Nordelettronica";
+  n = r.size();
+  for (auto p : swiftcan_page_points()) {
+    p.key = std::string(SATIO_KEY_PREFIX) + SWIFT_SAT_ID + "/" + p.id;
+    r.push_back(p);
+  }
+  if (r.size() > n) t += std::string(t.empty() ? "" : "  ·  ") + "Swift / Sterling";
   // Schalter zuerst (grosse Reihe oben), sonst Reihenfolge der Bloecke
   std::stable_sort(r.begin(), r.end(), [](const SatPoint &a, const SatPoint &b) { return (a.kind == SP_SWITCH) > (b.kind == SP_SWITCH); });
   if (title) *title = t.empty() ? std::string("E-Block") : t;
@@ -139,7 +145,8 @@ static void update(const std::vector<SatPoint> &ps) {
       } else if (p.kind == SP_TEMP) {
         v = num(p.value, 1) + " °C";
       } else if (p.kind == SP_ANALOG) {
-        v = num(p.value, 2) + " V";
+        const std::string u = p.unit.empty() ? std::string("V") : p.unit;   // CBE/Nordelettronica: Spannungen
+        v = num(p.value, u == "V" ? 2 : u == "%" ? 0 : 1) + " " + u;
       } else {
         v = p.on ? tr("An") : tr("Aus");
       }
@@ -195,6 +202,14 @@ static void build_content() {
   }
   int ch = rows ? (bottom - y - (nsw ? sarea + gap : 0) - (rows - 1) * gap) / rows : 0;
   if (ch > EBP(170)) ch = EBP(170);
+  if (rows && ch < EBP(84)) {   // viele Werte (Swift/Sterling): Karten lesbar halten, Seite rollt senkrecht
+    ch = EBP(84);
+    lv_obj_add_flag(root, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scroll_dir(root, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(root, LV_SCROLLBAR_MODE_AUTO);
+  } else {
+    lv_obj_clear_flag(root, LV_OBJ_FLAG_SCROLLABLE);
+  }
   int si = 0, cx = pad, cy = y + (nsw ? sarea + gap : 0), col = 0;
   int sw = swcols ? (W - (swcols - 1) * gap) / swcols : 0, cw = (W - (cols - 1) * gap) / cols;
   for (auto &p : ps) {

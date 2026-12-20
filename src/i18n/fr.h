@@ -3581,4 +3581,23 @@
 {"Das ist ein Rotarex-DIMES-Gassensor – hier entfernen und unter Gas einrichten", "C'est un capteur de gaz Rotarex DIMES – supprimez-le ici et configurez-le sous Gaz"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 {"Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten", "C'est un capteur de gaz Rotarex DIMES – configurez-le sous Gaz"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 {"Unbekannter Sensortyp", "Type de capteur inconnu"},  // mopeka.cpp (0.2.52)
+    {"Pumpe", "Pompe"},  // swiftcan.cpp
+    {"Versorgung an", "Alimentation active"},  // swiftcan.cpp
+    {"Innenlicht", "Lumière intérieure"},  // swiftcan.cpp
+    {"Vorzeltlicht", "Lumière d'auvent"},  // swiftcan.cpp
+    {"Solar lädt", "Solaire en charge"},  // swiftcan.cpp
+    {"Frostwarnung", "Alerte gel"},  // swiftcan.cpp
+    {"Warnung Fahrzeugbatterie", "Alerte batterie véhicule"},  // swiftcan.cpp
+    {"Warnung Aufbaubatterie", "Alerte batterie cellule"},  // swiftcan.cpp
+    {"Warnung Landstrom", "Alerte courant de quai"},  // swiftcan.cpp
+    {"Überstrom 230 V", "Surintensité 230 V"},  // swiftcan.cpp
+    {"Störung Heizung", "Défaut chauffage"},  // swiftcan.cpp
+    {"Störung Warmwasser", "Défaut eau chaude"},  // swiftcan.cpp
+    {"Warmwasser Boost", "Eau chaude boost"},  // swiftcan.cpp
+    {"Fahrzeugbatterie", "Batterie véhicule"},  // swiftcan.cpp
+    {"Aufbaubatterie Strom", "Batterie cellule courant"},  // swiftcan.cpp
+    {"Landstrom Strom", "Courant de quai (A)"},  // swiftcan.cpp
+    {"Luftfeuchte innen", "Humidité intérieure"},  // swiftcan.cpp
+    {"Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).", "La commutation n'est pas autorisée (Réglages > Bus CAN)."},  // swiftcan.cpp
+    {"Noch kein Zustand vom Bus – Befehl nicht gesendet.", "Pas encore d'état du bus – commande non envoyée."},  // swiftcan.cpp
 // clang-format on

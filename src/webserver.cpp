@@ -54,6 +54,7 @@
 #include "carawater.h"     // CARAWATER-Wasserpumpe (Bluetooth)
 #include "ipixel.h"        // iPixel-LED-Anzeigen (Bluetooth)
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
+#include "swiftcan.h"      // Swift/Sterling-Wohnwagen am CAN-Bus
 #include "rvc.h"           // RV-C am CAN-Bus
 #include "n2k.h"           // NMEA 2000 am CAN-Bus (eigene Firmware)
 #include "cbe.h"           // E-Block CBE DS-300 (nur P4)
@@ -350,6 +351,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["screen"]["w"] = LCD_H_RES;
   d["screen"]["h"] = LCD_V_RES;
   d["screen"]["topbar"] = UI_TOPBAR_H;
+  d["screen"]["bar_min"] = (bool)(!UI_ROUND && settings_copy().bar_min);   // Kopfleiste ausgeblendet: Kacheln bis oben
   // Was die Firmware kann – der Editor zeigt nur passende Einstellungsseiten
   d["feat"]["ha"] = (bool)WITH_HA_LINK;
   d["feat"]["rules"] = (bool)WITH_RULES;
@@ -826,6 +828,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
   // Satelliten: eigene Anschluesse (Tanksonden, DS18B20, Analog, Neigung, Eingaenge, Schalter)
   std::vector<std::string> ne_ids;   // Punkte des Nordelettronica-E-Blocks (Seite "E-Block")
   for (auto &p : rs485_ne_points()) ne_ids.push_back(p.id);
+  std::vector<std::string> sw_ids;   // Swift/Sterling: Punkte der Seite "E-Block"
+  for (auto &p : swiftcan_page_points()) sw_ids.push_back(p.id);
   for (auto &p : panelsat_point_list()) {
     JsonObject o = arr.add<JsonObject>();
     o["key"] = p.key;
@@ -841,6 +845,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["sio"] = std::string(sat_kind_name(p.kind));
     if (p.sat == "CBE" || (p.sat == RS485_SAT_ID && std::find(ne_ids.begin(), ne_ids.end(), p.id) != ne_ids.end()))
       o["eb"] = p.sat == "CBE" ? "CBE DS-300" : "Nordelettronica";   // E-Block (ganze Seite)
+    else if (p.sat == SWIFT_SAT_ID && std::find(sw_ids.begin(), sw_ids.end(), p.id) != sw_ids.end())
+      o["eb"] = "Swift / Sterling";
     o["sat"] = panelsat_via_text(p.key);
     o["online"] = p.status != "Satellit offline" && !(mq && p.status == tr("offline"));
     JsonObject st = o["state"].to<JsonObject>();
@@ -3459,6 +3465,14 @@ static esp_err_t h_can_get(httpd_req_t *req) {
   d["tx_n"] = st.tx;
   d["lost"] = st.rx_lost;
   d["bus_errors"] = st.bus_errors;
+#if WITH_SWIFTCAN
+  {
+    SwiftCfg sc = swiftcan_cfg();
+    d["swift"] = sc.on;
+    d["swift_tx"] = sc.tx;
+    d["swift_n"] = swiftcan_count();
+  }
+#endif
 #if WITH_RVC
   RvcCfg rc = rvc_cfg();
   d["rvc"] = rc.on;
@@ -3624,6 +3638,29 @@ static esp_err_t h_can_post(httpd_req_t *req) {
     n2k_set_cfg(nc);
   }
 #endif
+#endif
+#if WITH_SWIFTCAN
+  {   // Swift/Sterling: 125 kbit/s; ein Protokoll je Bus – RV-C und NMEA 2000 gehen beim Einschalten aus
+    SwiftCfg sc = swiftcan_cfg();
+    bool sc_ch = false;
+    if (d["swift"].is<bool>()) { sc.on = d["swift"]; if (!sc.on) sc.tx = false; sc_ch = true; }
+    if (d["swift_tx"].is<bool>()) { sc.tx = d["swift_tx"].as<bool>() && sc.on; sc_ch = true; }
+    if (sc_ch) {
+      if (sc.on) {
+        c.bitrate = 125000;
+#if WITH_RVC
+        RvcCfg r3 = rvc_cfg();
+        if (r3.on || r3.tx) { r3.on = r3.tx = false; rvc_set_cfg(r3); }
+#endif
+#if WITH_N2K
+        N2kCfg n3 = n2k_cfg();
+        if (n3.on) { n3.on = false; n2k_set_cfg(n3); }
+#endif
+      }
+      if (!c.inv_reply) c.listen_only = !sc.tx;
+      swiftcan_set_cfg(sc);
+    }
+  }
 #endif
   if (c.on) {
     std::string pe = panel_pins_io_conflict({c.tx, c.rx});

@@ -17,6 +17,7 @@
 | [CARAWATER-Wasserpumpe](Wasserpumpe-CARAWATER) (ISP 10/15/20) | Bluetooth | Beta, ungetestet |
 | [Lippert OneControl](Fahrzeug-Lippert-OneControl) (WLAN-Gateway) | WLAN | Beta, ungetestet |
 | [RV-C](Fahrzeug-RV-C) (Wohnmobil-CAN) | CAN-Bus | Beta, ungetestet |
+| [Swift / Sterling](Fahrzeug-Swift-Sterling) (Wohnwagen, Sargent-CAN) | CAN-Bus | Beta, ungetestet |
 | [Starlink](Fahrzeug-Starlink) (lokal, ohne Cloud) | WLAN | Beta, ungetestet |
 | [GPS-Empfänger](Fahrzeug-GPS) (NEO-6M/7M/M8N, Wegfahr-Alarm) | Kabel (UART) | Beta, ungetestet |
 | [Fahrzeug-CAN](Fahrzeug-CAN) (Türen, Zündung, Motor des Basisfahrzeugs, nur mitlesen) | CAN-Bus + SD-Karte | Beta, ungetestet |

@@ -3626,4 +3626,23 @@
 {"Das ist ein Rotarex-DIMES-Gassensor – hier entfernen und unter Gas einrichten", "This is a Rotarex DIMES gas sensor – remove it here and set it up under Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 {"Das ist ein Rotarex-DIMES-Gassensor – bitte unter Gas einrichten", "This is a Rotarex DIMES gas sensor – please set it up under Gas"},  // Rotarex faelschlich bei den Bluetooth-Geraeten (bms.cpp, 0.2.52)
 {"Unbekannter Sensortyp", "Unknown sensor type"},  // mopeka.cpp (0.2.52)
+    {"Pumpe", "Pump"},  // swiftcan.cpp
+    {"Versorgung an", "Supply on"},  // swiftcan.cpp
+    {"Innenlicht", "Interior light"},  // swiftcan.cpp
+    {"Vorzeltlicht", "Awning light"},  // swiftcan.cpp
+    {"Solar lädt", "Solar charging"},  // swiftcan.cpp
+    {"Frostwarnung", "Frost warning"},  // swiftcan.cpp
+    {"Warnung Fahrzeugbatterie", "Vehicle battery warning"},  // swiftcan.cpp
+    {"Warnung Aufbaubatterie", "Leisure battery warning"},  // swiftcan.cpp
+    {"Warnung Landstrom", "Shore power warning"},  // swiftcan.cpp
+    {"Überstrom 230 V", "Overcurrent 230 V"},  // swiftcan.cpp
+    {"Störung Heizung", "Heating fault"},  // swiftcan.cpp
+    {"Störung Warmwasser", "Hot water fault"},  // swiftcan.cpp
+    {"Warmwasser Boost", "Hot water boost"},  // swiftcan.cpp
+    {"Fahrzeugbatterie", "Vehicle battery"},  // swiftcan.cpp
+    {"Aufbaubatterie Strom", "Leisure battery current"},  // swiftcan.cpp
+    {"Landstrom Strom", "Shore power current"},  // swiftcan.cpp
+    {"Luftfeuchte innen", "Inside humidity"},  // swiftcan.cpp
+    {"Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).", "Switching is not allowed (Settings > CAN bus)."},  // swiftcan.cpp
+    {"Noch kein Zustand vom Bus – Befehl nicht gesendet.", "No state from the bus yet – command not sent."},  // swiftcan.cpp
 // clang-format on

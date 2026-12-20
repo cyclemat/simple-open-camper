@@ -34,6 +34,7 @@
 #include "rs485.h"
 #include "serport.h"
 #include "can.h"
+#include "swiftcan.h"
 #include "vehcan.h"
 #include <lwip/sockets.h>
 #include "dbglog.h"
@@ -681,6 +682,8 @@ static void run(const char *cmd) {
     log_printf("DO%d %s\n", i, on ? "ein" : "aus");
 #endif
 #if WITH_CAN
+  } else if (!strcmp(cmd, "swift")) {   // Swift/Sterling-Wohnwagen am CAN-Bus: letzte Rohdaten je Nachricht
+    swiftcan_debug();
   } else if (!strcmp(cmd, "can")) {   // CAN-Bus: Stand und (falls an) die letzten Nachrichten
     CanStatus s = can_status();
     CanConfig c = can_config();

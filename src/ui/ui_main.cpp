@@ -2716,7 +2716,12 @@ static void bar_apply() {
     lv_obj_add_flag(s_status, LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_style_bg_opa(s_bar, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(s_bar, 0, 0);
+    // Kacheln duerfen in den Bereich der Leiste (layout.cpp: y bis -UI_TOPBAR_H): ueber den Inhaltsbereich hinaus
+    // zeichnen und antippen lassen; die durchsichtige Leiste faengt dann keine Beruehrung mehr ab (ihr Zahnrad schon)
+    lv_obj_clear_flag(s_bar, LV_OBJ_FLAG_CLICKABLE);
+    if (s_content) lv_obj_add_flag(s_content, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
   } else {
+    if (s_content) lv_obj_clear_flag(s_content, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
     lv_obj_clear_flag(s_tabs, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(s_status, LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_style_border_width(s_bar, 1, 0);

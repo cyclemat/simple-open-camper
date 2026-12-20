@@ -2748,5 +2748,12 @@
  "Die Bluetooth-Adresse braucht 12 Stellen aus 0–9 und a–f, z. B. aa:bb:cc:dd:ee:ff.": "The Bluetooth address needs 12 characters from 0–9 and a–f, e.g. aa:bb:cc:dd:ee:ff.",
  "Eingetragen. Der Wert erscheint, sobald der Sensor das nächste Mal sendet.": "Added. The value appears as soon as the sensor transmits again.",
  "Ungültige Bluetooth-Adresse": "Invalid Bluetooth address",
- "Unbekannter Sensortyp": "Unknown sensor type"
+ "Unbekannter Sensortyp": "Unknown sensor type",
+ "Swift / Sterling Wohnwagen (Sargent-CAN, Beta)": "Swift / Sterling caravans (Sargent CAN, beta)",
+ "Werte des Wohnwagens mitlesen": "Read the caravan's values",
+ "Lichter schalten und dimmen (Panel sendet)": "Switch and dim lights (panel transmits)",
+ "Empfangene Nachrichtenarten:": "Message types received:",
+ "Für Swift- und Sterling-Wohnwagen mit Sargent-Elektrik und Alde-Heizung, 125 kbit/s. Batterien, Ströme, Temperaturen, Warnungen, Heizungszustand und Lichter stehen in der Geräteliste unter „Swift“ und als ganze Seite „E-Block“. Die Heizung wird nur angezeigt. An keinem Wohnwagen getestet.": "For Swift and Sterling caravans with Sargent electrics and Alde heating, 125 kbit/s. Batteries, currents, temperatures, warnings, heating state and lights appear in the device list under “Swift” and as the full page “E-Block”. The heating is display only. Not tested on any caravan.",
+ "Swift / Sterling einschalten? RV-C bzw. NMEA 2000 wird dabei ausgeschaltet – je CAN-Bus geht nur ein Protokoll.": "Switch on Swift / Sterling? RV-C or NMEA 2000 is switched off – only one protocol per CAN bus.",
+ "Lichter über den CAN-Bus schalten? Das Panel sendet dann auf dem Bus des Wohnwagens. An keinem Wohnwagen getestet – jeder Lichtbefehl trägt auch den Heizungs-Sollwert mit.": "Switch lights via the CAN bus? The panel then transmits on the caravan's bus. Not tested on any caravan – every light command also carries the heating set point."
 }

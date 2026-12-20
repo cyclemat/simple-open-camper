@@ -3,6 +3,27 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.53 – in Arbeit
+
+**Neu**
+- **Swift- und Sterling-Wohnwagen am CAN-Bus** *(Beta, an keinem Wohnwagen getestet)*: Das Panel liest den Bus der
+  Sargent-Elektrik mit (125 kbit/s): Fahrzeug- und Aufbaubatterie, Ströme (Batterie, Solar, Landstrom), Innen- und
+  Außentemperatur, Luftfeuchte, Pumpe, Landstrom, Warnungen (Frost, Batterien, Überstrom) und den Zustand der
+  Alde-Heizung (Sollwert, Elektro-Stufe, Gas, Warmwasser, Störungen). Alles steht in der Geräteliste unter „Swift“ und
+  als ganze Seite **„E-Block“**. Innen-, Vorzelt- und Eingangslicht sowie die beiden Dimmer lassen sich schalten –
+  nur, wenn „Lichter schalten und dimmen (Panel sendet)“ eingeschaltet ist; ab Werk liest das Panel nur mit. Die
+  Heizung wird nur angezeigt. Einstellungen → RS485 / CAN → CAN-Bus, serieller Befehl `swift`.
+  Protokollwissen aus [holdestmade/swift-sterling-caravan-canbus-esphome](https://github.com/holdestmade/swift-sterling-caravan-canbus-esphome)
+  (ohne Lizenz – nur das Wissen, eigene Umsetzung).
+
+**Verbessert**
+- **Kopfleiste ausgeblendet = mehr Platz** *(am Gerät noch nicht geprüft)*: Mit „Nur das Einstellungs-Symbol zeigen“
+  dürfen Kacheln jetzt bis ganz nach oben in den Bereich der Leiste – am Panel und im Webeditor (dort verschwindet die
+  Leiste in der Vorschau; die Seiten-Reiter bleiben klein oben links zum Umschalten). Wird die Leiste wieder
+  eingeschaltet, liegen nach oben geschobene Kacheln hinter ihr, bis man sie herunterzieht.
+- **Seite „E-Block“**: Werte zeigen ihre eigene Einheit (bisher immer Volt); bei vielen Werten rollt die Seite
+  senkrecht, statt die Karten zu stauchen.
+
 ## 0.2.52 – 2026-12-20
 
 **Neu**

@@ -1,0 +1,312 @@
+// Swift / Sterling Wohnwagen (Sargent EC6xx + Alde) am CAN-Bus – siehe swiftcan.h und
+// docs/protokolle/swift_sargent_can.md. BETA, an keinem Fahrzeug getestet.
+//
+// 125 kbit/s, 11-Bit-Kennungen, je 8 Byte:
+//   032  0 Pumpe, 1 gewaehlte Batterie (0 Aufbau, 1 Fahrzeug), 2 Innenlicht, 3 Vorzeltlicht, 5 Motor laeuft,
+//        6 Landstrom, 7 Versorgung an
+//   033  0 Dimmer 1 an, 1 Dimmer 2 an, 2 Dimmer 1 %, 3 Dimmer 2 %, 6 Solar laedt Fahrzeug, 7 Solar laedt
+//   04E  Byte 0 = 241: 1 Solarmodul-Spannung x0,1 V, 3 Ausgang Solarregler x0,1 V
+//   05A  0 Frost, 1 Fahrzeugbatterie, 2 Aufbaubatterie, 6 Landstrom, 7 Ueberstrom 230 V (Warnungen)
+//   05B  4 Heizung Soll °C, 5 Warmwasser (0 aus, 1 normal, 2 Boost), 6 Stoerung Heizung, 7 Stoerung Warmwasser
+//   083  2–3 Aussentemperatur, 4–5 Innentemperatur (Little Endian, x0,1 K; 0 = kein Fuehler)
+//   084  0 Fahrzeugbatterie x0,1 V, 1 Aufbaubatterie x0,1 V, 2 Strom x0,1 A, 3 Richtung (1 laden), 4 Solar x0,1 A,
+//        5 Landstrom x0,1 A, 6 Luftfeuchte %, 7 Eingangslicht
+//   085  0 Heizung elektrisch (0–3 kW), 1 Heizung Gas
+//   00B  Befehl: 0 Befehl, 1 = 150, 2 Dimmer 1 %, 3 Dimmer 2 %, 4 = 4, 5 Heizung Soll, 6 Warmwasser, 7 Dauer (h)
+//        Befehl 1 Dimmerwerte setzen, 5 Innenlicht, 6 Vorzeltlicht, 8 Eingangslicht, 9 Dimmer 1, 10 Dimmer 2
+//        (5–10 schalten um). Byte 5/6 tragen den zuletzt gemeldeten Heizungszustand – so stellt ein Lichtbefehl
+//        die Heizung nicht um. Byte 7 hat keine bekannte Rueckmeldung; das Panel sendet 1.
+#include "app_config.h"
+#include "swiftcan.h"
+#if WITH_SWIFTCAN
+#include <Arduino.h>
+#include <Preferences.h>
+#include <math.h>
+#include <mutex>
+#include <vector>
+#include "pt_ext.h"
+#include "sat_proto.h"
+#include "i18n/i18n.h"
+
+namespace {
+
+const uint32_t LOST_MS = 30000;
+// Nachrichtenarten (Index in s_ms)
+enum : uint8_t { F032, F033, F04E, F05A, F05B, F083, F084, F085, F_N };
+const uint16_t F_ID[F_N] = {0x032, 0x033, 0x04E, 0x05A, 0x05B, 0x083, 0x084, 0x085};
+
+std::recursive_mutex s_mtx;
+struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
+  Lock() { s_mtx.lock(); }
+  ~Lock() { s_mtx.unlock(); }
+  Lock(const Lock &) = delete;
+  Lock &operator=(const Lock &) = delete;
+};
+SwiftCfg s_cfg;
+uint32_t s_ver = 1;
+int s_sub = 0;
+uint8_t s_d[F_N][8];      // letzte Nutzdaten je Nachrichtenart
+uint32_t s_ms[F_N];       // Empfangszeit, 0 = noch nie
+float s_pv_v = NAN;       // Solarmodul-Spannung (04E, Unterart 241)
+
+void on_frame(const CanFrame &f) {
+  if (f.ext || f.rtr || f.len < 2) return;
+  int k = -1;
+  for (int i = 0; i < F_N; i++)
+    if (F_ID[i] == f.id) k = i;
+  if (k < 0) return;
+  if (k != F04E && k != F083 && k != F085 && f.len < 8) return;
+  if (k == F083 && f.len < 6) return;
+  Lock l;
+  if (k == F04E) {   // zwei Unterarten im selben Rahmen – nur 241 traegt die Modulspannung
+    if (f.data[0] == 241 && f.len >= 4) {
+      float v = f.data[1] / 10.0f;
+      if (isnan(s_pv_v) || fabsf(s_pv_v - v) > 0.05f) s_ver++;
+      s_pv_v = v;
+      s_ms[k] = millis();
+    }
+    return;
+  }
+  uint8_t d[8] = {};
+  memcpy(d, f.data, f.len > 8 ? 8 : f.len);
+  if (!s_ms[k] || memcmp(s_d[k], d, 8) != 0) s_ver++;
+  memcpy(s_d[k], d, 8);
+  s_ms[k] = millis();
+  if (!s_ms[k]) s_ms[k] = 1;
+}
+
+bool fresh(int k) { return s_ms[k] && millis() - s_ms[k] < LOST_MS; }
+
+float kelvin10(const uint8_t *d) {
+  uint16_t r = d[0] | (d[1] << 8);
+  if (r == 0 || r == 0xFFFF) return NAN;   // kein Fuehler
+  float t = r / 10.0f - 273.15f;
+  return (t < -60 || t > 120) ? NAN : t;
+}
+
+std::vector<SatPoint> sw_points() {
+  std::vector<SatPoint> r;
+  Lock l;
+  if (!s_cfg.on) return r;
+  auto add = [&](int k, SatPointKind kind, uint8_t idx, const char *name, uint8_t cls, const char *unit, float v,
+                 bool on) -> SatPoint & {
+    SatPoint p;
+    p.kind = kind;
+    p.idx = idx;
+    p.id = sat_point_id(kind, idx);
+    p.name = tr(name);
+    p.cls = cls;
+    p.unit = unit;
+    bool ok = fresh(k);
+    p.ok = ok && (kind == SP_SWITCH || kind == SP_INPUT || !isnan(v));
+    p.value = v;
+    p.on = on;
+    p.age_s = s_ms[k] ? (int32_t)((millis() - s_ms[k]) / 1000) : -1;
+    if (!ok) p.status = tr("Kein Empfang");
+    r.push_back(p);
+    return r.back();
+  };
+  auto flag = [&](int k, uint8_t idx, const char *name, bool on) {
+    add(k, SP_INPUT, idx, name, SC_ONOFF, "", on ? 1 : 0, on);
+  };
+  // Punkte erscheinen erst, wenn ihre Nachricht einmal kam (nicht jeder Wohnwagen hat alles)
+  if (s_ms[F032]) {
+    const uint8_t *d = s_d[F032];
+    flag(F032, 1, "Pumpe", d[0] > 0);
+    flag(F032, 2, "Landstrom", d[6] > 0);
+    flag(F032, 3, "Motor läuft", d[5] > 0);
+    flag(F032, 4, "Versorgung an", d[7] > 0);
+    add(F032, SP_SWITCH, 1, "Innenlicht", SC_BINARY, "", d[2] > 0, d[2] > 0);
+    add(F032, SP_SWITCH, 2, "Vorzeltlicht", SC_BINARY, "", d[3] > 0, d[3] > 0);
+  }
+  if (s_ms[F033]) {
+    const uint8_t *d = s_d[F033];
+    flag(F033, 5, "Solar lädt", d[7] > 0);
+    for (int i = 0; i < 2; i++) {
+      bool on = d[i] > 0;
+      SatPoint &p = add(F033, SP_SWITCH, 4 + i, i ? "Wohnraum Licht" : "Schlafraum Licht", SC_BINARY, "", on, on);
+      p.bri = (int8_t)constrain((int)d[2 + i], 1, 100);   // dimmbar
+    }
+  }
+  if (s_ms[F05A]) {
+    const uint8_t *d = s_d[F05A];
+    flag(F05A, 6, "Frostwarnung", d[0] > 0);
+    flag(F05A, 7, "Warnung Fahrzeugbatterie", d[1] > 0);
+    flag(F05A, 8, "Warnung Aufbaubatterie", d[2] > 0);
+    flag(F05A, 9, "Warnung Landstrom", d[6] > 0);
+    flag(F05A, 10, "Überstrom 230 V", d[7] > 0);
+  }
+  if (s_ms[F05B]) {
+    const uint8_t *d = s_d[F05B];
+    flag(F05B, 11, "Störung Heizung", d[6] > 0);
+    flag(F05B, 12, "Störung Warmwasser", d[7] > 0);
+    add(F05B, SP_ANALOG, 7, "Heizung Soll", SC_TEMP, "°C", d[4] > 40 ? NAN : (float)d[4], false);
+    flag(F05B, 14, "Warmwasser", d[5] == 1 || d[5] == 2);
+    flag(F05B, 15, "Warmwasser Boost", d[5] == 2);
+  }
+  if (s_ms[F083]) {
+    const uint8_t *d = s_d[F083];
+    add(F083, SP_TEMP, 1, "Innentemperatur", SC_TEMP, "°C", kelvin10(d + 4), false);
+    add(F083, SP_TEMP, 2, "Außentemperatur", SC_TEMP, "°C", kelvin10(d + 2), false);
+  }
+  if (s_ms[F084]) {
+    const uint8_t *d = s_d[F084];
+    add(F084, SP_ANALOG, 1, "Fahrzeugbatterie", SC_VOLTAGE, "V", d[0] / 10.0f, false);
+    add(F084, SP_ANALOG, 2, "Aufbaubatterie", SC_VOLTAGE, "V", d[1] / 10.0f, false);
+    add(F084, SP_ANALOG, 3, "Aufbaubatterie Strom", SC_CURRENT, "A", (d[3] ? 1.0f : -1.0f) * d[2] / 10.0f, false);
+    add(F084, SP_ANALOG, 4, "Solarstrom", SC_CURRENT, "A", d[4] / 10.0f, false);
+    add(F084, SP_ANALOG, 5, "Landstrom Strom", SC_CURRENT, "A", d[5] / 10.0f, false);
+    add(F084, SP_ANALOG, 6, "Luftfeuchte innen", SC_HUMIDITY, "%", d[6] > 100 ? NAN : (float)d[6], false);
+    add(F084, SP_SWITCH, 3, "Eingangslicht", SC_BINARY, "", d[7] > 0, d[7] > 0);
+  }
+  if (s_ms[F085]) {
+    const uint8_t *d = s_d[F085];
+    flag(F085, 13, "Heizung Gas", d[1] > 0);
+    add(F085, SP_ANALOG, 8, "Heizung elektrisch", SC_POWER, "kW", d[0] > 3 ? NAN : (float)d[0], d[0] > 0);
+  }
+  if (s_ms[F04E]) add(F04E, SP_ANALOG, 9, "PV Spannung", SC_VOLTAGE, "V", s_pv_v, false);
+  return r;
+}
+uint32_t sw_version() { return s_ver; }
+
+// Lichtbefehl senden. cmd 1 = Dimmerwerte setzen, sonst umschalten (5, 6, 8, 9, 10).
+bool sw_send(uint8_t cmd, int d1, int d2, std::string *err) {
+  uint8_t b[8];
+  {
+    Lock l;
+    if (!s_cfg.tx) {
+      if (err) *err = tr("Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).");
+      return false;
+    }
+    // Ohne aktuellen Zustand von Dimmern (033) und Heizung (05B) nicht senden: der Befehl traegt beide mit
+    if (!fresh(F033) || !fresh(F05B)) {
+      if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
+      return false;
+    }
+    b[0] = cmd;
+    b[1] = 150;
+    b[2] = (uint8_t)constrain(d1 < 0 ? (int)s_d[F033][2] : d1, 0, 100);
+    b[3] = (uint8_t)constrain(d2 < 0 ? (int)s_d[F033][3] : d2, 0, 100);
+    b[4] = 4;
+    b[5] = s_d[F05B][4];
+    b[6] = s_d[F05B][5] > 2 ? 0 : s_d[F05B][5];
+    b[7] = 1;
+  }
+  CanFrame f;
+  f.ext = false;
+  f.id = 0x00B;
+  f.len = 8;
+  memcpy(f.data, b, 8);
+  if (!can_send(f)) {
+    if (err) *err = tr("CAN sendet nicht (aus oder nur mithören).");
+    return false;
+  }
+  return true;
+}
+
+// Ist-Zustand des Schalters idx (1 Innen, 2 Vorzelt, 3 Eingang, 4 Dimmer 1, 5 Dimmer 2); false = unbekannt
+bool sw_state(uint8_t idx, bool &on) {
+  Lock l;
+  switch (idx) {
+    case 1: if (!fresh(F032)) return false; on = s_d[F032][2] > 0; return true;
+    case 2: if (!fresh(F032)) return false; on = s_d[F032][3] > 0; return true;
+    case 3: if (!fresh(F084)) return false; on = s_d[F084][7] > 0; return true;
+    case 4: if (!fresh(F033)) return false; on = s_d[F033][0] > 0; return true;
+    case 5: if (!fresh(F033)) return false; on = s_d[F033][1] > 0; return true;
+    default: return false;
+  }
+}
+
+bool sw_switch(uint8_t idx, bool on, std::string *err) {
+  static const uint8_t CMD[6] = {0, 5, 6, 8, 9, 10};
+  if (idx < 1 || idx > 5) return false;
+  bool cur;
+  if (!sw_state(idx, cur)) {   // die Befehle schalten nur um – ohne Ist-Zustand waere das Ergebnis Zufall
+    if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
+    return false;
+  }
+  if (cur == on) return true;
+  return sw_send(CMD[idx], -1, -1, err);
+}
+bool sw_dim(uint8_t idx, int pct, std::string *err) {
+  if (idx != 4 && idx != 5) return false;
+  if (pct <= 0) return sw_switch(idx, false, err);
+  if (pct > 100) pct = 100;
+  if (!sw_send(1, idx == 4 ? pct : -1, idx == 5 ? pct : -1, err)) return false;
+  bool cur;
+  if (sw_state(idx, cur) && !cur) return sw_send(idx == 4 ? 9 : 10, idx == 4 ? pct : -1, idx == 5 ? pct : -1, err);
+  return true;
+}
+const PtExt SW_EXT = {SWIFT_SAT_ID, "Swift/Sterling (CAN)", sw_points, sw_version, sw_switch, sw_dim};
+
+void apply() {
+  if (s_cfg.on && !s_sub) s_sub = can_subscribe(0, 0x700, on_frame);   // Kennungen 000–0FF, Rest filtert on_frame
+  else if (!s_cfg.on && s_sub) {
+    can_unsubscribe(s_sub);
+    s_sub = 0;
+    Lock l;
+    memset(s_ms, 0, sizeof(s_ms));
+    s_pv_v = NAN;
+  }
+}
+
+}   // namespace
+
+void swiftcan_begin() {
+  Preferences p;
+  if (p.begin("swiftcan", true)) {
+    s_cfg.on = p.getBool("on", false);
+    s_cfg.tx = p.getBool("tx", false);
+    p.end();
+  }
+  pt_ext_add(&SW_EXT);
+  apply();
+}
+SwiftCfg swiftcan_cfg() { Lock l; return s_cfg; }
+void swiftcan_set_cfg(const SwiftCfg &c) {
+  {
+    Lock l;
+    s_cfg = c;
+    s_ver++;
+  }
+  Preferences p;
+  if (p.begin("swiftcan", false)) {
+    p.putBool("on", c.on);
+    p.putBool("tx", c.tx);
+    p.end();
+  }
+  apply();
+}
+std::vector<SatPoint> swiftcan_page_points() {
+  std::vector<SatPoint> all = sw_points(), r;
+  for (auto &p : all) {
+    // immer: Schalter, Werte, Pumpe (1), Landstrom (2), Motor (3), Heizung Gas (13), Warmwasser (14)
+    bool always = p.kind != SP_INPUT || p.idx <= 3 || p.idx == 13 || p.idx == 14;
+    if (always || (p.ok && p.on)) r.push_back(p);
+  }
+  return r;
+}
+int swiftcan_count() {
+  Lock l;
+  int n = 0;
+  for (int i = 0; i < F_N; i++)
+    if (fresh(i)) n++;
+  return n;
+}
+void swiftcan_debug() {
+  Lock l;
+  log_printf("Swift/Sterling-CAN: %s, Lichter schalten %s\n", s_cfg.on ? "an" : "aus", s_cfg.tx ? "erlaubt" : "nein");
+  for (int i = 0; i < F_N; i++) {
+    if (!s_ms[i]) {
+      log_printf("  %03X: noch nicht empfangen\n", F_ID[i]);
+      continue;
+    }
+    const uint8_t *d = s_d[i];
+    if (i == F04E) log_printf("  04E: Modulspannung %.1f V, vor %lu s\n", s_pv_v, (unsigned long)((millis() - s_ms[i]) / 1000));
+    else
+      log_printf("  %03X: %02X %02X %02X %02X %02X %02X %02X %02X, vor %lu s\n", F_ID[i], d[0], d[1], d[2], d[3], d[4],
+                 d[5], d[6], d[7], (unsigned long)((millis() - s_ms[i]) / 1000));
+  }
+}
+
+#endif
