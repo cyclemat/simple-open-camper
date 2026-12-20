@@ -16,6 +16,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   jedes Mal eine Warnung ins Protokoll. Die Antwort wird jetzt einmal geholt und gemerkt.
 
 **Verbessert**
+- **MQTT ohne Zigbee2MQTT-Zwang**: Der Starthinweis „Kein MQTT-Broker eingerichtet“ erscheint nicht mehr – MQTT ist
+  kein Muss. Die Statuszeile der Weboberfläche sagt nur noch „MQTT verbunden“ (mit Zahl der schaltbaren Geräte, wenn
+  es welche gibt) statt „Zigbee2MQTT meldet sich nicht“; ist MQTT aus oder nicht eingerichtet, steht dort „MQTT aus“
+  bzw. „MQTT nicht eingerichtet“ ohne roten Punkt. Unter Info heißt die Zeile „MQTT“, der Zusatz „(Bridge offline)“
+  entfällt. Läuft Zigbee2MQTT am Broker, nutzt das Panel es weiter von selbst.
 - **Funkmodul-Update über die Leitung am echten Gerät getestet** (P4 + ESP32-H2, 0.2.50 → 0.2.51, Zigbee-Netz blieb
   erhalten). Der Fortschritt steht jetzt auch im seriellen Protokoll; `h2upd status` zeigt den Stand, ohne ein Update
   zu starten.

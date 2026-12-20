@@ -284,6 +284,8 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["mqtt"]["status"] = z2m_status_text();
   d["mqtt"]["devlist"] = z2m_diag_text();
   d["mqtt"]["bridge"] = z2m_bridge_online();
+  d["mqtt"]["on"] = g_settings.mqtt_on;                  // aus bzw. nicht eingerichtet ist kein Fehler (Editor: kein Rot)
+  d["mqtt"]["cfg"] = settings_mqtt_configured();
   d["devices"] = (int)z2m_count();
   d["heap"] = (int)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
   d["heap_min"] = (int)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL);

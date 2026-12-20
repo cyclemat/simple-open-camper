@@ -3550,4 +3550,6 @@
 {"Zigbee-Programm", "Programme Zigbee"},  // H2-Online-Update (zb_direct/h2_update/ui_settings)
 {"unbekannt", "inconnu"},  // H2-Online-Update (zb_direct/h2_update/ui_settings)
 {"(neu)", "(nouveau)"},  // H2-Online-Update (zb_direct/h2_update/ui_settings)
+{"Dein MQTT-Broker (z. B. Mosquitto auf dem Zigbee-Hub oder in Home Assistant). Dort Verbindungen von außen erlauben, damit das Panel sich verbinden darf. Läuft dort Zigbee2MQTT, nutzt das Panel dessen Geräte von selbst – nötig ist es nicht.", "Votre broker MQTT (p. ex. Mosquitto sur le hub Zigbee ou dans Home Assistant). Autorisez-y les connexions externes pour que le panneau puisse se connecter. Si Zigbee2MQTT y tourne, le panneau utilise ses appareils automatiquement – ce n'est pas obligatoire."},  // MQTT ohne Zigbee2MQTT-Zwang (0.2.52)
+{"Noch keine Geräte über MQTT empfangen.", "Aucun appareil reçu via MQTT pour l'instant."},  // MQTT ohne Zigbee2MQTT-Zwang (0.2.52)
 // clang-format on

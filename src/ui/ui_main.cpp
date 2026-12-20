@@ -1115,7 +1115,8 @@ enum OnboardMode { OB_NONE = 0, OB_WIFI, OB_MQTT, OB_ROUTER_WAIT, OB_EMPTY_ALL, 
 
 static int onboard_mode() {
   if (net_mode() != NET_AP && net_mode() != NET_OFF && g_settings.wifi_ssid.isEmpty()) return OB_WIFI;
-  if (!SOC_VICTRON_EDITION && g_settings.mqtt_on && !settings_mqtt_configured()) return OB_MQTT;
+  // Kein Starthinweis "Kein MQTT-Broker eingerichtet" mehr (0.2.52): MQTT ist kein Muss – wer es nicht braucht, soll
+  // nicht bei jedem Start darauf gestossen werden. Einrichten weiter unter Einstellungen -> MQTT.
   size_t total = 0;
   bool gx_page = false;   // ganze Seiten (Victron-Übersicht, Heizung, Wasserwaage) brauchen keine Kacheln
   for (auto &p : s_lay.pages) {

@@ -611,8 +611,9 @@ static void build_mqtt() {
   heading("Shelly (MQTT)", "Shelly-Schalter und -Dimmer über einen MQTT-Broker. In der Shelly-App bzw. Weboberfläche "
                            "MQTT einschalten und denselben Broker eintragen – die Shellys erscheinen dann als Geräte.");
 #else
-  heading("MQTT-Broker", "Derselbe Broker, den auch Zigbee2MQTT benutzt (z. B. Mosquitto auf dem Zigbee-Hub oder in Home "
-                         "Assistant). Dort Verbindungen von außen erlauben, damit das Panel sich verbinden darf.");
+  heading("MQTT-Broker", "Dein MQTT-Broker (z. B. Mosquitto auf dem Zigbee-Hub oder in Home Assistant). Dort Verbindungen "
+                         "von außen erlauben, damit das Panel sich verbinden darf. Läuft dort Zigbee2MQTT, nutzt das "
+                         "Panel dessen Geräte von selbst – nötig ist es nicht.");
 #endif
   s_draft = settings_copy();
   {
@@ -1116,7 +1117,7 @@ static void arrange_missing_cb(lv_event_t *) {
 #if SOC_VICTRON_EDITION
     ui_toast("Noch keine Geräte mit Werten.");
 #else
-    ui_toast("Noch keine Geräte von Zigbee2MQTT empfangen.");
+    ui_toast("Noch keine Geräte über MQTT empfangen.");
 #endif
     return;
   }
@@ -3265,7 +3266,7 @@ void ui_settings_tick_victron() {
 }
 
 // ---------------------------------------------------------------- Info
-static const char *INFO_TITLES[] = {"Firmware", "IP-Adresse", "WLAN-Signal", SOC_VICTRON_EDITION ? "" : "Zigbee2MQTT", "Geräteliste",
+static const char *INFO_TITLES[] = {"Firmware", "IP-Adresse", "WLAN-Signal", SOC_VICTRON_EDITION ? "" : "MQTT", "Geräteliste",
                                     "Touch", "Akku", "Freier Speicher", "Laufzeit", "Panel-WLAN"};
 static const int INFO_N = 10;
 
@@ -3326,7 +3327,7 @@ static void info_fill() {
   if (net_connected()) snprintf(b, sizeof(b), "%d dBm", net_rssi());
   else snprintf(b, sizeof(b), "–");
   lv_label_set_text(s_info[2], b);
-  snprintf(b, sizeof(b), "%s%s", z2m_status_text(), z2m_connected() && !z2m_bridge_online() ? tr(" (Bridge offline)") : "");
+  snprintf(b, sizeof(b), "%s", z2m_status_text());   // ohne "(Bridge offline)": Zigbee2MQTT ist kein Muss mehr
   lv_label_set_text(s_info[3], b);
   lv_label_set_text(s_info[4], z2m_diag_text());
   lv_label_set_text(s_info[5], board_touch_info());

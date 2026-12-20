@@ -1,6 +1,6 @@
 # PlatformIO-Pre-Skript: setzt -DSOC_OTA_NAME="<release-dateiname>" je Umgebung, damit das Panel seine eigene
 # Online-Update-Datei (release/ota/<name>.bin) kennt. Die Zuordnung Umgebung -> Dateiname steht an EINER Stelle:
-# tools/release_local.py (Liste PANELS). Ist die Umgebung dort nicht gelistet (Test-/Sonderbau, Satellit), wird nichts
+# tools/release_local.py (Liste ENVS, Eintraege panel-…). Ist die Umgebung dort nicht gelistet (Test-/Sonderbau, Satellit), wird nichts
 # gesetzt -> das Online-Update ist dann aus (panel_update.h: WITH_PANEL_UPDATE 0). Das Skript darf den Build NIE
 # abbrechen; schlaegt die Zuordnung fehl, baut die Firmware einfach ohne Online-Update.
 import os
@@ -21,12 +21,12 @@ try:
         raise RuntimeError("tools/release_local.py nicht gefunden")
     if here not in sys.path:
         sys.path.insert(0, here)
-    from release_local import PANELS  # (env, verzeichnis, release-name)
+    from release_local import ENVS  # (env, verzeichnis, release-name) – alle Firmwares, Panels heissen panel-…
 
     name = None
     pioenv = env["PIOENV"]
-    for e, _d, rel in PANELS:
-        if e == pioenv:
+    for e, _d, rel in ENVS:
+        if e == pioenv and rel.startswith("panel-"):
             name = rel
             break
     if name:
