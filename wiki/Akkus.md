@@ -41,7 +41,7 @@
 | [Enerdrive / TBS Dashboard](Akku-Enerdrive) | Bluetooth, Verbindung | Omnicharge Solar als „Renogy Laderegler" | ePRO & Co. Beta, ungetestet (Weg B QuickLink) |
 | [JBD / Xiaoxiang](Akku-JBD) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
 | [JK-BMS](Akku-JK) | Bluetooth, Verbindung · auch RS485 | ✓ | Teststand offen – Rückmeldungen willkommen |
-| [LiTime / Redodo / PowerQueen](Akku-LiTime) | Bluetooth, Verbindung | – | Beta, an keinem Akku getestet |
+| [LiTime / Redodo / PowerQueen](Akku-LiTime) | Bluetooth, Verbindung | – | von Nutzer getestet (Redodo, LiTime) |
 | [Liontron](Akku-Liontron) | Bluetooth, nur mithören (EKOcast) · ältere: JBD | ✓ | Beta, an keinem Akku getestet |
 | [Offgridtec](Akku-Offgridtec) (App „Offgridtec Akku Viewer“, Topband) | Bluetooth, Verbindung, nur zuhören | ✓ | Beta, an keinem Akku getestet |
 | [Power Quarry / Shentec](Akku-Power-Quarry) | Bluetooth, Verbindung ohne Kopplung | ✓ | getestet am VB037 (2026-11-13), andere Modelle Beta |

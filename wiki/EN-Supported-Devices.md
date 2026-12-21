@@ -60,7 +60,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Eco-Worthy (DCHOUSE) | Eco-Worthy BMS | BT connection | beta, untested | [Eco-Worthy](EN-Battery-Eco-Worthy) |
 | JBD / Xiaoxiang | JBD BMS (inside many brands) | BT connection · RS485 | test status open | [JBD](EN-Battery-JBD) |
 | JK | JK BMS | BT connection · RS485 | test status open | [JK BMS](EN-Battery-JK) |
-| LiTime, Redodo, PowerQueen | LiTime BMS | BT connection | beta, untested | [LiTime](EN-Battery-LiTime) |
+| LiTime, Redodo, PowerQueen | LiTime BMS | BT connection | tested by a user (Redodo, LiTime) | [LiTime](EN-Battery-LiTime) |
 | Liontron | EKOcast (new) · older (JBD) | BT listen · BT connection | beta, untested | [Liontron](EN-Battery-Liontron) |
 | Offgridtec (Topband) | batteries with the "Offgridtec Akku Viewer" app | BT connection (assign by hand) | beta, untested | [Offgridtec](EN-Battery-Offgridtec) |
 | Overkill Solar | BMS and batteries (JBD) | BT connection | test status open | [JBD](EN-Battery-JBD) |

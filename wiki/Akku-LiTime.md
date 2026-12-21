@@ -1,6 +1,6 @@
 # 🔋 LiTime / Redodo / PowerQueen
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Beta, an keinem Akku getestet* · Anbindung: Bluetooth, Verbindung
+**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *von Nutzer getestet (Redodo, LiTime)* · Anbindung: Bluetooth, Verbindung
 
 ## Erkennung
 

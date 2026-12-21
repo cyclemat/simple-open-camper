@@ -42,7 +42,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 | [Enerdrive / TBS Dashboard](EN-Battery-Enerdrive) | Bluetooth, connection | Omnicharge Solar as "Renogy charge controller" | ePRO & co. beta, untested (route B QuickLink) |
 | [JBD / Xiaoxiang](EN-Battery-JBD) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |
 | [JK-BMS](EN-Battery-JK) | Bluetooth, connection · also RS485 | ✓ | test status open – feedback welcome |
-| [LiTime / Redodo / PowerQueen](EN-Battery-LiTime) | Bluetooth, connection | – | beta, not tested on any battery |
+| [LiTime / Redodo / PowerQueen](EN-Battery-LiTime) | Bluetooth, connection | – | tested by a user (Redodo, LiTime) |
 | [Liontron](EN-Battery-Liontron) | Bluetooth, listen only (EKOcast) · older: JBD | ✓ | beta, not tested on any battery |
 | [Offgridtec](EN-Battery-Offgridtec) ("Offgridtec Akku Viewer" app, Topband) | Bluetooth, connection, listen only | ✓ | beta, not tested on any battery |
 | [Power Quarry / Shentec](EN-Battery-Power-Quarry) | Bluetooth, connection without pairing | ✓ | tested on the VB037 (2026-11-13), other models beta |

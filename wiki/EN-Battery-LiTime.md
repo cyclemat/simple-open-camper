@@ -1,6 +1,6 @@
 # 🔋 LiTime / Redodo / PowerQueen
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *beta, not tested on any battery* · Connection: Bluetooth, connection
+**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *tested by a user (Redodo, LiTime)* · Connection: Bluetooth, connection
 
 ## Detection
 

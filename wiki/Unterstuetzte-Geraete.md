@@ -59,7 +59,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Eco-Worthy (DCHOUSE) | Eco-Worthy-BMS | BT Verbindung | Beta, ungetestet | [Eco-Worthy](Akku-Eco-Worthy) |
 | JBD / Xiaoxiang | JBD-BMS (in vielen Marken) | BT Verbindung · RS485 | Teststand offen | [JBD](Akku-JBD) |
 | JK | JK-BMS | BT Verbindung · RS485 | Teststand offen | [JK-BMS](Akku-JK) |
-| LiTime, Redodo, PowerQueen | LiTime-BMS | BT Verbindung | Beta, ungetestet | [LiTime](Akku-LiTime) |
+| LiTime, Redodo, PowerQueen | LiTime-BMS | BT Verbindung | von Nutzer getestet (Redodo, LiTime) | [LiTime](Akku-LiTime) |
 | Liontron | EKOcast (neu) · ältere (JBD) | BT mithören · BT Verbindung | Beta, ungetestet | [Liontron](Akku-Liontron) |
 | Offgridtec (Topband) | Akkus mit App „Offgridtec Akku Viewer“ | BT Verbindung (von Hand zuordnen) | Beta, ungetestet | [Offgridtec](Akku-Offgridtec) |
 | Overkill Solar | BMS und Akkus (JBD) | BT Verbindung | Teststand offen | [JBD](Akku-JBD) |
