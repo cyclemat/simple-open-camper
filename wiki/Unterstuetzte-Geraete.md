@@ -57,7 +57,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | CS-BATTERIES | Smart Connect | BT Verbindung mit Anmeldung | Beta, ungetestet | [CS-BATTERIES](Akku-CS-BATTERIES) |
 | Daly / Bulltron | Daly-BMS | BT Verbindung · RS485 | Teststand offen | [Daly / Bulltron](Akku-Daly-Bulltron) |
 | Eco-Worthy (DCHOUSE) | Eco-Worthy-BMS | BT Verbindung | Beta, ungetestet | [Eco-Worthy](Akku-Eco-Worthy) |
-| JBD / Xiaoxiang | JBD-BMS (in vielen Marken) | BT Verbindung · RS485 | Teststand offen | [JBD](Akku-JBD) |
+| JBD / Xiaoxiang | JBD-BMS (in vielen Marken) | BT Verbindung · RS485 | von Nutzer getestet (Supervolt Polar) | [JBD](Akku-JBD) |
 | JK | JK-BMS | BT Verbindung · RS485 | Teststand offen | [JK-BMS](Akku-JK) |
 | LiTime, Redodo, PowerQueen | LiTime-BMS | BT Verbindung | von Nutzer getestet (Redodo, LiTime) | [LiTime](Akku-LiTime) |
 | Liontron | EKOcast (neu) · ältere (JBD) | BT mithören · BT Verbindung | Beta, ungetestet | [Liontron](Akku-Liontron) |
@@ -67,6 +67,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | DC-DC-Lader (MPPT), Smart Shunt, LiFePO4-Akkus getestet; Rest Beta | [Renogy](Akku-Renogy) |
 | SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“), u. a. Offgridtec | BT Verbindung | von Nutzer getestet | [SmartBat](Akku-SmartBat) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
+| Supervolt | Polar (JBD) | BT Verbindung | von Nutzer getestet | [JBD](Akku-JBD) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |
 | WattCycle | Akkus „WT…“/„XDZN…“ (App „WattCycle“) | BT Verbindung | von Nutzer getestet | [WattCycle](Akku-WattCycle) |
 | alle (Pylontech-/SMA-/Victron-Protokoll) | Akkus am CAN-Bus | CAN | Beta, ungetestet | [Akku am CAN-Bus](Akku-CAN-Bus) |

@@ -1,6 +1,6 @@
 # 🔋 JBD / Xiaoxiang
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *test status open – feedback welcome* · Connection: Bluetooth, connection · also RS485
+**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *tested by a user (Supervolt Polar)* · Connection: Bluetooth, connection · also RS485
 
 ## Detection
 
@@ -9,6 +9,7 @@
 - **Berger LFP** (name "11608…"/"BER11608…", from 0.2.31, beta): service `FFF0` with swapped channels –
   see [Berger](EN-Battery-Berger).
 - Inside many batteries of other brands – also older [Liontron](EN-Battery-Liontron) and [CS-BATTERIES](EN-Battery-CS-BATTERIES).
+- **Supervolt Polar**: runs as JBD – tested by a user.
 - **Overkill Solar** (BMS and batteries, app "Overkill Solar BMS"): this is a JBD BMS and runs as JBD – detected by
   service `FF00`; otherwise assign "JBD" by hand in the [Bluetooth search](EN-Bluetooth-Search). Not yet tested with an
   Overkill device – feedback welcome.

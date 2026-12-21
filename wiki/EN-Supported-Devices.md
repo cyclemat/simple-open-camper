@@ -58,7 +58,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | CS-BATTERIES | Smart Connect | BT connection with login | beta, untested | [CS-BATTERIES](EN-Battery-CS-BATTERIES) |
 | Daly / Bulltron | Daly BMS | BT connection · RS485 | test status open | [Daly / Bulltron](EN-Battery-Daly-Bulltron) |
 | Eco-Worthy (DCHOUSE) | Eco-Worthy BMS | BT connection | beta, untested | [Eco-Worthy](EN-Battery-Eco-Worthy) |
-| JBD / Xiaoxiang | JBD BMS (inside many brands) | BT connection · RS485 | test status open | [JBD](EN-Battery-JBD) |
+| JBD / Xiaoxiang | JBD BMS (inside many brands) | BT connection · RS485 | tested by a user (Supervolt Polar) | [JBD](EN-Battery-JBD) |
 | JK | JK BMS | BT connection · RS485 | test status open | [JK BMS](EN-Battery-JK) |
 | LiTime, Redodo, PowerQueen | LiTime BMS | BT connection | tested by a user (Redodo, LiTime) | [LiTime](EN-Battery-LiTime) |
 | Liontron | EKOcast (new) · older (JBD) | BT listen · BT connection | beta, untested | [Liontron](EN-Battery-Liontron) |
@@ -68,6 +68,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | DC-DC charger (MPPT), Smart Shunt, LiFePO4 batteries tested; rest beta | [Renogy](EN-Battery-Renogy) |
 | SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app), incl. Offgridtec | BT connection | tested by a user | [SmartBat](EN-Battery-SmartBat) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
+| Supervolt | Polar (JBD) | BT connection | tested by a user | [JBD](EN-Battery-JBD) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |
 | WattCycle | batteries "WT…"/"XDZN…" ("WattCycle" app) | BT connection | tested by a user | [WattCycle](EN-Battery-WattCycle) |
 | all (Pylontech/SMA/Victron protocol) | batteries on the CAN bus | CAN | beta, untested | [Battery on the CAN bus](EN-Battery-CAN-Bus) |
