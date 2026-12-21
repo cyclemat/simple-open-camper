@@ -3,6 +3,14 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.56 – in Arbeit
+
+**Behoben**
+- **Neustart-Schleife mit BT-Modul ohne freie Schnittstelle** (seit 0.2.54): War das BT-Modul eingeschaltet, aber
+  keine serielle Schnittstelle mehr frei (GPS, Modem, Votronic … belegen sie), startete Bluetooth nicht – der
+  Verbindungsaufbau zu eingerichteten Bluetooth-Geräten lief trotzdem los und das Panel stürzte wenige Sekunden nach
+  dem Start ab. Jetzt bleibt Bluetooth in diesem Fall einfach aus; der Grund steht unter RS485/CAN beim BT-Modul.
+
 ## 0.2.55 – 2026-12-21
 
 **Neu**

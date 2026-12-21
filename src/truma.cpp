@@ -1047,7 +1047,7 @@ static void worker(void *) {
       // iNet X gefunden: Verbindung hier im Scan-Task aufbauen, solange der Scan pausiert
       if (inetx_want_connect()) {
         scan_stop();
-        inetx_connect_now();
+        if (s_ble_ready) inetx_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
       }
     }
     if (hymer_enabled() && ble_proto_on(BLE_P_HYMER)) {
@@ -1057,7 +1057,7 @@ static void worker(void *) {
       // SCU gefunden: Verbindung (Kopplung, Dienste) hier aufbauen, solange der Scan pausiert; TLS laeuft im Hymer-Task
       if (hymer_want_connect()) {
         scan_stop();
-        hymer_connect_now();
+        if (s_ble_ready) hymer_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
       }
     }
     // Klassische iNet Box: das Panel wirbt, die Box verbindet sich; Einrichten, Abfragen und Befehle laufen hier
@@ -1069,7 +1069,7 @@ static void worker(void *) {
       if (hobby_want_connect()) {
         ble_init();
         scan_stop();
-        hobby_connect_now();
+        if (s_ble_ready) hobby_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1080,7 +1080,7 @@ static void worker(void *) {
       if (votronic_want_connect()) {
         ble_init();
         scan_stop();
-        votronic_connect_now();
+        if (s_ble_ready) votronic_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1091,7 +1091,7 @@ static void worker(void *) {
       if (freshjet_want_connect()) {
         ble_init();
         scan_stop();
-        freshjet_connect_now();
+        if (s_ble_ready) freshjet_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1102,7 +1102,7 @@ static void worker(void *) {
       if (carawater_want_connect()) {
         ble_init();
         scan_stop();
-        carawater_connect_now();
+        if (s_ble_ready) carawater_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1113,7 +1113,7 @@ static void worker(void *) {
       if (ipixel_want_connect()) {
         ble_init();
         scan_stop();
-        ipixel_connect_now();
+        if (s_ble_ready) ipixel_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1123,7 +1123,7 @@ static void worker(void *) {
       if (blesens_want_connect()) {
         ble_init();
         scan_stop();
-        blesens_connect_now();
+        if (s_ble_ready) blesens_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1132,7 +1132,7 @@ static void worker(void *) {
     if (vctl_want_connect()) {
       ble_init();
       scan_stop();
-      vctl_connect_now();
+      if (s_ble_ready) vctl_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
       scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
     }
     // Shelly per Bluetooth: kurz verbinden, Befehle senden, Stand lesen, trennen (shelly_ble.cpp)
@@ -1141,7 +1141,7 @@ static void worker(void *) {
       if (shb_want_connect()) {
         ble_init();
         scan_stop();
-        shb_connect_now();
+        if (s_ble_ready) shb_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
     }
@@ -1149,7 +1149,7 @@ static void worker(void *) {
     if (satpair_want_connect()) {
       ble_init();
       scan_stop();
-      satpair_connect_now();
+      if (s_ble_ready) satpair_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
       scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
     }
 #if WITH_BMS
@@ -1159,7 +1159,7 @@ static void worker(void *) {
       if (bms_want_connect()) {
         ble_init();
         scan_stop();
-        bms_connect_now();
+        if (s_ble_ready) bms_connect_now();   // Bluetooth nicht gestartet (z. B. BT-Modul ohne Schnittstelle): nie NimBLE anfassen
         scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
       }
       if (bms_want_poll()) bms_poll_now();   // Akkus, die abgefragt werden (Power Quarry)
