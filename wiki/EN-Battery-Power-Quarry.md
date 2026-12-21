@@ -1,10 +1,11 @@
 # 🔋 Power Quarry / Shentec
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *tested on the VB037 (2026-11-13), other models beta* · Connection: Bluetooth, connection without pairing
+**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *tested on the VB037 (2026-11-13) and on a Carbest battery (user), other models beta* · Connection: Bluetooth, connection without pairing
 
 ## Detection
 
 - Like the app: manufacturer data "CBT^" (version > 1, 2 = ASCII protocol), otherwise name with product code (10 characters) or name starting with "VB"/"CBT". The panel knows capacity and cell count per model (VB001 … VB107, CBT001).
+- **Carbest** lithium batteries are found as "Power Quarry / Shentec" – tested by a user.
 
 ## Setup
 

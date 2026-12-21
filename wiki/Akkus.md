@@ -44,7 +44,7 @@
 | [LiTime / Redodo / PowerQueen](Akku-LiTime) | Bluetooth, Verbindung | – | von Nutzer getestet (Redodo, LiTime) |
 | [Liontron](Akku-Liontron) | Bluetooth, nur mithören (EKOcast) · ältere: JBD | ✓ | Beta, an keinem Akku getestet |
 | [Offgridtec](Akku-Offgridtec) (App „Offgridtec Akku Viewer“, Topband) | Bluetooth, Verbindung, nur zuhören | ✓ | Beta, an keinem Akku getestet |
-| [Power Quarry / Shentec](Akku-Power-Quarry) | Bluetooth, Verbindung ohne Kopplung | ✓ | getestet am VB037 (2026-11-13), andere Modelle Beta |
+| [Power Quarry / Shentec](Akku-Power-Quarry) | Bluetooth, Verbindung ohne Kopplung | ✓ | getestet am VB037 (2026-11-13) und an einem Carbest-Akku (Nutzer), andere Modelle Beta |
 | [Renogy](Akku-Renogy) | Bluetooth, Verbindung | ✓ | DC-DC-Lader (MPPT), Smart Shunt, LiFePO4-Akkus getestet; Rest Beta |
 | [SmartBat](Akku-SmartBat) (App „LiFePO4 Power“) | Bluetooth, Verbindung | ✓ (Typ B) | von Nutzer getestet |
 | [Super B](Akku-Super-B) | Bluetooth, Verbindung mit Kopplung | – | Beta, an keinem Akku getestet |
