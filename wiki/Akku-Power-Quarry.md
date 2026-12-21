@@ -1,11 +1,11 @@
 # 🔋 Power Quarry / Shentec
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *getestet am VB037 (2026-11-13) und an einem Carbest-Akku (Nutzer), andere Modelle Beta* · Anbindung: Bluetooth, Verbindung ohne Kopplung
+**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *getestet am VB037 (2026-11-13) und an einem CREABEST-Akku (Nutzer), andere Modelle Beta* · Anbindung: Bluetooth, Verbindung ohne Kopplung
 
 ## Erkennung
 
 - Wie die App: Herstellerdaten „CBT^“ (Version > 1, 2 = ASCII-Protokoll), sonst Name mit Produktcode (10 Zeichen) oder Name beginnt mit „VB“/„CBT“. Kapazität und Zellenzahl kennt das Panel je Modell (VB001 … VB107, CBT001).
-- **Carbest**-Lithium-Akkus werden als „Power Quarry / Shentec“ gefunden – von einem Nutzer getestet.
+- **CREABEST**-Lithium-Akkus werden als „Power Quarry / Shentec“ gefunden – von einem Nutzer getestet.
 
 ## Einrichten
 

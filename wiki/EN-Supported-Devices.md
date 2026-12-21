@@ -55,7 +55,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 |---|---|---|---|---|
 | ANT | ANT BMS | BT connection | beta, untested | [ANT](EN-Battery-ANT) |
 | Berger | Berger LFP (JBD) · Berger (ASCII) | BT connection | beta, untested | [Berger](EN-Battery-Berger) |
-| Carbest | lithium batteries (run as Power Quarry / Shentec) | BT connection | tested by a user | [Power Quarry](EN-Battery-Power-Quarry) |
+| CREABEST | lithium batteries (run as Power Quarry / Shentec) | BT connection | tested by a user | [Power Quarry](EN-Battery-Power-Quarry) |
 | CS-BATTERIES | Smart Connect | BT connection with login | beta, untested | [CS-BATTERIES](EN-Battery-CS-BATTERIES) |
 | Daly / Bulltron | Daly BMS | BT connection · RS485 | test status open | [Daly / Bulltron](EN-Battery-Daly-Bulltron) |
 | Eco-Worthy (DCHOUSE) | Eco-Worthy BMS | BT connection | beta, untested | [Eco-Worthy](EN-Battery-Eco-Worthy) |
@@ -65,7 +65,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Liontron | EKOcast (new) · older (JBD) | BT listen · BT connection | beta, untested | [Liontron](EN-Battery-Liontron) |
 | Offgridtec (Topband) | batteries with the "Offgridtec Akku Viewer" app | BT connection (assign by hand) | beta, untested | [Offgridtec](EN-Battery-Offgridtec) |
 | Overkill Solar | BMS and batteries (JBD) | BT connection | test status open | [JBD](EN-Battery-JBD) |
-| Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 and Carbest tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
+| Power Quarry / Shentec | CBT BMS (binary and ASCII) | BT connection | VB037 and CREABEST tested, others beta | [Power Quarry](EN-Battery-Power-Quarry) |
 | Renogy | batteries (also "Pro"), BT-1/BT-2, charge controllers Rover/Wanderer/Adventurer (also with built-in BT), DC-DC chargers, inverters, Smart Shunt 300/500 | BT connection | DC-DC charger (MPPT), Smart Shunt, LiFePO4 batteries tested; rest beta | [Renogy](EN-Battery-Renogy) |
 | SmartBat | batteries "SmartBat-A/B…" ("LiFePO4 Power" app), incl. Offgridtec | BT connection | tested by a user | [SmartBat](EN-Battery-SmartBat) |
 | Super B | Epsilon and others | BT connection with pairing | beta, untested | [Super B](EN-Battery-Super-B) |
