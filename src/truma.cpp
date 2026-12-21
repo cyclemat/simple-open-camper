@@ -97,6 +97,7 @@ struct WlDev {
   uint8_t a[6];          // wie ble_addr_t.val (umgekehrt zur Schreibweise aa:bb:…)
   uint8_t type = 0xFF;   // 0xFF = noch nicht gesehen
   uint32_t seen = 0;
+  bool conn = false;     // gerade verbunden (Akku mit Dauerverbindung): sendet dann keine Werbepakete
 };
 }  // namespace
 static const size_t WL_MAX = 12;   // CONFIG_BT_NIMBLE_WHITELIST_SIZE
@@ -683,6 +684,12 @@ static void wl_rebuild() {
     for (auto &d : bms_list()) {
       if (!d.sat.empty()) continue;   // Geraete an Satelliten hoert das Panel nicht selbst
       wl_add(v, d.mac);
+      if (d.connected) {   // verbunden = stumm: nicht als "verstummt"/"fehlt" werten (wl_decide)
+        WlDev c;
+        if (mac_to_val(lower(d.mac), c.a))
+          for (auto &o : v)
+            if (!memcmp(o.a, c.a, 6)) o.conn = true;
+      }
       // Liontron (EKOcast, nur Werbepakete): kam beim Tester mit Whitelist nie an (Issue #9) -> ohne Whitelist hoeren
       if (d.model == BMS_LIONTRON) no_wl = true;
     }
@@ -736,7 +743,7 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out, bool *s
     if (!dead) {
       Lock l;
       for (auto &d : s_wl)
-        if (d.seen && (int32_t)(s_wl_since - d.seen) >= 0 && s_wl_since - d.seen < 60000) {
+        if (!d.conn && d.seen && (int32_t)(s_wl_since - d.seen) >= 0 && s_wl_since - d.seen < 60000) {
           snprintf(lost, sizeof(lost), "%02x:%02x:%02x:%02x:%02x:%02x", d.a[5], d.a[4], d.a[3], d.a[2], d.a[1], d.a[0]);
           break;
         }
@@ -762,9 +769,18 @@ static bool wl_decide(bool open_needed, std::vector<NimBLEAddress> &out, bool *s
   {
     Lock l;
     for (auto &d : s_wl) {
-      if (!d.seen || now - d.seen > WL_LOST_MS) missing = true;
-      else if (d.type <= BLE_ADDR_RANDOM) out.push_back(NimBLEAddress(d.a, d.type));
-      else return false;   // aufgeloeste Zufallsadresse: dafuer taugt die Whitelist nicht
+      bool lost = !d.seen || now - d.seen > WL_LOST_MS;
+      if (lost && !d.conn) missing = true;
+      if (d.type == 0xFF) continue;                    // nie gesehen: Adresstyp unbekannt
+      if (lost && !d.conn) continue;
+      if (d.type > BLE_ADDR_RANDOM) return false;      // aufgeloeste Zufallsadresse: dafuer taugt die Whitelist nicht
+      // d.a liegt schon wie ble_addr_t.val (niederwertiges Byte zuerst). NimBLEAddress(const uint8_t[6], typ) dreht die
+      // Bytes um – damit standen von 0.2.8 bis 0.2.54 gespiegelte Adressen in der Whitelist und es kam KEIN Paket durch
+      // (Issue #7/#19/#28). Ueber ble_addr_t bleibt die Reihenfolge erhalten.
+      ble_addr_t ba{};
+      ba.type = d.type;
+      memcpy(ba.val, d.a, 6);
+      out.push_back(NimBLEAddress(ba));
     }
   }
   if (missing && now - s_wl_last_open > WL_PERIOD_MS) {
@@ -803,6 +819,7 @@ static void btmod_tick(bool any_due) {
   bool want_passive = (p_truma && any_due) || (p_vic && victron_has_devices()) || (p_mop && mopeka_has_devices()) ||
                       (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) || seelevel_ble_needed() || ble_needed_soon();
   bool open_needed = ble_proto_on(BLE_P_SAT) || satpair_searching() || seelevel_ble_needed() || blesens_ble_needed() ||
+      hobby_ble_needed() || votronic_ble_needed() || freshjet_ble_needed() || carawater_ble_needed() || ipixel_ble_needed() ||
                      (ble_proto_on(BLE_P_TPMS) && tpms_has_devices());
   if (blesens_ble_needed()) blesens_scan_wanted(want_passive, want_active);
 #if WITH_BMS
@@ -875,6 +892,8 @@ static void wl_apply(const std::vector<NimBLEAddress> &wl) {
   }
   s_wl_cur = wl;
   log_i("Bluetooth: nur %u bekannte Geraete hoeren", (unsigned)wl.size());
+  if (dbglog_on())   // zur Kontrolle am Geraet: muessen so lauten wie die Adressen der eingerichteten Geraete
+    for (auto &x : wl) log_w("Bluetooth-Whitelist: %s (Typ %u)", x.toString().c_str(), (unsigned)x.getType());
 }
 
 // setup: aktive Suche (Einrichten). busy: Webinterface/App in Benutzung -> sparsam. wl: nur diese Geraete hoeren.
@@ -1019,6 +1038,7 @@ static void worker(void *) {
                         seelevel_ble_needed();                              // SeeLevel: nur Werbepakete
     // Whitelist nur, wenn kein Modul ein Geraet mit unbekannter Adresse sucht
     bool open_needed = ble_proto_on(BLE_P_SAT) || satpair_searching() || seelevel_ble_needed() || blesens_ble_needed() ||
+      hobby_ble_needed() || votronic_ble_needed() || freshjet_ble_needed() || carawater_ble_needed() || ipixel_ble_needed() ||
                        (ble_proto_on(BLE_P_TPMS) && tpms_has_devices());   // Funkadresse der Sensoren wechselt
     if (inetx_enabled() && ble_proto_on(BLE_P_INETX)) {
       bool p0 = want_passive;

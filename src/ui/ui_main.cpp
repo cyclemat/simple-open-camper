@@ -2343,6 +2343,13 @@ std::vector<std::string> ui_tile_keys() {
   return r;
 }
 
+std::string ui_tile_icon_id(const std::string &key) {
+  for (auto &p : s_lay.pages)
+    for (auto &t : p.tiles)
+      if (t.key == key && !t.icon.empty()) return t.icon;
+  return "";
+}
+
 bool ui_tile_model(const std::string &key, TileModel &m) {
   m = TileModel();
   auto nm = s_lay.names.find(key);

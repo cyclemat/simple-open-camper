@@ -1156,7 +1156,9 @@ static lv_obj_t *wt_build(WaterDlg *d, bool tank) {
   lv_obj_set_style_radius(ib, 20, 0);
   lv_obj_set_style_bg_opa(ib, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(ib, C_BLUE, 0);
-  lv_obj_t *ic = ui_icon(ib, ICON_BATH, F_ICON_M, C_INK);
+  // Symbol wie an der Kachel (Issue #30); beim AquaMeter das der Hauptkachel bms:<mac>
+  std::string icon_id = ui_tile_icon_id(aq_key(d->key));
+  lv_obj_t *ic = ui_icon(ib, icon_id.empty() ? ICON_BATH : icon_any(icon_id.c_str()), F_ICON_M, C_INK);
   lv_obj_center(ic);
   d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
   lv_label_set_long_mode(d->title, LV_LABEL_LONG_DOT);

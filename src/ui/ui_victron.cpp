@@ -1274,7 +1274,8 @@ void ui_vic_open(const std::string &key) {
   lv_obj_set_size(d->hdr_bg, 64, 64);
   lv_obj_set_style_radius(d->hdr_bg, 20, 0);
   lv_obj_set_style_bg_opa(d->hdr_bg, LV_OPA_COVER, 0);
-  d->hdr_icon = ui_icon(d->hdr_bg, ui_vic_icon(v.kind), F_ICON_M, C_TEXT2);
+  std::string icon_id = ui_tile_icon_id(key);   // im Editor gewaehltes Symbol der Kachel (Issue #30)
+  d->hdr_icon = ui_icon(d->hdr_bg, icon_id.empty() ? ui_vic_icon(v.kind) : icon_any(icon_id.c_str()), F_ICON_M, C_TEXT2);
   lv_obj_center(d->hdr_icon);
   d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
   lv_label_set_long_mode(d->title, LV_LABEL_LONG_DOT);

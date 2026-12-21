@@ -146,6 +146,8 @@ struct TileModel {
   int vlim = -1;                        // Netzstrom-Begrenzung in 0,1 A, -1 = nicht einstellbar
 };
 bool ui_tile_model(const std::string &key, TileModel &m);   // false = unbekannte Kachel
+// Im Editor gewaehltes Symbol der Kachel mit diesem Schluessel ("" = automatisch); nur im UI-Task aufrufen
+std::string ui_tile_icon_id(const std::string &key);
 bool ui_tile_action(const std::string &key, std::string *err);   // wie Antippen am Panel
 // Fest ein- bzw. ausschalten (Regeln): sendet ON/OFF statt umzuschalten – mehrfaches Ausloesen bleibt ohne Wirkung
 bool ui_tile_switch(const std::string &key, bool on, std::string *err);

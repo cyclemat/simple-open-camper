@@ -38,6 +38,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   MQTT-Symbol neben der Uhr sind grün, wenn verbunden, rot bei einem Fehler und blass, wenn ausgeschaltet
   (mit Hinweistext beim Darüberfahren).
 
+**Behoben**
+- **Bluetooth: nach jedem Start rund 3,5 Minuten kein Empfang** *(Beta – am Gerät noch nicht bestätigt; Issue #7, #19,
+  #28)*: Der Filter auf die eingerichteten Geräte (Whitelist) bekam die Adressen seit 0.2.8 in verdrehter
+  Byte-Reihenfolge und ließ deshalb gar nichts durch – bis ein Wächter ihn nach zwei Minuten abschaltete. Jetzt stehen
+  die richtigen Adressen drin. Ein verbundener Akku (sendet dann keine Werbepakete) gilt nicht mehr als „verstummt“;
+  mit Hobby, Votronic, FreshJet, CARAWATER oder iPixel hört das Panel weiter alle Geräte. Mit eingeschaltetem
+  Debug-Log stehen die gefilterten Adressen im Log.
+- **Wasser- und Akku-Fenster zeigen das gewählte Symbol** *(Issue #30)*: Im Fenster, das sich beim Antippen öffnet,
+  stand immer das feste Symbol (Badewanne bzw. Geräteart) statt des im Editor gewählten Symbols der Kachel.
+
 ## 0.2.54 – 2026-12-20
 
 **Behoben**
