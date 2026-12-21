@@ -122,6 +122,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Truma | Cooler C44, C69 | BT Verbindung | Beta, ungetestet | [Kühlbox](Kuehlbox) |
 | Dometic | CFX3, CFX5 | BT Verbindung (Kopplung) | Beta, ungetestet | [Kühlbox](Kuehlbox) |
 | Engel | MT35, MT45 | BT Verbindung | Beta, ungetestet | [Kühlbox](Kuehlbox) |
+| Iceco | Kompressor-Kühlboxen mit BT | BT Verbindung | Beta, ungetestet | [Kühlbox](Kuehlbox) |
 | Thetford | Kühlschrank am CI-BUS (nur lesen) | CI-BUS | Beta, ungetestet | [Fahrzeug: Hobby](Fahrzeug-Hobby) |
 
 ## 🚐 Fahrzeug und Bordtechnik

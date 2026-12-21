@@ -23,8 +23,8 @@ charge, charge stage, temperature, power.
 
 Each value becomes a tile: numbers as a value, states as on/off, selections (e.g. the charge stage) as text.
 
-**Read only.** The panel does not change any device settings and does not switch anything – that would touch charge
-limits and protective functions and is deliberately not built in.
+**Read only by default.** Switching only works with its own switch “Switch devices” (see below). The panel never
+changes device settings (charge voltages, limits, protective functions) – that is deliberately not built in.
 
 **Not included:** pure CZone / NMEA 2000 devices. Older Mass Combi units without MasterBus: see
 [Mastervolt Mass Combi (serial)](EN-Vehicle-Mastervolt-Mass-Combi).
@@ -61,12 +61,33 @@ with an RJ45 plug for a free MasterBus socket.
 5. Reading a device in takes from a few seconds up to about a minute (names arrive four characters at a time).
    After that the values are in the device list under “MasterBus”.
 
+## Switching *(beta, since 0.2.55)*
+
+With **“Switch devices (panel transmits)”** (appears when “Query devices” is on; off by default, asks before switching
+on) the panel operates what a device itself reports as **operable** – exactly what an EasyView may switch without an
+installer login, for example:
+
+- inverter and charger on/off (CombiMaster, Mass Combi Ultra),
+- the shore current limit,
+- channels of a DC distribution.
+
+These values become **switches**, **numbers** (with the range the device states) or **selections** in the device list
+and can be used on tiles and in rules. Switching off asks first on the panel.
+
+- The panel writes the value, follows an on/off with the confirmation carrying its own ID (EasyView and MasterAdjust do
+  the same) and reads back afterwards. If the device reports something else, the tile shows
+  “Device reports a different value”.
+- **Never:** installer login, the “Configuration” tab (charge voltages, limits), alarm and history values.
+- Tip: a switch that is new after turning on “Switch devices” has to be dragged onto the tile once more (before, it was
+  a state display).
+
 ## What the panel transmits on the bus
 
 - Requests to the devices (names, fields, values) – the same ones a Mastervolt control panel sends.
 - If there is **no** control panel (EasyView, SmartRemote …) on the bus: the bus master's heartbeat once a second, so
   that the devices answer. If a control panel is present, the panel does not do this.
-- Nothing else. No settings, no switching commands.
+- With “Switch devices”: the requested value and the confirmation – only on a button press or by a rule.
+- Nothing else. No settings.
 
 ## If something does not work
 

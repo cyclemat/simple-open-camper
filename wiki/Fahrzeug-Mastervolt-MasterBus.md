@@ -24,8 +24,8 @@ Spannung, Strom, Ladezustand, Ladephase, Temperatur, Leistung.
 
 Jeder Wert wird eine Kachel: Zahlen als Wert, Zustände als An/Aus, Auswahlen (z. B. die Ladephase) als Text.
 
-**Nur lesen.** Das Panel ändert keine Einstellungen der Geräte und schaltet nichts – das würde Ladegrenzen und
-Schutzfunktionen berühren und ist bewusst nicht eingebaut.
+**Ab Werk nur lesen.** Schalten geht nur mit dem eigenen Schalter „Geräte schalten“ (siehe unten). Einstellungen
+der Geräte (Ladespannungen, Grenzwerte, Schutzfunktionen) ändert das Panel nie – das ist bewusst nicht eingebaut.
 
 **Nicht dabei:** reine CZone-/NMEA-2000-Geräte. Ältere Mass Combi ohne MasterBus: siehe
 [Mastervolt Mass Combi (seriell)](Fahrzeug-Mastervolt-Mass-Combi).
@@ -62,12 +62,34 @@ Netzwerkkabel mit RJ45-Stecker für eine freie MasterBus-Buchse.
 5. Das Einlesen dauert je Gerät einige Sekunden bis etwa eine Minute (die Namen kommen in Stücken zu vier Zeichen).
    Danach stehen die Werte in der Geräteliste unter „MasterBus“.
 
+## Schalten *(Beta, seit 0.2.55)*
+
+Mit **„Geräte schalten (Panel sendet)“** (erscheint, wenn „Geräte abfragen“ an ist; ab Werk aus, fragt beim
+Einschalten nach) bedient das Panel, was ein Gerät selbst als **bedienbar** meldet – genau das, was auch ein EasyView
+ohne Installateur-Anmeldung schalten darf, zum Beispiel:
+
+- Wechselrichter und Lader an/aus (CombiMaster, Mass Combi Ultra),
+- die Landstromgrenze,
+- Kanäle einer DC-Verteilung.
+
+Diese Werte werden in der Geräteliste zu **Schaltern**, **Zahlen** (mit dem Bereich, den das Gerät nennt) oder
+**Auswahlen** und lassen sich auf Kacheln und in Regeln nutzen. Ausschalten fragt am Panel nach.
+
+- Das Panel schreibt den Wert, schickt bei An/Aus die Bestätigung mit seiner eigenen Kennung hinterher (so machen es
+  auch EasyView und MasterAdjust) und liest danach zurück. Meldet das Gerät etwas anderes, steht
+  „Gerät meldet einen anderen Wert zurück“ an der Kachel.
+- **Nie:** Anmelden als Installateur, der Reiter „Konfiguration“ (Ladespannungen, Grenzwerte), Alarm- und
+  Verlaufswerte.
+- Tipp: Ein Schalter, der nach dem Einschalten von „Geräte schalten“ neu ist, muss einmal neu auf die Kachel gezogen
+  werden (vorher war es eine Zustandsanzeige).
+
 ## Was das Panel auf dem Bus sendet
 
 - Anfragen an die Geräte (Namen, Felder, Werte) – dieselben, die auch ein Mastervolt-Bedienpanel stellt.
 - Wenn **kein** Bedienpanel (EasyView, SmartRemote …) am Bus ist: jede Sekunde das Lebenszeichen des Bus-Masters,
   damit die Geräte antworten. Ist ein Bedienpanel da, lässt das Panel das bleiben.
-- Sonst nichts. Keine Einstellungen, keine Schaltbefehle.
+- Mit „Geräte schalten“: den gewünschten Wert und die Bestätigung – nur auf Knopfdruck oder per Regel.
+- Sonst nichts. Keine Einstellungen.
 
 ## Wenn etwas nicht geht
 
@@ -77,6 +99,8 @@ Netzwerkkabel mit RJ45-Stecker für eine freie MasterBus-Buchse.
 | Geräte werden gehört, aber keine Werte | „Geräte abfragen (Panel sendet)“ ist noch aus |
 | Werte fehlen bei einem Gerät | seriell `masterbus` eingeben – zeigt je Gerät, was eingelesen wurde |
 | Kacheln zeigen nach einem Gerätetausch falsche Werte | seriell `masterbus neu` – vergibt die Nummern der Werte neu |
+| Ein Wert lässt sich nicht schalten | seriell `masterbus` – „bedienbar“ steht nur bei Werten, die das Gerät freigibt |
+| „Nicht gesendet – das Gerät lässt sich so nicht schalten“ | der Platz für die Bestätigung ist ein anderes Feld – das Panel schaltet dort sicherheitshalber nicht |
 
 Rückmeldungen von echten Anlagen sind sehr willkommen: Die Ausgabe von `masterbus` (serieller Monitor oder
 Debug-Log) hilft am meisten.

@@ -3624,4 +3624,12 @@
     {"Zustand des Mass Combi noch nicht gelesen", "Estado del Mass Combi aún no leído"},  // masscombi.cpp
     {"Zustand des Mass Combi unklar – nichts gesendet", "Estado del Mass Combi poco claro – no se envió nada"},  // masscombi.cpp
     {"Landstromgrenze 2 bis 25 A", "Límite de corriente de tierra de 2 a 25 A"},  // masscombi.cpp
+    {"Schalten ist für MasterBus nicht erlaubt (Einstellungen > CAN-Bus)", "La conmutación no está permitida para MasterBus (Ajustes > Bus CAN)"},  // masterbus.cpp
+    {"Dieser Wert lässt sich nicht bedienen", "Este valor no se puede manejar"},  // masterbus.cpp
+    {"Gerät nicht erreichbar", "Dispositivo no accesible"},  // masterbus.cpp
+    {"Der vorige Befehl läuft noch", "La orden anterior aún está en curso"},  // masterbus.cpp
+    {"Wert außerhalb des Bereichs", "Valor fuera de rango"},  // masterbus.cpp
+    {"Nicht gesendet – das Gerät lässt sich so nicht schalten", "No enviado – el dispositivo no se puede conmutar así"},  // masterbus.cpp
+    {"Nicht gesendet – CAN-Bus prüfen", "No enviado – revise el bus CAN"},  // masterbus.cpp
+    {"Gerät meldet einen anderen Wert zurück", "El dispositivo indica otro valor"},  // masterbus.cpp
 // clang-format on

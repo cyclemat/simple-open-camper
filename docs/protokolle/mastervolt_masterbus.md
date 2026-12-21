@@ -1,6 +1,7 @@
 # Mastervolt MasterBus (CAN)
 
-Stand: *Beta, an keinem Mastervolt-Gerät getestet.* Umsetzung: `src/masterbus.cpp` (nur lesen).
+Stand: *Beta, an keinem Mastervolt-Gerät getestet.* Umsetzung: `src/masterbus.cpp` (lesen; schalten nur mit eigenem
+Schalter, ab Werk aus).
 
 Quelle des Protokollwissens: [keesverruijt/masterbus](https://github.com/keesverruijt/masterbus) (Apache-2.0),
 `docs/PROTOCOL.md` und `HARDWARE.md`. Dort am echten Bus gemessen und gegen die Hersteller-Bibliothek abgeglichen.
@@ -54,7 +55,21 @@ Ein Gerät sendet Messwerte **nur auf Anfrage**. Reines Mithören zeigt deshalb 
 Bedienpanel fragt gerade selbst ab. Ohne Bus-Master (EasyView, SmartRemote …) sendet das Panel dessen Lebenszeichen
 jede Sekunde von einer eigenen Adresse (Produktklasse 1C, die kein Mastervolt-Gerät nutzt).
 
+## Schalten (Reiter Monitoring, ohne Anmeldung)
+
+Nur mit dem Schalter „Geräte schalten“ und nur für Felder, die das Gerät selbst als bedienbar meldet:
+
+| Anfrage | Antwort |
+|---|---|
+| `0B f 00` (Klasse 18, obere Hälfte) | Byte 4 ≠ 0 = bedienbar (auf der Stufe ohne Anmeldung) |
+| `06` / `07` / `08 f 00` | Minimum / Maximum / Schritt als float; bei Auswahl ist `07` die Zahl der Auswahlen |
+| `f 00 b0 b1 b2 b3` (Klasse 18, Adresse) | Wert schreiben, immer 4-Byte-float: an/aus = 1.0/0.0, Auswahl = Index; keine Antwort |
+| `f+1 00 ID3 ID0 ID1 ID2` (Klasse 18, Adresse) | nach an/aus: Bestätigung mit der eigenen BusID (Klasse 1C << 24 \| untere 18 Bit der Adresse) – ohne sie schalten Relais-Ausgänge nicht |
+
+Das Panel prüft vorher, dass Feld f+1 kein benanntes Feld ist (sonst nichts senden), schreibt nur Zahlen im vom Gerät
+genannten Bereich bzw. bekannte Auswahlen und liest den Wert danach zurück.
+
 ## Bewusst weggelassen
 
-Werte schreiben (Einstellungen, Schalten), das Anmelden an höheren Zugriffsstufen, die Reiter Alarm, Verlauf und
-Konfiguration: Das ändert Ladegrenzen und Schutzfunktionen der Geräte. Nicht eingebaut.
+Das Anmelden an höheren Zugriffsstufen und die Reiter Alarm, Verlauf und Konfiguration (Ladespannungen, Grenzwerte):
+Das ändert Ladegrenzen und Schutzfunktionen der Geräte. Nicht eingebaut.

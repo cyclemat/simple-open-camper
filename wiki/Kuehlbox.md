@@ -51,6 +51,21 @@
 - Das Panel verbindet sich alle paar Sekunden kurz, wartet auf den nächsten Statusrahmen der Box und trennt wieder.
   Protokoll: [docs/protokolle/engel_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/engel_ble.md).
 
+### 🧊 Iceco *(Beta, seit 0.2.55, ungetestet)*
+
+- Kompressor-Kühlboxen von **Iceco** mit Bluetooth (ein- und zweizonig). Erkennung am Werbenamen
+  „SimpleBLEPeripheral“ mit Bluetooth-Dienst FFF0. Protokollwissen aus
+  [HA-Iceco-Integration](https://github.com/jeremyroe/HA-Iceco-Integration) (MIT).
+- **Anschluss:** nur Bluetooth, keine Kopplung, kein PIN. **Iceco-App vorher trennen** – die Box nimmt nur eine
+  Verbindung an.
+- **Einrichten:** **[Bluetooth-Suche](Bluetooth-Suche)** → **Hinzufügen** (am Panel: Kühlbox → Kühlbox suchen; sonst in
+  der Bluetooth-Suche unter **Nicht erkannte Bluetooth-Geräte** von Hand **„Iceco“** zuordnen).
+- **Anzeige:** Ist- und Soll-Temperatur je Zone, an/aus, ECO, Bordspannung. **Bedienen:** Ein/Aus und Soll −22 … +10 °C.
+- **Wichtig:** Schon der Verbindungsaufbau schaltet eine ausgeschaltete Box wieder ein. Das Panel bleibt deshalb dauerhaft
+  verbunden; wer die Box ganz aus haben will, entfernt sie im Panel oder schaltet das Panel-Bluetooth ab.
+- ECO/MAX könnte vertauscht angezeigt werden (die Vorlage widerspricht sich da) – bitte melden.
+  Protokoll: [docs/protokolle/iceco_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/iceco_ble.md).
+
 ### 🧊 Thetford-Kühlschrank am CI-Bus *(Beta, seit 0.2.28, ungetestet, nur lesen)*
 
 - Absorber-Kühlschränke von **Thetford** (N3000/N4000, T2000) mit CI-Bus-Anschluss, wie in vielen europäischen

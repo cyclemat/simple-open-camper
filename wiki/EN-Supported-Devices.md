@@ -123,6 +123,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Truma | Cooler C44, C69 | BT connection | beta, untested | [Cool box](EN-Fridge) |
 | Dometic | CFX3, CFX5 | BT connection (pairing) | beta, untested | [Cool box](EN-Fridge) |
 | Engel | MT35, MT45 | BT connection | beta, untested | [Cool box](EN-Fridge) |
+| Iceco | Compressor cool boxes with BT | BT connection | beta, untested | [Cool box](EN-Fridge) |
 | Thetford | fridge on the CI-BUS (read only) | CI-BUS | beta, untested | [Vehicle: Hobby](EN-Vehicle-Hobby) |
 
 ## 🚐 Vehicle and on-board systems

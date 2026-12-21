@@ -11,7 +11,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   DC Distribution und andere. Die Geräte beschreiben ihre Werte selbst (Namen, Einheiten, Auswahltexte); alles steht
   in der Geräteliste unter „MasterBus“. Messwerte gibt es nur auf Anfrage, deshalb muss „Geräte abfragen (Panel
   sendet)“ eingeschaltet werden; ohne Mastervolt-Bedienpanel am Bus sendet das Panel auch dessen Lebenszeichen.
-  Einstellungen der Geräte ändert das Panel nicht. Einstellungen → RS485 / CAN → CAN-Bus, serieller Befehl
+  Mit dem eigenen Schalter „Geräte schalten (Panel sendet)“ (ab Werk aus, mit Rückfrage) bedient das Panel, was ein
+  Gerät selbst als bedienbar meldet – wie ein EasyView ohne Anmeldung: Wechselrichter, Lader, Landstromgrenze,
+  DC-Kanäle; danach liest es zurück. Einstellungen und Grenzwerte der Geräte ändert das Panel nie. Einstellungen →
+  RS485 / CAN → CAN-Bus, serieller Befehl
   `masterbus`. Protokollwissen aus dem Projekt keesverruijt/masterbus (Apache-2.0), eigene Umsetzung.
 - **Mastervolt Mass Combi am seriellen Anschluss** *(Beta, an keinem Gerät getestet)*: Ältere Mass Combi
   ohne MasterBus lassen sich über die serielle Buchse (QRS232, 19200 Baud) lesen – Batteriespannung und Ladestrom,
@@ -25,6 +28,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   „Victron-Übersicht“ zeigt der Reiter „Einstellungen“ jetzt das Menü des Cerbo GX wie am Panel – Bereiche durchblättern,
   Schalter, Auswahl und Zahlen ändern. Alles außer den Anzeige-Einstellungen des GX fragt vorher nach. Die Werte des GX
   holt das Panel nur, solange der Reiter offen ist.
+- **Iceco-Kühlboxen** *(Beta, an keinem Gerät getestet)*: Kompressor-Kühlboxen von Iceco mit Bluetooth – Ist- und
+  Soll-Temperatur je Zone, an/aus, ECO und Bordspannung; Ein/Aus und Soll −22 … +10 °C bedienen. Weil schon das
+  Verbinden eine ausgeschaltete Box einschaltet, bleibt das Panel dauerhaft verbunden. Iceco-App vorher trennen.
+  Protokollwissen aus dem Projekt jeremyroe/HA-Iceco-Integration (MIT), eigene Umsetzung.
 
 **Verbessert**
 - **Weboberfläche: Verbindungssymbole in der Vorschau-Leiste zeigen den echten Zustand** – das WLAN- und das

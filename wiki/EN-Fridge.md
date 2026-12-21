@@ -48,6 +48,22 @@
 - The panel connects briefly every few seconds, waits for the box's next status frame and disconnects again.
   Protocol: [docs/protokolle/engel_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/engel_ble.md).
 
+### 🧊 Iceco *(beta, since 0.2.55, untested)*
+
+- **Iceco** compressor cool boxes with Bluetooth (single and dual zone). Detected by the advertised name
+  "SimpleBLEPeripheral" with Bluetooth service FFF0. Protocol knowledge from
+  [HA-Iceco-Integration](https://github.com/jeremyroe/HA-Iceco-Integration) (MIT).
+- **Connection:** Bluetooth only, no pairing, no PIN. **Disconnect the Iceco app first** – the box accepts only one
+  connection.
+- **Setup:** **[Bluetooth search](EN-Bluetooth-Search)** → **Add** (on the panel: Cool box → Search cool box; otherwise
+  assign **"Iceco"** by hand in the Bluetooth search under **Unrecognised Bluetooth devices**).
+- **Display:** actual and target temperature per zone, on/off, ECO, supply voltage. **Control:** on/off and target
+  −22 … +10 °C.
+- **Important:** merely connecting switches a box that is off back on. The panel therefore stays connected; to keep the
+  box off, remove it on the panel or turn off the panel's Bluetooth.
+- ECO/MAX might be shown the wrong way round (the reference project contradicts itself) – please report.
+  Protocol: [docs/protokolle/iceco_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/iceco_ble.md).
+
 ### 🧊 Thetford fridge on the CI bus *(beta, since 0.2.28, untested, read only)*
 
 - **Thetford** absorption fridges (N3000/N4000, T2000) with a CI bus port, as in many European caravans.

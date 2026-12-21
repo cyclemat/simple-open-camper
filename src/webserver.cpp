@@ -3549,6 +3549,7 @@ static esp_err_t h_can_get(httpd_req_t *req) {
     MbusCfg mc = masterbus_cfg();
     d["mbus"] = mc.on;
     d["mbus_tx"] = mc.tx;
+    d["mbus_ctl"] = mc.ctl;
     d["mbus_st"] = masterbus_status();
   }
 #endif
@@ -3753,6 +3754,7 @@ static esp_err_t h_can_post(httpd_req_t *req) {
     bool mc_ch = false;
     if (d["mbus"].is<bool>()) { mc.on = d["mbus"]; if (!mc.on) mc.tx = false; mc_ch = true; }
     if (d["mbus_tx"].is<bool>()) { mc.tx = d["mbus_tx"].as<bool>() && mc.on; mc_ch = true; }
+    if (d["mbus_ctl"].is<bool>()) { mc.ctl = d["mbus_ctl"].as<bool>() && mc.tx; mc_ch = true; }   // Geraete schalten
     bool other = false;   // ein anderes Protokoll wurde eingeschaltet: MasterBus aus
 #if WITH_RVC
     other |= rvc_cfg().on;

@@ -7,8 +7,10 @@
 // den Reiter "Monitoring" jedes Geraets ein und fragt die Werte reihum ab – dafuer muss es auf dem Bus senden
 // ("Geraete abfragen"); ohne das zaehlt es nur die Geraete. Ist kein Bus-Master da (EasyView, SmartRemote …),
 // sendet das Panel dessen Lebenszeichen selbst. Werte erscheinen wie die Anschluesse eines Satelliten "MasterBus"
-// (pt_ext.h). NUR LESEN: Einstellungen aendern, Anmelden an hoeheren Stufen und Schalten sind bewusst nicht
-// eingebaut (aendert Ladegrenzen und Schutzfunktionen).
+// (pt_ext.h). Mit dem eigenen Schalter "Geraete schalten" (ab Werk aus, Rueckfrage in der Weboberflaeche) bedient
+// das Panel die Felder des Monitoring-Reiters, die das Geraet selbst als bedienbar meldet – das, was auch ein EasyView
+// ohne Anmeldung schalten darf (Wechselrichter, Lader, Landstromgrenze, DC-Kanaele …). Bewusst NICHT eingebaut:
+// Anmelden an hoeheren Stufen und der Reiter Konfiguration (aendert Ladegrenzen und Schutzfunktionen).
 #pragma once
 #include <stdint.h>
 #include <string>
@@ -27,6 +29,7 @@
 struct MbusCfg {
   bool on = false;
   bool tx = false;      // Geraete abfragen (Panel sendet)
+  bool ctl = false;     // Geraete schalten (nur mit tx; ab Werk aus)
 };
 
 #if WITH_MASTERBUS

@@ -1,5 +1,5 @@
 // Mastervolt MasterBus am CAN-Bus – siehe masterbus.h und docs/protokolle/mastervolt_masterbus.md.
-// BETA, an keinem Mastervolt-Geraet getestet. NUR LESEN.
+// BETA, an keinem Mastervolt-Geraet getestet. Lesen; Schalten nur mit dem eigenen Schalter "Geraete schalten".
 //
 // 250 kbit/s, 29-Bit-Kennungen: Kennung = Klasse << 24 | Geraeteadresse (24 Bit, Bit 23 = "obere Haelfte").
 //   04  Geraet meldet sich (8 Byte, von selbst, alle ein bis zwei Sekunden)
@@ -11,6 +11,12 @@
 //   18 -> 08 / 10 an Adresse | 800000   Feldeigenschaften: [02,f,0] Art, [28,f,0] Name, [2C,f,0] Einheit,
 //             [26,f,0,o] Text der Auswahl o
 //   18 -> 08 / 10 an die Adresse   Wert lesen: [f,0] -> [f,0,b0..b3] (float, 7FC00000 = kein Wert)
+//   Feldeigenschaften fuers Schalten: [0B,f,0] bedienbar (Byte 4 != 0), [06/07/08,f,0] min/max/Schritt (float),
+//             bei Auswahl [07] = Zahl der Auswahlen
+//   18 an die Adresse   Wert schreiben: [f,0,b0..b3] (immer 4-Byte-float; an/aus = 1.0/0.0, Auswahl = Index), keine
+//             Antwort -> neu lesen. Nach an/aus zusaetzlich "Bestaetigung" an Feld f+1: [f+1,0,ID>>24,ID,ID>>8,ID>>16]
+//             mit der eigenen BusID (ID = Klasse << 24 | untere 18 Bit) – ohne sie schalten Relais-Ausgaenge nicht.
+//   Nur Monitoring-Reiter, nur Stufe "End User" (keine Anmeldung), nur was das Geraet als bedienbar meldet.
 // Antworten tragen keine Kennzeichnung der Anfrage – zugeordnet wird ueber Kennung und die ersten Nutzbytes.
 #include "app_config.h"
 #include "masterbus.h"
@@ -48,11 +54,15 @@ struct Lock {
 
 struct Field {
   uint8_t id = 0, viz = 0, slot = 0, miss = 0;
+  bool wr = false;           // das Geraet meldet das Feld als bedienbar (und Bereich bzw. Auswahl sind bekannt)
   int16_t opt = -1;          // Auswahl: Index, zu dem text gehoert
   float v = NAN;
+  float mn = NAN, mx = NAN, st = NAN;   // Zahl: Bereich und Schritt laut Geraet (nur bei wr)
   uint32_t ms = 0;           // letzter Wert (millis), 0 = noch keiner
   uint32_t next = 0;         // stummes Feld: fruehestens dann wieder fragen
   std::string name, group, unit, text;
+  std::string note;          // Ergebnis des letzten Schaltbefehls (leer = in Ordnung)
+  std::vector<std::string> opts;   // Auswahl: alle Texte (nur bei wr)
 };
 struct Dev {
   uint32_t addr = 0;
@@ -79,6 +89,13 @@ bool s_master_seen = false;
 uint32_t s_req = 0, s_tmo = 0, s_txfail = 0;
 uint32_t s_busy_addr = 0;             // wird gerade eingelesen (0 = keins)
 uint32_t s_hb = 0;                    // letztes eigenes Lebenszeichen
+struct WReq {                         // ein Schaltbefehl, den der Task ausfuehrt (nur er spricht mit dem Bus)
+  bool pend = false;
+  uint32_t addr = 0;
+  uint8_t fid = 0;
+  float v = 0;
+} s_wr;
+uint32_t s_writes = 0, s_wfail = 0;
 
 struct Pend {
   bool active = false, got = false, na = false;
@@ -394,6 +411,36 @@ bool discover(uint32_t addr, bool accept_gaps) {
         if (sid) text(sid, f.unit);
       }
     }
+    // Bedienbar? (nur Lesen der Eigenschaft – geschrieben wird erst mit "Geraete schalten"). Zahl braucht Bereich und
+    // Schritt, Auswahl alle Texte – fehlt etwas, bleibt das Feld nur zum Lesen.
+    if (f.viz == VIZ_FLOAT || f.viz == VIZ_LIST || f.viz == VIZ_CHECK) {
+      rq[0] = 0x0B;
+      f.wr = xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 2) && !na && n >= 5 && d[4] != 0;
+      auto fprop = [&](uint8_t op, float &out) {
+        rq[0] = op;
+        if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 2) || na || n < 8) return false;
+        out = f32(d + 4);
+        return !isnan(out) && !isinf(out);
+      };
+      if (f.wr && f.viz == VIZ_FLOAT)
+        f.wr = fprop(0x06, f.mn) && fprop(0x07, f.mx) && fprop(0x08, f.st) && f.mn < f.mx && f.st >= 0 && f.mx - f.mn < 1e6f;
+      if (f.wr && f.viz == VIZ_LIST) {
+        float cnt = NAN;
+        f.wr = fprop(0x07, cnt) && cnt >= 1 && cnt <= 16;
+        for (int o = 0; f.wr && o < (int)cnt && !s_stop; o++) {
+          uint8_t ro[4] = {0x26, f.id, 0, (uint8_t)o};
+          std::string t;
+          if (xfer(P_RQ, ro, 4, P_OK, P_NA, 2, o, d, &n, &na, 2) && !na && n >= 6) {
+            uint16_t sid = d[4] | (d[5] << 8);
+            if (sid) text(sid, t);
+          }
+          if (t.empty()) f.wr = false;   // ohne Text keine sichere Auswahl
+          for (auto &x : f.opts) f.wr &= x != t;   // doppelte Texte: Auswahl waere nicht eindeutig
+          f.opts.push_back(t);
+        }
+        if (!f.wr) f.opts.clear();
+      }
+    }
     keep.push_back(f);
   }
   if (gaps && !accept_gaps) return false;   // unvollstaendig: nichts uebernehmen, der Task versucht es nochmal
@@ -469,6 +516,99 @@ void poll_field(uint32_t addr, uint8_t fid) {
       }
 }
 
+bool send6(uint32_t id, const uint8_t *p) {
+  CanFrame f;
+  f.ext = true;
+  f.id = id;
+  f.len = 6;
+  memcpy(f.data, p, 6);
+  s_req++;
+  if (can_send(f)) return true;
+  s_txfail++;
+  return false;
+}
+
+void note(uint32_t addr, uint8_t fid, const char *txt) {
+  Lock l;
+  if (Dev *dv = find(addr))
+    for (auto &f : dv->f)
+      if (f.id == fid && f.note != (txt ? txt : "")) {
+        f.note = txt ? txt : "";
+        s_ver++;
+      }
+}
+
+// Den vorgemerkten Schaltbefehl ausfuehren (nur aus dem Task). Alles wird hier noch einmal geprueft.
+void do_write() {
+  WReq w;
+  uint8_t viz = 0;
+  bool named_next = false;
+  {
+    Lock l;
+    w = s_wr;
+    s_wr.pend = false;
+    if (!w.pend) return;
+    Dev *dv = find(w.addr);
+    Field *fp = nullptr;
+    if (dv && dv->stage == 1 && alive(*dv))
+      for (auto &f : dv->f)
+        if (f.id == w.fid) fp = &f;
+    if (!s_cfg.on || !s_cfg.tx || !s_cfg.ctl || !fp || !fp->wr) return;
+    viz = fp->viz;
+    for (auto &f : dv->f)   // Platz der Bestaetigung (Feld + 1) ist ein bekanntes, benanntes Feld -> nicht schalten
+      if (f.id == w.fid + 1 && !f.name.empty() && f.name != std::to_string(f.id)) named_next = true;
+    if (find(s_own) && alive(*find(s_own))) named_next = true;   // eigene Adresse ist am Bus vergeben: nie schalten
+  }
+  const bool sw = viz == VIZ_CHECK;
+  if (sw) {
+    if (w.fid == 0xFF) named_next = true;
+    if (!named_next) {   // Feld + 1 kann ein Feld sein, das keine Gruppe nennt: Namen nachfragen
+      const uint32_t hi = w.addr | 0x800000;
+      uint8_t rq[3] = {0x28, (uint8_t)(w.fid + 1), 0}, d[8], n = 0;
+      bool na = false;
+      if (xfer((0x18u << 24) | hi, rq, 3, (0x08u << 24) | hi, (0x10u << 24) | hi, 2, -1, d, &n, &na, 2) && !na && n >= 6) {
+        uint16_t sid = d[4] | (d[5] << 8);
+        std::string t;
+        if (sid && get_string(w.addr, sid, t) && !t.empty()) named_next = true;
+      }
+    }
+    if (named_next) {
+      s_wfail++;
+      note(w.addr, w.fid, tr("Nicht gesendet – das Gerät lässt sich so nicht schalten"));
+      return;
+    }
+  }
+  uint8_t p[6] = {w.fid, 0};
+  const float v = sw ? (w.v != 0 ? 1.0f : 0.0f) : w.v;
+  memcpy(p + 2, &v, 4);
+  bool ok = send6((0x18u << 24) | w.addr, p);
+  if (ok && sw) {
+    const uint32_t bus_id = (((s_own >> 18) & 0x1F) << 24) | (s_own & 0x3FFFF);
+    uint8_t c[6] = {(uint8_t)(w.fid + 1), 0, (uint8_t)(bus_id >> 24), (uint8_t)bus_id, (uint8_t)(bus_id >> 8),
+                    (uint8_t)(bus_id >> 16)};
+    vTaskDelay(pdMS_TO_TICKS(20));
+    ok = send6((0x18u << 24) | w.addr, c);
+  }
+  s_writes++;
+  if (!ok) {
+    s_wfail++;
+    note(w.addr, w.fid, tr("Nicht gesendet – CAN-Bus prüfen"));
+    return;
+  }
+  vTaskDelay(pdMS_TO_TICKS(300));   // keine Antwort auf das Schreiben: neu lesen
+  poll_field(w.addr, w.fid);
+  float now = NAN;
+  {
+    Lock l;
+    if (Dev *dv = find(w.addr))
+      for (auto &f : dv->f)
+        if (f.id == w.fid) now = f.v;
+  }
+  bool same = sw ? (!isnan(now) && (now != 0) == (v != 0)) : !differs(now, v);
+  if (!same) s_wfail++;
+  note(w.addr, w.fid, same ? nullptr : tr("Gerät meldet einen anderen Wert zurück"));
+}
+
 void task(void *) {
   while (!s_stop) {
     const uint32_t cycle = millis();
@@ -484,6 +624,7 @@ void task(void *) {
       continue;
     }
     beat();
+    do_write();
     // 1) neue Geraete einlesen
     uint32_t todo = 0;
     {
@@ -529,11 +670,13 @@ void task(void *) {
     for (auto &x : q) {
       if (s_stop) break;
       beat();
+      do_write();   // ein Schaltbefehl wartet nicht auf die ganze Runde
       poll_field(x.first, x.second);
       vTaskDelay(pdMS_TO_TICKS(10));
     }
     while (!s_stop && millis() - cycle < 2000) {
       beat();
+      do_write();
       vTaskDelay(pdMS_TO_TICKS(100));
     }
   }
@@ -574,14 +717,17 @@ std::vector<SatPoint> mb_points() {
     for (auto &f : d.f) {
       if (!f.slot) continue;
       SatPoint p;
-      p.kind = f.viz == VIZ_CHECK ? SP_INPUT : SP_ANALOG;
+      const bool ctl = s_cfg.ctl && s_cfg.tx && f.wr;   // "Geraete schalten" an und das Geraet meldet es als bedienbar
+      p.kind = f.viz == VIZ_CHECK ? (ctl ? SP_SWITCH : SP_INPUT) : SP_ANALOG;
       p.idx = f.slot;
       p.id = sat_point_id(p.kind, p.idx);
       bool dup = false;   // gleicher Feldname in mehreren Gruppen: Gruppe davor
       for (auto &o : d.f) dup |= &o != &f && o.name == f.name;
       p.name = dn + " " + (dup && !f.group.empty() ? f.group + " " : "") + f.name;
       p.unit = f.unit;
-      p.cls = p.kind == SP_INPUT ? SC_ONOFF : class_of_unit(f.unit);
+      p.cls = f.viz == VIZ_CHECK ? SC_ONOFF : class_of_unit(f.unit);
+      if (ctl && f.viz == VIZ_CHECK) p.confirm_off = true;
+      if (ctl && f.viz == VIZ_FLOAT) p.ctl = SPC_NUMBER;
       const bool fresh = live && f.ms && millis() - f.ms < LOST_MS;
       p.age_s = f.ms ? (int32_t)((millis() - f.ms) / 1000) : -1;
       if (!fresh) {
@@ -591,7 +737,7 @@ std::vector<SatPoint> mb_points() {
         p.value = p.on ? 1 : 0;
         p.ok = true;
       } else if (f.viz == VIZ_LIST || f.viz == VIZ_TIME) {
-        p.ctl = SPC_TEXT;
+        p.ctl = ctl && f.viz == VIZ_LIST ? SPC_SELECT : SPC_TEXT;
         p.status = f.text;
         p.ok = !f.text.empty();
       } else {
@@ -599,13 +745,99 @@ std::vector<SatPoint> mb_points() {
         p.ok = !isnan(f.v);
         if (!p.ok) p.status = tr("Kein Wert");
       }
+      if (ctl && !f.note.empty() && p.ctl != SPC_SELECT) p.status = f.note;
       r.push_back(std::move(p));
     }
   }
   return r;
 }
 uint32_t mb_version() { return s_ver; }
-const PtExt MB_EXT = {MBUS_SAT_ID, "Mastervolt MasterBus (CAN)", mb_points, mb_version, nullptr};
+
+// Feld zur Nummer eines Punkts (unter Lock). nullptr = gibt es nicht.
+Field *field_of_slot(uint8_t idx, Dev **dev) {
+  for (auto &d : s_dev)
+    if (d.stage == 1)
+      for (auto &f : d.f)
+        if (f.slot == idx) {
+          if (dev) *dev = &d;
+          return &f;
+        }
+  return nullptr;
+}
+
+bool queue_write(uint8_t idx, uint8_t viz, float v, std::string *err) {
+  Lock l;
+  Dev *d = nullptr;
+  Field *f = field_of_slot(idx, &d);
+  const char *e = nullptr;
+  if (!s_cfg.on || !s_cfg.tx || !s_cfg.ctl) e = "Schalten ist für MasterBus nicht erlaubt (Einstellungen > CAN-Bus)";
+  else if (!f || f->viz != viz || !f->wr) e = "Dieser Wert lässt sich nicht bedienen";
+  else if (!s_task || !alive(*d)) e = "Gerät nicht erreichbar";
+  else if (s_wr.pend) e = "Der vorige Befehl läuft noch";
+  if (e) {
+    if (err) *err = tr(e);
+    return false;
+  }
+  s_wr.pend = true;
+  s_wr.addr = d->addr;
+  s_wr.fid = f->id;
+  s_wr.v = v;
+  f->note.clear();
+  s_ver++;
+  return true;
+}
+bool mb_sw(uint8_t idx, bool on, std::string *err) { return queue_write(idx, VIZ_CHECK, on ? 1 : 0, err); }
+bool mb_ctl(SatPointKind k, uint8_t idx, PointCtl &out) {
+  if (k != SP_ANALOG) return false;
+  Lock l;
+  Field *f = field_of_slot(idx, nullptr);
+  if (!f || !f->wr || !s_cfg.ctl || !s_cfg.tx || (f->viz != VIZ_FLOAT && f->viz != VIZ_LIST)) return false;
+  out.settable = f->ms != 0 && !isnan(f->v);
+  if (f->viz == VIZ_FLOAT) {
+    out.ctl = SPC_NUMBER;
+    out.value = f->v;
+    out.vmin = f->mn;
+    out.vmax = f->mx;
+    out.step = f->st > 0 ? f->st : (f->mx - f->mn) / 100;
+    out.unit = f->unit;
+  } else {
+    out.ctl = SPC_SELECT;
+    out.text = f->text;
+    out.opts = f->opts;
+  }
+  return true;
+}
+bool mb_cmd(SatPointKind k, uint8_t idx, char what, const std::string &value, std::string *err) {
+  if (k != SP_ANALOG || what != 'v') return false;
+  uint8_t viz;
+  float v = NAN;
+  {
+    Lock l;
+    Field *f = field_of_slot(idx, nullptr);
+    if (!f || !f->wr) {
+      if (err) *err = tr("Dieser Wert lässt sich nicht bedienen");
+      return false;
+    }
+    viz = f->viz;
+    if (viz == VIZ_LIST) {
+      for (size_t i = 0; i < f->opts.size(); i++)
+        if (f->opts[i] == value) v = (float)i;
+    } else if (viz == VIZ_FLOAT) {
+      char *end = nullptr;
+      float x = strtof(value.c_str(), &end);
+      if (end != value.c_str() && !isnan(x) && !isinf(x) && x >= f->mn - 1e-4f && x <= f->mx + 1e-4f) {
+        if (f->st > 0) x = f->mn + roundf((x - f->mn) / f->st) * f->st;
+        v = x < f->mn ? f->mn : x > f->mx ? f->mx : x;
+      }
+    }
+    if (isnan(v)) {
+      if (err) *err = tr("Wert außerhalb des Bereichs");
+      return false;
+    }
+  }
+  return queue_write(idx, viz, v, err);
+}
+const PtExt MB_EXT = {MBUS_SAT_ID, "Mastervolt MasterBus (CAN)", mb_points, mb_version, mb_sw, nullptr, mb_ctl, mb_cmd};
 
 void apply() {
   bool on, tx;
@@ -647,6 +879,7 @@ void masterbus_begin() {
   if (p.begin("mbus", false)) {
     s_cfg.on = p.getBool("on", false);
     s_cfg.tx = p.getBool("tx", false);
+    s_cfg.ctl = s_cfg.tx && p.getBool("ctl", false);
     size_t n = p.getBytesLength("slots");
     if (n >= 4 && n <= MAX_SLOTS * 4) {
       s_slots.resize(n / 4);
@@ -673,12 +906,15 @@ void masterbus_set_cfg(const MbusCfg &c) {
     Lock l;
     s_cfg = c;
     if (!s_cfg.on) s_cfg.tx = false;
+    if (!s_cfg.tx) s_cfg.ctl = false;
+    if (!s_cfg.ctl) s_wr.pend = false;
     s_ver++;
   }
   Preferences p;
   if (p.begin("mbus", false)) {
     p.putBool("on", c.on);
     p.putBool("tx", c.on && c.tx);
+    p.putBool("ctl", c.on && c.tx && c.ctl);
     p.end();
   }
   apply();
@@ -739,20 +975,27 @@ void masterbus_debug(const char *arg) {
     return;
   }
   Lock l;
-  log_printf("MasterBus: %s, abfragen %s, eigene Adresse %06lX, anderer Master %s\n", s_cfg.on ? "an" : "aus",
-             s_cfg.tx ? "ja" : "nein", (unsigned long)s_own,
+  log_printf("MasterBus: %s, abfragen %s, schalten %s, eigene Adresse %06lX, anderer Master %s\n", s_cfg.on ? "an" : "aus",
+             s_cfg.tx ? "ja" : "nein", s_cfg.ctl ? "ja" : "nein", (unsigned long)s_own,
              s_master_seen && millis() - s_master_ms < MASTER_MS ? "ja" : "nein (Panel sendet das Lebenszeichen)");
   log_printf("  Anfragen %lu, ohne Antwort %lu, nicht gesendet %lu, Nummern vergeben %u von %d\n", (unsigned long)s_req,
              (unsigned long)s_tmo, (unsigned long)s_txfail, (unsigned)s_slots.size(), MAX_SLOTS);
+  log_printf("  Schaltbefehle %lu, davon nicht bestaetigt/abgelehnt %lu\n", (unsigned long)s_writes, (unsigned long)s_wfail);
   if (s_task) log_printf("  Task laeuft, Stack-Reserve %u Byte\n", (unsigned)uxTaskGetStackHighWaterMark(s_task));
   for (auto &d : s_dev) {
     log_printf("  %06lX Typ %02X \"%s\": %s, %s, %u Werte\n", (unsigned long)d.addr, d.type, d.name.c_str(),
                alive(d) ? "meldet sich" : "stumm",
                d.stage == 1 ? "eingelesen" : d.stage == 2 ? "Einlesen gescheitert" : "noch nicht eingelesen",
                (unsigned)d.f.size());
-    for (auto &f : d.f)
+    for (auto &f : d.f) {
       log_printf("    Feld %3u Art %u Nr. %3u [%s] %s = %.3f %s %s%s\n", f.id, f.viz, f.slot, f.group.c_str(),
                  f.name.c_str(), f.v, f.unit.c_str(), f.text.c_str(), f.ms ? "" : " (noch kein Wert)");
+      if (f.wr)
+        log_printf("      bedienbar%s%s\n", f.viz == VIZ_FLOAT ? (" " + std::to_string(f.mn) + " .. " + std::to_string(f.mx) +
+                                                              " Schritt " + std::to_string(f.st)).c_str()
+                                                         : f.viz == VIZ_LIST ? (" " + std::to_string(f.opts.size()) + " Auswahlen").c_str() : "",
+                   f.note.empty() ? "" : (" – " + f.note).c_str());
+    }
   }
 }
 
