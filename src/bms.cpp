@@ -139,6 +139,7 @@ BmsDev bms_dev_of(BmsModel m) {
 #include <atomic>
 #include <ctype.h>
 #include <deque>
+#include "psram_alloc.h"
 #include <map>
 #include <stdarg.h>
 #include <string.h>
@@ -374,7 +375,7 @@ struct Bat {
   std::string ap_frame;         // Allpowers: letzter Datensatz
   AkSess ak;                    // Anker: Sitzung (Dauerverbindung)
   int8_t ak_outer = -1;         // Anker: -1 unbekannt (offen probieren), 0 offen, 1 verschluesselt
-  std::deque<std::string> ak_q; // Anker: empfangene Pakete
+  PsDeque<std::string> ak_q;     // Anker: empfangene Pakete
   std::string ak_frag;          // Anker: Bruchstuecke
   EfSess ef;                    // EcoFlow: Sitzung (Dauerverbindung)
   uint8_t ef_enc = 7;           // EcoFlow: Verschluesselungsart (aus den Werbedaten, gespeichert)
@@ -401,7 +402,7 @@ static std::vector<BmsFound> s_found;
 static std::vector<BmsSeen> s_seen;   // nicht zugeordnet (nur waehrend/nach der Suche)
 static uint32_t s_disc_until = 0;
 static std::atomic<uint32_t> s_ver{1};
-static std::deque<std::string> s_log;
+static LazyPsDeque<std::string> s_log;
 static ClientCB s_ccb;
 static std::string s_rpc;               // Antwort der Textkonsole (Notify), nur waehrend des Entsperrens
 

@@ -31,6 +31,7 @@
 #include <Preferences.h>
 #include <algorithm>
 #include <deque>
+#include "../psram_alloc.h"
 #include <map>
 #include <functional>
 #include "lwip/sockets.h"
@@ -74,7 +75,7 @@ struct Lock {
 
 static std::vector<Rd> s_rd;
 static bool s_loaded = false;
-static std::deque<MqttIn> s_mq;
+static LazyPsDeque<MqttIn> s_mq;
 static int s_sock = -1;
 static uint32_t s_pn = 0;            // Startnummer dieses Panel-Starts (alte Befehle gelten nicht mehr)
 static uint32_t s_sock_try = 0, s_send_ms = 0, s_avail_ms = 0;

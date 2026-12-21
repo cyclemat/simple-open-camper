@@ -15,6 +15,7 @@
 #include "freertos/semphr.h"
 #include "i18n/i18n.h"
 #include "serport.h"
+#include "btmod.h"
 
 namespace {
 
@@ -358,7 +359,9 @@ void ser_task(void *) {
     c = s_cfg;
   }
   std::string err;
-  s_ser = serport_open(c.uart, c.rx, -1, 1000, 256, &err);
+  // Schnittstelle des BT-Moduls nie uebernehmen (risse ihm den Treiber weg)
+  if (btmod_hci_uart() >= 0 && btmod_hci_uart() == c.uart) err = tr("Diese Schnittstelle nutzt schon das BT-Modul");
+  else s_ser = serport_open(c.uart, c.rx, -1, 1000, 256, &err);
   if (!s_ser) {
     set_ser_status(err);
     s_ser_task = nullptr;

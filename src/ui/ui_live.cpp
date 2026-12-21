@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include <algorithm>
 #include <deque>
+#include "../psram_alloc.h"
 #include <ArduinoJson.h>
 #include "../layout.h"
 #include "../user_icons.h"
@@ -18,7 +19,7 @@ struct Cmd {
   char a;
   int v;
 };
-std::deque<Cmd> s_q;
+LazyPsDeque<Cmd> s_q;
 SemaphoreHandle_t s_mx = nullptr;
 portMUX_TYPE s_init_mux = portMUX_INITIALIZER_UNLOCKED;
 // Stand fuer GET /api/live (unter s_mx)
@@ -163,9 +164,9 @@ void ui_live_tick() {
       xSemaphoreGive(s_mx);
     }
   }
-  std::deque<Cmd> q;
+  PsDeque<Cmd> q;
   xSemaphoreTake(s_mx, portMAX_DELAY);
-  q.swap(s_q);
+  s_q.swap(q);
   xSemaphoreGive(s_mx);
   if (q.empty()) return;
   std::vector<std::string> keys = ui_tile_keys();

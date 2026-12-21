@@ -3459,6 +3459,7 @@
 {"Suche Bitrate …", "Searching bit rate …"},  // Fahrzeug-CAN (vehcan.cpp)
 {"Keine Bitrate passt – Bus schläft (Zündung an?) oder Verkabelung/CAN-H/CAN-L prüfen.", "No bit rate fits – bus asleep (ignition on?) or check wiring/CAN-H/CAN-L."},  // Fahrzeug-CAN (vehcan.cpp)
 {"Kein Speicher für den Lade-Task", "No memory for the loading task"},  // Fahrzeug-CAN (vehcan.cpp)
+{"Kein Speicher für die Signale", "No memory for the signals"},  // Fahrzeug-CAN (vehcan.cpp)
 {"Kein Speicher für den Mitschnitt", "No memory for the capture"},  // Fahrzeug-CAN (vehcan.cpp)
 {"CAN-Bus ist aus – Einstellungen > RS485 / CAN", "CAN bus is off – Settings > RS485 / CAN"},  // Fahrzeug-CAN (vehcan.cpp)
 {"CAN-Bus ist aus – erst unter Einstellungen > RS485 / CAN die Pins eintragen und einschalten.", "CAN bus is off – first enter the pins under Settings > RS485 / CAN and switch it on."},  // Fahrzeug-CAN (vehcan.cpp)

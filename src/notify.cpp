@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <deque>
+#include "psram_alloc.h"
 #include <time.h>
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
@@ -24,7 +25,7 @@ std::string s_server = "https://ntfy.sh", s_topic, s_token;
 int s_repeat_min = 30;              // Wiederholsperre in Minuten (0 = aus)
 bool s_quiet = false;
 int s_q_from = 22 * 60, s_q_to = 7 * 60;   // Nachtruhe in Minuten nach Mitternacht
-std::deque<Msg> s_q;
+LazyPsDeque<Msg> s_q;
 TaskHandle_t s_task = nullptr;
 // Stand fuer die Weboberflaeche
 std::string s_last_text, s_last_err;
@@ -33,7 +34,7 @@ uint32_t s_last_ms = 0, s_sent = 0, s_failed = 0, s_dropped = 0;
 struct Seen {
   uint32_t h, ms;
 };
-std::deque<Seen> s_seen;
+LazyPsDeque<Seen> s_seen;
 uint32_t s_hour_ms = 0;
 int s_hour_n = 0;
 

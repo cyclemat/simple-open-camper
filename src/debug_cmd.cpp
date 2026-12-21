@@ -2,6 +2,7 @@
 #include "rules.h"
 #include "notify.h"
 #include "debug_cmd.h"
+#include "heaptrace.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <ctype.h>
@@ -80,6 +81,7 @@ static Mark s_marks[20];
 static uint8_t s_nmarks = 0;
 
 void debug_mark(const char *name) {
+  heaptrace_step(name);
   if (s_nmarks >= sizeof(s_marks) / sizeof(s_marks[0])) return;
   s_marks[s_nmarks++] = {name, millis(), (uint32_t)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                          (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
@@ -584,6 +586,8 @@ static void run(const char *cmd) {
     print_tasks();
   } else if (!strcmp(cmd, "boot")) {
     print_boot();
+  } else if (!strncmp(cmd, "ramspur", 7)) {
+    heaptrace_print(strstr(cmd, "alle") != nullptr, outf);   // nur im Selbstbau mit SOC_RAMSPUR=1
   } else if (!strcmp(cmd, "report") || !strcmp(cmd, "bericht")) {
     write_report();   // RAM + Start-Verlauf + Task-Reserven als Datei auf die SD-Karte
 #if WITH_VICTRON_CTL

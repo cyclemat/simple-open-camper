@@ -8,6 +8,7 @@
 #include <time.h>
 
 #include <deque>
+#include "psram_alloc.h"
 #include <map>
 #include <vector>
 
@@ -72,7 +73,7 @@ uint32_t s_boot_ms = 0;
 struct ZbEv {
   std::string ieee, json;
 };
-std::deque<ZbEv> s_zb_q;
+LazyPsDeque<ZbEv> s_zb_q;
 // Eigene kleine Sperre nur fuer die Warteschlange: der Zigbee-Empfang darf nie auf die Regel-Engine warten (die
 // beim Schalten ueber MQTT haengen kann) – sonst kommen Zigbee-Meldungen verspaetet an
 SemaphoreHandle_t s_qmx = nullptr;
@@ -144,7 +145,7 @@ static std::string fill_vals(const std::string &t) {
 }
 
 // Letzte Ereignisse fuer den seriellen Befehl "rules" (Fehlersuche)
-std::deque<std::string> s_trace;
+LazyPsDeque<std::string> s_trace;
 void trace(const std::string &t) {
   char b[16];
   snprintf(b, sizeof(b), "%7.1f s ", millis() / 1000.0);

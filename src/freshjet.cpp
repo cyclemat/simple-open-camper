@@ -14,6 +14,7 @@
 #include <NimBLEDevice.h>
 #include <Preferences.h>
 #include <deque>
+#include "psram_alloc.h"
 #include <mutex>
 #include <stdarg.h>
 #include "heat_ext.h"
@@ -62,7 +63,7 @@ uint8_t s_fails = 0;
 uint8_t s_sub_idx = 0;
 uint32_t s_last_tx = 0, s_last_sub = 0;
 struct Cmd { uint8_t p; uint32_t v; };
-std::deque<Cmd> s_cmds;
+LazyPsDeque<Cmd> s_cmds;
 
 void logf(const char *fmt, ...) {
   char b[160];

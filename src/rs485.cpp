@@ -1587,7 +1587,14 @@ void bus_stop(int bus) {
 bool uart_free(int bus, int u, int rx, int tx) {
   for (int o = 0; o < RS485_NB; o++)
     if (o != bus && s_cfg[o].on && s_task[o] && s_cfg[o].uart == u) return false;
-  if ((hobby_cfg().uart_on && hobby_cfg().uart == u) || (votronic_cfg().uart_on && votronic_cfg().uart == u)) return false;
+  // Hobby/Votronic am Kabel belegen die Schnittstelle nur, wenn ein Pin eingetragen ist (eingeschaltet, aber nie
+  // eingerichtet = blockierte sonst z. B. dem BT-Modul die letzte freie Schnittstelle)
+  {
+    HobbyCfg h = hobby_cfg();
+    VotronicCfg v = votronic_cfg();
+    if (h.uart_on && h.uart == u && (h.rx >= 0 || h.tx >= 0)) return false;
+    if (v.uart_on && v.uart == u && v.rx >= 0) return false;
+  }
   if (lin_uses(u, rx, tx)) return false;
   // GPS, Meshtastic, Modem und N-BUS halten ihre Schnittstelle selbst – sonst nimmt das BT-Modul dieselbe
   if (gps_uses(u, rx, tx) || mesh_uses(u, rx, tx) || modem_uses(u, rx, tx) || nbus_uses(u, rx, tx) || masscombi_uses(u, rx, tx))

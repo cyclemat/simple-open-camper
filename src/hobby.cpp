@@ -11,6 +11,7 @@
 #include <NimBLEDevice.h>
 #include <Preferences.h>
 #include <deque>
+#include "psram_alloc.h"
 #include <map>
 #include <math.h>
 #include "freertos/FreeRTOS.h"
@@ -18,6 +19,7 @@
 #include "i18n/i18n.h"
 #include "settings.h"
 #include "heat_ext.h"
+#include "btmod.h"
 
 namespace {
 
@@ -142,7 +144,7 @@ bool s_has[N_DEFS] = {};
 bool s_on[N_DEFS] = {};
 float s_val[N_DEFS];
 int s_dim_last[N_DEFS];                     // Dimmer: letzte Stufe > 0 (zum Wiedereinschalten)
-std::deque<Op> s_ops;
+LazyPsDeque<Op> s_ops;
 
 // Bluetooth
 NimBLEClient *s_client = nullptr;
@@ -393,6 +395,11 @@ void ser_task(void *) {
   {
     Lock l;
     c = s_cfg;
+  }
+  if (btmod_hci_uart() >= 0 && btmod_hci_uart() == c.uart) {   // Schnittstelle des BT-Moduls nie uebernehmen
+    set_ser_status(tr("Diese Schnittstelle nutzt schon das BT-Modul"));
+    s_ser_task = nullptr;
+    vTaskDelete(nullptr);
   }
   s_ser = new HardwareSerial(c.uart);
   s_ser->setRxBufferSize(1024);

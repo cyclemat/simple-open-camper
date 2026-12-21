@@ -8,6 +8,9 @@
 #include <math.h>
 #include <string.h>
 #include <algorithm>
+#include <atomic>
+#include <new>
+#include "esp_heap_caps.h"
 #if PANEL_SATELLITE
 #include "sat_io.h"
 #include "sat_oled.h"
@@ -212,7 +215,7 @@ struct All {
   Cfg s[SAT_SENS_MAX];
   Sc16Cfg sc[SC16_MAX];
 };
-All s_all;
+// s_all (Einstellungen) liegt in Data, siehe unten
 // Abbild der SC16IS752-Einstellung zum Lesen ohne Sperre (andere Tasks: GPS, Votronic, RS485)
 volatile uint8_t s_sc_addr[SC16_MAX];
 volatile uint32_t s_sc_hz[SC16_MAX];
@@ -257,7 +260,63 @@ struct State {
   uint8_t in_cnt = 0;       // Kontakt: gleiche abweichende Lesungen (Entprellen)
 #endif
 };
-State s_st[SAT_SENS_MAX];
+// Einstellungen, Messzustand und Durchfluss-Zaehler in einem Block (Panel: ~4,5 KB). Am Panel wird er erst beim
+// ersten Zugriff angelegt – im PSRAM, wenn vorhanden, sonst im internen RAM. Der Satellit (kein PSRAM, Flash knapp)
+// behaelt ihn fest im RAM. Was der Interrupt anfasst (s_pulses), bleibt ausserhalb: kein PSRAM im Interrupt.
+struct Data {
+  All all;
+  State st[SAT_SENS_MAX];
+#if SENS_FLOW
+  double liters[SAT_SENS_MAX] = {};          // gesamt (in NVS gesichert)
+  uint32_t flow_last[SAT_SENS_MAX] = {}, flow_ms[SAT_SENS_MAX] = {};
+  double saved[SAT_SENS_MAX] = {};
+  // Wassertank (Tankgroesse c.b > 0): Inhalt in l, zaehlt mit dem Durchfluss herunter (in NVS gesichert, < 0 = unbekannt)
+  double tank[SAT_SENS_MAX] = {}, tsaved[SAT_SENS_MAX] = {};
+  // Verbrauch heute/gestern (l, in NVS gesichert); dkey = Tag von today (Tage seit 1970, Ortszeit; 0 = Uhr unbekannt)
+  double today[SAT_SENS_MAX] = {}, yday[SAT_SENS_MAX] = {}, dsaved[SAT_SENS_MAX] = {};
+  int32_t dkey[SAT_SENS_MAX] = {}, ksaved[SAT_SENS_MAX] = {};
+  uint32_t rate_p[SAT_SENS_MAX] = {};   // Impulse am Anfang des Durchfluss-Fensters (Fensterbeginn = flow_ms)
+#endif
+};
+#if PANEL_SATELLITE
+Data s_data;
+inline Data &dat() { return s_data; }
+#else
+std::atomic<Data *> s_data{nullptr};
+// Anlegen beim ersten Zugriff (auch vor sat_sens_begin, z. B. aus der Weboberflaeche); treffen sich zwei Tasks,
+// gewinnt einer und der andere gibt seinen Block wieder frei
+Data &dat_new() {
+  void *m = heap_caps_malloc_prefer(sizeof(Data), 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_DEFAULT);
+  if (!m) abort();   // wie operator new: ohne diesen Block geht nichts
+  Data *n = new (m) Data();
+  Data *d = nullptr;
+  if (s_data.compare_exchange_strong(d, n, std::memory_order_acq_rel)) return *n;
+  n->~Data();
+  heap_caps_free(m);
+  return *d;
+}
+inline Data &dat() {
+  Data *d = s_data.load(std::memory_order_acquire);
+  return d ? *d : dat_new();
+}
+#endif
+// die bisherigen Namen bleiben (nur der Speicherort ist anders)
+#define s_all (dat().all)
+#define s_st (dat().st)
+#if SENS_FLOW
+#define s_liters (dat().liters)
+#define s_flow_last (dat().flow_last)
+#define s_flow_ms (dat().flow_ms)
+#define s_saved (dat().saved)
+#define s_tank (dat().tank)
+#define s_tsaved (dat().tsaved)
+#define s_today (dat().today)
+#define s_yday (dat().yday)
+#define s_dsaved (dat().dsaved)
+#define s_dkey (dat().dkey)
+#define s_ksaved (dat().ksaved)
+#define s_rate_p (dat().rate_p)
+#endif
 uint32_t s_ver = 1, s_meas_ms = 0, s_fast_ms = 0;
 SemaphoreHandle_t s_mtx = nullptr;
 struct Lock {
@@ -1096,16 +1155,17 @@ bool dht_read(const Cfg &c, State &s) {
 // HX711 Kanal A, Verstaerkung 128: 24 Bit, danach ein Takt. SCK darf nicht laenger als 60 us High sein.
 bool hx_raw(const Cfg &c, int32_t &out) {
   static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+  const int dt = c.p1, sck = c.p2;   // Kopie: im gesperrten Takt kein Zugriff auf die Einstellung (ggf. PSRAM)
   uint32_t t0 = millis();
-  while (digitalRead(c.p1) == HIGH)
+  while (digitalRead(dt) == HIGH)
     if (millis() - t0 > 200) return false;   // nicht bereit
   uint32_t v = 0;
   portENTER_CRITICAL(&mux);
   for (int i = 0; i < 25; i++) {
-    digitalWrite(c.p2, HIGH);
+    digitalWrite(sck, HIGH);
     delayMicroseconds(1);
-    if (i < 24) v = v << 1 | (digitalRead(c.p1) ? 1 : 0);
-    digitalWrite(c.p2, LOW);
+    if (i < 24) v = v << 1 | (digitalRead(dt) ? 1 : 0);
+    digitalWrite(sck, LOW);
     delayMicroseconds(1);
   }
   portEXIT_CRITICAL(&mux);
@@ -1199,16 +1259,8 @@ bool fsw_read(const Cfg &c, State &s) {
 #endif
 
 #if SENS_FLOW
-volatile uint32_t s_pulses[SAT_SENS_MAX];
-double s_liters[SAT_SENS_MAX];          // gesamt (in NVS gesichert)
-uint32_t s_flow_last[SAT_SENS_MAX], s_flow_ms[SAT_SENS_MAX];
-double s_saved[SAT_SENS_MAX];
-// Wassertank (Tankgroesse c.b > 0): Inhalt in l, zaehlt mit dem Durchfluss herunter (in NVS gesichert, < 0 = unbekannt)
-double s_tank[SAT_SENS_MAX], s_tsaved[SAT_SENS_MAX];
-// Verbrauch heute/gestern (l, in NVS gesichert); s_dkey = Tag von s_today (Tage seit 1970, Ortszeit; 0 = Uhr unbekannt)
-double s_today[SAT_SENS_MAX], s_yday[SAT_SENS_MAX], s_dsaved[SAT_SENS_MAX];
-int32_t s_dkey[SAT_SENS_MAX], s_ksaved[SAT_SENS_MAX];
-uint32_t s_rate_p[SAT_SENS_MAX];   // Impulse am Anfang des Durchfluss-Fensters (Fensterbeginn = s_flow_ms)
+volatile uint32_t s_pulses[SAT_SENS_MAX];   // vom Interrupt gezaehlt: bleibt im internen RAM
+// s_liters, s_tank, s_today … liegen in Data (siehe oben)
 uint32_t s_save_ms = 0;
 void IRAM_ATTR flow_isr(void *arg) { s_pulses[(uintptr_t)arg]++; }
 // Heutiger Tag als fortlaufende Zahl (Ortszeit), 0 = Uhrzeit noch nicht gestellt

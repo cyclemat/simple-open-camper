@@ -22,7 +22,9 @@
 #include <time.h>
 #include <algorithm>
 #include <functional>
+#include <new>
 #include <ArduinoJson.h>
+#include "esp_heap_caps.h"
 
 // ---------------------------------------------------------------- Fuellstaende sammeln (auch fuer den Webserver)
 static bool vic_fresh(const VictronInfo &v) { return v.has && v.age_s <= 120; }   // age_s -1 = unbekannt
@@ -193,6 +195,16 @@ struct Data {
   std::vector<VictronInfo> mppt, dcdc;
 };
 
+// Grosse feste Datensaetze (Data, Kaesten) nicht ins .bss, sondern einmalig beim ersten Gebrauch anlegen: PSRAM,
+// wenn vorhanden, sonst interner RAM (ein Aufruf wie in psram_alloc.h). Bleibt bis zum Neustart – wird nie freigegeben.
+template <class T> T *ps_new(size_t n = 1) {
+  void *p = heap_caps_malloc_prefer(n * sizeof(T), 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_DEFAULT);
+  if (!p) std::__throw_bad_alloc();   // wie operator new
+  T *t = static_cast<T *>(p);
+  for (size_t i = 0; i < n; i++) new (t + i) T();   // genullt und konstruiert wie ein statisches Objekt
+  return t;
+}
+
 // Leistung einer Zeile: Solarregler PV-Leistung, DC-DC-Lader (Orion) Ausgangsleistung
 float row_w(const VictronInfo &v) {
   if (v.kind == VIC_SOLAR) return v.pv_w;
@@ -204,7 +216,11 @@ int s_view = V_OVERVIEW;   // bleibt ueber Seitenwechsel erhalten (nur RAM)
 std::vector<std::string> s_hide;
 lv_obj_t *s_root = nullptr, *s_area = nullptr, *s_hint = nullptr;
 lv_obj_t *s_nav[V_N] = {}, *s_nav_mark[V_N] = {};
-Box s_box[B_N];
+Box *s_box = nullptr;   // B_N Kaesten, erst beim ersten Gebrauch angelegt (boxes(), nur UI-Task)
+Box *boxes() {
+  if (!s_box) s_box = ps_new<Box>(B_N);
+  return s_box;
+}
 Line s_line[L_N];
 lv_obj_t *s_ring = nullptr, *s_r_title = nullptr, *s_r_soc = nullptr, *s_r_state = nullptr, *s_r_line = nullptr,
          *s_r_remain = nullptr;
@@ -523,7 +539,7 @@ void open_key_cb(lv_event_t *e) {
 }
 
 Box &box_make_at(int i, int x, int y, int w, int h, const char *icon, lv_color_t icol, const char *title) {
-  Box &b = s_box[i];
+  Box &b = boxes()[i];
   b = Box();
   b.w = w;
   b.h = h;
@@ -712,7 +728,7 @@ void update_overview(const Data &d) {
   else lv_obj_clear_flag(s_hint, LV_OBJ_FLAG_HIDDEN);
 
   {  // AC-Eingang
-    Box &b = s_box[B_GRID];
+    Box &b = boxes()[B_GRID];
     const VictronInfo &v = d.v[B_GRID];
     bool con = grid_connected(d);
     b.key = d.ok[B_GRID] ? v.key : "";
@@ -727,7 +743,7 @@ void update_overview(const Data &d) {
     line_flow(L_GRID, con ? sign_of(v.ac_w, 10) : 0);
   }
   {  // Wechselrichter/Lader
-    Box &b = s_box[B_MULTI];
+    Box &b = boxes()[B_MULTI];
     const VictronInfo &v = d.v[B_MULTI];
     bool ok = d.ok[B_MULTI];
     b.key = ok ? v.key : "";
@@ -744,7 +760,7 @@ void update_overview(const Data &d) {
     line_flow(L_BATT, ok ? sign_of(dc, 10) : 0);
   }
   {  // AC-Verbraucher
-    Box &b = s_box[B_ACLOAD];
+    Box &b = boxes()[B_ACLOAD];
     const VictronInfo &v = d.v[B_ACLOAD];
     bool ok = d.ok[B_ACLOAD];
     b.key = ok ? v.key : "";
@@ -754,7 +770,7 @@ void update_overview(const Data &d) {
     line_flow(L_ACLOAD, ok && !isnan(v.ac_w) && v.ac_w > 10 ? 1 : 0);
   }
   {  // Solar
-    Box &b = s_box[B_SOLAR];
+    Box &b = boxes()[B_SOLAR];
     const VictronInfo &v = d.v[B_SOLAR];
     bool ok = d.ok[B_SOLAR];
     b.key = ok ? v.key : "";
@@ -772,7 +788,7 @@ void update_overview(const Data &d) {
     line_flow(L_SOLAR, ok && !isnan(v.pv_w) && v.pv_w > 5 ? 1 : 0);
   }
   {  // DC-Lader (Orion, Lichtmaschine, DC-Generator): laden die Batterie
-    Box &b = s_box[B_DCSRC];
+    Box &b = boxes()[B_DCSRC];
     bool any = !d.dcdc.empty();
     float w = NAN;
     for (auto &x : d.dcdc) {
@@ -790,7 +806,7 @@ void update_overview(const Data &d) {
     line_flow(L_DCSRC, any && !isnan(w) && w > 5 ? 1 : 0);
   }
   {  // Batterie
-    Box &b = s_box[B_BATT];
+    Box &b = boxes()[B_BATT];
     const VictronInfo &v = d.v[B_BATT];
     bool ok = d.ok[B_BATT];
     b.key = ok ? v.key : "";
@@ -814,7 +830,7 @@ void update_overview(const Data &d) {
     dim(b.obj, !ok);
   }
   {  // DC-Verbraucher
-    Box &b = s_box[B_DC];
+    Box &b = boxes()[B_DC];
     const VictronInfo &v = d.v[B_DC];
     bool ok = d.ok[B_DC];
     b.key = ok ? v.key : "";
@@ -1791,7 +1807,8 @@ void view_reset() {
   r_reset();
 #endif
   s_hint = nullptr;
-  for (auto &b : s_box) b = Box();
+  if (s_box)   // noch nie angelegt = nichts zurueckzusetzen
+    for (int i = 0; i < B_N; i++) s_box[i] = Box();
   for (auto &l : s_line) l = Line();
   for (auto &c : s_card) c = Card();
   for (auto &c : s_chip) c = Chip();
@@ -2496,7 +2513,7 @@ void r_update() {
   switch (s_rkind) {
     case RK_BRIEF:
     case RK_OVERVIEW: {
-      static Data d;   // sechs VictronInfo – nicht auf den Stack
+      static Data &d = *ps_new<Data>();   // sechs VictronInfo – nicht auf den Stack, PSRAM wenn vorhanden
       d = Data();
       collect(d);
       if (s_rkind == RK_BRIEF) ru_brief(d);
@@ -2568,7 +2585,7 @@ void ui_gxov_update() {
     return;
   }
   if (s_view != V_BRIEF && s_view != V_OVERVIEW) return;
-  static Data d;   // sechs VictronInfo – nicht auf den Stack der Hauptschleife
+  static Data &d = *ps_new<Data>();   // sechs VictronInfo – nicht auf den Stack der Hauptschleife, PSRAM wenn vorhanden
   d = Data();
   collect(d);
   if (s_view == V_OVERVIEW) update_overview(d);
@@ -2676,7 +2693,7 @@ int ui_gxov_live_set(int idx, float value) {
 }
 
 std::string ui_gxov_live_json() {
-  static Data d;
+  static Data &d = *ps_new<Data>();   // PSRAM wenn vorhanden
   d = Data();
   collect(d);
   JsonDocument doc;

@@ -24,6 +24,7 @@
 #include <memory>
 #include <Preferences.h>
 #include "freertos/FreeRTOS.h"
+#include "freertos/idf_additions.h"
 #include "freertos/semphr.h"
 #include "lwip/sockets.h"
 #include "esp_random.h"
@@ -1132,7 +1133,15 @@ void panelsat_begin() {
   if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
   load_config();
   // UDP nur mit WLAN (ohne WLAN kommt nichts an); gemessen < 2 KB Stack gebraucht
-  if (net_mode() != NET_OFF) xTaskCreatePinnedToCore(udp_task, "panelsat", 3072, nullptr, 2, nullptr, 0);
+  if (net_mode() != NET_OFF) {
+    // Stapel im PSRAM (intern bleibt nur der Verwaltungsblock): der Task schreibt nie ins Flash – er empfaengt nur
+    // und legt Werte im RAM ab (save_known laeuft in anderen Tasks). Ohne PSRAM: intern wie bisher. Der Task endet nie.
+    bool ok = false;
+#if CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM
+    ok = xTaskCreatePinnedToCoreWithCaps(udp_task, "panelsat", 3072, nullptr, 2, nullptr, 0, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) == pdPASS;
+#endif
+    if (!ok) xTaskCreatePinnedToCore(udp_task, "panelsat", 3072, nullptr, 2, nullptr, 0);
+  }
 }
 
 #else   // ---------------------------------------------------------------- ausgebaut

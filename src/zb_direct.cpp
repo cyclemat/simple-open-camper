@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <deque>
+#include "psram_alloc.h"
 #include <map>
 #include <vector>
 
@@ -63,7 +64,7 @@ uint32_t s_pt_ver = 1;                     // Punkte (alle Werte): neue Werte-Na
 bool s_on = ZBD_DEFAULT_ON, s_started = false;
 bool s_loaded = false, s_yield = false;   // s_yield: BT-Modul nutzt den H2-Steckplatz (gleiche Leitung) -> Zigbee bleibt aus
 std::vector<ZDev> s_devs;
-std::deque<std::string> s_log;   // letzte Meldungen des Moduls
+LazyPsDeque<std::string> s_log;   // letzte Meldungen des Moduls
 uint32_t s_seen_ms = 0;          // letzte Nachricht vom Modul
 std::string s_fw, s_coord;
 std::string s_btver;             // Version des Bluetooth-Programms (ota_1) laut Modul

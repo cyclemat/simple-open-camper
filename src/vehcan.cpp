@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <mutex>
+#include <new>
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -80,7 +81,9 @@ struct Sig {
 };
 
 portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;   // Signale/Zaehler: CAN-Task <-> Rest
-Sig s_sig[VEHCAN_MAX_SIG];
+// Signaltabelle (~2,2 KB): erst beim ersten Laden eines Typs angelegt, im PSRAM, wenn vorhanden (sonst intern).
+// Nur der CAN-Task (kein Interrupt) und der Lade-Task fassen sie an; ohne Tabelle bleibt s_nsig 0.
+Sig *s_sig = nullptr;
 int s_nsig = 0;
 volatile uint32_t s_ver = 1, s_frames = 0, s_hits = 0;
 
@@ -263,6 +266,18 @@ const size_t LINE_BUF = 1024;
 void *ps_alloc(size_t n) {
   void *p = heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   return p ? p : malloc(n);
+}
+
+// Signaltabelle anlegen (nur im Lade-Task, ausserhalb der Sperren); false = kein Speicher
+bool sig_alloc() {
+  if (s_sig) return true;
+  Sig *t = (Sig *)ps_alloc(sizeof(Sig) * VEHCAN_MAX_SIG);
+  if (!t) return false;
+  for (int i = 0; i < VEHCAN_MAX_SIG; i++) new (&t[i]) Sig();
+  portENTER_CRITICAL(&s_mux);
+  s_sig = t;
+  portEXIT_CRITICAL(&s_mux);
+  return true;
 }
 
 struct Loaded {
@@ -579,6 +594,10 @@ void worker(void *) {
     }
     if (ld) {
       Loaded L = c.on ? load_type(c.file, c.type) : Loaded();
+      if (!L.sigs.empty() && !sig_alloc()) {   // Tabelle erst hier, wenn es Signale gibt
+        L.sigs.clear();
+        if (L.err.empty()) L.err = tr("Kein Speicher für die Signale");
+      }
       std::lock_guard<std::mutex> l(s_mtx);
       if (!s_cfg.on) continue;
       portENTER_CRITICAL(&s_mux);

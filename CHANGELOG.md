@@ -5,7 +5,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.56 – in Arbeit
 
+**Verbessert**
+- **Mehr freier Arbeitsspeicher auf den ESP32-S3-Panels** (gemessen am Waveshare 7B: nach dem Start 65 statt 41 KB frei,
+  Tiefstwert beim Start 17 statt 8 KB): Warteschlangen werden erst bei Bedarf angelegt, Tabellen der Victron-Übersicht,
+  der Sensoren am Kabel und des Fahrzeug-CAN sowie der Stapel des Satelliten-Empfangs liegen im PSRAM.
+- **RAM-Spur** (nur für Entwickler, Selbstbau mit `SOC_RAMSPUR=1`): Der Befehl `ramspur` listet jede Anforderung an
+  internem Speicher mit Größe, Startschritt und Aufrufer. Release-Firmwares enthalten das nicht.
+
 **Behoben**
+- **Schnittstelle blockiert, obwohl das Gerät nie eingerichtet wurde**: Votronic oder Hobby „am Kabel“ eingeschaltet, aber
+  ohne eingetragenen Pin, hielten trotzdem eine serielle Schnittstelle frei – das BT-Modul fand dann keine mehr. Außerdem
+  übernehmen Votronic und Hobby nie mehr die Schnittstelle, die das BT-Modul schon nutzt.
 - **Neustart-Schleife mit BT-Modul ohne freie Schnittstelle** (seit 0.2.54): War das BT-Modul eingeschaltet, aber
   keine serielle Schnittstelle mehr frei (GPS, Modem, Votronic … belegen sie), startete Bluetooth nicht – der
   Verbindungsaufbau zu eingerichteten Bluetooth-Geräten lief trotzdem los und das Panel stürzte wenige Sekunden nach

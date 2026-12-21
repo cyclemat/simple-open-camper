@@ -40,3 +40,13 @@ try:
         print("pio_ota_name: %s steht nicht in der Release-Liste – Online-Update aus" % pioenv)
 except Exception as ex:
     print("pio_ota_name: kein SOC_OTA_NAME (%s)" % ex)
+
+# RAM-Spur (Diagnose, src/heaptrace.cpp): nur im Selbstbau mit gesetzter Umgebungsvariable SOC_RAMSPUR=1.
+# Reine Linker-Umleitungen - ohne sie entfernt der Linker den Diagnose-Code, Release-Firmwares bleiben unveraendert.
+if os.environ.get("SOC_RAMSPUR") == "1":
+    env.Append(LINKFLAGS=["-Wl,--wrap=" + f for f in (
+        "heap_caps_malloc", "heap_caps_calloc", "heap_caps_realloc", "heap_caps_aligned_alloc", "heap_caps_aligned_calloc",
+        "heap_caps_malloc_default", "heap_caps_realloc_default", "heap_caps_malloc_prefer",
+        "heap_caps_calloc_prefer", "heap_caps_free")])
+    env.Append(CPPDEFINES=[("SOC_RAMSPUR", 1)])   # ohne den Schalter baut heaptrace.cpp nur leere Funktionen
+    print("pio_ota_name: RAM-Spur EIN (SOC_RAMSPUR=1) - nur zur Diagnose, nicht veroeffentlichen")

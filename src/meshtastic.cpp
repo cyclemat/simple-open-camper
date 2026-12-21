@@ -8,6 +8,7 @@
 #include <WiFi.h>
 #include <ctype.h>
 #include <deque>
+#include "psram_alloc.h"
 #include <math.h>
 #include <time.h>
 #include <mutex>
@@ -76,9 +77,9 @@ struct Recent {
 MeshCfg s_cfg;
 TaskHandle_t s_task = nullptr;
 volatile bool s_stop = false;
-std::deque<Out> s_q;
+LazyPsDeque<Out> s_q;
 std::vector<Recent> s_recent;
-std::deque<uint32_t> s_hour;
+LazyPsDeque<uint32_t> s_hour;
 bool s_conn = false;
 uint32_t s_my = 0;
 std::vector<MeshNode> s_nodes;

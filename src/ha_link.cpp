@@ -9,6 +9,7 @@
 #include <math.h>
 #include <algorithm>
 #include <deque>
+#include "psram_alloc.h"
 #include <map>
 #include <set>
 #include "freertos/FreeRTOS.h"
@@ -34,7 +35,7 @@ std::string s_tok;
 httpd_handle_t s_hd = nullptr;
 int s_fd = -1;                       // angemeldete HA-Verbindung (-1 = keine)
 std::string s_ha_name;
-std::deque<std::string> s_out;       // zu senden (httpd-Task)
+LazyPsDeque<std::string> s_out;       // zu senden (httpd-Task)
 bool s_want_list = false;
 std::set<std::string> s_subs;
 std::map<std::string, std::string> s_last;   // zuletzt gesendeter Wert je Kennung
@@ -43,7 +44,7 @@ struct Cmd {
   int on;    // -1 = unveraendert
   int bri;   // -1 = keine Helligkeit
 };
-std::deque<Cmd> s_cmds;
+LazyPsDeque<Cmd> s_cmds;
 
 // von HA bereitgestellte Entitaeten
 struct Imp {
@@ -114,12 +115,12 @@ std::string random_token() {
 
 // ---- senden (aus beliebigem Task in die Warteschlange, abgeschickt im httpd-Task)
 void send_work(void *) {
-  std::deque<std::string> q;
+  PsDeque<std::string> q;
   int fd;
   httpd_handle_t hd;
   {
     Lock l;
-    q.swap(s_out);
+    s_out.swap(q);
     fd = s_fd;
     hd = s_hd;
   }
@@ -527,14 +528,14 @@ void ha_link_tick() {
   if (now - s_tick_ms < 700) return;
   s_tick_ms = now;
   bool list;
-  std::deque<Cmd> cmds;
+  PsDeque<Cmd> cmds;
   std::vector<std::string> subs;
   {
     Lock l;
     if (s_fd < 0) return;
     list = s_want_list;
     s_want_list = false;
-    cmds.swap(s_cmds);
+    s_cmds.swap(cmds);
     subs.assign(s_subs.begin(), s_subs.end());
   }
   if (list) build_list();

@@ -19,6 +19,7 @@
 #include <ArduinoJson.h>
 #include <esp_heap_caps.h>
 #include <deque>
+#include "psram_alloc.h"
 #include <mutex>
 #include <time.h>
 #include <unistd.h>
@@ -62,7 +63,7 @@ struct Job {
   int8_t power = -1;           // J_CMD an/aus: Zustand merken
   int8_t bri = -1;             // J_CMD Helligkeit merken
 };
-std::deque<Job> s_jobs;
+LazyPsDeque<Job> s_jobs;
 bool s_busy = false;
 int s_pct = 0;
 std::string s_what, s_result;
