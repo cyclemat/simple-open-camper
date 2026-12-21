@@ -81,8 +81,9 @@ Switch it on in the browser editor with **“Victron overview on the round displ
 
 The Victron page also appears in the **live view** (`http://<panel>/live`) and in the **S.O.C. Live** app with real
 values: **Brief**, **Overview**, **Levels** and **Notifications** (with acknowledge) as on the panel. Tapping a box shows
-all values of the device. The **GX settings** are only available on the panel. The same applies to a
-**“Whole page: Heater”** page: in the live view it shows the heater with values and controls.
+all values of the device. Since 0.2.55 *(beta)* the **GX settings** are there too: tap a section at the top, change
+switches, options and numbers; everything except the GX display settings asks first. A **“Whole page: Heater”**
+page in the live view shows the heater with values and controls.
 
 ---
 

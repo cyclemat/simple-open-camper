@@ -3616,4 +3616,12 @@
     {"Hört mit – noch keine Antwort des Geräts gesehen", "Escuchando – aún no se ha visto respuesta del dispositivo"},  // masscombi.cpp
     {"Keine Antwort vom Gerät", "Sin respuesta del dispositivo"},  // masscombi.cpp
     {"Diese Schnittstelle oder dieser Pin nutzt schon der Mass Combi (QRS232)", "Este puerto o pin ya lo usa el Mass Combi (QRS232)"},  // masscombi.cpp
+    {"Landstromgrenze", "Límite de corriente de tierra"},  // masscombi.cpp
+    {"Mass Combi hat den Befehl nicht bestätigt", "El Mass Combi no confirmó la orden"},  // masscombi.cpp
+    {"Mass Combi meldet einen anderen Zustand zurück", "El Mass Combi indica otro estado"},  // masscombi.cpp
+    {"Steuern ist für den Mass Combi nicht erlaubt (Einstellungen > Sensoren)", "El control del Mass Combi no está permitido (Ajustes > Sensores)"},  // masscombi.cpp
+    {"Mass Combi nicht verbunden", "Mass Combi no conectado"},  // masscombi.cpp
+    {"Zustand des Mass Combi noch nicht gelesen", "Estado del Mass Combi aún no leído"},  // masscombi.cpp
+    {"Zustand des Mass Combi unklar – nichts gesendet", "Estado del Mass Combi poco claro – no se envió nada"},  // masscombi.cpp
+    {"Landstromgrenze 2 bis 25 A", "Límite de corriente de tierra de 2 a 25 A"},  // masscombi.cpp
 // clang-format on

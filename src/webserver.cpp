@@ -2344,11 +2344,15 @@ static esp_err_t h_shb_post(httpd_req_t *req) {
 
 // GET: alle Kacheln wie am Panel berechnet (ui_live_snapshot) – leer, solange der UI-Task noch keinen Stand hat
 static esp_err_t h_live_get(httpd_req_t *req) {
-  char q[176], key[128] = "", full[8] = "";
+  char q[176], key[128] = "", full[8] = "", gp[8] = "";
   if (httpd_req_get_url_query_str(req, q, sizeof(q)) == ESP_OK) {
     httpd_query_key_value(q, "key", key, sizeof(key));
     httpd_query_key_value(q, "full", full, sizeof(full));
+    httpd_query_key_value(q, "gp", gp, sizeof(gp));
   }
+#if WITH_GXOV && !UI_ROUND
+  if (gp[0]) ui_gxov_live_page(atoi(gp));   // GX-Einstellungen in der Live-Ansicht: offene Menueseite
+#endif
   std::string k = key;
   // %-Kodierung aufloesen (Schluessel wie "bms:aa:bb…" oder "zb:0x…#l2")
   std::string dk;
@@ -2406,6 +2410,14 @@ static esp_err_t h_live_post(httpd_req_t *req) {
   heap_caps_free(body);
   if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
   std::string key = d["key"] | "", a = d["a"] | "t";
+#if WITH_GXOV && !UI_ROUND
+  if (key == "gx:set") {   // GX-Einstellung aus der Live-Ansicht (Menuepunkt i, Wert f)
+    int r = ui_gxov_live_set(d["i"] | -1, d["f"] | NAN);
+    if (r == 1) return send_err(req, "400 Bad Request", "Einstellung nicht angenommen");
+    if (r == 2) return send_err(req, "503 Service Unavailable", tr("Nicht gesendet – GX nicht verbunden?"));
+    return send_ok(req);
+  }
+#endif
   if (key.empty() || a.size() != 1 || !ui_live_queue(key, a[0], d["v"] | 0))
     return send_err(req, "400 Bad Request", "Befehl nicht angenommen");
   return send_ok(req);
@@ -2920,6 +2932,7 @@ static esp_err_t h_mc_get(httpd_req_t *req) {
   o["uart"] = c.uart;
   o["rx"] = c.rx;
   o["tx"] = c.tx;
+  o["ctl"] = c.ctl;
   d["uart_n"] = gps_uart_count();
   add_ext_uarts(d);
 #if WITH_ZB_DIRECT
@@ -2956,6 +2969,7 @@ static esp_err_t h_mc_post(httpd_req_t *req) {
     if (o["uart"].is<int>()) c.uart = (int8_t)constrain((int)o["uart"], 0, SERPORT_LAST);
     if (o["rx"].is<int>()) c.rx = (int8_t)constrain((int)o["rx"], -1, 60);
     if (o["tx"].is<int>()) c.tx = (int8_t)constrain((int)o["tx"], -1, 60);
+    if (o["ctl"].is<bool>()) c.ctl = o["ctl"];
     err = masscombi_set(c);
   }
   if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());

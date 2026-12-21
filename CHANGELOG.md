@@ -13,12 +13,18 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   sendet)“ eingeschaltet werden; ohne Mastervolt-Bedienpanel am Bus sendet das Panel auch dessen Lebenszeichen.
   Einstellungen der Geräte ändert das Panel nicht. Einstellungen → RS485 / CAN → CAN-Bus, serieller Befehl
   `masterbus`. Protokollwissen aus dem Projekt keesverruijt/masterbus (Apache-2.0), eigene Umsetzung.
-- **Mastervolt Mass Combi am seriellen Anschluss** *(Beta, an keinem Gerät getestet; nur lesen)*: Ältere Mass Combi
-  ohne MasterBus lassen sich über die serielle Buchse (QRS232, 19200 Baud) lesen – Batteriespannung und -strom,
+- **Mastervolt Mass Combi am seriellen Anschluss** *(Beta, an keinem Gerät getestet)*: Ältere Mass Combi
+  ohne MasterBus lassen sich über die serielle Buchse (QRS232, 19200 Baud) lesen – Batteriespannung und Ladestrom,
   Netz-Eingang, Ausgang, Landstrom, Lader/Wechselrichter an, Störung, Ladephase. Das Panel fragt nur vier
-  Messwert-Register ab oder hört nur mit; es schaltet nichts und ändert keine Einstellungen. Nur über einen galvanisch
+  Messwert-Register ab oder hört nur mit. Mit dem eigenen Schalter „Steuern erlauben“ (ab Werk aus, mit Rückfrage)
+  lassen sich Lader und Wechselrichter schalten und die Landstromgrenze ändern – wie an der Original-Fernbedienung;
+  Einstellungen wie Ladespannungen ändert das Panel nie. Nur über einen galvanisch
   getrennten Pegelwandler anschließen (5 V, Masse = Batterie-Minus). Einstellungen → Sensoren, serieller Befehl
   `masscombi`. Belegt ist das Protokoll nur am Mass Combi 12/2200-100.
+- **Weboberfläche: GX-Einstellungen in der Live-Ansicht** *(Beta, am Gerät ungetestet)*: Auf einer Seite
+  „Victron-Übersicht“ zeigt der Reiter „Einstellungen“ jetzt das Menü des Cerbo GX wie am Panel – Bereiche durchblättern,
+  Schalter, Auswahl und Zahlen ändern. Alles außer den Anzeige-Einstellungen des GX fragt vorher nach. Die Werte des GX
+  holt das Panel nur, solange der Reiter offen ist.
 
 **Verbessert**
 - **Weboberfläche: Verbindungssymbole in der Vorschau-Leiste zeigen den echten Zustand** – das WLAN- und das

@@ -4,8 +4,10 @@
 // Das Panel fragt NUR vier Messwert-Register ab (24 Batterie, 25 Anzeige-LEDs, 37 Netz-Eingang, 38 Ausgang) oder hoert
 // nur mit. Protokollwissen aus oeffentlichen Forenbeitraegen und dem Projekt clickworkorange/node-red-contrib-mass-combi
 // (ohne Lizenz – nur Wissen, eigene Umsetzung); belegt an einem Mass Combi 12/2200-100.
-// NUR LESEN: Schalten (Lader/Wechselrichter, Landstromgrenze) und Einstellungen sind bewusst nicht eingebaut; die
-// Abfrage sendet ausschliesslich die vier festen Rahmen oben.
+// Ab Werk NUR LESEN. Mit dem eigenen Schalter "Steuern erlauben" (ab Werk aus) kommen dazu: Lader an/aus,
+// Wechselrichter an/aus und die Landstromgrenze – dieselben Schalter wie an der Original-Fernbedienung (Remote APC).
+// Dann liest das Panel zusaetzlich 47 (Landstromgrenze) und 48 (Schaltzustand) und sendet den Steuerbefehl 32 nur mit
+// frisch gelesenem Ist-Zustand. Einstellregister (Ladespannungen, Abschaltgrenzen) sind bewusst nicht eingebaut.
 #pragma once
 #include <stdint.h>
 #include <string>
@@ -26,6 +28,7 @@ struct McCfg {
   int8_t uart = 1;       // eingebaute UART, Zusatz-UART (10..19) oder Software-UART (20..23)
   int8_t rx = -1;
   int8_t tx = -1;
+  bool ctl = false;      // Steuern erlauben (Lader, Wechselrichter, Landstromgrenze) – ab Werk aus, nicht beim Mithoeren
 };
 
 struct McInfo {

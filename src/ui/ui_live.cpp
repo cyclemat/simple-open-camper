@@ -77,6 +77,7 @@ void build_snapshot() {
   std::string full = millis() - s_full_ms < 10000 ? s_full : std::string();
   xSemaphoreGive(s_mx);
 #if WITH_GXOV && !UI_ROUND
+  if (full != "gx") ui_gxov_live_sync();   // GX-Einstellungen der Live-Ansicht: Pfade abmelden, wenn nicht mehr gefragt
   if (full == "gx") {
     d["gx"] = serialized(ui_gxov_live_json());
     // #21: Absturz mit Live-Ansicht der Victron-Seite – Stack-Reserve der Hauptschleife melden, wenn sie knapp wird
@@ -154,6 +155,9 @@ void ui_live_tick() {
       }
     } else {
       s_want_ms = 0;
+#if WITH_GXOV && !UI_ROUND
+      ui_gxov_live_sync();
+#endif
       xSemaphoreTake(s_mx, portMAX_DELAY);
       std::string().swap(s_snap);
       xSemaphoreGive(s_mx);

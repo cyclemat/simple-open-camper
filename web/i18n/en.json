@@ -2771,5 +2771,15 @@
  "Liest Batteriespannung und -strom, Netz-Eingang, Ausgang und den Zustand eines Mastervolt Mass Combi über dessen seriellen Anschluss (QRS232, RJ12). Die Werte stehen in der Geräteliste unter „Mass Combi“. Der Anschluss arbeitet mit 5 V und liegt auf Batterie-Minus: nur über einen galvanisch getrennten Pegelwandler anschließen und die Belegung der Buchse vorher nachmessen. Nur lesen – das Panel schaltet nichts und ändert keine Einstellungen. An keinem Gerät getestet.": "Reads battery voltage and current, mains input, output and the state of a Mastervolt Mass Combi via its serial port (QRS232, RJ12). The values appear in the device list under “Mass Combi”. The port works at 5 V and is tied to battery negative: connect only through a galvanically isolated level shifter and measure the socket pinout first. Read only – the panel does not switch anything and does not change settings. Not tested on any device.",
  "WLAN verbunden": "Wi-Fi connected",
  "WLAN nicht verbunden": "Wi-Fi not connected",
- "MQTT nicht verbunden": "MQTT not connected"
+ "MQTT nicht verbunden": "MQTT not connected",
+ "Einstellung ändern?": "Change setting?",
+ "Die Einstellung wird sofort an den GX gesendet.": "The setting is sent to the GX right away.",
+ "Der GX liefert für diese Seite keine Einstellungen.": "The GX provides no settings for this page.",
+ "Bitte eine Zahl eingeben.": "Please enter a number.",
+ "Ändern": "Change",
+ "Steuern erlauben (Lader, Wechselrichter, Landstromgrenze)": "Allow control (charger, inverter, shore current limit)",
+ "Schaltet wie die Original-Fernbedienung: Lader und Wechselrichter an/aus und die Landstromgrenze. Ausschalten fragt am Panel nach. Einstellungen wie Ladespannungen ändert das Panel nie.": "Switches like the original remote panel: charger and inverter on/off and the shore current limit. Switching off asks first on the panel. The panel never changes settings such as charge voltages.",
+ "Steuern erlauben?": "Allow control?",
+ "Das Panel kann dann Lader und Wechselrichter des Mass Combi schalten und die Landstromgrenze ändern – auch über Regeln. Nur einschalten, wenn kein anderes Bedienteil (APC, MICC, Combi-Interface) an der Buchse hängt.": "The panel can then switch the charger and inverter of the Mass Combi and change the shore current limit – also via rules. Only switch on if no other control panel (APC, MICC, Combi Interface) is connected to the socket.",
+ "Erlauben": "Allow"
 }

@@ -12,7 +12,7 @@ Fernbedienung oder der PC-Link kommt. Das Panel kann dort die Messwerte lesen.
 
 | Wert | |
 |---|---|
-| Batteriespannung, Batteriestrom | ja |
+| Batteriespannung, Ladestrom | ja (der Strom nur beim Laden, im Wechselrichterbetrieb 0) |
 | Netz-Eingang: Spannung, Strom | ja |
 | Ausgang: Spannung, Strom | ja |
 | Landstrom da, Lader an, Wechselrichter an, Störung | ja (aus den Anzeige-LEDs der Fernbedienung) |
@@ -20,8 +20,9 @@ Fernbedienung oder der PC-Link kommt. Das Panel kann dort die Messwerte lesen.
 
 Die Werte stehen in der Geräteliste unter **„Mass Combi“**.
 
-**Nur lesen.** Das Panel schaltet weder Lader noch Wechselrichter und ändert keine Einstellungen (Ladespannungen,
-Landstromgrenze). Es fragt ausschließlich vier Messwert-Register ab.
+**Ab Werk nur lesen** – das Panel fragt dann ausschließlich vier Messwert-Register ab. Schalten geht nur mit dem
+eigenen Schalter „Steuern erlauben“ (siehe [Steuern](#steuern-beta)). Einstellungen wie Ladespannungen ändert das
+Panel nie.
 
 **Belegt ist das Protokoll nur am Mass Combi 12/2200-100 (230 V).** Andere Mass Combi sollten gleich arbeiten, das ist
 aber nicht geprüft. Mass-Ladegeräte und Mass-Sine-Wechselrichter: unbekannt.
@@ -33,7 +34,11 @@ Die Buchse arbeitet mit **5 V** und ihre Masse ist **Batterie-Minus**. Deshalb:
 - **Galvanisch getrennter Pegelwandler ist Pflicht** (z. B. ein ADuM1201-Modul): eine Seite an die Buchse (5 V),
   die andere ans Panel (3,3 V). Ohne Trennung können über die Masse hohe Ausgleichsströme fließen und Panel,
   Mass Combi oder einen angeschlossenen PC beschädigen.
-- Kabel: 6-poliges Telefonkabel mit RJ12-Stecker.
+- Kabel: 6-poliges Telefonkabel mit RJ12-Stecker. Das Original-Kabel von Mastervolt ist **gekreuzt (1 auf 6)** –
+  die Pin-Nummern unten gelten an der Buchse des Mass Combi; am anderen Stecker eines gekreuzten Kabels sind es 4 / 3 / 2.
+- An die Buchse „QRS232“ gehört laut Hersteller nur **ein** Bedienteil (Remote APC, Masterlink MICC oder
+  MasterBus-Combi-Interface). Steckt dort schon eines, das Panel nur über ein Y-Stück anhängen und „Nur mithören“
+  einschalten.
 
 | RJ12-Pin (laut Handbuch des PC-Link) | Signal | Wohin |
 |---|---|---|
@@ -54,11 +59,23 @@ Die Buchse arbeitet mit **5 V** und ihre Masse ist **Batterie-Minus**. Deshalb:
 4. Hängt gleichzeitig eine Fernbedienung oder ein PC an derselben Leitung, **„Nur mithören“** einschalten – das Panel
    sendet dann nichts und liest nur die Antworten mit, die das Gerät dem anderen gibt.
 
+## Steuern *(Beta)*
+
+Ab Werk liest das Panel nur. Mit **„Steuern erlauben“** (eigener Schalter, ab Werk aus, mit Rückfrage) erscheinen in
+der Geräteliste unter „Mass Combi“ zusätzlich:
+
+- **Lader** und **Wechselrichter** als Schalter (Ausschalten fragt am Panel nach),
+- **Landstromgrenze** als Zahl (2 bis 25 A).
+
+Das sind dieselben Schalter wie an der Original-Fernbedienung; die Schutzfunktionen des Geräts bleiben aktiv.
+Ladespannungen und andere Einstellungen ändert das Panel nie. „Steuern erlauben“ geht nicht zusammen mit
+„Nur mithören“ – hängt schon ein Bedienteil (APC, MICC, Combi-Interface) an der Buchse, bleibt das Panel beim Mithören.
+
 ## Wenn etwas nicht geht
 
 | Anzeige | Bedeutung |
 |---|---|
-| „Keine Antwort vom Gerät“ | RX/TX vertauscht, Pegelwandler nicht versorgt, falscher Pin an der Buchse |
+| „Keine Antwort vom Gerät“ | Hauptschalter auf „Off“ oder auf „Ch.“ ohne Landstrom (dann schaltet das Gerät die Schnittstelle ab – normal), RX/TX vertauscht, Pegelwandler nicht versorgt, falscher Pin an der Buchse |
 | Werte unplausibel | bitte melden – die Ausgabe des seriellen Befehls `masscombi` zeigt die Rohantworten |
 | gar nichts | seriell `masscombi mithoeren` gibt 30 s lang jedes empfangene Byte aus |
 

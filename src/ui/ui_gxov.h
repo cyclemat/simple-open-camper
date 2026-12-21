@@ -42,6 +42,9 @@ void ui_gxov_build(lv_obj_t *parent, const std::vector<std::string> &hide);   //
 void ui_gxov_update();                  // Werte neu (nur wenn die Seite angezeigt wird)
 void ui_gxov_forget();                  // parent wurde geleert – Zeiger vergessen
 std::string ui_gxov_live_json();        // Live-Ansicht: Werte aller Unterseiten als JSON (nur UI-Task)
+void ui_gxov_live_page(int page);       // Live-Ansicht zeigt diese Seite der GX-Einstellungen (-1 = keine; jeder Task)
+void ui_gxov_live_sync();               // deren GX-Pfade an-/abmelden (nur UI-Task)
+int ui_gxov_live_set(int idx, float value);   // Wert schreiben: 0 gesendet, 1 abgelehnt, 2 GX nicht verbunden
 #if UI_ROUND
 #define GXOV_ROUND_KEY "gxov:"          // Eintrag der Kachelfolge: "gxov:<Seiten-ID>"
 int ui_gxov_round_pages(const std::vector<std::string> &hide);   // Anzahl Bereiche (hoch/runter)

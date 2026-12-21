@@ -1,5 +1,5 @@
 // Mastervolt Mass Combi am seriellen Anschluss QRS232 – siehe masscombi.h und docs/protokolle/mastervolt_qrs232.md.
-// BETA, an keinem Geraet getestet. NUR LESEN.
+// BETA, an keinem Geraet getestet. Ab Werk nur lesen; Steuern nur mit eigenem Schalter (McCfg.ctl).
 #include "app_config.h"
 #include "panel_pins.h"
 #include "masscombi.h"
@@ -9,6 +9,7 @@
 #include <Preferences.h>
 #include <math.h>
 #include <mutex>
+#include <stdlib.h>
 #include <string.h>
 #include <vector>
 #include "driver/gpio.h"
@@ -40,10 +41,13 @@ const uint32_t MC_BAUD = 19200;
 const uint32_t POLL_MS = 5000;       // eine Runde (vier Anfragen) alle 5 s
 const uint32_t REPLY_MS = 500;
 const uint32_t STALE_MS = 30000;
-// Die EINZIGEN Register, die das Panel je anfragt. Andere Register koennen am Geraet schalten (0x32 schaltet bei
-// jeder Uebertragung) – deshalb gibt es hier keinen Weg, ein beliebiges Register zu senden.
-const uint8_t REGS[4] = {0x24, 0x25, 0x37, 0x38};
-enum { R_BATT = 0, R_LED = 1, R_ACIN = 2, R_ACOUT = 3 };
+// Die EINZIGEN Register, die das Panel je liest. Andere Register koennen am Geraet schalten (0x32 schaltet bei
+// jeder Uebertragung) – deshalb gibt es keinen Weg, ein beliebiges Register zu senden. 47/48 nur mit "Steuern
+// erlauben"; der Steuerbefehl 32 geht nur ueber send_ctl() mit dem frisch gelesenen Ist-Zustand.
+const int N_REGS = 6;
+const uint8_t REGS[N_REGS] = {0x24, 0x25, 0x37, 0x38, 0x47, 0x48};
+enum { R_BATT = 0, R_LED = 1, R_ACIN = 2, R_ACOUT = 3, R_LIM = 4, R_SW = 5 };
+const uint8_t SW_CHG_OFF = 0x02, SW_INV_OFF = 0x04;   // Register 48 / Befehl 32 Byte 4: gesetzt = aus
 
 McCfg s_cfg;
 TaskHandle_t s_task = nullptr;
@@ -55,7 +59,12 @@ std::string s_status;
 struct Reg {
   uint8_t raw[9] = {};
   uint32_t ms = 0;                    // 0 = noch nie
-} s_reg[4];
+} s_reg[N_REGS];
+struct Cmd {                          // wartender Steuerbefehl (nur mit s_cfg.ctl)
+  bool pend = false;
+  uint8_t lim = 0, mask = 0;          // Landstromgrenze x10 A, Schaltmaske (SW_*)
+} s_cmd;
+std::string s_cmd_note;               // Ergebnis des letzten Steuerbefehls (Anzeige im Status)
 
 bool pin_hit(int a, int b) { return a >= 0 && a == b; }
 uint8_t sum8(const uint8_t *p) {
@@ -74,7 +83,7 @@ void set_status(const std::string &s) {
 bool store(const uint8_t *f) {
   Lock l;
   s_frames++;
-  for (int i = 0; i < 4; i++)
+  for (int i = 0; i < N_REGS; i++)
     if (f[2] == REGS[i]) {
       if (!s_reg[i].ms || memcmp(s_reg[i].raw, f, 9) != 0) s_ver++;
       memcpy(s_reg[i].raw, f, 9);
@@ -102,10 +111,11 @@ void task(void *) {
   }
   SerPort &ser = *sp;
   set_status("");
-  uint8_t win[9];
+  uint8_t win[9], last32[9] = {};
   size_t wl = 0;
   uint8_t got_reg = 0;
   bool got = false;
+  const int nreg = c.ctl && !c.listen ? N_REGS : 4;
   char line[56];
   size_t ll = 0;
   uint32_t line_ms = 0;
@@ -130,6 +140,7 @@ void task(void *) {
       win[wl++] = (uint8_t)b;
       if (wl < 9) continue;
       if (win[0] == 0xF0 && win[1] == 0xC1 && sum8(win) == win[8]) {
+        if (win[2] == 0x32) memcpy(last32, win, 9);
         store(win);
         got_reg = win[2];
         got = true;
@@ -147,26 +158,55 @@ void task(void *) {
     }
     return any;
   };
+  // Rahmen senden und auf die Antwort mit demselben Register warten
+  auto xfer = [&](uint8_t *f) {
+    f[8] = sum8(f);
+    pump();
+    wl = 0;
+    got = false;
+    ser.write(f, 9);
+    uint32_t t0 = millis();
+    while (!s_stop && millis() - t0 < REPLY_MS && !(got && got_reg == f[2])) {
+      if (!pump()) vTaskDelay(pdMS_TO_TICKS(5));
+    }
+    bool ok = got && got_reg == f[2];
+    if (!ok) {
+      Lock l;
+      s_tmo++;
+    }
+    vTaskDelay(pdMS_TO_TICKS(150));
+    return ok;
+  };
   uint32_t next = millis() + 1500;
   while (!s_stop) {
+    if (!c.listen && c.ctl) {   // Steuerbefehl 32: Byte 3 Landstromgrenze x10 A, Byte 4 Schaltmaske
+      Cmd cmd;
+      {
+        Lock l;
+        cmd = s_cmd;
+        s_cmd.pend = false;
+      }
+      if (cmd.pend) {
+        uint8_t f[9] = {0xC1, 0xF0, 0x32, cmd.lim, cmd.mask, 0, 0, 0x00, 0};   // wie die Original-Software (Byte 7 = 00)
+        bool ok = xfer(f);
+        std::string note;
+        if (!ok) note = tr("Mass Combi hat den Befehl nicht bestätigt");
+        else if (last32[7] != cmd.mask) note = tr("Mass Combi meldet einen anderen Zustand zurück");
+        log_printf("Mass Combi: Befehl 32 %02X %02X -> %s\n", cmd.lim, cmd.mask,
+                   ok ? (last32[7] == cmd.mask ? "bestaetigt" : "anderer Zustand") : "keine Antwort");
+        {
+          Lock l;
+          s_cmd_note = note;
+          s_ver++;
+        }
+        next = millis();   // gleich neu lesen
+      }
+    }
     if (!c.listen && (int32_t)(millis() - next) >= 0) {
       next = millis() + POLL_MS;
-      for (int i = 0; i < 4 && !s_stop; i++) {
+      for (int i = 0; i < nreg && !s_stop; i++) {
         uint8_t f[9] = {0xC1, 0xF0, REGS[i], 0, 0, 0, 0, 0x01, 0};   // Byte 7 = 01: lesen
-        f[8] = sum8(f);
-        pump();
-        wl = 0;
-        got = false;
-        ser.write(f, 9);
-        uint32_t t0 = millis();
-        while (!s_stop && millis() - t0 < REPLY_MS && !(got && got_reg == REGS[i])) {
-          if (!pump()) vTaskDelay(pdMS_TO_TICKS(5));
-        }
-        if (!(got && got_reg == REGS[i])) {
-          Lock l;
-          s_tmo++;
-        }
-        vTaskDelay(pdMS_TO_TICKS(150));
+        xfer(f);
       }
     }
     if (!pump()) vTaskDelay(pdMS_TO_TICKS(10));
@@ -209,6 +249,7 @@ void load() {
   s_cfg.uart = p.getChar("un", 1);
   s_cfg.rx = p.getChar("rx", -1);
   s_cfg.tx = p.getChar("tx", -1);
+  s_cfg.ctl = p.getBool("ctl", false);
   p.end();
 }
 void save() {
@@ -219,6 +260,7 @@ void save() {
   p.putChar("un", s_cfg.uart);
   p.putChar("rx", s_cfg.rx);
   p.putChar("tx", s_cfg.tx);
+  p.putBool("ctl", s_cfg.ctl);
   p.end();
 }
 
@@ -272,7 +314,8 @@ std::vector<SatPoint> mc_points() {
   o.reserve(14);
   const Reg &b = s_reg[R_BATT], &led = s_reg[R_LED], &in = s_reg[R_ACIN], &out = s_reg[R_ACOUT];
   num(o, 1, tr("Batteriespannung"), SC_VOLTAGE, "V", b, le16(b.raw + 3) / 100.0f);
-  num(o, 2, tr("Batteriestrom"), SC_CURRENT, "A", b, (int16_t)le16(b.raw + 5) / 10.0f);
+  // nur Ladestrom, ohne Vorzeichen (im Wechselrichterbetrieb 0 – Rohdaten aus einem Mitschnitt)
+  num(o, 2, tr("Ladestrom"), SC_CURRENT, "A", b, le16(b.raw + 5) / 10.0f);
   num(o, 3, tr("Netz-Eingang Spannung"), SC_VOLTAGE, "V", in, le16(in.raw + 3));
   num(o, 4, tr("Netz-Eingang Strom"), SC_CURRENT, "A", in, le16(in.raw + 5) / 10.0f);
   num(o, 5, tr("Ausgang Spannung"), SC_VOLTAGE, "V", out, le16(out.raw + 3));
@@ -288,8 +331,10 @@ std::vector<SatPoint> mc_points() {
     SatPoint p = mk(SP_ANALOG, 7, tr("Ladephase"), SC_NONE, "", led);
     if (fresh(led)) {
       p.ctl = SPC_TEXT;
-      const uint8_t n = b4 >> 4;
-      p.status = !chg ? tr("Aus") : n == 0x0F ? "Float" : (n == 0x0C || n == 0x0E) ? "Absorption" : (n == 0x00 || n == 0x08) ? "Bulk" : "?";
+      // Byte 4: unteres Halbbyte 1 = laedt (oben die Ladephase), 3 = Wechselrichterbetrieb (oben der Batteriebalken)
+      const uint8_t n = b4 >> 4, m = b4 & 0x0F;
+      if (m == 0x01) p.status = n == 0x0F ? "Float" : (n == 0x0C || n == 0x0E) ? "Absorption" : (n == 0x00 || n == 0x08) ? "Bulk" : "?";
+      else p.status = inv ? tr("Wechselrichter") : chg ? "?" : tr("Aus");
       p.ok = true;
     }
     o.push_back(std::move(p));
@@ -303,10 +348,84 @@ std::vector<SatPoint> mc_points() {
     }
     o.push_back(std::move(p));
   }
+  if (s_cfg.ctl && !s_cfg.listen) {   // Steuern erlaubt: Schalter wie an der Fernbedienung (Register 48 / 47)
+    const Reg &sw = s_reg[R_SW], &lim = s_reg[R_LIM];
+    const uint8_t m = s_cmd.pend ? s_cmd.mask : sw.raw[3];
+    for (int k = 1; k <= 2; k++) {
+      SatPoint p = mk(SP_SWITCH, k, k == 1 ? tr("Lader") : tr("Wechselrichter"), SC_ONOFF, "", sw);
+      p.confirm_off = true;
+      if (fresh(sw)) {
+        p.on = !(m & (k == 1 ? SW_CHG_OFF : SW_INV_OFF));
+        p.value = p.on ? 1 : 0;
+        p.ok = true;
+      }
+      if (!s_cmd_note.empty()) p.status = s_cmd_note;
+      o.push_back(std::move(p));
+    }
+    SatPoint p = mk(SP_ANALOG, 9, tr("Landstromgrenze"), SC_CURRENT, "A", lim);
+    p.ctl = SPC_NUMBER;
+    if (fresh(lim)) {
+      p.value = (s_cmd.pend ? s_cmd.lim : le16(lim.raw + 3)) / 10.0f;
+      p.ok = true;
+    }
+    o.push_back(std::move(p));
+  }
   return o;
 }
 uint32_t mc_version() { return s_ver; }
-const PtExt MC_EXT = {MASSCOMBI_SAT_ID, "Mastervolt Mass Combi (QRS232)", mc_points, mc_version, nullptr};
+
+// Steuerbefehl vormerken (der Task sendet ihn). lim10 < 0 = Grenze behalten; bit 0 = Schaltzustand behalten.
+bool queue_cmd(int lim10, uint8_t bit, bool on, std::string *err) {
+  Lock l;
+  const char *e = nullptr;
+  if (!s_cfg.on || !s_cfg.ctl || s_cfg.listen) e = "Steuern ist für den Mass Combi nicht erlaubt (Einstellungen > Sensoren)";
+  else if (!s_task) e = "Mass Combi nicht verbunden";
+  else if (!fresh(s_reg[R_SW]) || !fresh(s_reg[R_LIM])) e = "Zustand des Mass Combi noch nicht gelesen";
+  int cur_lim = s_cmd.pend ? s_cmd.lim : le16(s_reg[R_LIM].raw + 3);
+  int cur_m = s_cmd.pend ? s_cmd.mask : s_reg[R_SW].raw[3];
+  if (!e && ((cur_m & ~(SW_CHG_OFF | SW_INV_OFF)) || cur_lim < 1 || cur_lim > 255))
+    e = "Zustand des Mass Combi unklar – nichts gesendet";
+  if (e) {
+    if (err) *err = tr(e);
+    return false;
+  }
+  uint8_t m = (uint8_t)cur_m;
+  if (bit) m = on ? (m & ~bit) : (m | bit);
+  s_cmd.lim = (uint8_t)(lim10 < 0 ? cur_lim : lim10);
+  s_cmd.mask = m;
+  s_cmd.pend = true;
+  s_cmd_note.clear();
+  s_ver++;
+  return true;
+}
+bool mc_sw(uint8_t idx, bool on, std::string *err) {
+  if (idx != 1 && idx != 2) return false;
+  return queue_cmd(-1, idx == 1 ? SW_CHG_OFF : SW_INV_OFF, on, err);
+}
+bool mc_ctl(SatPointKind k, uint8_t idx, PointCtl &out) {
+  if (k != SP_ANALOG || idx != 9) return false;
+  Lock l;
+  if (!s_cfg.ctl || s_cfg.listen) return false;
+  out.ctl = SPC_NUMBER;
+  out.settable = fresh(s_reg[R_LIM]);
+  out.value = fresh(s_reg[R_LIM]) ? (s_cmd.pend ? s_cmd.lim : le16(s_reg[R_LIM].raw + 3)) / 10.0f : NAN;
+  out.vmin = 2;
+  out.vmax = 25;
+  out.step = 0.5f;
+  out.unit = "A";
+  return true;
+}
+bool mc_cmd(SatPointKind k, uint8_t idx, char what, const std::string &value, std::string *err) {
+  if (k != SP_ANALOG || idx != 9 || what != 'v') return false;
+  char *end = nullptr;
+  float v = strtof(value.c_str(), &end);
+  if (end == value.c_str() || isnan(v) || v < 2 || v > 25) {
+    if (err) *err = tr("Landstromgrenze 2 bis 25 A");
+    return false;
+  }
+  return queue_cmd((int)lroundf(v * 10), 0, false, err);
+}
+const PtExt MC_EXT = {MASSCOMBI_SAT_ID, "Mastervolt Mass Combi (QRS232)", mc_points, mc_version, mc_sw, nullptr, mc_ctl, mc_cmd};
 }  // namespace
 
 // ---------------------------------------------------------------- oeffentlich
@@ -368,12 +487,15 @@ std::string masscombi_set(const McCfg &in) {
   bool restart;
   {
     Lock l;
-    restart = c.on != s_cfg.on || c.listen != s_cfg.listen || c.uart != s_cfg.uart || c.rx != s_cfg.rx || c.tx != s_cfg.tx;
+    restart = c.on != s_cfg.on || c.listen != s_cfg.listen || c.uart != s_cfg.uart || c.rx != s_cfg.rx || c.tx != s_cfg.tx ||
+              c.ctl != s_cfg.ctl;
   }
   if (restart) stop_task();
   {
     Lock l;
     s_cfg = c;
+    s_cmd.pend = false;
+    s_cmd_note.clear();
     save();
     s_ver++;
   }
@@ -410,12 +532,15 @@ void masscombi_debug(const char *arg) {
   McInfo i = masscombi_info();
   Lock l;
   log_printf("Mass Combi: %s, %s, UART %d, RX %d, TX %d\n", s_cfg.on ? "an" : "aus",
-             s_cfg.listen ? "nur mithoeren" : "fragt ab (nur Register 24, 25, 37, 38)", s_cfg.uart, s_cfg.rx, s_cfg.tx);
+             s_cfg.listen ? "nur mithoeren" : s_cfg.ctl ? "fragt ab (24, 25, 37, 38, 47, 48), Steuern erlaubt"
+                                                : "fragt ab (nur Register 24, 25, 37, 38)",
+             s_cfg.uart, s_cfg.rx, s_cfg.tx);
   log_printf("  Zustand: %s; Rahmen %lu, ohne Antwort %lu, fremde Register %lu\n", i.status.c_str(),
              (unsigned long)s_frames, (unsigned long)s_tmo, (unsigned long)s_other);
   if (s_task) log_printf("  Stack-Reserve %u Byte\n", (unsigned)uxTaskGetStackHighWaterMark(s_task));
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < N_REGS; k++) {
     const Reg &r = s_reg[k];
+    if (k >= 4 && !s_cfg.ctl) break;
     if (!r.ms) {
       log_printf("  Register %02X: noch keine Antwort\n", REGS[k]);
       continue;

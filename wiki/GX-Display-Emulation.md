@@ -82,8 +82,9 @@ Eingeschaltet wird sie im Browser-Editor mit **„Victron-Übersicht am runden D
 
 Die Victron-Seite erscheint auch in der **Live-Ansicht** (`http://<panel>/live`) und in der App **S.O.C. Live** mit
 echten Werten: **Kurzinfo**, **Übersicht**, **Füllstände** und **Meldungen** (mit Quittieren) wie am Panel. Ein Kasten
-antippen zeigt alle Werte des Geräts. Die **GX-Einstellungen** gibt es nur am Panel. Dasselbe gilt für eine Seite
-**„Ganze Seite: Heizung“**: In der Live-Ansicht zeigt sie die Heizung mit Werten und Bedienung.
+antippen zeigt alle Werte des Geräts. Seit 0.2.55 *(Beta)* gibt es dort auch die **GX-Einstellungen**: Bereiche
+oben antippen, Schalter, Auswahl und Zahlen ändern; alles außer den Anzeige-Einstellungen des GX fragt vorher nach.
+Eine Seite **„Ganze Seite: Heizung“** zeigt in der Live-Ansicht zeigt sie die Heizung mit Werten und Bedienung.
 
 ---
 

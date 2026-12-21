@@ -1335,12 +1335,38 @@ std::string item_text(const GxmItem &it, const CerboVal &v) {
                  it.type == GXM_SPIN ? it.unit : "");
 }
 
-void set_watch() {
+// Live-Ansicht (Browser/App) hat ihre eigene offene Seite: deren Pfade werden zusaetzlich zur Panel-Seite abonniert.
+// Fragt die Live-Ansicht 10 s nicht mehr danach, fallen sie wieder heraus (web_watch_sync).
+bool s_set_active = false;         // Einstellungen am Panel offen
+volatile int s_web_page = -1;      // gewuenschte Seite der Live-Ansicht (setzt der Webserver-Task)
+volatile uint32_t s_web_ms = 0;
+int s_web_watch = -1;              // Seite, deren Pfade gerade mit abonniert sind (nur UI-Task)
+
+void watch_apply() {
   std::vector<std::string> p;
-  const GxmPage &pg = GXM_PAGES[set_page()];
-  for (int i = 0; i < pg.count; i++)
-    if (GXM_ITEMS[pg.first + i].path[0]) p.push_back(GXM_ITEMS[pg.first + i].path);
+  auto add = [&p](int page) {
+    const GxmPage &pg = GXM_PAGES[page];
+    for (int i = 0; i < pg.count; i++) {
+      const char *path = GXM_ITEMS[pg.first + i].path;
+      if (path[0] && std::find(p.begin(), p.end(), path) == p.end()) p.push_back(path);
+    }
+  };
+  if (s_set_active) add(set_page());
+  if (s_web_watch >= 0) add(s_web_watch);
   cerbo_watch(p);
+}
+
+void set_watch() {
+  s_set_active = true;
+  watch_apply();
+}
+
+void web_watch_sync() {
+  int want = s_web_page;
+  if (want < 0 || want >= GXM_PAGE_COUNT || millis() - s_web_ms >= 10000) want = -1;
+  if (want == s_web_watch) return;
+  s_web_watch = want;
+  watch_apply();
 }
 
 std::vector<int> set_visible() {   // Ueberschrift nur, wenn darunter etwas sichtbar ist
@@ -1781,7 +1807,8 @@ void view_reset() {
   s_set_lbtn.clear();
   s_set_rows.clear();
   s_set_sig.clear();
-  cerbo_watch({});
+  s_set_active = false;
+  watch_apply();   // Pfade der Live-Ansicht bleiben
 }
 
 void nav_paint() {
@@ -2550,11 +2577,111 @@ void ui_gxov_update() {
 
 // Live-Ansicht (Browser/App): dieselben Texte wie update_overview/update_brief/update_levels/update_notes, als JSON.
 // Nur im UI-Task aufrufen (ui_live). Bei Aenderungen an den Texten oben beide Stellen anpassen.
+// GX-Einstellungen fuer die Live-Ansicht: eine Menueseite als JSON (wie set_visible: nur, was der GX liefert)
+static void set_json(JsonObject o, int page) {
+  const GxmPage &pg = GXM_PAGES[page];
+  o["p"] = page;
+  o["t"] = tr(pg.title);
+  o["gx"] = cerbo_configured();
+  JsonArray root = o["root"].to<JsonArray>();
+  const GxmPage &r0 = GXM_PAGES[0];
+  for (int i = 0; i < r0.count; i++) {
+    const GxmItem &it = GXM_ITEMS[r0.first + i];
+    if (it.type != GXM_NAV || it.page < 0) continue;
+    JsonArray a = root.add<JsonArray>();
+    a.add(it.page);
+    a.add(tr(it.label));
+  }
+  JsonArray rows = o["rows"].to<JsonArray>();
+  int head = -1;
+  for (int i = 0; i < pg.count; i++) {
+    int idx = pg.first + i;
+    const GxmItem &it = GXM_ITEMS[idx];
+    if (it.type == GXM_HEAD) {
+      head = idx;
+      continue;
+    }
+    CerboVal v;
+    if (it.type != GXM_NAV && !item_val(it, v)) continue;
+    if (head >= 0) {
+      JsonObject h = rows.add<JsonObject>();
+      h["k"] = (int)GXM_HEAD;
+      h["l"] = tr(GXM_ITEMS[head].label);
+      head = -1;
+    }
+    JsonObject r = rows.add<JsonObject>();
+    r["i"] = idx;
+    r["k"] = (int)it.type;
+    r["l"] = tr(it.label);
+    if (it.type == GXM_NAV) {
+      r["pg"] = it.page;
+      continue;
+    }
+    r["v"] = item_text(it, v);
+    if (it.type == GXM_INFO || v.is_str || isnan(v.num)) {
+      if (it.type != GXM_INFO) r["k"] = (int)GXM_INFO;   // Text statt Zahl: nur anzeigen
+      continue;
+    }
+    r["n"] = v.num;
+    if (set_risky(it.path)) r["r"] = 1;
+    if (it.type == GXM_RADIO) {
+      JsonArray oa = r["o"].to<JsonArray>();
+      for (int k = 0; k < it.opt_n; k++) {
+        JsonArray x = oa.add<JsonArray>();
+        x.add(GXM_OPTS[it.opt + k].value);
+        x.add(tr(GXM_OPTS[it.opt + k].label));
+      }
+    } else if (it.type == GXM_SPIN) {
+      r["st"] = it.step;
+      r["dc"] = it.dec;
+      if (it.max > it.min) {
+        r["mn"] = it.min;
+        r["mx"] = it.max;
+      }
+      if (it.unit && *it.unit) r["u"] = it.unit;
+    }
+  }
+}
+
+void ui_gxov_live_page(int page) {   // Webserver-Task: Live-Ansicht zeigt diese Menueseite (-1 = keine)
+  s_web_page = page;
+  s_web_ms = millis();
+}
+
+void ui_gxov_live_sync() { web_watch_sync(); }   // UI-Task
+
+// Webserver-Task: Wert aus der Live-Ansicht schreiben. Nur Menuepunkte, die der GX gerade liefert (offene Seite),
+// nur gueltige Werte. 0 = gesendet, 1 = abgelehnt, 2 = nicht gesendet (GX nicht verbunden)
+int ui_gxov_live_set(int idx, float value) {
+  if (idx < 0 || idx >= (int)(sizeof(GXM_ITEMS) / sizeof(GXM_ITEMS[0])) || isnan(value) || isinf(value)) return 1;
+  const GxmItem &it = GXM_ITEMS[idx];
+  CerboVal v;
+  if (!item_val(it, v) || v.is_str) return 1;
+  if (it.type == GXM_SWITCH) {
+    value = value != 0 ? 1 : 0;
+  } else if (it.type == GXM_RADIO) {
+    bool ok = false;
+    for (int k = 0; k < it.opt_n; k++)
+      if (lroundf(value) == GXM_OPTS[it.opt + k].value) ok = true;
+    if (!ok) return 1;
+    value = (float)lroundf(value);
+  } else if (it.type == GXM_SPIN) {
+    if (it.max > it.min) value = fminf(fmaxf(value, it.min), it.max);
+    float q = powf(10, it.dec);
+    value = roundf(value * q) / q;
+  } else {
+    return 1;
+  }
+  return cerbo_path_set(it.path, value) ? 0 : 2;
+}
+
 std::string ui_gxov_live_json() {
   static Data d;
   d = Data();
   collect(d);
   JsonDocument doc;
+  web_watch_sync();
+  if (s_web_watch >= 0) set_json(doc["set"].to<JsonObject>(), s_web_watch);
   auto box = [&](int i, const char *title, const std::string &value, const std::string &s1, const std::string &s2,
                  bool dimmed) {
     JsonObject o = doc["ov"].add<JsonObject>();
