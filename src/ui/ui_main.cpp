@@ -564,7 +564,9 @@ static void sio_click(const std::string &key, bool long_press) {
       return;
     }
     if (p.on && p.confirm_off) {   // z. B. 12-V-Hauptschalter am E-Block: nur nach Rueckfrage aus
-      std::string txt = p.name + tr(" ausschalten? Alles an dieser Leitung geht aus.");
+      // Mastervolt (Mass Combi, MasterBus): Lader/Wechselrichter – der Leitungs-Text des E-Blocks passt dort nicht
+      const bool mv = key.rfind("satio:Mass Combi/", 0) == 0 || key.rfind("satio:MasterBus/", 0) == 0;
+      std::string txt = p.name + tr(mv ? " ausschalten? Das Panel schaltet das Gerät über den Bus." : " ausschalten? Alles an dieser Leitung geht aus.");
       ui_confirm(p.name.c_str(), txt.c_str(), tr("Ausschalten"), true, [key]() {
         std::string e;
         if (!panelsat_switch(key, false, &e)) ui_toast(e.c_str());

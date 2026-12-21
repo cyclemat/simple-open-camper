@@ -62,6 +62,7 @@ struct Field {
   uint32_t next = 0;         // stummes Feld: fruehestens dann wieder fragen
   std::string name, group, unit, text;
   std::string note;          // Ergebnis des letzten Schaltbefehls (leer = in Ordnung)
+  uint32_t note_ms = 0;      // Hinweis gilt 60 s
   std::vector<std::string> opts;   // Auswahl: alle Texte (nur bei wr)
 };
 struct Dev {
@@ -94,7 +95,9 @@ struct WReq {                         // ein Schaltbefehl, den der Task ausfuehr
   uint32_t addr = 0;
   uint8_t fid = 0;
   float v = 0;
+  uint32_t ms = 0;                    // vorgemerkt um (millis) – aelter als WR_MAX_MS wird verworfen
 } s_wr;
+const uint32_t WR_MAX_MS = 5000;
 uint32_t s_writes = 0, s_wfail = 0;
 
 struct Pend {
@@ -383,6 +386,15 @@ bool discover(uint32_t addr, bool accept_gaps) {
       fields.push_back(f);
     }
   }
+  // Zugriffsstufe nur LESEN (2-Byte-Form [08 19], Antwort [08 19 Stufe 00]); bedienbar nur auf Stufe 0 "End User".
+  // Die 4- und 8-Byte-Form (Abmelden/Anmelden) sendet das Panel nie.
+  bool user_level = false;
+  {
+    uint8_t rq[2] = {0x08, 0x19};
+    if (!xfer((0x07u << 24) | addr, rq, 2, (0x06u << 24) | addr, (0x06u << 24) | addr | 0x800000, 2, -1, d, &n, &na))
+      gaps = true;
+    else user_level = !na && n >= 3 && d[2] == 0;
+  }
   std::vector<Field> keep;
   for (auto &f : fields) {
     if (s_stop) return false;
@@ -413,12 +425,19 @@ bool discover(uint32_t addr, bool accept_gaps) {
     }
     // Bedienbar? (nur Lesen der Eigenschaft – geschrieben wird erst mit "Geraete schalten"). Zahl braucht Bereich und
     // Schritt, Auswahl alle Texte – fehlt etwas, bleibt das Feld nur zum Lesen.
-    if (f.viz == VIZ_FLOAT || f.viz == VIZ_LIST || f.viz == VIZ_CHECK) {
+    // Nur auf Stufe "End User" (user_level) – hoeher angemeldet gaebe 0x0B mehr frei. Bleibt eine Antwort aus, wird
+    // neu eingelesen (gaps), damit ein Feld nicht wegen einer verlorenen Antwort still nur lesbar bleibt.
+    if (user_level && (f.viz == VIZ_FLOAT || f.viz == VIZ_LIST || f.viz == VIZ_CHECK)) {
       rq[0] = 0x0B;
-      f.wr = xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 2) && !na && n >= 5 && d[4] != 0;
+      if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 2)) gaps = true;
+      else f.wr = !na && n >= 5 && d[4] != 0;
       auto fprop = [&](uint8_t op, float &out) {
         rq[0] = op;
-        if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 2) || na || n < 8) return false;
+        if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 2)) {
+          gaps = true;
+          return false;
+        }
+        if (na || n < 8) return false;
         out = f32(d + 4);
         return !isnan(out) && !isinf(out);
       };
@@ -432,7 +451,7 @@ bool discover(uint32_t addr, bool accept_gaps) {
           std::string t;
           if (xfer(P_RQ, ro, 4, P_OK, P_NA, 2, o, d, &n, &na, 2) && !na && n >= 6) {
             uint16_t sid = d[4] | (d[5] << 8);
-            if (sid) text(sid, t);
+            if (sid && !get_string(addr, sid, t)) t.clear();   // fehlt ein Text: nur dieses Feld bleibt nur lesbar
           }
           if (t.empty()) f.wr = false;   // ohne Text keine sichere Auswahl
           for (auto &x : f.opts) f.wr &= x != t;   // doppelte Texte: Auswahl waere nicht eindeutig
@@ -532,9 +551,10 @@ void note(uint32_t addr, uint8_t fid, const char *txt) {
   Lock l;
   if (Dev *dv = find(addr))
     for (auto &f : dv->f)
-      if (f.id == fid && f.note != (txt ? txt : "")) {
+      if (f.id == fid) {
+        if (f.note != (txt ? txt : "")) s_ver++;
         f.note = txt ? txt : "";
-        s_ver++;
+        f.note_ms = millis();
       }
 }
 
@@ -559,28 +579,58 @@ void do_write() {
       if (f.id == w.fid + 1 && !f.name.empty() && f.name != std::to_string(f.id)) named_next = true;
     if (find(s_own) && alive(*find(s_own))) named_next = true;   // eigene Adresse ist am Bus vergeben: nie schalten
   }
+  auto refuse = [&](const char *why, const char *txt) {
+    s_wfail++;
+    log_w("MasterBus: Schaltbefehl %06lX Feld %u nicht gesendet: %s", (unsigned long)w.addr, (unsigned)w.fid, why);
+    note(w.addr, w.fid, tr(txt));
+  };
+  if (millis() - w.ms > WR_MAX_MS) return refuse("zu alt", "Nicht gesendet – zu spät, bitte nochmal");
+  uint8_t d[8], n = 0;
+  bool na = false;
+  // Zugriffsstufe direkt vor dem Senden lesen (nur die 2-Byte-Leseform): nur Stufe 0 "End User"
+  {
+    uint8_t rq[2] = {0x08, 0x19};
+    if (!xfer((0x07u << 24) | w.addr, rq, 2, (0x06u << 24) | w.addr, (0x06u << 24) | w.addr | 0x800000, 2, -1, d, &n, &na))
+      return refuse("Zugriffsstufe ohne Antwort", "Nicht gesendet – Gerät antwortet nicht");
+    if (na || n < 3 || d[2] != 0)
+      return refuse("Geraet nicht auf Stufe End User", "Nicht gesendet – Gerät ist höher angemeldet (z. B. MasterAdjust)");
+  }
   const bool sw = viz == VIZ_CHECK;
-  if (sw) {
+  if (sw) {   // Platz der Bestaetigung (Feld + 1): im Zweifel nicht schalten
     if (w.fid == 0xFF) named_next = true;
-    if (!named_next) {   // Feld + 1 kann ein Feld sein, das keine Gruppe nennt: Namen nachfragen
-      const uint32_t hi = w.addr | 0x800000;
-      uint8_t rq[3] = {0x28, (uint8_t)(w.fid + 1), 0}, d[8], n = 0;
-      bool na = false;
-      if (xfer((0x18u << 24) | hi, rq, 3, (0x08u << 24) | hi, (0x10u << 24) | hi, 2, -1, d, &n, &na, 2) && !na && n >= 6) {
-        uint16_t sid = d[4] | (d[5] << 8);
-        std::string t;
-        if (sid && get_string(w.addr, sid, t) && !t.empty()) named_next = true;
+    const uint32_t hi = w.addr | 0x800000;
+    const uint32_t P_RQ = (0x18u << 24) | hi, P_OK = (0x08u << 24) | hi, P_NA = (0x10u << 24) | hi;
+    uint8_t rq[3] = {0x02, (uint8_t)(w.fid + 1), 0};
+    if (!named_next) {
+      if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 3)) named_next = true;   // keine Antwort: unklar
+      else if (!na) {   // Feld + 1 gibt es: nur ein Feld ohne Namen darf die Bestaetigung bekommen
+        rq[0] = 0x28;
+        if (!xfer(P_RQ, rq, 3, P_OK, P_NA, 2, -1, d, &n, &na, 3)) named_next = true;
+        else if (!na) {
+          if (n < 6) named_next = true;
+          else if (uint16_t sid = d[4] | (d[5] << 8)) {
+            std::string t;
+            if (!get_string(w.addr, sid, t) || !t.empty()) named_next = true;
+          }
+        }
       }
     }
-    if (named_next) {
-      s_wfail++;
-      note(w.addr, w.fid, tr("Nicht gesendet – das Gerät lässt sich so nicht schalten"));
-      return;
-    }
+    if (named_next) return refuse("Feld + 1 belegt oder unklar", "Nicht gesendet – das Gerät lässt sich so nicht schalten");
+  }
+  {   // waehrend der Pruefungen ausgeschaltet? Dann nichts senden.
+    Lock l;
+    if (!s_cfg.on || !s_cfg.tx || !s_cfg.ctl) return;
   }
   uint8_t p[6] = {w.fid, 0};
   const float v = sw ? (w.v != 0 ? 1.0f : 0.0f) : w.v;
   memcpy(p + 2, &v, 4);
+  uint32_t ms0 = 0;
+  {
+    Lock l;
+    if (Dev *dv = find(w.addr))
+      for (auto &f : dv->f)
+        if (f.id == w.fid) ms0 = f.ms;
+  }
   bool ok = send6((0x18u << 24) | w.addr, p);
   if (ok && sw) {
     const uint32_t bus_id = (((s_own >> 18) & 0x1F) << 24) | (s_own & 0x3FFFF);
@@ -590,23 +640,22 @@ void do_write() {
     ok = send6((0x18u << 24) | w.addr, c);
   }
   s_writes++;
-  if (!ok) {
-    s_wfail++;
-    note(w.addr, w.fid, tr("Nicht gesendet – CAN-Bus prüfen"));
-    return;
-  }
-  vTaskDelay(pdMS_TO_TICKS(300));   // keine Antwort auf das Schreiben: neu lesen
-  poll_field(w.addr, w.fid);
-  float now = NAN;
-  {
+  if (!ok) return refuse("CAN-Senden gescheitert", "Nicht gesendet – CAN-Bus prüfen");
+  // Keine Antwort auf das Schreiben: neu lesen, bis zu fuenfmal (Relais melden anfangs oft noch den alten Wert)
+  bool got = false, same = false;
+  for (int k = 0; k < 5 && !same && !s_stop; k++) {
+    vTaskDelay(pdMS_TO_TICKS(k ? 200 : 300));
+    poll_field(w.addr, w.fid);
     Lock l;
     if (Dev *dv = find(w.addr))
       for (auto &f : dv->f)
-        if (f.id == w.fid) now = f.v;
+        if (f.id == w.fid && f.ms != ms0) {
+          got = true;
+          same = sw ? (!isnan(f.v) && (f.v != 0) == (v != 0)) : !differs(f.v, v);
+        }
   }
-  bool same = sw ? (!isnan(now) && (now != 0) == (v != 0)) : !differs(now, v);
   if (!same) s_wfail++;
-  note(w.addr, w.fid, same ? nullptr : tr("Gerät meldet einen anderen Wert zurück"));
+  note(w.addr, w.fid, same ? nullptr : got ? tr("Gerät meldet einen anderen Wert zurück") : tr("Keine Rückmeldung vom Gerät"));
 }
 
 void task(void *) {
@@ -620,6 +669,10 @@ void task(void *) {
     CanStatus cs = can_status();
     CanConfig cc = can_config();
     if (!tx || !cs.running || cc.bitrate != 250000 || cc.listen_only || can_forced()) {   // dann nichts senden
+      {
+        Lock l;
+        s_wr.pend = false;   // ein vorgemerkter Befehl wird nicht spaeter nachgeholt
+      }
       vTaskDelay(pdMS_TO_TICKS(500));
       continue;
     }
@@ -718,7 +771,9 @@ std::vector<SatPoint> mb_points() {
       if (!f.slot) continue;
       SatPoint p;
       const bool ctl = s_cfg.ctl && s_cfg.tx && f.wr;   // "Geraete schalten" an und das Geraet meldet es als bedienbar
-      p.kind = f.viz == VIZ_CHECK ? (ctl ? SP_SWITCH : SP_INPUT) : SP_ANALOG;
+      // Die Art haengt nur am Geraet (wr), nicht am Schalter "Geraete schalten" – sonst wechselte die Kennung
+      // input<n>/switch<n> und Kacheln/Regeln verloren den Punkt. Ohne "Geraete schalten" lehnt mb_sw ab.
+      p.kind = f.viz == VIZ_CHECK ? (f.wr ? SP_SWITCH : SP_INPUT) : SP_ANALOG;
       p.idx = f.slot;
       p.id = sat_point_id(p.kind, p.idx);
       bool dup = false;   // gleicher Feldname in mehreren Gruppen: Gruppe davor
@@ -735,7 +790,8 @@ std::vector<SatPoint> mb_points() {
       } else if (f.viz == VIZ_CHECK) {
         p.on = !isnan(f.v) && f.v != 0;
         p.value = p.on ? 1 : 0;
-        p.ok = true;
+        p.ok = !isnan(f.v);   // "kein Wert" ist nicht "aus"
+        if (!p.ok) p.status = tr("Kein Wert");
       } else if (f.viz == VIZ_LIST || f.viz == VIZ_TIME) {
         p.ctl = ctl && f.viz == VIZ_LIST ? SPC_SELECT : SPC_TEXT;
         p.status = f.text;
@@ -745,7 +801,8 @@ std::vector<SatPoint> mb_points() {
         p.ok = !isnan(f.v);
         if (!p.ok) p.status = tr("Kein Wert");
       }
-      if (ctl && !f.note.empty() && p.ctl != SPC_SELECT) p.status = f.note;
+      if (ctl && !f.note.empty() && millis() - f.note_ms < 60000)
+        p.status = p.ctl == SPC_SELECT && !p.status.empty() ? p.status + " – " + f.note : f.note;
       r.push_back(std::move(p));
     }
   }
@@ -774,6 +831,13 @@ bool queue_write(uint8_t idx, uint8_t viz, float v, std::string *err) {
   else if (!f || f->viz != viz || !f->wr) e = "Dieser Wert lässt sich nicht bedienen";
   else if (!s_task || !alive(*d)) e = "Gerät nicht erreichbar";
   else if (s_wr.pend) e = "Der vorige Befehl läuft noch";
+  else if (s_busy_addr) e = "Ein Gerät wird gerade eingelesen – bitte gleich nochmal";
+  else if (viz == VIZ_CHECK && (!f->ms || isnan(f->v))) e = "Zustand noch nicht gelesen";
+  if (!e) {
+    CanStatus cs = can_status();
+    CanConfig cc = can_config();
+    if (!cs.running || cc.bitrate != 250000 || cc.listen_only || can_forced()) e = "Nicht gesendet – CAN-Bus prüfen";
+  }
   if (e) {
     if (err) *err = tr(e);
     return false;
@@ -782,6 +846,7 @@ bool queue_write(uint8_t idx, uint8_t viz, float v, std::string *err) {
   s_wr.addr = d->addr;
   s_wr.fid = f->id;
   s_wr.v = v;
+  s_wr.ms = millis();
   f->note.clear();
   s_ver++;
   return true;
@@ -825,7 +890,8 @@ bool mb_cmd(SatPointKind k, uint8_t idx, char what, const std::string &value, st
     } else if (viz == VIZ_FLOAT) {
       char *end = nullptr;
       float x = strtof(value.c_str(), &end);
-      if (end != value.c_str() && !isnan(x) && !isinf(x) && x >= f->mn - 1e-4f && x <= f->mx + 1e-4f) {
+      const float tol = f->st > 0 ? f->st : 1e-4f;   // Schieber-Raster der Oberflaeche darf einen Schritt drueber liegen
+      if (end != value.c_str() && !isnan(x) && !isinf(x) && x >= f->mn - tol && x <= f->mx + tol) {
         if (f->st > 0) x = f->mn + roundf((x - f->mn) / f->st) * f->st;
         v = x < f->mn ? f->mn : x > f->mx ? f->mx : x;
       }
@@ -964,6 +1030,8 @@ void masterbus_debug(const char *arg) {
       Lock l;
       s_slots.clear();
       s_slots_dirty = true;
+      s_cfg.ctl = false;   // Nummern zeigen danach evtl. auf andere Felder: Schalten neu freigeben lassen
+      s_wr.pend = false;
       for (auto &d : s_dev) {
         d.stage = 0;
         d.f.clear();
@@ -971,7 +1039,15 @@ void masterbus_debug(const char *arg) {
       s_ver++;
     }
     save_slots();
-    log_printf("MasterBus: Zuordnung geloescht, Geraete werden neu eingelesen\n");
+    {
+      Preferences p;
+      if (p.begin("mbus", false)) {
+        p.putBool("ctl", false);
+        p.end();
+      }
+    }
+    log_printf("MasterBus: Zuordnung geloescht, Geraete werden neu eingelesen. \"Geraete schalten\" ist jetzt AUS –\n"
+               "  Kacheln und Regeln pruefen, dann in der Weboberflaeche wieder einschalten.\n");
     return;
   }
   Lock l;

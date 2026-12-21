@@ -3677,4 +3677,11 @@
     {"Nicht gesendet – das Gerät lässt sich so nicht schalten", "Not sent – the device cannot be switched this way"},  // masterbus.cpp
     {"Nicht gesendet – CAN-Bus prüfen", "Not sent – check the CAN bus"},  // masterbus.cpp
     {"Gerät meldet einen anderen Wert zurück", "Device reports a different value"},  // masterbus.cpp
+    {" ausschalten? Das Panel schaltet das Gerät über den Bus.", " – switch off? The panel switches the device via the bus."},  // ui/ui_main.cpp
+    {"Nicht gesendet – zu spät, bitte nochmal", "Not sent – too late, please try again"},  // masterbus.cpp
+    {"Nicht gesendet – Gerät antwortet nicht", "Not sent – device does not answer"},  // masterbus.cpp
+    {"Nicht gesendet – Gerät ist höher angemeldet (z. B. MasterAdjust)", "Not sent – device is logged in at a higher level (e.g. MasterAdjust)"},  // masterbus.cpp
+    {"Keine Rückmeldung vom Gerät", "No response from the device"},  // masterbus.cpp
+    {"Ein Gerät wird gerade eingelesen – bitte gleich nochmal", "A device is being read in – please try again shortly"},  // masterbus.cpp
+    {"Zustand noch nicht gelesen", "State not read yet"},  // masterbus.cpp
 // clang-format on

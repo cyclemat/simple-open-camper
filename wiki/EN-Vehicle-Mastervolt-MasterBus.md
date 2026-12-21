@@ -77,9 +77,13 @@ and can be used on tiles and in rules. Switching off asks first on the panel.
 - The panel writes the value, follows an on/off with the confirmation carrying its own ID (EasyView and MasterAdjust do
   the same) and reads back afterwards. If the device reports something else, the tile shows
   “Device reports a different value”.
+- Before that the panel checks that the device is at the level without login (if e.g. MasterAdjust has logged it in as
+  installer, the panel does not switch) and that the slot for the confirmation is free – when in doubt it sends nothing.
+- A command that cannot be sent within 5 seconds expires (“too late, please try again”) – it is never sent later.
 - **Never:** installer login, the “Configuration” tab (charge voltages, limits), alarm and history values.
-- Tip: a switch that is new after turning on “Switch devices” has to be dragged onto the tile once more (before, it was
-  a state display).
+- Operable on/off values always appear as switches. If “Switch devices” is off, the panel refuses with a note.
+- `masterbus neu` (serial) turns “Switch devices” off, because values may get different numbers afterwards – check
+  tiles and rules, then switch it on again.
 
 ## What the panel transmits on the bus
 

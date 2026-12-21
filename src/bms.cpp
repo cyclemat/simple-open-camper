@@ -5357,6 +5357,9 @@ static bool iceco_poll(const std::string &mac, NimBLERemoteCharacteristic *wr) {
     for (int z = 0; z < 2; z++)
       if (w_set[z] != -128 && w_set[z] == set[z]) b->fr_want_set[z] = w_set[z] = -128;
     if (fresh && w_pwr >= 0) b->want_pwr = -1;   // Umschalten nur EINMAL senden, danach Zustand abwarten
+    // Sollwert ebenso nur einmal senden: begrenzt die Box ihn anders, wuerde sonst jede Sekunde neu gesendet
+    if (fresh)
+      for (int z = 0; z < 2; z++) b->fr_want_set[z] = -128;
   }
   if (!fresh) return false;
   char cmd[24];

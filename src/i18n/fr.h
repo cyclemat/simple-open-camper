@@ -3632,4 +3632,11 @@
     {"Nicht gesendet – das Gerät lässt sich so nicht schalten", "Non envoyé – l’appareil ne peut pas être commuté ainsi"},  // masterbus.cpp
     {"Nicht gesendet – CAN-Bus prüfen", "Non envoyé – vérifier le bus CAN"},  // masterbus.cpp
     {"Gerät meldet einen anderen Wert zurück", "L’appareil signale une autre valeur"},  // masterbus.cpp
+    {" ausschalten? Das Panel schaltet das Gerät über den Bus.", " – éteindre ? Le panneau commute l’appareil via le bus."},  // ui/ui_main.cpp
+    {"Nicht gesendet – zu spät, bitte nochmal", "Non envoyé – trop tard, veuillez réessayer"},  // masterbus.cpp
+    {"Nicht gesendet – Gerät antwortet nicht", "Non envoyé – l’appareil ne répond pas"},  // masterbus.cpp
+    {"Nicht gesendet – Gerät ist höher angemeldet (z. B. MasterAdjust)", "Non envoyé – l’appareil est connecté à un niveau supérieur (p. ex. MasterAdjust)"},  // masterbus.cpp
+    {"Keine Rückmeldung vom Gerät", "Pas de réponse de l’appareil"},  // masterbus.cpp
+    {"Ein Gerät wird gerade eingelesen – bitte gleich nochmal", "Un appareil est en cours de lecture – réessayez dans un instant"},  // masterbus.cpp
+    {"Zustand noch nicht gelesen", "État pas encore lu"},  // masterbus.cpp
 // clang-format on

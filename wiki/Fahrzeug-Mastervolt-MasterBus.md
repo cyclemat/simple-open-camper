@@ -78,10 +78,17 @@ Diese Werte werden in der Geräteliste zu **Schaltern**, **Zahlen** (mit dem Ber
 - Das Panel schreibt den Wert, schickt bei An/Aus die Bestätigung mit seiner eigenen Kennung hinterher (so machen es
   auch EasyView und MasterAdjust) und liest danach zurück. Meldet das Gerät etwas anderes, steht
   „Gerät meldet einen anderen Wert zurück“ an der Kachel.
+- Vorher prüft das Panel, dass das Gerät auf der Stufe ohne Anmeldung steht (hat z. B. MasterAdjust es als
+  Installateur angemeldet, schaltet das Panel nicht) und dass der Platz für die Bestätigung frei ist – im Zweifel
+  sendet es nicht.
+- Ein Befehl, der nicht binnen 5 Sekunden gesendet werden kann, verfällt („zu spät, bitte nochmal“) – er wird nie
+  später nachgeholt.
 - **Nie:** Anmelden als Installateur, der Reiter „Konfiguration“ (Ladespannungen, Grenzwerte), Alarm- und
   Verlaufswerte.
-- Tipp: Ein Schalter, der nach dem Einschalten von „Geräte schalten“ neu ist, muss einmal neu auf die Kachel gezogen
-  werden (vorher war es eine Zustandsanzeige).
+- Bedienbare An/Aus-Werte erscheinen immer als Schalter. Ist „Geräte schalten“ aus, lehnt das Panel das Schalten mit
+  einem Hinweis ab.
+- `masterbus neu` (seriell) schaltet „Geräte schalten“ aus, weil die Werte danach andere Nummern bekommen können –
+  Kacheln und Regeln prüfen, dann wieder einschalten.
 
 ## Was das Panel auf dem Bus sendet
 

@@ -61,13 +61,15 @@ Nur mit dem Schalter „Geräte schalten“ und nur für Felder, die das Gerät 
 
 | Anfrage | Antwort |
 |---|---|
+| `08 19` (Klasse 07, nur diese 2-Byte-Leseform) | `08 19 Stufe 00` – nur bei Stufe 0 („End User“) wird geschaltet, vor dem Einlesen und vor jedem Befehl gefragt |
 | `0B f 00` (Klasse 18, obere Hälfte) | Byte 4 ≠ 0 = bedienbar (auf der Stufe ohne Anmeldung) |
 | `06` / `07` / `08 f 00` | Minimum / Maximum / Schritt als float; bei Auswahl ist `07` die Zahl der Auswahlen |
 | `f 00 b0 b1 b2 b3` (Klasse 18, Adresse) | Wert schreiben, immer 4-Byte-float: an/aus = 1.0/0.0, Auswahl = Index; keine Antwort |
 | `f+1 00 ID3 ID0 ID1 ID2` (Klasse 18, Adresse) | nach an/aus: Bestätigung mit der eigenen BusID (Klasse 1C << 24 \| untere 18 Bit der Adresse) – ohne sie schalten Relais-Ausgänge nicht |
 
-Das Panel prüft vorher, dass Feld f+1 kein benanntes Feld ist (sonst nichts senden), schreibt nur Zahlen im vom Gerät
-genannten Bereich bzw. bekannte Auswahlen und liest den Wert danach zurück.
+Das Panel prüft vorher, dass Feld f+1 nicht existiert (`02` → „gibt es nicht“) oder keinen Namen hat; bleibt eine
+Antwort aus, sendet es nicht. Es schreibt nur Zahlen im vom Gerät genannten Bereich bzw. bekannte Auswahlen, verwirft
+Befehle, die älter als 5 s sind, und liest den Wert danach bis zu fünfmal zurück.
 
 ## Bewusst weggelassen
 
