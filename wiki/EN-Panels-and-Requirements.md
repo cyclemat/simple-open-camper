@@ -97,6 +97,40 @@ share memory and antenna.
 > Also switch off Bluetooth protocols you don't use on the panel (e.g. iNet X without pairing): disabled modules
 > use no RAM. If you want many modules at the same time, choose the **P4**.
 
+### ESP32-S3 panels: what is behind it and where it is heading
+
+The S3 panels (Waveshare 7B, 4.3B, 7" 800 × 480, CrowPanel Advance 7") are **still supported** – but only with
+tricks and with reduced functionality. The chip is really too small for this firmware.
+
+**Why memory is so tight.** The ESP32-S3 has two kinds of RAM:
+
+- **Internal RAM (about 270 KB usable):** Wi-Fi, Bluetooth, the image transfer to the display and the web server have
+  to live here – this cannot be moved. Measured on the 7B with 0.2.55 in router mode, no devices set up: Wi-Fi 54 KB,
+  display 45 KB, web server 13 KB; afterwards a good 40 KB are free, during boot briefly only 7 KB.
+- **PSRAM (8 MB):** Plenty of room, but slower and not usable for radio or image transfer. Frame buffers, the UI and
+  everything that can be moved live here.
+
+**The most important trick: the firmware runs from PSRAM.** At boot the program is copied from flash into PSRAM and
+executed from there. The reason is the display: the S3 keeps pushing the image to the screen itself. Whenever
+something is written to flash (saving the layout, settings, updates), the flash is locked for a moment – if the
+program lived there, the image output would stall as well and the picture would flicker. From PSRAM it keeps running.
+This costs about 4.7 MB of PSRAM, which is why the panel reports only about 3.3 MB PSRAM "total". It costs no internal
+RAM.
+
+**More tricks:** 25 Hz refresh rate, Bluetooth memory in PSRAM, buffers only when needed, modules off by default.
+
+**Limits you have to expect:**
+
+- Not all modules at once – the more is switched on, the sooner memory runs out (web interface unreachable, Wi-Fi does
+  not start, restarts).
+- Wi-Fi and Bluetooth share memory and antenna; with many Bluetooth devices it gets tight.
+- No built-in MQTT broker, no Tailscale, no rules, no sound (see the table above).
+- New features arrive first, and partly **only**, on the P4; on the S3 they are left out if memory is not sufficient.
+- The **4.3B** currently has an unsolved memory problem: Wi-Fi does not start reliably there
+  ([issue #16](https://github.com/cyclemat/simple-open-camper/issues/16)).
+
+If you are buying new, choose a **P4**. If you own an S3 panel, you can keep using it – ideally with few modules.
+
 ## 📌 Details per board
 
 Specs, pin assignment, connectors, free pins for LIN, RS485, CAN and the Zigbee radio module and other details are on a
