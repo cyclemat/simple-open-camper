@@ -3,14 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.57 – 2026-12-22
-
-**Neu**
-- **RAM-Spur in den S3-Panels** *(Beta, an echter Hardware noch nicht geprüft)*: Der serielle Befehl `ramspur an`
-  zeichnet beim nächsten Start einmal auf, wer internen Speicher anfordert (Größe, Startschritt, Task, Aufrufer);
-  `ramspur` gibt die Liste aus, `ramspur aus` nimmt die Vormerkung zurück. Hilft bei Speicherproblemen wie am
-  Waveshare 4.3B (#16), ohne Sonder-Firmware. Ab Werk aus und nur für diesen einen Start; sonst kostet sie keinen
-  Speicher (die Umleitungen rufen nur das Original auf, etwa 1 KB Code im IRAM). Bisher nur im Selbstbau.
+## 0.2.58 – 2026-12-23
 
 **Verbessert**
 - **Victron-Übersicht auf dem CrowPanel Advanced 5" (800 × 480)** *(Beta, an echter 5"-Hardware noch nicht getestet;
@@ -19,6 +12,15 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   zweizeilig gekürzt, der Batterie-Ring zeigt Spannung/Strom/Leistung zweizeilig, und die Quellenzeile („Cerbo GX“,
   „Bluetooth“) erscheint nur noch, wenn es verschiedene Quellen gibt. Betrifft **ausschließlich** den 5"-Build
   (`crowpanel-p4-5`); alle anderen Panels – auch die Waveshare-800 × 480-Modelle – bleiben unverändert.
+
+## 0.2.57 – 2026-12-22
+
+**Neu**
+- **RAM-Spur in den S3-Panels** *(Beta, an echter Hardware noch nicht geprüft)*: Der serielle Befehl `ramspur an`
+  zeichnet beim nächsten Start einmal auf, wer internen Speicher anfordert (Größe, Startschritt, Task, Aufrufer);
+  `ramspur` gibt die Liste aus, `ramspur aus` nimmt die Vormerkung zurück. Hilft bei Speicherproblemen wie am
+  Waveshare 4.3B (#16), ohne Sonder-Firmware. Ab Werk aus und nur für diesen einen Start; sonst kostet sie keinen
+  Speicher (die Umleitungen rufen nur das Original auf, etwa 1 KB Code im IRAM). Bisher nur im Selbstbau.
 
 **Behoben**
 - **CYD 2,8": Touch tot nach Einschalten des Debug-Logs** (Victron-Beta #12) *(Beta, an keinem CYD getestet)*: Touch
