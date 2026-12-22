@@ -12,6 +12,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Waveshare 4.3B (#16), ohne Sonder-Firmware. Ab Werk aus und nur für diesen einen Start; sonst kostet sie keinen
   Speicher (die Umleitungen rufen nur das Original auf, etwa 1 KB Code im IRAM). Bisher nur im Selbstbau.
 
+**Verbessert**
+- **Victron-Übersicht auf dem CrowPanel Advanced 5" (800 × 480)** *(Beta, an echter 5"-Hardware noch nicht getestet;
+  nach Vorlagen von wec-iis, #31/#33/#34)*: Auf dem kleinen 800 × 480-Panel überlappten sich in der Victron-Übersicht
+  lange Texte (Sensornamen wie „NIVI Temp Innen“, Akku-Werte, Füllstände). Namen werden jetzt sauber ein- bzw.
+  zweizeilig gekürzt, der Batterie-Ring zeigt Spannung/Strom/Leistung zweizeilig, und die Quellenzeile („Cerbo GX“,
+  „Bluetooth“) erscheint nur noch, wenn es verschiedene Quellen gibt. Betrifft **ausschließlich** den 5"-Build
+  (`crowpanel-p4-5`); alle anderen Panels – auch die Waveshare-800 × 480-Modelle – bleiben unverändert.
+
 **Behoben**
 - **CYD 2,8": Touch tot nach Einschalten des Debug-Logs** (Victron-Beta #12) *(Beta, an keinem CYD getestet)*: Touch
   und SD-Kartenslot teilten sich im Chip denselben SPI-Baustein. Jede Suche nach einer Speicherkarte (ohne Karte alle
