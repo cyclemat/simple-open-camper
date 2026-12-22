@@ -2,7 +2,10 @@
 
 Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet – Rückmeldungen willkommen.
 
-## 0.2.57 – in Arbeit
+## 0.2.57 – 2026-12-22
+
+CYD 2,8" mit Firmware 0.2.57 (Stand Simple Open Camper 0.2.57). Das Waveshare 7" bleibt auf 0.2.11.
+Der Touch läuft mit dieser Fassung am Test-CYD (CYD2USB, ST7789); der Fall „Debug-Log an“ ist dort noch nicht nachgestellt.
 
 **Behoben**
 - 👆 **Touch reagierte nach dem Einschalten des Debug-Logs nicht mehr** (Issue #12) *(Beta, an keinem CYD getestet)*:

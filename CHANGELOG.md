@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.57 – in Arbeit
+## 0.2.57 – 2026-12-22
 
 **Neu**
 - **RAM-Spur in den S3-Panels** *(Beta, an echter Hardware noch nicht geprüft)*: Der serielle Befehl `ramspur an`
