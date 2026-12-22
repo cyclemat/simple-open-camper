@@ -3640,4 +3640,18 @@
     {"Keine Rückmeldung vom Gerät", "Pas de réponse de l’appareil"},  // masterbus.cpp
     {"Ein Gerät wird gerade eingelesen – bitte gleich nochmal", "Un appareil est en cours de lecture – réessayez dans un instant"},  // masterbus.cpp
     {"Zustand noch nicht gelesen", "État pas encore lu"},  // masterbus.cpp
+    {"Abmelden wartet auf den GX …", "Le désenregistrement attend le GX …"},  // gx_out.cpp (0.2.56)
+    {"Melde ab …", "Désenregistrement …"},  // gx_out.cpp (0.2.56)
+    {"Abgemeldet", "Désenregistré"},  // gx_out.cpp (0.2.56)
+    {"Keine Werte ausgewählt", "Aucune valeur sélectionnée"},  // gx_out.cpp (0.2.56)
+    {"Kein GX eingetragen", "Aucun GX configuré"},  // gx_out.cpp (0.2.56)
+    {"Warte auf den GX …", "En attente du GX …"},  // gx_out.cpp (0.2.56)
+    {"Warteschlange voll – sende später", "File d’attente pleine – envoi plus tard"},  // gx_out.cpp (0.2.56)
+    {"Verbunden, sendet", "Connecté, envoi en cours"},  // gx_out.cpp (0.2.56)
+    {"Zu viele Werte (höchstens 32).", "Trop de valeurs (32 au maximum)."},  // gx_out.cpp (0.2.56)
+    {"Ungültige Art.", "Type non valide."},  // gx_out.cpp (0.2.56)
+    {"Dieser Wert stammt vom GX oder von Victron – er wird nie an den GX gesendet.", "Cette valeur provient du GX ou de Victron – elle n’est jamais envoyée au GX."},  // gx_out.cpp (0.2.56)
+    {"Diese Art passt nicht zum gewählten Wert.", "Ce type ne correspond pas à la valeur choisie."},  // gx_out.cpp (0.2.56)
+    {"Speichern fehlgeschlagen (Einstellungsspeicher voll?) – gilt nur bis zum Neustart.", "Échec de l’enregistrement (mémoire des réglages pleine ?) – valable seulement jusqu’au prochain redémarrage."},  // gx_out.cpp (0.2.56)
+    {"Modul nicht gestartet.", "Module non démarré."},  // gx_out.cpp (0.2.56)
 // clang-format on

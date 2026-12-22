@@ -3685,4 +3685,18 @@
     {"Keine Rückmeldung vom Gerät", "No response from the device"},  // masterbus.cpp
     {"Ein Gerät wird gerade eingelesen – bitte gleich nochmal", "A device is being read in – please try again shortly"},  // masterbus.cpp
     {"Zustand noch nicht gelesen", "State not read yet"},  // masterbus.cpp
+    {"Abmelden wartet auf den GX …", "Unregistering waits for the GX …"},  // gx_out.cpp (0.2.56)
+    {"Melde ab …", "Unregistering …"},  // gx_out.cpp (0.2.56)
+    {"Abgemeldet", "Unregistered"},  // gx_out.cpp (0.2.56)
+    {"Keine Werte ausgewählt", "No values selected"},  // gx_out.cpp (0.2.56)
+    {"Kein GX eingetragen", "No GX configured"},  // gx_out.cpp (0.2.56)
+    {"Warte auf den GX …", "Waiting for the GX …"},  // gx_out.cpp (0.2.56)
+    {"Warteschlange voll – sende später", "Queue full – sending later"},  // gx_out.cpp (0.2.56)
+    {"Verbunden, sendet", "Connected, sending"},  // gx_out.cpp (0.2.56)
+    {"Zu viele Werte (höchstens 32).", "Too many values (at most 32)."},  // gx_out.cpp (0.2.56)
+    {"Ungültige Art.", "Invalid type."},  // gx_out.cpp (0.2.56)
+    {"Dieser Wert stammt vom GX oder von Victron – er wird nie an den GX gesendet.", "This value comes from the GX or from Victron – it is never sent to the GX."},  // gx_out.cpp (0.2.56)
+    {"Diese Art passt nicht zum gewählten Wert.", "This type does not match the selected value."},  // gx_out.cpp (0.2.56)
+    {"Speichern fehlgeschlagen (Einstellungsspeicher voll?) – gilt nur bis zum Neustart.", "Saving failed (settings memory full?) – applies only until the next restart."},  // gx_out.cpp (0.2.56)
+    {"Modul nicht gestartet.", "Module not started."},  // gx_out.cpp (0.2.56)
 // clang-format on

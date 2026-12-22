@@ -438,7 +438,7 @@ static void start_client() {
   s_port = st.mqtt_port;
   while (!s_base.empty() && s_base.back() == '/') s_base.pop_back();
   char cid[40];
-  snprintf(cid, sizeof(cid), "simply-open-camper-%06llx", (unsigned long long)(ESP.getEfuseMac() & 0xFFFFFF));
+  snprintf(cid, sizeof(cid), "simply-open-camper-%06llx", (unsigned long long)((ESP.getEfuseMac() >> 24) & 0xFFFFFF));
   s_client_id = cid;
 
   esp_mqtt_client_config_t cfg;
@@ -1043,7 +1043,7 @@ void z2m_publish_retained(const std::string &topic, const std::string &payload) 
 }
 std::string z2m_client_id() {
   char cid[40];
-  snprintf(cid, sizeof(cid), "simply-open-camper-%06llx", (unsigned long long)(ESP.getEfuseMac() & 0xFFFFFF));
+  snprintf(cid, sizeof(cid), "simply-open-camper-%06llx", (unsigned long long)((ESP.getEfuseMac() >> 24) & 0xFFFFFF));
   return cid;
 }
 

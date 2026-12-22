@@ -62,6 +62,7 @@
 #include "wsens.h"         // Sensoren am Kabel (Treiber wie am Satelliten)
 #include "pswitch.h"       // Schalter am Kabel (Relais, Dimmer, Farblicht am Panel)
 #include "mqtt_user.h"     // eigene MQTT-Topics
+#include "gx_out.h"        // Panel-Werte an den Victron GX (Beta)
 #include "thetford.h"      // Thetford-Kuehlschrank am CI-Bus
 #include "seelevel.h"      // Garnet SeeLevel (Bluetooth)
 #include "blesens.h"       // Weitere Bluetooth-Geraete
@@ -378,6 +379,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["wsens"] = (bool)WITH_WSENS;
   d["feat"]["pswitch"] = (bool)WITH_PSWITCH;
   d["feat"]["mqttuser"] = (bool)WITH_MQTT_USER;
+  d["feat"]["gxout"] = (bool)WITH_GXOUT;   // Panel-Werte an den Victron GX (gx_out.cpp)
 #if WITH_VOTRONIC
   d["feat"]["votronic"] = true;
 #endif
@@ -4587,10 +4589,36 @@ static esp_err_t h_cerbo_get(httpd_req_t *req) {
   d["portal_id"] = cerbo_portal_id();
   d["find_running"] = gx_find_running();
   d["find_status"] = gx_find_status();
+#if WITH_GXOUT
+  gx_out_status(d["gxout"].to<JsonObject>());   // kurz; die ganze Auswahl liefert /api/gxout
+#endif
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
 }
+
+#if WITH_GXOUT
+// Panel-Werte an den GX (Beta): GET Auswahl, moegliche Werte, Status; POST {"on":bool,"items":[…]} (beides optional)
+static esp_err_t h_gxout_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  gx_out_json(d.to<JsonObject>());
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+static esp_err_t h_gxout_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 12288, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  std::string err = gx_out_set(d.as<JsonObjectConst>());
+  if (!err.empty()) return send_err(req, "400 Bad Request", tr(err.c_str()));
+  return send_ok(req);
+}
+#endif
 
 // {"host","port","portal","user","pass","clear_pass"} – fehlende Felder bleiben, wie sie sind
 static esp_err_t h_cerbo_post(httpd_req_t *req) {
@@ -5025,7 +5053,7 @@ void web_start() {
 #else
   cfg.stack_size = 8192;   // S3: interner RAM knapp; gemessen mit offenem Editor max. ~2,5 KB
 #endif
-  cfg.max_uri_handlers = 128;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
+  cfg.max_uri_handlers = 136;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.
   cfg.max_open_sockets = 3;
@@ -5242,6 +5270,10 @@ void web_start() {
 #endif
   reg("/api/cerbo", HTTP_GET, h_cerbo_get);
   reg("/api/cerbo", HTTP_POST, h_cerbo_post);
+#if WITH_GXOUT
+  reg("/api/gxout", HTTP_GET, h_gxout_get);
+  reg("/api/gxout", HTTP_POST, h_gxout_post);
+#endif
 #if WITH_SATELLITES
   reg("/api/satellites", HTTP_GET, h_sat_get);
   reg("/api/satellites", HTTP_POST, h_sat_post);

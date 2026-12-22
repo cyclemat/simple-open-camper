@@ -5,6 +5,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.56 – in Arbeit
 
+**Neu**
+- **Panel-Werte an den Victron GX senden** *(Beta, nicht an echter Hardware getestet)*: Einstellungen → Victron → Karte
+  „An Victron GX senden“. Ausgewählte Tanks und Gasflaschen, Temperaturen (auf Wunsch mit Luftfeuchte) und Akkus des
+  Panels erscheinen am GX-Display, in der Remote Console und in VRM als eigene Geräte. Nur Anzeige: Das Panel schickt nie
+  Ladegrenzen oder Steuerwerte, ein Panel-Akku wird nie BMS für DVCC. Ab Werk aus; braucht den Treiber „soc-gx“ auf dem
+  GX. Werte, die vom GX oder von Victron stammen, lassen sich nicht auswählen, und das Panel liest die eigenen Geräte
+  nicht vom GX zurück (kein Kreislauf). Beim Ausschalten meldet sich das Panel am GX ab. Serieller Befehl `gxout`.
+  Akkus legt der Treiber nur an, wenn am GX der Batteriemonitor fest gewählt ist (nicht „Automatisch“) – so wird ein
+  Panel-Akku nie Batteriemonitor des GX.
+
 **Verbessert**
 - **Mehr freier Arbeitsspeicher auf den ESP32-S3-Panels** (gemessen am Waveshare 7B: nach dem Start 65 statt 41 KB frei,
   Tiefstwert beim Start 17 statt 8 KB): Warteschlangen werden erst bei Bedarf angelegt, Tabellen der Victron-Übersicht,
@@ -13,6 +23,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   internem Speicher mit Größe, Startschritt und Aufrufer. Release-Firmwares enthalten das nicht.
 
 **Behoben**
+- **Zwei Panels am selben MQTT-Broker warfen sich gegenseitig hinaus**: Die Client-ID für den Cerbo GX und für
+  Zigbee2MQTT/Home Assistant wurde aus dem Herstellerteil der MAC-Adresse gebildet und war damit auf allen Panels gleich.
+  Jetzt nimmt sie die gerätespezifischen Bytes.
 - **Schnittstelle blockiert, obwohl das Gerät nie eingerichtet wurde**: Votronic oder Hobby „am Kabel“ eingeschaltet, aber
   ohne eingetragenen Pin, hielten trotzdem eine serielle Schnittstelle frei – das BT-Modul fand dann keine mehr. Außerdem
   übernehmen Votronic und Hobby nie mehr die Schnittstelle, die das BT-Modul schon nutzt.

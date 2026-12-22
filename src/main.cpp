@@ -30,6 +30,7 @@
 #include "panelsat.h"
 #include "mqtt_disco.h"
 #include "mqtt_user.h"
+#include "gx_out.h"
 #include "ha_link.h"
 #include "mopeka.h"
 #include "truma_cpplus.h"
@@ -303,6 +304,7 @@ void setup() {
   debug_mark("mqtt");
   splash_step(13);
   cerbo_begin();       // Victron Cerbo GX per MQTT – nur mit WITH_CERBO, sonst leer
+  gx_out_begin();      // Panel-Werte an den GX (Beta) – ab Werk aus, nur Einstellungen laden
   debug_mark("cerbo");
   victron_begin();     // Victron-Geraete (Instant Readout) – vor truma_begin, das den BLE-Scan betreibt
   debug_mark("victron");
@@ -378,6 +380,7 @@ void loop() {
   alarm_loop();       // Alarmanlage: Melder, Verlassen/Betreten, Sirenen (nur wenn eingerichtet)
   pswitch_loop();     // Schalter am Kabel: Zustaende verzoegert speichern
   mqtt_user_loop();   // eigene MQTT-Topics: empfangene Nachrichten auswerten (nur wenn welche warten)
+  gx_out_loop();      // Panel-Werte an den GX (Beta): Takt 1 s, tut nichts, solange aus und abgemeldet
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)
   n2k_loop();         // NMEA 2000: Ankeralarm und Weitergabe (nur Firmware crowpanel-p4-n2k)
   modem_loop();       // Mobilfunk: Weg ins Internet waehlen (nur wenn eingeschaltet)
