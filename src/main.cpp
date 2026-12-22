@@ -72,6 +72,7 @@
 #include "user_icons.h"
 #include "splash.h"
 #include "debug_cmd.h"
+#include "heaptrace.h"
 #include "zb_direct.h"
 #include "dbglog.h"
 #include "tailscale.h"
@@ -225,6 +226,7 @@ static void reserve_internal_pool() {
 #endif
 
 void setup() {
+  heaptrace_begin();   // RAM-Spur: nur wenn mit "ramspur an" fuer diesen Start vorgemerkt (S3, ab Werk aus)
   heap_caps_malloc_extmem_enable(APP_EXTMEM_MIN);   // kleine Speicherstuecke ins PSRAM (app_config.h)
 #ifdef APP_DMA_RESERVE
   reserve_internal_pool();   // internen Speicher fuer Treiber freihalten (app_config.h)

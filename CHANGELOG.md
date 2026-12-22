@@ -3,6 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.57 – in Arbeit
+
+**Neu**
+- **RAM-Spur in den S3-Panels** *(Beta, an echter Hardware noch nicht geprüft)*: Der serielle Befehl `ramspur an`
+  zeichnet beim nächsten Start einmal auf, wer internen Speicher anfordert (Größe, Startschritt, Task, Aufrufer);
+  `ramspur` gibt die Liste aus, `ramspur aus` nimmt die Vormerkung zurück. Hilft bei Speicherproblemen wie am
+  Waveshare 4.3B (#16), ohne Sonder-Firmware. Ab Werk aus und nur für diesen einen Start; sonst kostet sie keinen
+  Speicher (die Umleitungen rufen nur das Original auf, etwa 0,4 KB Code im IRAM). Bisher nur im Selbstbau.
+
 ## 0.2.56 – 2026-12-22
 
 **Neu**

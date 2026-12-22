@@ -85,6 +85,7 @@ restart), `log zeigen` prints the last 8 KB, `log aus` switches it off again. Wi
 | `debug` (also `info`, `status`) | firmware version, uptime, **reason of the last restart** (crash, watchdog, undervoltage), memory, WiFi with signal strength and IP, MQTT, connections |
 | `boot` | memory use during start-up, step by step |
 | `tasks` | running tasks with their stack reserve |
+| `ramspur an`, then `reboot`, after about 1 min `ramspur` | ESP32-S3 panels only *(beta)*: records **one** start-up and lists who uses how much internal memory (size, start step, caller) – helps us when memory runs low. Off by default and switches itself off again after that one start; `ramspur aus` cancels it |
 | `sockets` | network connections in use |
 | `ble` | counts the Bluetooth devices nearby for 20 seconds |
 | `log`, `log an`, `log aus`, `log zeigen` | debug log: state, on/off, print the last 8 KB |

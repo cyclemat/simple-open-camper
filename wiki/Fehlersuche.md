@@ -65,6 +65,7 @@ Dateien danach in `panel/logs` und lassen sich am PC lesen.
 | `debug` (auch `info`, `status`) | Firmware-Version, Laufzeit, **Grund des letzten Neustarts** (Absturz, Watchdog, Unterspannung), Speicher, WLAN mit Signalstärke und IP, MQTT, Verbindungen |
 | `boot` | Speicherverbrauch beim Start, Schritt für Schritt |
 | `tasks` | laufende Aufgaben mit ihrer Stapelreserve |
+| `ramspur an`, dann `reboot`, nach etwa 1 min `ramspur` | nur ESP32-S3-Panels *(Beta)*: zeichnet **einen** Start auf und listet, wer wie viel internen Speicher belegt (Größe, Startschritt, Aufrufer) – für uns zur Fehlersuche, wenn der Speicher knapp ist. Ab Werk aus, schaltet sich nach dem einen Start selbst wieder ab; `ramspur aus` nimmt die Vormerkung zurück |
 | `sockets` | belegte Netzwerkverbindungen |
 | `ble` | zählt 20 Sekunden lang die Bluetooth-Geräte in der Nähe |
 | `log`, `log an`, `log aus`, `log zeigen` | Debug-Log: Stand, ein-/ausschalten, die letzten 8 KB ausgeben |

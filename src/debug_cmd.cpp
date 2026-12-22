@@ -587,8 +587,20 @@ static void run(const char *cmd) {
     print_tasks();
   } else if (!strcmp(cmd, "boot")) {
     print_boot();
+  } else if (!strncmp(cmd, "ramspur a", 9) && (!strcmp(cmd + 9, "n") || !strcmp(cmd + 9, "us") ||
+                                                   !strncmp(cmd + 9, "n ", 2) || !strncmp(cmd + 9, "us ", 3))) {
+    bool on = cmd[9] == 'n';   // RAM-Spur fuer den naechsten Start vormerken bzw. zuruecknehmen (S3-Panels)
+    int r = heaptrace_arm(on);
+    if (r == 0)
+      log_printf("RAM-Spur: in dieser Firmware nicht eingebaut (nur Release-Firmwares der ESP32-S3-Panels).\n");
+    else if (r < 0)
+      log_printf("RAM-Spur: Speicherfehler (NVS), nichts vorgemerkt.\n");
+    else if (on)
+      log_printf("RAM-Spur: beim naechsten Start einmal aufzeichnen. Jetzt 'reboot', nach etwa 1 min 'ramspur'.\n");
+    else
+      log_printf("RAM-Spur: Vormerkung entfernt.\n");
   } else if (!strncmp(cmd, "ramspur", 7)) {
-    heaptrace_print(strstr(cmd, "alle") != nullptr, outf);   // nur im Selbstbau mit SOC_RAMSPUR=1
+    heaptrace_print(strstr(cmd, "alle") != nullptr, outf);   // S3-Panels, nach "ramspur an" + Neustart
   } else if (!strcmp(cmd, "report") || !strcmp(cmd, "bericht")) {
     write_report();   // RAM + Start-Verlauf + Task-Reserven als Datei auf die SD-Karte
 #if WITH_VICTRON_CTL
@@ -887,7 +899,7 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
