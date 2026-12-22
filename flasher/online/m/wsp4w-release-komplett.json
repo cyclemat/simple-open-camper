@@ -1,1 +1,1 @@
-{"name": "Waveshare ESP32-P4-WIFI6 ohne Display (Beta)", "version": "0.2.56", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-waveshare-p4-wifi6.bin", "offset": 0}]}]}
+{"name": "Waveshare ESP32-P4-WIFI6 ohne Display (Beta)", "version": "0.2.57", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-P4", "parts": [{"path": "../../../release/panel-waveshare-p4-wifi6.bin", "offset": 0}]}]}
