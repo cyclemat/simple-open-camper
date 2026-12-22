@@ -10,7 +10,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   zeichnet beim nächsten Start einmal auf, wer internen Speicher anfordert (Größe, Startschritt, Task, Aufrufer);
   `ramspur` gibt die Liste aus, `ramspur aus` nimmt die Vormerkung zurück. Hilft bei Speicherproblemen wie am
   Waveshare 4.3B (#16), ohne Sonder-Firmware. Ab Werk aus und nur für diesen einen Start; sonst kostet sie keinen
-  Speicher (die Umleitungen rufen nur das Original auf, etwa 0,4 KB Code im IRAM). Bisher nur im Selbstbau.
+  Speicher (die Umleitungen rufen nur das Original auf, etwa 1 KB Code im IRAM). Bisher nur im Selbstbau.
+
+**Behoben**
+- **CYD 2,8": Touch tot nach Einschalten des Debug-Logs** (Victron-Beta #12) *(Beta, an keinem CYD getestet)*: Touch
+  und SD-Kartenslot teilten sich im Chip denselben SPI-Baustein. Jede Suche nach einer Speicherkarte (ohne Karte alle
+  30 s) hängte dem Touch den Dateneingang ab – das Bild lief weiter, Antippen ging nicht mehr. Der Touch läuft jetzt
+  über Software-SPI an denselben Pins (nichts umstecken). Betrifft Victron-Display und CYD-Zusatzdisplay.
 
 ## 0.2.56 – 2026-12-22
 

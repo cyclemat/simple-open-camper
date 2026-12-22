@@ -2,6 +2,15 @@
 
 Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet – Rückmeldungen willkommen.
 
+## 0.2.57 – in Arbeit
+
+**Behoben**
+- 👆 **Touch reagierte nach dem Einschalten des Debug-Logs nicht mehr** (Issue #12) *(Beta, an keinem CYD getestet)*:
+  Touch und Speicherkarten-Slot teilten sich im Chip denselben SPI-Baustein. Jede Suche nach einer Speicherkarte
+  (ohne Karte alle 30 s) hängte dem Touch den Dateneingang ab – das Bild lief weiter, Antippen ging erst nach einem
+  Neustart mit ausgeschaltetem Log wieder. Der Touch läuft jetzt über Software-SPI an denselben Pins; an der
+  Verdrahtung ändert sich nichts.
+
 ## 0.2.53 – 2026-12-20
 
 CYD 2,8" mit Firmware 0.2.53 (Stand Simple Open Camper 0.2.53). Das Waveshare 7" bleibt auf 0.2.11.
