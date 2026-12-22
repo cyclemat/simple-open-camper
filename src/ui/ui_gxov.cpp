@@ -390,6 +390,40 @@ lv_obj_t *mk_label(lv_obj_t *p, const lv_font_t *f, lv_color_t c, int x, int y, 
   return l;
 }
 
+// Wie mk_label, aber mit fester Hoehe. LONG_DOT kuerzt erst, wenn die Hoehe begrenzt ist – ohne feste Hoehe bricht ein
+// zu langer Text um und liegt ueber der Zeile darunter. Nur bei 800 x 480, sonst wie mk_label.
+lv_obj_t *mk_line(lv_obj_t *p, const lv_font_t *f, lv_color_t c, int x, int y, int w, int lines = 1) {
+  lv_obj_t *l = mk_label(p, f, c, x, y, w);
+  if (!SMALL) return l;
+  lv_obj_set_style_text_line_space(l, 0, 0);
+  lv_obj_set_height(l, lines * lv_font_get_line_height(f));
+  return l;
+}
+
+int text_w(const std::string &s, const lv_font_t *f) {
+  lv_point_t z;
+  lv_txt_get_size(&z, s.c_str(), f, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+  return z.x;
+}
+
+// Name in eine Zeile: zeichenweise mit "…" kuerzen. LONG_DOT bricht zuerst am Leerzeichen um, von
+// "NIVI TempKuehlschrank" und "NIVI TempInnen" bliebe sonst beide Male nur "NIVI...".
+std::string fit_line(std::string s, const lv_font_t *f, int w) {
+  if (!SMALL || text_w(s, f) <= w) return s;
+  while (!s.empty()) {
+    while (!s.empty() && ((uint8_t)s.back() & 0xC0) == 0x80) s.pop_back();   // UTF-8: ganzes Zeichen entfernen
+    if (!s.empty()) s.pop_back();
+    if (text_w(s + "…", f) <= w) break;
+  }
+  return s + "…";
+}
+
+// "65 % Luftfeuchte"; passt das nicht in w, nur "65 %" (sonst stuende dort "65 % Luftfeu…")
+std::string hum_text(float hum, int w) {
+  std::string v = ui_num(hum, 0, "%"), l = v + " " + tr("Luftfeuchte");
+  return !SMALL || text_w(l, F_SMALL) <= w ? l : v;
+}
+
 lv_obj_t *mk_panel(lv_obj_t *p, int x, int y, int w, int h, int radius) {
   lv_obj_t *o = lv_obj_create(p);
   ui_plain(o);
@@ -556,12 +590,12 @@ Box &box_make_at(int i, int x, int y, int w, int h, const char *icon, lv_color_t
   }
   lv_obj_t *ic = ui_icon(b.obj, icon, F_ICON_S, icol);
   lv_obj_set_pos(ic, GS(14), GS(12));
-  b.title = mk_label(b.obj, F_SMALL, C_TEXT2, GS(48), GS(16), w - GS(62));
+  b.title = mk_line(b.obj, F_SMALL, C_TEXT2, GS(48), GS(16), w - GS(62));
   lv_label_set_text(b.title, title);
   const lv_font_t *fv = i == B_MULTI ? (SMALL ? F_BODY : F_TITLE) : F_VALUE;
-  b.value = mk_label(b.obj, fv, C_TEXT, GS(14), i == B_MULTI ? GS(44) : GS(38), w - GS(28));
-  b.sub1 = mk_label(b.obj, i == B_BATT ? F_BODY : F_SMALL, C_TEXT2, GS(14), i == B_BATT ? GS(90) : GS(86), w - GS(28));
-  b.sub2 = mk_label(b.obj, F_SMALL, C_TEXT2, GS(14), h - GS(32),
+  b.value = mk_line(b.obj, fv, C_TEXT, GS(14), i == B_MULTI ? GS(44) : GS(38), w - GS(28));
+  b.sub1 = mk_line(b.obj, i == B_BATT ? F_BODY : F_SMALL, C_TEXT2, GS(14), i == B_BATT ? GS(90) : GS(86), w - GS(28));
+  b.sub2 = mk_line(b.obj, F_SMALL, C_TEXT2, GS(14), h - GS(32),
                     (i == B_GRID || i == B_MULTI) ? w - GS(150) : w - GS(28));
   return b;
 }
@@ -697,8 +731,16 @@ void build_overview() {
   static const char *caps[3] = {"Spannung", "Strom", "Leistung"};
   int cw = (bat.w - GS(28)) / 3;
   for (int k = 0; k < 3; k++) {
-    bat.stat[k] = mk_label(bat.obj, SMALL ? F_SMALL : F_BODY, C_TEXT, GS(14) + k * cw, bat.h - GS(90), cw - 4);
-    bat.cap[k] = mk_label(bat.obj, F_SMALL, C_TEXT2, GS(14) + k * cw, bat.h - GS(62), cw - 4);
+    bat.stat[k] = mk_line(bat.obj, SMALL ? F_SMALL : F_BODY, C_TEXT, GS(14) + k * cw, bat.h - (SMALL ? GS(62) : GS(90)), cw - 4);
+    if (SMALL) {   // links, mittig, rechts: so passen auch "−145,3 A" und "−1902 W"
+      static const lv_text_align_t AL[3] = {LV_TEXT_ALIGN_LEFT, LV_TEXT_ALIGN_CENTER, LV_TEXT_ALIGN_RIGHT};
+      const int sw = 76, in = bat.w - GS(28);
+      lv_obj_set_width(bat.stat[k], sw);
+      lv_obj_set_x(bat.stat[k], GS(14) + k * (in - sw) / 2 - (k == 1 ? 5 : 0));
+      lv_obj_set_style_text_align(bat.stat[k], AL[k], 0);
+    }
+    if (SMALL) continue;   // drei Spalten zu 65 px: "Spannung" passt nicht, V/A/W stehen schon am Wert
+    bat.cap[k] = mk_line(bat.obj, F_SMALL, C_TEXT2, GS(14) + k * cw, bat.h - GS(62), cw - 4);
     lv_label_set_text(bat.cap[k], caps[k]);
   }
 
@@ -843,6 +885,7 @@ void update_overview(const Data &d) {
 }
 
 // ---------------------------------------------------------------- Kurzinfo
+const int CHIP_VY = SMALL ? 28 : GS(10), CHIP_VW = SMALL ? 58 : 0;   // Fuellstand-Chip: Zeile und Platz des Werts
 const int RING = GS(300), CARD_W = GS(280), CARD_H = GS(140);
 
 Card &card_make(int i, int x, int y, const char *title, lv_color_t c) {
@@ -850,19 +893,21 @@ Card &card_make(int i, int x, int y, const char *title, lv_color_t c) {
   k = Card();
   k.obj = mk_panel(s_area, x, y, CARD_W, CARD_H, 18);
   make_clickable(k.obj, open_key_cb, &k.key);
-  k.title = mk_label(k.obj, F_SMALL, C_TEXT2, GS(16), GS(14), GS(140));
+  k.title = mk_line(k.obj, F_SMALL, C_TEXT2, GS(16), GS(14), GS(140));
   lv_label_set_text(k.title, title);
   k.side = ui_label(k.obj, "", F_SMALL, C_TEXT2);
   lv_obj_align(k.side, LV_ALIGN_TOP_RIGHT, -GS(16), GS(14));
-  k.value = mk_label(k.obj, F_VALUE, C_TEXT, GS(16), GS(38), CARD_W - GS(32));
+  k.value = mk_line(k.obj, F_VALUE, C_TEXT, GS(16), GS(38), CARD_W - GS(32));
   k.bar = mk_bar(k.obj, GS(16), GS(92), CARD_W - GS(32), GS(8), c);
-  k.sub = mk_label(k.obj, F_SMALL, C_TEXT3, GS(16), GS(108), CARD_W - GS(32));
+  k.sub = mk_line(k.obj, F_SMALL, SMALL ? C_TEXT2 : C_TEXT3, GS(16), GS(108), CARD_W - GS(32));
   return k;
 }
 
 void card_side(Card &k, const std::string &s) {
   set_txt(k.side, s);
   lv_obj_align(k.side, LV_ALIGN_TOP_RIGHT, -GS(16), GS(14));
+  // Titel bekommt den Platz, den die Angabe rechts uebrig laesst
+  if (SMALL) lv_obj_set_width(k.title, CARD_W - GS(32) - (s.empty() ? 0 : text_w(s, F_SMALL) + GS(8)));
 }
 
 void build_brief() {
@@ -888,15 +933,20 @@ void build_brief() {
     lv_obj_set_width(l, RING - GS(80));
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+    if (SMALL) lv_obj_set_height(l, lv_font_get_line_height(f));
     lv_obj_set_pos(l, cx - (RING - GS(80)) / 2, cy + dy);
     return l;
   };
   // Im kleineren Ring (800 x 480) eine Stufe kleiner, sonst stossen Ladestand und Zustand aneinander
-  s_r_title = centered(F_SMALL, C_TEXT2, SMALL ? -52 : -66);
+  s_r_title = centered(F_SMALL, C_TEXT2, SMALL ? -62 : -66);
   lv_label_set_text(s_r_title, "Batterie");
-  s_r_soc = centered(F_VALUE, C_TEXT, SMALL ? -32 : -42);
-  s_r_state = centered(SMALL ? F_SMALL : F_BODY, C_GREEN, SMALL ? 4 : 10);
-  s_r_line = centered(F_SMALL, C_TEXT2, SMALL ? 28 : 40);
+  s_r_soc = centered(F_VALUE, C_TEXT, -42);
+  s_r_state = centered(SMALL ? F_SMALL : F_BODY, C_GREEN, SMALL ? -8 : 10);
+  s_r_line = centered(F_SMALL, C_TEXT2, SMALL ? 16 : 40);
+  if (SMALL) {   // zwei Zeilen: Spannung, darunter Strom und Leistung
+    lv_obj_set_style_text_line_space(s_r_line, 0, 0);
+    lv_obj_set_height(s_r_line, 2 * lv_font_get_line_height(F_SMALL));
+  }
   s_r_remain = ui_label(s_area, "", F_SMALL, C_TEXT2);
   lv_obj_set_width(s_r_remain, RING + GS(40));
   lv_obj_set_style_text_align(s_r_remain, LV_TEXT_ALIGN_CENTER, 0);
@@ -925,12 +975,14 @@ void build_brief() {
     Chip &c = s_chip[i];
     c = Chip();
     c.obj = mk_panel(s_area, chip_x(i), chip_y(i), cw, GS(70), 14);
-    c.name = mk_label(c.obj, F_SMALL, C_TEXT2, GS(14), GS(10), cw - GS(100));
-    lv_obj_set_height(c.name, lv_font_get_line_height(F_SMALL));   // eine Zeile: langer Name wird gekuerzt, bricht nicht in die Unterzeile
+    // eine Zeile: langer Name wird gekuerzt, bricht nicht in die Unterzeile. Bei 800 x 480 gehoert die obere Zeile
+    // allein dem Namen (sonst bleibt von "NIVI TempInnen" nur "NIVI..."), der Wert steht rechts in der unteren.
+    c.name = mk_line(c.obj, F_SMALL, C_TEXT2, GS(14), SMALL ? 6 : GS(10), SMALL ? cw - GS(28) : cw - GS(100));
+    if (!SMALL) lv_obj_set_height(c.name, lv_font_get_line_height(F_SMALL));
     c.value = ui_label(c.obj, "", F_SMALL, C_TEXT);
-    lv_obj_align(c.value, LV_ALIGN_TOP_RIGHT, -GS(14), GS(10));
-    c.bar = mk_bar(c.obj, GS(14), GS(44), cw - GS(28), GS(6), C_BLUE);
-    c.sub = mk_label(c.obj, F_SMALL, C_TEXT3, GS(14), GS(40), cw - GS(28));
+    lv_obj_align(c.value, LV_ALIGN_TOP_RIGHT, -GS(14), CHIP_VY);
+    c.bar = mk_bar(c.obj, GS(14), SMALL ? 36 : GS(44), cw - GS(28) - CHIP_VW, SMALL ? 6 : GS(6), C_BLUE);
+    c.sub = mk_line(c.obj, F_SMALL, SMALL ? C_TEXT2 : C_TEXT3, GS(14), SMALL ? CHIP_VY : GS(40), cw - GS(28) - CHIP_VW);
     lv_obj_add_flag(c.obj, LV_OBJ_FLAG_HIDDEN);
   }
 }
@@ -954,7 +1006,7 @@ void update_brief(const Data &d) {
     int s = sign_of(p, 5);
     set_txt(s_r_state, !ok ? "" : s > 0 ? tr("Laden") : s < 0 ? tr("Entladen") : tr("Ruhe"));
     lv_obj_set_style_text_color(s_r_state, s > 0 ? C_GREEN : s < 0 ? C_AMBER : C_TEXT2, 0);
-    set_txt(s_r_line, ok ? ui_num(v.bat_v, 2, "V") + " · " + signed_num(v.bat_i, 1, "A") + " · " + signed_num(p, 0, "W")
+    set_txt(s_r_line, ok ? ui_num(v.bat_v, 2, "V") + (SMALL ? "\n" : " · ") + signed_num(v.bat_i, 1, "A") + " · " + signed_num(p, 0, "W")
                          : "");
     set_txt(s_r_remain, ok && s < 0 ? remaining_text(v.remaining_min) : "");
   }
@@ -1021,9 +1073,9 @@ void update_brief(const Data &d) {
     }
     const GxLevel &l = lv[i];
     lv_obj_clear_flag(c.obj, LV_OBJ_FLAG_HIDDEN);
-    set_txt(c.name, l.name);
+    set_txt(c.name, fit_line(l.name, F_SMALL, lv_obj_get_style_width(c.name, 0)));
     set_txt(c.value, gxov_level_value(l));
-    lv_obj_align(c.value, LV_ALIGN_TOP_RIGHT, -14, 10);
+    lv_obj_align(c.value, LV_ALIGN_TOP_RIGHT, -GS(14), CHIP_VY);
     bool low = l.tank && !l.waste && !isnan(l.pct) && l.pct < 15;
     lv_obj_set_style_text_color(c.value, low ? C_RED : C_TEXT, 0);
     if (l.tank) {
@@ -1033,7 +1085,7 @@ void update_brief(const Data &d) {
     } else {
       lv_obj_add_flag(c.bar, LV_OBJ_FLAG_HIDDEN);
       lv_obj_clear_flag(c.sub, LV_OBJ_FLAG_HIDDEN);
-      set_txt(c.sub, !isnan(l.hum) ? ui_num(l.hum, 0, "%") + " " + tr("Luftfeuchte") : l.src);
+      set_txt(c.sub, !isnan(l.hum) ? hum_text(l.hum, lv_obj_get_style_width(c.sub, 0)) : l.src);
     }
   }
 }
@@ -1090,16 +1142,24 @@ void build_levels() {
         lv_obj_set_style_border_side(t.fill, LV_BORDER_SIDE_TOP, 0);
         lv_obj_set_style_border_width(t.fill, 3, 0);
         lv_obj_set_style_border_color(t.fill, lv_color_hex(l.color), 0);
+        // Bei 800 x 480 liefe die Pegellinie je nach Fuellstand durch den Namen oder die Menge: nur die Flaeche zeigen
+        if (SMALL) lv_obj_set_style_border_width(t.fill, 0, 0);
       }
       lv_obj_t *ic = ui_icon(o, level_icon(l), F_ICON_S, tank ? lv_color_hex(l.color) : C_BLUE);
       lv_obj_set_pos(ic, GS(14), GS(12));
-      lv_obj_t *nm = mk_label(o, F_SMALL, C_TEXT2, GS(48), GS(16), w - GS(62));
-      lv_obj_set_height(nm, lv_font_get_line_height(F_SMALL));   // eine Zeile: langer Name wird gekuerzt, bricht nicht
-      set_txt(nm, l.name);
-      t.value = mk_label(o, F_VALUE, C_TEXT, GS(14), GS(42), w - GS(28));
+      // Langer Name wird gekuerzt, bricht nicht in den Wert. Schmale Sensor-Kachel (800 x 480, bis zu fuenf nebeneinander):
+      // Name ueber die ganze Breite in bis zu zwei Zeilen, Symbol rechts neben dem Wert.
+      bool two = SMALL && !tank && h >= 120;
+      int vy = two ? 54 : GS(42);
+      lv_obj_t *nm = two ? mk_line(o, F_SMALL, C_TEXT2, GS(14), 10, w - GS(28), 2)
+                         : mk_line(o, F_SMALL, C_TEXT2, GS(48), GS(16), w - GS(62));
+      if (!SMALL) lv_obj_set_height(nm, lv_font_get_line_height(F_SMALL));
+      set_txt(nm, two ? l.name : fit_line(l.name, F_SMALL, w - GS(62)));
+      if (two) lv_obj_align(ic, LV_ALIGN_TOP_RIGHT, -GS(10), vy + 4);
+      t.value = mk_line(o, F_VALUE, C_TEXT, GS(14), vy, w - GS(28));
       const lv_font_t *fa = tank && !SMALL ? F_BODY : F_SMALL;
-      t.amount = mk_label(o, fa, tank ? C_TEXT : C_TEXT2, GS(14), h - (tank ? GS(58) : GS(34)), w - GS(28));
-      lv_obj_t *src = mk_label(o, F_SMALL, C_TEXT2, GS(14), h - GS(30), w - GS(28));
+      t.amount = mk_line(o, fa, tank ? C_TEXT : C_TEXT2, GS(14), h - (tank ? GS(58) : GS(34)), w - GS(28));
+      lv_obj_t *src = mk_line(o, F_SMALL, C_TEXT2, GS(14), h - GS(30), w - GS(28));
       set_txt(src, tank ? l.src : "");
       t.key = l.key;
       if (!l.key.empty() && l.key.rfind("gx:", 0) != 0) make_clickable(o, level_open_cb, (void *)(intptr_t)s_lv.size());
@@ -1148,7 +1208,7 @@ void update_levels() {
       lv_obj_align(t.fill, LV_ALIGN_BOTTOM_LEFT, 0, 0);
       set_txt(t.amount, l.amount);
     } else {
-      set_txt(t.amount, !isnan(l.hum) ? ui_num(l.hum, 0, "%") + " " + tr("Luftfeuchte") : l.src);
+      set_txt(t.amount, !isnan(l.hum) ? hum_text(l.hum, lv_obj_get_style_width(t.amount, 0)) : l.src);
     }
   }
 }
