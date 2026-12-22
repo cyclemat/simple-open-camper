@@ -362,10 +362,18 @@ void collect(Data &d) {
   }
 }
 
+// Quelle ("Cerbo GX", "Bluetooth") nur zeigen, wenn es verschiedene gibt – sonst steht ueberall dasselbe
+void hide_same_src(std::vector<GxLevel> &v) {
+  for (auto &l : v)
+    if (l.src != v.front().src) return;
+  for (auto &l : v) l.src.clear();
+}
+
 std::vector<GxLevel> visible_levels() {
   std::vector<GxLevel> r;
   for (auto &l : gxov_levels())
     if (std::find(s_hide.begin(), s_hide.end(), l.key) == s_hide.end()) r.push_back(l);
+  hide_same_src(r);
   return r;
 }
 
@@ -1041,7 +1049,7 @@ void update_brief(const Data &d) {
 // ---------------------------------------------------------------- Fuellstaende
 std::string level_sig(const std::vector<GxLevel> &lv) {
   std::string s;
-  for (auto &l : lv) s += l.key + "|";
+  for (auto &l : lv) s += l.key + (l.src.empty() ? "|" : "+|");   // "+": mit Quellenzeile (andere Anordnung)
   return s;
 }
 
@@ -1101,6 +1109,7 @@ void build_levels() {
       t.amount = mk_label(o, fa, tank ? C_TEXT : C_TEXT2, GS(14), h - (tank ? GS(58) : GS(34)), w - GS(28));
       lv_obj_t *src = mk_label(o, F_SMALL, C_TEXT2, GS(14), h - GS(30), w - GS(28));
       set_txt(src, tank ? l.src : "");
+      if (tank && l.src.empty()) lv_obj_set_y(t.amount, h - GS(34));   // ohne Quellenzeile: Menge nach unten
       t.key = l.key;
       if (!l.key.empty() && l.key.rfind("gx:", 0) != 0) make_clickable(o, level_open_cb, (void *)(intptr_t)s_lv.size());
       s_lv.push_back(t);
@@ -2872,7 +2881,9 @@ std::string ui_gxov_live_json() {
   }
   // Fuellstaende: alle; die Live-Ansicht blendet die auf der Seite abgewaehlten (pg.hide) selbst aus
   JsonArray lv = doc["lv"].to<JsonArray>();
-  for (auto &l : gxov_levels()) {
+  std::vector<GxLevel> all = gxov_levels();
+  hide_same_src(all);
+  for (auto &l : all) {
     JsonObject o = lv.add<JsonObject>();
     o["k"] = l.key;
     o["n"] = l.name;
