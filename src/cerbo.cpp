@@ -247,6 +247,26 @@ static void out_free(OutMsg &m) {
   if (m.buf) heap_caps_free(m.buf);
   m = OutMsg();
 }
+// Befehle vom GX (soc/<host>/set, gx_out.cpp): der MQTT-Task legt sie nur ab, ausgefuehrt werden sie in loop().
+// Warteschlange im PSRAM, nur solange gx_out zuhoert (Bedienung vom GX erlaubt); voll = aelteste verwerfen.
+static const int IN_SLOTS = 8;
+static const size_t IN_MAX = 256;              // laengere Befehle werden verworfen
+struct InMsg {
+  uint32_t ms;
+  uint16_t len;
+  char d[IN_MAX];
+};
+static InMsg *s_inq = nullptr;                 // unter s_mtx
+static uint8_t s_inq_head = 0;                 // unter s_mtx
+static volatile uint8_t s_inq_n = 0;           // unter s_mtx geschrieben; ohne Sperre nur als schneller Vorab-Test
+static char s_in_want[48] = "";                // unter s_mtx: von gx_out gewuenschtes Topic ("" = nicht zuhoeren)
+static char s_in_subbed[48] = "";              // nur Cerbo-Task: abonniertes Topic
+static volatile bool s_in_resub = false;       // nach (Wieder-)Verbinden neu abonnieren
+static volatile uint32_t s_in_drop = 0;        // verworfen: retained, zu lang, gestueckelt, Warteschlange voll
+static void in_clear() {   // unter s_mtx
+  s_inq_head = 0;
+  s_inq_n = 0;
+}
 #endif
 
 static void set_status(const std::string &s) {
@@ -294,6 +314,7 @@ void cerbo_set_config(const CerboConfig &c) {
     if (c.host != s_cfg.host || (c.port ? c.port : 1883) != s_cfg.port) {
       s_out_drop = true;
       for (auto &m : s_out) out_free(m);   // gehoerten zum alten GX
+      in_clear();                          // Befehle des alten GX nie ausfuehren
     }
 #endif
     s_cfg = c;
@@ -356,6 +377,29 @@ static void subscribe_all() {
   }
   for (const char *t : SUBS) esp_mqtt_client_subscribe(s_client, ("N/" + portal + "/" + t).c_str(), 0);
 }
+
+#if WITH_GXOUT
+// Befehl vom GX ablegen (MQTT-Task): nur das gewuenschte Topic, nur wenn gx_out zuhoert. Nichts ausfuehren.
+static void in_put(const char *topic, int tlen, const char *data, int dlen) {
+  Lock l;
+  if (!s_inq || !s_in_want[0] || tlen <= 0 || (size_t)tlen != strlen(s_in_want) || memcmp(topic, s_in_want, tlen) != 0) return;
+  if (dlen <= 0 || (size_t)dlen >= IN_MAX) {
+    s_in_drop = s_in_drop + 1;
+    return;
+  }
+  if (s_inq_n >= IN_SLOTS) {   // voll: aelteste verwerfen
+    s_inq_head = (uint8_t)((s_inq_head + 1) % IN_SLOTS);
+    s_inq_n = s_inq_n - 1;
+    s_in_drop = s_in_drop + 1;
+  }
+  InMsg &m = s_inq[(s_inq_head + s_inq_n) % IN_SLOTS];
+  m.ms = millis();
+  m.len = (uint16_t)dlen;
+  memcpy(m.d, data, dlen);
+  m.d[dlen] = 0;
+  s_inq_n = s_inq_n + 1;
+}
+#endif
 
 static void handle(const std::string &topic, const char *payload, size_t len) {
   // N/<portal>/<dienst>/<instanz>/<pfad>
@@ -599,6 +643,7 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
       s_w_resub = true;
 #if WITH_GXOUT
       s_out_fresh = true;
+      s_in_resub = true;   // Befehls-Topic neu abonnieren (Cerbo-Task)
 #endif
       subscribe_all();
       set_status(tr("Verbunden, warte auf Daten …"));
@@ -633,6 +678,15 @@ static void mqtt_event(void *, esp_event_base_t, int32_t id, void *data) {
       }
       break;
     case MQTT_EVENT_DATA:
+#if WITH_GXOUT
+      // Befehl vom GX-Treiber (soc/<host>/set): nur ablegen; retained (alt, z. B. von einem Fremden abgelegt),
+      // gestueckelte und zu lange Nachrichten verwerfen
+      if (ev->topic && ev->topic_len > 4 && !memcmp(ev->topic, "soc/", 4)) {
+        if (ev->retain || ev->current_data_offset != 0 || ev->data_len != ev->total_data_len) s_in_drop = s_in_drop + 1;
+        else in_put(ev->topic, ev->topic_len, ev->data, ev->data_len);
+        break;
+      }
+#endif
       // Venus-Werte sind klein; laengere Nachrichten (gestueckelt) werden ignoriert
       if (ev->current_data_offset != 0 || ev->data_len != ev->total_data_len || ev->total_data_len > 512) break;
       s_rx_topic.assign(ev->topic, ev->topic_len);
@@ -661,6 +715,9 @@ static void stop_client() {
   esp_mqtt_client_destroy(s_client);
   s_client = nullptr;
   s_connected = false;
+#if WITH_GXOUT
+  s_in_subbed[0] = 0;   // neuer Client: Befehls-Topic neu abonnieren
+#endif
 }
 
 static void start_client() {
@@ -843,6 +900,78 @@ bool cerbo_out_take_fresh() {
   s_out_fresh = false;
   return true;
 }
+
+// Befehls-Topic abonnieren bzw. abbestellen (nur Cerbo-Task, verbunden)
+static void in_pump() {
+  char want[sizeof(s_in_want)];
+  bool resub;
+  {
+    Lock l;
+    memcpy(want, s_in_want, sizeof(want));
+    resub = s_in_resub;
+    s_in_resub = false;
+  }
+  if (!resub && !strcmp(want, s_in_subbed)) return;
+  // Schlaegt ein Aufruf fehl (Outbox voll, Verbindung bricht gerade ab), bleibt s_in_subbed so, dass der naechste
+  // Durchlauf es erneut versucht – nie "abonniert" melden, was nicht abonniert ist.
+  if (s_in_subbed[0] && strcmp(want, s_in_subbed) != 0) {
+    const char *old = s_in_subbed;
+    if (esp_mqtt_client_unsubscribe(s_client, old) < 0) return;
+    s_in_subbed[0] = 0;
+  }
+  const char *t = want;
+  if (t[0] && esp_mqtt_client_subscribe(s_client, t, 0) < 0) {
+    s_in_subbed[0] = 0;   // auch beim Neu-Abonnieren nach dem Verbinden: naechster Durchlauf versucht es wieder
+    return;
+  }
+  memcpy(s_in_subbed, want, sizeof(s_in_subbed));
+}
+
+void cerbo_out_listen(const char *topic) {
+  if (!s_mtx) return;
+  if (!topic) topic = "";
+  size_t tl = strlen(topic);
+  if (tl >= sizeof(s_in_want)) return;
+  InMsg *fr = nullptr;
+  {
+    Lock l;
+    if (!strcmp(s_in_want, topic)) return;
+    memcpy(s_in_want, topic, tl + 1);
+    in_clear();   // Befehle fuer das alte Topic gelten nicht mehr
+    if (tl && !s_inq) {
+      s_inq = (InMsg *)heap_caps_malloc_prefer(sizeof(InMsg) * IN_SLOTS, 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_DEFAULT);
+      if (!s_inq) s_in_want[0] = 0;   // kein Speicher: nicht zuhoeren
+    } else if (!tl && s_inq) {
+      fr = s_inq;
+      s_inq = nullptr;
+    }
+  }
+  if (fr) heap_caps_free(fr);
+}
+
+bool cerbo_out_cmd_take(char *buf, size_t cap, size_t &len, uint32_t &age_ms) {
+  if (!s_mtx || !s_inq_n || !buf || !cap) return false;
+  Lock l;
+  if (!s_inq || !s_inq_n) return false;
+  InMsg &m = s_inq[s_inq_head];
+  s_inq_head = (uint8_t)((s_inq_head + 1) % IN_SLOTS);
+  s_inq_n = s_inq_n - 1;
+  len = m.len < cap ? m.len : cap - 1;
+  memcpy(buf, m.d, len);
+  buf[len] = 0;
+  age_ms = millis() - m.ms;
+  return true;
+}
+
+void cerbo_out_cmd_info(CerboCmdInfo &o) {
+  o = CerboCmdInfo();
+  if (!s_mtx) return;
+  Lock l;
+  o.want = s_in_want;
+  o.queued = s_inq_n;
+  o.dropped = s_in_drop;
+  o.subscribed = s_connected && s_in_want[0] && !strcmp(s_in_want, s_in_subbed);   // s_in_subbed: nur lesend, kurzer Text
+}
 #endif
 
 static void cerbo_task(void *) {
@@ -899,6 +1028,7 @@ static void cerbo_task(void *) {
     }
 #if WITH_GXOUT
     out_pump();   // Panel-Werte an den Treiber soc-gx (eigene Topics, braucht keine Portal-ID)
+    in_pump();    // Befehle vom Treiber: soc/<host>/set abonnieren, solange gx_out zuhoert
 #endif
     if (have_portal && (s_full || !s_ka_ms || now - s_ka_ms >= KEEPALIVE_MS)) {
       s_ka_ms = now ? now : 1;

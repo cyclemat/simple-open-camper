@@ -108,6 +108,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Operation and device list](EN-Victron)
   - [Victron via Bluetooth](EN-Victron-Bluetooth)
   - [Cerbo GX](EN-Victron-Cerbo-GX)
+  - [Send to Victron GX](EN-Victron-Send-to-GX)
   - [GX Display Emulation](EN-GX-Display-Emulation)
   - [Victron Edition (own firmware)](EN-Victron-Display)
 - **[Votronic](EN-Votronic)**

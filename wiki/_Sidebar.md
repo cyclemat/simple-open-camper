@@ -73,6 +73,7 @@
   - [Bedienung und Geräteliste](Victron)
   - [Victron per Bluetooth](Victron-Bluetooth)
   - [Cerbo GX](Victron-Cerbo-GX)
+  - [An Victron GX senden](Victron-An-GX-senden)
   - [GX Display Emulation](GX-Display-Emulation)
   - [Victron Edition (eigene Firmware)](Victron-Display)
 - **[Votronic](Votronic)**

@@ -18,6 +18,8 @@
   „Manuell“ gewählt ist), **Tanks** (Füllstand, Inhalt in Litern), **Temperatursensoren** (auch Luftfeuchte, z. B.
   Ruuvi) und **Digitaleingänge** (Tür, Bilge, Alarm, Generator). Sie erscheinen im Editor wie die Anschlüsse eines
   Satelliten namens **„GX“** und lassen sich aufs Panel ziehen.
+- **Umgekehrt:** Tanks, Temperaturen, Akkus, Schalter, Heizungen, Melder und die GPS-Position des Panels am GX anzeigen (und auf Wunsch
+  vom GX bedienen) – [An Victron GX senden](Victron-An-GX-senden) *(Beta)*.
 
 ---
 

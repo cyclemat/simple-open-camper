@@ -121,4 +121,16 @@ enum CerboOut : uint8_t { CERBO_OUT_CAT = 0, CERBO_OUT_HB = 1, CERBO_OUT_ST = 2 
 bool cerbo_out_put(CerboOut what, const char *topic, const char *data, size_t len);
 bool cerbo_out_idle();          // alles an den MQTT-Client uebergeben (nichts wartet mehr)
 bool cerbo_out_take_fresh();    // einmal true nach jedem (Wieder-)Verbinden: Katalog und alle Werte neu senden
+// Befehle vom Treiber (soc/<host>/set): topic abonnieren, solange gx_out zuhoert ("" = abbestellen, Warteschlange
+// freigeben). Der MQTT-Task legt nur ab (retained, gestueckelte und zu lange Nachrichten verwirft er); gx_out holt
+// sie in loop() mit cerbo_out_cmd_take ab (aelteste zuerst, age_ms = Alter seit dem Empfang).
+void cerbo_out_listen(const char *topic);
+bool cerbo_out_cmd_take(char *buf, size_t cap, size_t &len, uint32_t &age_ms);
+struct CerboCmdInfo {
+  std::string want;          // gewuenschtes Topic ("" = hoert nicht zu)
+  bool subscribed = false;   // beim GX abonniert
+  uint8_t queued = 0;        // wartende Befehle
+  uint32_t dropped = 0;      // verworfen (retained, zu lang, Warteschlange voll)
+};
+void cerbo_out_cmd_info(CerboCmdInfo &o);
 #endif

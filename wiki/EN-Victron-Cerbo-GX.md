@@ -18,6 +18,8 @@
   set to "Manual"), **tanks** (level, content in litres), **temperature sensors** (also humidity, e.g. Ruuvi) and
   **digital inputs** (door, bilge, alarm, generator). They appear in the editor like the ports of a satellite named
   **"GX"** and can be dragged onto the panel.
+- **The other way round:** show the panel's tanks, temperatures, batteries, switches, heaters, sensors and GPS position
+  on the GX (and optionally control them from the GX) – [Send to Victron GX](EN-Victron-Send-to-GX) *(beta)*.
 
 ---
 

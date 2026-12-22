@@ -6,14 +6,37 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.56 – in Arbeit
 
 **Neu**
-- **Panel-Werte an den Victron GX senden** *(Beta, nicht an echter Hardware getestet)*: Einstellungen → Victron → Karte
+- **Panel-Werte an den Victron GX senden** *(Beta – noch nicht alles getestet: bisher nur mit Simulator am Cerbo, noch
+  nicht mit echtem Panel)*: Einstellungen → Victron → Karte
   „An Victron GX senden“. Ausgewählte Tanks und Gasflaschen, Temperaturen (auf Wunsch mit Luftfeuchte) und Akkus des
   Panels erscheinen am GX-Display, in der Remote Console und in VRM als eigene Geräte. Nur Anzeige: Das Panel schickt nie
   Ladegrenzen oder Steuerwerte, ein Panel-Akku wird nie BMS für DVCC. Ab Werk aus; braucht den Treiber „soc-gx“ auf dem
   GX. Werte, die vom GX oder von Victron stammen, lassen sich nicht auswählen, und das Panel liest die eigenen Geräte
   nicht vom GX zurück (kein Kreislauf). Beim Ausschalten meldet sich das Panel am GX ab. Serieller Befehl `gxout`.
   Akkus legt der Treiber nur an, wenn am GX der Batteriemonitor fest gewählt ist (nicht „Automatisch“) – so wird ein
-  Panel-Akku nie Batteriemonitor des GX.
+  Panel-Akku nie Batteriemonitor des GX. Tanks, Temperaturen und Akkus gehen auch mit der normalen Venus-OS-Version
+  (getestet mit v3.72).
+- **Schalter, Heizungen und Melder am Victron GX** *(Beta, nicht an echter Hardware getestet)*: In derselben Karte lassen
+  sich jetzt auch Lichter und Schalter (Zigbee, Shelly, WLED, virtuelle Schalter, Satelliten …), Heizungen (Truma,
+  Alde, iNet X, Dieselheizung per Bluetooth …) sowie Tür-/Fensterkontakte, Wasser- und Bewegungsmelder auswählen. Am
+  GX erscheinen sie als Schalterkarten bzw. als Eingänge (nur Anzeige), auf Wunsch nach Karten gruppiert. **Das geht
+  zurzeit nur mit Venus OS v3.90-beta21 oder neuer** (am GX Update-Kanal „Beta“); unter v3.72 fehlen sie. Eine Heizung belegt je Bedienelement (Temperatur, Modus,
+  Lüfter, Boiler, Energie) einen der 32 Plätze, bis zu 6; der Editor zählt mit.
+  **Bedienung vom GX** nur mit eigenem Schalter „Bedienung vom GX erlauben“ (ab Werk aus, mit Rückfrage, wie „Auch in
+  VRM zeigen“ nicht in der Sicherung): Dann lassen sich die Karten am GX-Display und in der Remote Console schalten; das
+  Panel prüft jeden Befehl selbst (Alter, Auswahl, Katalog-Revision, Sperren) und führt ihn wie ein Antippen aus. Eine
+  eben frei gewordene Gerätenummer wird nicht gleich neu vergeben. Schalter, die am Panel eine Rückfrage oder einen
+  Code brauchen (z. B. Alarmanlage, Lader/Wechselrichter), und Einträge mit „Am GX nur anzeigen“ bleiben am GX gesperrt.
+  In VRM erscheinen die Schalter nur mit dem zusätzlichen Schalter „Auch in VRM zeigen“. Braucht den Treiber soc-gx ab
+  v0.5. Serieller Befehl `gxout` zeigt die Befehle vom GX, `gxout set {…}` spielt einen zum Test ein.
+- **GPS-Position an den Victron GX** *(Beta, nicht an echter Hardware getestet)*: In derselben Karte lässt sich die
+  GPS-Position des Panels (GPS-Modul am Kabel, Meshtastic oder Handy) auswählen – höchstens eine je Panel, nur Anzeige.
+  Am GX erscheint ein GPS-Gerät mit Position, Geschwindigkeit, Kurs, Höhe und Satelliten; ist der GX mit VRM verbunden,
+  geht die Position auch dorthin (Karte, Verlauf, Geofence). Gesendet wird die Position, solange sie am Panel gilt
+  (GPS-Modul höchstens 10 s alt, Meshtastic bis 15 min, Handy bis 24 h nach der letzten Meldung), sonst „kein Fix“;
+  Geschwindigkeit und Kurs nur von einer höchstens 90 s alten Position. Im Stand höchstens alle 5 s. Eine GPS-Maus
+  am GX hat Vorrang. Positionen vom GX oder vom NMEA 2000 gehen nie zurück an den GX. Geht auch mit der normalen Venus-OS-Version; braucht den Treiber soc-gx ab v0.5.
+  Wiki: Node-RED-Hinweise (ungetestet) und Simulator zum Testen ohne Panel.
 
 **Verbessert**
 - **Mehr freier Arbeitsspeicher auf den ESP32-S3-Panels** (gemessen am Waveshare 7B: nach dem Start 65 statt 41 KB frei,

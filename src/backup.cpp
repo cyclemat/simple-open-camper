@@ -18,8 +18,10 @@
 #include "splash.h"
 
 static const char *BK_DIR = SD_DIR "/backup";
-// Alles, was das Panel per Preferences ablegt (settings.cpp, truma.cpp, victron.cpp, mopeka.cpp, shelly.cpp, cerbo.cpp)
-static const char *NVS_SPACES[] = {"panel", "truma", "victron", "mopeka", "shelly", "cerbo"};
+// Alles, was das Panel per Preferences ablegt (settings.cpp, truma.cpp, victron.cpp, mopeka.cpp, shelly.cpp, cerbo.cpp,
+// gx_out.cpp). Nicht dabei: "gxctl" (Bedienung vom GX, auch in VRM, Anmeldung am GX) – ein Wiederherstellen darf
+// Bedienung/VRM nie still einschalten und keinen retained Katalog am GX vergessen.
+static const char *NVS_SPACES[] = {"panel", "truma", "victron", "mopeka", "shelly", "cerbo", "gxout"};
 // Dateien im Flash, die zur Sicherung gehoeren
 static const char *LFS_FILES[] = {"layout.json", "saver_logo.bin", "saver_logo.png"};
 

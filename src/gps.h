@@ -55,7 +55,9 @@ struct GpsInfo {
   std::string systems;         // "GPS + GLONASS"
   std::string module;          // "u-blox 6 (NEO-6M)" – nur mit TX-Leitung, sonst ""
   uint32_t baud = 0;           // erkannte Geschwindigkeit
-  int32_t age_s = -1;          // Alter der letzten Position
+  int32_t age_s = -1;          // Zeit seit der letzten Uebernahme (Meshtastic/Handy: jede Sekunde neu, also ~0)
+  int32_t src_age_s = -1;      // echtes Alter der Position an der Quelle (Modul wie age_s, Meshtastic: seit dem Paket,
+                               // Handy: seit dem Eingang); -1 = keine
   bool moving = false;
   bool armed = false;
   double alat = NAN, alon = NAN;   // Abstellort

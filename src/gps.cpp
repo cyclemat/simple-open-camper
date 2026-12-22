@@ -62,6 +62,9 @@ enum : uint8_t { SYS_GPS = 1, SYS_GLO = 2, SYS_GAL = 4, SYS_BDS = 8, SYS_QZS = 1
 
 struct St {
   uint32_t data_ms = 0, fix_ms = 0, time_ms = 0;
+  // Zeitpunkt der Position an der Quelle: Modul = fix_ms; Meshtastic = Empfang des Pakets, Handy = Eingang des
+  // Standorts (fix_ms wird dort jede Sekunde mit der alten Position erneuert und sagt nichts ueber ihr Alter)
+  uint32_t src_ms = 0;
   bool fix = false;
   double lat = NAN, lon = NAN;
   float alt = NAN, kmh = NAN, course = NAN, hdop = NAN;
@@ -173,6 +176,7 @@ void fix_update(double la, double lo, float kmh, float crs, uint32_t now) {
   bool moved = !s.fix || fabs(la - s.lat) > 1e-5 || fabs(lo - s.lon) > 1e-5;
   s.fix = true;
   s.fix_ms = now;
+  s.src_ms = now;   // Meshtastic/Handy setzen danach die echte Empfangszeit
   s.lat = la;
   s.lon = lo;
   s.kmh = kmh;
@@ -243,6 +247,7 @@ void on_gga(char **f, int n) {
     s.lon = nmea_deg(f[4], f[5]);
     s.fix = !isnan(s.lat) && !isnan(s.lon);
     s.fix_ms = millis();
+    s.src_ms = s.fix_ms;
   }
 }
 
@@ -678,6 +683,7 @@ void mesh_feed(uint32_t now) {
     } else {
       s.data_ms = now;
       fix_update(p.lat, p.lon, p.kmh, p.course, now);   // jede Sekunde: haelt die Position frisch, Faehrt-Logik laeuft weiter
+      s.src_ms = p.ms;   // echtes Alter: Empfang des Pakets
       if (p.ms != s_mesh_ms) {
         s_mesh_ms = p.ms;
         s.alt = p.alt;
@@ -719,6 +725,7 @@ void phone_feed(uint32_t now) {
     } else {
       s.data_ms = now;
       fix_update(s_ph.lat, s_ph.lon, NAN, NAN, now);   // keine Geschwindigkeit: Faehrt bleibt aus
+      s.src_ms = s_ph.ms;   // echtes Alter: Eingang des Standorts
       s.alt = s_ph.alt;
       std::string a = age < 120000    ? std::to_string(age / 1000) + " s"
                       : age < 7200000 ? std::to_string(age / 60000) + " min"
@@ -859,6 +866,7 @@ GpsInfo gps_info() {
   if (!s.gal_note.empty()) i.module += (i.module.empty() ? "" : " – ") + s.gal_note;
   i.baud = s.baud;
   i.age_s = s.fix_ms ? (int32_t)((now - s.fix_ms) / 1000) : -1;
+  i.src_age_s = s.src_ms ? (int32_t)((now - s.src_ms) / 1000) : -1;
   i.moving = s.moving;
   i.armed = s_armed;
   i.alat = s_alat;

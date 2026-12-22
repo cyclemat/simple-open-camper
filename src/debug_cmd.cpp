@@ -624,8 +624,10 @@ static void run(const char *cmd) {
     mqtt_user_debug();
 #endif
 #if WITH_GXOUT
-  } else if (!strcmp(cmd, "gxout")) {
-    gx_out_debug();
+  } else if (!strncmp(cmd, "gxout", 5) && (!cmd[5] || cmd[5] == ' ')) {   // "gxout set {json}": Befehl wie vom GX (Test)
+    const char *a = cmd + 5;
+    while (*a == ' ') a++;
+    gx_out_debug(a);
 #endif
 #if WITH_NBUS
   } else if (!strncmp(cmd, "masscombi", 9)) {   // Mastervolt Mass Combi (QRS232): Zustand, letzte Rohantworten; "masscombi mithoeren"
@@ -890,7 +892,7 @@ static void run(const char *cmd) {
                HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");
-    if (WITH_GXOUT) log_printf("Panel-Werte an den Victron GX (Beta): gxout (Zustand und gesendete Werte)\n");
+    if (WITH_GXOUT) log_printf("Panel-Werte an den Victron GX (Beta): gxout (Zustand, gesendete Werte, Befehle vom GX); gxout set {\"id\":\"s1\",\"s\":1} (Befehl testen)\n");
 #if WITH_BTMOD_UPDATE
     log_printf("BT-Modul-Firmware: btmodupd (aus dem Internet), btmodupd sd (aus /sd/btmod.bin)\n");
 #endif

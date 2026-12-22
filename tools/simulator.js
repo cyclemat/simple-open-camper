@@ -15,7 +15,19 @@ window.SIM_setup = function () {
   const N = (de, en) => EN ? en : de;
   S.info = Object.assign({}, S.info, {fw: SIM_VERSION, lang: LANG, time_valid: true,
     feat: {gxov: true, heatpage: true, levelpage: true, ebpage: true, wxpage: true, weather: true, alpage: true, alarm: true,
-      planpage: true, gps: true, rules: true, mqttuser: true}});
+      planpage: true, gps: true, rules: true, mqttuser: true, gxout: true}});
+  // Werte an den Victron GX (Einstellungen -> Victron): Beispiel-Auswahl kommt aus loadDemo (Tanks, Schalter, Heizung,
+  // Melder, GPS); auf Englisch Namen und Werte uebersetzen (Sperrgruende liefert die Firmware schon uebersetzt)
+  if (EN && S.demoGxOut) {
+    const tx = {'Gasflasche': 'Gas bottle', 'Frischwasser': 'Fresh water', 'Innen': 'Inside', 'Bordakku': 'House battery',
+      'Wasserpumpe': 'Water pump', '12-V-Verbraucher': '12 V loads', 'Licht Küche': 'Kitchen light', 'Alarm Abwesend': 'Alarm away',
+      'Heizung': 'Heater', 'Tür Kontakt': 'Door contact', 'Tür Kontakt Akku schwach': 'Door contact battery low',
+      'Wassermelder Bad': 'Water sensor bathroom', 'Innen Feuchte': 'Inside humidity', 'Sensoren': 'Sensors', 'Alarmanlage': 'Alarm system',
+      'An': 'On', 'Aus': 'Off', 'zu': 'closed', 'Nein': 'No', 'An  ·  21,0 °C': 'On  ·  21.0 °C',
+      'Am Panel nur mit Rückfrage': 'Needs a confirmation on the panel', 'Alarmanlage – nur am Panel': 'Alarm system – panel only',
+      'GPS-Position': 'GPS position', 'GPS des Panels': 'Panel GPS', '51,12345° / 10,45678°': '51.12345° / 10.45678°'};
+    for (const c of S.demoGxOut.cands.concat(S.demoGxOut.hums)) for (const f of ['name', 'src', 'val', 'why']) if (tx[c[f]]) c[f] = tx[c[f]];
+  }
 
   const list = S.devices.slice();
   const add = d => { d.ieee = d.ieee || d.key; d.online = d.online !== false; list.push(d); return d.key; };
