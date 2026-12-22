@@ -1,30 +1,30 @@
-## Zigbee-Treiberliste (zigbee-herdsman-converters 26.144.0)
+## Zigbee-Treiberliste (zigbee-herdsman-converters 26.145.0)
 
 | | |
 |---|---|
-| Geraetedefinitionen | 4782 |
-| Kennungen (Modell/Hersteller) | 7689 |
-| davon Tuya | 828 |
-| Tuya-Datenpunkte erkannt | 4688 von 6709 |
+| Geraetedefinitionen | 4789 |
+| Kennungen (Modell/Hersteller) | 7700 |
+| davon Tuya | 830 |
+| Tuya-Datenpunkte erkannt | 4706 von 6762 |
 | Werte zur Laufzeit erzeugt (Liste unvollstaendig) | 275 |
 | ohne Kennung uebersprungen | 4 |
-| Groesse | 1634 KB von 1984 KB (82.4 %) |
-| davon Definitionen / gemeinsame Bloecke / Index / Texte | 131 KB / 1055 KB (4351 Bloecke) / 90 KB / 358 KB |
+| Groesse | 1643 KB von 1984 KB (82.8 %) |
+| davon Definitionen / gemeinsame Bloecke / Index / Texte | 131 KB / 1063 KB (4367 Bloecke) / 90 KB / 359 KB |
 
 ### Haeufigste Umrechner (fz) – Reihenfolge fuer den Code im Modul
 
 | Umrechner | Geraete |
 |---|---|
-| `fz.on_off` | 2570 |
-| `fz.brightness` | 1716 |
-| `fz.level_config` | 1711 |
-| `fz.power_on_behavior` | 1662 |
-| `fz.color_colortemp` | 1189 |
-| `m:manuSpecificTuya:commandMcuSyncTime/commandMcuGatewayConnectionStatus/commandDataResponse/commandDataReport/commandDataReportAlt/commandActiveStatusReport/commandActiveStatusReportAlt` | 749 |
-| `tuya.fz.mcu_version` | 749 |
+| `fz.on_off` | 2572 |
+| `fz.brightness` | 1717 |
+| `fz.level_config` | 1712 |
+| `fz.power_on_behavior` | 1663 |
+| `fz.color_colortemp` | 1190 |
+| `m:manuSpecificTuya:commandMcuSyncTime/commandMcuGatewayConnectionStatus/commandDataResponse/commandDataReport/commandDataReportAlt/commandActiveStatusReport/commandActiveStatusReportAlt` | 751 |
+| `tuya.fz.mcu_version` | 751 |
 | `m:manuSpecificPhilips2:attributeReport/readResponse` | 588 |
-| `tuya.fz.datapoints` | 551 |
-| `m:genPowerCfg:attributeReport/readResponse` | 545 |
+| `tuya.fz.datapoints` | 552 |
+| `m:genPowerCfg:attributeReport/readResponse` | 548 |
 | `fz.battery` | 482 |
 | `fz.metering` | 309 |
 | `m:msTemperatureMeasurement:attributeReport/readResponse` | 259 |
@@ -37,8 +37,8 @@
 | `fz.command_step` | 139 |
 | `m:genOnOff:attributeReport/readResponse` | 135 |
 | `m:msIlluminanceMeasurement:attributeReport/readResponse` | 133 |
+| `m:genOnOff:commandOn/commandOff/commandOffWithEffect/commandToggle` | 132 |
 | `fz.command_on` | 130 |
-| `m:genOnOff:commandOn/commandOff/commandOffWithEffect/commandToggle` | 129 |
 | `fz.command_off` | 128 |
 | `lumi.fz.lumi_specific` | 123 |
 | `fz.thermostat` | 120 |
@@ -55,8 +55,8 @@
 | `m:genLevelCtrl:attributeReport/readResponse` | 63 |
 | `m:hvacUserInterfaceCfg:attributeReport/readResponse` | 61 |
 | `m:msOccupancySensing:attributeReport/readResponse` | 60 |
+| `m:manuSpecificLumi:attributeReport/readResponse` | 60 |
 | `fz.command_move_to_color` | 59 |
-| `m:manuSpecificLumi:attributeReport/readResponse` | 59 |
 | `fz.ias_occupancy_alarm_1` | 58 |
 | `m:genAnalogInput:attributeReport/readResponse` | 54 |
 | `fz.command_step_color_temperature` | 52 |
