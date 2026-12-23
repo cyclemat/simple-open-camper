@@ -35,6 +35,12 @@ bool h2_update_start(int source, std::string &err);   // source: 0 Internet, 1 S
 bool h2_update_force_sd(std::string &err);             // TEST: beide SD-Abbilder erzwungen senden (ohne Versionscheck)
 void h2_update_info_json(std::string &out);
 int h2_update_state();
+// Laeuft das H2 als BT-Modul (Bluetooth-Programm), spricht es kein JSON – der Updater geht dann nicht. Darum: Merker
+// setzen und das Panel neu starten. Im Einmal-Start bleibt das BT-Modul aus, Zigbee direkt laeuft (schaltet das H2 per
+// HCI "SOCZ" auf Zigbee), beide Programme werden aktualisiert, danach startet das Panel normal (H2 wieder als BT).
+// source: 0 Internet, 1 SD-Karte (beide Dateien, ohne Versionsvergleich).
+bool h2_update_request_once(int source, std::string &err);
+int h2_update_once();   // dieser Start ist der Einmal-Start: 0 nein, 1 Internet, 2 SD (Merker beim ersten Aufruf geloescht)
 
 #else   // Platzhalter, wenn nicht gebaut
 struct H2UpdInfo {
@@ -55,4 +61,9 @@ inline bool h2_update_force_sd(std::string &err) {
 }
 inline void h2_update_info_json(std::string &out) { out = "{\"state\":0,\"avail\":false}"; }
 inline int h2_update_state() { return 0; }
+inline bool h2_update_request_once(int, std::string &err) {
+  err = "Nicht verfügbar";
+  return false;
+}
+inline int h2_update_once() { return 0; }
 #endif

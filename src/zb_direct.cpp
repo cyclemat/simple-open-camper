@@ -20,6 +20,7 @@
 #include "mbedtls/md5.h"   // Pruefsumme des H2-Abbilds (zusaetzlich zur Bildpruefung im Modul)
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
 #include "btmod.h"
+#include "h2_update.h"   // Einmal-Start fuer das Funkmodul-Update (H2 lief als BT-Modul)
 #include "rules.h"
 #include "zb_link.h"
 
@@ -441,6 +442,10 @@ static void load_on() {
     p.end();
   }
   s_yield = btmod_hci_claims(ZBD_RX, ZBD_TX);
+  if (h2_update_once()) {   // Update-Start: BT-Modul bleibt aus, Zigbee direkt uebernimmt die Leitung (nur dieser Start)
+    s_on = true;
+    s_yield = false;
+  }
 }
 
 bool zbd_enabled() {
@@ -481,6 +486,15 @@ void zbd_begin() {
       uart_set_pin(ZBD_UART, ZBD_TX, ZBD_RX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE) != ESP_OK) {
     log_w("Zigbee: UART %d (TX %d, RX %d) laesst sich nicht einrichten", (int)ZBD_UART, ZBD_TX, ZBD_RX);
     return;
+  }
+  if (h2_update_once()) {
+    // H2 laeuft noch als Bluetooth-Funkteil: gleich "zurueck zu Zigbee" (HCI, 460800 Baud) statt erst nach 30 s
+    static const uint8_t to_zb[] = {0x01, 0xF0, 0xFF, 0x04, 'S', 'O', 'C', 'Z'};
+    uart_set_baudrate(ZBD_UART, 460800);
+    uart_write_bytes(ZBD_UART, to_zb, sizeof to_zb);
+    uart_wait_tx_done(ZBD_UART, pdMS_TO_TICKS(100));
+    uart_set_baudrate(ZBD_UART, ZB_LINK_BAUD);
+    uart_flush_input(ZBD_UART);
   }
   s_started = true;
   zbp_register();   // alle Werte als Punkte (Kacheln, Regeln, HA)

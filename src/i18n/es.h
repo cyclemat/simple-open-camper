@@ -3672,4 +3672,8 @@
     {"GPS des Panels", "GPS del panel"},  // gx_out.cpp GPS (0.2.56)
     {"GPS ist aus", "El GPS está apagado"},  // gx_out.cpp GPS (0.2.56)
     {"Höchstens eine GPS-Position je Panel.", "Como máximo una posición GPS por panel."},  // gx_out.cpp GPS (0.2.56)
+    {"Funkmodul H2, älter als 0.2.60", "Módulo de radio H2, anterior a 0.2.60"},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
+    {"Das H2-Funkmodul wird über den Funkmodul-Updater aktualisiert", "El módulo de radio H2 se actualiza con el actualizador del módulo de radio"},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
+    {"Das Panel startet neu und aktualisiert das Funkmodul (H2) – etwa 3 bis 5 Minuten.", "El panel se reinicia y actualiza el módulo de radio (H2): unos 3 a 5 minutos."},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
+    {"Funkmodul-Update: Suche nach neuer Firmware …", "Actualización del módulo de radio: buscando firmware nuevo …"},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
 // clang-format on

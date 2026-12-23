@@ -3424,7 +3424,9 @@ static void panel_upd_cb(lv_event_t *) {
 #if WITH_BTMOD_UPDATE
 static void btmod_upd_start(int src) {
   std::string err;
+  bool h2 = btmod_hci_is_h2();
   if (!btmod_update_start(src, err)) ui_toast(err.c_str());
+  else if (h2) ui_toast("Das Panel startet neu und aktualisiert das Funkmodul (H2) – etwa 3 bis 5 Minuten.");
   else ui_toast("BT-Modul-Update läuft – bitte warten (etwa eine Minute).");
 }
 static void btmod_upd_net_cb(lv_event_t *) {

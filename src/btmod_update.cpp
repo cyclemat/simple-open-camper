@@ -10,6 +10,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "app.h"
+#include "h2_update.h"   // H2-Funkmodul als BT-Modul: Update ueber den Einmal-Start des H2-Updaters
 #include "modem.h"
 #include "net.h"
 #include "sdcard.h"
@@ -193,6 +194,10 @@ bool btmod_update_start(int source, std::string &err) {
     err = "Das BT-Modul ist nicht als Funkteil aktiv";
     return false;
   }
+#if WITH_H2_UPDATE
+  // Funkteil ist das H2-Funkmodul: nicht der C3-Weg (0xFFE1 kennt es nicht), sondern Neustart in den H2-Updater
+  if (btmod_hci_is_h2()) return h2_update_request_once(source, err);
+#endif
   if (source == 1 && !fs_exists(BTMOD_FILE)) {
     err = "Keine Datei btmod.bin auf der SD-Karte";
     return false;

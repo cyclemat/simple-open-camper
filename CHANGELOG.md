@@ -5,6 +5,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.60 – in Arbeit
 
+**Behoben**
+- **H2-Funkmodul als BT-Modul: Update über das Panel** *(Beta, am Gerät noch nicht getestet)*: Lief das H2 als
+  Bluetooth-Funkteil, bot „Info“ nur den Knopf für das C3-BT-Modul an – der passt beim H2 nicht („Modul meldet sich
+  nicht im Updater“). Jetzt startet derselbe Knopf das Panel einmal in einen Update-Start: Bluetooth bleibt dabei aus,
+  das H2 wird auf Zigbee umgeschaltet, beide Programme des Moduls werden aktualisiert (nur was wirklich neuer ist) und
+  danach startet das Panel normal – das H2 läuft dann wieder als BT-Modul. Dauer etwa 3 bis 5 Minuten. Mit SD-Karte
+  („Aus SD-Datei“) braucht es `zigbee-modul-h2.bin` und `h2-bt-programm.bin`.
+- **H2-Funkmodul: Versionsanzeige**: Das Bluetooth-Programm des H2 beantwortet die Versionsabfrage jetzt selbst. Vorher
+  stand unter „Info“ beim H2 immer „älter als 0.2.43“. Wirkt, sobald das Modul das neue Bluetooth-Programm hat.
+
 **Verbessert**
 - **Swift/Sterling am Satelliten: Rohdaten in der Weboberfläche** *(Beta)*: Die Karte „Swift/Sterling-CAN“ zeigt unter
   „Rohdaten vom Bus“ die zuletzt empfangenen Bytes je Nachricht. Fehlt ein Wert (z. B. die Außentemperatur), sieht man

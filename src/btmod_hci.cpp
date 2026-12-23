@@ -520,9 +520,16 @@ bool btmod_hci_claims(int a, int b) {
 int btmod_hci_uart() { return s_on ? s_uart : -1; }
 bool btmod_hci_alive() { return s_on && s_last_ms && millis() - s_last_ms < 60000 && ble_hs_synced(); }
 uint32_t btmod_hci_packets() { return s_rx_pk; }
+// Funkteil ist das H2-Funkmodul (Bluetooth-Programm) auf dem Steckplatz von Zigbee direkt – nicht ein C3-Modul.
+// Ein C3 meldet "... satbt:esp32c3"; das H2 meldet "... h2bt:esp32h2" bzw. (vor 0.2.60) gar nichts.
+bool btmod_hci_is_h2() {
+  if (!s_on || s_rx != ZBD_RX || s_tx != ZBD_TX) return false;
+  return !(s_fw_st == 1 && strstr(s_fw, "esp32c3"));
+}
+
 std::string btmod_hci_fw() {
   if (s_fw_st == 1) return s_fw;
-  if (s_fw_st == 2) return tr("älter als 0.2.43");
+  if (s_fw_st == 2) return btmod_hci_is_h2() ? tr("Funkmodul H2, älter als 0.2.60") : tr("älter als 0.2.43");
   return "";
 }
 
@@ -545,6 +552,7 @@ std::string btmod_hci_status() {
 
 std::string btmod_hci_fw_update(const uint8_t *img, size_t size, void (*progress)(size_t, size_t)) {
   if (!s_on || s_uart < 0) return tr("BT-Modul ist nicht der Funkteil (eingeschaltet?)");
+  if (btmod_hci_is_h2()) return tr("Das H2-Funkmodul wird über den Funkmodul-Updater aktualisiert");
   if (!img || size < 1024) return tr("Kein gültiges Abbild");
   s_updating = true;   // HCI anhalten: rx_task beenden, Host-Befehle verwerfen – die Leitung gehoert dem Update
   hci_close();

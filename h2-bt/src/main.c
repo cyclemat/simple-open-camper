@@ -17,6 +17,8 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
 #include "esp_partition.h"
@@ -33,7 +35,6 @@
 #error "HCI muss ueber VHCI laufen (sdkconfig.defaults: CONFIG_BT_LE_HCI_INTERFACE_USE_RAM)"
 #endif
 
-#define SOC_H2BT_VERSION "1.1.0"
 // Kennung in der Firmware-Datei (wie bei den Satelliten): verhindert, dass sie versehentlich woanders aufgespielt wird
 __attribute__((used)) const char g_fw_tag[] = "SOC-FW-TAG:h2bt:esp32h2";
 
@@ -46,6 +47,7 @@ __attribute__((used)) const char g_fw_tag[] = "SOC-FW-TAG:h2bt:esp32h2";
 #define H4_ACL 0x02
 #define H4_EVT 0x04
 #define OP_SOC_ZIGBEE 0xFFF0   // OGF 0x3F (Hersteller), OCF 0x3F0
+#define OP_SOC_VERSION 0xFFE0  // Firmware-Version abfragen (wie beim C3-BT-Modul, src/btmod/btmod_main.cpp)
 
 #define ZBD_BAUD 115200   // Zigbee-Leitung (Panel src/zb_direct.cpp); das H2-Update laeuft darueber, nicht ueber HCI
 
@@ -73,6 +75,24 @@ static void to_zigbee(void) {
     vTaskDelay(pdMS_TO_TICKS(50));
     esp_restart();
   }
+}
+
+// Hersteller-Befehl 0xFFE0 vom Panel selbst beantworten (der Controller kennt ihn nicht und lehnt ab – dann zeigte das
+// Panel "aelter als 0.2.43"). Antwort wie beim C3-Modul: Command Complete, Status 0, Text "<Version> h2bt:esp32h2".
+static void fw_answer(void) {
+  uint8_t e[64];
+  const char *tag = g_fw_tag + strlen("SOC-FW-TAG:");
+  int l = snprintf((char *)e + 7, sizeof(e) - 7, "%s %s", esp_app_get_description()->version, tag);
+  if (l < 0) l = 0;
+  if (l > (int)sizeof(e) - 8) l = sizeof(e) - 8;
+  e[0] = H4_EVT;
+  e[1] = 0x0E;   // Command Complete
+  e[2] = (uint8_t)(4 + l);
+  e[3] = 1;      // Befehlsplaetze
+  e[4] = OP_SOC_VERSION & 0xFF;
+  e[5] = OP_SOC_VERSION >> 8;
+  e[6] = 0x00;   // Status ok
+  to_panel(e, 7 + l);
 }
 
 // Panel -> Controller: H4 zerlegen. Kaputte Bytes (z. B. JSON-Zeilen des Panels mit 115200 Baud, solange es noch
@@ -122,6 +142,8 @@ static void rx_task(void *arg) {
       to_panel(done, sizeof done);
       uart_wait_tx_done(HCI_UART, pdMS_TO_TICKS(50));
       to_zigbee();
+    } else if (buf[0] == H4_CMD && (buf[1] | (buf[2] << 8)) == OP_SOC_VERSION) {
+      fw_answer();
     } else if (!s_valid && !(buf[0] == H4_CMD && buf[1] == 0x03 && buf[2] == 0x0C)) {
       // vor dem ersten HCI-Reset des Hosts nichts durchreichen (Datenmuell sieht zufaellig wie ein Paket aus)
     } else if (buf[0] == H4_ACL && have - 5 > 251) {
@@ -306,6 +328,7 @@ void app_main(void) {
   // aufsetzen (wie beim C3-Modul)
   static const uint8_t hw_err[] = {H4_EVT, 0x10, 0x01, 0x00};
   to_panel(hw_err, sizeof hw_err);
-  ESP_LOGW(TAG, "SOC H2-BT %s: BLE-Controller laeuft, HCI ueber UART%d (TX %d, RX %d, %d Baud)", SOC_H2BT_VERSION,
+  ESP_LOGW(TAG, "SOC H2-BT %s: BLE-Controller laeuft, HCI ueber UART%d (TX %d, RX %d, %d Baud)",
+           esp_app_get_description()->version,
            HCI_UART, HCI_TX, HCI_RX, HCI_BAUD);
 }

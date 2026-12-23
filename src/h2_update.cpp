@@ -2,6 +2,7 @@
 #include "h2_update.h"
 #if WITH_H2_UPDATE
 #include <Arduino.h>
+#include <Preferences.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -345,7 +346,115 @@ static void upd_task(void *) {
   vTaskDelete(nullptr);
 }
 
+// ---------------------------------------------------------------- Einmal-Start (H2 lief als BT-Modul)
+static int8_t s_once = -1;   // -1 ungelesen, 0 normal, 1 Internet, 2 SD
+
+int h2_update_once() {
+  if (s_once < 0) {
+    s_once = 0;
+    Preferences p;
+    if (p.begin("h2once", false)) {
+      s_once = (int8_t)p.getUChar("m", 0);
+      if (s_once) p.remove("m");   // sofort loeschen: stuerzt dieser Start ab, kommt der naechste normal hoch
+      p.end();
+    }
+    if (s_once < 0 || s_once > 2) s_once = 0;
+    if (s_once) log_printf("H2-Update: Einmal-Start – BT-Modul bleibt aus, das Funkmodul wird aktualisiert\n");
+  }
+  return s_once;
+}
+
+static void restart_task(void *) {
+  vTaskDelay(pdMS_TO_TICKS(2500));   // Toast/Web-Antwort noch rausgehen lassen
+  esp_restart();
+}
+
+bool h2_update_request_once(int source, std::string &err) {
+  if (s_state == 1 || s_upd_run) {
+    err = "Das Update läuft schon";
+    return false;
+  }
+  if (source == 1) {
+    if (!fs_exists(H2_ZB_SD) || !fs_exists(H2_BT_SD)) {
+      err = "Beide Dateien müssen auf der SD liegen: zigbee-modul-h2.bin + h2-bt-programm.bin";
+      return false;
+    }
+  } else if (!(net_connected() || modem_online())) {
+    err = "Kein Internet – das Update kommt aus dem Netz";
+    return false;
+  }
+  Preferences p;
+  if (!p.begin("h2once", false) || !p.putUChar("m", source == 1 ? 2 : 1)) {
+    p.end();
+    err = "Merker ließ sich nicht speichern";
+    return false;
+  }
+  p.end();
+  log_printf("H2-Update: Panel startet neu, um das Funkmodul (laeuft als BT-Modul) zu aktualisieren\n");
+  if (xTaskCreate(restart_task, "h2rst", 2048, nullptr, 1, nullptr) != pdPASS) esp_restart();
+  return true;
+}
+
+// Ablauf im Einmal-Start: Modul abwarten (Zigbee direkt schickt "SOCZ" -> H2 startet als Zigbee), pruefen, nur
+// veraltete Programme schreiben, dann Neustart in den Normalbetrieb. Nach 15 min gibt es auf und startet trotzdem neu.
+static void once_tick() {
+  static uint8_t phase = 0;   // 0 warten, 1 Pruefung laeuft, 2 Update laeuft, 3 Neustart steht an
+  static uint8_t tries = 0;
+  static uint32_t t_next = 0, t_end = 0;
+  uint32_t now = millis();
+  auto finish = [&](const char *why) {
+    if (phase == 3) return;
+    phase = 3;
+    t_end = now;
+    log_printf("H2-Update: %s – Panel startet in 10 s neu\n", why);
+    app_toast("%s – das Panel startet gleich neu.", why);
+  };
+  if (phase < 3 && now > 15UL * 60 * 1000) finish("Funkmodul-Update: Zeit abgelaufen");
+  if (phase == 0) {
+    if (now < 15000 || (t_next && (int32_t)(now - t_next) < 0)) return;
+    if (!zbd_present() || zbd_info().fw.empty()) return;   // H2 meldet sich als Zigbee-Modul (nach SOCZ ~1 min)
+    std::string err;
+    if (s_once == 2) {   // SD: beide Dateien ohne Versionsvergleich
+      if (h2_update_force_sd(err)) phase = 2;
+      else finish(err.c_str());
+      return;
+    }
+    if (!(net_connected() || modem_online())) return;
+    s_chk_run = true;
+    s_last_chk = now;
+    if (xTaskCreatePinnedToCore(chk_task, "h2chk", 8192, nullptr, 1, nullptr, 0) != pdPASS) {
+      s_chk_run = false;
+      return;
+    }
+    phase = 1;
+    app_toast("Funkmodul-Update: Suche nach neuer Firmware …");
+  } else if (phase == 1) {
+    if (s_chk_run) return;
+    if (s_zb_avail || s_bt_avail) {
+      std::string err;
+      if (h2_update_start(0, err)) phase = 2;
+      else finish(err.c_str());
+    } else if (!s_zb_new.empty() || !s_bt_new.empty()) {
+      finish("Das Funkmodul ist aktuell");
+    } else if (++tries >= 3) {
+      finish("Funkmodul-Update: Versionsliste nicht erreichbar");
+    } else {
+      phase = 0;   // Pruefung gescheitert (Netz?) -> in 20 s nochmal
+      t_next = now + 20000;
+    }
+  } else if (phase == 2) {
+    if (s_upd_run) return;
+    finish(s_state == 2 ? "Funkmodul aktualisiert" : "Funkmodul-Update fehlgeschlagen");
+  } else if (now - t_end > 10000) {
+    esp_restart();   // Normalbetrieb: BT-Modul startet, kick_h2 schaltet das H2 zurueck auf Bluetooth
+  }
+}
+
 void h2_update_tick() {
+  if (s_once > 0) {
+    once_tick();
+    return;
+  }
   if (s_chk_run || s_upd_run) return;
   if (!(net_connected() || modem_online())) return;
   uint32_t now = millis();
