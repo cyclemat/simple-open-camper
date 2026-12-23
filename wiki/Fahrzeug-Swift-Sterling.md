@@ -1,9 +1,9 @@
 # 🚐 Swift / Sterling Wohnwagen (Sargent-CAN)
 
-**Einstellungen → RS485 / CAN → CAN-Bus** · Stand: *Beta, an keinem Wohnwagen getestet* · Anbindung: CAN-Bus
+**Einstellungen → RS485 / CAN → CAN-Bus** · Stand: *Beta – von einem Nutzer am Sargent EC480 getestet, Grundfunktionen laufen* · Anbindung: CAN-Bus
 (125 kbit/s) · seit 0.2.53
 
-Neuere **Swift**- und **Sterling**-Wohnwagen verbinden Bedienteil, Sargent-Netzteil (EC6xx), Alde-Heizung und
+Neuere **Swift**- und **Sterling**-Wohnwagen verbinden Bedienteil, Sargent-Netzteil (z. B. EC480, EC6xx), Alde-Heizung und
 Solarregler über einen CAN-Bus. Das Panel liest dort mit und zeigt die Werte in der Geräteliste unter **„Swift“** –
 und auf Wunsch alles zusammen als ganze Seite.
 

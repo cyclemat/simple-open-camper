@@ -1,6 +1,6 @@
 # Swift / Sterling Wohnwagen – CAN-Bus der Sargent-Elektrik
 
-Stand: *Beta, an keinem Wohnwagen getestet.* Umsetzung: `src/swiftcan.cpp`.
+Stand: *Beta – von einem Nutzer am Sargent EC480 getestet, Grundfunktionen laufen (2026-12-23).* Umsetzung: `src/swiftcan.cpp`.
 
 Quelle des Protokollwissens: das Projekt
 [holdestmade/swift-sterling-caravan-canbus-esphome](https://github.com/holdestmade/swift-sterling-caravan-canbus-esphome)
@@ -10,7 +10,7 @@ Nachrichten, kein Code; die Umsetzung im Panel ist eigenständig.
 ## Bus
 
 - 125 kbit/s, 11-Bit-Kennungen, 8 Datenbytes.
-- Teilnehmer: Bedienteil, Sargent-Netzteil (EC6xx), Alde-Heizung, Solarregler, Al-Ko ATC.
+- Teilnehmer: Bedienteil, Sargent-Netzteil (z. B. EC480, EC6xx), Alde-Heizung, Solarregler, Al-Ko ATC.
 - Der Bus ist bereits abgeschlossen – **keinen** weiteren 120-Ω-Widerstand setzen, parallel an CAN-H/CAN-L anschließen.
 
 ## Zustand (gelesen)

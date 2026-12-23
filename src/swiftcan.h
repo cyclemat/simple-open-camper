@@ -1,4 +1,5 @@
-// Swift / Sterling Wohnwagen (Sargent-Elektrik EC6xx mit Alde-Heizung) am CAN-Bus. BETA, an keinem Fahrzeug getestet.
+// Swift / Sterling Wohnwagen (Sargent-Elektrik EC480/EC6xx mit Alde-Heizung) am CAN-Bus. BETA, am Sargent EC480
+// von einem Nutzer getestet (Grundfunktionen laufen, 2026-12-23).
 // Eigene Umsetzung nach docs/protokolle/swift_sargent_can.md (Protokollwissen aus einem Projekt ohne Lizenz – kein
 // Code uebernommen). Laeuft ueber can.h (125 kbit/s, 11-Bit-Kennungen); ab Werk aus. Werte wie die Anschluesse eines
 // Satelliten "Swift" (pt_ext.h): Batterien, Stroeme, Temperaturen, Luftfeuchte, Warnungen, Heizungszustand, Lichter.

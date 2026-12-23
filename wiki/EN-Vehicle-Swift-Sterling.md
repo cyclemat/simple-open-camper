@@ -1,9 +1,9 @@
 # 🚐 Swift / Sterling caravans (Sargent CAN)
 
-**Settings → RS485 / CAN → CAN bus** · Status: *beta, not tested on any caravan* · Connection: CAN bus (125 kbit/s) ·
+**Settings → RS485 / CAN → CAN bus** · Status: *beta – tested by a user on a Sargent EC480, basic functions work* · Connection: CAN bus (125 kbit/s) ·
 since 0.2.53
 
-Recent **Swift** and **Sterling** caravans link the control panel, the Sargent power supply (EC6xx), the Alde heating
+Recent **Swift** and **Sterling** caravans link the control panel, the Sargent power supply (e.g. EC480, EC6xx), the Alde heating
 and the solar charger with a CAN bus. The panel listens on that bus and shows the values in the device list under
 **“Swift”** – and, if you like, all together as a full page.
 

@@ -1,5 +1,5 @@
 // Swift / Sterling Wohnwagen (Sargent EC6xx + Alde) am CAN-Bus – siehe swiftcan.h und
-// docs/protokolle/swift_sargent_can.md. BETA, an keinem Fahrzeug getestet.
+// docs/protokolle/swift_sargent_can.md. BETA, am Sargent EC480 von einem Nutzer getestet (Grundfunktionen).
 //
 // 125 kbit/s, 11-Bit-Kennungen, je 8 Byte:
 //   032  0 Pumpe, 1 gewaehlte Batterie (0 Aufbau, 1 Fahrzeug), 2 Innenlicht, 3 Vorzeltlicht, 5 Motor laeuft,
