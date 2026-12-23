@@ -1,6 +1,6 @@
 # Swift / Sterling Wohnwagen – CAN-Bus der Sargent-Elektrik
 
-Stand: *Beta – von einem Nutzer am Sargent EC480 getestet, Grundfunktionen laufen (2026-12-23).* Umsetzung: `src/swiftcan.cpp`.
+Stand: *Beta – von einem Nutzer am Sargent EC480 getestet (Satellit, 2026-12-23): Werte lesen läuft, Außentemperatur fehlt noch (Rohdaten offen), Lichter schalten ungetestet.* Umsetzung: `src/swiftcan.cpp`.
 
 Quelle des Protokollwissens: das Projekt
 [holdestmade/swift-sterling-caravan-canbus-esphome](https://github.com/holdestmade/swift-sterling-caravan-canbus-esphome)

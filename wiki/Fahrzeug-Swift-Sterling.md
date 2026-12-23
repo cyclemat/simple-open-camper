@@ -1,6 +1,6 @@
 # 🚐 Swift / Sterling Wohnwagen (Sargent-CAN)
 
-**Einstellungen → RS485 / CAN → CAN-Bus** · Stand: *Beta – von einem Nutzer am Sargent EC480 getestet, Grundfunktionen laufen* · Anbindung: CAN-Bus
+**Einstellungen → RS485 / CAN → CAN-Bus** · Stand: *Beta – von einem Nutzer am Sargent EC480 getestet (am Satelliten): Werte lesen läuft, Lichter schalten noch ungetestet* · Anbindung: CAN-Bus
 (125 kbit/s) · seit 0.2.53
 
 Neuere **Swift**- und **Sterling**-Wohnwagen verbinden Bedienteil, Sargent-Netzteil (z. B. EC480, EC6xx), Alde-Heizung und
@@ -60,6 +60,14 @@ RJ45-/Molex-Adapter ein – dann können die Farben abweichen:
    dabei aus (je Bus nur ein Protokoll).
 3. Unter dem Schalter steht, wie viele der acht Nachrichtenarten gerade ankommen.
 
+## Am Satelliten (ab 0.2.59)
+
+Jeder Satellit mit CAN (ESP32, C3, C6) kann den Swift/Sterling-Bus ebenso lesen und gibt die Werte als eigene
+Punkte ans Panel weiter – dort wie jeder Satelliten-Punkt für Kacheln, Regeln und die Alarmanlage. Einrichten in der
+Weboberfläche des Satelliten, Karte **„Swift/Sterling-CAN“**: RX/TX des Transceivers eintragen, einschalten,
+speichern. **„Lichter schalten und dimmen erlauben“** (ab Werk aus) gibt das Schalten frei; dann sendet der Satellit.
+Der CAN-Bus des Satelliten gehört dann Swift/Sterling – Fahrzeug-CAN geht dabei aus.
+
 ## Lichter schalten
 
 Ab Werk liest das Panel **nur mit** und sendet nichts. Erst mit **„Lichter schalten und dimmen (Panel sendet)“**
@@ -75,6 +83,9 @@ Die **Heizung** lässt sich in dieser Fassung nicht stellen.
 ## Fehlersuche
 
 - Nichts kommt an: CAN-H/CAN-L vertauscht, Bitrate (125 kbit/s), Pins. Serieller Befehl `can` zeigt den Bus.
-- Serieller Befehl **`swift`** zeigt die letzten Rohdaten je Nachricht – bitte bei Rückmeldungen mitschicken.
+- Serieller Befehl **`swift`** zeigt die letzten Rohdaten je Nachricht – bitte bei Rückmeldungen mitschicken. Am
+  Satelliten stehen sie in der Karte unter **„Rohdaten vom Bus“** (ab 0.2.60).
+- Ein Wert fehlt (z. B. Außentemperatur): Die Temperaturen kommen in `083` (außen Bytes 3–4, innen 5–6, gezählt ab 1,
+  ×0,1 Kelvin). Steht dort `00 00`, meldet der Wohnwagen keinen Fühler – dann blendet S.O.C. den Wert aus.
 
 Hintergrund und Byte-Belegung: `docs/protokolle/swift_sargent_can.md` im Repository.

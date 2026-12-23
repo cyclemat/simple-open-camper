@@ -328,6 +328,27 @@ bool swiftcan_sat_switch(uint8_t idx, uint8_t val) {
 }
 #endif
 
+// Rohdaten je Nachrichtenart als Textzeilen (Weboberflaeche, Fehlersuche: welche Bytes sendet der Wohnwagen?)
+std::vector<std::string> swiftcan_raw() {
+  std::vector<std::string> r;
+  Lock l;
+  char b[96];
+  for (int i = 0; i < F_N; i++) {
+    if (!s_ms[i]) {
+      snprintf(b, sizeof b, "%03X: noch nicht empfangen", F_ID[i]);
+    } else {
+      unsigned long age = (unsigned long)((millis() - s_ms[i]) / 1000);
+      const uint8_t *d = s_d[i];
+      if (i == F04E) snprintf(b, sizeof b, "04E: Modulspannung %.1f V, vor %lu s", s_pv_v, age);
+      else
+        snprintf(b, sizeof b, "%03X: %02X %02X %02X %02X %02X %02X %02X %02X, vor %lu s", F_ID[i], d[0], d[1], d[2], d[3],
+                 d[4], d[5], d[6], d[7], age);
+    }
+    r.push_back(b);
+  }
+  return r;
+}
+
 void swiftcan_debug() {
   Lock l;
   log_printf("Swift/Sterling-CAN: %s, Lichter schalten %s\n", s_cfg.on ? "an" : "aus", s_cfg.tx ? "erlaubt" : "nein");

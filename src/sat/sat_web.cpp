@@ -230,6 +230,10 @@ static void sw_json(JsonObject o) {
     x["on"] = p.on;
     if (p.kind != SP_SWITCH && p.kind != SP_INPUT && p.ok) x["v"] = p.value;
   }
+  if (c.on) {   // Rohdaten je Nachricht (Fehlersuche: fehlt ein Wert, sieht man hier, was der Wohnwagen sendet)
+    JsonArray ra = o["raw"].to<JsonArray>();
+    for (auto &s : swiftcan_raw()) ra.add(s);
+  }
 }
 
 // POST: {"on","tx" (Lichter schalten erlauben),"rx","ctx" (CAN-Pins)}

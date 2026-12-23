@@ -840,7 +840,8 @@ static const char SAT_PAGE_SW_CARD[] PROGMEM = R"HTML(<div class="card" id="swCa
 <p class="hint">Zum Schalten muss diese Erlaubnis gesetzt sein – sonst wird nur mitgelesen. Innen-, Vorzelt- und Eingangslicht sowie die zwei Dimmer lassen sich dann über die Kacheln am Panel schalten.</p>
 <div class="row"><button class="p" id="bSwSave" style="flex:none">Speichern</button></div>
 <p class="hint" id="swStat"></p>
-<div id="swVals"></div></div>
+<div id="swVals"></div>
+<details class="hint"><summary>Rohdaten vom Bus (Fehlersuche)</summary><p>Fehlt ein Wert (z. B. Außentemperatur), zeigt diese Liste, was der Wohnwagen je Nachricht sendet – bitte bei Rückfragen mitschicken. Außen-/Innentemperatur stehen in 083, Bytes 3–4 bzw. 5–6 (gezählt ab 1).</p><pre id="swRaw" class="mono" style="white-space:pre-wrap;font-size:12px"></pre></details></div>
 )HTML";
 static const char SAT_PAGE_SW_JS[] PROGMEM = R"HTML(// ---------------- Swift/Sterling-CAN
 let swFilled=false;
@@ -848,7 +849,8 @@ function swVal(x){return !x.ok?'–':(x.k==6||x.k==5)?(x.on?'an':'aus'):num(x.v,
 function swRender(){const V=S.sw;if(!V)return;
  if(!swFilled){swFilled=true;$('#swOn').checked=V.on;$('#swRx').value=V.rx;$('#swTx').value=V.ctx;$('#swCtl').checked=V.tx}
  $('#swStat').textContent=!V.on?'Aus.':V.n+' Nachrichtenarten · Lichter schalten '+(V.tx?'erlaubt':'aus');
- $('#swVals').innerHTML=V.on&&V.pts&&V.pts.length?'<p class="hint">'+V.pts.map(x=>esc(x.n)+': <b>'+esc(swVal(x))+'</b>').join(' · ')+'</p>':''}
+ $('#swVals').innerHTML=V.on&&V.pts&&V.pts.length?'<p class="hint">'+V.pts.map(x=>esc(x.n)+': <b>'+esc(swVal(x))+'</b>').join(' · ')+'</p>':'';
+ $('#swRaw').textContent=V.on?(V.raw||[]).join('\n'):'Aus.'}
 {const r5=render;render=function(){r5();swRender()}}
 $('#bSwSave').onclick=()=>{const g=id=>{const v=$(id).value;return v===''?-1:+v};
  post('/api/swiftcan',{on:$('#swOn').checked,tx:$('#swCtl').checked,rx:g('#swRx'),ctx:g('#swTx')})

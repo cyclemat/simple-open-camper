@@ -8,6 +8,7 @@
 // "E-Block" (ui_ebpage.cpp).
 #pragma once
 #include <stdint.h>
+#include <string>
 #include <vector>
 #include "can.h"
 #include "sat_proto.h"
@@ -32,6 +33,7 @@ SwiftCfg swiftcan_cfg();
 void swiftcan_set_cfg(const SwiftCfg &c);
 int swiftcan_count();   // Zahl der Nachrichtenarten, die gerade empfangen werden
 void swiftcan_debug();  // serieller Befehl "swift"
+std::vector<std::string> swiftcan_raw();   // Rohdaten je Nachrichtenart als Textzeilen (Weboberflaeche)
 // Punkte fuer die Seite "E-Block" (ui_ebpage.cpp): wie in der Geraeteliste, Warnungen/Stoerungen nur solange aktiv
 std::vector<SatPoint> swiftcan_page_points();
 #if defined(PANEL_SATELLITE) && PANEL_SATELLITE
@@ -50,5 +52,6 @@ static inline SwiftCfg swiftcan_cfg() { return SwiftCfg(); }
 static inline void swiftcan_set_cfg(const SwiftCfg &) {}
 static inline int swiftcan_count() { return 0; }
 static inline void swiftcan_debug() {}
+static inline std::vector<std::string> swiftcan_raw() { return {}; }
 static inline std::vector<SatPoint> swiftcan_page_points() { return {}; }
 #endif

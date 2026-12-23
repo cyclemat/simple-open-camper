@@ -1,6 +1,6 @@
 # 🚐 Swift / Sterling caravans (Sargent CAN)
 
-**Settings → RS485 / CAN → CAN bus** · Status: *beta – tested by a user on a Sargent EC480, basic functions work* · Connection: CAN bus (125 kbit/s) ·
+**Settings → RS485 / CAN → CAN bus** · Status: *beta – tested by a user on a Sargent EC480 (on a satellite): reading values works, switching lights not yet tested* · Connection: CAN bus (125 kbit/s) ·
 since 0.2.53
 
 Recent **Swift** and **Sterling** caravans link the control panel, the Sargent power supply (e.g. EC480, EC6xx), the Alde heating
@@ -60,6 +60,14 @@ RJ45/Molex adapters, so colours may differ:
    (one protocol per bus).
 3. Below the switch you see how many of the eight message types are currently received.
 
+## On a satellite (from 0.2.59)
+
+Any satellite with CAN (ESP32, C3, C6) can read the Swift/Sterling bus as well and passes the values to the panel as
+its own points – usable there like any satellite point for tiles, rules and the alarm system. Set it up in the
+satellite's web interface, card **“Swift/Sterling CAN”**: enter the transceiver's RX/TX, switch on, save.
+**“Allow switching and dimming lights”** (off by default) enables switching; then the satellite transmits. The
+satellite's CAN bus then belongs to Swift/Sterling – vehicle CAN is switched off.
+
 ## Switching lights
 
 By default the panel **only listens** and transmits nothing. Only with **“Switch and dim lights (panel transmits)”**
@@ -75,6 +83,9 @@ The **heating** cannot be controlled in this version.
 ## Troubleshooting
 
 - Nothing arrives: CAN-H/CAN-L swapped, bit rate (125 kbit/s), pins. The serial command `can` shows the bus.
-- The serial command **`swift`** shows the last raw data per message – please include it in feedback.
+- The serial command **`swift`** shows the last raw data per message – please include it in feedback. On a satellite
+  they are shown in the card under **“Raw bus data”** (from 0.2.60).
+- A value is missing (e.g. outside temperature): the temperatures come in `083` (outside bytes 3–4, inside 5–6,
+  counted from 1, ×0.1 kelvin). If that reads `00 00`, the caravan reports no sensor – S.O.C. then hides the value.
 
 Background and byte layout: `docs/protokolle/swift_sargent_can.md` in the repository.

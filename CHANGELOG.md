@@ -3,6 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.60 – in Arbeit
+
+**Verbessert**
+- **Swift/Sterling am Satelliten: Rohdaten in der Weboberfläche** *(Beta)*: Die Karte „Swift/Sterling-CAN“ zeigt unter
+  „Rohdaten vom Bus“ die zuletzt empfangenen Bytes je Nachricht. Fehlt ein Wert (z. B. die Außentemperatur), sieht man
+  dort, was der Wohnwagen tatsächlich sendet. Am Panel gibt es dafür weiter den seriellen Befehl `swift`.
+- **Swift/Sterling von einem Nutzer getestet**: Am Sargent EC480 (am Satelliten) laufen die Werte; die Außentemperatur
+  fehlt dort noch (wird anhand der Rohdaten geklärt), Lichter schalten ist noch ungetestet.
+
 ## 0.2.59 – 2026-12-23
 
 **Neu**
