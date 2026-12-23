@@ -5,6 +5,10 @@
 In den Einstellungen das Protokoll einschalten, **„iNet X koppeln“** tippen und dann am Bedienteil
 **„Gerät hinzufügen“** öffnen (3 Minuten Zeit). Das iNet X merkt sich höchstens vier Geräte.
 
+**Dieselheizung am iNet X:** Das Panel zeigt als Energie zunächst „Gas“. Bei einer Diesel-Combi in der Weboberfläche unter
+**Gas/Heizung** beim iNet X **„Dieselheizung (zeigt „Diesel“ statt „Gas“)“** einschalten. Das ändert nur die Beschriftung,
+nicht die Steuerung. „Entkoken“ gibt es am iNet X nicht.
+
 **Alde am iNet X** *(seit 0.2.28, Beta, an keiner Alde getestet)*: Hängt statt der Truma-Combi eine **Alde Compact
 3020/3030** am iNet X, erkennt das Panel sie von selbst (Gerät 0x0404) und zeigt die Heizungskachel mit der Alde-Bedienung:
 Heizung ein/aus und Soll, Boiler an/Boost, **Gas an/aus** und **Elektro 1–3 kW** unabhängig, Außentemperatur. Geheizt

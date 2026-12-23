@@ -244,7 +244,7 @@ void ui_heat_decoke_tick() {
   bool changed = false;
   if (req == 1) {
     TrumaHeatInfo h;
-    if (!ui_heat_get(rkey, h) || !h.connected || !h.diesel) {
+    if (!ui_heat_get(rkey, h) || !h.connected || !truma_heat_can_decoke(h)) {
       ui_toast(tr("Entkoken nicht möglich – Heizung nicht erreichbar."));
     } else {
       if (h.has_el && h.energy_writable && h.energy != TE_GAS) energy_set(rkey, TE_GAS, 0);   // nur Diesel
@@ -627,7 +627,7 @@ static void build_controls(const TrumaHeatInfo &h) {
     }
   }
   // Entkoken (Combi D)
-  if (h.diesel) {
+  if (truma_heat_can_decoke(h)) {
     r = ctl_row(c, "Entkoken");
     int left = heat_decoke_left(h.key);
     if (left > 0) {

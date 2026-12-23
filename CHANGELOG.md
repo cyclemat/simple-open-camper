@@ -21,6 +21,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   erscheinen als Kachel „Klima“ – Ein/Aus, Modus, Soll 16–30 °C, Lüfter und Raumtemperatur; Schlafmodus, Licht und
   LED-Licht als eigene Schalter. Viele Geräte stammen von Gree und werden unter anderen Marken verkauft. Direkt im WLAN,
   ohne Cloud. Einrichten unter Gas/Heizung, ab Werk aus.
+- **Truma iNet X mit Dieselheizung** *(Beta)*: Neuer Schalter in der Weboberfläche unter Gas/Heizung, damit als Energie
+  „Diesel“ statt „Gas“ angezeigt wird. Ändert nur die Beschriftung.
 
 **Behoben**
 - **Shelly per Bluetooth: Schalten scheitert an der Kopplung** *(Beta, an keinem Shelly getestet; Victron-Beta #15)*:

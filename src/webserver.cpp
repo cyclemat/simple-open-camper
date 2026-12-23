@@ -484,7 +484,7 @@ static void heat_state(JsonObject st, const TrumaHeatInfo &h) {
     st["vent"] = h.vent_level;
   }
   st["diesel"] = h.diesel;
-  if (h.diesel) st["decoke"] = heat_decoke_left(h.key);   // Entkoken: Restsekunden, 0 = laeuft nicht
+  if (truma_heat_can_decoke(h)) st["decoke"] = heat_decoke_left(h.key);   // Entkoken: Restsekunden, 0 = laeuft nicht
   st["water_hot"] = h.water_hot;
   if (!isnan(h.outdoor)) st["outdoor"] = h.outdoor;
   if (!isnan(h.fluid)) st["fluid"] = h.fluid;
@@ -1754,6 +1754,7 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   x["enabled"] = inetx_enabled() && ble_proto_on(BLE_P_INETX);
   x["paired"] = inetx_paired();
   x["pairing"] = inetx_pairing();
+  x["diesel"] = inetx_diesel();
   if (inetx_enabled() && inetx_get(h)) heat_state(x["state"].to<JsonObject>(), h);
   if (WITH_FRESHJET) {   // Dometic FreshJet: Einrichten (an/aus, Geraet waehlen), Werte stehen bei der Klima-Kachel
     JsonObject fj = d["freshjet"].to<JsonObject>();
@@ -1956,6 +1957,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
       alde_set_electric(te == TE_GAS || te == TE_NONE ? 0 : p / 1000);
     } else if (!ib) inetx_set_energy(te, p);   // iNet Box: Energieart nicht bekannt
   }
+  if (src == "inetx" && d["diesel"].is<bool>()) inetx_set_diesel(d["diesel"].as<bool>());   // nur Beschriftung
   if (cp && (d["clock"] | false)) cpplus_sync_clock();
   // Zeitschaltung: {"src":"cpplus","timer":{"active":true,"start":420,"stop":480,"room":20,"mode":0,"water":"eco"}}
   if (cp && !d["timer"].isNull()) {
