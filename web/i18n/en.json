@@ -1,4 +1,6 @@
 {
+ "Dieselheizung (zeigt „Diesel“ statt „Gas“)": "Diesel heater (shows “Diesel” instead of “Gas”)",
+ "Ändert nur die Beschriftung, nicht die Steuerung der Heizung.": "Only changes the label, not how the heater is controlled.",
  "Rückgängig (Strg+Z)": "Undo (Ctrl+Z)",
  "Speichern (Strg+S)": "Save (Ctrl+S)",
  "Geräte": "Devices",

@@ -3,6 +3,12 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## Unveröffentlicht
+
+**Neu**
+- **Truma iNet X mit Dieselheizung** *(Beta)*: Neuer Schalter in der Weboberfläche unter Gas/Heizung, damit als Energie
+  „Diesel“ statt „Gas“ angezeigt wird. Ändert nur die Beschriftung.
+
 ## 0.2.59 – 2026-12-23
 
 **Neu**

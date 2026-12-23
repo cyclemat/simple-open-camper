@@ -5,6 +5,10 @@
 Enable the protocol in the settings, tap **"iNet X koppeln"** and then open **"Add device"** on the
 control panel (3 minutes). The iNet X remembers at most four devices.
 
+**Diesel heater on the iNet X:** by default the panel shows "Gas" as the energy source. For a diesel Combi, switch on
+**"Diesel heater (shows “Diesel” instead of “Gas”)"** at the iNet X in the web interface under **Gas/Heating**. This only
+changes the label, not the control. Decoking is not available on the iNet X.
+
 **Alde on the iNet X** *(since 0.2.28, beta, not tested on an Alde)*: if an **Alde Compact 3020/3030** is connected to
 the iNet X instead of a Truma Combi, the panel detects it by itself (device 0x0404) and shows the heating tile with the
 Alde controls: heating on/off and target, hot water on/boost, **gas on/off** and **electric 1–3 kW** independently,
