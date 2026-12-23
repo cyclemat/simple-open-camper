@@ -65,6 +65,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Offgridtec (Topband) | Akkus mit App „Offgridtec Akku Viewer“ | BT Verbindung (von Hand zuordnen) | Beta, ungetestet | [Offgridtec](Akku-Offgridtec) |
 | Overkill Solar | BMS und Akkus (JBD) | BT Verbindung | Teststand offen | [JBD](Akku-JBD) |
 | Power Quarry / Shentec | CBT-BMS (binär und ASCII) | BT Verbindung | VB037 und CREABEST getestet, andere Beta | [Power Quarry](Akku-Power-Quarry) |
+| PowerBoozt / Wattstunde Nova | Akkus „BT-Battery“ | BT Verbindung | PowerBoozt getestet (200 Ah), Nova Beta | [PowerBoozt](Akku-PowerBoozt) |
 | Renogy | Akkus (auch „Pro“), BT-1/BT-2, Laderegler Rover/Wanderer/Adventurer (auch mit eigenem BT), DC-DC-Lader, Wechselrichter, Smart Shunt 300/500 | BT Verbindung | DC-DC-Lader (MPPT), Smart Shunt, LiFePO4-Akkus getestet; Rest Beta | [Renogy](Akku-Renogy) |
 | SmartBat | Akkus „SmartBat-A/B…“ (App „LiFePO4 Power“), u. a. Offgridtec | BT Verbindung | von Nutzer getestet | [SmartBat](Akku-SmartBat) |
 | Super B | Epsilon u. a. | BT Verbindung mit Kopplung | Beta, ungetestet | [Super B](Akku-Super-B) |
