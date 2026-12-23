@@ -68,7 +68,7 @@ struct TrumaHeatInfo {
   uint8_t steps = 0;             // >0: Sollwert ist eine Stufe 1..steps statt °C (Drehknopf, z. B. Truma Trumatic C)
   float room_actual = NAN;       // °C
   uint8_t heat_mode = 0;         // Index in mode_names
-  const char *mode_names[4] = {nullptr, nullptr, nullptr, nullptr};
+  const char *mode_names[5] = {nullptr, nullptr, nullptr, nullptr, nullptr};
   uint8_t mode_count = 0;
   bool running = false;          // Brenner/Heizstab arbeitet gerade
   // Boiler

@@ -984,7 +984,7 @@ void sat_to_json(JsonObject o, const TrumaHeatInfo &h) {
   put(o, "room", h.room_actual, 10);
   o["mode"] = h.heat_mode;
   JsonArray m = o["modes"].to<JsonArray>();
-  for (int i = 0; i < h.mode_count && i < 4; i++) m.add(h.mode_names[i] ? h.mode_names[i] : "");
+  for (int i = 0; i < h.mode_count && i < 5; i++) m.add(h.mode_names[i] ? h.mode_names[i] : "");
   o["run"] = h.running;
   o["wat"] = (int)h.water;
   put(o, "wat_t", h.water_actual, 10);
@@ -1030,7 +1030,7 @@ void sat_from_json(JsonObjectConst o, TrumaHeatInfo &h) {
   h.heat_mode = o["mode"] | 0;
   h.mode_count = 0;
   for (JsonVariantConst m : o["modes"].as<JsonArrayConst>()) {
-    if (h.mode_count >= 4) break;
+    if (h.mode_count >= 5) break;
     h.mode_names[h.mode_count++] = intern(m.as<const char *>() ? m.as<const char *>() : "");
   }
   h.running = o["run"] | false;

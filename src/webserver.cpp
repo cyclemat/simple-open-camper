@@ -51,6 +51,7 @@
 #include "heat_ext.h"
 #include "heat_decoke.h"   // Entkoken (Combi D)
 #include "freshjet.h"      // Dometic FreshJet (Klimaanlage per Bluetooth)
+#include "gree.h"          // Gree-Klimaanlage (WLAN)
 #include "carawater.h"     // CARAWATER-Wasserpumpe (Bluetooth)
 #include "ipixel.h"        // iPixel-LED-Anzeigen (Bluetooth)
 #include "lippert.h"       // Lippert OneControl (WLAN-Gateway)
@@ -1768,6 +1769,20 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
       o["rssi"] = cd.rssi;
     }
   }
+  if (WITH_GREE) {   // Gree-Klimaanlage im WLAN: Einrichten, Werte stehen bei der Klima-Kachel
+    JsonObject gr = d["gree"].to<JsonObject>();
+    gr["on"] = gree_on();
+    gr["mac"] = gree_mac();
+    gr["ip"] = gree_ip();
+    gr["status"] = gree_status();
+    JsonArray ca = gr["cands"].to<JsonArray>();
+    for (auto &cd : gree_candidates()) {
+      JsonObject o = ca.add<JsonObject>();
+      o["mac"] = cd.mac;
+      o["ip"] = cd.ip;
+      o["name"] = cd.name;
+    }
+  }
   JsonObject ib = d["inetbox"].to<JsonObject>();
   ib["enabled"] = inetbox_enabled() && ble_proto_on(BLE_P_INETBOX);
   ib["paired"] = inetbox_paired();
@@ -1898,6 +1913,15 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (d["on"].is<bool>()) freshjet_set_on(d["on"].as<bool>());
     if (!d["pick"].isNull()) freshjet_pick(d["pick"]["mac"] | "", d["pick"]["type"] | 0);
     if (d["forget"] | false) freshjet_forget();
+    return send_ok(req);
+  }
+  // Gree-Klimaanlage einrichten: {"src":"gree","on":bool} | {"pick":{"mac","ip"}} | {"forget":true}
+  if (src == "gree") {
+    if (!WITH_GREE) return send_err(req, "400 Bad Request", "In dieser Firmware nicht eingebaut");
+    if (d["on"].is<bool>()) gree_set_on(d["on"].as<bool>());
+    if (!d["pick"].isNull() && !gree_pick(d["pick"]["mac"] | "", d["pick"]["ip"] | ""))
+      return send_err(req, "400 Bad Request", "Ungültige Adresse");
+    if (d["forget"] | false) gree_forget();
     return send_ok(req);
   }
   bool cp = src == "cpplus", al = src == "alde", ib = src == "inetbox";
