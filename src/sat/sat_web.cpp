@@ -7,6 +7,7 @@
 #include "sat_send.h"
 #include "../can.h"
 #include "../vehcan.h"   // vor sat_page.h (Karte Fahrzeug-CAN nur mit WITH_VEHCAN)
+#include "../swiftcan.h"   // vor sat_page.h (Karte Swift/Sterling nur mit WITH_SWIFTCAN)
 #include "sat_page.h"
 #include "sat_display.h"
 #include "sat_oled.h"
@@ -184,7 +185,7 @@ static void h_vehcan_post() {
       return send_err("Diesen GPIO gibt es auf diesem Chip nicht (oder er kann nicht senden).");
     for (int p : {tx, rx}) {
       String o = sat_io_pin_owner(p);
-      if (!o.isEmpty() && o != "Fahrzeug-CAN") return send_err("GPIO " + String(p) + " ist schon belegt: " + o);
+      if (!o.isEmpty() && o != "CAN-Bus") return send_err("GPIO " + String(p) + " ist schon belegt: " + o);
     }
   }
   if (on && !pins) return send_err("Erst RX- und TX-Pin des CAN-Transceivers eintragen.");
@@ -209,11 +210,81 @@ static void h_vehcan_post() {
 }
 #endif
 
+#if WITH_SWIFTCAN
+// ---------------------------------------------------------------- Swift/Sterling-CAN (src/swiftcan.h): Werte + Lichter
+static void sw_json(JsonObject o) {
+  SwiftCfg c = swiftcan_cfg();
+  CanConfig cc = can_config();
+  o["on"] = c.on;
+  o["tx"] = c.tx;
+  o["rx"] = cc.rx;
+  o["ctx"] = cc.tx;
+  o["n"] = swiftcan_count();
+  JsonArray va = o["pts"].to<JsonArray>();
+  for (auto &p : swiftcan_page_points()) {
+    JsonObject x = va.add<JsonObject>();
+    x["n"] = p.name;
+    x["k"] = (int)p.kind;
+    x["u"] = p.unit;
+    x["ok"] = p.ok;
+    x["on"] = p.on;
+    if (p.kind != SP_SWITCH && p.kind != SP_INPUT && p.ok) x["v"] = p.value;
+  }
+}
+
+// POST: {"on","tx" (Lichter schalten erlauben),"rx","ctx" (CAN-Pins)}
+static void h_swiftcan_post() {
+  JsonDocument d;
+  if (!body(d)) return;
+  int rx = d["rx"] | -1, ctx = d["ctx"] | -1;
+  bool on = d["on"] | false, tx = d["tx"] | false;
+  bool pins = ctx >= 0 || rx >= 0;
+  if (pins) {
+    if (ctx < 0 || rx < 0) return send_err("Bitte RX- und TX-Pin eintragen (oder beide leer).");
+    if (ctx == rx) return send_err("RX und TX müssen verschiedene Pins sein.");
+    if (!GPIO_IS_VALID_OUTPUT_GPIO((gpio_num_t)ctx) || !GPIO_IS_VALID_GPIO((gpio_num_t)rx))
+      return send_err("Diesen GPIO gibt es auf diesem Chip nicht (oder er kann nicht senden).");
+    for (int p : {ctx, rx}) {
+      String o = sat_io_pin_owner(p);
+      if (!o.isEmpty() && o != "CAN-Bus") return send_err("GPIO " + String(p) + " ist schon belegt: " + o);
+    }
+  }
+  if (on && !pins) return send_err("Erst RX- und TX-Pin des CAN-Transceivers eintragen.");
+#if WITH_VEHCAN
+  if (on && vehcan_cfg().on) {   // ein CAN-Bus: Fahrzeug-CAN und Swift/Sterling nicht gleichzeitig
+    VehCanCfg v = vehcan_cfg();
+    v.on = false;
+    vehcan_set_cfg(v);
+  }
+#endif
+  CanConfig cc = can_config();
+  // Der CAN-Bus des Satelliten gehoert dann Swift/Sterling: 125 kbit/s; nur senden, wenn Lichter schalten erlaubt ist.
+  if (cc.rx != rx || cc.tx != ctx || cc.on != (pins && on) || cc.bitrate != 125000 || cc.listen_only != !(on && tx) ||
+      cc.inv_reply) {
+    cc.on = pins && on;
+    cc.rx = (int8_t)rx;
+    cc.tx = (int8_t)ctx;
+    cc.bitrate = 125000;
+    cc.listen_only = !(on && tx);
+    cc.inv_reply = false;
+    can_set_config(cc);
+  }
+  SwiftCfg c;
+  c.on = on;
+  c.tx = tx;
+  swiftcan_set_cfg(c);
+  send_ok();
+}
+#endif
+
 // ---------------------------------------------------------------- Zustand
 static void h_state() {
   JsonDocument d;
 #if WITH_VEHCAN
   vc_json(d["vc"].to<JsonObject>());   // Fahrzeug-CAN
+#endif
+#if WITH_SWIFTCAN
+  sw_json(d["sw"].to<JsonObject>());   // Swift/Sterling-CAN
 #endif
   sat_ir_json(d["ir"].to<JsonObject>());   // IR-Sender (MaxxFan …)
 #if WITH_SAT_TRUMAC
@@ -916,6 +987,9 @@ void sat_web_begin() {
 #if WITH_VEHCAN
   s_srv.on("/api/vehcan", HTTP_GET, G(h_vehcan_get));
   s_srv.on("/api/vehcan", HTTP_POST, G(h_vehcan_post));
+#endif
+#if WITH_SWIFTCAN
+  s_srv.on("/api/swiftcan", HTTP_POST, G(h_swiftcan_post));
 #endif
   s_srv.on("/api/io", HTTP_GET, G(h_io_get));
 #if SAT_REMOTE

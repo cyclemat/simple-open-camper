@@ -12,14 +12,13 @@
 #include "sat_proto.h"
 
 #ifndef WITH_SWIFTCAN
-#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
-#define WITH_SWIFTCAN 0
-#else
-#define WITH_SWIFTCAN WITH_CAN
-#endif
+#define WITH_SWIFTCAN WITH_CAN   // Panels und CAN-faehige Satelliten (Satellit: -DWITH_CAN=1 in satellite/platformio.ini)
 #endif
 
 #define SWIFT_SAT_ID "Swift"
+// Satellit: der Swift/Sterling-Treiber gibt seine Werte und Lichter als eigene Satelliten-Punkte ab dieser Nummer
+// ans Panel weiter (frei: IR 90, Hymer 100..~140, Fahrzeug-CAN 200). Schalter 1..5 -> switch161..165 usw.
+#define SWIFT_SAT_IDX_BASE 160
 
 struct SwiftCfg {
   bool on = false;
@@ -34,6 +33,16 @@ int swiftcan_count();   // Zahl der Nachrichtenarten, die gerade empfangen werde
 void swiftcan_debug();  // serieller Befehl "swift"
 // Punkte fuer die Seite "E-Block" (ui_ebpage.cpp): wie in der Geraeteliste, Warnungen/Stoerungen nur solange aktiv
 std::vector<SatPoint> swiftcan_page_points();
+#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
+// Satellit: Werte/Lichter als eigene Punkte (Nummern ab SWIFT_SAT_IDX_BASE) weitergeben; Schalten geht ueber den
+// generischen Satelliten-Schaltweg (sat_io_switch) zurueck auf den CAN-Bus.
+void swiftcan_sat_points(std::vector<SatPoint> &out, uint32_t nonce);
+uint32_t swiftcan_sat_version();
+// idx ohne Versatz (1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4/5 Dimmer); val wie sat_io_switch:
+// 0 aus, 1 an, 2 umschalten, >=SAT_VAL_BRI0 Helligkeit. false = nicht erlaubt/kein Zustand/CAN sendet nicht.
+bool swiftcan_sat_switch(uint8_t idx, uint8_t val);
+static inline bool swiftcan_sat_is_idx(uint8_t idx) { return idx >= SWIFT_SAT_IDX_BASE && idx < SWIFT_SAT_IDX_BASE + 32; }
+#endif
 #else
 static inline void swiftcan_begin() {}
 static inline SwiftCfg swiftcan_cfg() { return SwiftCfg(); }

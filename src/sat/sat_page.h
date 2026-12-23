@@ -830,6 +830,31 @@ $('#bVcSave').onclick=()=>{const g=id=>{const v=$(id).value;return v===''?-1:+v}
 $('#vcCard').querySelectorAll('[data-vl]').forEach(b=>b.onclick=()=>post('/api/vehcan',{learn:b.dataset.vl,br:+$('#vcLbr').value}).then(load).catch(e=>toast(e.message,true)));
 )HTML";
 #endif
+#if WITH_SWIFTCAN
+// Swift/Sterling-CAN (src/swiftcan.cpp): Werte mitlesen, Lichter schalten (nur wenn erlaubt) – Punkte gehen ans Panel
+static const char SAT_PAGE_SW_CARD[] PROGMEM = R"HTML(<div class="card" id="swCard"><h2>Swift/Sterling-CAN (Beta)</h2>
+<p class="hint">Liest die Sargent-Elektrik eines Swift/Sterling-Wohnwagens (Batterien, Ströme, Temperaturen, Luftfeuchte, Warnungen, Heizungszustand, Lichter) vom CAN-Bus mit und gibt sie als Punkte ans Panel weiter – dort als Kacheln, in Regeln und als Melder der Alarmanlage. Dafür braucht es einen CAN-Transceiver mit 3,3 V (z. B. SN65HVD230) an zwei freien GPIOs: CRX an RX, CTX an TX, CAN-H/CAN-L an den Wohnwagen-Bus (125 kbit/s). Nur ein CAN-Gerät gleichzeitig – Fahrzeug-CAN oder Swift/Sterling. Beta, an keinem Wohnwagen getestet. Ab Werk aus.</p>
+<div class="row"><label class="ck"><input type="checkbox" id="swOn">Swift/Sterling-CAN einschalten</label></div>
+<div class="row"><label class="f"><span>RX (GPIO, an CRX des Transceivers)</span><input id="swRx" type="number" min="-1" max="48"></label><label class="f"><span>TX (GPIO, an CTX des Transceivers)</span><input id="swTx" type="number" min="-1" max="48"></label></div>
+<div class="row"><label class="ck"><input type="checkbox" id="swCtl">Lichter schalten und dimmen erlauben (Satellit sendet auf den Bus)</label></div>
+<p class="hint">Zum Schalten muss diese Erlaubnis gesetzt sein – sonst wird nur mitgelesen. Innen-, Vorzelt- und Eingangslicht sowie die zwei Dimmer lassen sich dann über die Kacheln am Panel schalten.</p>
+<div class="row"><button class="p" id="bSwSave" style="flex:none">Speichern</button></div>
+<p class="hint" id="swStat"></p>
+<div id="swVals"></div></div>
+)HTML";
+static const char SAT_PAGE_SW_JS[] PROGMEM = R"HTML(// ---------------- Swift/Sterling-CAN
+let swFilled=false;
+function swVal(x){return !x.ok?'–':(x.k==6||x.k==5)?(x.on?'an':'aus'):num(x.v,x.u=='V'?2:x.u=='%'?0:1,x.u)}
+function swRender(){const V=S.sw;if(!V)return;
+ if(!swFilled){swFilled=true;$('#swOn').checked=V.on;$('#swRx').value=V.rx;$('#swTx').value=V.ctx;$('#swCtl').checked=V.tx}
+ $('#swStat').textContent=!V.on?'Aus.':V.n+' Nachrichtenarten · Lichter schalten '+(V.tx?'erlaubt':'aus');
+ $('#swVals').innerHTML=V.on&&V.pts&&V.pts.length?'<p class="hint">'+V.pts.map(x=>esc(x.n)+': <b>'+esc(swVal(x))+'</b>').join(' · ')+'</p>':''}
+{const r5=render;render=function(){r5();swRender()}}
+$('#bSwSave').onclick=()=>{const g=id=>{const v=$(id).value;return v===''?-1:+v};
+ post('/api/swiftcan',{on:$('#swOn').checked,tx:$('#swCtl').checked,rx:g('#swRx'),ctx:g('#swTx')})
+ .then(()=>{toast('Gespeichert.');swFilled=false;load()}).catch(e=>toast(e.message,true))};
+)HTML";
+#endif
 static const char SAT_PAGE_END[] PROGMEM = R"HTML(load();ioLoad();setInterval(load,3000);
 </script></body></html>)HTML";
 static const char *const SAT_PAGE_PARTS[] = {
@@ -858,6 +883,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #endif
 #if WITH_VEHCAN
     SAT_PAGE_VC_CARD,
+#endif
+#if WITH_SWIFTCAN
+    SAT_PAGE_SW_CARD,
 #endif
 #if SAT_PAGE_DP
     SAT_PAGE_DP_CARD,
@@ -892,6 +920,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #endif
 #if WITH_VEHCAN
     SAT_PAGE_VC_JS,
+#endif
+#if WITH_SWIFTCAN
+    SAT_PAGE_SW_JS,
 #endif
     SAT_PAGE_END,
 };

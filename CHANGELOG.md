@@ -3,6 +3,18 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.59 – in Arbeit
+
+**Neu**
+- **Swift/Sterling-CAN jetzt auch an den Satelliten** *(Beta, an keinem Wohnwagen getestet)*: Ein CAN-fähiger Satellit
+  (ESP32, C3, C6) kann die Sargent-Elektrik eines Swift/Sterling-Wohnwagens am CAN-Bus mitlesen und die Werte (Batterien,
+  Ströme, Temperaturen, Luftfeuchte, Warnungen, Heizungszustand, Lichter) als Punkte ans Hauptpanel weitergeben – dort
+  als Kacheln, in Regeln und als Melder der Alarmanlage, wie bei jedem Satelliten. Einrichtung in der Satelliten-
+  Weboberfläche (Karte „Swift/Sterling-CAN“, RX/TX des CAN-Transceivers, 125 kbit/s). Genau wie am Panel lassen sich
+  **Innen-, Vorzelt- und Eingangslicht sowie die zwei Dimmer schalten und dimmen** – aber nur, wenn „Lichter schalten
+  und dimmen erlauben“ gesetzt ist (ab Werk aus; sonst wird nur mitgelesen). Der CAN-Bus des Satelliten gehört dabei
+  Swift/Sterling allein – Fahrzeug-CAN und Swift/Sterling nicht gleichzeitig.
+
 ## 0.2.58 – 2026-12-23
 
 **Verbessert**

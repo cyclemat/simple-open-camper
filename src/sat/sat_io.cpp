@@ -9,6 +9,7 @@
 #include "sat_shunt.h"
 #include "../can.h"
 #include "../vehcan.h"
+#include "../swiftcan.h"
 #include <math.h>
 #include <algorithm>
 #include "driver/gpio.h"
@@ -1135,6 +1136,9 @@ uint32_t sat_io_version() {
 #if WITH_VEHCAN
   v += vehcan_sat_version() * 19;   // Fahrzeug-CAN: neue Werte sofort ans Panel
 #endif
+#if WITH_SWIFTCAN
+  v += swiftcan_sat_version() * 23;   // Swift/Sterling-CAN: neue Werte sofort ans Panel
+#endif
   return v;
 }
 
@@ -1147,10 +1151,10 @@ bool sat_io_mpu_pins(int &sda, int &scl) {
 
 String sat_io_pin_owner(int pin) {
   if (pin < 0) return "";
-#if WITH_VEHCAN
+#if WITH_VEHCAN || WITH_SWIFTCAN
   {
-    CanConfig c = can_config();   // CAN-Transceiver des Fahrzeug-CAN
-    if (c.on && (pin == c.tx || pin == c.rx)) return "Fahrzeug-CAN";
+    CanConfig c = can_config();   // CAN-Transceiver (Fahrzeug-CAN bzw. Swift/Sterling teilen sich ihn)
+    if (c.on && (pin == c.tx || pin == c.rx)) return "CAN-Bus";
   }
 #endif
   {
@@ -1216,6 +1220,16 @@ bool sat_io_switch(uint8_t idx, uint8_t val) {
     s_ver++;
     return true;
   }
+#if WITH_SWIFTCAN
+  if (swiftcan_sat_is_idx(idx)) {   // Licht am Swift/Sterling-CAN (nur wenn "Lichter schalten erlauben" gesetzt ist)
+    if (!swiftcan_sat_switch(idx - SWIFT_SAT_IDX_BASE, val)) return false;
+    Lock l;
+    s_nonce = esp_random();
+    s_sw_ms = millis();
+    s_ver++;
+    return true;
+  }
+#endif
   if (hymer_is_idx(idx)) {   // Licht/Schalter im Hymer (per Bluetooth an der SCU)
     if (!hymer_switch(idx, val)) return false;
     Lock l;
@@ -1400,6 +1414,9 @@ std::vector<SatPoint> sat_io_points() {
   sat_shunt_points(r);  // SmartShunt (Karte "SmartShunt")
 #if WITH_VEHCAN
   vehcan_sat_points(r);   // Fahrzeug-CAN (Karte "Fahrzeug-CAN"): Punkte ab Nummer VEHCAN_SAT_IDX_BASE
+#endif
+#if WITH_SWIFTCAN
+  swiftcan_sat_points(r, s_nonce);   // Swift/Sterling-CAN (Karte "Swift/Sterling"): Werte/Lichter ab SWIFT_SAT_IDX_BASE
 #endif
   return r;
 }

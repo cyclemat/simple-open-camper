@@ -33,6 +33,7 @@
 #include "../dbglog.h"
 #include "../can.h"
 #include "../vehcan.h"
+#include "../swiftcan.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
 static const uint32_t AP_OFF_MS = 120000;     // so lange verbunden und niemand im Einrichtungs-WLAN: abschalten
@@ -199,6 +200,7 @@ void setup() {
 #if WITH_CAN   // nicht in Sonderfirmwares ohne can.cpp (Zusatzdisplay rund, SmartShunt)
   can_begin();          // CAN-Bus (nur fuers Fahrzeug-CAN, nur mithoeren) – ohne Pins aus
   vehcan_begin();       // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug, Werte ans Panel) – ab Werk aus, nie senden
+  swiftcan_begin();     // Swift/Sterling-CAN (Werte ans Panel, Lichter schalten nur wenn erlaubt) – ab Werk aus
 #endif
   lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)

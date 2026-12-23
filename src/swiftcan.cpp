@@ -24,7 +24,9 @@
 #include <math.h>
 #include <mutex>
 #include <vector>
-#include "pt_ext.h"
+#if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
+#include "pt_ext.h"   // nur im Panel: Werte als "Anschluesse" (am Satelliten gibt es pt_ext.cpp nicht)
+#endif
 #include "sat_proto.h"
 #include "i18n/i18n.h"
 
@@ -237,7 +239,9 @@ bool sw_dim(uint8_t idx, int pct, std::string *err) {
   if (sw_state(idx, cur) && !cur) return sw_send(idx == 4 ? 9 : 10, idx == 4 ? pct : -1, idx == 5 ? pct : -1, err);
   return true;
 }
+#if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
 const PtExt SW_EXT = {SWIFT_SAT_ID, "Swift/Sterling (CAN)", sw_points, sw_version, sw_switch, sw_dim};
+#endif
 
 void apply() {
   if (s_cfg.on && !s_sub) s_sub = can_subscribe(0, 0x700, on_frame);   // Kennungen 000–0FF, Rest filtert on_frame
@@ -259,7 +263,9 @@ void swiftcan_begin() {
     s_cfg.tx = p.getBool("tx", false);
     p.end();
   }
-  pt_ext_add(&SW_EXT);
+#if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
+  pt_ext_add(&SW_EXT);   // Panel: als "Anschluesse Swift/Sterling" fuer Kacheln und die E-Block-Seite
+#endif
   apply();
 }
 SwiftCfg swiftcan_cfg() { Lock l; return s_cfg; }
@@ -293,6 +299,35 @@ int swiftcan_count() {
     if (fresh(i)) n++;
   return n;
 }
+#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
+// ---------------------------------------------------------------- Satellit: Punkte ans Panel, Schalten zurueck auf CAN
+void swiftcan_sat_points(std::vector<SatPoint> &out, uint32_t nonce) {
+  for (auto &p : sw_points()) {
+    p.idx = (uint8_t)(p.idx + SWIFT_SAT_IDX_BASE);
+    p.id = sat_point_id(p.kind, p.idx);
+    if (p.kind == SP_SWITCH) p.nonce = nonce;   // Lichter schaltbar wie ein Satelliten-Schalter
+    out.push_back(p);
+  }
+}
+uint32_t swiftcan_sat_version() { return sw_version(); }
+bool swiftcan_sat_switch(uint8_t idx, uint8_t val) {
+  if (idx < 1 || idx > 5) return false;
+  bool dimm = idx == 4 || idx == 5;
+  if (val >= SAT_VAL_BRI0) {   // Helligkeit 0..100 %
+    int b = (int)val - SAT_VAL_BRI0;
+    if (b > 100) b = 100;
+    if (dimm) return sw_dim(idx, b, nullptr);
+    return sw_switch(idx, b > 0, nullptr);   // nicht dimmbar: 0 = aus, sonst an
+  }
+  if (val == 2) {   // umschalten
+    bool cur;
+    if (!sw_state(idx, cur)) return false;
+    return sw_switch(idx, !cur, nullptr);
+  }
+  return sw_switch(idx, val == 1, nullptr);
+}
+#endif
+
 void swiftcan_debug() {
   Lock l;
   log_printf("Swift/Sterling-CAN: %s, Lichter schalten %s\n", s_cfg.on ? "an" : "aus", s_cfg.tx ? "erlaubt" : "nein");
