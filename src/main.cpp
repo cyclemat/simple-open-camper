@@ -382,6 +382,7 @@ void loop() {
   rules_loop();
   alarm_loop();       // Alarmanlage: Melder, Verlassen/Betreten, Sirenen (nur wenn eingerichtet)
   pswitch_loop();     // Schalter am Kabel: Zustaende verzoegert speichern
+  swiftcan_loop();    // Swift/Sterling: Mitschnitt auf die Konsole (nur waehrend "swift mit")
   mqtt_user_loop();   // eigene MQTT-Topics: empfangene Nachrichten auswerten (nur wenn welche warten)
   gx_out_loop();      // Panel-Werte an den GX (Beta): Takt 1 s, tut nichts, solange aus und abgemeldet
   cbe_loop();         // E-Block: misst reihum (nur wenn eingeschaltet)

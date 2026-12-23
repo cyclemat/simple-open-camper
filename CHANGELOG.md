@@ -16,6 +16,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   stand unter „Info“ beim H2 immer „älter als 0.2.43“. Wirkt, sobald das Modul das neue Bluetooth-Programm hat.
 
 **Verbessert**
+- **Swift/Sterling: Mitschnitt über USB** *(Beta)*: Neuer serieller Befehl `swift mit [alle] [Sekunden]` an Panel und
+  Satellit – zeigt die Nachrichten auf dem CAN-Bus direkt in der Konsole am PC (Befehle `00B` jedes Mal, sonst nur
+  Änderungen), endet von selbst und listet am Ende alle Kennungen. `swift` zeigt zusätzlich den letzten Schaltversuch
+  (gesendet oder warum nicht) und die CAN-Zähler, `swift schalte <1-5>` schaltet von der Konsole aus. Damit lässt sich
+  klären, warum das Schalten am Sargent EC480 nicht reagiert. Läuft nur auf Befehl.
 - **Swift/Sterling am Satelliten: Rohdaten in der Weboberfläche** *(Beta)*: Die Karte „Swift/Sterling-CAN“ zeigt unter
   „Rohdaten vom Bus“ die zuletzt empfangenen Bytes je Nachricht. Fehlt ein Wert (z. B. die Außentemperatur), sieht man
   dort, was der Wohnwagen tatsächlich sendet. Am Panel gibt es dafür weiter den seriellen Befehl `swift`.

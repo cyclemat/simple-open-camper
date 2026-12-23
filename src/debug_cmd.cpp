@@ -715,8 +715,9 @@ static void run(const char *cmd) {
     const char *a = cmd + 9;
     while (*a == ' ') a++;
     masterbus_debug(a);
-  } else if (!strcmp(cmd, "swift")) {   // Swift/Sterling-Wohnwagen am CAN-Bus: letzte Rohdaten je Nachricht
-    swiftcan_debug();
+  } else if (!strncmp(cmd, "swift", 5) && (cmd[5] == 0 || cmd[5] == ' ')) {
+    // Swift/Sterling-Wohnwagen am CAN-Bus: Rohdaten, "swift mit [alle] [s]" Mitschnitt, "swift schalte <1-5>"
+    swiftcan_cmd(cmd + 5);
   } else if (!strcmp(cmd, "can")) {   // CAN-Bus: Stand und (falls an) die letzten Nachrichten
     CanStatus s = can_status();
     CanConfig c = can_config();

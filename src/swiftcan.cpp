@@ -24,11 +24,21 @@
 #include <math.h>
 #include <mutex>
 #include <vector>
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
 #if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
 #include "pt_ext.h"   // nur im Panel: Werte als "Anschluesse" (am Satelliten gibt es pt_ext.cpp nicht)
 #endif
 #include "sat_proto.h"
 #include "i18n/i18n.h"
+
+// Ausgabe der seriellen Diagnose: am Satelliten direkt auf die USB-Konsole, im Panel wie alle Debug-Befehle
+#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
+#define SW_OUT(...) Serial.printf(__VA_ARGS__)
+#else
+#define SW_OUT(...) log_printf(__VA_ARGS__)
+#endif
 
 namespace {
 
@@ -78,6 +88,56 @@ void on_frame(const CanFrame &f) {
 }
 
 bool fresh(int k) { return s_ms[k] && millis() - s_ms[k] < LOST_MS; }
+
+// ---- Mitschnitt fuer den seriellen Befehl "swift mit" (Diagnose nur auf Anfrage) ----
+// Eigenes Abo auf ALLE Kennungen; Warteschlange und Tabelle gibt es nur, solange der Mitschnitt laeuft.
+struct SnLast {
+  uint32_t id;
+  bool ext;
+  uint8_t len;
+  uint8_t d[8];
+  uint16_t n;
+};
+const uint8_t SN_MAX = 48;   // so viele verschiedene Kennungen merkt sich der Mitschnitt
+QueueHandle_t s_snq = nullptr;
+int s_sn_sub = 0;
+SnLast *s_sn_last = nullptr;
+uint8_t s_sn_cnt = 0;
+uint32_t s_sn_t0 = 0, s_sn_end = 0, s_sn_out = 0;
+volatile uint32_t s_sn_lost = 0;
+bool s_sn_all = false;
+char s_last_tx[128] = "";   // letzter Schaltversuch (Ergebnis), fuer "swift"
+uint32_t s_last_tx_ms = 0;
+
+void sn_frame(const CanFrame &f) {   // CAN-Task: nur in die Warteschlange
+  QueueHandle_t q = s_snq;
+  if (q && xQueueSend(q, &f, 0) != pdTRUE) s_sn_lost++;
+}
+
+// Ergebnis eines Schaltversuchs merken und waehrend des Mitschnitts sofort zeigen
+void note_tx(const char *fmt, ...) {
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(s_last_tx, sizeof s_last_tx, fmt, ap);
+  va_end(ap);
+  s_last_tx_ms = millis() | 1;
+  if (s_snq) SW_OUT("  >> Schalten: %s\n", s_last_tx);
+}
+
+const char *id_name(uint32_t id) {
+  switch (id) {
+    case 0x00B: return "Befehl (Bedienteil oder wir)";
+    case 0x032: return "Pumpe/Licht/Versorgung";
+    case 0x033: return "Dimmer/Solar";
+    case 0x04E: return "Solarregler";
+    case 0x05A: return "Warnungen";
+    case 0x05B: return "Heizung/Software";
+    case 0x083: return "Temperaturen";
+    case 0x084: return "Batterien/Stroeme";
+    case 0x085: return "Heizung Leistung";
+    default: return "";
+  }
+}
 
 float kelvin10(const uint8_t *d) {
   uint16_t r = d[0] | (d[1] << 8);
@@ -178,11 +238,19 @@ bool sw_send(uint8_t cmd, int d1, int d2, std::string *err) {
     Lock l;
     if (!s_cfg.tx) {
       if (err) *err = tr("Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).");
+      note_tx("NICHT gesendet (Befehl %u): Schalten ist nicht erlaubt", cmd);
       return false;
     }
     // Ohne aktuellen Zustand von Dimmern (033) und Heizung (05B) nicht senden: der Befehl traegt beide mit
     if (!fresh(F033) || !fresh(F05B)) {
       if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
+      char a[24], b[24];
+      if (s_ms[F033]) snprintf(a, sizeof a, "vor %lu s", (unsigned long)((millis() - s_ms[F033]) / 1000));
+      else snprintf(a, sizeof a, "nie");
+      if (s_ms[F05B]) snprintf(b, sizeof b, "vor %lu s", (unsigned long)((millis() - s_ms[F05B]) / 1000));
+      else snprintf(b, sizeof b, "nie");
+      note_tx("NICHT gesendet (Befehl %u): 033 zuletzt %s, 05B zuletzt %s – beide muessen juenger als 30 s sein",
+              cmd, a, b);
       return false;
     }
     b[0] = cmd;
@@ -201,8 +269,10 @@ bool sw_send(uint8_t cmd, int d1, int d2, std::string *err) {
   memcpy(f.data, b, 8);
   if (!can_send(f)) {
     if (err) *err = tr("CAN sendet nicht (aus oder nur mithören).");
+    note_tx("NICHT gesendet: CAN sendet nicht (aus, nur mithoeren oder Warteschlange voll)");
     return false;
   }
+  note_tx("gesendet 00B: %02X %02X %02X %02X %02X %02X %02X %02X", b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
   return true;
 }
 
@@ -225,9 +295,14 @@ bool sw_switch(uint8_t idx, bool on, std::string *err) {
   bool cur;
   if (!sw_state(idx, cur)) {   // die Befehle schalten nur um – ohne Ist-Zustand waere das Ergebnis Zufall
     if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
+    note_tx("NICHT gesendet: Ist-Zustand von Schalter %u unbekannt (%s fehlt oder aelter als 30 s)", idx,
+            idx <= 2 ? "032" : idx == 3 ? "084" : "033");
     return false;
   }
-  if (cur == on) return true;
+  if (cur == on) {
+    note_tx("nichts gesendet: Schalter %u ist laut Bus schon %s", idx, on ? "an" : "aus");
+    return true;
+  }
   return sw_send(CMD[idx], -1, -1, err);
 }
 bool sw_dim(uint8_t idx, int pct, std::string *err) {
@@ -350,19 +425,141 @@ std::vector<std::string> swiftcan_raw() {
 }
 
 void swiftcan_debug() {
+  CanStatus cs = can_status();   // vor der eigenen Sperre (der CAN-Task ruft on_frame mit seiner Sperre auf)
   Lock l;
-  log_printf("Swift/Sterling-CAN: %s, Lichter schalten %s\n", s_cfg.on ? "an" : "aus", s_cfg.tx ? "erlaubt" : "nein");
+  SW_OUT("Swift/Sterling-CAN: %s, Lichter schalten %s\n", s_cfg.on ? "an" : "aus", s_cfg.tx ? "erlaubt" : "nein");
+  SW_OUT("  CAN: %s, empfangen %lu, gesendet %lu, Sendefehler %lu, Busfehler %lu\n", cs.state.c_str(),
+         (unsigned long)cs.rx, (unsigned long)cs.tx, (unsigned long)cs.tx_failed, (unsigned long)cs.bus_errors);
   for (int i = 0; i < F_N; i++) {
     if (!s_ms[i]) {
-      log_printf("  %03X: noch nicht empfangen\n", F_ID[i]);
+      SW_OUT("  %03X: noch nicht empfangen\n", F_ID[i]);
       continue;
     }
     const uint8_t *d = s_d[i];
-    if (i == F04E) log_printf("  04E: Modulspannung %.1f V, vor %lu s\n", s_pv_v, (unsigned long)((millis() - s_ms[i]) / 1000));
+    if (i == F04E) SW_OUT("  04E: Modulspannung %.1f V, vor %lu s\n", s_pv_v, (unsigned long)((millis() - s_ms[i]) / 1000));
     else
-      log_printf("  %03X: %02X %02X %02X %02X %02X %02X %02X %02X, vor %lu s\n", F_ID[i], d[0], d[1], d[2], d[3], d[4],
-                 d[5], d[6], d[7], (unsigned long)((millis() - s_ms[i]) / 1000));
+      SW_OUT("  %03X: %02X %02X %02X %02X %02X %02X %02X %02X, vor %lu s\n", F_ID[i], d[0], d[1], d[2], d[3], d[4],
+             d[5], d[6], d[7], (unsigned long)((millis() - s_ms[i]) / 1000));
   }
+  if (s_last_tx_ms) SW_OUT("  Letzter Schaltversuch vor %lu s: %s\n", (unsigned long)((millis() - s_last_tx_ms) / 1000), s_last_tx);
+  else SW_OUT("  Noch kein Schaltversuch seit dem Start\n");
+}
+
+static void sn_stop(const char *why) {
+  QueueHandle_t q = s_snq;
+  if (!q) return;
+  s_snq = nullptr;   // zuerst: der CAN-Task schreibt dann nichts mehr hinein
+  can_unsubscribe(s_sn_sub);
+  s_sn_sub = 0;
+  vTaskDelay(pdMS_TO_TICKS(20));
+  vQueueDelete(q);
+  SW_OUT("Swift-Mitschnitt %s: %lu Zeilen, %lu verloren. Kennungen auf dem Bus (Anzahl):\n", why,
+         (unsigned long)s_sn_out, (unsigned long)s_sn_lost);
+  for (uint8_t i = 0; i < s_sn_cnt; i++)
+    SW_OUT("  %s%0*lX: %u  %s\n", s_sn_last[i].ext ? "x" : "", s_sn_last[i].ext ? 8 : 3, (unsigned long)s_sn_last[i].id,
+           s_sn_last[i].n, s_sn_last[i].ext ? "" : id_name(s_sn_last[i].id));
+  if (s_sn_cnt >= SN_MAX) SW_OUT("  (Liste voll – es gibt noch mehr Kennungen)\n");
+  free(s_sn_last);
+  s_sn_last = nullptr;
+  s_sn_cnt = 0;
+}
+
+static void sn_start(int sec, bool all) {
+  sn_stop("abgebrochen");
+  if (!s_cfg.on) {
+    SW_OUT("Swift/Sterling-CAN ist aus – erst in der Weboberflaeche einschalten (setzt den Bus auf 125 kbit/s).\n");
+    return;
+  }
+  s_sn_last = (SnLast *)calloc(SN_MAX, sizeof(SnLast));
+  QueueHandle_t q = s_sn_last ? xQueueCreate(64, sizeof(CanFrame)) : nullptr;
+  if (!q) {
+    free(s_sn_last);
+    s_sn_last = nullptr;
+    SW_OUT("Swift-Mitschnitt: zu wenig Speicher\n");
+    return;
+  }
+  s_sn_cnt = 0;
+  s_sn_out = 0;
+  s_sn_lost = 0;
+  s_sn_all = all;
+  s_sn_t0 = millis();
+  s_sn_end = s_sn_t0 + (uint32_t)sec * 1000;
+  s_snq = q;
+  s_sn_sub = can_subscribe(0, 0, sn_frame);   // alle Kennungen (auch 29 Bit)
+  SW_OUT("Swift-Mitschnitt %d s: %s. Jetzt am Bedienteil schalten bzw. am Panel/Satelliten. Ende: swift stop\n", sec,
+         all ? "jede Nachricht" : "00B (Befehle) jedes Mal, alles andere nur bei Aenderung");
+  SW_OUT("  Zeit s   Kennung  Laenge  Daten (hex)               Bedeutung\n");
+}
+
+void swiftcan_loop() {
+  if (!s_snq) return;
+  CanFrame f;
+  for (int k = 0; k < 32 && s_snq && xQueueReceive(s_snq, &f, 0) == pdTRUE; k++) {
+    SnLast *e = nullptr;
+    for (uint8_t i = 0; i < s_sn_cnt; i++)
+      if (s_sn_last[i].id == f.id && s_sn_last[i].ext == f.ext) e = &s_sn_last[i];
+    bool first = !e, changed = true;
+    if (!e && s_sn_cnt < SN_MAX) {
+      e = &s_sn_last[s_sn_cnt++];
+      e->id = f.id;
+      e->ext = f.ext;
+    }
+    if (e) {
+      if (!first) changed = e->len != f.len || memcmp(e->d, f.data, f.len > 8 ? 8 : f.len) != 0;
+      e->len = f.len;
+      memcpy(e->d, f.data, 8);
+      if (e->n < 65535) e->n++;
+    }
+    if (!s_sn_all && !changed && !(f.id == 0x00B && !f.ext)) continue;
+    char hex[3 * 8 + 1] = "";
+    for (int i = 0; i < f.len && i < 8; i++) snprintf(hex + i * 3, 4, "%02X ", f.data[i]);
+    SW_OUT("  %7.2f  %s%0*lX  [%u]  %-24s %s%s\n", (f.ms - s_sn_t0) / 1000.0f, f.ext ? "x" : "", f.ext ? 8 : 3,
+           (unsigned long)f.id, f.len, hex, f.ext ? "" : id_name(f.id), first ? " (neu)" : "");
+    s_sn_out++;
+  }
+  if (s_snq && (int32_t)(millis() - s_sn_end) >= 0) sn_stop("fertig");
+}
+
+// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-5>"
+void swiftcan_cmd(const char *a) {
+  while (*a == ' ') a++;
+  if (!*a) {
+    swiftcan_debug();
+    return;
+  }
+  if (!strncmp(a, "stop", 4)) {
+    if (s_snq) sn_stop("beendet");
+    else SW_OUT("Kein Mitschnitt aktiv\n");
+    return;
+  }
+  if (!strncmp(a, "mit", 3)) {
+    a += 3;
+    while (*a == ' ') a++;
+    bool all = !strncmp(a, "alle", 4);
+    if (all) a += 4;
+    int sec = atoi(a);
+    if (sec <= 0) sec = 60;
+    if (sec > 600) sec = 600;
+    sn_start(sec, all);
+    return;
+  }
+  if (!strncmp(a, "schalte", 7)) {   // umschalten wie ein Tipp auf die Kachel (nur wenn Schalten erlaubt)
+    int i = atoi(a + 7);
+    if (i < 1 || i > 5) {
+      SW_OUT("swift schalte <1-5>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2\n");
+      return;
+    }
+    bool cur;
+    std::string err;
+    if (!sw_state((uint8_t)i, cur)) {
+      sw_switch((uint8_t)i, true, &err);   // merkt den Grund (Ist-Zustand unbekannt)
+    } else if (!sw_switch((uint8_t)i, !cur, &err)) {
+      // Grund steht schon in s_last_tx
+    }
+    SW_OUT("Schalter %d: %s\n", i, s_last_tx);
+    return;
+  }
+  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-5>\n");
 }
 
 #endif

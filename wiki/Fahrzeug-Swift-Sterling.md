@@ -84,7 +84,18 @@ Die **Heizung** lässt sich in dieser Fassung nicht stellen.
 
 - Nichts kommt an: CAN-H/CAN-L vertauscht, Bitrate (125 kbit/s), Pins. Serieller Befehl `can` zeigt den Bus.
 - Serieller Befehl **`swift`** zeigt die letzten Rohdaten je Nachricht – bitte bei Rückmeldungen mitschicken. Am
-  Satelliten stehen sie in der Karte unter **„Rohdaten vom Bus“** (ab 0.2.60).
+  Satelliten stehen sie in der Karte unter **„Rohdaten vom Bus“** (ab 0.2.60). Ab 0.2.60 zeigt `swift` auch den
+  letzten Schaltversuch (gesendet oder warum nicht) und die Zähler des CAN-Busses.
+- **Mitschnitt über USB** (Panel und Satellit, ab 0.2.60): Gerät per USB an den PC, serielle Konsole mit 115200 Baud
+  öffnen (z. B. Arduino Serial Monitor, PuTTY) und **`swift mit`** eingeben. 60 Sekunden lang erscheint jede Nachricht
+  auf dem Bus – Befehle (`00B`) jedes Mal, alles andere nur bei Änderung. `swift mit alle 120` zeigt jede Nachricht
+  120 Sekunden lang, `swift stop` beendet vorher. Am Ende steht eine Liste aller Kennungen auf dem Bus.
+  So findet man heraus, was das Bedienteil beim Schalten wirklich sendet: Mitschnitt starten, am Bedienteil das
+  Innenlicht ein- und ausschalten, Ausgabe kopieren und mitschicken. **`swift schalte 1`** (1 Innenlicht, 2 Vorzelt,
+  3 Eingang, 4/5 Dimmer) schaltet von der Konsole aus und zeigt sofort, ob gesendet wurde.
+- Schalten reagiert nicht: Der Befehl wird nur gesendet, wenn „Lichter schalten“ erlaubt ist und `033` und `05B` in
+  den letzten 30 Sekunden kamen – `swift` zeigt den Grund. Beim SN65HVD230 muss Pin 8 (Rs) auf GND liegen, sonst hört
+  er nur mit.
 - Ein Wert fehlt (z. B. Außentemperatur): Die Temperaturen kommen in `083` (außen Bytes 3–4, innen 5–6, gezählt ab 1,
   ×0,1 Kelvin). Steht dort `00 00`, meldet der Wohnwagen keinen Fühler – dann blendet S.O.C. den Wert aus.
 

@@ -164,6 +164,26 @@ static void wifi_loop() {
   }
 }
 
+#if WITH_SWIFTCAN && !SAT_DISPLAY
+// Serielle Befehle ueber USB (Diagnose nur auf Anfrage; Satelliten mit Display nutzen die Konsole fuer "lcd ...")
+static void sat_serial() {
+  static char line[64];
+  static uint8_t n = 0;
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c != '\n' && c != '\r') {
+      if (n < sizeof(line) - 1) line[n++] = c;
+      continue;
+    }
+    line[n] = 0;
+    n = 0;
+    if (!line[0]) continue;
+    if (!strncmp(line, "swift", 5) && (line[5] == 0 || line[5] == ' ')) swiftcan_cmd(line + 5);
+    else Serial.printf("Befehle: swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-5>\n");
+  }
+}
+#endif
+
 void setup() {
   Serial.begin(115200);
   delay(100);
@@ -238,5 +258,11 @@ void loop() {
 #endif
   sat_display_loop();
   sat_oled_loop();
+#if WITH_SWIFTCAN
+  swiftcan_loop();      // Mitschnitt "swift mit" auf die USB-Konsole (nur waehrend er laeuft)
+#if !SAT_DISPLAY
+  sat_serial();
+#endif
+#endif
   delay(2);
 }

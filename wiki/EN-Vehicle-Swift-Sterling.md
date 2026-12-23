@@ -84,7 +84,18 @@ The **heating** cannot be controlled in this version.
 
 - Nothing arrives: CAN-H/CAN-L swapped, bit rate (125 kbit/s), pins. The serial command `can` shows the bus.
 - The serial command **`swift`** shows the last raw data per message – please include it in feedback. On a satellite
-  they are shown in the card under **“Raw bus data”** (from 0.2.60).
+  they are shown in the card under **“Raw bus data”** (from 0.2.60). From 0.2.60 `swift` also shows the last switching
+  attempt (sent, or why not) and the CAN bus counters.
+- **Capture over USB** (panel and satellite, from 0.2.60): connect the device to the PC by USB, open a serial console at
+  115200 baud (e.g. Arduino Serial Monitor, PuTTY) and type **`swift mit`**. For 60 seconds every message on the bus is
+  shown – commands (`00B`) every time, everything else only when it changes. `swift mit alle 120` shows every message
+  for 120 seconds, `swift stop` ends early. At the end there is a list of all IDs on the bus.
+  This shows what the control panel really sends when switching: start the capture, switch the interior light on and
+  off on the control panel, copy the output and send it in. **`swift schalte 1`** (1 interior light, 2 awning,
+  3 entrance, 4/5 dimmers) switches from the console and shows right away whether it was sent.
+- Switching does nothing: the command is only sent if “switch lights” is allowed and `033` and `05B` arrived within
+  the last 30 seconds – `swift` shows the reason. On the SN65HVD230, pin 8 (Rs) must be tied to GND, otherwise it only
+  listens.
 - A value is missing (e.g. outside temperature): the temperatures come in `083` (outside bytes 3–4, inside 5–6,
   counted from 1, ×0.1 kelvin). If that reads `00 00`, the caravan reports no sensor – S.O.C. then hides the value.
 
