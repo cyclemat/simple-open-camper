@@ -3,6 +3,13 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## Unveröffentlicht
+
+**Neu**
+- **PowerBoozt- und Wattstunde-Nova-Akkus** *(PowerBoozt an einem 200-Ah-Akku getestet, Nova Beta)*: Akkus, die sich als
+  „BT-Battery“ melden, werden bei der Suche erkannt und liefern Ladezustand, Spannung, Strom, Temperatur, Zyklen,
+  Nennkapazität, Zellspannungen und Alarme. Nur lesen, keine PIN.
+
 ## 0.2.59 – 2026-12-23
 
 **Neu**
