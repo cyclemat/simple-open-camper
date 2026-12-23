@@ -90,6 +90,51 @@ Works on the panel and on satellites (there in the satellite's web interface; on
 not via Bluetooth). The contents are saved every minute. Accuracy depends on the meter: calibrate "pulses per litre"
 with a measuring jug.
 
+### Fan (PC fan, temperature-controlled) *(from 0.2.60, beta, untested)*
+
+Typical in a caravan: in summer, heat builds up behind the **absorption fridge** and it hardly cools any more. One or
+two **PC fans (12 V)** in the vent grille help – the fan type controls them by a temperature, measures the speed and
+shows everything on the main panel.
+
+**Where:** on a **satellite** (web interface → More sensors → “+ Sensor” → type “Fan”) or directly on the **panel**
+(Settings → Sensors → Wired sensors). The fan is controlled **where it is connected** – even if the panel is off or
+Wi‑Fi is down (satellites have no rules, so the control is built into the sensor).
+
+**Settings:**
+
+| Field | Meaning |
+|---|---|
+| Type | 4-pin (PWM wire), 3-pin or 2-pin (both via MOSFET) |
+| Control (PWM) on GPIO | 4-pin: blue wire; 3-/2-pin: MOSFET gate |
+| Tach on GPIO | speed (4- and 3-pin, empty = none) |
+| Control by temperature | satellite: one of its own temperature sensors (DS18B20, BME280 …); panel: any temperature in the panel |
+| On from / Full power from | e.g. 35 °C / 50 °C – the power rises evenly in between; off below “On from” − 2 K |
+| Minimum power | lowest power while running (4-pin 20 %, 3-/2-pin 40 %) |
+| Start-up time | full power for this many seconds first so the fan starts reliably (3-/2-pin 2 s) |
+| PWM frequency | 3-/2-pin: 25 kHz (quiet) or 100 Hz (for simple MOSFET stages) – 4-pin always 25 kHz |
+| Invert output | if a transistor/optocoupler inverts the signal |
+
+**Wiring 4-pin:** yellow 12 V, black GND, **blue (PWM)** directly to the control GPIO, **green (tach)** to the tach
+GPIO with **10 kΩ to 3.3 V**. Connect the GND of the fan supply and the ESP32. The fan stays on 12 V; many 4-pin fans
+keep turning slowly at 0 % (by design).
+
+**Wiring 3-/2-pin:** **logic-level MOSFET** (e.g. IRLZ44N, AO3400 – switches reliably at 3.3 V) in the fan’s
+**negative lead**: source to GND, drain to black, gate via **100 Ω** to the control GPIO and **10 kΩ** to GND.
+**Flyback diode** (e.g. 1N5819) across the fan (cathode to +12 V). 3-pin: tach (yellow/green) via **1 kΩ** to the tach
+GPIO, **10 kΩ to 3.3 V**. Because the MOSFET chops the fan’s supply, the speed is measured every 10 s in a short window
+at full power (0.3 s) – barely audible.
+
+**On the panel** each fan shows up as:
+- **Fan** – switch with power (dimmable). Setting the power or switching off = **manual** (stays like that, also after
+  a restart).
+- **Fan Automatic** – switch on again = the fan follows the temperature again.
+- **Speed** (rpm, with tach), **Power** (%) and **Temperature** as values.
+- **Fan Fault** (with tach): on if the fan does not turn for 10 s at power > 0. It then tries to start again every 30 s.
+
+If the temperature is missing for more than 1 min (sensor disconnected, satellite unreachable), the fan runs at
+**full power** – better loud than a warm fridge. The type can be left out of the build with the switch `fan`
+(`satellite/platformio.ini`, section `[sensors]`) or `SENS_FAN`; no fan is set up out of the box.
+
 ### Additional serial ports: SC16IS752 *(from 0.2.36, beta, untested)*
 
 Not enough UARTs? An **SC16IS752** on the same I²C bus adds two more – up to **5 chips = 10 UARTs** (UART 10–19).

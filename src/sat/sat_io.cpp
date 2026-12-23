@@ -1220,6 +1220,14 @@ bool sat_io_switch(uint8_t idx, uint8_t val) {
     s_ver++;
     return true;
   }
+  if (sat_sens_is_sw_idx(idx)) {   // Luefter der Zusatzsensoren (Leistung / Automatik)
+    if (!sat_sens_switch(idx, val)) return false;
+    Lock l;
+    s_nonce = esp_random();
+    s_sw_ms = millis();
+    s_ver++;
+    return true;
+  }
 #if WITH_SWIFTCAN
   if (swiftcan_sat_is_idx(idx)) {   // Licht am Swift/Sterling-CAN (nur wenn "Lichter schalten erlauben" gesetzt ist)
     if (!swiftcan_sat_switch(idx - SWIFT_SAT_IDX_BASE, val)) return false;
@@ -1410,7 +1418,10 @@ std::vector<SatPoint> sat_io_points() {
     r.push_back(p);
   }
   sat_ir_points(r, s_nonce);   // angelernte IR-Tasten ab Nummer SAT_IR_IDX_BASE
+  size_t n0 = r.size();
   sat_sens_points(r);   // Zusatzsensoren (Karte "Weitere Sensoren")
+  for (size_t k = n0; k < r.size(); k++)   // Luefter-Schalter: Befehle brauchen die aktuelle Nonce
+    if (r[k].kind == SP_SWITCH) r[k].nonce = s_nonce;
   sat_shunt_points(r);  // SmartShunt (Karte "SmartShunt")
 #if WITH_VEHCAN
   vehcan_sat_points(r);   // Fahrzeug-CAN (Karte "Fahrzeug-CAN"): Punkte ab Nummer VEHCAN_SAT_IDX_BASE

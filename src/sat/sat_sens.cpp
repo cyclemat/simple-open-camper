@@ -86,6 +86,13 @@ static String sat_io_pin_owner(int pin) {
 #ifndef SENS_ADS1115
 #define SENS_ADS1115 1
 #endif
+// Luefter (seit 0.2.60, Beta): PC-Luefter 2/3/4-polig, temperaturgesteuert, mit Drehzahl
+#ifndef SENS_FAN
+#define SENS_FAN 1
+#endif
+#if SENS_FAN && !PANEL_SATELLITE
+#include "../panelsat.h"
+#endif
 // BME680, BH1750 (GY-302), AGS10 (seit 0.2.36, Beta): ab Werk nur am Panel – im Satelliten ist der Flash knapp
 // (bei Bedarf in satellite/platformio.ini [sensors] einschalten)
 #if PANEL_SATELLITE
@@ -136,7 +143,7 @@ namespace {
 enum SensType : uint8_t {
   ST_NONE = 0, ST_BME280 = 1, ST_BMP280 = 2, ST_SHT3X = 3, ST_SHT4X = 4, ST_AHT20 = 5, ST_SCD4X = 6, ST_INA219 = 7,
   ST_INA226 = 8, ST_DHT22 = 9, ST_HX711 = 10, ST_US = 11, ST_FLOW = 12, ST_OHM = 13, ST_FSW = 14, ST_ADS1115 = 15, ST_MPU6050 = 16, ST_DS18B20 = 17, ST_ANALOG = 18, ST_PROBE = 19, ST_INPUT = 20,
-  ST_BME680 = 21, ST_BH1750 = 22, ST_AGS10 = 23, ST_RTC = 24, ST_COUNT = 25
+  ST_BME680 = 21, ST_BH1750 = 22, ST_AGS10 = 23, ST_RTC = 24, ST_FAN = 25, ST_COUNT = 26
 };
 struct TypeInfo {
   uint8_t id;
@@ -170,6 +177,7 @@ const TypeInfo TYPES[] = {
     {ST_BH1750, "BH1750 / GY-302 (Helligkeit)", SENS_BH1750, true, 0x23},
     {ST_AGS10, "AGS10 (Luftqualität TVOC)", SENS_AGS10, true, 0x1A},
     {ST_RTC, "Uhrenmodul DS3231 / DS1307 (Uhrzeit ohne Internet)", SENS_RTC, true, 0x68},
+    {ST_FAN, "Lüfter (PC-Lüfter 2-/3-/4-polig, temperaturgesteuert)", SENS_FAN, false, 0},
 };
 const TypeInfo *type_info(uint8_t t) {
   for (auto &x : TYPES)
@@ -198,6 +206,11 @@ struct Cfg {
   int8_t pins[SENS_PROBES];
   uint8_t pct[SENS_PROBES];
   uint16_t mv[SENS_PROBES];
+  // nur Luefter: p1 = PWM-Ausgang, p2 = Tacho (-1 = keiner); mode 1 = 4-polig, 2 = 3-polig, 3 = 2-polig;
+  // a = ein ab °C, b = volle Leistung ab °C, c = Mindestleistung %, d = Anlaufzeit s; src = Punkt der Temperatur
+  // (Satellit: Punkt-ID wie "temp1", Panel: Schluessel wie "satio:Kueche/temp1"); hz = PWM-Frequenz (4-polig 25 kHz)
+  String src;
+  uint16_t hz = 25000;
   Cfg() {
     for (int k = 0; k < SENS_PROBES; k++) {
       pins[k] = -1;
@@ -237,6 +250,7 @@ void defaults(Cfg &c) {
     case ST_PROBE: c.mode = 1; break;                      // a = Spannung ohne Kontakt (Modus 2)
     case ST_INPUT: c.a = 1; c.mode = 1; break;             // a = Pull-up an; mode 1 = zu/offen, 2 = an/aus
     case ST_RTC: c.mode = 1; break;                        // mode 1 = DS3231, 2 = DS1307
+    case ST_FAN: c.mode = 1; c.a = 35; c.b = 50; c.c = 20; c.hz = 25000; break;   // 4-polig, 35..50 °C, mind. 20 %
     default: break;
   }
 }
@@ -259,6 +273,12 @@ struct State {
   uint32_t t_ms = 0;        // DS18B20: Messung gestartet; Tanksonden: letzte Messung
   uint8_t in_cnt = 0;       // Kontakt: gleiche abweichende Lesungen (Entprellen)
 #endif
+#if SENS_FAN
+  // Luefter: v[0] Drehzahl, v[1] Leistung (Soll), v[2] Temperatur der Quelle
+  bool fan_pwm = false, fan_run = false, fan_win = false, fan_fault = false;
+  uint8_t fan_pct = 0, fan_out = 0;              // Soll-Leistung, ausgegebene Leistung (Anlauf/Messfenster 100 %)
+  uint32_t fan_kick = 0, fan_stall = 0, fan_meas = 0;   // Anlauf bis, Stillstand seit, letzte Drehzahlmessung
+#endif
 };
 // Einstellungen, Messzustand und Durchfluss-Zaehler in einem Block (Panel: ~4,5 KB). Am Panel wird er erst beim
 // ersten Zugriff angelegt – im PSRAM, wenn vorhanden, sonst im internen RAM. Der Satellit (kein PSRAM, Flash knapp)
@@ -276,6 +296,9 @@ struct Data {
   double today[SAT_SENS_MAX] = {}, yday[SAT_SENS_MAX] = {}, dsaved[SAT_SENS_MAX] = {};
   int32_t dkey[SAT_SENS_MAX] = {}, ksaved[SAT_SENS_MAX] = {};
   uint32_t rate_p[SAT_SENS_MAX] = {};   // Impulse am Anfang des Durchfluss-Fensters (Fensterbeginn = flow_ms)
+#endif
+#if SENS_FAN
+  uint8_t fan_man[SAT_SENS_MAX] = {}, fan_hp[SAT_SENS_MAX] = {};   // Luefter von Hand (1) mit Leistung % (NVS fm/fp)
 #endif
 };
 #if PANEL_SATELLITE
@@ -318,6 +341,7 @@ inline Data &dat() {
 #define s_rate_p (dat().rate_p)
 #endif
 uint32_t s_ver = 1, s_meas_ms = 0, s_fast_ms = 0;
+bool s_fans = false;   // mindestens ein Luefter eingerichtet (setup_all)
 SemaphoreHandle_t s_mtx = nullptr;
 struct Lock {
   Lock() { xSemaphoreTakeRecursive(s_mtx, portMAX_DELAY); }
@@ -1344,11 +1368,212 @@ void flow_save(bool force) {
 }
 #endif
 
+#if SENS_FAN
+// ---------------------------------------------------------------- Luefter (PC-Luefter, temperaturgesteuert)
+// mode 1 = 4-polig (PWM an der Steuerader, Luefter dauernd an 12 V), 2 = 3-polig, 3 = 2-polig (beide ueber einen
+// MOSFET in der Minusleitung). Tacho (2 Impulse je Umdrehung) gegen Masse, Pull-up auf 3,3 V.
+// 3-polig: die Tacho-Ader taugt nur, solange der MOSFET durchschaltet – gemessen wird darum alle 10 s in einem kurzen
+// Fenster (0,3 s volle Leistung). So gibt es keinen Interrupt-Sturm durch das Zerhacken.
+volatile uint32_t s_tn[SAT_SENS_MAX], s_tfirst[SAT_SENS_MAX], s_tlast[SAT_SENS_MAX];   // vom Interrupt: interner RAM
+portMUX_TYPE s_tmux = portMUX_INITIALIZER_UNLOCKED;
+uint32_t s_fan_boot = 0;
+void IRAM_ATTR tach_isr(void *arg) {
+  uintptr_t i = (uintptr_t)arg;
+  uint32_t t = micros();
+  portENTER_CRITICAL_ISR(&s_tmux);
+  if (!s_tn[i] || t - s_tlast[i] >= 1000) {   // schneller als 1 ms = Stoerung (30000 U/min)
+    if (!s_tn[i]) s_tfirst[i] = t;
+    s_tlast[i] = t;
+    s_tn[i]++;
+  }
+  portEXIT_CRITICAL_ISR(&s_tmux);
+}
+// Zaehler lesen und neu beginnen: Drehzahl aus dem Abstand der ersten und letzten Flanke (0 = zu wenig Flanken)
+float tach_take(int i) {
+  portENTER_CRITICAL(&s_tmux);
+  uint32_t n = s_tn[i], dt = s_tlast[i] - s_tfirst[i];
+  s_tn[i] = 0;
+  portEXIT_CRITICAL(&s_tmux);
+  if (n < 2 || !dt) return 0;
+  return (float)(n - 1) * 30000000.0f / (float)dt;
+}
+bool fan_tacho(const Cfg &c) { return c.p2 >= 0 && c.mode != 3; }
+void fan_write(const Cfg &c, State &s, uint8_t pct) {
+  if (!s.fan_pwm) return;
+  uint32_t duty = (uint32_t)pct * 1023 / 100;
+  ledcWrite(c.p1, c.inv ? 1023 - duty : duty);
+  s.fan_out = pct;
+}
+void fan_setup(int i, const Cfg &c, State &s) {
+  uint32_t hz = c.mode == 1 ? 25000 : constrain((int)c.hz, 20, 40000);
+  s.fan_pwm = c.p1 >= 0 && ledcAttach(c.p1, hz, 10);
+  if (!s.fan_pwm) {
+    s.status = "PWM startet nicht (GPIO " + String(c.p1) + ")";
+    return;
+  }
+  fan_write(c, s, 0);
+  if (fan_tacho(c)) {
+    pinMode(c.p2, INPUT_PULLUP);
+    portENTER_CRITICAL(&s_tmux);
+    s_tn[i] = 0;
+    portEXIT_CRITICAL(&s_tmux);
+    attachInterruptArg(c.p2, tach_isr, (void *)(uintptr_t)i, FALLING);
+    if (c.mode == 2) gpio_intr_disable((gpio_num_t)c.p2);   // 3-polig: nur im Messfenster
+  }
+  s.fan_meas = millis();
+  s.v[0] = fan_tacho(c) ? 0 : NAN;
+  s.v[1] = 0;
+  s.ok = true;
+  s.ms = millis();
+}
+void fan_detach(const Cfg &c) {
+  if (c.p2 >= 0 && c.mode != 3) detachInterrupt(c.p2);
+  if (c.p1 >= 0) {
+    ledcDetach(c.p1);
+    pinMode(c.p1, OUTPUT);
+    digitalWrite(c.p1, c.inv ? HIGH : LOW);   // aus
+  }
+}
+// Leistung je nach Zustand ausgeben (Anlauf und 3-polig-Messfenster = 100 %)
+void fan_apply(const Cfg &c, State &s, uint32_t now) {
+  uint8_t out = s.fan_pct;
+  if (out && s.fan_kick && (int32_t)(now - s.fan_kick) < 0) out = 100;
+  else s.fan_kick = 0;
+  if (s.fan_win) out = 100;
+  if (out != s.fan_out) fan_write(c, s, out);
+}
+// Drehzahl: 4-polig (oder 3-polig auf 100 %) laufend alle 2 s, 3-polig sonst im Messfenster. Bei jedem Durchlauf.
+void fan_tick(int i, uint32_t now) {
+  const Cfg &c = s_all.s[i];
+  State &s = s_st[i];
+  if (!s.fan_pwm || !fan_tacho(c)) return;
+  float old = s.v[0];
+  bool cont = c.mode == 1 || (s.fan_out == 100 && !s.fan_win);
+  if (s.fan_win) {
+    if (now - s.fan_meas < 300) return;
+    gpio_intr_disable((gpio_num_t)c.p2);
+    s.v[0] = tach_take(i);
+    s.fan_win = false;
+    s.fan_meas = now;
+    fan_apply(c, s, now);
+  } else if (cont) {
+    if (now - s.fan_meas < 2000) return;
+    gpio_intr_enable((gpio_num_t)c.p2);
+    s.v[0] = tach_take(i);
+    s.fan_meas = now;
+  } else if (gpio_intr_disable((gpio_num_t)c.p2), !s.fan_out) {   // 3-polig gedrosselt/aus: Tacho nur im Fenster
+    s.v[0] = 0;
+    s.fan_meas = now;
+  } else if (now - s.fan_meas >= 10000) {   // 3-polig gedrosselt: Messfenster oeffnen
+    portENTER_CRITICAL(&s_tmux);
+    s_tn[i] = 0;
+    portEXIT_CRITICAL(&s_tmux);
+    s.fan_win = true;
+    s.fan_meas = now;
+    fan_apply(c, s, now);
+    gpio_intr_enable((gpio_num_t)c.p2);
+    return;
+  } else {
+    return;
+  }
+  if (!(fabsf(old - s.v[0]) < 30)) s_ver++;
+}
+// Regelung, jede Sekunde. t = Temperatur der Quelle (NAN = fehlt)
+void fan_ctl(int i, uint32_t now, float t) {
+  const Cfg &c = s_all.s[i];
+  State &s = s_st[i];
+  if (!s.fan_pwm) return;
+  uint8_t old_pct = s.fan_pct;
+  bool old_fault = s.fan_fault;
+  float old_t = s.v[2];
+  s.v[2] = t;
+  uint8_t want = 0;
+  const char *st = "";
+  bool man = dat().fan_man[i];
+  if (man) {
+    want = dat().fan_hp[i];
+    st = want ? "von Hand" : "ausgeschaltet";
+  } else if (isnan(t)) {
+    if (now - s_fan_boot < 60000) {
+      st = "wartet auf die Temperatur";
+    } else {
+      want = 100;
+      st = "Temperatur fehlt – läuft voll";
+    }
+  } else {
+    if (t >= c.a) s.fan_run = true;
+    else if (t < c.a - 2) s.fan_run = false;   // 2 K Hysterese
+    float lo = constrain(c.c, 1.0f, 100.0f);
+    if (!s.fan_run) want = 0;
+    else if (c.b <= c.a || t >= c.b) want = 100;
+    else want = (uint8_t)constrain(lo + (100 - lo) * (t - c.a) / (c.b - c.a), lo, 100.0f);
+    st = want ? "Automatik" : "Automatik – aus";
+  }
+  if (want && !old_pct && c.d > 0) s.fan_kick = (now + (uint32_t)(c.d * 1000)) | 1;   // Anlauf
+  if (!want) s.fan_kick = 0;
+  s.fan_pct = want;
+  // Stoerung: mit Tacho, Leistung > 0, kein Anlauf, 10 s lang 0 U/min -> erneut anlaufen (alle 30 s)
+  bool kick = s.fan_kick && (int32_t)(now - s.fan_kick) < 0;
+  if (fan_tacho(c) && want && !kick && !s.fan_win && s.v[0] == 0) {
+    if (!s.fan_stall) s.fan_stall = now | 1;
+    else if (now - s.fan_stall >= 10000) {
+      s.fan_fault = true;
+      if (now - s.fan_stall >= 40000) {
+        s.fan_stall = now | 1;
+        s.fan_kick = (now + (uint32_t)(std::max(c.d, 2.0f) * 1000)) | 1;
+      }
+    }
+  } else if (!kick && !s.fan_win) {
+    s.fan_stall = 0;
+    if (s.v[0] > 0 || !want || !fan_tacho(c)) s.fan_fault = false;
+  }
+  s.v[1] = want;
+  s.status = s.fan_fault ? "Lüfter dreht nicht" : st;
+  s.ok = true;
+  s.ms = now;
+  fan_apply(c, s, now);
+  if (old_pct != want || old_fault != s.fan_fault || !(roundf(old_t * 10) == roundf(t * 10))) s_ver++;
+}
+void fan_store(int i) {
+  Preferences p;
+  if (!p.begin("satsens", false)) return;
+  p.putUChar(("fm" + String(i)).c_str(), dat().fan_man[i]);
+  p.putUChar(("fp" + String(i)).c_str(), dat().fan_hp[i]);
+  p.end();
+}
+// Temperaturen der Quellen holen – ausserhalb der eigenen Sperre (die Punktlisten sperren selbst)
+void fan_temps(const String *src, float *out) {
+  for (int i = 0; i < SAT_SENS_MAX; i++) out[i] = NAN;
+#if PANEL_SATELLITE
+  std::vector<SatPoint> pts = sat_io_points();
+  for (int i = 0; i < SAT_SENS_MAX; i++) {
+    if (src[i].isEmpty()) continue;
+    for (auto &p : pts)
+      if (p.id == src[i].c_str()) {
+        if (p.ok && !isnan(p.value)) out[i] = p.value;
+        break;
+      }
+  }
+#else
+  for (int i = 0; i < SAT_SENS_MAX; i++) {
+    if (src[i].isEmpty()) continue;
+    SatPoint p;
+    if (panelsat_point_get(src[i].c_str(), p) && p.ok && !isnan(p.value) && (p.age_s < 0 || p.age_s < 900))
+      out[i] = p.value;
+  }
+#endif
+}
+#endif
+
 // ---------------------------------------------------------------- Einrichten und Messen
 void detach_all() {
 #if SENS_FLOW
   for (int i = 0; i < SAT_SENS_MAX; i++)
     if (s_all.s[i].type == ST_FLOW && s_all.s[i].p1 >= 0) detachInterrupt(s_all.s[i].p1);
+#endif
+#if SENS_FAN
+  for (int i = 0; i < SAT_SENS_MAX; i++)
+    if (s_all.s[i].type == ST_FAN && s_st[i].fan_pwm) fan_detach(s_all.s[i]);
 #endif
 }
 void setup_all() {
@@ -1366,6 +1591,7 @@ void setup_all() {
     s_sc_addr[k] = SENS_SC16 ? s_all.sc[k].addr : 0;
     s_sc_hz[k] = (uint32_t)(s_all.sc[k].mhz * 1000000.0f + 0.5f);
   }
+  s_fans = false;
   for (int i = 0; i < SAT_SENS_MAX; i++) {
     Cfg &c = s_all.s[i];
     State &s = s_st[i];
@@ -1413,6 +1639,12 @@ void setup_all() {
         if (c.p1 >= 0) pinMode(c.p1, INPUT_PULLUP);
         if (c.p2 >= 0) pinMode(c.p2, INPUT_PULLUP);
         break;
+#if SENS_FAN
+      case ST_FAN:
+        fan_setup(i, c, s);
+        s_fans = true;
+        break;
+#endif
       default: break;
     }
   }
@@ -1517,11 +1749,14 @@ bool measure(int i) {
     case ST_PROBE: ok = probe_read(c, s, false); break;
     case ST_INPUT: ok = c.p1 >= 0; break;   // Zustand kommt aus der schnellen Abfrage (sat_sens_loop)
 #endif
+#if SENS_FAN
+    case ST_FAN: ok = s.fan_pwm; break;     // Werte kommen aus der Regelung (sat_sens_loop, jede Sekunde)
+#endif
     default: break;
   }
   if (ok) {
     s.ms = millis();
-    if (!is_tank(c.type) && c.type != ST_RTC) s.status = "";
+    if (!is_tank(c.type) && c.type != ST_RTC && c.type != ST_FAN) s.status = "";
   } else {
     s.ok = false;
     if (s.status.isEmpty() || s.status.endsWith("cm") || s.status.endsWith("Ω"))
@@ -1562,6 +1797,11 @@ int values_of(const Cfg &c, Val *v) {
       v[3] = {"Gaswiderstand", SC_NONE, "kΩ", 0};
       return 4;
     case ST_BH1750: v[0] = {"Helligkeit", SC_NONE, "lx", 0}; return 1;
+    case ST_FAN:   // Temperatur ohne Klasse: soll nicht selbst als Temperaturquelle zur Auswahl stehen
+      v[0] = c.p2 >= 0 && c.mode != 3 ? Val{"Drehzahl", SC_NONE, "U/min", 0} : Val{nullptr, 0, "", 0};
+      v[1] = {"Leistung", SC_NONE, "%", 0};
+      v[2] = {"Temperatur", SC_NONE, "°C", 1};
+      return 3;
     case ST_AGS10: v[0] = {"TVOC", SC_NONE, "ppb", 0}; return 1;
     case ST_RTC: v[0] = c.mode == 2 ? Val{nullptr, 0, "", 0} : Val{"Temperatur", SC_TEMP, "°C", 2}; return 1;   // DS3231
     case ST_ADS1115: {
@@ -1618,6 +1858,11 @@ void cfg_to_json(JsonObject o, const All &a) {
       x["mode"] = c.mode;
     }
     if (c.type == ST_INPUT || c.type == ST_RTC) x["mode"] = c.mode;
+    if (c.type == ST_FAN) {
+      x["mode"] = c.mode;
+      x["src"] = c.src;
+      x["hz"] = c.hz;
+    }
     if (c.type == ST_PROBE) {
       x["mode"] = c.mode;
       JsonArray pi = x["pins"].to<JsonArray>(), pc = x["pct"].to<JsonArray>(), pm = x["mv"].to<JsonArray>();
@@ -1665,6 +1910,11 @@ void cfg_from_json(JsonObjectConst o, All &a) {
     if (!x["mode"].isNull()) c.mode = x["mode"] | 1;
     c.unit = (const char *)(x["unit"] | "");
     c.unit = c.unit.substring(0, 8);
+    c.src = (const char *)(x["src"] | "");
+    c.src = c.src.substring(0, 64);
+    c.hz = (uint16_t)constrain(x["hz"] | 25000, 20, 40000);
+    if (c.type == ST_FAN && c.mode == 1) c.hz = 25000;
+    if (c.type == ST_FAN && c.mode == 3) c.p2 = -1;   // 2-polig: keine Tacho-Ader
     JsonArrayConst pi = x["pins"], pc = x["pct"], pm = x["mv"];
     for (int k = 0; k < SENS_PROBES; k++) {
       if (k < (int)pi.size()) c.pins[k] = pi[k] | -1;
@@ -1722,6 +1972,15 @@ String validate(const All &a) {
       case ST_INPUT:
         if (c.p1 < 0) return n + ": bitte den GPIO wählen";
         if (c.type == ST_ANALOG && c.a == c.c) return n + ": Punkt 1 und Punkt 2 brauchen verschiedene mV";
+        break;
+      case ST_FAN:
+        if (c.mode < 1 || c.mode > 3) return n + ": Art des Lüfters wählen (4-, 3- oder 2-polig)";
+        if (c.p1 < 0) return n + ": bitte den GPIO für die Steuerung (PWM) wählen";
+        if (c.src.isEmpty()) return n + ": bitte die Temperatur wählen, nach der der Lüfter regelt";
+        if (!(c.a > -40 && c.a < 120) || !(c.b > -40 && c.b < 150)) return n + ": Temperaturen -40 bis 120 °C";
+        if (c.b < c.a) return n + ": „volle Leistung ab“ muss über „ein ab“ liegen";
+        if (c.c < 0 || c.c > 100) return n + ": Mindestleistung 0 bis 100 %";
+        if (c.d < 0 || c.d > 30) return n + ": Anlaufzeit 0 bis 30 s";
         break;
       case ST_PROBE: {
         if (c.mode < 1 || c.mode > 3) return n + ": Art der Sonden wählen";
@@ -1812,6 +2071,9 @@ bool sat_sens_i2c_read(uint8_t addr, uint8_t reg, uint8_t *d, size_t n) { return
 
 void sat_sens_begin() {
   if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+#if SENS_FAN
+  s_fan_boot = millis();
+#endif
   Preferences p;
   if (p.begin("satsens", true)) {
     String s = p.getString("cfg", "");
@@ -1831,6 +2093,13 @@ void sat_sens_begin() {
       s_dkey[i] = s_ksaved[i] = p.isKey(k.c_str()) ? p.getInt(k.c_str(), 0) : 0;
     }
 #endif
+#if SENS_FAN
+    for (int i = 0; i < SAT_SENS_MAX; i++) {
+      String m = "fm" + String(i), q = "fp" + String(i);
+      if (p.isKey(m.c_str())) dat().fan_man[i] = p.getUChar(m.c_str(), 0);
+      if (p.isKey(q.c_str())) dat().fan_hp[i] = p.getUChar(q.c_str(), 0);
+    }
+#endif
     p.end();
     JsonDocument d;
     if (!s.isEmpty() && !deserializeJson(d, s)) cfg_from_json(d.as<JsonObjectConst>(), s_all);
@@ -1846,7 +2115,26 @@ void sat_sens_loop() {
   // alle 10 s messen (Schwimmerschalter jede Sekunde)
   if (now - s_fast_ms >= 1000) {
     s_fast_ms = now;
+#if SENS_FAN
+    // Temperaturquellen der Luefter ausserhalb der Sperre lesen (die Punktlisten sperren selbst)
+    String fsrc[SAT_SENS_MAX];
+    float ftemp[SAT_SENS_MAX];
+    bool fans = s_fans;
+    if (fans) {
+      {
+        Lock l;
+        for (int i = 0; i < SAT_SENS_MAX; i++)
+          if (s_all.s[i].type == ST_FAN) fsrc[i] = s_all.s[i].src;
+      }
+      fan_temps(fsrc, ftemp);
+    }
+#endif
     Lock l;
+#if SENS_FAN
+    if (fans)
+      for (int i = 0; i < SAT_SENS_MAX; i++)
+        if (s_all.s[i].type == ST_FAN && fsrc[i] == s_all.s[i].src) fan_ctl(i, now, ftemp[i]);
+#endif
     for (int i = 0; i < SAT_SENS_MAX; i++)
       if (s_all.s[i].type == ST_FSW) {
         float old = s_st[i].v[0];
@@ -1882,6 +2170,16 @@ void sat_sens_loop() {
         s_ver++;
       }
     }
+  }
+#endif
+#if SENS_FAN
+  if (s_fans) {   // Drehzahl / Messfenster (3-polig) / Ende des Anlaufs
+    Lock l;
+    for (int i = 0; i < SAT_SENS_MAX; i++)
+      if (s_all.s[i].type == ST_FAN) {
+        fan_tick(i, now);
+        fan_apply(s_all.s[i], s_st[i], now);
+      }
   }
 #endif
 #if SENS_MPU
@@ -2069,6 +2367,45 @@ void sat_sens_points(std::vector<SatPoint> &out) {
       out.push_back(p);
       continue;
     }
+#if SENS_FAN
+    if (c.type == ST_FAN) {   // Luefter: Schalter (dimmbar = Leistung), Schalter Automatik, Stoerung (mit Tacho)
+      SatPoint p;
+      p.kind = SP_SWITCH;
+      p.idx = SENS_FAN_SW_BASE + 1 + i;
+      p.id = sat_point_id(p.kind, p.idx);
+      p.name = base.c_str();
+      p.cls = SC_ONOFF;
+      p.ok = s.fan_pwm;
+      p.on = s.fan_pct > 0;
+      p.bri = (int8_t)std::max<int>(1, s.fan_pct ? s.fan_pct : dat().fan_hp[i] ? dat().fan_hp[i] : 100);
+      p.status = s.status.c_str();
+      p.age_s = 0;
+      out.push_back(p);
+      SatPoint q;
+      q.kind = SP_SWITCH;
+      q.idx = SENS_FAN_AUTO_BASE + 1 + i;
+      q.id = sat_point_id(q.kind, q.idx);
+      q.name = (base + " Automatik").c_str();
+      q.cls = SC_ONOFF;
+      q.ok = s.fan_pwm;
+      q.on = !dat().fan_man[i];
+      q.age_s = 0;
+      out.push_back(q);
+      if (c.p2 >= 0 && c.mode != 3) {
+        SatPoint r;
+        r.kind = SP_INPUT;
+        r.idx = SENS_IDX_BASE + 1 + i * 4 + 3;
+        r.id = sat_point_id(r.kind, r.idx);
+        r.name = (base + " Störung").c_str();
+        r.cls = SC_ONOFF;
+        r.ok = s.fan_pwm;
+        r.on = s.fan_fault;
+        r.value = r.on ? 1 : 0;
+        r.age_s = 0;
+        out.push_back(r);
+      }
+    }
+#endif
 #if SENS_FLOW
     if (c.type == ST_FLOW && c.b > 0) {   // Wassertank aus dem Durchfluss: Tank mit %, Liter in der Unterzeile
       SatPoint p;
@@ -2125,7 +2462,83 @@ void sat_sens_points(std::vector<SatPoint> &out) {
   }
 }
 
+// Luefter schalten: switch41.. = Leistung (0/1/2 umschalten, >= SAT_VAL_BRI0 = %; schaltet auf "von Hand"),
+// switch61.. = Automatik an/aus. Der Handbetrieb bleibt gespeichert, bis die Automatik wieder an ist.
+static int fan_slot_of(uint8_t idx, bool *autosw) {
+  int i = -1;
+  bool au = false;
+  if (idx > SENS_FAN_SW_BASE && idx <= SENS_FAN_SW_BASE + SAT_SENS_MAX) i = idx - SENS_FAN_SW_BASE - 1;
+  else if (idx > SENS_FAN_AUTO_BASE && idx <= SENS_FAN_AUTO_BASE + SAT_SENS_MAX) {
+    i = idx - SENS_FAN_AUTO_BASE - 1;
+    au = true;
+  }
+  if (autosw) *autosw = au;
+  return i;
+}
+bool sat_sens_is_sw_idx(uint8_t idx) {
+#if SENS_FAN
+  int i = fan_slot_of(idx, nullptr);
+  return i >= 0 && s_all.s[i].type == ST_FAN;
+#else
+  return false;
+#endif
+}
+bool sat_sens_switch(uint8_t idx, uint8_t val) {
+#if SENS_FAN
+  bool au = false;
+  int i = fan_slot_of(idx, &au);
+  if (i < 0) return false;
+  Lock l;
+  if (s_all.s[i].type != ST_FAN || !s_st[i].fan_pwm) return false;
+  State &s = s_st[i];
+  uint8_t &man = dat().fan_man[i], &hp = dat().fan_hp[i];
+  if (au) {
+    bool on = val == 2 ? man != 0 : val != 0 && val != SAT_VAL_BRI0;
+    if (on) man = 0;
+    else {
+      man = 1;
+      hp = s.fan_pct;   // laeuft so weiter, wie die Automatik gerade stand
+    }
+  } else {
+    int pct = val >= SAT_VAL_BRI0 ? std::min(100, val - SAT_VAL_BRI0) : val == 2 ? (s.fan_pct ? 0 : 100) : val ? 100 : 0;
+    man = 1;
+    hp = (uint8_t)pct;
+  }
+  fan_store(i);
+  fan_ctl(i, millis(), s.v[2]);
+  s_ver++;
+  log_i("Lüfter %d: %s, %d %%", i + 1, man ? "von Hand" : "Automatik", s.fan_pct);
+  return true;
+#else
+  (void)idx;
+  (void)val;
+  return false;
+#endif
+}
+bool sat_sens_has_fan() { return s_fans; }
+
 void sat_sens_json(JsonObject o) {
+#if SENS_FAN
+  // Temperaturen zur Auswahl fuer die Luefter (vor der eigenen Sperre: die Punktlisten sperren selbst)
+  {
+    JsonArray tl = o["temps"].to<JsonArray>();
+#if PANEL_SATELLITE
+    for (auto &p : sat_io_points())
+      if (p.kind == SP_TEMP || p.cls == SC_TEMP) {
+        JsonObject y = tl.add<JsonObject>();
+        y["id"] = p.id;
+        y["name"] = p.name;
+      }
+#else
+    for (auto &p : panelsat_point_list())
+      if (p.kind == SP_TEMP || p.cls == SC_TEMP) {
+        JsonObject y = tl.add<JsonObject>();
+        y["id"] = p.key;
+        y["name"] = p.sat.empty() ? p.name : p.sat + " · " + p.name;
+      }
+#endif
+  }
+#endif
   Lock l;
   cfg_to_json(o, s_all);
   o["oled"] = (bool)SAT_OLED;
@@ -2170,6 +2583,13 @@ String sat_sens_set(JsonObjectConst o) {
   flow_save(true);
 #endif
   detach_all();
+#if SENS_FAN
+  for (int i = 0; i < SAT_SENS_MAX; i++)   // Steckplatz ist kein Luefter mehr: Handbetrieb vergessen
+    if (a.s[i].type != ST_FAN && (dat().fan_man[i] || dat().fan_hp[i])) {
+      dat().fan_man[i] = dat().fan_hp[i] = 0;
+      fan_store(i);
+    }
+#endif
   s_all = a;
   cfg_save();
   setup_all();

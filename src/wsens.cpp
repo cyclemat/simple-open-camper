@@ -15,7 +15,18 @@ std::vector<SatPoint> ws_points() {
   return v;
 }
 uint32_t ws_version() { return sat_sens_version(); }
-const PtExt WS_EXT = {WSENS_SAT_ID, "Sensoren am Kabel", ws_points, ws_version, nullptr};
+// Luefter (Leistung dimmbar, Automatik an/aus)
+bool ws_sw(uint8_t idx, bool on, std::string *err) {
+  if (sat_sens_switch(idx, on ? 1 : 0)) return true;
+  if (err) *err = "Lüfter nicht eingerichtet";
+  return false;
+}
+bool ws_dim(uint8_t idx, int pct, std::string *err) {
+  if (sat_sens_switch(idx, (uint8_t)(SAT_VAL_BRI0 + constrain(pct, 0, 100)))) return true;
+  if (err) *err = "Lüfter nicht eingerichtet";
+  return false;
+}
+const PtExt WS_EXT = {WSENS_SAT_ID, "Sensoren am Kabel", ws_points, ws_version, ws_sw, ws_dim};
 
 // Messen blockiert je Sensor kurz (Ultraschall, ADS1115 bis ~0,2 s) – darum nicht in der Oberflaeche
 void ws_task(void *) {
@@ -34,8 +45,9 @@ void wsens_begin() {
 
 void wsens_check() {
   if (s_task || !sat_sens_any()) return;
-  // Stapel im internen RAM (der Durchflusszaehler schreibt in den Flash)
-  if (xTaskCreate(ws_task, "wsens", 4096, nullptr, 1, &s_task) != pdPASS) {
+  // Stapel im internen RAM (der Durchflusszaehler schreibt in den Flash); Luefter lesen ihre Temperatur ueber die
+  // Punktliste des Panels -> 5 KB (auch fuer spaeter angelegte Luefter)
+  if (xTaskCreate(ws_task, "wsens", 5120, nullptr, 1, &s_task) != pdPASS) {
     s_task = nullptr;
     log_e("Sensoren am Kabel: Task startet nicht");
   }

@@ -3676,4 +3676,12 @@
     {"Das H2-Funkmodul wird über den Funkmodul-Updater aktualisiert", "El módulo de radio H2 se actualiza con el actualizador del módulo de radio"},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
     {"Das Panel startet neu und aktualisiert das Funkmodul (H2) – etwa 3 bis 5 Minuten.", "El panel se reinicia y actualiza el módulo de radio (H2): unos 3 a 5 minutos."},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
     {"Funkmodul-Update: Suche nach neuer Firmware …", "Actualización del módulo de radio: buscando firmware nuevo …"},  // H2-Update im BT-Betrieb (h2_update / btmod_hci / ui_settings)
+    {"Lüfter (PC-Lüfter 2-/3-/4-polig, temperaturgesteuert)", "Ventilador (PC 2/3/4 pines, controlado por temperatura)"},  // Lüfter (sat_sens Typ 25)
+    {"Automatik", "Automático"},  // Lüfter (sat_sens Typ 25)
+    {"Automatik – aus", "Automático – apagado"},  // Lüfter (sat_sens Typ 25)
+    {"ausgeschaltet", "apagado"},  // Lüfter (sat_sens Typ 25)
+    {"wartet auf die Temperatur", "esperando la temperatura"},  // Lüfter (sat_sens Typ 25)
+    {"Temperatur fehlt – läuft voll", "Falta la temperatura: funciona al máximo"},  // Lüfter (sat_sens Typ 25)
+    {"Lüfter dreht nicht", "El ventilador no gira"},  // Lüfter (sat_sens Typ 25)
+    {"Lüfter nicht eingerichtet", "Ventilador no configurado"},  // Lüfter (sat_sens Typ 25)
 // clang-format on

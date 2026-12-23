@@ -91,6 +91,52 @@ Geht am Panel und am Satelliten (dort in dessen Weboberfläche; am Panel-Display
 Bluetooth). Der Inhalt wird jede Minute gesichert. Genauigkeit hängt am Zähler: „Impulse je Liter“ mit einem
 Messbecher abgleichen.
 
+### Lüfter (PC-Lüfter, temperaturgesteuert) *(ab 0.2.60, Beta, ungetestet)*
+
+Typisch im Wohnwagen: Hinter dem **Absorber-Kühlschrank** staut sich im Sommer die Wärme, der Kühlschrank kühlt dann
+kaum noch. Ein oder zwei **PC-Lüfter (12 V)** im Lüftungsgitter helfen – der Lüfter-Typ regelt sie nach einer
+Temperatur, misst die Drehzahl und zeigt alles im Hauptpanel.
+
+**Wo:** am **Satelliten** (Weboberfläche → Weitere Sensoren → „+ Sensor“ → Typ „Lüfter“) oder direkt am **Panel**
+(Einstellungen → Sensoren → Sensoren am Kabel). Der Lüfter regelt **dort, wo er angeschlossen ist, selbst** – auch
+wenn das Panel aus ist oder das WLAN fehlt (Satelliten haben keine Regeln, darum steckt die Regelung im Sensor).
+
+**Einstellungen:**
+
+| Feld | Bedeutung |
+|---|---|
+| Art | 4-polig (PWM-Ader), 3-polig oder 2-polig (beide über MOSFET) |
+| Steuerung (PWM) an GPIO | 4-polig: blaue Ader; 3-/2-polig: Gate des MOSFET |
+| Tacho an GPIO | Drehzahl (4- und 3-polig, leer = keiner) |
+| Regeln nach Temperatur | Satellit: ein eigener Temperaturfühler (DS18B20, BME280 …); Panel: jede Temperatur im Panel |
+| Ein ab / Volle Leistung ab | z. B. 35 °C / 50 °C – dazwischen steigt die Leistung gleichmäßig; aus unter „Ein ab“ − 2 K |
+| Mindestleistung | kleinste Leistung, wenn er läuft (4-polig 20 %, 3-/2-polig 40 %) |
+| Anlaufzeit | so viele Sekunden erst volle Leistung, damit der Lüfter sicher anläuft (3-/2-polig 2 s) |
+| PWM-Frequenz | 3-/2-polig: 25 kHz (leise) oder 100 Hz (für einfache MOSFET-Stufen) – 4-polig immer 25 kHz |
+| Ausgang umkehren | wenn ein Transistor/Optokoppler das Signal umdreht |
+
+**Anschluss 4-polig:** Gelb 12 V, Schwarz GND, **Blau (PWM)** direkt an den Steuer-GPIO, **Grün (Tacho)** an den
+Tacho-GPIO mit **10 kΩ nach 3,3 V**. GND von Lüfter-Netzteil und ESP32 verbinden. Der Lüfter hängt dauernd an 12 V;
+viele 4-polige Lüfter drehen bei 0 % noch langsam weiter (so gebaut).
+
+**Anschluss 3-/2-polig:** **Logic-Level-MOSFET** (z. B. IRLZ44N, AO3400 – schaltet sicher mit 3,3 V) in der
+**Minusleitung** des Lüfters: Source an GND, Drain an Schwarz, Gate über **100 Ω** an den Steuer-GPIO und **10 kΩ**
+nach GND. **Freilaufdiode** (z. B. 1N5819) über den Lüfter (Kathode an +12 V). 3-polig: Tacho (Gelb/Grün) über
+**1 kΩ** an den Tacho-GPIO, **10 kΩ nach 3,3 V**. Weil der MOSFET den Lüfter zerhackt, misst der Satellit die Drehzahl
+alle 10 s in einem kurzen Fenster mit voller Leistung (0,3 s) – das hört man kaum.
+
+**Im Panel** erscheinen je Lüfter:
+- **Lüfter** – Schalter mit Leistung (dimmbar). Einstellen oder Ausschalten = **von Hand** (bleibt so, auch nach
+  einem Neustart).
+- **Lüfter Automatik** – wieder einschalten = der Lüfter regelt wieder nach der Temperatur.
+- **Drehzahl** (U/min, mit Tacho), **Leistung** (%) und **Temperatur** als Werte.
+- **Lüfter Störung** (mit Tacho): an, wenn der Lüfter 10 s lang bei Leistung > 0 nicht dreht. Er versucht dann alle
+  30 s neu anzulaufen.
+
+Fehlt die Temperatur länger als 1 min (Fühler ab, Satellit nicht erreichbar), läuft der Lüfter **voll** – lieber laut
+als ein warmer Kühlschrank. Den Typ gibt es im Build als Schalter `fan` (`satellite/platformio.ini`, Abschnitt
+`[sensors]`) bzw. `SENS_FAN`; ab Werk ist kein Lüfter eingerichtet.
+
 ### Zusätzliche serielle Schnittstellen: SC16IS752 *(ab 0.2.36, Beta, ungetestet)*
 
 Zu wenig UARTs? Ein **SC16IS752** am selben I²C-Bus bringt zwei weitere – bis zu **5 Bausteine = 10 UARTs**
