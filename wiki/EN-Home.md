@@ -135,6 +135,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Liontron](EN-Battery-Liontron)
     - [Offgridtec](EN-Battery-Offgridtec)
     - [Power Quarry / Shentec](EN-Battery-Power-Quarry)
+    - [PowerBoozt / Wattstunde Nova](EN-Battery-PowerBoozt)
     - [Renogy](EN-Battery-Renogy)
     - [SmartBat](EN-Battery-SmartBat)
     - [Super B](EN-Battery-Super-B)

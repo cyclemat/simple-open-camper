@@ -14,6 +14,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   und Gen1 mit Messung (`relay/N/power`, `relay/N/energy`, z. B. Shelly 1PM, 2.5, Plug S).
 - **Senso4s** *(Beta, Victron-Beta #2)*: Ist eine Senso4s-Waage eingerichtet, sucht das Gerät alle 5 Minuten 15 Sekunden
   lang aktiv – die Werte kommen nicht immer beim passiven Lauschen an.
+- **PowerBoozt- und Wattstunde-Nova-Akkus** *(PowerBoozt an einem 200-Ah-Akku getestet, Nova Beta)*: Akkus, die sich als
+  „BT-Battery“ melden, werden bei der Suche erkannt und liefern Ladezustand, Spannung, Strom, Temperatur, Zyklen,
+  Nennkapazität, Zellspannungen und Alarme. Nur lesen, keine PIN.
 
 **Behoben**
 - **Shelly per Bluetooth: Schalten scheitert an der Kopplung** *(Beta, an keinem Shelly getestet; Victron-Beta #15)*:

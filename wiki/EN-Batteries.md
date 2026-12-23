@@ -46,6 +46,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 | [Liontron](EN-Battery-Liontron) | Bluetooth, listen only (EKOcast) · older: JBD | ✓ | beta, not tested on any battery |
 | [Offgridtec](EN-Battery-Offgridtec) ("Offgridtec Akku Viewer" app, Topband) | Bluetooth, connection, listen only | ✓ | beta, not tested on any battery |
 | [Power Quarry / Shentec](EN-Battery-Power-Quarry) | Bluetooth, connection without pairing | ✓ | tested on the VB037 (2026-11-13) and on a CREABEST battery (user), other models beta |
+| [PowerBoozt / Wattstunde Nova](EN-Battery-PowerBoozt) ("BT-Battery") | Bluetooth, connection | ✓ | PowerBoozt tested (200 Ah), Nova beta |
 | [Renogy](EN-Battery-Renogy) | Bluetooth, connection | ✓ | DC-DC charger (MPPT), Smart Shunt, LiFePO4 batteries tested; rest beta |
 | [SmartBat](EN-Battery-SmartBat) ("LiFePO4 Power" app) | Bluetooth, connection | ✓ (type B) | tested by a user |
 | [Super B](EN-Battery-Super-B) | Bluetooth, connection with pairing | – | beta, not tested on any battery |
