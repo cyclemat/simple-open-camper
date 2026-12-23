@@ -120,7 +120,7 @@ struct HeatCap {
   uint8_t water = 0;           // Bits der waehlbaren TrumaWater (0 = kein Boiler)
   uint8_t en = EN_NONE;
   float step = 1;              // Schrittweite der Solltemperatur
-  const char *mode[4] = {"", "", "", ""};
+  const char *mode[5] = {"", "", "", "", ""};
   const char *fan[6] = {"", "", "", "", "", ""};
   uint32_t sig = 0;
 };
@@ -352,9 +352,9 @@ void cap_of(const TrumaHeatInfo &h, HeatCap &c) {
   c.diesel = h.diesel;
   c.water_hot = h.water_hot;
   c.steps = h.steps;
-  c.modes = h.mode_count > 4 ? 4 : h.mode_count;
+  c.modes = h.mode_count > 5 ? 5 : h.mode_count;
   c.fans = h.fan_count > 6 ? 6 : h.fan_count;
-  for (int i = 0; i < 4; i++) c.mode[i] = i < c.modes && h.mode_names[i] ? h.mode_names[i] : "";
+  for (int i = 0; i < 5; i++) c.mode[i] = i < c.modes && h.mode_names[i] ? h.mode_names[i] : "";
   for (int i = 0; i < 6; i++) c.fan[i] = i < c.fans && h.fan_names[i] ? h.fan_names[i] : "";
   c.water = h.has_water ? (uint8_t)((1 << TW_OFF) | (1 << TW_ECO) | (h.water_hot ? 1 << TW_HOT : 0) | (h.water_boost ? 1 << TW_BOOST : 0)) : 0;
   // wie build_controls in ui_heat.cpp: Alde getrennt, iNet Box ohne, Combi ohne E ohne, iNet X nur Elektrostufe

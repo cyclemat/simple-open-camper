@@ -47,6 +47,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Autoterm / Planar | Air 2D, 4D | UART (5 V) or BT adapter (Autoterm Connect 2) | beta, untested | [Autoterm](EN-Heater-Autoterm) |
 | Webasto | Thermo Top, Air Top | W-Bus (cable) | beta, untested | [Webasto](EN-Heater-Webasto) |
 | Dometic | FreshJet (FJX, FJZ, 1700 …) | BT connection | beta, untested | [Air conditioning](EN-Air-Conditioning) |
+| Gree, also rebranded (e.g. Berger) | air conditioners with Wi-Fi ("Gree+" app) | Wi-Fi, local | beta, tested with Berger Arktar Roof 3600 | [Air conditioning](EN-Air-Conditioning) |
 | Airxcel | MaxxFan Deluxe (roof fan) | IR | beta, untested | [IR satellite](EN-Satellite-IR) |
 
 ## 🔋 Batteries (BMS)

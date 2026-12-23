@@ -46,6 +46,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Autoterm / Planar | Air 2D, 4D | UART (5 V) oder BT-Adapter (Autoterm Connect 2) | Beta, ungetestet | [Autoterm](Heizung-Autoterm) |
 | Webasto | Thermo Top, Air Top | W-Bus (Kabel) | Beta, ungetestet | [Webasto](Heizung-Webasto) |
 | Dometic | FreshJet (FJX, FJZ, 1700 …) | BT Verbindung | Beta, ungetestet | [Klimaanlage](Klimaanlage) |
+| Gree, auch unter anderen Marken (z. B. Berger) | Klimaanlagen mit WLAN (App „Gree+“) | WLAN, lokal | Beta, mit Berger Arktar Roof 3600 getestet | [Klimaanlage](Klimaanlage) |
 | Airxcel | MaxxFan Deluxe (Dachlüfter) | IR | Beta, ungetestet | [IR-Satellit](Satelliten-IR) |
 
 ## 🔋 Akkus (BMS)

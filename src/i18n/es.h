@@ -665,6 +665,14 @@
 {"setze %02X = %u", "ajusto %02X = %u"},  // src/freshjet.cpp:415
 {"Schreiben fehlgeschlagen", "Error de escritura"},  // src/freshjet.cpp:418
 {"Befehl wurde nicht bestätigt", "El comando no fue confirmado"},  // src/freshjet.cpp:420
+{"Kein WLAN", "Sin wifi"},  // src/gree.cpp
+{"nicht erreichbar – Klimaanlage im selben WLAN?", "no accesible – ¿aire acondicionado en la misma wifi?"},  // src/gree.cpp
+{"Entfeuchten", "Deshumidificar"},  // src/gree.cpp
+{"Schlafmodus", "Modo noche"},  // src/gree.cpp
+{"Licht", "Luz"},  // src/gree.cpp
+{"LED-Licht", "Luz LED"},  // src/gree.cpp
+{"Die Klimaanlage ist gerade nicht verbunden.", "El aire acondicionado no está conectado ahora."},  // src/gree.cpp
+{"Suche Klimaanlagen im WLAN …", "Buscando aires acondicionados en la wifi …"},  // src/gree.cpp
 {"S", ""},  // src/gps.cpp:99
 {"N", ""},  // src/gps.cpp:99
 {"W", "O"},  // src/gps.cpp:100

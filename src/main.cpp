@@ -41,6 +41,7 @@
 #include "hobby.h"
 #include "votronic.h"
 #include "freshjet.h"
+#include "gree.h"
 #include "carawater.h"
 #include "ipixel.h"
 #include "lippert.h"
@@ -318,6 +319,7 @@ void setup() {
   debug_mark("hymer");
   hobby_begin();
   freshjet_begin();    // Dometic FreshJet (Klimaanlage per Bluetooth) – ab Werk aus
+  gree_begin();        // Gree-Klimaanlage im WLAN – ab Werk aus
   carawater_begin();   // CARAWATER-Wasserpumpe per Bluetooth – ab Werk aus
   ipixel_begin();      // iPixel-LED-Anzeigen – nichts eingerichtet = nichts aktiv
   lippert_begin();     // Lippert OneControl (WLAN-Gateway) – ab Werk aus

@@ -665,6 +665,14 @@
 {"setze %02X = %u", "réglage %02X = %u"},  // src/freshjet.cpp:415
 {"Schreiben fehlgeschlagen", "Échec de l'écriture"},  // src/freshjet.cpp:418
 {"Befehl wurde nicht bestätigt", "La commande n'a pas été confirmée"},  // src/freshjet.cpp:420
+{"Kein WLAN", "Pas de Wi-Fi"},  // src/gree.cpp
+{"nicht erreichbar – Klimaanlage im selben WLAN?", "injoignable – climatiseur sur le même Wi-Fi ?"},  // src/gree.cpp
+{"Entfeuchten", "Déshumidifier"},  // src/gree.cpp
+{"Schlafmodus", "Mode nuit"},  // src/gree.cpp
+{"Licht", "Lumière"},  // src/gree.cpp
+{"LED-Licht", "Lumière LED"},  // src/gree.cpp
+{"Die Klimaanlage ist gerade nicht verbunden.", "Le climatiseur n'est pas connecté actuellement."},  // src/gree.cpp
+{"Suche Klimaanlagen im WLAN …", "Recherche de climatiseurs sur le Wi-Fi …"},  // src/gree.cpp
 {"S", ""},  // src/gps.cpp:99
 {"N", ""},  // src/gps.cpp:99
 {"W", "O"},  // src/gps.cpp:100

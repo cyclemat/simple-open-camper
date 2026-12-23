@@ -2,6 +2,13 @@
 
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
+## Unveröffentlicht
+
+**Neu**
+- **Gree-Klimaanlagen im WLAN** *(Beta: mit einer Berger Arktar Roof 3600 getestet)*: Klimaanlagen mit der App „Gree+“
+  erscheinen als Kachel „Klima“ – Ein/Aus, Modus, Soll 16–30 °C, Lüfter und Raumtemperatur; Schlafmodus, Licht und
+  LED-Licht als eigene Schalter. Viele Geräte stammen von Gree und werden unter anderen Marken verkauft. Direkt im WLAN,
+  ohne Cloud. Einrichten unter Gas/Heizung, ab Werk aus.
 
 ## 0.2.59 – 2026-12-23
 

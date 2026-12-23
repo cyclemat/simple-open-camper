@@ -102,7 +102,7 @@ Each menu item has a page with its operation and the list of supported devices; 
     - [Autoterm / Planar](EN-Heater-Autoterm)
     - [Webasto (W-Bus)](EN-Heater-Webasto)
     - [Truma Trumatic C (panel replacement)](EN-Heater-Trumatic-C)
-  - [Air conditioning](EN-Air-Conditioning) (Truma Aventa, Dometic FreshJet, MaxxFan)
+  - [Air conditioning](EN-Air-Conditioning) (Truma Aventa, Dometic FreshJet, Gree, MaxxFan)
 - **[Bluetooth search](EN-Bluetooth-Search)**
 - **Victron**
   - [Operation and device list](EN-Victron)
