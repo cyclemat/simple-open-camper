@@ -21,10 +21,20 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   erscheinen als Kachel „Klima“ – Ein/Aus, Modus, Soll 16–30 °C, Lüfter und Raumtemperatur; Schlafmodus, Licht und
   LED-Licht als eigene Schalter. Viele Geräte stammen von Gree und werden unter anderen Marken verkauft. Direkt im WLAN,
   ohne Cloud. Einrichten unter Gas/Heizung, ab Werk aus.
+- **ArSilicii-Elektroblöcke (TTK-Bus)** *(Beta, an keinem Fahrzeug getestet)*: neuer RS485-Modus „ArSilicii“ für
+  Elektroblöcke mit TTK-Bus (z. B. CP5L24, AL-BK20, Bedienteil CP5-TTK; italienische Reisemobile wie Rimor, Giottiline).
+  Am Panel hängt dafür ein LIN-Modul (TJA1021) statt eines RS485-Wandlers. Das Panel hört mit und zeigt Aufbau- und
+  Starterbatterie, Frisch- und Grauwasser, Landstrom, Sicherung, Überlauf sowie Licht, Außenlicht und Pumpe – als
+  Kacheln und auf der Seite „E-Block“. Mit der Option „Bedienteil ersetzen“ (Bedienteil abgesteckt) ist das Panel selbst
+  Master und schaltet Licht, Außenlicht und Pumpe. Der serielle Befehl `rs485` zeigt die Rohbytes für Mitschnitte.
+  Protokollwissen aus ars2mqtt (nur Wissen, eigene Umsetzung). Wiki: E-Blocks → ArSilicii.
 - **Truma iNet X mit Dieselheizung** *(Beta)*: Neuer Schalter in der Weboberfläche unter Gas/Heizung, damit als Energie
   „Diesel“ statt „Gas“ angezeigt wird. Ändert nur die Beschriftung.
 
 **Behoben**
+- **RS485-Optionen wurden nicht gespeichert** *(Beta)*: Wurde nur eine Option umgeschaltet (z. B. „Schalten erlauben“
+  bei Nordelettronica oder „Last-Ausgang schalten erlauben“ bei Solar), blieb die Einstellung unverändert – das Panel
+  verglich die Optionen nicht. Jetzt wird gespeichert und der Anschluss neu gestartet.
 - **Seite „E-Block“ mit Swift/Sterling am Satelliten** *(Beta)*: Kam der Swift/Sterling-CAN über einen Satelliten, blieb
   die ganze Seite leer („Kein E-Block eingerichtet“) – sie kannte nur den CAN direkt am Panel. Jetzt zeigt sie auch die
   Werte und Lichter vom Satelliten (Editor-Vorschau ebenso).

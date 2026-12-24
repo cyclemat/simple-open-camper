@@ -11,7 +11,7 @@ unterschiedlichem Weg.
 |---|---|---|---|---|---|
 | **CBE DS-300** (auch DS-300/E) | PC-100, PC-200, PC220 | I²C: Relaismodul + Messwandler am 16-poligen Stecker 17 | nur ESP32-P4 | Beta, ungetestet | [CBE DS-300](E-Block-CBE-DS300) |
 | **Nordelettronica** NE185, NE355 | NE187, NE334, NE274 | RS485-Kabel (mithören, Schalten optional) | alle mit RS485 | Beta, ungetestet | [Nordelettronica](E-Block-Nordelettronica) |
-| **ArSilicii** (TTK-Bus, z. B. CP5L24, AL-BK20) | CP5-TTK | LIN-Modul (Eindraht-Bus, mithören oder Bedienteil ersetzen) | – | in Vorbereitung (Protokoll bekannt, Mittester gesucht) | [ArSilicii](E-Block-ArSilicii) |
+| **ArSilicii** (TTK-Bus, z. B. CP5L24, AL-BK20) | CP5-TTK | LIN-Modul (Eindraht-Bus, mithören oder Bedienteil ersetzen) | alle mit RS485-Anschluss | Beta, ungetestet | [ArSilicii](E-Block-ArSilicii) |
 
 Weitere Hersteller (z. B. Schaudt) folgen, sobald jemand mit so einem Block mittesten kann – bitte im
 [Discord](https://discord.gg/wvPvU5Mc6G) oder als Issue melden.

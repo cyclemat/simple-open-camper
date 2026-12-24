@@ -19,6 +19,14 @@
 //                      Schalten (Umschaltbefehle) nur, wenn in den Optionen erlaubt. Protokollwissen: siehe
 //                      docs/protokolle/nordelettronica_rs485.md.
 //
+//  Modus "ArSilicii" (seit 0.2.61, Beta)  Elektroblock mit TTK-Bus (z. B. CP5L24, AL-BK20, Bedienteil CP5-TTK),
+//                      Eindraht-Bus mit LIN-Pegel – am Panel ein LIN-Modul (TJA1021) statt eines RS485-Wandlers,
+//                      19200 Baud. Das Panel hoert mit (Bedienteil ist Master); mit "Bedienteil ersetzen" ist es
+//                      selbst Master (nur ohne Bedienteil, nur an eingebauten UARTs). Aufbau-/Starterbatterie,
+//                      Frischwasser S1, Grauwasser S2/S3, Landstrom, Sicherung, Ueberlauf, Licht, Aussenlicht,
+//                      Wasserpumpe – als Punkte von "RS485" (tank21–23, analog21/22, input21–23, switch245–247).
+//                      Protokollwissen: docs/protokolle/arsilicii_ttk.md.
+//
 // Wandler: TTL<->RS485 mit automatischer Richtungsumschaltung an RX/TX; fuer Wandler mit DE/RE-Pin ist "DE" waehlbar.
 // Eigene Umsetzung; Waveshare-Befehle nach deren oeffentlicher Anleitung (Register 0x4000 Adresse, 0x8000 Version).
 #pragma once
@@ -42,8 +50,8 @@
 #define RS485_MB_DEVS 7               // Modbus-Geraete je Panel (Adressen 2 … 8)
 #define RS485_MB_CH 32                // Kanaele je Geraet (Punktnummer = Platz * 32 + Kanal + 1)
 
-enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1, RS485_M_BMS = 2, RS485_M_NE = 3, RS485_M_SOLAR = 4 };
-#define RS485_M_MAX 4
+enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1, RS485_M_BMS = 2, RS485_M_NE = 3, RS485_M_SOLAR = 4, RS485_M_ARS = 5 };
+#define RS485_M_MAX 5
 // Modus Solar/Wechselrichter (seit 0.2.28, Beta): Rs485Cfg.opt Bit 0–1 Geraet, Bit 2 Schalten erlaubt, Bit 3–7 Adresse
 #define RS485_SOL_TRACER 0     // EPEVER Tracer (MPPT-Laderegler), 115200 Baud, Eingangsregister 0x31xx
 #define RS485_SOL_IPOWER 1     // EPEVER iPower (Wechselrichter), 115200 Baud
@@ -55,6 +63,9 @@ enum Rs485Mode : uint8_t { RS485_M_SAT = 0, RS485_M_MODBUS = 1, RS485_M_BMS = 2,
 #define RS485_NE_3RODS 0x02    // Frischwasser mit 3 Sonden (0/33/67/100 %) statt 4 (0/25/50/75/100 %)
 #define RS485_NE_TX 0x04       // Senden erlaubt: Licht/Pumpe schalten, selbst abfragen wenn das Bedienteil schweigt
 #define RS485_NE_SW 241        // Punktnummern der Schalter: 241 Licht innen, 242 Licht aussen, 243 Wasserpumpe
+// Optionen ArSilicii (Rs485Cfg.opt)
+#define RS485_ARS_TX 0x04      // Bedienteil ersetzen: Panel ist Master (Bedienteil abstecken!), schaltet Licht/Pumpe
+#define RS485_ARS_SW 245       // Punktnummern der Schalter: 245 Licht, 246 Aussenlicht, 247 Wasserpumpe
 
 struct Rs485Cfg {
   bool on = false;
@@ -62,8 +73,9 @@ struct Rs485Cfg {
   int8_t uart = 1;      // Hardware-UART (1 …)
   int8_t rx = -1, tx = -1;
   int8_t de = -1;       // Richtungs-Pin (High = senden), -1 = Wandler schaltet selbst um
-  uint32_t baud = 0;    // 0 = Vorgabe des Modus (Satelliten 115200, Modbus 9600, Akku je Protokoll 9600/115200, NE 38400)
-  uint8_t opt = 0;      // Modus Nordelettronica: RS485_NE_* (ab Werk: nur mithoeren)
+  uint32_t baud = 0;    // 0 = Vorgabe des Modus (Satelliten 115200, Modbus 9600, Akku je Protokoll 9600/115200, NE 38400,
+                        // ArSilicii 19200)
+  uint8_t opt = 0;      // Modus Nordelettronica: RS485_NE_*, ArSilicii: RS485_ARS_* (ab Werk: nur mithoeren)
 };
 
 // Ein Modbus-Geraet (Waveshare-Relaisplatine)
@@ -124,6 +136,7 @@ void rs485_dev_rename(uint8_t slot, const std::string &name);
 void rs485_dev_forget(uint8_t slot);
 std::vector<SatPoint> rs485_points();             // Relais als Schalter (id "switch<n>")
 std::vector<SatPoint> rs485_ne_points();          // nur Nordelettronica (Seite "E-Block"), leer = Modus aus
+std::vector<SatPoint> rs485_ars_points();         // nur ArSilicii (Seite "E-Block"), leer = Modus aus
 bool rs485_switch(uint8_t idx, bool on, std::string *err = nullptr);
 std::string rs485_point_device(uint8_t idx);      // Name der Platine zu einer Punktnummer
 #else
@@ -156,6 +169,7 @@ inline void rs485_dev_rename(uint8_t, const std::string &) {}
 inline void rs485_dev_forget(uint8_t) {}
 inline std::vector<SatPoint> rs485_points() { return {}; }
 inline std::vector<SatPoint> rs485_ne_points() { return {}; }
+inline std::vector<SatPoint> rs485_ars_points() { return {}; }
 inline bool rs485_switch(uint8_t, bool, std::string * = nullptr) { return false; }
 inline std::string rs485_point_device(uint8_t) { return ""; }
 #endif

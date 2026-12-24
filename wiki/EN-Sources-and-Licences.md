@@ -42,6 +42,7 @@ authors!
 | | Analysis of the IceCube / Plug-in Festivals app (user's document) | – | Set layout per model, bind |
 | BTHome (`src/bms.cpp`) | [bthome.io](https://bthome.io), [Bluetooth-Devices/bthome-ble](https://github.com/Bluetooth-Devices/bthome-ble) | MIT | Object table, encryption |
 | Senso4s (`src/mopeka.cpp`) | [ksanislo/senso4s_ble](https://github.com/ksanislo/senso4s_ble) | Apache-2.0 | Advertisements, error and warning codes |
+| ArSilicii TTK bus (`src/rs485.cpp`) | [pkoevesdi/ars2mqtt](https://github.com/pkoevesdi/ars2mqtt) | no licence | protocol knowledge only: identifiers, command byte, replies (voltages, states); own code |
 | SwitchBot (`src/bms.cpp`) | [OpenWonderLabs/SwitchBotAPI-BLE](https://github.com/OpenWonderLabs/SwitchBotAPI-BLE) | see project | Advertisements of the thermo-hygrometers |
 | | Manufacturer documents or own analysis of the apps | – | Super B (older batteries), Power Quarry/Shentec |
 | Renogy (`src/bms.cpp`) | [cyrils/renogy-bt](https://github.com/cyrils/renogy-bt) | GPL-3.0 | Modbus registers of charge controllers, DC-DC chargers, batteries, inverters |

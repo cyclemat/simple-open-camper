@@ -48,6 +48,12 @@ static std::vector<SatPoint> eb_points(std::string *title) {
   }
   if (r.size() > n) t += std::string(t.empty() ? "" : "  ·  ") + "Nordelettronica";
   n = r.size();
+  for (auto p : rs485_ars_points()) {
+    p.key = std::string(SATIO_KEY_PREFIX) + RS485_SAT_ID + "/" + p.id;
+    r.push_back(p);
+  }
+  if (r.size() > n) t += std::string(t.empty() ? "" : "  ·  ") + "ArSilicii";
+  n = r.size();
   for (auto p : swiftcan_page_points()) {
     p.key = std::string(SATIO_KEY_PREFIX) + SWIFT_SAT_ID + "/" + p.id;
     r.push_back(p);

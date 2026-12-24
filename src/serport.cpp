@@ -2,6 +2,7 @@
 #include "serport.h"
 #include <HardwareSerial.h>
 #include <mutex>
+#include "driver/uart.h"
 #include "i18n/i18n.h"
 #if WITH_SOFTUART
 #include "driver/rmt_rx.h"
@@ -13,9 +14,10 @@
 namespace {
 class HwPort : public SerPort {
   HardwareSerial ser_;
+  int uart_;
 
  public:
-  HwPort(int uart, int rx, int tx, uint32_t baud, size_t rxbuf) : ser_(uart) {
+  HwPort(int uart, int rx, int tx, uint32_t baud, size_t rxbuf) : ser_(uart), uart_(uart) {
     if (rxbuf) ser_.setRxBufferSize(rxbuf);
     ser_.begin(baud, SERIAL_8N1, rx, tx);
   }
@@ -26,6 +28,18 @@ class HwPort : public SerPort {
   size_t write(const uint8_t *d, size_t n) override { return ser_.write(d, n); }
   void flush() override { ser_.flush(); }
   void setBaud(uint32_t baud) override { ser_.updateBaudRate(baud); }
+  bool setParity(char p) override {
+    uart_parity_t m = p == 'E' ? UART_PARITY_EVEN : p == 'O' ? UART_PARITY_ODD : UART_PARITY_DISABLE;
+    if (uart_set_parity((uart_port_t)uart_, m) != ESP_OK) return false;
+    // Paritaetsfehler (z. B. Kennungen in 8O1, waehrend 8E1 eingestellt ist) nicht als Ereignis melden – die Bytes
+    // bleiben trotzdem im Puffer, das Protokoll prueft selbst
+#ifdef UART_INTR_PARITY_ERR
+    if (m != UART_PARITY_DISABLE) uart_disable_intr_mask((uart_port_t)uart_, UART_INTR_PARITY_ERR);
+#else
+    if (m != UART_PARITY_DISABLE) uart_disable_intr_mask((uart_port_t)uart_, 1u << 2);   // PARITY_ERR_INT (alle ESP32)
+#endif
+    return true;
+  }
 };
 
 #if WITH_SC16

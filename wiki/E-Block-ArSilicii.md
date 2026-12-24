@@ -1,26 +1,34 @@
 # 🔌 ArSilicii (TTK-Bus, z. B. CP5L24 / AL-BK20, Bedienteil CP5-TTK)
 
-Stand: *in Vorbereitung – noch nicht eingebaut* · Anbindung: Eindraht-Bus (LIN-Pegel, 19 200 Baud)
+**Einstellungen → RS485** (Editor: Reiter RS485 / CAN, Modus „ArSilicii“) · Stand: *Beta, an keinem Fahrzeug getestet* ·
+Anbindung: Eindraht-Bus (LIN-Pegel, 19 200 Baud) über ein LIN-Modul · seit 0.2.61
 
 Elektroblöcke von **ArSilicii** stecken in vielen italienischen Reisemobilen (z. B. Rimor, Giottiline). Elektroblock
 („Masterbox“ im E-Fach) und Bedienteil an der Wand reden über den **TTK-Bus** – so nennt ArSilicii den Bus zu seinen
-Bedienteilen (auch „S-TTK“). Diese Seite sammelt, was über den Bus bekannt ist. Wer so einen Block hat und mittesten
-möchte: bitte im [Discord](https://discord.gg/wvPvU5Mc6G) melden.
+Bedienteilen (auch „S-TTK“). Das Panel hört dort mit und zeigt die Werte an – oder ersetzt das Bedienteil ganz. Wer so
+einen Block hat und mittesten möchte: bitte im [Discord](https://discord.gg/wvPvU5Mc6G) melden.
 
 > Ob alle ArSilicii-Blöcke (auch „S-TTK“) genau so reden, ist **nicht geprüft**. Die Angaben unten stammen von einem
 > CP5L24 (Giottiline W63).
 
-## Geplant
+## Was geht
 
-| Wert | Richtung |
+| Wert | in der Geräteliste unter „RS485“ |
 |---|---|
 | Aufbau- und Starterbatterie | Spannung (0,1 V genau) |
-| Frischwasser S1 | Stufen niedrig / mittel / voll, Überlauf |
-| Grauwasser S2, S3 | Stufen niedrig / mittel / voll |
-| Landstrom, „Sicherung draußen“ | an/aus |
-| Licht, Außenlicht, Wasserpumpe | Zustand; schalten nur, wenn das Panel das Bedienteil ersetzt |
+| Frischwasser S1 | Tank, Stufen 0/33/67/100 % (niedrig/mittel/voll) |
+| Grauwasser S2 (und S3 als „Grauwasser 2“, sobald es etwas meldet) | Tank, Stufen wie oben |
+| Landstrom, Sicherung außen, Frischwasser Überlauf | an/aus |
+| Licht, Außenlicht, Wasserpumpe | Schalter (Zustand; schalten nur mit „Bedienteil ersetzen“) |
 
-## Anschluss (vorläufig)
+Alle Werte gibt es als einzelne Kacheln und zusammen auf der **ganzen Seite „E-Block“** (Editor → Seite →
+*Ganze Seite: E-Block*), siehe [E-Blocks](E-Blocks).
+
+**Füllstände** meldet der Elektroblock nur während einer Füllstandsabfrage (Taste am Bedienteil). Beim Mithören zeigt
+das Panel also den Stand der letzten Abfrage; vorher steht dort „Füllstand am Bedienteil abfragen“. Ersetzt das Panel
+das Bedienteil, fragt es beim Start und dann alle 5 Minuten selbst ab.
+
+## Anschluss
 
 Gebraucht wird ein **LIN-Transceiver** – dasselbe grüne **TJA1021-Modul** wie bei Truma (oder ein TJA1027 mit
 `VIO` an 3,3 V). Im Original-Bedienteil steckt ebenfalls ein LIN-Baustein (TJA2020).
@@ -33,6 +41,26 @@ Gebraucht wird ein **LIN-Transceiver** – dasselbe grüne **TJA1021-Modul** wie
   (1 kΩ) aktivieren.
 - **Bedienteil ersetzen** (Panel schaltet selbst): Bedienteil abstecken, am Modul den **Master-Widerstand**
   (1 kΩ mit Diode nach 12 V) aktivieren – sonst stören sich zwei Master.
+
+## Einrichten
+
+1. Editor → **RS485** → Anschluss einschalten, Modus **„ArSilicii (TTK-Bus, LIN-Modul, Beta)“**, Schnittstelle und die
+   Pins RX/TX des LIN-Moduls. Richtungs-Pin (DE) bleibt **-1**.
+2. Baudrate auf **Vorgabe (19200)** lassen.
+3. Die Zeile „Stand“ zeigt „ArSilicii verbunden (hört mit)“. Danach die Werte aus der Geräteliste („RS485“) aufs Panel
+   ziehen.
+4. Kommen keine Daten: Datenader und Masse prüfen. Der serielle Befehl `rs485` zeigt die letzten Bytes am Bus – bitte
+   bei Problemen (oder bei einem anderen ArSilicii-Block) diese Ausgabe im Discord bzw. als Issue schicken.
+
+### Bedienteil ersetzen
+
+- Option **„Bedienteil ersetzen (Panel ist Master – Bedienteil abstecken)“** einschalten, Bedienteil **abstecken** und
+  am LIN-Modul den **Master-Widerstand** aktivieren.
+- Geht nur an einer **eingebauten Schnittstelle** (UART1 …) – das Panel muss mitten im Rahmen die Parität umschalten.
+- Das Panel übernimmt erst, wenn der Bus 1,5 s still ist, und schaltet anfangs nichts um: Es übernimmt den Zustand,
+  den der Elektroblock meldet. Alle 30 s horcht es kurz – sendet doch ein Bedienteil, hört das Panel nur noch mit.
+- Erst dann lassen sich **Licht, Außenlicht und Wasserpumpe** am Panel schalten (Kacheln, E-Block-Seite, Regeln, Home
+  Assistant).
 
 ## Protokoll (Kurzfassung)
 
@@ -67,7 +95,8 @@ Gebraucht wird ein **LIN-Transceiver** – dasselbe grüne **TJA1021-Modul** wie
 | 3 | Bit 1 Sicherung draußen, Bit 5 Landstrom, Bit 6 Frischwasser S1 Überlauf |
 | 4 | Bit 1–3 Grauwasser S3 niedrig/mittel/voll |
 
-Die Bedeutung der übrigen Kennungen (`49`, `55`, `A6`, `8B`, `64`) ist noch unbekannt.
+Die Bedeutung der übrigen Kennungen (`49`, `55`, `A6`, `8B`, `64`) ist noch unbekannt. Ausführlich:
+[docs/protokolle/arsilicii_ttk.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/arsilicii_ttk.md).
 
 ## Quellen
 

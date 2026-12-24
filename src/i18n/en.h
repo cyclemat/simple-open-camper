@@ -3743,4 +3743,16 @@
     {"Shelly hat die Verbindung getrennt", "Shelly closed the connection"},  // Shelly-BT Kopplung (VB #15)
     {"Analogeingang", "Analog input"},  // Shelly-BT Messwerte
     {"Impulse", "Pulses"},  // Shelly-BT Messwerte
+    {"ArSilicii: TX-Pin fehlt – Panel hört nur mit", "ArSilicii: TX pin missing – panel only listens"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: „Bedienteil ersetzen“ geht nur an einer eingebauten Schnittstelle – Panel hört nur mit", "ArSilicii: “Replace the control panel” only works on a built-in port – panel only listens"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Elektroblock antwortet nicht – Datenader, Masse und Master-Widerstand am LIN-Modul prüfen", "ArSilicii: power unit does not answer – check data wire, ground and master resistor on the LIN module"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: keine Daten – Datenader und LIN-Modul prüfen, Bedienteil eingeschaltet?", "ArSilicii: no data – check data wire and LIN module, control panel switched on?"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii verbunden (Panel ersetzt das Bedienteil)", "ArSilicii connected (panel replaces the control panel)"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Bedienteil ist noch angeschlossen – Panel hört nur mit", "ArSilicii: control panel is still connected – panel only listens"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii verbunden (hört mit)", "ArSilicii connected (listening)"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Füllstand am Bedienteil abfragen", "Query the level on the control panel"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Sicherung außen", "Outside fuse"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Frischwasser Überlauf", "Fresh water overflow"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: keine Verbindung.", "ArSilicii: no connection."},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Schalten nur mit „Bedienteil ersetzen“ (RS485-Einstellungen, Bedienteil abgesteckt).", "ArSilicii: switching only with “Replace the control panel” (RS485 settings, control panel unplugged)."},  // ArSilicii TTK-Bus (rs485.cpp)
 // clang-format on

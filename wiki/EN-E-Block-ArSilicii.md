@@ -1,26 +1,34 @@
 # 🔌 ArSilicii (TTK bus, e.g. CP5L24 / AL-BK20, control panel CP5-TTK)
 
-Status: *in preparation – not built in yet* · Connection: single-wire bus (LIN levels, 19,200 baud)
+**Settings → RS485** (editor: RS485 / CAN tab, mode "ArSilicii") · Status: *beta, not tested in any vehicle* ·
+Connection: single-wire bus (LIN levels, 19,200 baud) via a LIN module · since 0.2.61
 
 **ArSilicii** power units are found in many Italian motorhomes (e.g. Rimor, Giottiline). The power unit ("master box"
 in the electrics compartment) and the wall control panel talk over the **TTK bus** – ArSilicii's name for the bus to
-its control panels (also "S-TTK"). This page collects what is known about the bus. If you own such a unit and want
-to help testing, please get in touch on [Discord](https://discord.gg/wvPvU5Mc6G).
+its control panels (also "S-TTK"). The panel listens there and shows the values – or replaces the control panel
+completely. If you own such a unit and want to help testing, please get in touch on [Discord](https://discord.gg/wvPvU5Mc6G).
 
 > Whether all ArSilicii units (including "S-TTK") talk exactly like this is **not verified**. The details below come
 > from a CP5L24 (Giottiline W63).
 
-## Planned
+## What works
 
-| Value | Direction |
+| Value | in the device list under "RS485" |
 |---|---|
 | Leisure and starter battery | voltage (0.1 V resolution) |
-| Fresh water S1 | levels low / medium / full, overflow |
-| Grey water S2, S3 | levels low / medium / full |
-| Shore power, "fuse outside" | on/off |
-| Light, outside light, water pump | state; switching only when the panel replaces the control panel |
+| Fresh water S1 | tank, levels 0/33/67/100 % (low/medium/full) |
+| Grey water S2 (and S3 as "Grey water 2" once it reports anything) | tank, levels as above |
+| Shore power, outside fuse, fresh water overflow | on/off |
+| Light, outside light, water pump | switches (state; switching only with "Replace the control panel") |
 
-## Connection (preliminary)
+All values are available as single tiles and together on the **full page "E-block"** (editor → page →
+*Full page: E-block*), see [E-blocks](EN-E-Blocks).
+
+**Tank levels** are only reported during a level query (button on the control panel). When listening, the panel shows
+the result of the last query; before that it says "Query the level on the control panel". When the panel replaces the
+control panel, it queries at start and then every 5 minutes.
+
+## Connection
 
 You need a **LIN transceiver** – the same green **TJA1021 module** as for Truma (or a TJA1027 with `VIO` at 3.3 V).
 The original control panel uses a LIN chip as well (TJA2020).
@@ -33,6 +41,27 @@ The original control panel uses a LIN chip as well (TJA2020).
   master resistor (1 kΩ) on the module.
 - **Replace the control panel** (the panel switches itself): unplug the control panel, enable the **master
   resistor** (1 kΩ with diode to 12 V) on the module – otherwise two masters disturb each other.
+
+## Setup
+
+1. Editor → **RS485** → enable the port, mode **"ArSilicii (TTK bus, LIN module, Beta)"**, UART and the RX/TX pins of
+   the LIN module. Leave the direction pin (DE) at **-1**.
+2. Leave the baud rate at **Default (19200)**.
+3. The "Status" line shows "ArSilicii connected (listening)". Then drag the values from the device list ("RS485")
+   onto the panel.
+4. No data: check data wire and ground. The serial command `rs485` shows the last bytes on the bus – if there are
+   problems (or with a different ArSilicii unit) please send this output on Discord or as an issue.
+
+### Replace the control panel
+
+- Enable the option **"Replace the control panel (panel is master – unplug the control panel)"**, **unplug** the
+  control panel and enable the **master resistor** on the LIN module.
+- Only works on a **built-in port** (UART1 …) – the panel has to switch the parity in the middle of a frame.
+- The panel only takes over once the bus has been silent for 1.5 s and does not switch anything at first: it adopts
+  the state the power unit reports. Every 30 s it listens briefly – if a control panel is sending after all, the panel
+  goes back to listening.
+- Only then can **light, outside light and water pump** be switched from the panel (tiles, e-block page, rules, Home
+  Assistant).
 
 ## Protocol (summary)
 
@@ -67,7 +96,8 @@ far always 0).
 | 3 | bit 1 fuse outside, bit 5 shore power, bit 6 fresh water S1 overflow |
 | 4 | bits 1–3 grey water S3 low/medium/full |
 
-The meaning of the other identifiers (`49`, `55`, `A6`, `8B`, `64`) is still unknown.
+The meaning of the other identifiers (`49`, `55`, `A6`, `8B`, `64`) is still unknown. In detail (German):
+[docs/protokolle/arsilicii_ttk.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/arsilicii_ttk.md).
 
 ## Sources
 

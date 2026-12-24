@@ -3698,4 +3698,16 @@
     {"Shelly hat die Verbindung getrennt", "Le Shelly a fermé la connexion"},  // Shelly-BT Kopplung (VB #15)
     {"Analogeingang", "Entrée analogique"},  // Shelly-BT Messwerte
     {"Impulse", "Impulsions"},  // Shelly-BT Messwerte
+    {"ArSilicii: TX-Pin fehlt – Panel hört nur mit", "ArSilicii : broche TX manquante – le panneau écoute seulement"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: „Bedienteil ersetzen“ geht nur an einer eingebauten Schnittstelle – Panel hört nur mit", "ArSilicii : « Remplacer la commande » ne fonctionne que sur un port intégré – le panneau écoute seulement"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Elektroblock antwortet nicht – Datenader, Masse und Master-Widerstand am LIN-Modul prüfen", "ArSilicii : le bloc électrique ne répond pas – vérifier le fil de données, la masse et la résistance maître du module LIN"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: keine Daten – Datenader und LIN-Modul prüfen, Bedienteil eingeschaltet?", "ArSilicii : pas de données – vérifier le fil de données et le module LIN, commande allumée ?"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii verbunden (Panel ersetzt das Bedienteil)", "ArSilicii connecté (le panneau remplace la commande)"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Bedienteil ist noch angeschlossen – Panel hört nur mit", "ArSilicii : la commande est encore branchée – le panneau écoute seulement"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii verbunden (hört mit)", "ArSilicii connecté (écoute)"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Füllstand am Bedienteil abfragen", "Interroger le niveau sur la commande"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Sicherung außen", "Fusible extérieur"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Frischwasser Überlauf", "Trop-plein eau propre"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: keine Verbindung.", "ArSilicii : pas de connexion."},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Schalten nur mit „Bedienteil ersetzen“ (RS485-Einstellungen, Bedienteil abgesteckt).", "ArSilicii : commutation uniquement avec « Remplacer la commande » (réglages RS485, commande débranchée)."},  // ArSilicii TTK-Bus (rs485.cpp)
 // clang-format on

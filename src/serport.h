@@ -45,6 +45,12 @@ class SerPort : public Stream {
  public:
   virtual ~SerPort() {}
   virtual void setBaud(uint32_t baud) = 0;
+  // Paritaet 'N', 'E' oder 'O' (8 Datenbits, 1 Stopbit) – auch zwischen zwei Bytes; false = kann die Schnittstelle
+  // nicht (nur eingebaute UARTs). Vorher flush(), sonst gilt sie schon fuer noch nicht gesendete Bytes.
+  virtual bool setParity(char p) {
+    (void)p;
+    return false;
+  }
   size_t write(const uint8_t *d, size_t n) override = 0;
   size_t write(uint8_t c) override { return write(&c, 1); }
   using Print::write;

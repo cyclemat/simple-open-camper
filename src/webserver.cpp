@@ -834,6 +834,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
   // Satelliten: eigene Anschluesse (Tanksonden, DS18B20, Analog, Neigung, Eingaenge, Schalter)
   std::vector<std::string> ne_ids;   // Punkte des Nordelettronica-E-Blocks (Seite "E-Block")
   for (auto &p : rs485_ne_points()) ne_ids.push_back(p.id);
+  std::vector<std::string> ars_ids;   // Punkte des ArSilicii-E-Blocks
+  for (auto &p : rs485_ars_points()) ars_ids.push_back(p.id);
   std::vector<std::string> sw_ids;   // Swift/Sterling: Punkte der Seite "E-Block"
   for (auto &p : swiftcan_page_points()) sw_ids.push_back(p.id);
   std::vector<std::string> sat_nodes;   // echte Satelliten (Swift/Sterling am Satelliten gehoert auch auf die Seite)
@@ -853,6 +855,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["sio"] = std::string(sat_kind_name(p.kind));
     if (p.sat == "CBE" || (p.sat == RS485_SAT_ID && std::find(ne_ids.begin(), ne_ids.end(), p.id) != ne_ids.end()))
       o["eb"] = p.sat == "CBE" ? "CBE DS-300" : "Nordelettronica";   // E-Block (ganze Seite)
+    else if (p.sat == RS485_SAT_ID && std::find(ars_ids.begin(), ars_ids.end(), p.id) != ars_ids.end())
+      o["eb"] = "ArSilicii";
     else if ((p.sat == SWIFT_SAT_ID && std::find(sw_ids.begin(), sw_ids.end(), p.id) != sw_ids.end()) ||
              (swiftcan_sat_page_point(p) && std::find(sat_nodes.begin(), sat_nodes.end(), p.sat) != sat_nodes.end()))
       o["eb"] = "Swift / Sterling";

@@ -3698,4 +3698,16 @@
     {"Shelly hat die Verbindung getrennt", "El Shelly cerró la conexión"},  // Shelly-BT Kopplung (VB #15)
     {"Analogeingang", "Entrada analógica"},  // Shelly-BT Messwerte
     {"Impulse", "Impulsos"},  // Shelly-BT Messwerte
+    {"ArSilicii: TX-Pin fehlt – Panel hört nur mit", "ArSilicii: falta el pin TX – el panel solo escucha"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: „Bedienteil ersetzen“ geht nur an einer eingebauten Schnittstelle – Panel hört nur mit", "ArSilicii: «Sustituir el mando» solo funciona en un puerto integrado – el panel solo escucha"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Elektroblock antwortet nicht – Datenader, Masse und Master-Widerstand am LIN-Modul prüfen", "ArSilicii: el bloque eléctrico no responde – comprueba el cable de datos, la masa y la resistencia maestra del módulo LIN"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: keine Daten – Datenader und LIN-Modul prüfen, Bedienteil eingeschaltet?", "ArSilicii: sin datos – comprueba el cable de datos y el módulo LIN, ¿mando encendido?"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii verbunden (Panel ersetzt das Bedienteil)", "ArSilicii conectado (el panel sustituye al mando)"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Bedienteil ist noch angeschlossen – Panel hört nur mit", "ArSilicii: el mando sigue conectado – el panel solo escucha"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii verbunden (hört mit)", "ArSilicii conectado (escucha)"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Füllstand am Bedienteil abfragen", "Consulta el nivel en el mando"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Sicherung außen", "Fusible exterior"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"Frischwasser Überlauf", "Rebose de agua limpia"},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: keine Verbindung.", "ArSilicii: sin conexión."},  // ArSilicii TTK-Bus (rs485.cpp)
+    {"ArSilicii: Schalten nur mit „Bedienteil ersetzen“ (RS485-Einstellungen, Bedienteil abgesteckt).", "ArSilicii: conmutar solo con «Sustituir el mando» (ajustes RS485, mando desconectado)."},  // ArSilicii TTK-Bus (rs485.cpp)
 // clang-format on

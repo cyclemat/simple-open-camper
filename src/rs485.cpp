@@ -11,6 +11,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "esp_heap_caps.h"
+#include "esp_timer.h"
 #include "hobby.h"
 #include "votronic.h"
 #include "panelsat.h"
@@ -1405,6 +1406,306 @@ bool ne_tx_allowed() {
   return false;
 }
 
+// ================================================================ Modus "ArSilicii" (TTK-Bus, Beta)
+// Protokollwissen aus pkoevesdi/ars2mqtt (ohne Lizenz, nur Wissen) – eigene Umsetzung. Eindraht-Bus mit LIN-Pegel,
+// 19200 Baud. Bedienteil = Master: alle ~8,2 ms eine Kennung (8O1) in der Folge 55 78 49 BA 55 A6 8B 64. Nach 78 zwei
+// gleiche Befehlsbytes (8E1): Bit 0 Pumpe, 1 Licht, 2 Aussenlicht, 7 Fuellstand abfragen (0 = aktiv). Der Elektroblock
+// antwortet nach 78 und BA mit 5 Byte (8E1), Byte 5 = XOR der ersten vier. 78: r1 Aufbau-, r3 Starterbatterie (0,1 V).
+// BA: r0 Bit 0–2 Relais (wie im Befehl), r1 Bit 1–3 Frischwasser S1 niedrig/mittel/voll, Bit 5–7 Grauwasser S2,
+// r2 Bit 1 Sicherung draussen, Bit 5 Landstrom, Bit 6 S1 Ueberlauf, r3 Bit 1–3 Grauwasser S3.
+// Gelesen wird durchgehend in 8E1 (Kennungen kommen mit Paritaetsfehler, bleiben aber im Puffer); erkannt wird ein Rahmen
+// an Pruefsumme und daran, dass danach wieder eine bekannte Kennung folgt.
+struct ArsState {
+  bool has = false;           // gueltige Antwort gesehen
+  uint32_t rx_ms = 0;
+  float v_house = NAN, v_start = NAN;
+  int8_t lvl[3] = {-1, -1, -1};   // S1 Frischwasser, S2/S3 Grauwasser in %, -1 = noch nie abgefragt
+  bool s3 = false;            // Grauwasser S3 hat schon etwas gemeldet (sonst nicht anzeigen)
+  uint8_t relays = 0;         // Rueckmeldung: Bit 0 Pumpe, 1 Licht, 2 Aussenlicht
+  bool relays_ok = false;
+  bool mains = false, fuse = false, overflow = false;
+  uint8_t cmd = 0x80;         // zuletzt gesehenes Befehlsbyte (eigenes oder vom Bedienteil)
+  bool master = false;        // Panel ersetzt das Bedienteil
+  bool other = false;         // als Master in der Horchpause fremde Bytes gesehen (Bedienteil doch am Bus)
+  int16_t want = -1;          // Master: gewuenschte Relais (-1 = erst aus der Rueckmeldung uebernehmen)
+  uint8_t st[5] = {}, vt[5] = {};   // letzte Antworten roh (serieller Befehl "rs485")
+  uint8_t ring[32] = {};      // letzte Bytes am Bus
+  uint8_t ring_pos = 0;
+  uint32_t frames = 0, junk = 0;
+} s_ars;
+const uint32_t ARS_LOST_MS = 3000, ARS_SILENT_MS = 1500, ARS_SLOT_US = 8200;
+const uint32_t ARS_QUERY_MS = 5000, ARS_QUERY_EVERY_MS = 300000, ARS_CHECK_EVERY_MS = 30000;
+const uint8_t ARS_SEQ[8] = {0x55, 0x78, 0x49, 0xBA, 0x55, 0xA6, 0x8B, 0x64};
+
+bool ars_pid(uint8_t b) {
+  for (uint8_t x : ARS_SEQ)
+    if (x == b) return true;
+  return false;
+}
+int8_t ars_lvl(uint8_t bits) { return bits & 4 ? 100 : bits & 2 ? 67 : bits & 1 ? 33 : 0; }   // niedrig/mittel/voll
+
+void ars_take_v(uint8_t cmd, const uint8_t *r) {   // Antwort auf 78 (unter Lock)
+  float h = r[1] ? r[1] / 10.0f : NAN, s = r[3] ? r[3] / 10.0f : NAN;
+  bool ch = !s_ars.has || s_ars.cmd != cmd || !(h == s_ars.v_house || (isnan(h) && isnan(s_ars.v_house))) ||
+            !(s == s_ars.v_start || (isnan(s) && isnan(s_ars.v_start)));
+  s_ars.cmd = cmd;
+  s_ars.v_house = h;
+  s_ars.v_start = s;
+  memcpy(s_ars.vt, r, 5);
+  s_ars.has = true;
+  s_ars.rx_ms = millis();
+  s_ars.frames++;
+  if (ch) s_ver++;
+}
+
+void ars_take_st(const uint8_t *r) {   // Antwort auf BA (unter Lock)
+  ArsState o = s_ars;
+  s_ars.relays = r[0] & 7;
+  s_ars.relays_ok = true;
+  // Tanksonden: nur waehrend einer Fuellstandsabfrage (Befehl Bit 7 = 0) oder wenn eine Sonde etwas meldet – sonst
+  // bleibt der letzte Stand stehen (die Sonden sind ausserhalb der Abfrage vermutlich stromlos)
+  uint8_t s1 = (r[1] >> 1) & 7, s2 = (r[1] >> 5) & 7, s3 = (r[3] >> 1) & 7;
+  if (!(s_ars.cmd & 0x80) || s1 || s2 || s3) {
+    s_ars.lvl[0] = ars_lvl(s1);
+    s_ars.lvl[1] = ars_lvl(s2);
+    s_ars.lvl[2] = ars_lvl(s3);
+  }
+  if (s3) s_ars.s3 = true;
+  s_ars.fuse = r[2] & 0x02;
+  s_ars.mains = r[2] & 0x20;
+  s_ars.overflow = r[2] & 0x40;
+  memcpy(s_ars.st, r, 5);
+  s_ars.has = true;
+  s_ars.rx_ms = millis();
+  s_ars.frames++;
+  // Wunschzustand folgt der Rueckmeldung, solange das Panel nicht Master ist bzw. ihn noch nicht kennt (nie blind schalten)
+  if (!s_ars.master || s_ars.want < 0) s_ars.want = s_ars.relays;
+  if (!o.has || !o.relays_ok || o.relays != s_ars.relays || memcmp(o.lvl, s_ars.lvl, 3) || o.s3 != s_ars.s3 ||
+      o.fuse != s_ars.fuse || o.mains != s_ars.mains || o.overflow != s_ars.overflow)
+    s_ver++;
+}
+
+// Bytestrom zerlegen; liefert, wie viele Bytes verbraucht sind (der Rest wartet auf mehr)
+size_t ars_parse(const uint8_t *b, size_t n, int bus) {
+  size_t i = 0;
+  while (i < n) {
+    uint8_t c = b[i];
+    if (c == 0x78) {   // 78 c c, dann 5 Byte Antwort
+      if (i + 3 >= n) break;
+      if (b[i + 1] == b[i + 2]) {
+        const uint8_t *r = b + i + 3;
+        if (i + 8 < n && (r[0] ^ r[1] ^ r[2] ^ r[3] ^ r[4]) == 0 && ars_pid(b[i + 8])) {
+          Lock l;
+          ars_take_v(b[i + 1], r);
+          s_rx_ok[bus]++;
+          i += 8;
+          continue;
+        }
+        if (ars_pid(r[0])) {   // Elektroblock schweigt: gleich die naechste Kennung (r0 ist sonst 00)
+          Lock l;
+          s_ars.cmd = b[i + 1];
+          i += 3;
+          continue;
+        }
+        if (i + 8 >= n) break;   // Antwort noch unterwegs
+      }
+    } else if (c == 0xBA) {   // BA, dann 5 Byte Antwort
+      if (i + 1 >= n) break;
+      const uint8_t *r = b + i + 1;
+      if (i + 6 < n && (r[0] ^ r[1] ^ r[2] ^ r[3] ^ r[4]) == 0 && ars_pid(b[i + 6])) {
+        Lock l;
+        ars_take_st(r);
+        s_rx_ok[bus]++;
+        i += 6;
+        continue;
+      }
+      if (ars_pid(r[0])) {   // ohne Antwort (r0 = Relais 0–7, nie eine Kennung)
+        i++;
+        continue;
+      }
+      if (i + 6 >= n) break;
+    } else if (ars_pid(c)) {   // Kennung ohne Antwort
+      i++;
+      continue;
+    }
+    {
+      Lock l;
+      s_ars.junk++;
+    }
+    i++;
+  }
+  return i;
+}
+
+void ars_task(void *arg) {
+  int bus = (int)(intptr_t)arg;
+  Rs485Cfg c;
+  {
+    Lock l;
+    c = s_cfg[bus];
+    s_ars = ArsState();
+  }
+  Port *p = new Port(c, c.baud ? c.baud : 19200);
+  bool par = p->ser.setParity('E');
+  const bool want_tx = c.opt & RS485_ARS_TX;
+  const bool tx_ok = want_tx && par && c.tx >= 0;
+  logf("Bus %d ArSilicii: UART%d RX %d TX %d%s", bus + 1, c.uart, c.rx, c.tx,
+       tx_ok ? ", ersetzt das Bedienteil" : want_tx ? ", Senden nicht moeglich (Schnittstelle/TX)" : ", nur mithoeren");
+  uint8_t buf[96];
+  size_t n = 0;
+  uint32_t last_b = millis(), start_ms = millis(), check_ms = millis(), pause_until = 0, q_until = 0, q_next = 0;
+  uint32_t mine_ms = 0;   // zuletzt selbst gesendet (Echo des LIN-Moduls)
+  bool master = false, pausing = false;
+  uint8_t slot = 0;
+  int64_t next_us = esp_timer_get_time();
+  auto send = [&](uint8_t pid, int cmd) {
+    if (p->de >= 0) digitalWrite(p->de, HIGH);
+    p->ser.setParity('O');
+    p->ser.write(&pid, 1);
+    p->ser.flush();
+    p->ser.setParity('E');
+    if (cmd >= 0) {
+      uint8_t f[2] = {(uint8_t)cmd, (uint8_t)cmd};
+      p->ser.write(f, 2);
+      p->ser.flush();
+    }
+    if (p->de >= 0) digitalWrite(p->de, LOW);
+    mine_ms = millis();
+  };
+  while (!s_stop[bus]) {
+    if (p->ser.available()) {
+      size_t n0 = n;
+      while (p->ser.available()) {
+        if (n >= sizeof(buf)) {   // voll ohne Rahmen: Haelfte verwerfen
+          memmove(buf, buf + sizeof(buf) / 2, sizeof(buf) / 2);
+          n = sizeof(buf) / 2;
+          n0 = 0;
+        }
+        buf[n++] = (uint8_t)p->ser.read();
+      }
+      last_b = millis();
+      Lock l;
+      for (size_t k = n0; k < n; k++) s_ars.ring[s_ars.ring_pos++ & 31] = buf[k];
+      // Bytes waehrend der eigenen Sendepause: ein anderer Master (Bedienteil) ist am Bus
+      if (pausing && last_b - mine_ms > 12) s_ars.other = true;
+    }
+    size_t used = ars_parse(buf, n, bus);
+    if (used) {
+      memmove(buf, buf + used, n - used);
+      n -= used;
+    }
+    uint32_t now = millis();
+    if (n && now - last_b > 50) {   // Rest ohne Fortsetzung verwerfen
+      s_rx_bad[bus]++;
+      n = 0;
+    }
+    bool other;
+    int16_t want;
+    {
+      Lock l;
+      other = s_ars.other;
+      want = s_ars.want;
+    }
+    // Master werden: erlaubt, Bus seit 1,5 s still und kein anderer Master gesehen
+    if (tx_ok && !master && !other && now - last_b >= ARS_SILENT_MS && now - start_ms >= ARS_SILENT_MS) {
+      master = true;
+      {
+        Lock l;
+        s_ars.want = -1;   // erst die frische Rueckmeldung abwarten, dann Befehle senden
+      }
+      next_us = esp_timer_get_time();
+      check_ms = now;
+      logf("Bus %d ArSilicii: Bus still – Panel ersetzt das Bedienteil", bus + 1);
+    }
+    if (master && other) {
+      master = false;
+      logf("Bus %d ArSilicii: anderer Master am Bus – Panel hoert nur noch mit", bus + 1);
+    }
+    if (tx_ok && !master && other && now - last_b >= ARS_SILENT_MS * 2) {   // Bedienteil wieder weg
+      Lock l;
+      s_ars.other = false;
+    }
+    {
+      Lock l;
+      if (s_ars.master != master) {
+        s_ars.master = master;
+        s_ver++;
+      }
+    }
+    if (master) {
+      // alle 30 s kurz schweigen und horchen, ob doch ein Bedienteil sendet
+      if (!pausing && now - check_ms >= ARS_CHECK_EVERY_MS) {
+        pausing = true;
+        pause_until = now + 60;
+      }
+      if (pausing && (int32_t)(now - pause_until) >= 0) {
+        pausing = false;
+        check_ms = now;
+        next_us = esp_timer_get_time();
+      }
+      int64_t us = esp_timer_get_time();
+      if (!pausing && us >= next_us) {
+        next_us += ARS_SLOT_US;
+        if (us - next_us > 50000) next_us = us + ARS_SLOT_US;   // weit hinten: neu anfangen
+        uint8_t pid = ARS_SEQ[slot];
+        slot = (slot + 1) & 7;
+        if (pid == 0x78) {
+          if (want < 0) {
+            pid = 0;   // Zustand der Relais noch unbekannt: noch keinen Befehl senden
+          } else {
+            if (!q_next || (int32_t)(now - q_next) >= 0) {   // Fuellstand abfragen: beim Start, dann alle 5 min
+              q_until = now + ARS_QUERY_MS;
+              q_next = now + ARS_QUERY_EVERY_MS;
+            }
+            uint8_t cmd = (uint8_t)(want & 7) | ((int32_t)(now - q_until) < 0 ? 0x00 : 0x80);
+            send(pid, cmd);
+          }
+        } else {
+          send(pid, -1);
+        }
+      }
+    }
+    // Stand
+    static uint32_t st_ms = 0;
+    if (now - st_ms > 1000) {
+      st_ms = now;
+      bool on;
+      {
+        Lock l;
+        on = s_ars.has && now - s_ars.rx_ms < ARS_LOST_MS;
+      }
+      if (want_tx && !tx_ok)
+        set_status(bus, c.tx < 0 ? tr("ArSilicii: TX-Pin fehlt – Panel hört nur mit")
+                                 : tr("ArSilicii: „Bedienteil ersetzen“ geht nur an einer eingebauten Schnittstelle – Panel hört nur mit"));
+      else if (!on)
+        set_status(bus, master ? tr("ArSilicii: Elektroblock antwortet nicht – Datenader, Masse und Master-Widerstand am LIN-Modul prüfen")
+                               : tr("ArSilicii: keine Daten – Datenader und LIN-Modul prüfen, Bedienteil eingeschaltet?"));
+      else if (master)
+        set_status(bus, tr("ArSilicii verbunden (Panel ersetzt das Bedienteil)"));
+      else if (other || tx_ok)   // Senden erlaubt, aber nicht Master: der Bus ist nicht still
+        set_status(bus, tr("ArSilicii: Bedienteil ist noch angeschlossen – Panel hört nur mit"));
+      else
+        set_status(bus, tr("ArSilicii verbunden (hört mit)"));
+    }
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+  delete p;
+  set_status(bus, "");
+  {
+    Lock l;
+    s_ars = ArsState();
+    s_ver++;
+  }
+  s_task[bus] = nullptr;
+  vTaskDelete(nullptr);
+}
+
+bool ars_running() {
+  for (int b = 0; b < RS485_NB; b++)
+    if (s_task[b] && s_cfg[b].on && s_cfg[b].mode == RS485_M_ARS) return true;
+  return false;
+}
+
 // ================================================================ Modus "Solar/Wechselrichter" (Modbus RTU, Beta)
 // EPEVER Tracer: Eingangsregister (04) 0x3100 PV V, 0x3101 PV A, 0x3102/03 PV W (L/H), 0x3104 Batterie V, 0x3105 Lade-A,
 //   0x3106/07 Lade-W, 0x310C Last V, 0x310D Last A, 0x310E/0F Last W, 0x3110 Batterie °C, 0x3111 Regler °C (je /100),
@@ -1699,6 +2000,8 @@ void bus_apply(int bus) {
     xTaskCreatePinnedToCore(mb_task, "rs485mb", 4096, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
   } else if (c.mode == RS485_M_NE) {
     xTaskCreatePinnedToCore(ne_task, "rs485ne", 3072, (void *)(intptr_t)bus, 3, &s_task[bus], 1);
+  } else if (c.mode == RS485_M_ARS) {
+    xTaskCreatePinnedToCore(ars_task, "rs485ars", 3072, (void *)(intptr_t)bus, 3, &s_task[bus], 1);
   } else if (c.mode == RS485_M_SOLAR) {
     xTaskCreatePinnedToCore(sol_task, "rs485sol", 3072, (void *)(intptr_t)bus, 2, &s_task[bus], 1);
   } else {
@@ -1771,7 +2074,8 @@ void rs485_set_cfg(int bus, const Rs485Cfg &c) {
   {
     Lock l;
     const Rs485Cfg &o = s_cfg[bus];
-    if (o.on == c.on && o.mode == c.mode && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.de == c.de && o.baud == c.baud)
+    if (o.on == c.on && o.mode == c.mode && o.uart == c.uart && o.rx == c.rx && o.tx == c.tx && o.de == c.de && o.baud == c.baud &&
+        o.opt == c.opt)
       return;
     s_cfg[bus] = c;
     if (s_cfg[bus].mode > RS485_M_MAX) s_cfg[bus].mode = RS485_M_SAT;
@@ -1816,10 +2120,20 @@ void rs485_print_debug() {
   for (int b = 0; b < RS485_NB; b++) {
     const Rs485Cfg &c = s_cfg[b];
     log_printf("RS485 Bus %d: %s, Modus %s, UART%d RX %d TX %d DE %d, Baud %lu, Task %s\n", b + 1, c.on ? "an" : "aus",
-               c.mode == RS485_M_MODBUS ? "Modbus" : c.mode == RS485_M_BMS ? "Akku" : c.mode == RS485_M_NE ? "Nordelettronica" : c.mode == RS485_M_SOLAR ? "Solar" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
+               c.mode == RS485_M_MODBUS ? "Modbus" : c.mode == RS485_M_BMS ? "Akku" : c.mode == RS485_M_NE ? "Nordelettronica" : c.mode == RS485_M_ARS ? "ArSilicii" : c.mode == RS485_M_SOLAR ? "Solar" : "Satelliten", c.uart, c.rx, c.tx, c.de, (unsigned long)c.baud,
                s_task[b] ? "laeuft" : "-");
     log_printf("  Status: %s | gueltig %lu, ungueltig %lu, ohne Antwort %lu\n", s_status[b].c_str(), (unsigned long)s_rx_ok[b],
                (unsigned long)s_rx_bad[b], (unsigned long)s_timeouts[b]);
+  }
+  if (ars_running()) {   // ArSilicii: Rohdaten fuer Mitschnitte (z. B. andere TTK-Varianten)
+    const ArsState &a = s_ars;
+    log_printf("  ArSilicii: %s%s, Rahmen %lu, fremde Bytes %lu, Befehl %02X, Wunsch %d\n", a.master ? "Master" : "hoert mit",
+               a.other ? " (Bedienteil am Bus)" : "", (unsigned long)a.frames, (unsigned long)a.junk, a.cmd, (int)a.want);
+    log_printf("  78-Antwort %02X %02X %02X %02X %02X | BA-Antwort %02X %02X %02X %02X %02X\n", a.vt[0], a.vt[1], a.vt[2], a.vt[3],
+               a.vt[4], a.st[0], a.st[1], a.st[2], a.st[3], a.st[4]);
+    char hx[32 * 3 + 1];
+    for (int k = 0; k < 32; k++) snprintf(hx + k * 3, 4, "%02X ", a.ring[(a.ring_pos + k) & 31]);
+    log_printf("  letzte Bytes: %s\n", hx);
   }
   uint32_t now = millis();
   for (auto &e : s_sats)
@@ -2040,11 +2354,55 @@ std::vector<SatPoint> rs485_ne_points() {
   return r;
 }
 
+static void ars_points(std::vector<SatPoint> &r) {   // ArSilicii (Aufrufer haelt Lock)
+  if (!ars_running()) return;
+  bool ok = s_ars.has && millis() - s_ars.rx_ms < ARS_LOST_MS;
+  auto add = [&](SatPointKind k, uint8_t idx, const char *name, uint8_t cls, const char *unit, bool valid, float v, bool on) {
+    SatPoint p;
+    p.kind = k;
+    p.idx = idx;
+    p.id = sat_point_id(k, idx);
+    p.name = name;
+    p.cls = cls;
+    p.unit = unit;
+    p.ok = ok && valid;
+    p.value = v;
+    p.on = on;
+    p.age_s = ok ? 0 : -1;
+    if (!ok) p.status = tr(TXT_SAT_OFFLINE);
+    else if (!valid && k == SP_TANK) p.status = tr("Füllstand am Bedienteil abfragen");
+    r.push_back(p);
+  };
+  add(SP_TANK, 21, tr("Frischwasser"), SC_LEVEL, "%", s_ars.lvl[0] >= 0, s_ars.lvl[0], false);
+  add(SP_TANK, 22, tr("Grauwasser"), SC_LEVEL, "%", s_ars.lvl[1] >= 0, s_ars.lvl[1], false);
+  if (s_ars.s3) add(SP_TANK, 23, tr("Grauwasser 2"), SC_LEVEL, "%", s_ars.lvl[2] >= 0, s_ars.lvl[2], false);
+  add(SP_ANALOG, 21, tr("Aufbaubatterie"), SC_VOLTAGE, "V", !isnan(s_ars.v_house), s_ars.v_house, false);
+  add(SP_ANALOG, 22, tr("Starterbatterie"), SC_VOLTAGE, "V", !isnan(s_ars.v_start), s_ars.v_start, false);
+  add(SP_INPUT, 21, tr("Landstrom"), SC_ONOFF, "", s_ars.relays_ok, s_ars.mains ? 1 : 0, s_ars.mains);
+  add(SP_INPUT, 22, tr("Sicherung außen"), SC_ONOFF, "", s_ars.relays_ok, s_ars.fuse ? 1 : 0, s_ars.fuse);
+  add(SP_INPUT, 23, tr("Frischwasser Überlauf"), SC_ONOFF, "", s_ars.relays_ok, s_ars.overflow ? 1 : 0, s_ars.overflow);
+  // Schalter 245 Licht (Bit 1), 246 Aussenlicht (Bit 2), 247 Wasserpumpe (Bit 0)
+  const char *sw[3] = {tr("Licht"), tr("Außenlicht"), tr("Wasserpumpe")};
+  for (int i = 0; i < 3; i++) {
+    bool on = (s_ars.relays >> ((i + 1) % 3)) & 1;
+    add(SP_SWITCH, RS485_ARS_SW + i, sw[i], SC_BINARY, "", s_ars.relays_ok, on ? 1 : 0, on);
+  }
+}
+
+std::vector<SatPoint> rs485_ars_points() {
+  std::vector<SatPoint> r;
+  if (!s_mtx) return r;
+  Lock l;
+  ars_points(r);
+  return r;
+}
+
 std::vector<SatPoint> rs485_points() {
   std::vector<SatPoint> r;
   if (!s_mtx) return r;
   Lock l;
   ne_points(r);
+  ars_points(r);
   if (sol_running()) {   // Solar/Wechselrichter
     const SolState &s = s_sol;
     bool ok = s.has && millis() - s.rx_ms < SOL_LOST_MS;
@@ -2139,6 +2497,22 @@ bool rs485_switch(uint8_t idx, bool on, std::string *err) {
     }
     Lock l;
     s_sol_want = on ? 1 : 0;
+    return true;
+  }
+  if (s_mtx && idx >= RS485_ARS_SW && idx < RS485_ARS_SW + 3) {   // ArSilicii: Zustand im Befehlsbyte (nur als Master)
+    Lock l;
+    uint8_t bit = 1 << ((idx - RS485_ARS_SW + 1) % 3);
+    if (!ars_running() || !s_ars.has) {
+      if (err) *err = tr("ArSilicii: keine Verbindung.");
+      return false;
+    }
+    if (!s_ars.master || s_ars.want < 0) {
+      if (err) *err = tr("ArSilicii: Schalten nur mit „Bedienteil ersetzen“ (RS485-Einstellungen, Bedienteil abgesteckt).");
+      return false;
+    }
+    s_ars.want = on ? (s_ars.want | bit) : (s_ars.want & ~bit);
+    s_ars.relays = on ? (s_ars.relays | bit) : (s_ars.relays & ~bit);   // sofort anzeigen, die Rueckmeldung bestaetigt
+    s_ver++;
     return true;
   }
   if (s_mtx && idx >= RS485_NE_SW && idx < RS485_NE_SW + 3) {   // Nordelettronica: Umschaltbefehl, wenn noetig
