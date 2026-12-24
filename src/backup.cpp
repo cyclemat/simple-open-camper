@@ -18,12 +18,16 @@
 #include "splash.h"
 
 static const char *BK_DIR = SD_DIR "/backup";
-// Alles, was das Panel per Preferences ablegt (settings.cpp, truma.cpp, victron.cpp, mopeka.cpp, shelly.cpp, cerbo.cpp,
-// gx_out.cpp). Nicht dabei: "gxctl" (Bedienung vom GX, auch in VRM, Anmeldung am GX) – ein Wiederherstellen darf
-// Bedienung/VRM nie still einschalten und keinen retained Katalog am GX vergessen.
-static const char *NVS_SPACES[] = {"panel", "truma", "victron", "mopeka", "shelly", "cerbo", "gxout"};
-// Dateien im Flash, die zur Sicherung gehoeren
-static const char *LFS_FILES[] = {"layout.json", "saver_logo.bin", "saver_logo.png"};
+// Was das Panel per Preferences ablegt (settings.cpp, truma.cpp, victron.cpp, mopeka.cpp, shelly.cpp, cerbo.cpp,
+// gx_out.cpp, bms.cpp Akkus/Bluetooth-Geraete, notify.cpp, level.cpp Wasserwaage, rs485.cpp, sat_sens.cpp Sensoren am
+// Kabel, vswitch.cpp virtuelle Schalter, weather.cpp, audio.cpp, Zigbee-Kacheln, Shelly per Bluetooth). Nicht dabei:
+// "gxctl" (Bedienung vom GX, auch in VRM) und alles, was Steuern erlaubt (swiftcan, mbus, mcombi …) – ein
+// Wiederherstellen darf Bedienung nie still einschalten; Kopplungen (hymer, inetx, inetbox, panelsat, tailscale) haengen
+// am Geraet bzw. an Schluesseln, die nicht in der Sicherung sind; Alarmanlage (Code) bewusst nicht.
+static const char *NVS_SPACES[] = {"panel", "truma", "victron", "mopeka", "shelly", "cerbo", "gxout", "bms", "notify",
+                                   "level", "rs485", "satsens", "vsw", "weather", "audio", "zbtiles", "shellyble"};
+// Dateien im Flash, die zur Sicherung gehoeren; rules.json fehlt in Sicherungen vor 0.2.61 -> dann nicht loeschen
+static const char *LFS_FILES[] = {"layout.json", "saver_logo.bin", "saver_logo.png", "rules.json"};
 
 static std::atomic<bool> s_busy{false};
 struct Busy {
@@ -293,7 +297,7 @@ bool backup_restore(const std::string &name, std::string &msg) {
   for (const char *f : LFS_FILES) {
     std::string src = dir + "/" + f, dst = std::string(LFS_MOUNT "/") + f;
     if (fs_exists(src)) ok &= fs_copy(src, dst);
-    else unlink(dst.c_str());
+    else if (strcmp(f, "rules.json") != 0) unlink(dst.c_str());   // alte Sicherung ohne Regeln: Regeln behalten
   }
   {   // eigenes Startbild: aus der Sicherung oder keins
     unlink(SPLASH_SD_PATH);

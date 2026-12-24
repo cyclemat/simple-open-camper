@@ -2,6 +2,7 @@
 // Protokoll nach der oeffentlichen Shelly-API-Doku ("BLE RPC", "Authentication"): Dienst mit drei Kanaelen –
 // tx_ctl (Laenge der Anfrage, 4 Byte big-endian), data (JSON-Rahmen in Stuecken), rx_ctl (Laenge der Antwort).
 #include "shelly_ble.h"
+#include "truma.h"   // truma_ble_ready
 #if WITH_SHELLY_BLE
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -36,6 +37,8 @@ struct Dev {
   std::string mac, name, pw, model, status;
   uint8_t type = 0;
   bool auth = false, info_done = false;
+  bool pair = false;     // Koppeln angefordert (Knopf „Koppeln“)
+  bool bonded = false;   // beim letzten Verbinden war eine Kopplung gespeichert
   std::vector<ShbChannel> ch;
   std::vector<ShbSensor> sens;
   std::vector<Cmd> cmds;
@@ -123,7 +126,7 @@ bool rpc(NimBLEClient *c, const std::string &method, const std::string &params, 
          std::string &err, bool &auth_needed) {
   NimBLERemoteService *svc = c->getService(NimBLEUUID(SVC));
   if (!svc) {
-    err = tr("kein Bluetooth-RPC (Gen1 oder in der Shelly-App ausgeschaltet)");
+    err = c->isConnected() ? tr("kein Bluetooth-RPC (Gen1 oder in der Shelly-App ausgeschaltet)") : tr("Shelly hat die Verbindung getrennt");
     return false;
   }
   NimBLERemoteCharacteristic *data = svc->getCharacteristic(NimBLEUUID(DATA)), *tx = svc->getCharacteristic(NimBLEUUID(TXC)),
@@ -151,7 +154,8 @@ bool rpc(NimBLEClient *c, const std::string &method, const std::string &params, 
       bool resp = ch->canWrite() || !ch->canWriteNoResponse();
       if (ch->writeValue(p, n, resp)) return true;
       int e = c->getLastError();
-      err = std::string(tr("Senden fehlgeschlagen")) + " (" + std::to_string(e) + ")";
+      if (e == 0x505) err = tr("nicht gekoppelt – in der Shelly-App die Bluetooth-Kopplung starten und hier „Koppeln“ drücken");   // Shelly lehnt die Kopplung ab (1285)
+      else err = std::string(tr("Senden fehlgeschlagen")) + " (" + std::to_string(e) + ")";
       log_w("Shelly-BT: Schreiben abgelehnt (%s), NimBLE-Fehler %d", resp ? "mit Bestaetigung" : "ohne", e);
       return false;
     };
@@ -371,9 +375,17 @@ void queue(const std::string &key, int8_t on, int bri) {
   if (!d || d->cmds.size() > 6) return;
   for (auto &c : d->ch)   // sofort anzeigen; der naechste Status bestaetigt bzw. korrigiert
     if (c.comp == comp) {
-      if (on < 0) c.on = !c.on;
-      else c.on = on;
+      if (on < 0) on = c.on ? 0 : 1;   // Umschalten als festen Zielzustand senden (Set statt Toggle): bei langsamer
+      c.on = on;                        // Verbindung oder Wiederholung springt der Kanal sonst an-aus-an
       if (bri >= 0) c.bri = bri;
+    }
+  for (auto it = d->cmds.begin(); it != d->cmds.end();)   // aeltere Befehle fuer denselben Kanal ersetzen
+    if (it->comp == comp) {
+      if (bri < 0) bri = it->bri;
+      if (on < 0) on = it->on;
+      it = d->cmds.erase(it);
+    } else {
+      ++it;
     }
   d->cmds.push_back({comp, on, bri});
   d->next_poll = 0;
@@ -410,6 +422,7 @@ std::vector<ShbInfo> shb_list() {
     i.status = d.status;
     i.has_pw = !d.pw.empty();
     i.auth = d.auth;
+    i.bonded = d.bonded;
     i.online = d.last_ok && (int32_t)((millis() - d.last_ok) / 1000) < OFFLINE_S;
     i.age_s = d.last_ok ? (int32_t)((millis() - d.last_ok) / 1000) : -1;
     i.rssi = d.rssi;
@@ -462,10 +475,22 @@ void shb_remove(const std::string &mac) {
   Lock l;
   for (size_t i = 0; i < s_devs.size(); i++)
     if (s_devs[i].mac == mac) {
+      if (truma_ble_ready()) NimBLEDevice::deleteBond(NimBLEAddress(mac, s_devs[i].type));   // Kopplung mit entfernen
       s_devs.erase(s_devs.begin() + i);
       break;
     }
   save();
+  s_ver++;
+}
+
+void shb_pair(const std::string &mac) {
+  if (!s_mx) return;
+  Lock l;
+  if (Dev *d = find(mac)) {
+    d->pair = true;
+    d->next_poll = 0;
+    d->status = tr("Kopplung angefordert – Kopplungsmodus am Shelly starten");
+  }
   s_ver++;
 }
 
@@ -615,8 +640,11 @@ void shb_connect_now() {
     if (!pick) return;
     job = *pick;
     pick->cmds.clear();
+    pick->pair = false;
     pick->next_poll = millis() + POLL_MS;   // falls es scheitert, unten neu gesetzt
   }
+  // „(Neu) koppeln“: alte Kopplung im Panel vergessen – hat der Shelly seine verloren, scheitert sonst das Verschluesseln
+  if (job.pair) NimBLEDevice::deleteBond(NimBLEAddress(job.mac, job.type));
   NimBLEClient *c = NimBLEDevice::createClient();
   c->setConnectTimeout(8000);
   uint32_t t0 = millis();
@@ -634,7 +662,19 @@ void shb_connect_now() {
   bool auth_needed = false, info_ok = job.info_done;
   std::vector<ShbChannel> ch;
   std::vector<ShbSensor> sens;
-  if (ok) {
+  NimBLEAddress addr(job.mac, job.type);
+  bool bonded = NimBLEDevice::isBonded(addr);
+  if (ok && (bonded || job.pair) && !c->getConnInfo().isEncrypted()) {
+    // Gekoppelt: gleich mit dem gespeicherten Schluessel verschluesseln (sonst verlangt der Shelly erst beim Schreiben
+    // Sicherheit). Knopf „Koppeln“: jetzt koppeln – klappt nur im Kopplungsmodus des Shelly (Shelly-App).
+    bool sec = c->secureConnection();
+    bonded = c->getConnInfo().isBonded();
+    log_w("Shelly-BT %s: %s %s, gekoppelt %d, verschluesselt %d, Kopplungen %d", job.mac.c_str(),
+          job.pair ? "Koppeln" : "Verschluesseln", sec ? "ok" : "fehlgeschlagen", bonded, c->getConnInfo().isEncrypted(),
+          NimBLEDevice::getNumBonds());
+    if (job.pair && !bonded) err = tr("Kopplung fehlgeschlagen – Kopplungsmodus am Shelly aktiv?");
+  }
+  if (ok && err.empty()) {
     JsonDocument res;
     if (!info_ok && rpc(c, "Shelly.GetDeviceInfo", "", job.pw, res, err, auth_needed)) {
       JsonObjectConst r = res["result"];
@@ -654,6 +694,9 @@ void shb_connect_now() {
       ch = parse_status(res["result"].as<JsonObjectConst>());
       parse_sensors(res["result"].as<JsonObjectConst>(), sens);
     }
+    if (!err.empty() && !bonded && !c->isConnected()) err = tr("nicht gekoppelt – in der Shelly-App die Bluetooth-Kopplung starten und hier „Koppeln“ drücken");   // Shelly trennt (531)
+    c->disconnect();
+  } else if (ok) {
     c->disconnect();
   } else {
     err = tr("nicht erreichbar – in Reichweite? Bluetooth am Shelly an?");
@@ -671,6 +714,7 @@ void shb_connect_now() {
   Dev *d = find(job.mac);
   if (!d) return;
   d->auth = auth_needed;
+  d->bonded = bonded;
   d->model = model;
   d->info_done = info_ok;
   if (err.empty()) {

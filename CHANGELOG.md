@@ -3,6 +3,32 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.61 – in Arbeit
+
+**Behoben**
+- **Shelly per Bluetooth: Schalten scheitert an der Kopplung** *(Beta, an keinem Shelly getestet; Victron-Beta #15)*:
+  Neuere Shelly-Firmwares (z. B. 2.0.3) verlangen eine gekoppelte, verschlüsselte Verbindung und lehnen außerhalb des
+  Kopplungsmodus neue Kopplungen ab. Neu: Knopf **„Koppeln“** beim Shelly (erst in der Shelly-App die Bluetooth-Kopplung
+  starten, dann drücken); eine gespeicherte Kopplung wird gleich beim Verbinden genutzt; klare Meldung „nicht gekoppelt“
+  statt „nicht erreichbar – in Reichweite?“; beim Entfernen wird auch die Kopplung gelöscht; Antippen schickt den
+  gewünschten Zustand statt „Umschalten“ (kein An-Aus-An mehr bei langsamer Verbindung). Kopplungsstand im Debug-Log.
+- **iNet X entkoppeln löschte unter Umständen alle Bluetooth-Kopplungen** (auch Shelly, Super B, Hymer). Jetzt nur noch
+  die des iNet X.
+- **Victron-Display: „Andere Bluetooth-Geräte in der Nähe“** *(Beta)*: Nicht erkannte Akkus lassen sich wie am Panel von
+  Hand einem Typ zuordnen (JBD, JK, Daly …); Daly wird zusätzlich am Namen „DALY…“ erkannt (Issue #11).
+- **Victron-Export**: fehlende Kopfdateien (`psram_alloc.h`, `app_config.h`, `pt_ext.h`, `wsens.h`, `sat_sens.h`) werden
+  mitkopiert – daran scheiterte der Bau der Victron-Beta 0.2.57.
+- **CYD ohne SD-Karte**: versucht die Karte für das Debug-Log nur noch dreimal statt alle 30 s (jeder Versuch belegte den
+  SPI-Bus, Victron-Beta #12).
+- **Uhr der Satelliten-Displays**: Wochentag in der eingestellten Sprache statt immer Deutsch.
+- **Victron am GX senden**: Heizungen werden zusätzlich beim Auswählen auf den Gerätetyp geprüft (Befehle prüften das schon).
+
+**Verbessert**
+- **SD-Sicherung** enthält jetzt auch Regeln, Akkus/Bluetooth-Geräte, Benachrichtigungen, Wasserwaage, RS485, Sensoren am
+  Kabel, virtuelle Schalter, Wetter, Ton, Zigbee-Kacheln und Shelly per Bluetooth. Nicht dabei: Freigaben zum Steuern,
+  Kopplungen, Alarm-Code. Ältere Sicherungen ohne Regeln lassen vorhandene Regeln beim Einspielen stehen.
+- **Info-Seite im Editor**: „Dateisystem 16 KB belegt von 3968 KB“ statt „16 von 3968 KB“.
+
 ## 0.2.60 – 2026-12-24
 
 **Neu**

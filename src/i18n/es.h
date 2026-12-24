@@ -3684,4 +3684,8 @@
     {"Temperatur fehlt – läuft voll", "Falta la temperatura: funciona al máximo"},  // Lüfter (sat_sens Typ 25)
     {"Lüfter dreht nicht", "El ventilador no gira"},  // Lüfter (sat_sens Typ 25)
     {"Lüfter nicht eingerichtet", "Ventilador no configurado"},  // Lüfter (sat_sens Typ 25)
+    {"nicht gekoppelt – in der Shelly-App die Bluetooth-Kopplung starten und hier „Koppeln“ drücken", "no emparejado – inicie el emparejamiento Bluetooth en la app Shelly y pulse «Emparejar» aquí"},  // Shelly-BT Kopplung (VB #15)
+    {"Kopplung angefordert – Kopplungsmodus am Shelly starten", "Emparejamiento solicitado – active el modo de emparejamiento en el Shelly"},  // Shelly-BT Kopplung (VB #15)
+    {"Kopplung fehlgeschlagen – Kopplungsmodus am Shelly aktiv?", "Emparejamiento fallido – ¿está activo el modo de emparejamiento en el Shelly?"},  // Shelly-BT Kopplung (VB #15)
+    {"Shelly hat die Verbindung getrennt", "El Shelly cerró la conexión"},  // Shelly-BT Kopplung (VB #15)
 // clang-format on

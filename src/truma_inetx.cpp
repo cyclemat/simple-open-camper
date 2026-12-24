@@ -1150,7 +1150,9 @@ void inetx_forget() {
       found = true;
     }
   }
-  if (!found && !hymer_paired()) NimBLEDevice::deleteAllBonds();   // alte Kopplung ohne gemerkte Adresse
+  // Frueher: ohne gemerkte Adresse ALLE Kopplungen geloescht – das traf auch Shelly, Akkus (Super B) und Hymer.
+  // Eine alte iNet-X-Kopplung ohne Adresse bleibt jetzt liegen (belegt nur einen Platz).
+  if (!found) log_w("iNet X: keine gemerkte Kopplung gefunden – andere Kopplungen bleiben erhalten");
   s_prefs.begin("inetx", false);
   s_prefs.putBool("paired", false);
   s_prefs.remove("peer");

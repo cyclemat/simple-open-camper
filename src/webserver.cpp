@@ -2293,6 +2293,7 @@ static esp_err_t h_shb_get(httpd_req_t *req) {
     o["age"] = x.age_s;
     o["has_pw"] = x.has_pw;
     o["auth"] = x.auth;
+    o["bonded"] = x.bonded;
     o["rssi"] = x.rssi;
     JsonArray ch = o["ch"].to<JsonArray>();
     for (auto &c : x.ch) {
@@ -2340,6 +2341,7 @@ static esp_err_t h_shb_post(httpd_req_t *req) {
   if (d["remove"].is<const char *>()) shb_remove(d["remove"].as<const char *>());
   if (d["rename"].is<JsonObject>()) shb_rename(d["rename"]["mac"] | "", d["rename"]["name"] | "");
   if (d["pw"].is<JsonObject>()) shb_set_password(d["pw"]["mac"] | "", d["pw"]["pw"] | "");
+  if (d["pair"].is<const char *>()) shb_pair(d["pair"].as<const char *>());
   return send_ok(req);
 }
 #endif

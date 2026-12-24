@@ -3329,9 +3329,9 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
     if (model == BMS_UNKNOWN)
       model = wc_detect(un, dev->haveManufacturerData() ? dev->getManufacturerData() : std::string(), ff00);
 #endif
-    if (model == BMS_UNKNOWN && (un.rfind("DL-", 0) == 0 || mid == 0x102 || mid == 0x104 || mid == 0x107 ||
+    if (model == BMS_UNKNOWN && (un.rfind("DL-", 0) == 0 || un.rfind("DALY", 0) == 0 || mid == 0x102 || mid == 0x104 || mid == 0x107 ||
                                  mid == 0x302 || mid == 0x303 || mid == 0x402))
-      model = BMS_BULLTRON;   // Daly
+      model = BMS_BULLTRON;   // Daly (Name "DL-…" oder "DALY…", Issue #11)
     if (model == BMS_UNKNOWN && mid == 0x585A) model = BMS_LITIME;   // LiTime/Redodo
     if (model == BMS_UNKNOWN) model = renogy_detect(un, mid);
     if (model == BMS_UNKNOWN && bluetti_name(un)) model = BMS_BLUETTI;   // vor JBD (gleicher Dienst 0xFF00)

@@ -3729,4 +3729,8 @@
     {"Temperatur fehlt – läuft voll", "Temperature missing – running at full power"},  // Lüfter (sat_sens Typ 25)
     {"Lüfter dreht nicht", "Fan not turning"},  // Lüfter (sat_sens Typ 25)
     {"Lüfter nicht eingerichtet", "Fan not set up"},  // Lüfter (sat_sens Typ 25)
+    {"nicht gekoppelt – in der Shelly-App die Bluetooth-Kopplung starten und hier „Koppeln“ drücken", "not paired – start Bluetooth pairing in the Shelly app and press “Pair” here"},  // Shelly-BT Kopplung (VB #15)
+    {"Kopplung angefordert – Kopplungsmodus am Shelly starten", "Pairing requested – start pairing mode on the Shelly"},  // Shelly-BT Kopplung (VB #15)
+    {"Kopplung fehlgeschlagen – Kopplungsmodus am Shelly aktiv?", "Pairing failed – is pairing mode active on the Shelly?"},  // Shelly-BT Kopplung (VB #15)
+    {"Shelly hat die Verbindung getrennt", "Shelly closed the connection"},  // Shelly-BT Kopplung (VB #15)
 // clang-format on

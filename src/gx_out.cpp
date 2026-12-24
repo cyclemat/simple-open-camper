@@ -235,7 +235,12 @@ bool kind_fits(const std::string &key, uint8_t k) {
   bool bms = starts(key, BMS_KEY_PREFIX);
   base_of(key, &suf);
   if (k == K_SW) return starts(key, SATIO_KEY_PREFIX) || ctl_key(key);
-  if (k == K_HEAT) return truma_heat_is_key(key) || (bms && suf.empty());
+  if (k == K_HEAT) {
+    if (truma_heat_is_key(key)) return true;
+    if (!bms || !suf.empty()) return false;
+    BmsInfo b;   // bekanntes Geraet: nur eine Dieselheizung (Befehle pruefen das ausserdem noch zweimal)
+    return !bms_get(key, b) || b.dev == BMS_DEV_HEATER;
+  }
   if (k == K_IN) return starts(key, SATIO_KEY_PREFIX);
   if (k == K_BAT) return bms && suf.empty();
   if (k == K_TEMP) return starts(key, SATIO_KEY_PREFIX) || (bms && (suf.empty() || suf[0] == 'k'));

@@ -314,5 +314,17 @@
 ["Einmal auf einem ebenen Platz setzen (mit einer echten Wasserwaage prüfen) – danach muss der Sensor nicht genau gerade eingebaut sein.", "Set it once on a level spot (check with a real spirit level) – after that the sensor does not need to be mounted exactly level."],
 [">Nullpunkt setzen</button>", ">Set zero point</button>"],
 ["'Steht das Fahrzeug jetzt wirklich gerade? Der bisherige Nullpunkt wird ersetzt.'", "'Is the vehicle really level now? The previous zero point will be replaced.'"],
-["toast('Nullpunkt gesetzt.')", "toast('Zero point set.')"]
+["toast('Nullpunkt gesetzt.')", "toast('Zero point set.')"],
+["Andere Bluetooth-Geräte in der Nähe (", "Other Bluetooth devices nearby ("],
+[") – Akku nicht erkannt? Hier von Hand zuordnen", ") – battery not detected? Assign it by hand here"],
+["Welches BMS steckt drin? Steht oft in der App des Herstellers (z. B. „Xiaoxiang“ = JBD, „JK BMS“ = JK, „Smart BMS“ = Daly).", "Which BMS is inside? Often shown in the maker's app (e.g. “Xiaoxiang” = JBD, “JK BMS” = JK, “Smart BMS” = Daly)."],
+["'(ohne Name)'", "'(no name)'"],
+["' · Hersteller 0x'", "' · maker 0x'"],
+["' · Dienste '", "' · services '"],
+["'Renogy-Akku Pro'", "'Renogy battery Pro'"],
+["'Renogy-Akku'", "'Renogy battery'"],
+["(binär)'", "(binary)'"],
+["title=\"Erst in der Shelly-App die Bluetooth-Kopplung starten, dann hier drücken\"", "title=\"First start Bluetooth pairing in the Shelly app, then press here\""],
+["'Neu koppeln':'Koppeln'", "'Pair again':'Pair'"],
+["'Koppeln angefordert – der Shelly muss im Kopplungsmodus sein (Shelly-App).'", "'Pairing requested – the Shelly must be in pairing mode (Shelly app).'"]
 ]

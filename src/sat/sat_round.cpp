@@ -21,6 +21,7 @@
 #include "../fonts/icons.h"
 #include "rd_client.h"
 #include "sat_config.h"
+#include "../i18n/i18n.h"
 
 namespace {
 const int W = 360, H = 360, RING = 8;
@@ -430,7 +431,7 @@ void clock_text() {
   char b[24];
   snprintf(b, sizeof(b), "%02d:%02d", tm.tm_hour, tm.tm_min);
   lv_label_set_text(s_clk_t, b);
-  snprintf(b, sizeof(b), "%s, %02d.%02d.", DAYS[tm.tm_wday % 7], tm.tm_mday, tm.tm_mon + 1);
+  snprintf(b, sizeof(b), "%s, %02d.%02d.", tr(DAYS[tm.tm_wday % 7]), tm.tm_mday, tm.tm_mon + 1);
   lv_label_set_text(s_clk_d, b);
 }
 void clock_open() {

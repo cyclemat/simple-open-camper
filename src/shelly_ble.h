@@ -36,7 +36,7 @@ struct ShbSensor {
 };
 struct ShbInfo {
   std::string mac, name, model, status;
-  bool has_pw = false, auth = false, online = false;
+  bool has_pw = false, auth = false, online = false, bonded = false;   // bonded: Bluetooth-Kopplung gespeichert
   int32_t age_s = -1;        // seit letzter Antwort
   int rssi = 0;
   std::vector<ShbChannel> ch;
@@ -61,6 +61,7 @@ std::string shb_add(const std::string &mac, uint8_t type, const std::string &nam
 void shb_remove(const std::string &mac);
 void shb_rename(const std::string &mac, const std::string &name);
 void shb_set_password(const std::string &mac, const std::string &pw);
+void shb_pair(const std::string &mac);         // beim naechsten Verbinden ausdruecklich koppeln (Kopplungsmodus am Shelly)
 uint32_t shb_version();                       // aendert sich bei neuen Werten/Geraeten
 // Kacheln (ueber z2m_*)
 bool shb_get(const std::string &key, ControlView &out);
@@ -87,6 +88,7 @@ inline std::string shb_add(const std::string &, uint8_t, const std::string &, co
 inline void shb_remove(const std::string &) {}
 inline void shb_rename(const std::string &, const std::string &) {}
 inline void shb_set_password(const std::string &, const std::string &) {}
+inline void shb_pair(const std::string &) {}
 inline uint32_t shb_version() { return 0; }
 inline bool shb_get(const std::string &, ControlView &) { return false; }
 inline void shb_all(std::vector<ControlView> &) {}
