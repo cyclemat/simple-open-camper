@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.61 – in Arbeit
+## 0.2.61 – 2026-12-24
 
 **Neu**
 - **Shelly-Messgeräte per Bluetooth** *(Beta, an keinem Shelly getestet; Victron-Beta #10)*: Shelly PM Mini und EM
