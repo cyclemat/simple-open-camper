@@ -13,7 +13,7 @@
   - *(Beta, P4 und rundes Panel)* **Zigbee direkt** über das ESP32-H2-Funkmodul, ganz ohne Zigbee2MQTT und Broker
 - VS Code mit **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD-Karte (FAT32/exFAT) für Hintergründe und Sicherungen
-- Für CP Plus oder Alde: ein **LIN-Transceiver** (TJA1020/TJA1021/MCP2025) und ein RJ12-Kabel
+- Für CP Plus oder Alde: ein **LIN-Transceiver** (TJA1020/TJA1021/MCP2025, z. B. [bei Amazon](https://link.amazon/B0iOdFabL)) und ein RJ12-Kabel
 
 
 <a id="welches-panel"></a>

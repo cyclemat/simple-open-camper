@@ -29,7 +29,7 @@
 |---|---|---|---|---|---|
 | Alde 3020/3030 | LIN, **yellow** RJ12 socket: **pin 4 = LIN, pin 2 = ground** | LIN transceiver + master resistor | 19200 | **panel** | web interface: **Gas/Heating** |
 
-**LIN transceiver** (TJA1020/TJA1021 ready-made module; MCP2025 likewise):
+**LIN transceiver** (TJA1020/TJA1021 ready-made module [on Amazon](https://link.amazon/B0iOdFabL); MCP2025 likewise):
 
 | Transceiver | Connection |
 |---|---|

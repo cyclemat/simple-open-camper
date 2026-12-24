@@ -48,7 +48,7 @@ its receiver only** and listens in like a second, silent display – it never tr
 ### What you need
 
 - A **LIN transceiver**: **TJA1027** (recommended – `VIO` to 3.3 V gives a level-correct RX) or TJA1021. Both are
-  available cheaply as ready-made breakouts.
+  available cheaply as ready-made breakouts (TJA1021 module e.g. [on Amazon](https://link.amazon/B0iOdFabL)).
 - Three wires from the N-BUS: **data (LIN)**, **ground (GND)** and **+12 V** (powers the transceiver).
 
 ### Wiring

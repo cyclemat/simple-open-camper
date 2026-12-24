@@ -52,7 +52,7 @@ with 3.3 V levels may need a regulator or level shifter. Connecting the Zigbee m
 
 ## For your own devices
 
-- **LIN** (Truma, Alde): preset on J36 (UART1, RX 38 / TX 39), LIN transceiver needed.
+- **LIN** (Truma, Alde): preset on J36 (UART1, RX 38 / TX 39), LIN transceiver needed ([on Amazon](https://link.amazon/B0iOdFabL)).
 - **RS485:** port 1 = J36, port 2 = J34 (then without the Zigbee module).
 - **Zigbee radio module (H2):** J34, switch on in the editor under Settings → Zigbee.
 - **CAN** *(beta)*: via an external transceiver (e.g. SN65HVD230, 3.3 V) on free pins – enter the pins in the web interface under **RS485 / CAN**, off by default.

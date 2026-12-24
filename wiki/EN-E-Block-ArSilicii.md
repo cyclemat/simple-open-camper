@@ -30,7 +30,7 @@ control panel, it queries at start and then every 5 minutes.
 
 ## Connection
 
-You need a **LIN transceiver** – the same green **TJA1021 module** as for Truma (or a TJA1027 with `VIO` at 3.3 V).
+You need a **LIN transceiver** – the same green **TJA1021 module** as for Truma ([on Amazon](https://link.amazon/B0iOdFabL)) (or a TJA1027 with `VIO` at 3.3 V).
 The original control panel uses a LIN chip as well (TJA2020).
 
 - **LIN** to the data wire of the TTK connector, **GND** to ground, **VBAT** to 12 V; RX/TX to the satellite or
@@ -41,6 +41,19 @@ The original control panel uses a LIN chip as well (TJA2020).
   master resistor (1 kΩ) on the module.
 - **Replace the control panel** (the panel switches itself): unplug the control panel, enable the **master
   resistor** (1 kΩ with diode to 12 V) on the module – otherwise two masters disturb each other.
+
+**Green TJA1021 module** (terminals left **GND · LIN · INH · 12V**, right **GND · RX · SLP · TX**):
+
+| Terminal | Connect to |
+|---|---|
+| LIN | data wire of the TTK connector |
+| 12V / GND (left) | vehicle 12 V and ground |
+| RX / TX | RX and TX pin of the panel's port (no data: swap them in the web interface) |
+| GND (right) | panel ground |
+| SLP | **3.3 V** – otherwise the module sleeps |
+| INH | **Listening: leave unconnected.** Replacing the control panel: **connect INH to LIN** – this adds the 1 kΩ master resistor |
+
+More about the module (checking the resistor, adding a diode): [Truma Combi direct](EN-Truma-Combi-Direct).
 
 ## Setup
 

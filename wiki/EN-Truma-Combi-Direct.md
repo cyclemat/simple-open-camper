@@ -23,7 +23,7 @@ faults. Meant for vehicles **without a CP Plus** or when the panel should be the
 
 **What you need**
 - Panel firmware **0.2.24** or newer (in all panel firmwares with LIN, off by default).
-- A **LIN transceiver** (TJA1020/TJA1021 module, MCP2025 similar) – **never** connect the LIN bus directly to the ESP32.
+- A **LIN transceiver** (TJA1020/TJA1021 module, [on Amazon](https://link.amazon/B0iOdFabL); MCP2025 similar) – **never** connect the LIN bus directly to the ESP32.
 - An RJ12 cable (6P6C) to the Combi.
 
 ![Wiring Truma Combi direct](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_combi_direkt.svg)

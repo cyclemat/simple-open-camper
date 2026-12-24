@@ -17,7 +17,7 @@ haben eine Eindraht-Leitung, den **W-Bus**. Daran hängen sonst Uhr, MultiContro
 
 ## Anschluss
 
-Wie beim LIN-Bus ein **LIN-Transceiver** (TJA1020/TJA1021-Modul, L9637) an einer seriellen Schnittstelle:
+Wie beim LIN-Bus ein **LIN-Transceiver** (TJA1020/TJA1021-Modul [bei Amazon](https://link.amazon/B0iOdFabL), L9637) an einer seriellen Schnittstelle:
 
 | Transceiver | Verbindung |
 |---|---|

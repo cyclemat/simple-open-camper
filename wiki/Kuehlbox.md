@@ -77,7 +77,7 @@
   Kühlstufe 1–5 (T2000 auch Gefrierfach), D+ (Motor läuft), Netz- und Bordspannung – in der Geräteliste unter
   **„Thetford“**. **Bedienen geht noch nicht** (die Befehle sind nicht sicher bekannt).
 - **Anschluss:** CI-Bus ist ein LIN-Bus (19200 Baud). Wie bei der Heizung per Kabel einen LIN-Transceiver
-  (z. B. TJA1020/TJA1021) an eine serielle Schnittstelle des Panels:
+  (z. B. TJA1020/TJA1021, [bei Amazon](https://link.amazon/B0iOdFabL)) an eine serielle Schnittstelle des Panels:
 
   ```
   CI-Bus (Kühlschrank)      LIN-Transceiver            Panel (ESP32)

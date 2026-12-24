@@ -53,7 +53,7 @@ stammen. Was nur „laut Hersteller“ gilt, ist so gekennzeichnet – vor dem L
 - **Pegel:** Alle GPIOs haben **3,3 V**, wo nichts anderes steht – nie 5 V oder 12 V direkt anlegen. Die 5-V-Pins der
   Steckleisten sind nur zur Versorgung.
 - **Startpins** (beim Einschalten nicht nach Masse ziehen): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
-- **LIN** (Truma CP Plus, Alde) braucht immer einen **LIN-Transceiver** (TJA1020/TJA1021/MCP2025), **RS485** einen
+- **LIN** (Truma CP Plus, Alde) braucht immer einen **LIN-Transceiver** (TJA1020/TJA1021/MCP2025, z. B. [bei Amazon](https://link.amazon/B0iOdFabL)), **RS485** einen
   RS485-Wandler, **CAN** einen CAN-Transceiver (z. B. SN65HVD230, 3,3 V) – außer das Board hat ihn schon eingebaut.
 - **Schnittstelle und Pins** für LIN, Hobby CI-BUS, Votronic, RS485 und CAN wählt man in der Weboberfläche; das Panel
   prüft, ob sie schon ein anderes Modul nutzt. Die Vorbelegung oben ist nur der Vorschlag.

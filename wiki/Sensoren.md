@@ -267,7 +267,7 @@ Senden kommen später** auf dieser Grundlage.
 ### Büttner / Dometic am N-BUS-Kabel *(ab 0.2.41, Beta, ungetestet)*
 
 Werte von Büttner-/Dometic-Energietechnik (Akku **TEMPRA**) lassen sich **ohne Bluetooth und ohne Token** direkt am
-N-BUS-Kabel mitlesen – über einen kleinen **LIN-Transceiver** (TJA1027/TJA1021). Einschalten im Editor →
+N-BUS-Kabel mitlesen – über einen kleinen **LIN-Transceiver** (TJA1027/TJA1021, TJA1021-Modul z. B. [bei Amazon](https://link.amazon/B0iOdFabL)). Einschalten im Editor →
 **Sensoren** → „Büttner / Dometic am N-BUS-Kabel“ (Schnittstelle + RX-Pin). Der Akku erscheint danach in der
 Bluetooth-Suche unter „Akkus am Kabel“. Verdrahtung und Details:
 **[Büttner / Dometic (TEMPRA)](Akku-Buettner)**.

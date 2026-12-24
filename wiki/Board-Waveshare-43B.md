@@ -59,7 +59,7 @@ EXIO5 Eingang DI1 · OC0/OC1 = Ausgänge DO0/DO1.
 - **CAN** *(Beta)*: Schraubklemme, ebenfalls unter **RS485 / CAN** – z. B. für einen
   [Akku am CAN-Bus](Akku-CAN-Bus).
 - **LIN** (Truma, Alde): **keine freien GPIOs** – GPIO 15/16 sind hier CAN. Wer CAN nicht braucht, kann diese Pins in
-  der Weboberfläche unter Gas/Heizung eintragen (nur mit eigenem LIN-Transceiver, nicht über die CAN-Klemme).
+  der Weboberfläche unter Gas/Heizung eintragen (nur mit eigenem LIN-Transceiver, [bei Amazon](https://link.amazon/B0iOdFabL), nicht über die CAN-Klemme).
 
 ## Rückmeldung
 

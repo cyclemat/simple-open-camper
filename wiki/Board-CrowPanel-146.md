@@ -51,7 +51,7 @@ Beide Buchsen haben laut Elecrow-Schaltplan **Pegelwandler mit Pull-up auf 5 V**
 
 ## Für eigene Geräte
 
-- **LIN** (Truma, Alde): vorbelegt auf J36 (UART1, RX 38 / TX 39), LIN-Transceiver nötig.
+- **LIN** (Truma, Alde): vorbelegt auf J36 (UART1, RX 38 / TX 39), LIN-Transceiver nötig ([bei Amazon](https://link.amazon/B0iOdFabL)).
 - **RS485:** Anschluss 1 = J36, Anschluss 2 = J34 (dann ohne Zigbee-Modul).
 - **Zigbee-Funkmodul (H2):** J34, einschalten im Editor unter Einstellungen → Zigbee.
 - **CAN** *(Beta)*: über einen externen Transceiver (z. B. SN65HVD230, 3,3 V) an freien Pins – Pins in der Weboberfläche unter **RS485 / CAN** eintragen, ab Werk aus.

@@ -29,7 +29,7 @@ room and water temperature, operating state and faults, and switches heating, ho
 - Panel firmware **0.2.23** or later – CP Plus is included in **all** panel firmwares (off by default), no own build
   needed. Update via the web interface or the [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/);
   settings are kept.
-- A **LIN transceiver**, e.g. a ready-made TJA1020/TJA1021 module (MCP2025 works similarly). **Never** connect the LIN
+- A **LIN transceiver**, e.g. a ready-made TJA1020/TJA1021 module ([on Amazon](https://link.amazon/B0iOdFabL); MCP2025 works similarly). **Never** connect the LIN
   bus directly to the ESP32 – it carries 12 V.
 - An RJ12 cable (6P6C) or an RJ12 splitter for the Truma bus.
 

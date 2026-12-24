@@ -30,7 +30,7 @@ das Bedienteil, fragt es beim Start und dann alle 5 Minuten selbst ab.
 
 ## Anschluss
 
-Gebraucht wird ein **LIN-Transceiver** – dasselbe grüne **TJA1021-Modul** wie bei Truma (oder ein TJA1027 mit
+Gebraucht wird ein **LIN-Transceiver** – dasselbe grüne **TJA1021-Modul** wie bei Truma ([bei Amazon](https://link.amazon/B0iOdFabL)) (oder ein TJA1027 mit
 `VIO` an 3,3 V). Im Original-Bedienteil steckt ebenfalls ein LIN-Baustein (TJA2020).
 
 - **LIN** an die Datenader des TTK-Steckers, **GND** an Masse, **VBAT** an 12 V; RX/TX an den Satelliten bzw. das
@@ -41,6 +41,19 @@ Gebraucht wird ein **LIN-Transceiver** – dasselbe grüne **TJA1021-Modul** wie
   (1 kΩ) aktivieren.
 - **Bedienteil ersetzen** (Panel schaltet selbst): Bedienteil abstecken, am Modul den **Master-Widerstand**
   (1 kΩ mit Diode nach 12 V) aktivieren – sonst stören sich zwei Master.
+
+**Grünes TJA1021-Modul** (Klemmen links **GND · LIN · INH · 12V**, rechts **GND · RX · SLP · TX**):
+
+| Klemme | Anschluss |
+|---|---|
+| LIN | Datenader des TTK-Steckers |
+| 12V / GND (links) | 12 V und Masse des Fahrzeugs |
+| RX / TX | RX- bzw. TX-Pin der Schnittstelle am Panel (kommen keine Daten: in der Weboberfläche tauschen) |
+| GND (rechts) | Masse des Panels |
+| SLP | **3,3 V** – sonst schläft das Modul |
+| INH | **Mithören: frei lassen.** Bedienteil ersetzen: **INH mit LIN verbinden** – das schaltet den 1-kΩ-Master-Widerstand zu |
+
+Mehr zum Modul (Widerstand prüfen, Diode nachrüsten): [Truma Combi direkt](Truma-Combi-direkt).
 
 ## Einrichten
 

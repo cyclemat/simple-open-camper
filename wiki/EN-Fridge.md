@@ -74,7 +74,7 @@
   1–5 (T2000 also freezer), D+ (engine running), mains and supply voltage – in the device list under **"Thetford"**.
   **Control is not possible yet** (the commands are not reliably known).
 - **Connection:** the CI bus is a LIN bus (19200 baud). As for the wired heater, connect a LIN transceiver
-  (e.g. TJA1020/TJA1021) to a serial port of the panel:
+  (e.g. TJA1020/TJA1021, [on Amazon](https://link.amazon/B0iOdFabL)) to a serial port of the panel:
 
   ```
   CI bus (fridge)           LIN transceiver            Panel (ESP32)

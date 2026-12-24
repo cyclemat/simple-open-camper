@@ -42,7 +42,7 @@ pin 5. Converter with a socket (female): LSG TX to pin 3, RX to pin 2, ground to
 **Basic rules**
 
 - The ESP32 pins only tolerate **3.3 V**. Never connect the bus directly: LIN (12 V) only through a
-  **LIN transceiver**, CI-BUS (RS232, ±12 V) only through an **RS232-to-TTL converter**.
+  **LIN transceiver** ([on Amazon](https://link.amazon/B0iOdFabL)), CI-BUS (RS232, ±12 V) only through an **RS232-to-TTL converter**.
 - Connect **ground (GND)** of panel, converter and vehicle.
 - The panel's **RX** goes to the converter's **output**, the panel's **TX** to its **input**. Nothing arrives?
   Swap RX and TX.

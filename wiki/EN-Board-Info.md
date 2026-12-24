@@ -53,7 +53,7 @@ Anything that is only "according to the manufacturer" is marked as such – meas
 - **Levels:** all GPIOs are **3.3 V** unless stated otherwise – never connect 5 V or 12 V directly. The 5 V pins on the
   headers are for power only.
 - **Strapping pins** (do not pull to ground at power-up): ESP32-S3 GPIO 0, 3, 45, 46; ESP32-P4 GPIO 34–38.
-- **LIN** (Truma CP Plus, Alde) always needs a **LIN transceiver** (TJA1020/TJA1021/MCP2025), **RS485** an RS485
+- **LIN** (Truma CP Plus, Alde) always needs a **LIN transceiver** (TJA1020/TJA1021/MCP2025, e.g. [on Amazon](https://link.amazon/B0iOdFabL)), **RS485** an RS485
   converter, **CAN** a CAN transceiver (e.g. SN65HVD230, 3.3 V) – unless the board already has one built in.
 - **Interface and pins** for LIN, Hobby CI-BUS, Votronic, RS485 and CAN are chosen in the web interface; the panel
   checks whether another module already uses them. The presets above are only suggestions.

@@ -58,7 +58,7 @@ EXIO5 input DI1 · OC0/OC1 = outputs DO0/DO1.
 - **RS485** for satellites and Modbus devices: screw terminal, switch on in the web interface under **RS485 / CAN**.
 - **CAN** *(beta)*: screw terminal, also under **RS485 / CAN** – e.g. for a [battery on the CAN bus](EN-Battery-CAN-Bus).
 - **LIN** (Truma, Alde): **no free GPIOs** – GPIO 15/16 are CAN here. If you don't need CAN, you can enter these pins
-  in the web interface under Gas/Heating (only with your own LIN transceiver, not via the CAN terminal).
+  in the web interface under Gas/Heating (only with your own LIN transceiver, [on Amazon](https://link.amazon/B0iOdFabL), not via the CAN terminal).
 
 ## Feedback
 

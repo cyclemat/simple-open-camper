@@ -50,7 +50,7 @@ Empfang** am Buskabel und hört mit wie ein zweites, stilles Anzeigegerät – e
 ### Was du brauchst
 
 - Einen **LIN-Transceiver**: **TJA1027** (empfohlen – `VIO` an 3,3 V liefert einen pegelrichtigen RX-Pegel) oder
-  TJA1021. Als fertiges Breakout gibt es beide günstig.
+  TJA1021. Als fertiges Breakout gibt es beide günstig (TJA1021-Modul z. B. [bei Amazon](https://link.amazon/B0iOdFabL)).
 - Drei Adern vom N-BUS: **Daten (LIN)**, **Masse (GND)** und **+12 V** (versorgt den Transceiver).
 
 ### Verdrahtung

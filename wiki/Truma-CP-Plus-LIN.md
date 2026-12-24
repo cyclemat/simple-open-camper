@@ -29,7 +29,7 @@ es Raum- und Wassertemperatur, Betriebszustand und Störungen und schaltet Heizu
 - Panel-Firmware ab **0.2.23** – CP Plus ist in **allen** Panel-Firmwares enthalten (ab Werk aus), kein eigener Build
   nötig. Update über die Weboberfläche oder den [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/),
   die Einstellungen bleiben.
-- Einen **LIN-Transceiver**, z. B. ein fertiges TJA1020/TJA1021-Modul (MCP2025 geht sinngemäß). Den LIN-Bus **nie direkt**
+- Einen **LIN-Transceiver**, z. B. ein fertiges TJA1020/TJA1021-Modul ([bei Amazon](https://link.amazon/B0iOdFabL); MCP2025 geht sinngemäß). Den LIN-Bus **nie direkt**
   an den ESP32 – dort liegen 12 V.
 - Ein RJ12-Kabel (6P6C) oder einen RJ12-Verteiler für den Truma-Bus.
 

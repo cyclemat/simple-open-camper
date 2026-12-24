@@ -18,7 +18,7 @@ have a single-wire line, the **W-Bus**. Normally the timer, MultiControl or Tele
 
 ## Wiring
 
-As for the LIN bus, a **LIN transceiver** (TJA1020/TJA1021 module, L9637) on a serial port:
+As for the LIN bus, a **LIN transceiver** (TJA1020/TJA1021 module [on Amazon](https://link.amazon/B0iOdFabL), L9637) on a serial port:
 
 | Transceiver | Connection |
 |---|---|

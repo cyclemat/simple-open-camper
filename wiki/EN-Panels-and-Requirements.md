@@ -13,7 +13,7 @@
   - *(beta, P4 and round panel)* **Zigbee direct** via the ESP32-H2 radio module, no Zigbee2MQTT and no broker needed
 - VS Code with **PlatformIO** (pioarduino, Arduino-ESP32 3.x / ESP-IDF 5.x)
 - Optional: microSD card (FAT32/exFAT) for backgrounds and backups
-- For CP Plus or Alde: a **LIN transceiver** (TJA1020/TJA1021/MCP2025) and an RJ12 cable
+- For CP Plus or Alde: a **LIN transceiver** (TJA1020/TJA1021/MCP2025, e.g. [on Amazon](https://link.amazon/B0iOdFabL)) and an RJ12 cable
 
 
 

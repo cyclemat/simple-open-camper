@@ -43,7 +43,7 @@ Pin 5. Wandler mit Buchse (female): TX vom LSG an Pin 3, RX an Pin 2, Masse an P
 **Grundregeln**
 
 - Die Pins des ESP32 vertragen nur **3,3 V**. Den Bus nie direkt anschließen: LIN (12 V) nur über einen
-  **LIN-Transceiver**, CI-BUS (RS232, ±12 V) nur über einen **RS232-TTL-Wandler**.
+  **LIN-Transceiver** ([bei Amazon](https://link.amazon/B0iOdFabL)), CI-BUS (RS232, ±12 V) nur über einen **RS232-TTL-Wandler**.
 - **Masse (GND)** von Panel, Wandler und Fahrzeug verbinden.
 - **RX** des Panels an den **Ausgang** des Wandlers, **TX** des Panels an dessen **Eingang**. Kommt nichts an:
   RX und TX tauschen.

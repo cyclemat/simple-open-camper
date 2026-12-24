@@ -261,7 +261,7 @@ later** on this basis.
 ### Büttner / Dometic via N-BUS cable *(from 0.2.41, beta, untested)*
 
 Values from Büttner / Dometic energy systems (the **TEMPRA** battery) can be read directly from the N-BUS cable
-**without Bluetooth and without a token** – via a small **LIN transceiver** (TJA1027/TJA1021). Turn it on in the
+**without Bluetooth and without a token** – via a small **LIN transceiver** (TJA1027/TJA1021, TJA1021 module e.g. [on Amazon](https://link.amazon/B0iOdFabL)). Turn it on in the
 editor → **Sensors** → “Büttner / Dometic via N-BUS cable” (interface + RX pin). The battery then appears in the
 Bluetooth search under “Batteries on the cable”. Wiring and details:
 **[Büttner / Dometic (TEMPRA)](EN-Battery-Buettner)**.

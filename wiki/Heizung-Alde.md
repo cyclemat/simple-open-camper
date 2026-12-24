@@ -30,7 +30,7 @@
 |---|---|---|---|---|---|
 | Alde 3020/3030 | LIN, **gelbe** RJ12-Buchse: **Pin 4 = LIN, Pin 2 = Masse** | LIN-Transceiver + Master-Widerstand | 19200 | **Panel** | Weboberfläche: **Gas/Heizung** |
 
-**LIN-Transceiver** (TJA1020/TJA1021, fertiges Modul; MCP2025 sinngemäß):
+**LIN-Transceiver** (TJA1020/TJA1021, fertiges Modul [bei Amazon](https://link.amazon/B0iOdFabL); MCP2025 sinngemäß):
 
 | Transceiver | Anschluss |
 |---|---|

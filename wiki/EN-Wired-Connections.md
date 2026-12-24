@@ -47,7 +47,7 @@ Bluetooth to the SCU (see above).
 
 ![Wiring Votronic Display Link](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/votronic_displaylink.svg)
 
-**LIN transceiver** (TJA1020/TJA1021 ready-made module; MCP2025 likewise):
+**LIN transceiver** (TJA1020/TJA1021 ready-made module [on Amazon](https://link.amazon/B0iOdFabL); MCP2025 likewise):
 
 | Transceiver | Connection |
 |---|---|

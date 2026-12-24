@@ -31,7 +31,7 @@ verriegelte Störung zurücksetzen lässt, ist bei der Combi ab 2018 ebenfalls n
 
 **Was man braucht**
 - Panel-Firmware ab **0.2.24** (in allen Panel-Firmwares mit LIN, ab Werk aus).
-- Einen **LIN-Transceiver** (TJA1020/TJA1021-Modul, MCP2025 sinngemäß) – den LIN-Bus **nie direkt** an den ESP32.
+- Einen **LIN-Transceiver** (TJA1020/TJA1021-Modul, [bei Amazon](https://link.amazon/B0iOdFabL); MCP2025 sinngemäß) – den LIN-Bus **nie direkt** an den ESP32.
 - Ein RJ12-Kabel (6P6C) zur Combi.
 
 ![Anschlussplan Truma Combi direkt](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/lin_combi_direkt.svg)
