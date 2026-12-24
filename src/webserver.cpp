@@ -2305,6 +2305,13 @@ static esp_err_t h_shb_get(httpd_req_t *req) {
       put(co, "w", c.power, 10);
       put(co, "kwh", c.energy, 1000);
     }
+    JsonArray se = o["sens"].to<JsonArray>();   // Messwerte (Plus Uni, PM Mini, EM)
+    for (auto &s : x.sens) {
+      JsonObject so = se.add<JsonObject>();
+      so["c"] = s.comp;
+      so["k"] = std::string(1, s.kind);
+      put(so, "v", s.val, 100);
+    }
   }
   JsonArray f = d["found"].to<JsonArray>();
   for (auto &x : shb_found()) {

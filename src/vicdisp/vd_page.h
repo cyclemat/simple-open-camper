@@ -247,7 +247,7 @@ function render(){
  const H=S.shelly;$('#shCard').style.display=H?'':'none';
  if(H){$('#shOn').checked=H.on;
   const shc=c=>{const i=+c.split(':')[1]+1;return /^(light|rgb)/.test(c)?'Licht '+i:'Relais '+i};
-  const shs=s=>{const i=+s.c.split(':')[1];return s.k=='V'?num(s.v,2,'V'):s.k=='T'?num(s.v,1,'°C'):s.k=='H'?num(s.v,0,'% rF'):s.k=='P'?num(s.v,0,'%'):s.k=='C'?'Impulse '+Math.round(s.v):'Eingang '+(i+1)+(s.v?' an':' aus')};
+  const shs=s=>{const i=+s.c.split(':')[1];return s.k=='V'?num(s.v,2,'V'):s.k=='T'?num(s.v,1,'°C'):s.k=='H'?num(s.v,0,'% rF'):s.k=='P'?num(s.v,0,'%'):s.k=='C'?'Impulse '+Math.round(s.v):s.k=='W'?num(s.v,Math.abs(s.v)<10?1:0,'W'):s.k=='A'?num(s.v,2,'A'):s.k=='E'?num(s.v,2,'kWh'):'Eingang '+(i+1)+(s.v?' an':' aus')};
   $('#shList').innerHTML=H.devices.length?H.devices.map(x=>`<div class="dev"><div class="t"><input value="${esc(x.name)}" data-shn="${x.mac}" maxlength="32">
   <div class="v">${esc(x.model||'Shelly')} · ${x.online?'verbunden '+age(x.age):esc(x.status||'noch keine Verbindung')}${x.sens.length?' · '+x.sens.map(shs).join(' · '):''} · <span class="mono">${x.mac}</span></div>
   <div class="row" style="margin-top:6px">${x.ch.map(c=>`<button data-shs="shb:${x.mac}#${c.c}" style="flex:none${c.on?';background:var(--warn);border-color:var(--warn);color:#1E1206':''}">${shc(c.c)}: ${c.on==null?'–':c.on?'An':'Aus'}${c.w!=null?' · '+num(c.w,c.w<10?1:0,'W'):''}</button>`).join('')}</div></div>

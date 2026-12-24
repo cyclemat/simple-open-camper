@@ -759,6 +759,9 @@ static void collect_raw(ItemList &s_items) {
         case 'H': t = num(s.val, 0, "%"); break;
         case 'P': t = num(s.val, 0, "%"); break;
         case 'C': t = std::to_string((long)lroundf(s.val)); break;
+        case 'W': t = num(s.val, fabsf(s.val) < 10 ? 1 : 0, "W"); break;
+        case 'A': t = num(s.val, 2, "A"); break;
+        case 'E': t = num(s.val, 2, "kWh"); break;
         case 'I': t = std::string(tr("Eingang")) + " " + std::to_string(n + 1) + " " + (s.val > 0.5f ? tr("an") : tr("aus")); break;
       }
       if (t.empty()) continue;

@@ -31,7 +31,8 @@ struct ShbChannel {
 // Messwerte (Shelly Plus Uni, Plus Add-on): Spannung, Temperatur, Feuchte, Eingaenge, Impulszaehler
 struct ShbSensor {
   std::string comp;          // "voltmeter:100", "temperature:101", "humidity:100", "input:0", "input:2"
-  char kind = 0;             // 'V' Volt, 'T' °C, 'H' % rF, 'I' Eingang (val 0/1), 'C' Impulse, 'P' Analogeingang %
+  char kind = 0;             // 'V' Volt, 'T' °C, 'H' % rF, 'I' Eingang (val 0/1), 'C' Impulse, 'P' Analogeingang %,
+                             // 'W' Leistung W, 'A' Strom A, 'E' Energie kWh (Messgeraete pm1:N / em1:N, z. B. PM Mini)
   float val = NAN;
 };
 struct ShbInfo {

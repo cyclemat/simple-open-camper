@@ -2891,5 +2891,6 @@
  "{} KB belegt von {} KB": "{} KB used of {} KB",
  "Koppeln": "Pair",
  "Erst in der Shelly-App die Bluetooth-Kopplung starten, dann hier drücken": "First start Bluetooth pairing in the Shelly app, then press here",
- "Koppeln angefordert – der Shelly muss im Kopplungsmodus sein (Shelly-App).": "Pairing requested – the Shelly must be in pairing mode (Shelly app)."
+ "Koppeln angefordert – der Shelly muss im Kopplungsmodus sein (Shelly-App).": "Pairing requested – the Shelly must be in pairing mode (Shelly app).",
+ "Impulse": "Pulses"
 }

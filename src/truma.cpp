@@ -822,7 +822,7 @@ static void btmod_tick(bool any_due) {
   }
   bool p_truma = ble_proto_on(BLE_P_TRUMA), p_vic = ble_proto_on(BLE_P_VICTRON), p_mop = ble_proto_on(BLE_P_MOPEKA);
   bool want_active = (p_truma && s_setup_scan) || (p_vic && victron_discovery_running()) ||
-                     (p_mop && mopeka_discovery_running()) || s_cen_until != 0 ||
+                     (p_mop && (mopeka_discovery_running() || mopeka_senso_poll_due())) || s_cen_until != 0 ||
                      (ble_proto_on(BLE_P_TPMS) && tpms_discovery_running());
   bool want_passive = (p_truma && any_due) || (p_vic && victron_has_devices()) || (p_mop && mopeka_has_devices()) ||
                       (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) || seelevel_ble_needed() || ble_needed_soon();
@@ -1038,7 +1038,7 @@ static void worker(void *) {
     bool scanning = s_ble_ready && NimBLEDevice::getScan()->isScanning();
     bool p_truma = ble_proto_on(BLE_P_TRUMA), p_vic = ble_proto_on(BLE_P_VICTRON), p_mop = ble_proto_on(BLE_P_MOPEKA);
     bool want_active = (p_truma && s_setup_scan) || (p_vic && victron_discovery_running()) ||
-                       (p_mop && mopeka_discovery_running()) || s_cen_until != 0 ||
+                       (p_mop && (mopeka_discovery_running() || mopeka_senso_poll_due())) || s_cen_until != 0 ||
                        (ble_proto_on(BLE_P_TPMS) && tpms_discovery_running());
     bool want_passive = (p_truma && any_due) || (p_vic && victron_has_devices()) || (p_mop && mopeka_has_devices()) ||
                         (ble_proto_on(BLE_P_TPMS) && tpms_has_devices()) ||

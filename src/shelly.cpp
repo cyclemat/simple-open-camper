@@ -9,6 +9,7 @@
 #include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "i18n/i18n.h"   // UI_DECIMAL_COMMA
 
 // ---------------------------------------------------------------- Modell
 // Gen1:  shellies/<id>/relay/<n>            "on"/"off"         -> .../relay/<n>/command  "on"/"off"
@@ -29,6 +30,7 @@ struct SCtl {
   float hue = -1, sat = -1;
   std::string cmode;
   uint32_t pending_until = 0;
+  float power = NAN, energy = NAN;   // W / kWh (Geraete mit Messung, z. B. Plus 1PM, Gen1 Shelly 1PM)
 };
 struct SDev {
   std::string id;              // Gen1: Geraete-ID, Gen2: Topic-Praefix
@@ -198,6 +200,8 @@ static void apply_gen2(SDev &d, const char *comp, JsonObject st, bool create) {
   }
   if (st["brightness"].is<float>()) c->bri = (int)roundf(st["brightness"].as<float>());
   if (st["ct"].is<int>()) c->ct = k_to_mired(st["ct"].as<int>());
+  if (st["apower"].is<float>()) c->power = st["apower"].as<float>();
+  if (st["aenergy"]["total"].is<float>()) c->energy = st["aenergy"]["total"].as<float>() / 1000.0f;   // Wh -> kWh
   JsonArray rgb = st["rgb"];
   if (rgb.size() == 3) rgb_to_hs(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0, c->hue, c->sat);
   s_state_ver++;
@@ -356,6 +360,24 @@ static bool handle_gen1(const std::string &topic, const char *payload, size_t le
     s_state_ver++;
     return true;
   }
+  // relay/<n>/power (W) und relay/<n>/energy (Wattminuten) – Gen1 mit Messung (Shelly 1PM, 2.5, Plug S …)
+  if (sub.compare(0, 6, "relay/") == 0) {
+    size_t sl = sub.find('/', 6);
+    std::string what = sl == std::string::npos ? "" : sub.substr(sl + 1);
+    if (what == "power" || what == "energy") {
+      SDev *d = find_dev(id);
+      if (!d) return true;
+      std::string comp = sub.substr(0, sl);
+      for (auto &c : d->ctls)
+        if (c.comp == comp) {
+          float f = strtof(val.c_str(), nullptr);
+          if (what == "power") c.power = f;
+          else c.energy = f / 60000.0f;   // Wattminuten -> kWh
+          s_state_ver++;
+        }
+      return true;
+    }
+  }
   // light|white|color/<n>/status
   size_t s2 = sub.find('/');
   if (s2 != std::string::npos) {
@@ -393,7 +415,8 @@ void shelly_init() {
 }
 
 std::vector<std::string> shelly_topics() {
-  return {"shellies/announce", "shellies/+/online", "shellies/+/relay/+", "shellies/+/light/+/status",
+  return {"shellies/announce", "shellies/+/online", "shellies/+/relay/+", "shellies/+/relay/+/power",
+          "shellies/+/relay/+/energy", "shellies/+/light/+/status",
           "shellies/+/white/+/status", "shellies/+/color/+/status", "+/online", "+/events/rpc", "+/status/+",
           z2m_client_id() + "/rpc"};
 }
@@ -544,6 +567,20 @@ static void fill_view(const SDev &d, const SCtl &c, ControlView &v) {
   v.sat = c.sat;
   v.cx = v.cy = -1;
   v.cmode = c.cmode;
+  v.info.clear();
+  if (!isnan(c.power)) {
+    char b[48];
+    snprintf(b, sizeof(b), "%.*f W", fabsf(c.power) < 10 ? 1 : 0, c.power);
+    v.info = b;
+    if (!isnan(c.energy)) {
+      snprintf(b, sizeof(b), "  ·  %.2f kWh", c.energy);
+      v.info += b;
+    }
+#if UI_DECIMAL_COMMA
+    for (auto &ch : v.info)
+      if (ch == '.') ch = ',';
+#endif
+  }
 }
 
 bool shelly_get(const std::string &key, ControlView &out) {

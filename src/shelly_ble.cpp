@@ -17,6 +17,9 @@
 #include "esp_random.h"
 #include "mbedtls/sha256.h"
 #include "i18n/i18n.h"   // tr(), UI_DECIMAL_COMMA
+#if !PANEL_SATELLITE
+#include "pt_ext.h"   // Messwerte (PM Mini, EM, Plus Uni) als eigene Kacheln/Regel-Werte
+#endif
 
 namespace {
 
@@ -242,6 +245,25 @@ void parse_sensors(JsonObjectConst r, std::vector<ShbSensor> &out) {
     } else if (k.rfind("humidity:", 0) == 0 && v["rh"].is<float>()) {
       s.kind = 'H';
       s.val = v["rh"];
+    } else if (k.rfind("pm1:", 0) == 0 || k.rfind("em1:", 0) == 0) {   // Messgeraet (PM Mini, EM): mehrere Werte
+      bool em = k[0] == 'e';
+      const char *pw = em ? "act_power" : "apower";
+      auto put = [&](char kind, float val, const char *suf) {
+        ShbSensor m;
+        m.comp = k + suf;   // eigene Kennung je Wert (Sortierung, Panel-Punkt)
+        m.kind = kind;
+        m.val = val;
+        if (out.size() < 12) out.push_back(m);
+      };
+      if (v[pw].is<float>()) put('W', v[pw], "/w");
+      if (v["current"].is<float>()) put('A', v["current"], "/a");
+      if (v["voltage"].is<float>()) put('V', v["voltage"], "/v");
+      if (!em && v["aenergy"]["total"].is<float>()) put('E', v["aenergy"]["total"].as<float>() / 1000.0f, "/e");
+      continue;
+    } else if (k.rfind("em1data:", 0) == 0 && v["total_act_energy"].is<float>()) {   // EM: Zaehlerstand Wh
+      s.comp = "em1:" + k.substr(8) + "/e";
+      s.kind = 'E';
+      s.val = v["total_act_energy"].as<float>() / 1000.0f;
     } else if (k.rfind("input:", 0) == 0) {
       if (v["state"].is<bool>()) {
         s.kind = 'I';
@@ -343,7 +365,8 @@ void fill_view(const Dev &d, const ShbChannel &c, ControlView &v) {
     v.info = fmt_num(c.power, c.power < 10 ? 1 : 0) + " W";
     if (!isnan(c.energy)) v.info += "  ·  " + fmt_num(c.energy, 2) + " kWh";
   }
-  // Messwerte (Plus Uni / Plus Add-on) in die Unterzeile der Kachel
+  // Messwerte (Plus Uni / Plus Add-on) in die Unterzeile der Kachel – nur an der ersten, sonst stehen sie doppelt
+  if (!d.ch.empty() && &c != &d.ch.front()) return;
   for (auto &s : d.sens) {
     std::string t;
     int n = atoi(s.comp.c_str() + s.comp.find(':') + 1);
@@ -352,6 +375,9 @@ void fill_view(const Dev &d, const ShbChannel &c, ControlView &v) {
       case 'T': t = fmt_num(s.val, 1) + " °C"; break;
       case 'H': case 'P': t = fmt_num(s.val, 0) + " %"; break;
       case 'C': t = std::to_string((long)lroundf(s.val)); break;
+      case 'W': t = fmt_num(s.val, fabsf(s.val) < 10 ? 1 : 0) + " W"; break;
+      case 'A': t = fmt_num(s.val, 2) + " A"; break;
+      case 'E': t = fmt_num(s.val, 2) + " kWh"; break;
       case 'I': t = std::string(tr("Eingang")) + " " + std::to_string(n + 1) + " " + (s.val > 0.5f ? tr("an") : tr("aus")); break;
     }
     if (!t.empty()) v.info += (v.info.empty() ? "" : "  ·  ") + t;
@@ -394,8 +420,63 @@ void queue(const std::string &key, int8_t on, int bri) {
 
 }  // namespace
 
+#if !PANEL_SATELLITE
+// Messwerte als eigene Punkte "satio:Shelly BT/…": Kacheln und Regeln auch fuer reine Messgeraete (PM Mini, EM) und die
+// Eingaenge/Spannung der Plus Uni. Punkt-Nummer = Geraeteplatz * 16 + Messwert + 1 (Platz = Reihenfolge der Liste).
+namespace {
+const char *SHB_SAT_ID = "Shelly BT";
+std::vector<SatPoint> shb_points() {
+  std::vector<SatPoint> r;
+  if (!s_mx) return r;
+  Lock l;
+  if (!s_on) return r;
+  for (size_t i = 0; i < s_devs.size() && i < 15; i++) {
+    const Dev &d = s_devs[i];
+    bool ok = d.last_ok && (int32_t)((millis() - d.last_ok) / 1000) < OFFLINE_S;
+    std::string dn = d.name.empty() ? d.mac : d.name;
+    int ni = 0;
+    for (size_t j = 0; j < d.sens.size() && j < 15; j++) {
+      const ShbSensor &s = d.sens[j];
+      SatPoint p;
+      bool in = s.kind == 'I';
+      p.kind = in ? SP_INPUT : s.kind == 'T' ? SP_TEMP : SP_ANALOG;
+      p.idx = (uint8_t)(i * 16 + j + 1);
+      p.id = sat_point_id(p.kind, p.idx);
+      const char *what = "";
+      switch (s.kind) {
+        case 'V': what = "Spannung"; p.cls = SC_VOLTAGE; p.unit = "V"; break;
+        case 'T': what = "Temperatur"; p.cls = SC_TEMP; p.unit = "°C"; break;
+        case 'H': what = "Feuchte"; p.cls = SC_HUMIDITY; p.unit = "%"; break;
+        case 'P': what = "Analogeingang"; p.cls = SC_LEVEL; p.unit = "%"; break;
+        case 'C': what = "Impulse"; p.cls = SC_NONE; break;
+        case 'W': what = "Leistung"; p.cls = SC_POWER; p.unit = "W"; break;
+        case 'A': what = "Strom"; p.cls = SC_CURRENT; p.unit = "A"; break;
+        case 'E': what = "Energie"; p.cls = SC_NONE; p.unit = "kWh"; break;
+        case 'I': what = "Eingang"; p.cls = SC_ONOFF; break;
+      }
+      p.name = dn + " " + tr(what);
+      if (in) p.name += " " + std::to_string(++ni);
+      p.value = s.val;
+      p.on = in && s.val > 0.5f;
+      p.ok = ok && !isnan(s.val);
+      p.age_s = d.last_ok ? (int32_t)((millis() - d.last_ok) / 1000) : -1;
+      if (!ok) p.status = d.status.empty() ? std::string(tr("noch nicht verbunden")) : d.status;
+      r.push_back(p);
+    }
+  }
+  return r;
+}
+uint32_t shb_pt_version() { return s_ver; }
+const PtExt SHB_EXT = {SHB_SAT_ID, "Shelly (Bluetooth)", shb_points, shb_pt_version, nullptr};
+}  // namespace
+#endif
+
 void shb_begin() {
   if (!s_mx) s_mx = xSemaphoreCreateMutex();
+#if !PANEL_SATELLITE
+  static bool reg = false;
+  if (!reg) pt_ext_add(&SHB_EXT), reg = true;
+#endif
   Lock l;
   load();
 }

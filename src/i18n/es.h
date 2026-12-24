@@ -3688,4 +3688,6 @@
     {"Kopplung angefordert – Kopplungsmodus am Shelly starten", "Emparejamiento solicitado – active el modo de emparejamiento en el Shelly"},  // Shelly-BT Kopplung (VB #15)
     {"Kopplung fehlgeschlagen – Kopplungsmodus am Shelly aktiv?", "Emparejamiento fallido – ¿está activo el modo de emparejamiento en el Shelly?"},  // Shelly-BT Kopplung (VB #15)
     {"Shelly hat die Verbindung getrennt", "El Shelly cerró la conexión"},  // Shelly-BT Kopplung (VB #15)
+    {"Analogeingang", "Entrada analógica"},  // Shelly-BT Messwerte
+    {"Impulse", "Impulsos"},  // Shelly-BT Messwerte
 // clang-format on

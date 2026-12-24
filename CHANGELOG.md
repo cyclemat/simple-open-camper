@@ -5,6 +5,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.61 – in Arbeit
 
+**Neu**
+- **Shelly-Messgeräte per Bluetooth** *(Beta, an keinem Shelly getestet; Victron-Beta #10)*: Shelly PM Mini und EM
+  (Leistung, Strom, Spannung, Energie) sowie die Messwerte der Plus Uni (Spannung, Eingänge, Zähler, Temperatur) erscheinen
+  am Panel als eigene Werte unter **„Shelly BT“** – für Kacheln und Regeln, auch bei Geräten ohne Schaltkanal. Der Editor
+  zeigt sie in der Shelly-Liste. Die Werte der Plus Uni stehen nur noch an der ersten Kanal-Kachel (vorher an jeder).
+- **Shelly per WLAN (MQTT): Leistung und Energie an der Kachel** *(Beta)*: Gen2+ (`apower`/`aenergy`, z. B. Plus 1PM)
+  und Gen1 mit Messung (`relay/N/power`, `relay/N/energy`, z. B. Shelly 1PM, 2.5, Plug S).
+- **Senso4s** *(Beta, Victron-Beta #2)*: Ist eine Senso4s-Waage eingerichtet, sucht das Gerät alle 5 Minuten 15 Sekunden
+  lang aktiv – die Werte kommen nicht immer beim passiven Lauschen an.
+
 **Behoben**
 - **Shelly per Bluetooth: Schalten scheitert an der Kopplung** *(Beta, an keinem Shelly getestet; Victron-Beta #15)*:
   Neuere Shelly-Firmwares (z. B. 2.0.3) verlangen eine gekoppelte, verschlüsselte Verbindung und lehnen außerhalb des
