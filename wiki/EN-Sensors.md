@@ -98,7 +98,8 @@ shows everything on the main panel.
 
 **Why so early?** An absorption fridge gets rid of its heat at the condenser at the top rear; the warmer the air
 there, the worse it cools. Most caravan fridges are only rated up to about 32 °C (climate class N) or 38 °C (ST)
-ambient – above that the cooling capacity drops sharply. Hence the defaults on from 30 °C, full from 39 °C. Put the
+ambient – above that the cooling capacity drops sharply. Hence the defaults on from 30 °C, full from 39 °C (more: **[Ventilating an absorption
+fridge](EN-Absorption-Fridge)**). Put the
 sensor in the air flow behind the fridge (above the condenser, not directly on the fins or the burner flue), fans in
 the **upper** grille, **blowing outwards** – that way they support the natural chimney draught instead of working
 against it.

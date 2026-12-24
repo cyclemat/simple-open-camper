@@ -99,7 +99,8 @@ Temperatur, misst die Drehzahl und zeigt alles im Hauptpanel.
 
 **Warum so früh?** Ein Absorber gibt seine Wärme oben hinten am Kondensator ab; je wärmer die Luft dort, desto
 schlechter kühlt er. Die meisten Wohnwagen-Kühlschränke sind nur bis etwa 32 °C (Klimaklasse N) bzw. 38 °C (ST)
-Umgebung ausgelegt – darüber bricht die Kühlleistung stark ein. Darum ab Werk ein ab 30 °C, voll ab 39 °C. Fühler in
+Umgebung ausgelegt – darüber bricht die Kühlleistung stark ein. Darum ab Werk ein ab 30 °C, voll ab 39 °C (mehr dazu: **[Absorber-Kühlschrank richtig
+belüften](Absorber-Kuehlschrank)**). Fühler in
 den Luftstrom hinter dem Kühlschrank (oberhalb des Kondensators, nicht direkt an die Lamellen oder den Brenner-
 Kamin), Lüfter ins **obere** Gitter, **nach außen blasend** – so helfen sie dem natürlichen Kaminzug statt gegen ihn
 zu arbeiten.

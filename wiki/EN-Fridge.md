@@ -3,6 +3,9 @@
 **Settings → Fridge** on the panel and in the editor · search and add in the editor under
 **Settings → [Bluetooth search](EN-Bluetooth-Search)**, on the panel under Settings → Cool box → Search cool box
 
+> **Absorption fridge not cooling well in summer?** Causes, ventilation, fans and practical tips:
+> **[Ventilating an absorption fridge](EN-Absorption-Fridge)**.
+
 ### 🧊 Fridge *(beta, untested)*
 
 - Compressor fridges with the **Alpicool / Car Fridge Freezer** and **IceCube / Plug-in Festivals** apps, also Bodega,

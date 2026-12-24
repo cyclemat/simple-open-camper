@@ -131,6 +131,7 @@
   - [Simarine-Tanksensoren](Gas-Simarine)
   - [AquaMeter-Wasserzähler](Gas-AquaMeter)
 - **[Kühlbox](Kuehlbox)**
+  - [Absorber-Kühlschrank belüften](Absorber-Kuehlschrank)
 - **Fahrzeug**
   - [Bedienung und Geräteliste](Fahrzeug)
   - [Hymer Connect](Fahrzeug-Hymer)

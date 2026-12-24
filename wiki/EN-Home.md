@@ -159,7 +159,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [Thetford iNDUS](EN-Sensor-Thetford-iNDUS)
   - [Simarine tank sensors](EN-Gas-Simarine)
   - [AquaMeter water meter](EN-Gas-AquaMeter)
-- **[Fridge](EN-Fridge)**
+- **[Fridge](EN-Fridge)** · [Ventilating an absorption fridge](EN-Absorption-Fridge)
 - **Vehicle**
   - [Operation and device list](EN-Vehicle)
   - [Hymer Connect](EN-Vehicle-Hymer)

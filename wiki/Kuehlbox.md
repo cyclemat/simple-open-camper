@@ -3,6 +3,9 @@
 **Einstellungen → Kühlbox** am Panel und im Editor · Suchen und Hinzufügen im Editor unter
 **Einstellungen → [Bluetooth-Suche](Bluetooth-Suche)**, am Panel unter Einstellungen → Kühlbox → Kühlbox suchen
 
+> **Absorber-Kühlschrank kühlt im Sommer schlecht?** Ursachen, Belüftung, Lüfter und Praxistipps:
+> **[Absorber-Kühlschrank richtig belüften](Absorber-Kuehlschrank)**.
+
 ### 🧊 Kühlbox *(Beta, ungetestet)*
 
 - Kompressor-Kühlboxen mit den Apps **Alpicool / Car Fridge Freezer** und **IceCube / Plug-in Festivals**, auch

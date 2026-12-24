@@ -160,7 +160,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [Thetford iNDUS](Sensor-Thetford-iNDUS)
   - [Simarine-Tanksensoren](Gas-Simarine)
   - [AquaMeter-Wasserzähler](Gas-AquaMeter)
-- **[Kühlbox](Kuehlbox)**
+- **[Kühlbox](Kuehlbox)** · [Absorber-Kühlschrank richtig belüften](Absorber-Kuehlschrank)
 - **Fahrzeug**
   - [Bedienung und Geräteliste](Fahrzeug)
   - [Hymer Connect](Fahrzeug-Hymer)
