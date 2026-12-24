@@ -8,8 +8,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 **Neu**
 - **Lüftersteuerung für PC-Lüfter** *(Beta, an keinem Lüfter getestet)*: Neuer Sensortyp „Lüfter“ am Satelliten und
   unter „Sensoren am Kabel“ am Panel – z. B. für den Lüfter hinter dem Kühlschrank. 4-polige Lüfter über die PWM-Ader,
-  3- und 2-polige über einen MOSFET. Regelt selbst nach einer Temperatur (ein ab / volle Leistung ab, Mindestleistung,
-  2 K Hysterese), Anlaufzeit mit voller Leistung für 3-/2-polige Lüfter, Drehzahl über die Tacho-Ader (3-polig im
+  3- und 2-polige über einen MOSFET. Regelt selbst nach einer Temperatur (ein ab / volle Leistung ab, ab Werk 30 / 39 °C
+  für Absorber-Kühlschränke, Mindestleistung, 2 K Hysterese), Anlaufzeit mit voller Leistung für 3-/2-polige Lüfter, Drehzahl über die Tacho-Ader (3-polig im
   kurzen Messfenster), Meldung „Störung“, wenn er nicht dreht. Im Hauptpanel: Lüfter (Leistung einstellbar oder aus =
   von Hand, bleibt gespeichert), „Automatik“, Drehzahl, Leistung und Temperatur. Fehlt die Temperatur, läuft er voll.
   Ab Werk kein Lüfter eingerichtet; im Build abschaltbar (`fan` bzw. `SENS_FAN`).

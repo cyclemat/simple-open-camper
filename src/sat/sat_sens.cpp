@@ -250,7 +250,7 @@ void defaults(Cfg &c) {
     case ST_PROBE: c.mode = 1; break;                      // a = Spannung ohne Kontakt (Modus 2)
     case ST_INPUT: c.a = 1; c.mode = 1; break;             // a = Pull-up an; mode 1 = zu/offen, 2 = an/aus
     case ST_RTC: c.mode = 1; break;                        // mode 1 = DS3231, 2 = DS1307
-    case ST_FAN: c.mode = 1; c.a = 35; c.b = 50; c.c = 20; c.hz = 25000; break;   // 4-polig, 35..50 °C, mind. 20 %
+    case ST_FAN: c.mode = 1; c.a = 30; c.b = 39; c.c = 20; c.hz = 25000; break;   // 4-polig, 30..39 °C (Absorber), mind. 20 %
     default: break;
   }
 }

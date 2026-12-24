@@ -97,6 +97,13 @@ Typisch im Wohnwagen: Hinter dem **Absorber-Kühlschrank** staut sich im Sommer 
 kaum noch. Ein oder zwei **PC-Lüfter (12 V)** im Lüftungsgitter helfen – der Lüfter-Typ regelt sie nach einer
 Temperatur, misst die Drehzahl und zeigt alles im Hauptpanel.
 
+**Warum so früh?** Ein Absorber gibt seine Wärme oben hinten am Kondensator ab; je wärmer die Luft dort, desto
+schlechter kühlt er. Die meisten Wohnwagen-Kühlschränke sind nur bis etwa 32 °C (Klimaklasse N) bzw. 38 °C (ST)
+Umgebung ausgelegt – darüber bricht die Kühlleistung stark ein. Darum ab Werk ein ab 30 °C, voll ab 39 °C. Fühler in
+den Luftstrom hinter dem Kühlschrank (oberhalb des Kondensators, nicht direkt an die Lamellen oder den Brenner-
+Kamin), Lüfter ins **obere** Gitter, **nach außen blasend** – so helfen sie dem natürlichen Kaminzug statt gegen ihn
+zu arbeiten.
+
 **Wo:** am **Satelliten** (Weboberfläche → Weitere Sensoren → „+ Sensor“ → Typ „Lüfter“) oder direkt am **Panel**
 (Einstellungen → Sensoren → Sensoren am Kabel). Der Lüfter regelt **dort, wo er angeschlossen ist, selbst** – auch
 wenn das Panel aus ist oder das WLAN fehlt (Satelliten haben keine Regeln, darum steckt die Regelung im Sensor).
@@ -109,7 +116,7 @@ wenn das Panel aus ist oder das WLAN fehlt (Satelliten haben keine Regeln, darum
 | Steuerung (PWM) an GPIO | 4-polig: blaue Ader; 3-/2-polig: Gate des MOSFET |
 | Tacho an GPIO | Drehzahl (4- und 3-polig, leer = keiner) |
 | Regeln nach Temperatur | Satellit: ein eigener Temperaturfühler (DS18B20, BME280 …); Panel: jede Temperatur im Panel |
-| Ein ab / Volle Leistung ab | z. B. 35 °C / 50 °C – dazwischen steigt die Leistung gleichmäßig; aus unter „Ein ab“ − 2 K |
+| Ein ab / Volle Leistung ab | ab Werk 30 °C / 39 °C – dazwischen steigt die Leistung gleichmäßig; aus unter „Ein ab“ − 2 K |
 | Mindestleistung | kleinste Leistung, wenn er läuft (4-polig 20 %, 3-/2-polig 40 %) |
 | Anlaufzeit | so viele Sekunden erst volle Leistung, damit der Lüfter sicher anläuft (3-/2-polig 2 s) |
 | PWM-Frequenz | 3-/2-polig: 25 kHz (leise) oder 100 Hz (für einfache MOSFET-Stufen) – 4-polig immer 25 kHz |

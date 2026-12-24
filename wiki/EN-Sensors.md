@@ -96,6 +96,13 @@ Typical in a caravan: in summer, heat builds up behind the **absorption fridge**
 two **PC fans (12 V)** in the vent grille help – the fan type controls them by a temperature, measures the speed and
 shows everything on the main panel.
 
+**Why so early?** An absorption fridge gets rid of its heat at the condenser at the top rear; the warmer the air
+there, the worse it cools. Most caravan fridges are only rated up to about 32 °C (climate class N) or 38 °C (ST)
+ambient – above that the cooling capacity drops sharply. Hence the defaults on from 30 °C, full from 39 °C. Put the
+sensor in the air flow behind the fridge (above the condenser, not directly on the fins or the burner flue), fans in
+the **upper** grille, **blowing outwards** – that way they support the natural chimney draught instead of working
+against it.
+
 **Where:** on a **satellite** (web interface → More sensors → “+ Sensor” → type “Fan”) or directly on the **panel**
 (Settings → Sensors → Wired sensors). The fan is controlled **where it is connected** – even if the panel is off or
 Wi‑Fi is down (satellites have no rules, so the control is built into the sensor).
@@ -108,7 +115,7 @@ Wi‑Fi is down (satellites have no rules, so the control is built into the sens
 | Control (PWM) on GPIO | 4-pin: blue wire; 3-/2-pin: MOSFET gate |
 | Tach on GPIO | speed (4- and 3-pin, empty = none) |
 | Control by temperature | satellite: one of its own temperature sensors (DS18B20, BME280 …); panel: any temperature in the panel |
-| On from / Full power from | e.g. 35 °C / 50 °C – the power rises evenly in between; off below “On from” − 2 K |
+| On from / Full power from | default 30 °C / 39 °C – the power rises evenly in between; off below “On from” − 2 K |
 | Minimum power | lowest power while running (4-pin 20 %, 3-/2-pin 40 %) |
 | Start-up time | full power for this many seconds first so the fan starts reliably (3-/2-pin 2 s) |
 | PWM frequency | 3-/2-pin: 25 kHz (quiet) or 100 Hz (for simple MOSFET stages) – 4-pin always 25 kHz |
