@@ -33,6 +33,7 @@ FILES = [
     # truma.cpp/truma_inetx.cpp binden diese ein (im Display aus bzw. nur Kopfdatei mit Ersatzfunktionen)
     "src/truma_inetbox.cpp", "src/truma_inetbox.h", "src/freshjet.h", "src/carawater.h", "src/seelevel.h", "src/blesens.h",
     "src/c6_filter.h", "src/btmod.h", "src/heat_ext.h",
+    "src/bms_btbat.h", "src/h2_update.h", "src/zb_direct.h",   # bms.cpp (PowerBoozt) bzw. truma.cpp (H2-Update) binden sie ein (seit 0.2.60)
     "src/app_config.h", "src/psram_alloc.h", "src/pt_ext.h", "src/wsens.h",   # bms.cpp/victron_ctl.cpp/cerbo.cpp/level.cpp/ipixel.h binden sie ein (seit 0.2.57)
     "src/bms_ps.inc", "src/bms_indus.inc", "src/soc_version.h", "src/updater_link.cpp", "src/updater_link.h", "src/panelsat_pair.h",
     "src/sat/sat_config.h", "src/sat/sat_io.h", "src/sat/sat_sens.h",
