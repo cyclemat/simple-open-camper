@@ -11,6 +11,7 @@ manufacturer.
 |---|---|---|---|---|---|
 | **CBE DS-300** (also DS-300/E) | PC-100, PC-200, PC220 | I²C: relay module + ADC on the 16-pin connector 17 | ESP32-P4 only | Beta, untested | [CBE DS-300](EN-E-Block-CBE-DS300) |
 | **Nordelettronica** NE185, NE355 | NE187, NE334, NE274 | RS485 cable (listening, switching optional) | all with RS485 | Beta, untested | [Nordelettronica](EN-E-Block-Nordelettronica) |
+| **ArSilicii** (TTK bus, e.g. CP5L24, AL-BK20) | CP5-TTK | LIN module (single-wire bus, listen or replace the control panel) | – | in preparation (protocol known, testers wanted) | [ArSilicii](EN-E-Block-ArSilicii) |
 
 More manufacturers (e.g. Schaudt) will follow as soon as someone with such a unit can help testing – please get in
 touch on [Discord](https://discord.gg/wvPvU5Mc6G) or open an issue.

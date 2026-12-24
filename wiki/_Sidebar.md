@@ -151,6 +151,7 @@
   - [Überblick](E-Blocks)
   - [CBE DS-300 (I²C, P4)](E-Block-CBE-DS300)
   - [Nordelettronica (RS485)](E-Block-Nordelettronica)
+  - [ArSilicii (TTK-Bus, in Vorbereitung)](E-Block-ArSilicii)
 - **[Shelly (BT)](Shelly-Bluetooth)**
 - **[LED-Anzeigen (iPixel)](LED-Anzeige-iPixel)**
 - **[Zigbee (Funkmodul)](Zigbee)**
