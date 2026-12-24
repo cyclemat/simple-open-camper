@@ -74,6 +74,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Supervolt | Polar (JBD) | BT connection | tested by a user | [JBD](EN-Battery-JBD) |
 | Vatrer | Vatrer batteries | BT connection | beta, untested | [Vatrer](EN-Battery-Vatrer) |
 | WattCycle | batteries "WT…"/"XDZN…" ("WattCycle" app) | BT connection | tested by a user | [WattCycle](EN-Battery-WattCycle) |
+| Wattstunde (Topband) | batteries with the "WATTSTUNDE" app (not Nova) | BT connection (assign by hand) | beta, untested | [Wattstunde](EN-Battery-Wattstunde) |
 | all (Pylontech/SMA/Victron protocol) | batteries on the CAN bus | CAN | beta, untested | [Battery on the CAN bus](EN-Battery-CAN-Bus) |
 | Victron | Smart Lithium | BT listen | released | [Victron via Bluetooth](EN-Victron-Bluetooth) |
 

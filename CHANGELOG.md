@@ -3,6 +3,14 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.62 – in Arbeit
+
+**Neu**
+- **Wattstunde-Akkus (App „WATTSTUNDE“)** *(Beta, an keinem Akku getestet)*: Der Typ „Offgridtec / Topband /
+  Wattstunde“ liest jetzt auch die Rahmen der Wattstunde-Akkus (Startzeichen 0xE8 statt `m`; dieselbe
+  Topband-Technik). Vorher kam von diesen Akkus kein gültiger Rahmen an. Zuordnung weiter von Hand (kein fester Name).
+  Neue Wiki-Seite „Wattstunde“. Wattstunde Nova („BT-Battery“) läuft wie bisher über „PowerBoozt / Wattstunde Nova“.
+
 ## 0.2.61 – 2026-12-24
 
 **Neu**

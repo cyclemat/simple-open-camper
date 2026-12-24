@@ -5,6 +5,9 @@ Nova beta, not tested on any battery* · Connection: Bluetooth, connection
 
 **For:** LiFePO4 batteries that show up via Bluetooth as **"BT-Battery"**.
 
+> Other **Wattstunde** batteries ("WATTSTUNDE" app, no "BT-Battery" name) use a different type – see
+> [Wattstunde](EN-Battery-Wattstunde).
+
 ## Setup
 
 - **Search for batteries** (editor → Bluetooth search, or on the panel Settings → Batteries (BMS) → Search). The panel

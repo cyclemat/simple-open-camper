@@ -51,6 +51,7 @@
 | [Super B](Akku-Super-B) | Bluetooth, Verbindung mit Kopplung | – | Beta, an keinem Akku getestet |
 | [Vatrer](Akku-Vatrer) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [WattCycle](Akku-WattCycle) (App „WattCycle“, „WT…“) | Bluetooth, Verbindung | ✓ | von Nutzer getestet (314 Ah) |
+| [Wattstunde](Akku-Wattstunde) (App „WATTSTUNDE“, Topband) | Bluetooth, Verbindung, nur zuhören | ✓ | Beta, an keinem Akku getestet |
 | [Akku am CAN-Bus](Akku-CAN-Bus) | CAN-Kabel, alle Hersteller | – | Beta, an keinem Akku getestet |
 | [Akku am RS485-Kabel](Akku-RS485) | RS485-Kabel: JBD, Daly, JK | ✓ | Beta, an keinem Akku getestet |
 | [Victron Smart Lithium](Victron-Bluetooth) | Bluetooth, nur mithören (Instant Readout) | – | über die Victron-Seite |

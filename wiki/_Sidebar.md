@@ -111,6 +111,7 @@
     - [Super B](Akku-Super-B)
     - [Vatrer](Akku-Vatrer)
     - [WattCycle](Akku-WattCycle)
+    - [Wattstunde](Akku-Wattstunde)
   - Per Kabel:
     - [Akku am CAN-Bus](Akku-CAN-Bus)
     - [Akku am RS485-Kabel](Akku-RS485)

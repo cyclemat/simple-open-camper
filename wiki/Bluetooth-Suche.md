@@ -50,7 +50,8 @@ gehört, aber keinem Typ zugeordnet hat. So ordnest du eins zu:
 3. **Hinzufügen.** Kommen danach keine Werte, das Gerät wieder entfernen und den nächsten Typ probieren – das
    Protokoll (siehe unten) zeigt, ob das Gerät antwortet.
 
-Nur von Hand zuzuordnen sind z. B. [Offgridtec](Akku-Offgridtec), [Berger (ASCII)](Akku-Berger) und Truma Cooler –
+Nur von Hand zuzuordnen sind z. B. [Offgridtec](Akku-Offgridtec), [Wattstunde](Akku-Wattstunde),
+[Berger (ASCII)](Akku-Berger) und Truma Cooler –
 sie haben keinen festen Namen.
 
 Die Zuordnung von Hand gibt es **nur in der Weboberfläche**, nicht am Panel.

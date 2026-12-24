@@ -136,7 +136,7 @@
 {"Dometic CFX", "Dometic CFX"},  // src/bms.cpp:61
 {"Engel", "Engel"},  // src/bms.cpp:62
 {"Berger (ASCII)", "Berger (ASCII)"},  // src/bms.cpp:63
-{"Offgridtec / Topband", ""},  // src/bms.cpp:64
+{"Offgridtec / Topband / Wattstunde", ""},  // src/bms.cpp:64
 {"SmartBat", ""},  // src/bms.cpp:65
 {"Thetford iNDUS", "Thetford iNDUS"},  // src/bms.cpp:66
 {"Liontron EKOcast", "Liontron EKOcast"},  // src/bms.cpp:67

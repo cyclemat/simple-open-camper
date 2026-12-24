@@ -66,7 +66,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_ICECO: return "Iceco";
     case BMS_BERGER: return "Berger (ASCII)";
     case BMS_BTBAT: return "PowerBoozt / Wattstunde Nova";
-    case BMS_OFFGRIDTEC: return "Offgridtec / Topband";
+    case BMS_OFFGRIDTEC: return "Offgridtec / Topband / Wattstunde";
     case BMS_SMARTBAT: return "SmartBat";
     case BMS_WATTCYCLE: return "WattCycle";
     case BMS_AQUAMETER: return "AquaMeter";
@@ -861,12 +861,19 @@ static int ogt_hex(char c) {   // ein Hex-Zeichen (gross oder klein), sonst -1
 }
 #endif
 #if BMS_OFFGRIDTEC_ON
-// Offgridtec / Topband (BETA): Rahmen 121 Byte = 'm' (0x6D) · 108 Hex-Zeichen (54 Byte Nutzdaten) · 4 Hex-Zeichen
-// Pruefsumme (Summe der 54 Bytes, 16 Bit, Big-Endian) · 7 Zeichen ungenutzt · 0x03. Liefert die 54 Nutzdaten-Bytes.
+// Offgridtec / Topband / Wattstunde (BETA): Rahmen 121 Byte = Startzeichen · 108 Hex-Zeichen (54 Byte Nutzdaten) ·
+// 4 Hex-Zeichen Pruefsumme (Summe der 54 Bytes, 16 Bit, Big-Endian) · 7 Zeichen ungenutzt · Endzeichen. Liefert die
+// 54 Nutzdaten-Bytes. Startzeichen je nach App: 'm' (0x6D, Offgridtec), 0xE8 (Wattstunde, Ende 0x13) oder '^' (0x5E,
+// Vorgabe der Topband-Bibliothek). Keines davon ist ein Hex-Zeichen, darum kein falscher Start mitten im Rahmen.
 // Die App liest nur Grossbuchstaben; wir nehmen auch Kleinbuchstaben. Das Endzeichen pruefen wir nicht (die
 // Pruefsumme reicht), damit ein abweichendes Ende den Rahmen nicht verwirft.
+static bool ogt_head(char ch) {
+  uint8_t u = (uint8_t)ch;
+  return u == 'm' || u == 0xE8 || u == '^';
+}
 static bool ogt_frame(const std::string &rx, std::string &out) {
-  for (size_t a = rx.find('m'); a != std::string::npos && a + 113 <= rx.size(); a = rx.find('m', a + 1)) {
+  for (size_t a = 0; a + 113 <= rx.size(); a++) {
+    if (!ogt_head(rx[a])) continue;
     std::string p;
     unsigned sum = 0;
     bool good = true;
@@ -7103,7 +7110,7 @@ void bms_poll_now() {
     if (!got) {
       Lock l;
       Bat *b = find_mac(mac);
-      logf("%s: kein Offgridtec-Rahmen in 8 s (%u Zeichen empfangen)", mac.c_str(), b ? (unsigned)b->rx.size() : 0u);
+      logf("%s: kein Offgridtec-/Wattstunde-Rahmen in 8 s (%u Zeichen empfangen)", mac.c_str(), b ? (unsigned)b->rx.size() : 0u);
       if (b && dbglog_on() && !b->rx.empty()) log_w("BMS %s: Offgridtec roh: %.160s", mac.c_str(), b->rx.c_str());
     } else if (d.size() == 54) {
       const uint8_t *q = (const uint8_t *)d.data();

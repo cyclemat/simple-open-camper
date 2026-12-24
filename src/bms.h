@@ -159,8 +159,9 @@
 #define BMS_INDUS_ON 1
 #endif
 #endif
-// Offgridtec-Akku (App "Offgridtec Akku Viewer", Bluetooth-Teil von Topband): Akku sendet von selbst ASCII-Hex-Rahmen
-// 'm' … 0x03 auf FFE4, das Panel hoert nur zu (sendet nichts). Kein fester Name -> nur von Hand zuzuordnen.
+// Offgridtec- und Wattstunde-Akkus (Apps "Offgridtec Akku Viewer" und "WATTSTUNDE", Bluetooth-Teil von Topband): Akku
+// sendet von selbst ASCII-Hex-Rahmen auf FFE4 ('m' … 0x03 bzw. 0xE8 … 0x13), das Panel hoert nur zu (sendet nichts).
+// Kein fester Name -> nur von Hand zuzuordnen.
 // BETA, UNGETESTET. docs/protokolle/offgridtec_topband.md. Nicht im Mini-Display (Platz, keine Auswahl von Hand).
 #ifndef BMS_OFFGRIDTEC_ON
 #if PANEL_SATELLITE
@@ -334,7 +335,7 @@ enum BmsModel : uint8_t {
   BMS_BERGER = 42,    // Berger-Akku, ASCII ":…~" (App "Berger"; nur von Hand zuzuordnen)
   BMS_RENOGY_PS = 43, // Renogy-Powerstation (BT-TH-… mit Modell RPS…-PCS-…: "Phoenix"; RNGRPS…: "PEX"), BETA
   BMS_RENOGY_SHUNT500 = 44, // Renogy Smart Shunt 500 (RNGSHUNT500…, Modbus), BETA
-  BMS_OFFGRIDTEC = 45, // Offgridtec / Topband (ASCII-Hex 'm'…0x03 auf FFE4, nur zuhoeren; nur von Hand zuzuordnen), BETA
+  BMS_OFFGRIDTEC = 45, // Offgridtec / Topband / Wattstunde (ASCII-Hex 'm'/0xE8… auf FFE4, nur zuhoeren; nur von Hand zuzuordnen), BETA
   BMS_SMARTBAT = 46,   // "SmartBat-A…"/"SmartBat-B…" (App "LiFePO4 Power"): XOR-Schluessel aus dem Namen, Register einzeln, BETA
   BMS_WATTCYCLE = 47,  // WattCycle ("WT…"/"XDZN…", WATT-Protokoll auf FFF0, "HiLink" an FFFA), nur lesen, BETA
   BMS_AQUAMETER = 48,  // AquaMeter-Wasserzaehler (Nordic UART, Textzeilen), Tank + Befehle, BETA

@@ -73,6 +73,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Supervolt | Polar (JBD) | BT Verbindung | von Nutzer getestet | [JBD](Akku-JBD) |
 | Vatrer | Vatrer-Akkus | BT Verbindung | Beta, ungetestet | [Vatrer](Akku-Vatrer) |
 | WattCycle | Akkus „WT…“/„XDZN…“ (App „WattCycle“) | BT Verbindung | von Nutzer getestet | [WattCycle](Akku-WattCycle) |
+| Wattstunde (Topband) | Akkus mit App „WATTSTUNDE“ (nicht Nova) | BT Verbindung (von Hand zuordnen) | Beta, ungetestet | [Wattstunde](Akku-Wattstunde) |
 | alle (Pylontech-/SMA-/Victron-Protokoll) | Akkus am CAN-Bus | CAN | Beta, ungetestet | [Akku am CAN-Bus](Akku-CAN-Bus) |
 | Victron | Smart Lithium | BT mithören | freigegeben | [Victron per Bluetooth](Victron-Bluetooth) |
 

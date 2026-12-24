@@ -50,7 +50,7 @@ but could not match to a type. To assign one:
 3. **Add.** If no values arrive, remove the device again and try the next type – the log (see below) shows whether the
    device answers.
 
-Some devices can only be assigned by hand, e.g. [Offgridtec](EN-Battery-Offgridtec),
+Some devices can only be assigned by hand, e.g. [Offgridtec](EN-Battery-Offgridtec), [Wattstunde](EN-Battery-Wattstunde),
 [Berger (ASCII)](EN-Battery-Berger) and Truma Cooler – they have no fixed name.
 
 Assigning by hand is **only possible in the web interface**, not on the panel.

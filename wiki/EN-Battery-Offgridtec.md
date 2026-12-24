@@ -5,18 +5,15 @@
 **Manufacturer:** Offgridtec ("Offgridtec Akku Viewer" app). The BMS comes from Topband – other brands using the same
 app technology ("LiFePo4 Smart Pro") probably work the same way.
 
-> **Same protocol – also for WATTSTUNDE:** The **WATTSTUNDE** app (`com.smartbattery`) uses the same Topband library
-> (`com.topband.lib_ble`) with exactly the same characteristics (service `FFE0`, notify `FFE4`, rename `FFE6`).
-> WATTSTUNDE batteries are therefore added the same way: in the editor under "Unrecognised Bluetooth devices" pick the
-> device with service `ffe0` and add it as **"Offgridtec / Topband / Wattstunde"**. Other Topband brands (PowerXtreme,
-> KiloVault, …) probably work too.
+> **Wattstunde batteries** use the same Topband technology and the same type in the panel – instructions on their own
+> page [Wattstunde](EN-Battery-Wattstunde). Other Topband brands (PowerXtreme, KiloVault, …) probably work too.
 
 ## Setup
 
 - The battery has **no fixed Bluetooth name**; it is only recognised by the service `FFE0`, which other devices use
   too. So assign it by hand: **Editor → Bluetooth search** → Search, then open
   "Unrecognised Bluetooth devices nearby", pick the device with service `ffe0`, choose the type
-  **"Offgridtec / Topband (untested)"** and **Add**.
+  **"Offgridtec / Topband / Wattstunde (untested)"** and **Add**.
 - To find out which device is the battery: check the name shown in the Offgridtec app, or scan with the
   "nRF Connect" app (device with service `FFE0` close to the battery = strong signal).
 - Close the Offgridtec app on the phone first – the battery only talks to one device.

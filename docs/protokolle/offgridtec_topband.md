@@ -1,7 +1,10 @@
-# Offgridtec / Topband – Bluetooth-Protokoll
+# Offgridtec / Topband / Wattstunde – Bluetooth-Protokoll
 
-Akkus von Offgridtec mit der App „Offgridtec Akku Viewer“ (Bluetooth-Teil von Topband, App intern „LiFePo4 Smart Pro“).
-Andere Marken mit Topband-BMS nutzen vermutlich dasselbe Protokoll.
+Akkus von Offgridtec mit der App „Offgridtec Akku Viewer“ (Bluetooth-Teil von Topband, App intern „LiFePo4 Smart Pro“)
+und Wattstunde-Akkus mit der App „WATTSTUNDE“ (umgelabelte Topband-App „smartPower“, Bibliothek
+`smartpower.topband.lib_ble`). Beide unterscheiden sich nur im Start- und Endzeichen (siehe „Rahmen“).
+Andere Marken mit Topband-BMS nutzen vermutlich dasselbe Protokoll. Wattstunde **Nova** („BT-Battery“) ist anders
+gebaut und läuft über `BMS_BTBAT`.
 Umgesetzt in `src/bms.cpp` als `BMS_OFFGRIDTEC` (Typ 45, Schalter `BMS_OFFGRIDTEC_ON`). **Beta, an keinem Akku getestet.**
 
 Quelle: Auswertung der Hersteller-App (nicht frei lizenziert) – nur Protokollwissen, eigene Umsetzung.
@@ -30,14 +33,16 @@ zusammengesetzt werden.
 
 | Byte im Rahmen | Inhalt |
 |---|---|
-| 0 | `m` (0x6D) – Start |
+| 0 | Start: `m` (0x6D) bei Offgridtec, **0xE8** bei Wattstunde, `^` (0x5E) = Vorgabe der Topband-Bibliothek |
 | 1 … 108 | 54 Byte Nutzdaten als Hex-Text |
 | 109 … 112 | Prüfsumme, 4 Hex-Zeichen, Big-Endian = Summe der 54 Nutzdaten-Bytes (16 Bit) |
 | 113 … 119 | ungenutzt |
-| 120 | `0x03` – Ende |
+| 120 | Ende: `0x03` bei Offgridtec, **0x13** bei Wattstunde (Vorgabe der Bibliothek: 0x00) |
 
 Die App lässt auch Rahmen mit 66 und 88 Zeichen zu, prüft die Prüfsumme aber immer an Stelle 109. Praktisch kommen
-nur 121-Zeichen-Rahmen an. Das Panel sucht `m`, prüft die Prüfsumme und ignoriert das Endzeichen.
+nur 121-Zeichen-Rahmen an (bei 12 V sind 4 der 16 Zellplätze belegt). Das Panel sucht eines der drei
+Startzeichen (keines ist ein Hex-Zeichen), prüft die Prüfsumme und ignoriert das Endzeichen.
+Was in den 7 ungenutzten Zeichen und in den Nutzdaten-Bytes 19 und 21 steht, zeigt nur ein Mitschnitt.
 
 ## Nutzdaten (Little-Endian)
 
@@ -45,7 +50,7 @@ nur 121-Zeichen-Rahmen an. Das Panel sucht `m`, prüft die Prüfsumme und ignori
 |---|---|---|
 | 0 | u32 | Spannung mV |
 | 4 | i32 | Strom mA, + = Laden, − = Entladen |
-| 8 | u32 | Kapazität mAh (ob Rest- oder Nennkapazität, ist unklar) |
+| 8 | u32 | Kapazität mAh (laut Wattstunde-App die Restkapazität) |
 | 12 | u16 | Zyklen |
 | 14 | u16 | Ladezustand % |
 | 16 | u16 | Temperatur in 0,1 K (°C = (Wert − 2731) / 10) |

@@ -5,6 +5,9 @@ Nova Beta, an keinem Akku getestet* · Anbindung: Bluetooth, Verbindung
 
 **Für:** LiFePO4-Akkus, die sich per Bluetooth als **„BT-Battery“** melden.
 
+> Andere **Wattstunde**-Akkus (App „WATTSTUNDE“, ohne „BT-Battery“) laufen über einen anderen Typ – siehe
+> [Wattstunde](Akku-Wattstunde).
+
 ## Einrichten
 
 - **Akkus suchen** (Editor → Bluetooth-Suche bzw. am Panel Einstellungen → Akkus (BMS) → Suchen). Das Panel erkennt den
