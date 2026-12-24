@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.60 – in Arbeit
+## 0.2.60 – 2026-12-24
 
 **Neu**
 - **Lüftersteuerung für PC-Lüfter** *(Beta, an keinem Lüfter getestet)*: Neuer Sensortyp „Lüfter“ am Satelliten und
