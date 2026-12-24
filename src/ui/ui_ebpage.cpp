@@ -52,6 +52,13 @@ static std::vector<SatPoint> eb_points(std::string *title) {
     p.key = std::string(SATIO_KEY_PREFIX) + SWIFT_SAT_ID + "/" + p.id;
     r.push_back(p);
   }
+  // Swift/Sterling an einem Satelliten (Punkte ab SWIFT_SAT_IDX_BASE) – nur echte Satelliten, keine Module/MQTT
+  {
+    std::vector<std::string> nodes;
+    for (auto &x : panelsat_nodes()) nodes.push_back(x.id);
+    for (auto &p : panelsat_point_list())
+      if (swiftcan_sat_page_point(p) && std::find(nodes.begin(), nodes.end(), p.sat) != nodes.end()) r.push_back(p);
+  }
   if (r.size() > n) t += std::string(t.empty() ? "" : "  ·  ") + "Swift / Sterling";
   // Schalter zuerst (grosse Reihe oben), sonst Reihenfolge der Bloecke
   std::stable_sort(r.begin(), r.end(), [](const SatPoint &a, const SatPoint &b) { return (a.kind == SP_SWITCH) > (b.kind == SP_SWITCH); });

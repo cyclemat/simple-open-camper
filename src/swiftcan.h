@@ -49,6 +49,15 @@ uint32_t swiftcan_sat_version();
 // 0 aus, 1 an, 2 umschalten, >=SAT_VAL_BRI0 Helligkeit. false = nicht erlaubt/kein Zustand/CAN sendet nicht.
 bool swiftcan_sat_switch(uint8_t idx, uint8_t val);
 static inline bool swiftcan_sat_is_idx(uint8_t idx) { return idx >= SWIFT_SAT_IDX_BASE && idx < SWIFT_SAT_IDX_BASE + 32; }
+// Seite "E-Block": Schalter und Werte immer, Meldungen nur Pumpe (1), Landstrom (2), Motor (3), Heizung Gas (13),
+// Warmwasser (14) oder wenn sie anstehen. idx = Nummer ohne SWIFT_SAT_IDX_BASE.
+static inline bool swiftcan_page_keep(const SatPoint &p, int idx) {
+  return p.kind != SP_INPUT || idx <= 3 || idx == 13 || idx == 14 || (p.ok && p.on);
+}
+// Punkt eines Satelliten mit Swift/Sterling-CAN, der auf die Seite "E-Block" gehoert (nur echte Satelliten pruefen!)
+static inline bool swiftcan_sat_page_point(const SatPoint &p) {
+  return swiftcan_sat_is_idx(p.idx) && swiftcan_page_keep(p, p.idx - SWIFT_SAT_IDX_BASE);
+}
 #endif
 #else
 static inline void swiftcan_begin() {}

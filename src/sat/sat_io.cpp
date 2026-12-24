@@ -1465,13 +1465,29 @@ void sat_io_loop() {
     for (int i = 0; i < SAT_IO_TANKS; i++)
       if (tank_used(s_cfg.tanks[i])) tank_measure(i);
   }
+  // MPU antwortet nicht (mehr): jede Minute neu einrichten statt den Bus alle 100 ms mit Fehlern zu fluten
+  static uint32_t s_mpu_retry_ms = 0;
+  static uint8_t s_mpu_fail = 0;
+  if (!s_mpu_ok && s_cfg.mpu.on && s_cfg.mpu.sda >= 0 && s_cfg.mpu.scl >= 0 && now - s_mpu_retry_ms >= 60000) {
+    s_mpu_retry_ms = now;
+    mpu_setup();
+    s_mpu_fail = 0;
+  }
   // MPU: alle 100 ms lesen. Gegen Wackeln: Median aus 5 Werten (Ausreisser weg), dann Zeitfilter;
   // bewegt sich das Fahrzeug (Gyro), bleibt der letzte ruhige Wert stehen (plus 1 s Nachlauf)
   if (s_mpu_ok && now - s_mpu_poll_ms >= 100) {
     float dt = s_mpu_poll_ms ? (now - s_mpu_poll_ms) / 1000.0f : 0.1f;
     s_mpu_poll_ms = now;
     float x, y, dps;
-    if (mpu_read(x, y, dps)) {
+    bool rd = mpu_read(x, y, dps);
+    if (!rd && ++s_mpu_fail >= 30) {   // 3 s ohne Antwort
+      s_mpu_ok = false;
+      s_mpu_retry_ms = now;
+      s_mpu_err = "MPU-6050 antwortet nicht mehr – Verdrahtung und I²C-Pins prüfen";
+      log_w("MPU-6050 antwortet nicht mehr - neuer Versuch in 60 s");
+    }
+    if (rd) {
+      s_mpu_fail = 0;
       if (s_cfg.mpu.swap) std::swap(x, y);
       s_gyro = dps;
       if (s_cfg.mpu.still && dps > s_cfg.mpu.still_dps) s_moving_ms = now;

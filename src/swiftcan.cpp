@@ -361,9 +361,7 @@ void swiftcan_set_cfg(const SwiftCfg &c) {
 std::vector<SatPoint> swiftcan_page_points() {
   std::vector<SatPoint> all = sw_points(), r;
   for (auto &p : all) {
-    // immer: Schalter, Werte, Pumpe (1), Landstrom (2), Motor (3), Heizung Gas (13), Warmwasser (14)
-    bool always = p.kind != SP_INPUT || p.idx <= 3 || p.idx == 13 || p.idx == 14;
-    if (always || (p.ok && p.on)) r.push_back(p);
+    if (swiftcan_page_keep(p, p.idx)) r.push_back(p);   // siehe swiftcan.h
   }
   return r;
 }

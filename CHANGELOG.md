@@ -25,6 +25,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   „Diesel“ statt „Gas“ angezeigt wird. Ändert nur die Beschriftung.
 
 **Behoben**
+- **Seite „E-Block“ mit Swift/Sterling am Satelliten** *(Beta)*: Kam der Swift/Sterling-CAN über einen Satelliten, blieb
+  die ganze Seite leer („Kein E-Block eingerichtet“) – sie kannte nur den CAN direkt am Panel. Jetzt zeigt sie auch die
+  Werte und Lichter vom Satelliten (Editor-Vorschau ebenso).
+- **Satellit: Wasserwaage (MPU-6050) antwortet nicht mehr**: Der Satellit fragte den Sensor weiter alle 100 ms ab und
+  füllte das Log mit I²C-Fehlern. Jetzt meldet er nach 3 s „MPU-6050 antwortet nicht mehr“ und versucht es jede Minute neu.
 - **Shelly per Bluetooth: Schalten scheitert an der Kopplung** *(Beta, an keinem Shelly getestet; Victron-Beta #15)*:
   Neuere Shelly-Firmwares (z. B. 2.0.3) verlangen eine gekoppelte, verschlüsselte Verbindung und lehnen außerhalb des
   Kopplungsmodus neue Kopplungen ab. Neu: Knopf **„Koppeln“** beim Shelly (erst in der Shelly-App die Bluetooth-Kopplung
@@ -43,6 +48,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - **Victron am GX senden**: Heizungen werden zusätzlich beim Auswählen auf den Gerätetyp geprüft (Befehle prüften das schon).
 
 **Verbessert**
+- **Mehr Bluetooth-Kopplungen**: Panels und Satelliten merken sich jetzt 10 statt 3 gekoppelte Geräte (iNet X, Hymer,
+  Super B, Shellys mit neuer Firmware …). Vorher fiel beim vierten Gerät die älteste Kopplung heraus.
 - **SD-Sicherung** enthält jetzt auch Regeln, Akkus/Bluetooth-Geräte, Benachrichtigungen, Wasserwaage, RS485, Sensoren am
   Kabel, virtuelle Schalter, Wetter, Ton, Zigbee-Kacheln und Shelly per Bluetooth. Nicht dabei: Freigaben zum Steuern,
   Kopplungen, Alarm-Code. Ältere Sicherungen ohne Regeln lassen vorhandene Regeln beim Einspielen stehen.

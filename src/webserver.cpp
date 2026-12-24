@@ -836,6 +836,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
   for (auto &p : rs485_ne_points()) ne_ids.push_back(p.id);
   std::vector<std::string> sw_ids;   // Swift/Sterling: Punkte der Seite "E-Block"
   for (auto &p : swiftcan_page_points()) sw_ids.push_back(p.id);
+  std::vector<std::string> sat_nodes;   // echte Satelliten (Swift/Sterling am Satelliten gehoert auch auf die Seite)
+  for (auto &x : panelsat_nodes()) sat_nodes.push_back(x.id);
   for (auto &p : panelsat_point_list()) {
     JsonObject o = arr.add<JsonObject>();
     o["key"] = p.key;
@@ -851,7 +853,8 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["sio"] = std::string(sat_kind_name(p.kind));
     if (p.sat == "CBE" || (p.sat == RS485_SAT_ID && std::find(ne_ids.begin(), ne_ids.end(), p.id) != ne_ids.end()))
       o["eb"] = p.sat == "CBE" ? "CBE DS-300" : "Nordelettronica";   // E-Block (ganze Seite)
-    else if (p.sat == SWIFT_SAT_ID && std::find(sw_ids.begin(), sw_ids.end(), p.id) != sw_ids.end())
+    else if ((p.sat == SWIFT_SAT_ID && std::find(sw_ids.begin(), sw_ids.end(), p.id) != sw_ids.end()) ||
+             (swiftcan_sat_page_point(p) && std::find(sat_nodes.begin(), sat_nodes.end(), p.sat) != sat_nodes.end()))
       o["eb"] = "Swift / Sterling";
     o["sat"] = panelsat_via_text(p.key);
     o["online"] = p.status != "Satellit offline" && !(mq && p.status == tr("offline"));
