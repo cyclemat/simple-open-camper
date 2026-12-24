@@ -62,8 +62,7 @@ More about the module (checking the resistor, adding a diode): [Truma Combi dire
 2. Leave the baud rate at **Default (19200)**.
 3. The "Status" line shows "ArSilicii connected (listening)". Then drag the values from the device list ("RS485")
    onto the panel.
-4. No data: check data wire and ground. The serial command `rs485` shows the last bytes on the bus – if there are
-   problems (or with a different ArSilicii unit) please send this output on Discord or as an issue.
+4. No data: check data wire and ground. The serial command `rs485` shows the last bytes on the bus.
 
 ### Replace the control panel
 
@@ -75,6 +74,25 @@ More about the module (checking the resistor, adding a diode): [Truma Combi dire
   goes back to listening.
 - Only then can **light, outside light and water pump** be switched from the panel (tiles, e-block page, rules, Home
   Assistant).
+
+## Capture (different unit, e.g. "S-TTK", or wrong values)
+
+If your unit talks differently from the known CP5L24, a capture helps. The panel only listens.
+
+1. Set up the RS485 port in mode "ArSilicii" as above (the status may also say "no data").
+2. Connect the panel to the computer via USB and open a serial console at 115200 baud (e.g. the Serial Monitor in
+   VS Code or PuTTY). If the [debug log](EN-Troubleshooting) is on, the output is stored there as well (Settings → Info →
+   download debug log).
+3. Type **`ars assistent`** + Enter. The assistant guides you step by step: idle, light on/off, outside light on/off,
+   pump on/off, level button, battery button, shore power, ignition, control panel off/on. Do each step on the control
+   panel and confirm with **1 + Enter** (2 = skip, 3 = repeat, 0 = quit).
+4. At the end it says `##### Fertig / Done`. Copy the **whole output from `##### ArSilicii-Mitschnitt`** and send it on
+   [Discord](https://discord.gg/wvPvU5Mc6G) or as an issue – together with the type of control panel and power unit
+   (type plate, a photo is welcome).
+
+More commands: `ars` (status: which frames are on the bus), `ars mitschnitt` (every change live, until `ars stop`),
+`ars mitschnitt roh` (every frame – a lot). If nothing readable arrives, the baud rate may differ: try 9600 or 38400
+in the RS485 settings.
 
 ## Protocol (summary)
 

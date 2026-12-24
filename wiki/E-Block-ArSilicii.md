@@ -62,8 +62,7 @@ Mehr zum Modul (Widerstand prüfen, Diode nachrüsten): [Truma Combi direkt](Tru
 2. Baudrate auf **Vorgabe (19200)** lassen.
 3. Die Zeile „Stand“ zeigt „ArSilicii verbunden (hört mit)“. Danach die Werte aus der Geräteliste („RS485“) aufs Panel
    ziehen.
-4. Kommen keine Daten: Datenader und Masse prüfen. Der serielle Befehl `rs485` zeigt die letzten Bytes am Bus – bitte
-   bei Problemen (oder bei einem anderen ArSilicii-Block) diese Ausgabe im Discord bzw. als Issue schicken.
+4. Kommen keine Daten: Datenader und Masse prüfen. Der serielle Befehl `rs485` zeigt die letzten Bytes am Bus.
 
 ### Bedienteil ersetzen
 
@@ -74,6 +73,25 @@ Mehr zum Modul (Widerstand prüfen, Diode nachrüsten): [Truma Combi direkt](Tru
   den der Elektroblock meldet. Alle 30 s horcht es kurz – sendet doch ein Bedienteil, hört das Panel nur noch mit.
 - Erst dann lassen sich **Licht, Außenlicht und Wasserpumpe** am Panel schalten (Kacheln, E-Block-Seite, Regeln, Home
   Assistant).
+
+## Mitschnitt (anderer Block, z. B. „S-TTK“, oder Werte stimmen nicht)
+
+Redet dein Block anders als der bekannte CP5L24, hilft ein Mitschnitt. Das Panel hört dabei nur zu.
+
+1. Den RS485-Anschluss wie oben im Modus „ArSilicii“ einrichten (Stand darf auch „keine Daten“ zeigen).
+2. Das Panel per USB an den Rechner, serielle Konsole mit 115200 Baud öffnen (z. B. der Serial Monitor in VS Code
+   oder PuTTY). Ist das [Debug-Log](Fehlersuche) an, steht die Ausgabe zusätzlich dort (Einstellungen → Info →
+   Debug-Log herunterladen).
+3. **`ars assistent`** + Enter eingeben. Der Assistent führt Schritt für Schritt durch: Ruhe, Licht an/aus,
+   Außenlicht an/aus, Pumpe an/aus, Füllstand-Taste, Batterie-Taste, Landstrom, Zündung, Bedienteil aus/ein. Jeden
+   Schritt am Bedienteil ausführen und mit **1 + Enter** bestätigen (2 = überspringen, 3 = nochmal, 0 = Ende).
+4. Am Ende steht `##### Fertig / Done`. Die **ganze Ausgabe ab `##### ArSilicii-Mitschnitt`** kopieren und im
+   [Discord](https://discord.gg/wvPvU5Mc6G) oder als Issue einsenden – dazu Typ von Bedienteil und Elektroblock
+   (Typenschild, gern ein Foto).
+
+Weitere Befehle: `ars` (Stand: welche Rahmen auf dem Bus sind), `ars mitschnitt` (jede Änderung sofort, bis
+`ars stop`), `ars mitschnitt roh` (jeder Rahmen – sehr viel). Kommt gar nichts Lesbares, kann die Baudrate anders sein:
+in den RS485-Einstellungen 9600 oder 38400 probieren.
 
 ## Protokoll (Kurzfassung)
 

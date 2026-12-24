@@ -26,7 +26,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Am Panel hängt dafür ein LIN-Modul (TJA1021) statt eines RS485-Wandlers. Das Panel hört mit und zeigt Aufbau- und
   Starterbatterie, Frisch- und Grauwasser, Landstrom, Sicherung, Überlauf sowie Licht, Außenlicht und Pumpe – als
   Kacheln und auf der Seite „E-Block“. Mit der Option „Bedienteil ersetzen“ (Bedienteil abgesteckt) ist das Panel selbst
-  Master und schaltet Licht, Außenlicht und Pumpe. Der serielle Befehl `rs485` zeigt die Rohbytes für Mitschnitte.
+  Master und schaltet Licht, Außenlicht und Pumpe. Für andere Blöcke (z. B. „S-TTK“) gibt es einen **Mitschnitt** über
+  die serielle Konsole (Ausgabe auch im Debug-Log): `ars assistent` führt Schritt für Schritt durch (Licht, Pumpe, Tasten …),
+  `ars mitschnitt [roh]` schreibt frei mit.
   Protokollwissen aus ars2mqtt (nur Wissen, eigene Umsetzung). Wiki: E-Blocks → ArSilicii.
 - **Truma iNet X mit Dieselheizung** *(Beta)*: Neuer Schalter in der Weboberfläche unter Gas/Heizung, damit als Energie
   „Diesel“ statt „Gas“ angezeigt wird. Ändert nur die Beschriftung.

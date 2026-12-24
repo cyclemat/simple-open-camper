@@ -3,7 +3,9 @@
 Stand 0.2.61, **Beta, an keinem Fahrzeug getestet.** Protokollwissen aus
 [pkoevesdi/ars2mqtt](https://github.com/pkoevesdi/ars2mqtt) (Mitschnitt an einem CP5L24 im Giottiline W63; **ohne
 Lizenz – nur Wissen übernommen**), eigene Umsetzung in `src/rs485.cpp` (Modus `RS485_M_ARS`). Ob andere ArSilicii-Blöcke
-(z. B. „S-TTK“) genauso reden, ist nicht geprüft – der serielle Befehl `rs485` zeigt dafür die letzten Rohbytes.
+(z. B. „S-TTK“) genauso reden, ist nicht geprüft – dafür gibt es den Mitschnitt `ars assistent` / `ars mitschnitt [roh]`
+(`src/ars_sniff.cpp`: Rahmen = Schub, der mit einer gültigen LIN-Kennung beginnt, bzw. bekannte Länge; je erstem Byte
+nur Änderungen) und im Befehl `rs485` die letzten 32 Rohbytes.
 
 ## Leitung
 

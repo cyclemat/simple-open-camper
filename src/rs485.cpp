@@ -12,6 +12,7 @@
 #include "freertos/semphr.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
+#include "ars_sniff.h"   // ArSilicii-Mitschnitt (Befehl "ars")
 #include "hobby.h"
 #include "votronic.h"
 #include "panelsat.h"
@@ -1575,6 +1576,7 @@ void ars_task(void *arg) {
   while (!s_stop[bus]) {
     if (p->ser.available()) {
       size_t n0 = n;
+      const int64_t rx_us = esp_timer_get_time();   // ein Schub = eine Zeit (Mitschnitt)
       while (p->ser.available()) {
         if (n >= sizeof(buf)) {   // voll ohne Rahmen: Haelfte verwerfen
           memmove(buf, buf + sizeof(buf) / 2, sizeof(buf) / 2);
@@ -1582,6 +1584,9 @@ void ars_task(void *arg) {
           n0 = 0;
         }
         buf[n++] = (uint8_t)p->ser.read();
+#if WITH_ARS_SNIFF
+        if (g_ars_sniff) ars_sniff_byte(buf[n - 1], rx_us);
+#endif
       }
       last_b = millis();
       Lock l;
@@ -2387,6 +2392,18 @@ static void ars_points(std::vector<SatPoint> &r) {   // ArSilicii (Aufrufer hael
     bool on = (s_ars.relays >> ((i + 1) % 3)) & 1;
     add(SP_SWITCH, RS485_ARS_SW + i, sw[i], SC_BINARY, "", s_ars.relays_ok, on ? 1 : 0, on);
   }
+}
+
+bool rs485_ars_running() {
+  if (!s_mtx) return false;
+  Lock l;
+  return ars_running();
+}
+
+bool rs485_ars_master() {
+  if (!s_mtx) return false;
+  Lock l;
+  return ars_running() && s_ars.master;
 }
 
 std::vector<SatPoint> rs485_ars_points() {
