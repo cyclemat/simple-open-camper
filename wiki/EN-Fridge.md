@@ -4,7 +4,7 @@
 **Settings → [Bluetooth search](EN-Bluetooth-Search)**, on the panel under Settings → Cool box → Search cool box
 
 > **Absorption fridge not cooling well in summer?** Causes, ventilation, fans and practical tips:
-> **[Ventilating an absorption fridge](EN-Absorption-Fridge)**.
+> **[Sensors → Fan → Absorption fridge](EN-Sensors#absorption-fridge-why-the-fan-helps)**.
 
 ### 🧊 Fridge *(beta, untested)*
 

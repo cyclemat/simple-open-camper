@@ -4,7 +4,7 @@
 **Einstellungen → [Bluetooth-Suche](Bluetooth-Suche)**, am Panel unter Einstellungen → Kühlbox → Kühlbox suchen
 
 > **Absorber-Kühlschrank kühlt im Sommer schlecht?** Ursachen, Belüftung, Lüfter und Praxistipps:
-> **[Absorber-Kühlschrank richtig belüften](Absorber-Kuehlschrank)**.
+> **[Sensoren → Lüfter → Absorber-Kühlschrank](Sensoren#absorber-kühlschrank-warum-der-lüfter-hilft)**.
 
 ### 🧊 Kühlbox *(Beta, ungetestet)*
 

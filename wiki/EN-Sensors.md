@@ -96,13 +96,7 @@ Typical in a caravan: in summer, heat builds up behind the **absorption fridge**
 two **PC fans (12 V)** in the vent grille help – the fan type controls them by a temperature, measures the speed and
 shows everything on the main panel.
 
-**Why so early?** An absorption fridge gets rid of its heat at the condenser at the top rear; the warmer the air
-there, the worse it cools. Most caravan fridges are only rated up to about 32 °C (climate class N) or 38 °C (ST)
-ambient – above that the cooling capacity drops sharply. Hence the defaults on from 30 °C, full from 39 °C (more: **[Ventilating an absorption
-fridge](EN-Absorption-Fridge)**). Put the
-sensor in the air flow behind the fridge (above the condenser, not directly on the fins or the burner flue), fans in
-the **upper** grille, **blowing outwards** – that way they support the natural chimney draught instead of working
-against it.
+**Defaults: on from 30 °C, full from 39 °C** – why so early is explained below under “Absorption fridge”.
 
 **Where:** on a **satellite** (web interface → More sensors → “+ Sensor” → type “Fan”) or directly on the **panel**
 (Settings → Sensors → Wired sensors). The fan is controlled **where it is connected** – even if the panel is off or
@@ -142,6 +136,59 @@ at full power (0.3 s) – barely audible.
 If the temperature is missing for more than 1 min (sensor disconnected, satellite unreachable), the fan runs at
 **full power** – better loud than a warm fridge. The type can be left out of the build with the switch `fan`
 (`satellite/platformio.ini`, section `[sensors]`) or `SENS_FAN`; no fan is set up out of the box.
+
+#### Absorption fridge: why the fan helps
+
+##### How it works
+
+- A heater (gas flame or heating element) drives a mixture of **ammonia, water and hydrogen** through the pipes at the
+  back. There is no compressor and there are no moving parts, which is why it runs silently.
+- The heat from the inside **and** the heater's own heat have to be given off to the air at the top rear, at the
+  **condenser** (cooling fins) and the **absorber**.
+- So it only cools as well as the air behind it carries the heat away. **The warmer the air at the fins, the worse it
+  cools** – above a certain temperature hardly at all.
+
+##### Why it struggles in summer
+
+- Fridges are built for a **climate class**: **N** up to about **32 °C**, **ST** up to about **38 °C**, **T** up to
+  about **43 °C** ambient. Many caravan fridges are N or ST.
+- Behind the fridge it is much warmer than in the living area: heater heat, sun on the wall, poor air flow. If the air
+  there is at 40–50 °C, it can no longer hold the inside temperature – the contents warm up although it is "running".
+- **Sun on the fridge side** makes this much worse. If possible, park so that the vent grilles are in the shade.
+
+##### Ventilation: the chimney effect
+
+- From the factory there is a **lower grille** (cool air in) and an **upper grille** (warm air out) or a roof flue.
+  The warm air rises behind the fridge by itself – this is the **chimney effect**.
+- The air path must be free: do not stuff anything behind the fridge, no insulation in the shaft, do not block the gap
+  between appliance and wall. Close gaps beside or above the appliance through which air bypasses the condenser with
+  sheet metal or insulation strips – the air should flow **through the fins**.
+- **Fans** help when the chimney effect is not enough. Best in the **upper** grille or directly above the condenser,
+  **blowing outwards**: that way they support the chimney effect instead of working against it. One or two 12 V PC
+  fans (80–120 mm) are usually enough.
+- **Switch on early:** not only at 50 °C, but from about **30 °C** behind the appliance, full power at about
+  **39 °C**. That way it never gets hot in the first place. This is exactly what the fan does here by default.
+- Place the **sensor** in the air flow behind the fridge, above the condenser – not directly on the fins and not near
+  the burner flue (there it measures the exhaust heat, not the air).
+
+##### More practical tips
+
+- **Stand level:** an absorption fridge needs an almost level position (depending on the model about ±3°, newer ones
+  up to ±6°). If it stands at an angle for a long time, it cools badly or not at all. The
+  **[spirit level](EN-Spirit-Level)** helps with levelling.
+- **Pre-cool:** switch it on at 230 V the day before the trip and only then fill it with **already cold** food. An
+  absorption fridge needs hours to cool down warm contents.
+- **Do not overfill:** the air inside has to reach the inner cooling fins.
+- **12 V only while driving:** 12 V mode has no thermostat and draws a lot of current (often 8–15 A). When parked,
+  switch to gas or 230 V.
+- **Winter:** below about 8–10 °C outside, fit the **winter covers** on the grilles, otherwise the condenser gets too
+  cold and the freezer compartment thaws. In summer always remove the covers.
+- Check the **door seal** (clamp a sheet of paper – it should be hard to pull out) and defrost regularly: ice on the
+  inner fins insulates.
+- **Gas mode:** burner and flue soot up over time and the flame gets weaker – servicing belongs in professional hands.
+
+These notes are general practical knowledge. The manual of the fridge or vehicle manufacturer always takes precedence
+(vent cross-sections, permitted tilt, winter cover).
 
 ### Additional serial ports: SC16IS752 *(from 0.2.36, beta, untested)*
 
