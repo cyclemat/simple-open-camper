@@ -1,0 +1,14 @@
+# Speicheraufteilung der ESP32-P4-Panels (16 MB) ab 0.2.65:
+# 2 x 7 MB Programm (Update ueber die Weboberflaeche in den jeweils anderen Bereich), 1,875 MB Dateisystem.
+# Vorher (0.2.7 bis 0.2.64, partitions_p4.csv): 2 x 6 MB + 3,875 MB – die Firmware wuchs ueber 6 MB (Waveshare 4C,
+# NMEA-2000-Edition, Sprachversionen). Die S3-Panels bleiben bei partitions_p4.csv.
+# Einstellungen (nvs) an derselben Stelle wie bisher -> beim Umstieg ("Nur Firmware" im Online-Flasher schreibt die
+# Tabelle mit) bleiben sie erhalten; das Dateisystem (Kachel-Anordnung, Regeln, Bilder) zieht beim ersten Start von
+# selbst an die neue Stelle um (src/fs_migrate.*).
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,      0x9000,   0x5000,
+otadata,  data, ota,      0xe000,   0x2000,
+app0,     app,  ota_0,    0x10000,  0x700000,
+app1,     app,  ota_1,    0x710000, 0x700000,
+spiffs,   data, spiffs,   0xE10000, 0x1E0000,
+coredump, data, coredump, 0xFF0000, 0x10000,

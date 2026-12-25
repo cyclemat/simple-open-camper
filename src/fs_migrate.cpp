@@ -1,4 +1,4 @@
-// Umstieg auf 2 x 6 MB ohne Datenverlust – siehe fs_migrate.h. Beta: an keinem Geraet getestet.
+// Umstieg auf eine neue Speicheraufteilung ohne Datenverlust – siehe fs_migrate.h. Beta: an keinem Geraet getestet.
 #include "fs_migrate.h"
 #include <Arduino.h>
 #include <dirent.h>
@@ -15,9 +15,15 @@
 
 namespace {
 
-const uint32_t OLD_ADDR = 0x810000;     // Dateisystem der alten Aufteilung (partitions.csv)
-const uint32_t OLD_SIZE = 0x7E0000;
-const size_t MAX_TOTAL = 3500 * 1024;   // das neue Dateisystem hat 3,875 MB
+// Dateisysteme frueherer Aufteilungen, neueste zuerst:
+//   partitions_p4.csv (2 x 6 MB: P4 0.2.7–0.2.64, S3 seit 0.2.27): ab 0xC10000, 3,875 MB
+//   partitions.csv    (2 x 4 MB, bis 0.2.26):                       ab 0x810000, 7,875 MB
+struct OldFs {
+  uint32_t addr, size;
+};
+const OldFs OLD_FS[] = {{0xC10000, 0x3E0000}, {0x810000, 0x7E0000}};
+uint32_t OLD_ADDR = 0, OLD_SIZE = 0;   // die gefundene alte Aufteilung
+size_t MAX_TOTAL = 0;                  // hoechstens ~80 % des neuen Dateisystems (Platz fuer LittleFS selbst)
 const char *OLD_BASE = "/oldfs";
 const char *NEW_BASE = "/littlefs";     // Einhaengepunkt von LittleFS (Arduino)
 
@@ -119,22 +125,37 @@ void free_all() {
 
 size_t fs_migrate_collect() {
   const esp_partition_t *cur = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_SPIFFS, nullptr);
-  if (!cur || cur->address == OLD_ADDR) return 0;   // alte Aufteilung (oder keine): nichts umzuziehen
+  if (!cur) return 0;
   uint32_t flash = 0;
-  if (esp_flash_get_size(nullptr, &flash) != ESP_OK || flash < OLD_ADDR + OLD_SIZE) return 0;
+  if (esp_flash_get_size(nullptr, &flash) != ESP_OK) return 0;
   const esp_partition_t *run = esp_ota_get_running_partition();
-  if (run && overlaps_old(run->address, run->size)) return 0;
-  esp_partition_iterator_t it = esp_partition_find(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_ANY, nullptr);
-  while (it) {
-    const esp_partition_t *p = esp_partition_get(it);
-    if (p != run && overlaps_old(p->address, p->size) && has_app(p)) {
-      esp_partition_iterator_release(it);
-      log_w("Umzug: zweiter Programmbereich schon beschrieben – altes Dateisystem nicht mehr vollstaendig");
-      return 0;
+  MAX_TOTAL = cur->size / 10 * 8;
+  bool found = false;
+  for (const OldFs &o : OLD_FS) {
+    // das laufende Dateisystem liegt dort (= diese Aufteilung ist die aktuelle) oder der Flash ist zu klein
+    if (cur->address == o.addr || flash < o.addr + o.size) continue;
+    OLD_ADDR = o.addr;
+    OLD_SIZE = o.size;
+    if (run && overlaps_old(run->address, run->size)) continue;
+    bool written = false;
+    esp_partition_iterator_t it = esp_partition_find(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_ANY, nullptr);
+    while (it) {
+      const esp_partition_t *p = esp_partition_get(it);
+      if (p != run && overlaps_old(p->address, p->size) && has_app(p)) written = true;
+      it = esp_partition_next(it);
     }
-    it = esp_partition_next(it);
+    esp_partition_iterator_release(it);
+    if (written) {
+      log_w("Umzug: zweiter Programmbereich schon beschrieben – altes Dateisystem an 0x%06lx nicht mehr vollstaendig",
+            (unsigned long)o.addr);
+      continue;
+    }
+    if (!old_superblock()) continue;   // nach "Komplett" geloescht oder nie benutzt
+    found = true;
+    break;
   }
-  if (!old_superblock()) return 0;   // nach "Komplett" geloescht oder nie benutzt
+  if (!found) return 0;
+  log_w("Umzug: altes Dateisystem an 0x%06lx gefunden", (unsigned long)OLD_ADDR);
   memset(&s_old, 0, sizeof(s_old));
   s_old.flash_chip = esp_flash_default_chip;
   s_old.type = ESP_PARTITION_TYPE_DATA;

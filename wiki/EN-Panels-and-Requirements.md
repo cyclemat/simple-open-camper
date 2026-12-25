@@ -74,7 +74,7 @@ the chip – and therefore how much can run at the same time.
 | Wi-Fi / Bluetooth | separate **ESP32-C6** radio chip (Wi-Fi 6, BLE 5) – takes load off the main chip | on the chip itself – Wi-Fi and Bluetooth share RAM and antenna with everything else |
 | Display | IPS, MIPI-DSI, graphics acceleration (DMA2D, hardware JPEG) | parallel RGB, the image is constantly read from PSRAM |
 | Battery | no measuring point on the P4 – only with your own voltage divider (2 × 100 kΩ to GPIO 49) | battery connector with voltage measurement |
-| Firmware size | ~66 % of the app partition (6 MB since 0.2.7) | ~75 % of the app partition |
+| Firmware size | ~85 % of the app partition (7 MB since 0.2.65) | ~75 % of the app partition |
 | Build | ~1–2 min (pre-built framework libraries) | first build 10–20 min (framework is rebuilt) |
 | Environment | `crowpanel-p4` (folder `p4/`) | `waveshare-7b` |
 | Where to buy | [on Amazon](https://link.amazon/B04j2pDnV) | [on Amazon](https://www.amazon.de/dp/B0FDQXKFJ5) |

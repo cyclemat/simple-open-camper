@@ -30,6 +30,11 @@ def _check(source, target, env):
     if lim is None:
         return
     print("Firmware-Datei %d Byte, App-Bereich %d Byte (%.1f %%)" % (n, lim, 100.0 * n / lim))
+    warn = env.GetProjectOption("custom_app_warn", "")
+    if warn and n > int(warn, 0):
+        print("WARNUNG: firmware.bin ist groesser als %s Byte – Panels mit der alten Speicheraufteilung koennen sie nicht "
+              "per App/Weboberflaeche laden, nur einmal per Online-Flasher \"Nur Firmware\" (schreibt die neue Aufteilung)."
+              % warn)
     if n > lim:
         raise SystemExit("FEHLER: firmware.bin ist %d Byte zu gross fuer den App-Bereich – sie wuerde nicht starten." % (n - lim))
 

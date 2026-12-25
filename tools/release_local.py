@@ -356,9 +356,9 @@ def main():
               if os.path.exists(os.path.join(REL, 'vorher', 'ota', f)) else '–')
         L.append(f'| {b} | {cur.get("ota/" + f, "?")} | {full} | [ota/{f}](ota/{f}) ({kb(os.path.join(REL, "ota", f))}) | {pv} |')
     if os.path.exists(os.path.join(REL, 'ota', P4_BOOT)):
-        L += ['', '**P4 – neue Speicheraufteilung seit 0.2.7** (2 x 6 MB Programm): Umstieg ohne Einstellungsverlust per USB',
+        L += ['', '**P4 – Speicheraufteilung 2 x 7 MB seit 0.2.65** (vorher 2 x 6 MB): Umstieg ohne Einstellungsverlust per USB',
               f'`esptool.py --chip esp32p4 write_flash 0x2000 ota/{P4_BOOT} 0x8000 ota/{P4_PART} 0x10000 ota/panel-crowpanel-p4.bin`',
-              '(bzw. Online-Flasher "Nur Firmware (Update)"). Das Dateisystem (Kachel-Anordnung, Regeln, Bilder) ist danach leer.']
+              '(bzw. Online-Flasher "Nur Firmware (Update)"). Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start um.']
     if zbd:
         L += ['', '**Funkmodul ESP32-H2 (Zigbee + Bluetooth, umschaltbar am Panel):** `zigbee-modul-h2.bin` = alles (0x0).',
               f'[zb_drivers.bin](zb_drivers.bin) ({kb(zbd)}) = Geraetetreiber allein, per USB nach `0x1F0000`.',

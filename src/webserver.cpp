@@ -4856,7 +4856,11 @@ static esp_err_t h_h2upd_post(httpd_req_t *req) {
 static esp_err_t h_ota(httpd_req_t *req) {
   const esp_partition_t *part = esp_ota_get_next_update_partition(nullptr);
   if (!part) return send_err(req, "500 Internal Server Error", "Keine OTA-Partition");
+#if CONFIG_IDF_TARGET_ESP32P4
+  if (req->content_len > part->size && part->size <= 0x600000)   // alte P4-Aufteilung 2 x 6 MB (bis 0.2.64)
+#else
   if (req->content_len > part->size && part->size <= 0x400000)   // alte Aufteilung 2 x 4 MB (bis 0.2.26)
+#endif
     return send_err(req, "400 Bad Request",
                     "Firmware zu groß für die alte Speicheraufteilung – einmal im Online-Flasher „Nur Firmware“ "
                     "aufspielen (Einstellungen und Kacheln bleiben), danach gehen Updates wieder hier");

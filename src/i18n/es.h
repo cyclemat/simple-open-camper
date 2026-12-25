@@ -3608,6 +3608,7 @@
     {"Landstrom Strom", "Corriente de red (A)"},  // swiftcan.cpp
     {"Luftfeuchte innen", "Humedad interior"},  // swiftcan.cpp
     {"Fahrzeugbatterie gewählt", "Batería del vehículo seleccionada"},  // swiftcan.cpp (EC480)
+{"Firmware zu groß für die alte Speicheraufteilung – einmal im Online-Flasher „Nur Firmware“ aufspielen (Einstellungen bleiben)", "Firmware demasiado grande para la antigua distribución de memoria: instálala una vez con «Solo firmware» en el flasher online (los ajustes se conservan)"},  // src/panel_update.cpp
     {"Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).", "Conmutar no está permitido (Ajustes > Bus CAN)."},  // swiftcan.cpp
     {"Noch kein Zustand vom Bus – Befehl nicht gesendet.", "Aún sin estado del bus – orden no enviada."},  // swiftcan.cpp
     {"Kein Wert", "Sin valor"},  // masterbus.cpp

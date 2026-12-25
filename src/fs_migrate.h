@@ -1,8 +1,9 @@
-// Umstieg auf die Speicheraufteilung 2 x 6 MB (partitions_p4.csv) ohne Datenverlust (Beta, nicht am Geraet getestet).
+// Umstieg auf eine neue Speicheraufteilung ohne Datenverlust (Beta, nicht am Geraet getestet).
 //
-// Alte Aufteilung (partitions.csv): Programm 2 x 4 MB, Dateisystem ab 0x810000, 7,875 MB.
-// Neue Aufteilung (partitions_p4.csv): Programm 2 x 6 MB, Dateisystem ab 0xC10000, 3,875 MB. Die Einstellungen (NVS)
-// liegen in beiden an derselben Stelle.
+// partitions.csv     (bis 0.2.26):                     Programm 2 x 4 MB, Dateisystem ab 0x810000, 7,875 MB.
+// partitions_p4.csv  (P4 0.2.7–0.2.64, S3 ab 0.2.27):  Programm 2 x 6 MB, Dateisystem ab 0xC10000, 3,875 MB.
+// partitions_p4_7m.csv (P4 ab 0.2.65):                 Programm 2 x 7 MB, Dateisystem ab 0xE10000, 1,875 MB.
+// Die Einstellungen (NVS) liegen in allen an derselben Stelle. Gesucht wird die neueste alte Aufteilung zuerst.
 //
 // "Nur Firmware" im Online-Flasher schreibt nur die Partitionstabelle, otadata und das Programm ab 0x10000 – das alte
 // Dateisystem bleibt im Flash liegen, bis das erste Update ueber die Weboberflaeche den zweiten Programmbereich

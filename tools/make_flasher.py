@@ -58,6 +58,10 @@ for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'sats3', 'satcyd', 'satcydst'):
 UPD_EXTRA['relay'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32.bin', 0x2F0000)]
 for _i in P4_IDS:
     UPD_EXTRA[_i] = P4_UPD_EXTRA
+# Weitere P4-Panels (eigener Bootloader je Board -> nur die Tabelle, Bootloader bleibt): seit 0.2.65 alle P4 mit
+# 2 x 7 MB (partitions_p4_7m.csv) – "Nur Firmware" schreibt die Aufteilung mit, das Dateisystem zieht beim Start um
+for _i in ('ws4c', 'ws4c1', 'gj7', 'gj10', 'gj10r3', 'wsp4w'):
+    UPD_EXTRA[_i] = [('p4-partitionen.bin', 0x8000)]
 # Geraete mit mehreren Chip-Revisionen unter EINEM Eintrag (Wunsch 2026-12-12): Geraet -> [(Schluessel, Datei ohne
 # .bin, Bezeichnung, Umgebung lokal)]. Die erste Revision entspricht Datei/Umgebung aus DEVICES; Sprachfassungen je
 # Revision <Datei>-en.bin usw. (fehlt eine Datei, erscheint die Auswahl nicht).

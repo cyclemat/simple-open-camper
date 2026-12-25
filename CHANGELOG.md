@@ -12,6 +12,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Chips und Platinen.
 
 **Verbessert**
+- **P4: Speicheraufteilung 2 × 7 MB** *(Beta)*: Die Firmware der Waveshare-4"-Panels und der NMEA-2000-Edition war
+  seit 0.2.56 größer als der 6-MB-Programmbereich und startete nicht mehr. Alle P4-Panels bekommen deshalb 2 × 7 MB
+  Programm (Dateisystem 1,9 statt 3,9 MB). Einmal im Online-Flasher „Nur Firmware“ aufspielen: Die Einstellungen
+  bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um. Updates über die App gehen mit der
+  alten Aufteilung weiter, solange die Firmware unter 6 MB bleibt; sonst meldet das Panel, dass einmal der
+  Online-Flasher nötig ist.
 - **Waveshare 4.3B: genauere Startmessung** (Issue #16): Der Befehl `boot` zeigt beim 4.3B den Startbild-Schritt in
   Teilen (Schalter, SD-Karte, Bild, erstes Zeichnen), um den fehlenden internen Speicher zu finden. Nur beim 4.3B,
   ohne Wirkung auf den Betrieb.

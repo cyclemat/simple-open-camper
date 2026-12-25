@@ -13,6 +13,12 @@
   (the panel reads the old file system and writes it anew; the first start takes a little longer). To be safe, back up
   first anyway (Settings → Backup to SD). Updates via the app keep working with the old layout as long as the firmware
   fits – otherwise the panel says the online flasher is needed once.
+- ⚠️ **P4 from 0.2.65: flash layout 2 × 7 MB** *(Beta)* – the firmware grew beyond 6 MB (Waveshare 4", NMEA 2000
+  edition, language versions). Flash **"Firmware only (update)"** once with the online flasher – it writes the new layout
+  too. **Settings stay**, and **tile layout, rules and images move over by themselves on the first start** (the file
+  system gets smaller for that: 1.9 instead of 3.9 MB). Back up first anyway (Settings → Backup to SD). Updates via the
+  app keep working with the old layout as long as the firmware stays below 6 MB – otherwise the panel says the online
+  flasher is needed once.
 - ⚠️ **P4 from 0.2.7: new flash layout** (2 × 6 MB program instead of 2 × 4 MB, the firmware no longer fitted). Flash
   **"Firmware only (update)"** once with the online flasher – it writes the new layout too, **settings stay** (Wi-Fi,
   devices, passwords). The **file system is empty afterwards**: back up the tile layout, rules, background and logo

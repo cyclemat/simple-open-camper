@@ -35,6 +35,13 @@ zusätzlich auf **Español** und **Français**.
 > Updates über die App gehen auch mit der alten Aufteilung weiter, solange die Firmware hineinpasst – sonst meldet das
 > Panel, dass einmal der Online-Flasher nötig ist.
 
+> ⚠️ **P4 ab 0.2.65: Speicheraufteilung 2 × 7 MB** *(Beta)* – die Firmware wuchs über 6 MB (Waveshare 4", NMEA-2000-
+> Edition, Sprachversionen). Einmal mit dem Online-Flasher **„Nur Firmware (Update)“** aufspielen – das schreibt die neue
+> Aufteilung mit. Die **Einstellungen bleiben**, **Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von
+> selbst um** (das Dateisystem wird dafür kleiner: 1,9 statt 3,9 MB). Sicherheitshalber vorher sichern (Einstellungen →
+> Sicherung auf SD). Updates über die App gehen mit der alten Aufteilung weiter, solange die Firmware unter 6 MB bleibt –
+> sonst meldet das Panel, dass einmal der Online-Flasher nötig ist.
+
 > ⚠️ **P4 ab 0.2.7: neue Speicheraufteilung** (2 × 6 MB Programm statt 2 × 4 MB, die Firmware passte nicht mehr).
 > Einmal mit dem Online-Flasher **„Nur Firmware (Update)“** aufspielen – das schreibt die neue Aufteilung mit,
 > die **Einstellungen bleiben** (WLAN, Geräte, Passwörter). Das **Dateisystem ist danach leer**: Kachel-Anordnung,

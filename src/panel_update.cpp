@@ -200,6 +200,13 @@ static void upd_task(void *) {
   esp_ota_handle_t h = 0;
   if (!part) {
     err = "kein Programmbereich frei";
+#if CONFIG_IDF_TARGET_ESP32P4
+  } else if (len > (int64_t)part->size && part->size <= 0x600000) {   // alte P4-Aufteilung 2 x 6 MB (bis 0.2.64)
+#else
+  } else if (len > (int64_t)part->size && part->size <= 0x400000) {   // alte Aufteilung 2 x 4 MB (bis 0.2.26)
+#endif
+    err = tr("Firmware zu groß für die alte Speicheraufteilung – einmal im Online-Flasher „Nur Firmware“ aufspielen "
+             "(Einstellungen bleiben)");
   } else if (len > 0 && (len < 200 * 1024 || len > (int64_t)part->size)) {
     err = "unerwartete Dateigröße";
   } else if (esp_ota_begin(part, len > 0 ? (size_t)len : OTA_SIZE_UNKNOWN, &h) != ESP_OK) {
