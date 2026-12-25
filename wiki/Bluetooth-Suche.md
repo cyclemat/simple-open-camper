@@ -50,9 +50,17 @@ gehört, aber keinem Typ zugeordnet hat. So ordnest du eins zu:
 3. **Hinzufügen.** Kommen danach keine Werte, das Gerät wieder entfernen und den nächsten Typ probieren – das
    Protokoll (siehe unten) zeigt, ob das Gerät antwortet.
 
-Nur von Hand zuzuordnen sind z. B. [Offgridtec](Akku-Offgridtec), [Wattstunde](Akku-Wattstunde),
-[KA Solar](Akku-KA-Solar), [Berger (ASCII)](Akku-Berger) und Truma Cooler –
-sie haben keinen festen Namen.
+Nur von Hand zuzuordnen sind z. B. [KA Solar](Akku-KA-Solar), [Berger (ASCII)](Akku-Berger) und Truma Cooler –
+sie haben keinen festen Namen. [Offgridtec](Akku-Offgridtec) und [Wattstunde](Akku-Wattstunde) (Topband-BMS) erkennt
+das Panel ab 0.2.63 *(Beta)* meist an ihren Werbedaten; sonst ebenfalls von Hand.
+
+### Fingerabdruck – hilf, die Erkennung zu verbessern
+
+Ab 0.2.63 *(Beta)* zeigt die Liste hinter **Hersteller** auch die ersten Bytes der Herstellerdaten. Ordnest du ein Gerät
+von Hand zu, schreibt das Panel eine Zeile **„Fingerabdruck: …“** ins Protokoll (Typ, Name, Dienste, Hersteller-ID,
+Daten, Dienstdaten, Anfang der MAC-Adresse). Läuft das Gerät danach mit dem gewählten Typ, schick uns diese Zeile in
+einem [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues) – damit erkennt das Panel das Gerät in
+einer der nächsten Versionen von selbst. Die Zeile enthält nur den Anfang der MAC-Adresse (Hersteller), nicht die ganze.
 
 Die Zuordnung von Hand gibt es **nur in der Weboberfläche**, nicht am Panel.
 

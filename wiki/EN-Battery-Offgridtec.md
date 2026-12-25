@@ -10,6 +10,10 @@ app technology ("LiFePo4 Smart Pro") probably work the same way.
 
 ## Setup
 
+> **From 0.2.63** *(beta)* the panel usually detects Topband batteries by itself: they advertise service `FFE0`
+> with manufacturer data of ID `0x0000` or `0xFFFF` and no service data. The battery is then listed with the
+> recognised batteries straight away. If it is not, assign it by hand:
+
 - The battery has **no fixed Bluetooth name**; it is only recognised by the service `FFE0`, which other devices use
   too. So assign it by hand: **Editor → Bluetooth search** → Search, then open
   "Unrecognised Bluetooth devices nearby", pick the device with service `ffe0`, choose the type

@@ -475,6 +475,8 @@ struct BmsSeen {
   uint8_t addr_type = 0;
   int rssi = 0;
   uint16_t mid = 0;             // Hersteller-ID (0 = keine)
+  std::string md;               // Herstellerdaten nach der ID als Hex (hoechstens 10 Byte) – Fingerabdruck
+  std::string sd;               // UUIDs der Dienstdaten (kurz) – Fingerabdruck
 };
 
 const char *bms_model_text(BmsModel m);

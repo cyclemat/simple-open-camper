@@ -28,6 +28,10 @@ Im Zweifel: Meldet sich der Akku in der Suche als „BT-Battery“, ist es ein N
 
 Du brauchst Firmware **ab 0.2.62**. Ältere Versionen finden in den Rahmen des Akkus das Startzeichen nicht.
 
+> **Ab 0.2.63** *(Beta)* erkennt das Panel Topband-Akkus meist von selbst: Sie werben den Dienst `FFE0` mit
+> Herstellerdaten der Kennung `0x0000` oder `0xFFFF` und ohne Dienstdaten. Dann steht der Akku gleich bei den
+> erkannten Akkus. Steht er dort nicht, so von Hand zuordnen:
+
 1. **Wattstunde-App am Handy schließen** (oder Bluetooth am Handy aus). Der Akku spricht nur mit einem Gerät.
 2. **Namen des Akkus herausfinden:** Die Wattstunde-App zeigt ihn in der Geräteliste. Ohne App: mit **nRF Connect**
    suchen – der Akku bewirbt den Dienst `FFE0` und hat dicht daneben das stärkste Signal.

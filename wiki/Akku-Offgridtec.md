@@ -10,6 +10,10 @@ App-Technik („LiFePo4 Smart Pro“) funktionieren vermutlich genauso.
 
 ## Einrichten
 
+> **Ab 0.2.63** *(Beta)* erkennt das Panel Topband-Akkus meist von selbst: Sie werben den Dienst `FFE0` mit
+> Herstellerdaten der Kennung `0x0000` oder `0xFFFF` und ohne Dienstdaten. Dann steht der Akku gleich bei den
+> erkannten Akkus. Steht er dort nicht, so von Hand zuordnen:
+
 - Der Akku hat **keinen festen Bluetooth-Namen**; er wird nur am Dienst `FFE0` erkannt, den auch andere Geräte nutzen.
   Darum von Hand zuordnen: **Editor → Bluetooth-Suche** → Suchen, dann unten bei
   „Nicht erkannte Bluetooth-Geräte in der Nähe“ das Gerät mit Dienst `ffe0` auswählen, als Typ

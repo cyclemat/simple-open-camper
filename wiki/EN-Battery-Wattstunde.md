@@ -28,6 +28,10 @@ If in doubt: if the battery shows up in the search as "BT-Battery", it is a Nova
 
 You need firmware **0.2.62 or newer**. Older versions don't find the start byte in the battery's frames.
 
+> **From 0.2.63** *(beta)* the panel usually detects Topband batteries by itself: they advertise service `FFE0`
+> with manufacturer data of ID `0x0000` or `0xFFFF` and no service data. The battery is then listed with the
+> recognised batteries straight away. If it is not, assign it by hand:
+
 1. **Close the Wattstunde app on the phone** (or switch off Bluetooth on the phone). The battery only talks to one device.
 2. **Find out the battery's name:** the Wattstunde app shows it in its device list. Without the app: scan with
    **nRF Connect** – the battery advertises service `FFE0` and has the strongest signal when you stand next to it.

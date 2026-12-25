@@ -866,12 +866,12 @@ static int ogt_hex(char c) {   // ein Hex-Zeichen (gross oder klein), sonst -1
 // Offgridtec / Topband / Wattstunde (BETA): Rahmen 121 Byte = Startzeichen · 108 Hex-Zeichen (54 Byte Nutzdaten) ·
 // 4 Hex-Zeichen Pruefsumme (Summe der 54 Bytes, 16 Bit, Big-Endian) · 7 Zeichen ungenutzt · Endzeichen. Liefert die
 // 54 Nutzdaten-Bytes. Startzeichen je nach App: 'm' (0x6D, Offgridtec), 0xE8 (Wattstunde, Ende 0x13) oder '^' (0x5E,
-// Vorgabe der Topband-Bibliothek). Keines davon ist ein Hex-Zeichen, darum kein falscher Start mitten im Rahmen.
+// Vorgabe der Topband-Bibliothek). Wie aiobmsble nehmen wir jedes Zeichen als Start, das kein Hex-Zeichen ist (andere
+// Marken nutzen andere Startzeichen) – darum kein falscher Start mitten im Rahmen; die Pruefsumme sichert den Rest.
 // Die App liest nur Grossbuchstaben; wir nehmen auch Kleinbuchstaben. Das Endzeichen pruefen wir nicht (die
 // Pruefsumme reicht), damit ein abweichendes Ende den Rahmen nicht verwirft.
 static bool ogt_head(char ch) {
-  uint8_t u = (uint8_t)ch;
-  return u == 'm' || u == 0xE8 || u == '^';
+  return ogt_hex(ch) < 0;
 }
 static bool ogt_frame(const std::string &rx, std::string &out) {
   for (size_t a = 0; a + 113 <= rx.size(); a++) {
@@ -3360,8 +3360,12 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       model = wc_detect(un, dev->haveManufacturerData() ? dev->getManufacturerData() : std::string(), ff00);
 #endif
     if (model == BMS_UNKNOWN && (un.rfind("DL-", 0) == 0 || un.rfind("DALY", 0) == 0 || mid == 0x102 || mid == 0x104 || mid == 0x107 ||
-                                 mid == 0x302 || mid == 0x303 || mid == 0x402))
-      model = BMS_BULLTRON;   // Daly (Name "DL-…" oder "DALY…", Issue #11)
+                                 mid == 0x302 || mid == 0x303 || mid == 0x402 ||
+                                 (un.size() >= 7 && un.rfind("LC", 0) == 0 && un[5] == 'S' && un[6] == '-')))
+      model = BMS_BULLTRON;   // Daly (Name "DL-…", "DALY…" oder "LC???S-…", Issue #11)
+    // JK-BMS mit geaendertem Namen: Hersteller-ID 0x0B65 bzw. 0x4B4A zusammen mit Dienst FFE0 (aiobmsble)
+    if (model == BMS_UNKNOWN && (mid == 0x0B65 || mid == 0x4B4A) && dev->isAdvertisingService(NimBLEUUID((uint16_t)0xFFE0)))
+      model = BMS_JK;
     if (model == BMS_UNKNOWN && mid == 0x585A) model = BMS_LITIME;   // LiTime/Redodo
     if (model == BMS_UNKNOWN) model = renogy_detect(un, mid);
     if (model == BMS_UNKNOWN && bluetti_name(un)) model = BMS_BLUETTI;   // vor JBD (gleicher Dienst 0xFF00)
@@ -3469,6 +3473,14 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
                                  ((un.rfind("SP", 0) == 0 || un.rfind("DP", 0) == 0) && un.size() > 2 &&
                                   isdigit((unsigned char)un[2]))))
       model = BMS_JBD;
+#if BMS_OFFGRIDTEC_ON
+    // Topband-BMS (Offgridtec, Wattstunde, Ective, Startcraft …) mit beliebigem Namen: Dienst FFE0, Herstellerdaten mit
+    // ID 0x0000 oder 0xFFFF und keine Dienstdaten (Merkmal aus aiobmsble). Erst hier, damit Namensregeln vorgehen.
+    if (model == BMS_UNKNOWN && dev->haveManufacturerData() && dev->getManufacturerData().size() >= 2 &&
+        (mid == 0x0000 || mid == 0xFFFF) && dev->getServiceDataCount() == 0 && dev->isConnectable() &&
+        dev->isAdvertisingService(NimBLEUUID((uint16_t)0xFFE0)))
+      model = BMS_OFFGRIDTEC;
+#endif
     if (model == BMS_UNKNOWN) {
       // Bulltron: "DL"/"JHB" im Namen; in den rohen Werbedaten "JHB" oder "DL" zusammen mit Dienst 0xFFF0
       // (zwei Buchstaben allein treffen zufaellig auch fremde Geraete)
@@ -3504,10 +3516,29 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
         std::string mac = lower(dev->getAddress().toString());
         name = seen_name(name);
         Lock l;
+        // Fingerabdruck fuer die automatische Erkennung: Herstellerdaten nach der ID (kurz) und Dienstdaten-UUIDs
+        std::string mdx, sdx;
+        if (dev->haveManufacturerData()) {
+          std::string md = dev->getManufacturerData();
+          char h[3];
+          for (size_t i = 2; i < md.size() && i < 12; i++) {
+            snprintf(h, sizeof h, "%02X", (uint8_t)md[i]);
+            mdx += h;
+          }
+        }
+        for (int i = 0; i < dev->getServiceDataCount() && i < 3; i++) {
+          std::string u = dev->getServiceDataUUID(i).toString();
+          if (u.rfind("0x", 0) == 0) u = u.substr(2);
+          sdx += (sdx.empty() ? "" : " ") + u.substr(0, 8);
+        }
         for (auto &x : s_seen)
           if (x.mac == mac) {
             x.rssi = dev->getRSSI();
             if (!name.empty()) x.name = name;
+            if (x.svc.empty()) x.svc = svcs;   // Scan-Antwort bringt Teile nach
+            if (!x.mid && mid) x.mid = mid;
+            if (x.md.empty()) x.md = mdx;
+            if (x.sd.empty()) x.sd = sdx;
             return false;
           }
         if (s_seen.size() < 24) {
@@ -3518,6 +3549,8 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
           x.addr_type = dev->getAddress().getType();
           x.rssi = dev->getRSSI();
           x.mid = mid;
+          x.md = mdx;
+          x.sd = sdx;
           s_seen.push_back(x);
           s_ver++;
         }
@@ -8017,6 +8050,15 @@ std::string bms_add(const std::string &mac_in, uint8_t addr_type, const std::str
     b.serial = orig.substr(0, 32);
   }
   b.next_try = millis() + 2000;
+  // von Hand zugeordnet: Merkmale ins Protokoll, damit wir die automatische Erkennung erweitern koennen
+  for (auto &x : s_seen)
+    if (x.mac == mac) {
+      char id[8] = "-";
+      if (x.mid) snprintf(id, sizeof id, "0x%04X", (unsigned)x.mid);
+      logf("Fingerabdruck: %s | \"%s\" | Dienste %s | ID %s | Daten %s | DD %s | MAC %s", bms_model_text(b.model),
+           x.name.c_str(), x.svc.empty() ? "-" : x.svc.c_str(), id, x.md.empty() ? "-" : x.md.c_str(),
+           x.sd.empty() ? "-" : x.sd.c_str(), mac.substr(0, 8).c_str());
+    }
   s_bats.push_back(b);
   save();
   s_disc_until = 0;   // Suche beenden, gleich verbinden

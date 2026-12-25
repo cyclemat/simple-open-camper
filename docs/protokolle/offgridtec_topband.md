@@ -11,10 +11,12 @@ Quelle: Auswertung der Hersteller-App (nicht frei lizenziert) – nur Protokollw
 
 ## Erkennen
 
-- Einziges Merkmal ist die Dienst-UUID `0xFFE0` im Werbepaket. Kein fester Name, keine Hersteller-ID.
-- `FFE0` nutzen auch andere Akkus (JK, ANT, LiTime, eine JBD-Variante) und einfache BLE-UART-Module.
-- Darum ordnet man den Akku **von Hand** zu (Bluetooth-Suche → „Nicht erkannte Bluetooth-Geräte“ → Typ
-  „Offgridtec / Topband“). Danach gilt die MAC-Adresse. Der Name kann sich ändern, er ist umbenennbar.
+- Kein fester Name. Merkmal im Werbepaket: Dienst-UUID `0xFFE0`, Herstellerdaten mit der Kennung `0x0000` oder
+  `0xFFFF` und **keine** Dienstdaten (so erkennt es auch aiobmsble, Apache-2.0).
+- `FFE0` nutzen auch andere Akkus (JK, ANT, LiTime, eine JBD-Variante) und einfache BLE-UART-Module. Darum prüft das
+  Panel diese Regel erst nach allen Namensregeln (ab 0.2.63, Beta).
+- Passt die Regel nicht, ordnet man den Akku **von Hand** zu (Bluetooth-Suche → „Nicht erkannte Bluetooth-Geräte“ →
+  Typ „Offgridtec / Topband / Wattstunde“). Danach gilt die MAC-Adresse. Der Name ist umbenennbar.
 
 ## GATT
 
@@ -33,7 +35,7 @@ zusammengesetzt werden.
 
 | Byte im Rahmen | Inhalt |
 |---|---|
-| 0 | Start: `m` (0x6D) bei Offgridtec, **0xE8** bei Wattstunde, `^` (0x5E) = Vorgabe der Topband-Bibliothek |
+| 0 | Start: `m` (0x6D) bei Offgridtec, **0xE8** bei Wattstunde, `^` (0x5E) = Vorgabe der Topband-Bibliothek; das Panel nimmt jedes Zeichen, das kein Hex-Zeichen ist |
 | 1 … 108 | 54 Byte Nutzdaten als Hex-Text |
 | 109 … 112 | Prüfsumme, 4 Hex-Zeichen, Big-Endian = Summe der 54 Nutzdaten-Bytes (16 Bit) |
 | 113 … 119 | ungenutzt |

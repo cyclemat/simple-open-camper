@@ -11,6 +11,16 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   WLAN-Signal und „Letzter Neustart unerwartet“ (Absturz, Watchdog, Spannungseinbruch; Grund in der Unterzeile). Ohne
   Debug-Log keine Werte. Kein Task, kein Puffer – die Werte werden erst beim Anzeigen gelesen. Im Build abschaltbar
   (`WITH_PANEL_INFO`).
+- **Fingerabdruck für die automatische Erkennung** *(Beta)*: Die Liste „Nicht erkannte Bluetooth-Geräte“ zeigt hinter
+  der Hersteller-ID die ersten Bytes der Herstellerdaten. Beim Zuordnen von Hand schreibt das Panel eine Zeile
+  „Fingerabdruck: …“ ins Protokoll (Typ, Name, Dienste, Hersteller-ID, Daten, Dienstdaten, MAC-Anfang) – zum Einschicken,
+  damit wir die Erkennung erweitern können.
+
+**Verbessert**
+- **Automatische Erkennung erweitert** *(Beta, Merkmale aus aiobmsble, Apache-2.0)*: Topband-Akkus (Offgridtec,
+  Wattstunde u. a.) werden an Dienst FFE0 mit Hersteller-ID 0x0000/0xFFFF ohne Dienstdaten erkannt, JK-BMS mit
+  geändertem Namen an der Hersteller-ID 0x0B65/0x4B4A, Daly zusätzlich am Namen „LC???S-…“. Der Topband-Treiber nimmt
+  jedes Nicht-Hex-Zeichen als Rahmenstart (für weitere Topband-Marken).
 
 ## 0.2.62 – 2026-12-25
 

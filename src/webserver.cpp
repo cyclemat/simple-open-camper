@@ -2098,6 +2098,8 @@ static esp_err_t h_bms_get(httpd_req_t *req) {
     o["rssi"] = x.rssi;
     if (x.mid) o["mid"] = x.mid;
     if (!x.svc.empty()) o["svc"] = x.svc;
+    if (!x.md.empty()) o["md"] = x.md;
+    if (!x.sd.empty()) o["sd"] = x.sd;
   }
   JsonArray bl = d["log"].to<JsonArray>();
   for (auto &line : bms_log()) bl.add(line);

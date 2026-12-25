@@ -50,8 +50,18 @@ but could not match to a type. To assign one:
 3. **Add.** If no values arrive, remove the device again and try the next type – the log (see below) shows whether the
    device answers.
 
-Some devices can only be assigned by hand, e.g. [Offgridtec](EN-Battery-Offgridtec), [Wattstunde](EN-Battery-Wattstunde), [KA Solar](EN-Battery-KA-Solar),
-[Berger (ASCII)](EN-Battery-Berger) and Truma Cooler – they have no fixed name.
+Some devices can only be assigned by hand, e.g. [KA Solar](EN-Battery-KA-Solar), [Berger (ASCII)](EN-Battery-Berger)
+and Truma Cooler – they have no fixed name. [Offgridtec](EN-Battery-Offgridtec) and [Wattstunde](EN-Battery-Wattstunde)
+(Topband BMS) are usually detected from their advertising data from 0.2.63 *(beta)*; otherwise assign them by hand too.
+
+### Fingerprint – help improve detection
+
+From 0.2.63 *(beta)* the list also shows the first bytes of the manufacturer data after **Manufacturer**. When you
+assign a device by hand, the panel writes a line **"Fingerabdruck: …"** (fingerprint) to the log (type, name,
+services, manufacturer ID, data, service data, start of the MAC address). If the device works with the chosen type,
+please send us that line in a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) – so the panel can
+detect the device by itself in one of the next versions. The line only contains the start of the MAC address
+(manufacturer part), not the whole address.
 
 Assigning by hand is **only possible in the web interface**, not on the panel.
 
