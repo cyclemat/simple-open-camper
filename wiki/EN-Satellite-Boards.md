@@ -41,6 +41,25 @@ Environment `satellite-relay16`, ESP32-WROOM-32E with 2× 74HC595 –
   LIN bus and no IR – use a second satellite for those. Data goes to the panel via Wi-Fi (MQTT/UDP) or RS485;
   Bluetooth is only used for setup by button.
 
+## Waveshare 8-relay board (ESP32-S3-ETH-8DI-8RO) *(from 0.2.65, beta, untested)*
+
+Online flasher **“Waveshare 8-Relais”**, environment `satellite-relay8` – [on Amazon](https://link.amazon/B01SHrA2S):
+
+- **ESP32-S3** (16 MB flash, 8 MB PSRAM) with **8 relays** (1 changeover each, up to 10 A at 250 V AC or 30 V DC),
+  **8 optocoupler inputs** (DI1–DI8), **isolated RS485**, real-time clock, buzzer and RGB LED in a DIN-rail case.
+  Power **7–36 V** on the screw terminal (fits the 12 V on-board supply directly) or 5 V via USB-C.
+- **Flash via USB-C** in the online flasher – no USB-TTL adapter needed. Updates also via USB-C (“Nur Firmware” keeps
+  the settings).
+- On first start the satellite creates **“Relais 1” to “Relais 8”** as switches and **“Eingang 1” to “Eingang 8”**
+  (GPIO 4–11) as inputs. The relays sit on an I²C chip (TCA9554); in the web interface they appear like pins.
+  Whether an input shows “on” with voltage applied is not verified yet – otherwise tick **“Invert”** for that input.
+- **RS485** (GPIO 17 TX / 18 RX) is on the board – use it to connect the satellite to the panel by cable (the
+  satellites' RS485 link). The 120 Ω termination is set by jumper.
+- Not used: **Ethernet** (W5500) – data goes to the panel via Wi-Fi (MQTT/UDP) or RS485. Clock and SD slot stay
+  unused as well.
+- All features of a normal S3 satellite are included (Bluetooth sensors, batteries, more sensors …).
+- ⚠️ Have **230 V on the relays connected by a qualified electrician** only.
+
 ## 4-channel MOSFET board *(Beta, untested)*
 
 diymore „DC 5-60V 4 Way MOS Switch Module“, ESP32-WROOM-32E –

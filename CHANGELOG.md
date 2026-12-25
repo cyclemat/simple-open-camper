@@ -5,6 +5,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.65 – in Arbeit
 
+**Neu**
+- **Waveshare 8-Relais-Platine als Satellit** *(Beta, ungetestet)*: ESP32-S3-ETH-8DI-8RO mit 8 Relais (am
+  I²C-Baustein TCA9554), 8 Eingängen mit Optokoppler und RS485. Eigene Firmware im Online-Flasher („Waveshare
+  8-Relais“, Umgebung `satellite-relay8`); Relais und Eingänge werden beim ersten Start angelegt. Wiki: Satelliten →
+  Chips und Platinen.
+
 **Verbessert**
 - **Waveshare 4.3B: genauere Startmessung** (Issue #16): Der Befehl `boot` zeigt beim 4.3B den Startbild-Schritt in
   Teilen (Schalter, SD-Karte, Bild, erstes Zeichnen), um den fehlenden internen Speicher zu finden. Nur beim 4.3B,

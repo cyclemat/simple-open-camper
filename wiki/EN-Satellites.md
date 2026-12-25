@@ -11,7 +11,7 @@ one antenna there) and bridges distances Bluetooth alone cannot cover.
 
 | Page | Content |
 |---|---|
-| [Chips and boards](EN-Satellite-Boards) | supported ESP32, ESP32-C3 with OLED, 16-channel relay board, 4-channel MOSFET board |
+| [Chips and boards](EN-Satellite-Boards) | supported ESP32, ESP32-C3 with OLED, 16-channel relay board, Waveshare 8-relay board, 4-channel MOSFET board |
 | [Setup](EN-Satellite-Setup) | flashing, connecting to the panel with the button, the satellite's own Wi-Fi |
 | [Wiring (with pictures)](EN-Satellite-Wiring) | DS18B20, tank probes, relays, buttons, analog, MPU-6050 |
 | [Tank probes](EN-Satellite-Tank-Probes) | stainless steel rods, resistor ladder, protection against corrosion, contactless XKC-Y25 sensors |
@@ -32,7 +32,7 @@ one antenna there) and bridges distances Bluetooth alone cannot cover.
 | 🌡️ DS18B20 | up to 8 sensors on one GPIO | 1-Wire, search sensors with a button, offset per sensor |
 | 📈 Analog | up to 4 inputs (ADC1, see [chips](EN-Satellite-Boards)) | two points to convert mV into the value |
 | 📐 MPU-6050 (GY-521) – [spirit level](EN-Spirit-Level) | tilt, lengthwise and crosswise | zero point via button, [smoothing](EN-Satellite-Tilt) |
-| 🔌 Switches | up to 8 outputs (relays), 16 with the relay board (`satellite-relay16`, 2× 74HC595) | active low selectable, state after boot: off / on / last |
+| 🔌 Switches | up to 8 outputs (relays), 16 with the relay board (`satellite-relay16`, 2× 74HC595), 8 with the Waveshare 8-relay board (`satellite-relay8`) | active low selectable, state after boot: off / on / last |
 | 🌈 Dimmers and colour lights *(Beta)* | selectable per switch: dimmer (1 channel), warm/cold white (2), RGB (3), RGBW (4) | PWM outputs for MOSFET/LED drivers; on the panel a light window with colour wheel or colour temperature, in Home Assistant as a light with brightness (relays stay switches) |
 | 🔘 Inputs | up to 8 contacts or buttons | pull-up and invert selectable |
 

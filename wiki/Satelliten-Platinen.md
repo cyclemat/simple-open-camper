@@ -42,6 +42,25 @@ Umgebung `satellite-relay16`, ESP32-WROOM-32E mit 2× 74HC595 –
   Heizung am LIN-Bus und kein IR – dafür einen zweiten Satelliten nehmen. Ans Panel geht es über WLAN (MQTT/UDP)
   oder RS485, Bluetooth nur zum Einrichten per Knopf.
 
+## Waveshare 8-Relais-Platine (ESP32-S3-ETH-8DI-8RO) *(ab 0.2.65, Beta, ungetestet)*
+
+Online-Flasher **„Waveshare 8-Relais“**, Umgebung `satellite-relay8` – [bei Amazon](https://link.amazon/B01SHrA2S):
+
+- **ESP32-S3** (16 MB Flash, 8 MB PSRAM) mit **8 Relais** (je 1 Wechsler, bis 10 A bei 250 V AC bzw. 30 V DC),
+  **8 Eingängen mit Optokoppler** (DI1–DI8), **isoliertem RS485**, Uhr (RTC), Summer und RGB-LED im
+  Hutschienengehäuse. Versorgung **7–36 V** an der Schraubklemme (passt direkt ans 12-V-Bordnetz) oder 5 V über USB-C.
+- **Flashen über USB-C** im Online-Flasher – kein USB-TTL-Wandler nötig. Updates ebenfalls über USB-C („Nur Firmware“
+  behält die Einstellungen).
+- Beim ersten Start legt der Satellit **„Relais 1“ bis „Relais 8“** als Schalter und **„Eingang 1“ bis „Eingang 8“**
+  (GPIO 4–11) an. Die Relais hängen an einem I²C-Baustein (TCA9554), in der Weboberfläche erscheinen sie wie Pins.
+  Ob ein Eingang mit anliegender Spannung „an“ zeigt, ist noch nicht geprüft – sonst beim Eingang **„Umkehren“** setzen.
+- **RS485** (GPIO 17 TX / 18 RX) ist auf der Platine – damit lässt sich der Satellit per Kabel ans Panel hängen
+  (RS485-Weg der Satelliten). Den 120-Ω-Abschluss gibt es per Steckbrücke.
+- Nicht genutzt: **Ethernet** (W5500) – ans Panel geht es über WLAN (MQTT/UDP) oder RS485. Die Uhr und die SD-Fassung
+  bleiben ebenfalls frei.
+- Alle Funktionen eines normalen S3-Satelliten sind dabei (Bluetooth-Sensoren, Akkus, Zusatzsensoren …).
+- ⚠️ **230 V an den Relais nur durch eine Elektrofachkraft** anschließen lassen.
+
 ## 4-Kanal-MOSFET-Platine *(Beta, ungetestet)*
 
 diymore „DC 5-60V 4 Way MOS Switch Module“, ESP32-WROOM-32E –

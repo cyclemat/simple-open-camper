@@ -119,6 +119,7 @@ ENVS = [
     ('esp32-s3', 'satellite', 'satellit-esp32-s3'),
     ('esp32-c6', 'satellite', 'satellit-esp32-c6'),
     ('esp32-relay16', 'satellite', 'satellit-relay16'),
+    ('esp32-s3-relay8', 'satellite', 'satellit-relay8-ws'),
     ('esp32-cyd', 'satellite', 'satellit-cyd'),
     ('esp32-cyd-remote', 'satellite', 'zusatzdisplay-cyd'),
     # Alternativ-Firmware fuer CYDs mit ST7789-Display (Bild ungedreht)
@@ -271,7 +272,8 @@ def main():
     f = os.path.join(ROOT, 'shunt', '.pio', 'build', 'shunt-c3', 'partitions.bin')
     if os.path.exists(f) and (not ONLY or 'shunt-c3' in ONLY or 'esp32-relay16' in ONLY):
         shutil.copyfile(f, os.path.join(new, 'ota', 'sat-upd-partitionen.bin'))
-    sat_users = ('esp32', 'esp32-c3', 'esp32-c3-oled', 'esp32-c6', 'esp32-s3', 'esp32-cyd', 'esp32-cyd-st7789')
+    sat_users = ('esp32', 'esp32-c3', 'esp32-c3-oled', 'esp32-c6', 'esp32-s3', 'esp32-s3-relay8', 'esp32-cyd',
+                 'esp32-cyd-st7789')
     f = os.path.join(ROOT, 'satellite', '.pio', 'build', 'esp32', 'partitions.bin')
     if os.path.exists(f) and (not ONLY or any(e in sat_users for e in ONLY)):
         shutil.copyfile(f, os.path.join(new, 'ota', 'sat-partitionen.bin'))

@@ -30,6 +30,11 @@ struct PinInfo {
 // z. B. LCTech/"ESP32 Relay X16": 16 Relais an zwei 74HC595. Die Relais erscheinen als eigene "Pins"
 // SR_PIN_BASE + Bit (im Web-IF "Relais 1" ...), damit Schalter sie wie GPIOs belegen.
 // Schalter: -DSAT_SR595_BITS=16 -DSAT_SR595_DATA=14 -DSAT_SR595_CLK=13 -DSAT_SR595_LATCH=12 -DSAT_SR595_OE=5
+// Gleicher Weg fuer Relais an einem I2C-Expander TCA9554 (Waveshare ESP32-S3-ETH-8DI-8RO): -DSAT_SR595_BITS=8
+// -DSAT_TCA9554_ADDR=0x20 -DSAT_TCA9554_SDA=42 -DSAT_TCA9554_SCL=41 – Bit 0 = EXIO1 = Relais 1, eigener Bus Wire1.
+#ifndef SAT_TCA9554_ADDR
+#define SAT_TCA9554_ADDR 0
+#endif
 #ifndef SAT_SR595_BITS
 #define SAT_SR595_BITS 0
 #endif
@@ -38,6 +43,25 @@ struct PinInfo {
 static bool is_sr(int pin) { return SAT_SR595_BITS && pin >= SR_PIN_BASE && pin < SR_PIN_BASE + SAT_SR595_BITS; }
 #if SAT_SR595_BITS
 static uint32_t s_sr = 0;   // Zustand aller Ausgaenge des Schieberegisters
+#if SAT_TCA9554_ADDR
+#include <Wire.h>
+static bool tca_write(uint8_t reg, uint8_t val) {
+  Wire1.beginTransmission(SAT_TCA9554_ADDR);
+  Wire1.write(reg);
+  Wire1.write(val);
+  return Wire1.endTransmission() == 0;
+}
+static void sr_push() {
+  if (!tca_write(0x01, (uint8_t)s_sr)) log_w("Relais: TCA9554 antwortet nicht (0x%02X)", SAT_TCA9554_ADDR);
+}
+static void sr_begin() {
+  Wire1.begin(SAT_TCA9554_SDA, SAT_TCA9554_SCL, 100000);
+  s_sr = 0;
+  // Zuerst das Ausgangsregister auf aus, dann erst die Pins zu Ausgaengen machen (kein Relais-Klacken beim Start)
+  bool ok = tca_write(0x01, 0x00) && tca_write(0x03, 0x00);
+  log_i("Relais: TCA9554 (0x%02X) %s", SAT_TCA9554_ADDR, ok ? "gefunden" : "NICHT gefunden");
+}
+#else
 static void sr_push() {
   digitalWrite(SAT_SR595_LATCH, LOW);
   for (int b = SAT_SR595_BITS - 1; b >= 0; b--) {   // zuerst das hoechste Bit: Bit 0 landet am ersten Register, Q0
@@ -58,6 +82,7 @@ static void sr_begin() {
   sr_push();
   digitalWrite(SAT_SR595_OE, LOW);    // OE ist aktiv Low
 }
+#endif
 static const char *const SR_NAMES[] = {"Relais 1", "Relais 2", "Relais 3", "Relais 4", "Relais 5", "Relais 6",
                                        "Relais 7", "Relais 8", "Relais 9", "Relais 10", "Relais 11", "Relais 12",
                                        "Relais 13", "Relais 14", "Relais 15", "Relais 16"};
@@ -99,6 +124,24 @@ static const PinInfo PINS[] = {
     {10, true, false, true, nullptr},
     {20, true, false, true, "UART0 RX (Log läuft über USB, daher frei)"},
     {21, true, false, true, "UART0 TX (Log läuft über USB, daher frei)"},
+};
+#elif SAT_BOARD_WS8RO
+// Waveshare ESP32-S3-ETH-8DI-8RO: 8 Relais am TCA9554 (I2C 41/42, als "Relais 1..8"), 8 Eingaenge mit Optokoppler
+// (GPIO 4–11), RS485 isoliert (17/18), W5500-Ethernet (12–16), RTC (40–42), SD (45, 47, 48) – nicht frei.
+static const char *CHIP_NAME = "ESP32-S3 (Waveshare 8DI-8RO)";
+static const PinInfo PINS[] = {
+    {4, false, false, true, "DI1 (Optokoppler)"},
+    {5, false, false, true, "DI2 (Optokoppler)"},
+    {6, false, false, true, "DI3 (Optokoppler)"},
+    {7, false, false, true, "DI4 (Optokoppler)"},
+    {8, false, false, true, "DI5 (Optokoppler)"},
+    {9, false, false, true, "DI6 (Optokoppler)"},
+    {10, false, false, true, "DI7 (Optokoppler)"},
+    {11, false, false, true, "DI8 (Optokoppler)"},
+    {17, true, false, true, "RS485 TX (isoliert, auf der Platine)"},
+    {18, true, false, true, "RS485 RX (isoliert, auf der Platine)"},
+    {38, true, false, true, "RGB-LED (WS2812) auf der Platine"},
+    {46, true, false, true, "Summer auf der Platine – Startpin"},
 };
 #elif SAT_BOARD_FN28
 // Freenove FNK0104B (ESP32-S3, 2,8" Touch): Display (10–13, 45, 46), Touch/Audio-I2C (15–18), Audio (1, 4–8),
@@ -218,8 +261,10 @@ static const PinInfo *pin_info(int pin) {
     sr = {(uint8_t)pin, true, false, false, SR_NAMES[pin - SR_PIN_BASE]};
     return &sr;
   }
+#if !SAT_TCA9554_ADDR
   // Steuerleitungen des Schieberegisters sind fest belegt
   if (pin == SAT_SR595_DATA || pin == SAT_SR595_CLK || pin == SAT_SR595_LATCH || pin == SAT_SR595_OE) return nullptr;
+#endif
 #endif
   for (auto &p : PINS)
     if (p.pin == pin) return &p;
@@ -1113,6 +1158,14 @@ void sat_io_begin() {
       s_cfg.sw[i].pin = SR_PIN_BASE + i;
       s_cfg.sw[i].name = SR_NAMES[i];
     }
+#if SAT_BOARD_WS8RO
+    // ... und die 8 Eingaenge DI1..DI8 (GPIO 4–11). Ob ein anliegendes Signal "an" oder "aus" liest, ist an echter
+    // Hardware noch nicht geprueft – sonst in der Weboberflaeche "Umkehren" setzen.
+    for (int i = 0; i < SAT_IO_INPUTS && i < 8; i++) {
+      s_cfg.in[i].pin = 4 + i;
+      s_cfg.in[i].name = String("Eingang ") + String(i + 1);
+    }
+#endif
   }
 #endif
   if (!s.isEmpty()) {

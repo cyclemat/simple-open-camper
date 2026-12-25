@@ -11,7 +11,7 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 
 | Seite | Inhalt |
 |---|---|
-| [Chips und Platinen](Satelliten-Platinen) | unterstützte ESP32, ESP32-C3 mit OLED, 16-fach-Relaisplatine, 4-Kanal-MOSFET-Platine |
+| [Chips und Platinen](Satelliten-Platinen) | unterstützte ESP32, ESP32-C3 mit OLED, 16-fach-Relaisplatine, Waveshare 8-Relais-Platine, 4-Kanal-MOSFET-Platine |
 | [Einrichten](Satelliten-Einrichten) | Firmware aufspielen, per Knopf mit dem Panel verbinden, eigenes WLAN des Satelliten |
 | [Anschließen (mit Bildern)](Satelliten-Anschliessen) | DS18B20, Tanksonden, Relais, Taster, Analog, MPU-6050 |
 | [Tanksonden](Satelliten-Tanksonden) | Edelstahl-Stangen, Widerstandsleiter, Schutz gegen Korrosion, kontaktlose Sensoren XKC-Y25 |
@@ -32,7 +32,7 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 | 🌡️ DS18B20 | bis 8 Fühler an einem GPIO | 1-Wire, Fühler per Knopf suchen, Korrektur je Fühler |
 | 📈 Analog | bis 4 Eingänge (ADC1, siehe [Chips](Satelliten-Platinen)) | zwei Punkte zum Umrechnen von mV in den Wert |
 | 📐 MPU-6050 (GY-521) – [Wasserwaage](Wasserwaage) | Neigung längs und quer | Nullpunkt per Knopf, [Beruhigung](Satelliten-Neigung) |
-| 🔌 Schalter | bis 8 Ausgänge (Relais), 16 mit der Relaisplatine (`satellite-relay16`, 2× 74HC595) | aktiv Low wählbar, Zustand nach dem Start: aus / an / wie zuletzt |
+| 🔌 Schalter | bis 8 Ausgänge (Relais), 16 mit der Relaisplatine (`satellite-relay16`, 2× 74HC595), 8 mit der Waveshare 8-Relais-Platine (`satellite-relay8`) | aktiv Low wählbar, Zustand nach dem Start: aus / an / wie zuletzt |
 | 🌈 Dimmer und Farblicht *(Beta)* | je Schalter wählbar: Dimmer (1 Kanal), Warm-/Kaltweiß (2), RGB (3), RGBW (4) | PWM-Ausgänge für MOSFET/LED-Treiber; am Panel Lampenfenster mit Farbrad bzw. Farbtemperatur, in Home Assistant als Licht mit Helligkeit (Relais bleiben Schalter) |
 | 🔘 Eingänge | bis 8 Kontakte oder Taster | Pull-up und Umkehren wählbar |
 
