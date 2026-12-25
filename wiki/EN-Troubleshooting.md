@@ -70,6 +70,13 @@ python3 tools/eagle_pins.py <schematic.sch>  # pin assignment from an Eagle sche
 **1. Switch on the debug log** (see above), reproduce the problem and download the log in the browser. It also shows
 why the panel restarted last time.
 
+**Panel info tiles** *(from 0.2.63, beta)*: while the debug log is on, the panel offers its own values under the device
+**"Panel-Info"** for tiles and rules: **uptime** (h), **free memory (internal)**, **largest free block (internal)**,
+**lowest free since start (internal)**, **PSRAM free** (KB), **Wi-Fi signal** (dBm) and **last restart unexpected** (on
+after a crash, watchdog or brownout; the reason is shown in the sub line). That shows the stability right on the
+display. With the debug log off the tiles have no values (faded). The module costs no extra memory – it only reads the
+values when a tile shows them.
+
 **2. Serial console:** connect the panel to the PC with the USB cable you use for flashing and open a terminal at
 **115200 baud** – e.g. the serial monitor of PlatformIO or the Arduino IDE, PuTTY or any other terminal program. Type a
 command and press Enter. Opening the port may restart the panel; that is normal. The console shows all firmware

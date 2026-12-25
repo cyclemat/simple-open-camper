@@ -50,6 +50,13 @@ python3 tools/eagle_pins.py <schaltplan.sch>  # Pinbelegung aus einem Eagle-Scha
 **1. Debug-Log einschalten** (siehe oben), den Fehler nachstellen und das Log im Browser herunterladen. Es zeigt auch,
 warum das Panel zuletzt neu gestartet ist.
 
+**Panel-Info-Kacheln** *(ab 0.2.63, Beta)*: Solange das Debug-Log an ist, liefert das Panel unter dem Gerät
+**„Panel-Info“** eigene Werte für Kacheln und Regeln: **Laufzeit** (h), **Speicher frei (intern)**, **größter freier
+Block (intern)**, **Tiefstwert frei seit Start (intern)**, **PSRAM frei** (KB), **WLAN-Signal** (dBm) und **Letzter
+Neustart unerwartet** (an bei Absturz, Watchdog oder Spannungseinbruch; der Grund steht in der Unterzeile). So siehst
+du die Stabilität direkt auf dem Display. Ist das Debug-Log aus, haben die Kacheln keine Werte (blass). Das Modul kostet
+keinen zusätzlichen Speicher – es liest die Werte erst, wenn eine Kachel sie anzeigt.
+
 **2. Serielle Konsole:** Panel mit dem USB-Kabel, über das auch geflasht wird, an den PC anschließen und ein Terminal mit
 **115200 Baud** öffnen – z. B. den Serial Monitor von PlatformIO oder der Arduino IDE, PuTTY oder ein anderes
 Terminalprogramm. Befehl eintippen, Enter drücken. Beim Öffnen des Ports kann das Panel neu starten, das ist normal.

@@ -54,6 +54,7 @@
 #include "seelevel.h"
 #include "blesens.h"
 #include "starlink.h"
+#include "panel_info.h"
 #include "gps.h"
 #include "alarm.h"
 #include "weather.h"
@@ -325,6 +326,7 @@ void setup() {
   lippert_begin();     // Lippert OneControl (WLAN-Gateway) – ab Werk aus
   seelevel_begin();    // Garnet SeeLevel (Bluetooth-Werbung) – ab Werk aus
   starlink_begin();    // Starlink lokal (gRPC) – ab Werk aus
+  panel_info_begin();  // Panel-Info (Laufzeit, Speicher, Neustart-Grund) – Werte nur mit Debug-Log
   cc1101_begin();      // Funkmodul CC1101 (Grundlage, Beta) – ab Werk aus
   modem_begin();       // Mobilfunk-Modem (LTE, Beta) – ab Werk aus
   mesh_begin();        // Meshtastic-Funkgeraet (Beta) – ab Werk aus

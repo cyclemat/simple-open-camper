@@ -3,6 +3,15 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.63 – in Arbeit
+
+**Neu**
+- **Panel-Info-Kacheln** *(Beta, Issue #32)*: Solange das Debug-Log an ist, gibt es unter „Panel-Info“ Werte für
+  Kacheln und Regeln: Laufzeit, freier interner Speicher, größter freier Block, Tiefstwert seit dem Start, freies PSRAM,
+  WLAN-Signal und „Letzter Neustart unerwartet“ (Absturz, Watchdog, Spannungseinbruch; Grund in der Unterzeile). Ohne
+  Debug-Log keine Werte. Kein Task, kein Puffer – die Werte werden erst beim Anzeigen gelesen. Im Build abschaltbar
+  (`WITH_PANEL_INFO`).
+
 ## 0.2.62 – 2026-12-25
 
 **Neu**
