@@ -42,7 +42,7 @@ Nachrichten, kein Code; die Umsetzung im Panel ist eigenständig.
 | `087` | 6 | Heizung: 0 = von Hand, sonst Zeitprogramm |
 | `0D8` | – | Al-Ko ATC (Zustand) |
 
-Das Panel wertet `032`, `033`, `04E` (241), `05A`, `05B`, `083`, `084` und `085` aus.
+Das Panel wertet `032`, `033`, `04E` (241), `05A`, `05B`, `083`, `084` und `085` aus (EC480 siehe unten).
 
 ## Lichter schalten (gesendet, nur wenn erlaubt)
 
@@ -59,6 +59,30 @@ Kennung `00B`, 8 Byte: `Befehl, 150, Dimmer 1 %, Dimmer 2 %, 4, Heizung Soll, Wa
 - Jeder Befehl trägt Heizungs-Sollwert und Warmwasser-Stufe mit. Das Panel setzt dort die zuletzt gemeldeten Werte
   aus `05B` ein und sendet gar nicht, solange `033` und `05B` nicht frisch (jünger als 30 s) sind.
 - Byte 7 (Dauer der Hand-Einstellung in Stunden) hat keine bekannte Rückmeldung; das Panel sendet 1.
+
+## Ältere Anlage EC480 (Mitschnitt eines Nutzers, 2026-12-25)
+
+Am EC480 kommen `032`, `05A`, `083`, `082`, `0D2` – **nie** `033` oder `05B`. Das Bedienteil schaltet auf `00A`:
+
+`Befehl, 0xC1, 0, 0, 0, 0, 0, 0`
+
+| Befehl | Wirkung im Mitschnitt |
+|---|---|
+| 5 / 6 | Innenlicht / Vorzeltlicht umschalten (`032` Byte 2 / 3) |
+| 2 | Batterie-Wahl umschalten (`032` Byte 1: 0 Aufbau, 1 Fahrzeug) |
+| 7 | schaltet `032` Byte 4 um – Bedeutung offen (Tankheizung? indirektes Licht?) |
+| 8 | keine sichtbare Änderung (beim EC6xx Eingangslicht) |
+
+- Nach dem ersten Tastendruck sendet das Netzteil einmal `0AC` und `0AD` mit Text (ASCII, vermutlich Kennung/Stand).
+- `082`: Bytes 0–1 und 2–3 Little Endian (um 970–994 bzw. 988–993), Byte 4 = 2, Byte 5 schwankt (48–75), Bytes 6–7
+  `02 00` bzw. `01 FF`. Vermutlich Spannungen/Strom – Umrechnung offen (Vergleichswerte vom Bedienteil fehlen).
+- `083`: Bytes 2–3 um 520–536, 4–5 um 891–926, Byte 6 = 0xAD, Byte 7 wechselt mit der Batterie-Wahl. Passt **nicht** zur
+  Kelvin-Umrechnung der EC6xx. Die Innentemperatur misst das EC480-Bedienteil selbst, die Außentemperatur kommt vom
+  EC500 über den Bus (Angabe des Nutzers).
+- `0D2`: immer `01 02 00 00 00 00 00 00`.
+
+Das Panel erkennt das EC480 nach 5 s Mitlesen (`032` da, `033`/`05B` nie, `082` oder `0D2` da) und sendet dann
+Befehl 5, 6 und 2 im obigen Format auf `00A`.
 
 ## Bewusst weggelassen
 

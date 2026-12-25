@@ -3607,6 +3607,7 @@
     {"Aufbaubatterie Strom", "Batterie cellule courant"},  // swiftcan.cpp
     {"Landstrom Strom", "Courant de quai (A)"},  // swiftcan.cpp
     {"Luftfeuchte innen", "Humidité intérieure"},  // swiftcan.cpp
+    {"Fahrzeugbatterie gewählt", "Batterie du véhicule sélectionnée"},  // swiftcan.cpp (EC480)
     {"Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).", "La commutation n'est pas autorisée (Réglages > Bus CAN)."},  // swiftcan.cpp
     {"Noch kein Zustand vom Bus – Befehl nicht gesendet.", "Pas encore d'état du bus – commande non envoyée."},  // swiftcan.cpp
     {"Kein Wert", "Pas de valeur"},  // masterbus.cpp

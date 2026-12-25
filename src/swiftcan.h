@@ -45,7 +45,7 @@ void swiftcan_set_cfg(const SwiftCfg &c);
 int swiftcan_count();   // Zahl der Nachrichtenarten, die gerade empfangen werden
 void swiftcan_debug();  // serieller Befehl "swift"
 // Serieller Befehl "swift ...": Stand, Mitschnitt ("swift mit [alle] [s]", alle Kennungen auf die Konsole, endet von
-// selbst), "swift stop", "swift schalte <1-5>". a = Text nach "swift".
+// selbst), "swift stop", "swift schalte <1-6>". a = Text nach "swift".
 void swiftcan_cmd(const char *a);
 void swiftcan_loop();   // Mitschnitt ausgeben (aus der Hauptschleife; tut nichts, solange keiner laeuft)
 std::vector<std::string> swiftcan_raw();   // Rohdaten je Nachrichtenart als Textzeilen (Weboberflaeche)
@@ -56,7 +56,7 @@ std::vector<SatPoint> swiftcan_page_points();
 // generischen Satelliten-Schaltweg (sat_io_switch) zurueck auf den CAN-Bus.
 void swiftcan_sat_points(std::vector<SatPoint> &out, uint32_t nonce);
 uint32_t swiftcan_sat_version();
-// idx ohne Versatz (1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4/5 Dimmer); val wie sat_io_switch:
+// idx ohne Versatz (1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4/5 Dimmer, 6 Batterie-Wahl EC480); val wie sat_io_switch:
 // 0 aus, 1 an, 2 umschalten, >=SAT_VAL_BRI0 Helligkeit. false = nicht erlaubt/kein Zustand/CAN sendet nicht.
 bool swiftcan_sat_switch(uint8_t idx, uint8_t val);
 #endif

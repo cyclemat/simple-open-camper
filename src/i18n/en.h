@@ -3652,6 +3652,7 @@
     {"Aufbaubatterie Strom", "Leisure battery current"},  // swiftcan.cpp
     {"Landstrom Strom", "Shore power current"},  // swiftcan.cpp
     {"Luftfeuchte innen", "Inside humidity"},  // swiftcan.cpp
+    {"Fahrzeugbatterie gewählt", "Vehicle battery selected"},  // swiftcan.cpp (EC480)
     {"Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).", "Switching is not allowed (Settings > CAN bus)."},  // swiftcan.cpp
     {"Noch kein Zustand vom Bus – Befehl nicht gesendet.", "No state from the bus yet – command not sent."},  // swiftcan.cpp
     {"Kein Wert", "No value"},  // masterbus.cpp

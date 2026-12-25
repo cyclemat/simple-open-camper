@@ -80,6 +80,15 @@ sendet es Lichtbefehle. Zwei Dinge dazu:
 
 Die **Heizung** lässt sich in dieser Fassung nicht stellen.
 
+### Ältere Anlage EC480 (ab 0.2.64, Beta)
+
+Das **Sargent EC480** spricht anders als die EC6xx-Anlagen: Es meldet weder Dimmer (`033`) noch Heizung (`05B`), und
+sein Bedienteil schaltet auf der Kennung `00A`. S.O.C. erkennt das nach etwa 5 Sekunden Mitlesen von selbst und
+sendet dann wie das Original-Bedienteil auf `00A`. Am EC480 schaltbar: **Innenlicht**, **Vorzeltlicht** und die
+**Batterie-Wahl** (Schalter „Fahrzeugbatterie gewählt“: an = Fahrzeugbatterie, aus = Aufbaubatterie – wie die Taste am
+Bedienteil). Dimmer gibt es dort nicht. Temperaturen und Spannungen des EC480 rechnet S.O.C. noch nicht um – dafür
+fehlen Vergleichswerte vom Bedienteil.
+
 ## Fehlersuche
 
 - Nichts kommt an: CAN-H/CAN-L vertauscht, Bitrate (125 kbit/s), Pins. Serieller Befehl `can` zeigt den Bus.
@@ -88,13 +97,15 @@ Die **Heizung** lässt sich in dieser Fassung nicht stellen.
   letzten Schaltversuch (gesendet oder warum nicht) und die Zähler des CAN-Busses.
 - **Mitschnitt über USB** (Panel und Satellit, ab 0.2.60): Gerät per USB an den PC, serielle Konsole mit 115200 Baud
   öffnen (z. B. Arduino Serial Monitor, PuTTY) und **`swift mit`** eingeben. 60 Sekunden lang erscheint jede Nachricht
-  auf dem Bus – Befehle (`00B`) jedes Mal, alles andere nur bei Änderung. `swift mit alle 120` zeigt jede Nachricht
+  auf dem Bus – Befehle (`00B`, am EC480 `00A`) jedes Mal, alles andere nur bei Änderung. `swift mit alle 120` zeigt jede Nachricht
   120 Sekunden lang, `swift stop` beendet vorher. Am Ende steht eine Liste aller Kennungen auf dem Bus.
   So findet man heraus, was das Bedienteil beim Schalten wirklich sendet: Mitschnitt starten, am Bedienteil das
   Innenlicht ein- und ausschalten, Ausgabe kopieren und mitschicken. **`swift schalte 1`** (1 Innenlicht, 2 Vorzelt,
-  3 Eingang, 4/5 Dimmer) schaltet von der Konsole aus und zeigt sofort, ob gesendet wurde.
-- Schalten reagiert nicht: Der Befehl wird nur gesendet, wenn „Lichter schalten“ erlaubt ist und `033` und `05B` in
-  den letzten 30 Sekunden kamen – `swift` zeigt den Grund. Beim SN65HVD230 muss Pin 8 (Rs) auf GND liegen, sonst hört
+  3 Eingang, 4/5 Dimmer, 6 Batterie-Wahl am EC480) schaltet von der Konsole aus und zeigt sofort, ob gesendet wurde.
+- Schalten reagiert nicht: Der Befehl wird nur gesendet, wenn „Lichter schalten“ erlaubt ist – **am Satelliten in
+  dessen Weboberfläche**, nicht am Panel – und (nur EC6xx) `033` und `05B` in den letzten 30 Sekunden kamen. `swift`
+  zeigt den Grund und, ob S.O.C. die Anlage als EC480 oder EC6xx erkannt hat; ab 0.2.64 steht der Grund auch im
+  Debug-Log des Satelliten. Beim SN65HVD230 muss Pin 8 (Rs) auf GND liegen, sonst hört
   er nur mit.
 - Ein Wert fehlt (z. B. Außentemperatur): Die Temperaturen kommen in `083` (außen Bytes 3–4, innen 5–6, gezählt ab 1,
   ×0,1 Kelvin). Steht dort `00 00`, meldet der Wohnwagen keinen Fühler – dann blendet S.O.C. den Wert aus.

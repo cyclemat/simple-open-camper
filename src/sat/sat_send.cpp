@@ -797,8 +797,12 @@ static bool cmd_handle(const uint8_t *md, size_t len) {
           s_own_mac.c_str());
     return false;
   }
-  if (!sat_io_switch_nonce(idx, val, nonce)) {   // alt oder schon ausgefuehrt
-    log_i("Schaltbefehl Schalter %u: Nonce %08lx veraltet oder schon ausgefuehrt", idx, (unsigned long)nonce);
+  if (!sat_io_switch_nonce(idx, val, nonce)) {
+    if (nonce == sat_io_nonce())   // Nonce passte, aber das Ziel hat nicht geschaltet (Grund steht davor im Log)
+      log_w("Schaltbefehl Schalter %u: nicht geschaltet (nicht erlaubt, Zustand unbekannt oder kein solcher Schalter)",
+            idx);
+    else
+      log_i("Schaltbefehl Schalter %u: Nonce %08lx veraltet oder schon ausgefuehrt", idx, (unsigned long)nonce);
     return false;
   }
   s_cmd_ok++;

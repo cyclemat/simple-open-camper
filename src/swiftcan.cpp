@@ -16,6 +16,10 @@
 //        Befehl 1 Dimmerwerte setzen, 5 Innenlicht, 6 Vorzeltlicht, 8 Eingangslicht, 9 Dimmer 1, 10 Dimmer 2
 //        (5–10 schalten um). Byte 5/6 tragen den zuletzt gemeldeten Heizungszustand – so stellt ein Lichtbefehl
 //        die Heizung nicht um. Byte 7 hat keine bekannte Rueckmeldung; das Panel sendet 1.
+//   EC480 (aeltere Anlage, Mitschnitt eines Nutzers 2026-12-25): kein 033/05B, dafuer 082/0D2. Das Bedienteil sendet
+//        auf 00A: 0 Befehl, 1 = 0xC1, Rest 0 (Befehl 5 Innenlicht, 6 Vorzeltlicht, 2 Batterie-Wahl, 7 schaltet 032 Byte 4
+//        – Bedeutung offen, 8 ohne sichtbare Wirkung). 0AC/0AD: Text (Kennung des Netzteils). 082/083: Werte, Umrechnung
+//        noch offen (083 passt nicht zur Kelvin-Umrechnung der EC6xx).
 #include "app_config.h"
 #include "swiftcan.h"
 #if WITH_SWIFTCAN
@@ -44,8 +48,8 @@ namespace {
 
 const uint32_t LOST_MS = 30000;
 // Nachrichtenarten (Index in s_ms)
-enum : uint8_t { F032, F033, F04E, F05A, F05B, F083, F084, F085, F_N };
-const uint16_t F_ID[F_N] = {0x032, 0x033, 0x04E, 0x05A, 0x05B, 0x083, 0x084, 0x085};
+enum : uint8_t { F032, F033, F04E, F05A, F05B, F083, F084, F085, F082, F0D2, F_N };
+const uint16_t F_ID[F_N] = {0x032, 0x033, 0x04E, 0x05A, 0x05B, 0x083, 0x084, 0x085, 0x082, 0x0D2};
 
 std::recursive_mutex s_mtx;
 struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
@@ -60,6 +64,7 @@ int s_sub = 0;
 uint8_t s_d[F_N][8];      // letzte Nutzdaten je Nachrichtenart
 uint32_t s_ms[F_N];       // Empfangszeit, 0 = noch nie
 float s_pv_v = NAN;       // Solarmodul-Spannung (04E, Unterart 241)
+uint32_t s_t0 = 0;        // Beginn des Mitlesens (Erkennung EC480 erst nach 5 s)
 
 void on_frame(const CanFrame &f) {
   if (f.ext || f.rtr || f.len < 2) return;
@@ -88,6 +93,12 @@ void on_frame(const CanFrame &f) {
 }
 
 bool fresh(int k) { return s_ms[k] && millis() - s_ms[k] < LOST_MS; }
+
+// Aeltere Anlage (EC480): sendet nie 033/05B, dafuer 082/0D2. Befehle dann auf 00A statt 00B. Erst nach 5 s Mitlesen
+// entscheiden, damit eine EC6xx-Anlage beim Start nicht kurz als EC480 gilt.
+bool ec480() {
+  return s_t0 && millis() - s_t0 > 5000 && s_ms[F032] && !s_ms[F033] && !s_ms[F05B] && (s_ms[F082] || s_ms[F0D2]);
+}
 
 // ---- Mitschnitt fuer den seriellen Befehl "swift mit" (Diagnose nur auf Anfrage) ----
 // Eigenes Abo auf ALLE Kennungen; Warteschlange und Tabelle gibt es nur, solange der Mitschnitt laeuft.
@@ -127,6 +138,11 @@ void note_tx(const char *fmt, ...) {
 const char *id_name(uint32_t id) {
   switch (id) {
     case 0x00B: return "Befehl (Bedienteil oder wir)";
+    case 0x00A: return "Befehl EC480 (Bedienteil oder wir)";
+    case 0x082: return "EC480 Werte (Umrechnung offen)";
+    case 0x0D2: return "EC480 (unklar)";
+    case 0x0AC:
+    case 0x0AD: return "Kennung Netzteil (Text)";
     case 0x032: return "Pumpe/Licht/Versorgung";
     case 0x033: return "Dimmer/Solar";
     case 0x04E: return "Solarregler";
@@ -180,6 +196,8 @@ std::vector<SatPoint> sw_points() {
     flag(F032, 4, "Versorgung an", d[7] > 0);
     add(F032, SP_SWITCH, 1, "Innenlicht", SC_BINARY, "", d[2] > 0, d[2] > 0);
     add(F032, SP_SWITCH, 2, "Vorzeltlicht", SC_BINARY, "", d[3] > 0, d[3] > 0);
+    // Batterie-Wahl wie am Original-Bedienteil (an = Fahrzeugbatterie); schaltbar nur am EC480 (Befehl 2 auf 00A)
+    if (ec480()) add(F032, SP_SWITCH, 6, "Fahrzeugbatterie gewählt", SC_BINARY, "", d[1] > 0, d[1] > 0);
   }
   if (s_ms[F033]) {
     const uint8_t *d = s_d[F033];
@@ -231,15 +249,28 @@ std::vector<SatPoint> sw_points() {
 }
 uint32_t sw_version() { return s_ver; }
 
-// Lichtbefehl senden. cmd 1 = Dimmerwerte setzen, sonst umschalten (5, 6, 8, 9, 10).
+// Lichtbefehl senden. cmd 1 = Dimmerwerte setzen, sonst umschalten (5, 6, 8, 9, 10; EC480 auch 2).
 bool sw_send(uint8_t cmd, int d1, int d2, std::string *err) {
   uint8_t b[8];
+  uint16_t id = 0x00B;
   {
     Lock l;
     if (!s_cfg.tx) {
       if (err) *err = tr("Schalten ist nicht erlaubt (Einstellungen > CAN-Bus).");
       note_tx("NICHT gesendet (Befehl %u): Schalten ist nicht erlaubt", cmd);
       return false;
+    }
+    if (ec480()) {   // EC480: kurzer Befehl auf 00A wie vom Original-Bedienteil, ohne Dimmer-/Heizungswerte
+      if (cmd == 1 || cmd == 9 || cmd == 10) {
+        if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
+        note_tx("NICHT gesendet (Befehl %u): Dimmer am EC480 unbekannt", cmd);
+        return false;
+      }
+      memset(b, 0, sizeof b);
+      b[0] = cmd;
+      b[1] = 0xC1;
+      id = 0x00A;
+      goto send;
     }
     // Ohne aktuellen Zustand von Dimmern (033) und Heizung (05B) nicht senden: der Befehl traegt beide mit
     if (!fresh(F033) || !fresh(F05B)) {
@@ -262,9 +293,10 @@ bool sw_send(uint8_t cmd, int d1, int d2, std::string *err) {
     b[6] = s_d[F05B][5] > 2 ? 0 : s_d[F05B][5];
     b[7] = 1;
   }
+send:
   CanFrame f;
   f.ext = false;
-  f.id = 0x00B;
+  f.id = id;
   f.len = 8;
   memcpy(f.data, b, 8);
   if (!can_send(f)) {
@@ -272,11 +304,12 @@ bool sw_send(uint8_t cmd, int d1, int d2, std::string *err) {
     note_tx("NICHT gesendet: CAN sendet nicht (aus, nur mithoeren oder Warteschlange voll)");
     return false;
   }
-  note_tx("gesendet 00B: %02X %02X %02X %02X %02X %02X %02X %02X", b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+  note_tx("gesendet %03X: %02X %02X %02X %02X %02X %02X %02X %02X", id, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
   return true;
 }
 
-// Ist-Zustand des Schalters idx (1 Innen, 2 Vorzelt, 3 Eingang, 4 Dimmer 1, 5 Dimmer 2); false = unbekannt
+// Ist-Zustand des Schalters idx (1 Innen, 2 Vorzelt, 3 Eingang, 4 Dimmer 1, 5 Dimmer 2, 6 Batterie-Wahl EC480);
+// false = unbekannt
 bool sw_state(uint8_t idx, bool &on) {
   Lock l;
   switch (idx) {
@@ -285,18 +318,19 @@ bool sw_state(uint8_t idx, bool &on) {
     case 3: if (!fresh(F084)) return false; on = s_d[F084][7] > 0; return true;
     case 4: if (!fresh(F033)) return false; on = s_d[F033][0] > 0; return true;
     case 5: if (!fresh(F033)) return false; on = s_d[F033][1] > 0; return true;
+    case 6: if (!fresh(F032) || !ec480()) return false; on = s_d[F032][1] > 0; return true;
     default: return false;
   }
 }
 
 bool sw_switch(uint8_t idx, bool on, std::string *err) {
-  static const uint8_t CMD[6] = {0, 5, 6, 8, 9, 10};
-  if (idx < 1 || idx > 5) return false;
+  static const uint8_t CMD[7] = {0, 5, 6, 8, 9, 10, 2};
+  if (idx < 1 || idx > 6) return false;
   bool cur;
   if (!sw_state(idx, cur)) {   // die Befehle schalten nur um – ohne Ist-Zustand waere das Ergebnis Zufall
     if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
     note_tx("NICHT gesendet: Ist-Zustand von Schalter %u unbekannt (%s fehlt oder aelter als 30 s)", idx,
-            idx <= 2 ? "032" : idx == 3 ? "084" : "033");
+            idx <= 2 || idx == 6 ? "032" : idx == 3 ? "084" : "033");
     return false;
   }
   if (cur == on) {
@@ -319,7 +353,10 @@ const PtExt SW_EXT = {SWIFT_SAT_ID, "Swift/Sterling (CAN)", sw_points, sw_versio
 #endif
 
 void apply() {
-  if (s_cfg.on && !s_sub) s_sub = can_subscribe(0, 0x700, on_frame);   // Kennungen 000–0FF, Rest filtert on_frame
+  if (s_cfg.on && !s_sub) {
+    s_sub = can_subscribe(0, 0x700, on_frame);   // Kennungen 000–0FF, Rest filtert on_frame
+    s_t0 = millis() | 1;
+  }
   else if (!s_cfg.on && s_sub) {
     can_unsubscribe(s_sub);
     s_sub = 0;
@@ -384,20 +421,26 @@ void swiftcan_sat_points(std::vector<SatPoint> &out, uint32_t nonce) {
 }
 uint32_t swiftcan_sat_version() { return sw_version(); }
 bool swiftcan_sat_switch(uint8_t idx, uint8_t val) {
-  if (idx < 1 || idx > 5) return false;
+  if (idx < 1 || idx > 6) return false;
   bool dimm = idx == 4 || idx == 5;
+  bool ok;
   if (val >= SAT_VAL_BRI0) {   // Helligkeit 0..100 %
     int b = (int)val - SAT_VAL_BRI0;
     if (b > 100) b = 100;
-    if (dimm) return sw_dim(idx, b, nullptr);
-    return sw_switch(idx, b > 0, nullptr);   // nicht dimmbar: 0 = aus, sonst an
-  }
-  if (val == 2) {   // umschalten
+    ok = dimm ? sw_dim(idx, b, nullptr) : sw_switch(idx, b > 0, nullptr);   // nicht dimmbar: 0 = aus, sonst an
+  } else if (val == 2) {   // umschalten
     bool cur;
-    if (!sw_state(idx, cur)) return false;
-    return sw_switch(idx, !cur, nullptr);
+    if (!sw_state(idx, cur)) {
+      note_tx("NICHT gesendet: Ist-Zustand von Schalter %u unbekannt", idx);
+      ok = false;
+    } else {
+      ok = sw_switch(idx, !cur, nullptr);
+    }
+  } else {
+    ok = sw_switch(idx, val == 1, nullptr);
   }
-  return sw_switch(idx, val == 1, nullptr);
+  if (!ok) log_w("Swift/Sterling: Schalter %u nicht geschaltet – %s", idx, s_last_tx);   // Grund ins Debug-Log
+  return ok;
 }
 #endif
 
@@ -425,7 +468,8 @@ std::vector<std::string> swiftcan_raw() {
 void swiftcan_debug() {
   CanStatus cs = can_status();   // vor der eigenen Sperre (der CAN-Task ruft on_frame mit seiner Sperre auf)
   Lock l;
-  SW_OUT("Swift/Sterling-CAN: %s, Lichter schalten %s\n", s_cfg.on ? "an" : "aus", s_cfg.tx ? "erlaubt" : "nein");
+  SW_OUT("Swift/Sterling-CAN: %s, Lichter schalten %s, Anlage %s\n", s_cfg.on ? "an" : "aus",
+         s_cfg.tx ? "erlaubt" : "nein", ec480() ? "EC480 (Befehle auf 00A)" : "EC6xx (Befehle auf 00B)");
   SW_OUT("  CAN: %s, empfangen %lu, gesendet %lu, Sendefehler %lu, Busfehler %lu\n", cs.state.c_str(),
          (unsigned long)cs.rx, (unsigned long)cs.tx, (unsigned long)cs.tx_failed, (unsigned long)cs.bus_errors);
   for (int i = 0; i < F_N; i++) {
@@ -485,7 +529,7 @@ static void sn_start(int sec, bool all) {
   s_snq = q;
   s_sn_sub = can_subscribe(0, 0, sn_frame);   // alle Kennungen (auch 29 Bit)
   SW_OUT("Swift-Mitschnitt %d s: %s. Jetzt am Bedienteil schalten bzw. am Panel/Satelliten. Ende: swift stop\n", sec,
-         all ? "jede Nachricht" : "00B (Befehle) jedes Mal, alles andere nur bei Aenderung");
+         all ? "jede Nachricht" : "00A/00B (Befehle) jedes Mal, alles andere nur bei Aenderung");
   SW_OUT("  Zeit s   Kennung  Laenge  Daten (hex)               Bedeutung\n");
 }
 
@@ -508,7 +552,7 @@ void swiftcan_loop() {
       memcpy(e->d, f.data, 8);
       if (e->n < 65535) e->n++;
     }
-    if (!s_sn_all && !changed && !(f.id == 0x00B && !f.ext)) continue;
+    if (!s_sn_all && !changed && !((f.id == 0x00B || f.id == 0x00A) && !f.ext)) continue;
     char hex[3 * 8 + 1] = "";
     for (int i = 0; i < f.len && i < 8; i++) snprintf(hex + i * 3, 4, "%02X ", f.data[i]);
     SW_OUT("  %7.2f  %s%0*lX  [%u]  %-24s %s%s\n", (f.ms - s_sn_t0) / 1000.0f, f.ext ? "x" : "", f.ext ? 8 : 3,
@@ -518,7 +562,7 @@ void swiftcan_loop() {
   if (s_snq && (int32_t)(millis() - s_sn_end) >= 0) sn_stop("fertig");
 }
 
-// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-5>"
+// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-6>"
 void swiftcan_cmd(const char *a) {
   while (*a == ' ') a++;
   if (!*a) {
@@ -543,8 +587,9 @@ void swiftcan_cmd(const char *a) {
   }
   if (!strncmp(a, "schalte", 7)) {   // umschalten wie ein Tipp auf die Kachel (nur wenn Schalten erlaubt)
     int i = atoi(a + 7);
-    if (i < 1 || i > 5) {
-      SW_OUT("swift schalte <1-5>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2\n");
+    if (i < 1 || i > 6) {
+      SW_OUT("swift schalte <1-6>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2, "
+             "6 Batterie-Wahl (EC480)\n");
       return;
     }
     bool cur;
@@ -557,7 +602,7 @@ void swiftcan_cmd(const char *a) {
     SW_OUT("Schalter %d: %s\n", i, s_last_tx);
     return;
   }
-  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-5>\n");
+  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-6>\n");
 }
 
 #endif

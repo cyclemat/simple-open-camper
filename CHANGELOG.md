@@ -3,6 +3,18 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.64 – in Arbeit
+
+**Verbessert**
+- **Swift/Sterling: Sargent EC480** *(Beta)*: Die ältere Anlage EC480 schaltet anders als die EC6xx (Kennung `00A`
+  statt `00B`, ohne Dimmer- und Heizungsnachrichten). S.O.C. erkennt das jetzt von selbst und schaltet Innen- und
+  Vorzeltlicht wie das Original-Bedienteil. Neu ist der Schalter „Fahrzeugbatterie gewählt“ (Batterie-Wahl wie am
+  Bedienteil). Grundlage ist ein Mitschnitt eines Nutzers; Schalten selbst ist noch ungetestet.
+
+**Behoben**
+- **Satellit: irreführende Meldung beim Schalten**: Scheiterte ein Schaltbefehl, weil das Schalten nicht erlaubt war
+  oder der Zustand fehlte, stand im Debug-Log „Nonce veraltet“. Jetzt steht dort der echte Grund.
+
 ## 0.2.63 – 2026-12-25
 
 **Neu**
