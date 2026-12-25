@@ -16,6 +16,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Teilen (Schalter, SD-Karte, Bild, erstes Zeichnen), um den fehlenden internen Speicher zu finden. Nur beim 4.3B,
   ohne Wirkung auf den Betrieb.
 
+**Behoben**
+- **P4-Firmware auf Englisch, Spanisch und Französisch blieb schwarz** (Issue #40): Seit 0.2.61 waren die
+  Sprachvarianten der CrowPanel-P4-Firmware größer als der 6-MB-Programmbereich und starteten nach dem Flashen nicht.
+  Die Übersetzungen liegen jetzt gepackt in der Firmware und werden beim Start ins PSRAM entpackt (rund 75 KB
+  kleiner). Die deutsche Firmware war nicht betroffen.
+- **Größenprüfung beim Bauen auch für die Panels**: Eine Firmware, die nicht in ihren Programmbereich passt, bricht
+  den Bau jetzt mit einer Fehlermeldung ab, statt veröffentlicht zu werden (bisher nur bei den Satelliten).
+
 ## 0.2.64 – 2026-12-25
 
 **Verbessert**

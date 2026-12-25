@@ -154,3 +154,20 @@ iold = open(idst, encoding="utf-8", errors="replace").read() if os.path.exists(i
 if iold != iout:
     with open(idst, "w", encoding="utf-8") as f:
         f.write(iout)
+
+# ------------------------------------------------------------------ Uebersetzung gepackt (ESP32-P4)
+# src/i18n/<sprache>.h -> src/generated/i18n_pack_<sprache>.h (tools/i18n_pack.py), von src/i18n/i18n.cpp nur auf dem
+# P4 genutzt: spart ~75 KB Flash, die Sprachvarianten passten ab 0.2.61 nicht mehr in den 6-MB-Programmbereich (#40).
+try:
+    _lang = env.GetProjectOption("custom_lang", "")  # noqa: F821
+except Exception:
+    _lang = ""
+if not _lang:
+    _m = re.search(r"PANEL_LANG=(\w+)", _edefs)
+    _lang = _m.group(1) if _m else "de"
+import sys as _sys
+_tools = os.path.join(root, "tools")
+if _tools not in _sys.path:
+    _sys.path.insert(0, _tools)
+import i18n_pack  # noqa: E402
+i18n_pack.write(root, _lang)
