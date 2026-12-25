@@ -18,6 +18,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   bleiben, Kachel-Anordnung, Regeln und Bilder ziehen beim ersten Start von selbst um. Updates über die App gehen mit der
   alten Aufteilung weiter, solange die Firmware unter 6 MB bleibt; sonst meldet das Panel, dass einmal der
   Online-Flasher nötig ist.
+- **Startbild kleiner**: Die eingebauten Startbilder sind stärker gepresst (beim großen Panel 63 statt 169 KB) – mehr
+  Platz für neue Funktionen. Ein eigenes Startbild von der SD-Karte hat wie bisher Vorrang.
 - **Waveshare 4.3B: genauere Startmessung** (Issue #16): Der Befehl `boot` zeigt beim 4.3B den Startbild-Schritt in
   Teilen (Schalter, SD-Karte, Bild, erstes Zeichnen), um den fehlenden internen Speicher zu finden. Nur beim 4.3B,
   ohne Wirkung auf den Betrieb.
