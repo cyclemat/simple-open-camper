@@ -121,11 +121,17 @@ wenn das Panel aus ist oder das WLAN fehlt (Satelliten haben keine Regeln, darum
 Tacho-GPIO mit **10 kΩ nach 3,3 V**. GND von Lüfter-Netzteil und ESP32 verbinden. Der Lüfter hängt dauernd an 12 V;
 viele 4-polige Lüfter drehen bei 0 % noch langsam weiter (so gebaut).
 
+![Lüfter 4-polig am Satelliten](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_4pol.svg)
+
 **Anschluss 3-/2-polig:** **Logic-Level-MOSFET** (z. B. IRLZ44N, AO3400 – schaltet sicher mit 3,3 V) in der
 **Minusleitung** des Lüfters: Source an GND, Drain an Schwarz, Gate über **100 Ω** an den Steuer-GPIO und **10 kΩ**
 nach GND. **Freilaufdiode** (z. B. 1N5819) über den Lüfter (Kathode an +12 V). 3-polig: Tacho (Gelb/Grün) über
 **1 kΩ** an den Tacho-GPIO, **10 kΩ nach 3,3 V**. Weil der MOSFET den Lüfter zerhackt, misst der Satellit die Drehzahl
 alle 10 s in einem kurzen Fenster mit voller Leistung (0,3 s) – das hört man kaum.
+
+![Lüfter 3-polig mit MOSFET](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_3pol.svg)
+
+![Lüfter 2-polig mit MOSFET](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_2pol.svg)
 
 **Im Panel** erscheinen je Lüfter:
 - **Lüfter** – Schalter mit Leistung (dimmbar). Einstellen oder Ausschalten = **von Hand** (bleibt so, auch nach
@@ -140,6 +146,8 @@ als ein warmer Kühlschrank. Den Typ gibt es im Build als Schalter `fan` (`satel
 `[sensors]`) bzw. `SENS_FAN`; ab Werk ist kein Lüfter eingerichtet.
 
 #### Absorber-Kühlschrank: warum der Lüfter hilft
+
+![Lüfter am Absorber-Kühlschrank](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_kuehlschrank.svg)
 
 ##### So funktioniert er
 

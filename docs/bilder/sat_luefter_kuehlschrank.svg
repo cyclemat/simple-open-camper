@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1000" height="640" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700" text-anchor="start">Lüfter am Absorber-Kühlschrank · fans at an absorption fridge</text>
+<rect x="60" y="80" width="300" height="440" rx="12" fill="#1D2127" stroke="#46505B" stroke-width="2"/>
+<text x="210" y="290" fill="#E9EDF1" font-size="15" font-weight="700" text-anchor="middle">Kühlschrank</text>
+<text x="210" y="310" fill="#8D97A2" font-size="11.5" text-anchor="middle">fridge (side view)</text>
+<rect x="400" y="110" width="120" height="140" rx="8" fill="#2A2418" stroke="#F3A43B" stroke-width="2"/>
+<path d="M410 124 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 142 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 160 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 178 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 196 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 214 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M410 232 H510" fill="none" stroke="#F3A43B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460" y="274" fill="#F3A43B" font-size="12" font-weight="700" text-anchor="middle">Kondensator /</text>
+<text x="460" y="290" fill="#F3A43B" font-size="12" font-weight="700" text-anchor="middle">Absorber</text>
+<rect x="410" y="420" width="100" height="80" rx="8" fill="#3A1F1C" stroke="#FF6A5C" stroke-width="2"/>
+<text x="460" y="456" fill="#FF6A5C" font-size="12" font-weight="700" text-anchor="middle">Brenner /</text>
+<text x="460" y="472" fill="#FF6A5C" font-size="12" font-weight="700" text-anchor="middle">Heizstab</text>
+<path d="M460 420 V250" fill="none" stroke="#5E6873" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<rect x="640" y="60" width="26" height="480" rx="4" fill="#2A3038" stroke="#46505B" stroke-width="2"/>
+<rect x="634" y="100" width="38" height="130" rx="4" fill="#0F1215" stroke="#8D97A2" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="634" y="410" width="38" height="110" rx="4" fill="#0F1215" stroke="#8D97A2" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="700" y="120" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">Gitter oben</text>
+<text x="700" y="136" fill="#8D97A2" font-size="11" text-anchor="start">upper vent</text>
+<text x="700" y="440" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">Gitter unten</text>
+<text x="700" y="456" fill="#8D97A2" font-size="11" text-anchor="start">lower vent</text>
+<rect x="570" y="109" width="52" height="52" rx="8" fill="#20262D" stroke="#3C8DFF" stroke-width="2"/>
+<circle cx="596" cy="135" r="20" fill="#20262D" stroke="#46505B" stroke-width="2"/>
+<ellipse cx="596" cy="125.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(18 596 135)"/>
+<ellipse cx="596" cy="125.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(90 596 135)"/>
+<ellipse cx="596" cy="125.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(162 596 135)"/>
+<ellipse cx="596" cy="125.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(234 596 135)"/>
+<ellipse cx="596" cy="125.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(306 596 135)"/>
+<circle cx="596" cy="135" r="4.0" fill="#2A3038" stroke="#5E6873" stroke-width="1.5"/>
+<rect x="570" y="169" width="52" height="52" rx="8" fill="#20262D" stroke="#3C8DFF" stroke-width="2"/>
+<circle cx="596" cy="195" r="20" fill="#20262D" stroke="#46505B" stroke-width="2"/>
+<ellipse cx="596" cy="185.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(18 596 195)"/>
+<ellipse cx="596" cy="185.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(90 596 195)"/>
+<ellipse cx="596" cy="185.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(162 596 195)"/>
+<ellipse cx="596" cy="185.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(234 596 195)"/>
+<ellipse cx="596" cy="185.4" rx="4.0" ry="8.4" fill="#46505B" transform="rotate(306 596 195)"/>
+<circle cx="596" cy="195" r="4.0" fill="#2A3038" stroke="#5E6873" stroke-width="1.5"/>
+<text x="578" y="248" fill="#3C8DFF" font-size="12" font-weight="700" text-anchor="middle">2 × 12-V-Lüfter</text>
+<path d="M760 480 L680 480" fill="none" stroke="#8D97A2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="680.0,480.0 692.6,473.9 692.6,486.1" fill="#8D97A2"/>
+<path d="M590 500 L560 300" fill="none" stroke="#8D97A2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="560.0,300.0 567.9,311.6 555.8,313.4" fill="#8D97A2"/>
+<path d="M545 170 L560 170" fill="none" stroke="#8D97A2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="560.0,170.0 547.4,176.1 547.4,163.9" fill="#8D97A2"/>
+<path d="M680 165 L752 165" fill="none" stroke="#FF8A70" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="752.0,165.0 739.4,171.1 739.4,158.9" fill="#FF8A70"/>
+<text x="770" y="485" fill="#8D97A2" font-size="12" text-anchor="start">kühle Luft rein · cool air in</text>
+<text x="770" y="170" fill="#FF8A70" font-size="12" text-anchor="start">warme Luft raus · hot air out</text>
+<circle cx="525" cy="118" r="7" fill="#5BD38A"/>
+<path d="M525 118 C 560 60, 800 60, 820 300" fill="none" stroke="#5BD38A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="430" y="82" fill="#5BD38A" font-size="12" font-weight="700" text-anchor="middle">Fühler an den oberen Lamellen</text>
+<text x="430" y="98" fill="#8D97A2" font-size="11" text-anchor="middle">sensor at the top fins</text>
+<rect x="760" y="300" width="200" height="100" rx="10" fill="#1F3A2E" stroke="#3E6B57" stroke-width="2"/>
+<text x="860.0" y="326" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">Satellit</text>
+<text x="860.0" y="344" fill="#8D97A2" font-size="11.5" text-anchor="middle">DS18B20 + Lüfter</text>
+<path d="M760 350 H700 C 660 350, 640 260, 622 200" fill="none" stroke="#3C8DFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="24" y="552" width="952" height="76" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="44" y="578" fill="#E9EDF1" font-size="12.5" text-anchor="start">Lüfter oben ins Lüftungsgitter, sie blasen die warme Luft nach außen. Fühler an die oberen Lamellen hinter dem</text>
+<text x="44" y="598" fill="#E9EDF1" font-size="12.5" text-anchor="start">Kühlschrank. Ab Werk: an ab 30 °C, voll ab 39 °C. Fällt der Fühler aus, laufen die Lüfter voll.</text>
+<text x="44" y="618" fill="#8D97A2" font-size="11.5" text-anchor="start">fans in the upper vent blowing out, probe at the top fins; on from 30 °C, full from 39 °C, full speed if the probe fails.</text>
+</svg>

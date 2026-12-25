@@ -5,7 +5,8 @@
 
 Bilder: sat_wasserwaage.svg (MPU-6050), sat_ds18b20.svg (Temperaturfuehler), sat_tanksonden.svg,
 sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche),
-eblock_nordelettronica.svg (E-Block Nordelettronica am RS485).
+eblock_nordelettronica.svg (E-Block Nordelettronica am RS485), sat_luefter_4pol/3pol/2pol.svg und
+sat_luefter_kuehlschrank.svg (Luefter).
 """
 import os
 
@@ -389,6 +390,213 @@ def nordelettronica():
     s.save('eblock_nordelettronica.svg')
 
 
+# ------------------------------------------------------------------------------------------------- Luefter
+V12, TACH, PWMC = '#E8C547', GREEN, BLUE
+
+
+def res_v(s, x, y1, y2, label=None, lx=None):
+    """Widerstand senkrecht zwischen y1 und y2 (Leitung bis an die Enden)."""
+    m = (y1 + y2) / 2
+    s.r(x - 11, m - 20, 22, 40, fill='#3A2F22', stroke=AMBER, rx=4, sw=2)
+    if label:
+        s.t(lx if lx is not None else x + 18, m + 5, label, 12.5, AMBER, 700)
+
+
+def res_h(s, x1, x2, y, label=None):
+    m = (x1 + x2) / 2
+    s.r(m - 22, y - 10, 44, 20, fill='#3A2F22', stroke=AMBER, rx=4, sw=2)
+    if label:
+        s.t(m, y - 16, label, 12.5, AMBER, 700, 'middle')
+
+
+def fan_icon(s, cx, cy, r=52):
+    s.o.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#20262D" stroke="#46505B" stroke-width="2"/>')
+    for a in range(0, 360, 72):
+        s.o.append(f'<ellipse cx="{cx}" cy="{cy - r * 0.48}" rx="{r * 0.2}" ry="{r * 0.42}" fill="#46505B" '
+                   f'transform="rotate({a + 18} {cx} {cy})"/>')
+    s.o.append(f'<circle cx="{cx}" cy="{cy}" r="{r * 0.2}" fill="#2A3038" stroke="#5E6873" stroke-width="1.5"/>')
+
+
+def mosfet(s, x, y):
+    """MOSFET-Kasten 80 x 100 ab (x, y): D oben Mitte, S unten Mitte, G links Mitte."""
+    s.r(x, y, 80, 100, fill='#1D2A3F', stroke=BLUE, rx=8)
+    s.t(x + 40, y + 42, 'MOSFET', 12.5, TX, 700, 'middle')
+    s.t(x + 40, y + 59, 'Logic-Level', 11, TX2, anchor='middle')
+    s.t(x + 40, y + 75, 'IRLZ44N', 11, TX2, anchor='middle')
+    s.t(x + 48, y + 16, 'D', 11, TX2, 700)
+    s.t(x + 48, y + 94, 'S', 11, TX2, 700)
+    s.t(x - 8, y + 42, 'G', 11, TX2, 700, 'end')
+
+
+def diode_up(s, x, y_top, y_bot):
+    """Freilaufdiode senkrecht, Kathode (Strich) oben."""
+    m = (y_top + y_bot) / 2
+    s.path(f'M{x} {y_top} V{m - 9}', V12, 2.5)
+    s.path(f'M{x} {m + 9} V{y_bot}', GND, 2.5)
+    s.o.append(f'<polygon points="{x - 9},{m + 9} {x + 9},{m + 9} {x},{m - 7}" fill="{TX}"/>')
+    s.path(f'M{x - 10} {m - 9} H{x + 10}', TX, 3)
+
+
+def arrow(s, x1, y1, x2, y2, c=TX2, sw=3):
+    import math
+    s.path(f'M{x1} {y1} L{x2} {y2}', c, sw)
+    a = math.atan2(y2 - y1, x2 - x1)
+    p = [(x2, y2), (x2 - 14 * math.cos(a - 0.45), y2 - 14 * math.sin(a - 0.45)),
+         (x2 - 14 * math.cos(a + 0.45), y2 - 14 * math.sin(a + 0.45))]
+    s.o.append('<polygon points="' + ' '.join(f'{px:.1f},{py:.1f}' for px, py in p) + f'" fill="{c}"/>')
+
+
+def luefter_4pin():
+    s = Svg(1000, 640, 'Lüfter 4-polig (PWM) am Satelliten · 4-pin PWM fan')
+    s.board(60, 70, 220, 290, 'Satellit / Panel', 'ESP32 / C3 / S3 / C6 / P4')
+    for k, y in (('3V3', 140), ('GPIO Tacho', 190), ('GPIO PWM', 240), ('GND', 290)):
+        s.pin(265, y, k, TX, 'r', 12.5)
+    s.r(690, 70, 280, 290, fill='#1D2127', stroke='#46505B', rx=12)
+    s.t(830, 96, 'PC-Lüfter 4-polig', 14, TX, 700, 'middle')
+    s.t(830, 114, '12 V · Stecker / connector', 11.5, TX2, anchor='middle')
+    for k, y in (('Tacho (grün)', 190), ('PWM (blau)', 240), ('GND (schwarz)', 290), ('+12 V (gelb)', 330)):
+        s.pin(705, y, k, TX, 'l', 12)
+    fan_icon(s, 905, 230, 46)
+    s.board(60, 400, 220, 100, '12-V-Bordnetz', 'über Sicherung · fused', fill='#2A2418')
+    for k, y in (('GND', 465), ('+12 V', 490)):
+        s.pin(265, y, k, TX, 'r', 12.5)
+    # Tacho mit 10 kOhm an 3,3 V
+    s.path('M272 140 H420 V150', V33)
+    res_v(s, 420, 150, 190, '10 kΩ')
+    s.path('M420 175 V190', TACH, 2.5)
+    s.path('M272 190 H698', TACH)
+    s.dot(420, 190, TACH)
+    s.path('M272 240 H698', PWMC)
+    s.path('M272 290 H698', GND)
+    s.path('M272 465 H600 V290', GND)
+    s.dot(600, 290, GND)
+    s.path('M272 490 H640 V330 H698', V12)
+    s.t(560, 230, 'direkt · direct', 12, PWMC, 700, 'middle')
+    legend(s, 700, 400, [(V33, '3,3 V vom Satelliten'), (V12, '+12 V für den Lüfter'), (GND, 'GND – gemeinsame Masse'),
+                         (TACH, 'Tacho (Drehzahl)'), (PWMC, 'PWM (Leistung)')])
+    s.r(24, 530, 952, 96)
+    s.t(44, 556, 'Blau (PWM) direkt an den GPIO, Grün (Tacho) an einen GPIO mit 10 kΩ nach 3,3 V. Masse von 12-V-Netz und', 12.5, TX)
+    s.t(44, 576, 'Satellit verbinden. Web-IF: „+ Sensor“ → Lüfter, Typ 4-polig, beide GPIOs eintragen. Viele 4-polige Lüfter', 12.5, TX)
+    s.t(44, 596, 'drehen bei 0 % langsam weiter – das ist so gewollt.', 12.5, TX)
+    s.t(44, 616, 'blue = PWM straight to a GPIO, green = tach with 10 kΩ to 3.3 V, common ground. Never 12 V on a GPIO.', 11.5, TX2)
+    s.save('sat_luefter_4pol.svg')
+
+
+def luefter_mosfet(pins3):
+    n = 3 if pins3 else 2
+    s = Svg(1000, 760, f'Lüfter {n}-polig mit MOSFET · {n}-pin fan via MOSFET')
+    s.board(60, 70, 220, 400, 'Satellit / Panel', 'ESP32 / C3 / S3 / C6 / P4')
+    pins = [('GPIO PWM', 350), ('GND', 430)]
+    if pins3:
+        pins = [('3V3', 150), ('GPIO Tacho', 250)] + pins
+    for k, y in pins:
+        s.pin(265, y, k, TX, 'r', 12.5)
+    s.r(690, 70, 280, 230, fill='#1D2127', stroke='#46505B', rx=12)
+    s.t(830, 96, f'PC-Lüfter {n}-polig', 14, TX, 700, 'middle')
+    s.t(830, 114, '12 V · Stecker / connector', 11.5, TX2, anchor='middle')
+    fpins = [('+12 V (rot)', 150), ('GND (schwarz)', 200)] + ([('Tacho (gelb)', 250)] if pins3 else [])
+    for k, y in fpins:
+        s.pin(705, y, k, TX, 'l', 12)
+    fan_icon(s, 905, 200, 46)
+    s.board(690, 470, 280, 100, '12-V-Bordnetz', 'über Sicherung · fused', fill='#2A2418')
+    for k, y in (('+12 V', 520), ('GND', 550)):
+        s.pin(705, y, k, TX, 'l', 12.5)
+    mosfet(s, 540, 300)
+    # +12 V zum Luefter, Diode ueber dem Luefter
+    s.path('M698 520 H640 V150 H698', V12)
+    s.dot(665, 150, V12)
+    s.dot(665, 200, GND)
+    # Luefter-Minus -> Drain (Sprung ueber +12 V)
+    s.path('M698 200 H648 A8 8 0 0 0 632 200 H580 V300', GND)
+    diode_up(s, 665, 150, 200)
+    s.t(678, 182, 'D', 11, TX, 700)
+    # Source -> Masse-Schiene
+    s.path('M580 400 V610', GND)
+    s.dot(580, 610, GND)
+    s.path('M272 430 H300 V610 H660 V550 H698', GND)
+    # Gate: 100 Ohm vom GPIO, 10 kOhm nach GND
+    s.path('M272 350 H403', PWMC)
+    res_h(s, 403, 447, 350, '100 Ω')
+    s.path('M447 350 H540', PWMC)
+    s.dot(500, 350, PWMC)
+    s.path('M500 350 V430', PWMC, 2.5)
+    res_v(s, 500, 430, 490, '10 kΩ', 516)
+    s.path('M500 490 V610', GND, 2.5)
+    s.dot(500, 610, GND)
+    if pins3:
+        # Tacho: 10 kOhm nach 3,3 V am GPIO, 1 kOhm in Reihe; Spruenge ueber Drain und +12 V
+        s.path('M272 150 H380 V180', V33)
+        res_v(s, 380, 180, 230, '10 kΩ', 336)
+        s.path('M380 215 V250', TACH, 2.5)
+        s.dot(380, 250, TACH)
+        s.path('M272 250 H433', TACH)
+        res_h(s, 433, 477, 250, '1 kΩ')
+        s.path('M477 250 H572 A8 8 0 0 1 588 250 H632 A8 8 0 0 1 648 250 H698', TACH)
+    items = [(V12, '+12 V'), (GND, 'GND / Lüfter-Minus'), (PWMC, 'Steuerung (Gate)')]
+    if pins3:
+        items = [(V33, '3,3 V')] + items + [(TACH, 'Tacho')]
+    legend(s, 760, 330, items)
+    s.r(24, 640, 952, 106)
+    s.t(44, 666, 'MOSFET in die Minus-Leitung des Lüfters: Source an GND, Drain an Schwarz, Gate über 100 Ω an den GPIO und 10 kΩ', 12.5, TX)
+    s.t(44, 686, 'nach GND. Freilaufdiode (z. B. 1N5819) über den Lüfter, Strich an +12 V.' +
+        (' Tacho über 1 kΩ an einen GPIO mit 10 kΩ nach 3,3 V.' if pins3 else ''), 12.5, TX)
+    s.t(44, 706, f'Web-IF: „+ Sensor“ → Lüfter, Typ {n}-polig, PWM 25 kHz (leise) oder 100 Hz (einfache Stufen).' +
+        (' Drehzahl alle 10 s kurz bei voller Leistung.' if pins3 else ' Ohne Tacho keine Drehzahl/Störung.'), 12.5, TX)
+    s.t(44, 728, 'logic-level MOSFET (IRLZ44N, AO3400 …) in the fan’s negative lead, 100 Ω gate resistor, 10 kΩ pull-down, flyback diode across the fan.', 11.5, TX2)
+    s.save(f'sat_luefter_{n}pol.svg')
+
+
+def luefter_kuehlschrank():
+    s = Svg(1000, 640, 'Lüfter am Absorber-Kühlschrank · fans at an absorption fridge')
+    # Kuehlschrank (Seitenansicht)
+    s.r(60, 80, 300, 440, fill='#1D2127', stroke='#46505B', rx=12)
+    s.t(210, 290, 'Kühlschrank', 15, TX, 700, 'middle')
+    s.t(210, 310, 'fridge (side view)', 11.5, TX2, anchor='middle')
+    # Aggregat hinten
+    s.r(400, 110, 120, 140, fill='#2A2418', stroke=AMBER, rx=8)
+    for i in range(7):
+        s.path(f'M410 {124 + i * 18} H510', AMBER, 1.5)
+    s.t(460, 274, 'Kondensator /', 12, AMBER, 700, 'middle')
+    s.t(460, 290, 'Absorber', 12, AMBER, 700, 'middle')
+    s.r(410, 420, 100, 80, fill='#3A1F1C', stroke=RED, rx=8)
+    s.t(460, 456, 'Brenner /', 12, RED, 700, 'middle')
+    s.t(460, 472, 'Heizstab', 12, RED, 700, 'middle')
+    s.path('M460 420 V250', TX3, 3, '6 5')
+    # Aussenwand mit Gittern
+    s.r(640, 60, 26, 480, fill='#2A3038', stroke='#46505B', rx=4)
+    s.r(634, 100, 38, 130, fill=BG, stroke=TX2, rx=4, dash='4 4')
+    s.r(634, 410, 38, 110, fill=BG, stroke=TX2, rx=4, dash='4 4')
+    s.t(700, 120, 'Gitter oben', 12, TX, 700)
+    s.t(700, 136, 'upper vent', 11, TX2)
+    s.t(700, 440, 'Gitter unten', 12, TX, 700)
+    s.t(700, 456, 'lower vent', 11, TX2)
+    # Luefter im oberen Gitter
+    for cy in (135, 195):
+        s.r(570, cy - 26, 52, 52, fill='#20262D', stroke=BLUE, rx=8)
+        fan_icon(s, 596, cy, 20)
+    s.t(578, 248, '2 × 12-V-Lüfter', 12, BLUE, 700, 'middle')
+    # Luftweg
+    arrow(s, 760, 480, 680, 480, TX2)
+    arrow(s, 590, 500, 560, 300, TX2)
+    arrow(s, 545, 170, 560, 170, TX2)
+    arrow(s, 680, 165, 752, 165, '#FF8A70')
+    s.t(770, 485, 'kühle Luft rein · cool air in', 12, TX2)
+    s.t(770, 170, 'warme Luft raus · hot air out', 12, '#FF8A70')
+    # Fuehler
+    s.o.append(f'<circle cx="525" cy="118" r="7" fill="{GREEN}"/>')
+    s.path('M525 118 C 560 60, 800 60, 820 300', GREEN, 2, '5 4')
+    s.t(430, 82, 'Fühler an den oberen Lamellen', 12, GREEN, 700, 'middle')
+    s.t(430, 98, 'sensor at the top fins', 11, TX2, anchor='middle')
+    # Satellit
+    s.board(760, 300, 200, 100, 'Satellit', 'DS18B20 + Lüfter', fill=PCB)
+    s.path('M760 350 H700 C 660 350, 640 260, 622 200', BLUE, 2, '5 4')
+    s.r(24, 552, 952, 76)
+    s.t(44, 578, 'Lüfter oben ins Lüftungsgitter, sie blasen die warme Luft nach außen. Fühler an die oberen Lamellen hinter dem', 12.5, TX)
+    s.t(44, 598, 'Kühlschrank. Ab Werk: an ab 30 °C, voll ab 39 °C. Fällt der Fühler aus, laufen die Lüfter voll.', 12.5, TX)
+    s.t(44, 618, 'fans in the upper vent blowing out, probe at the top fins; on from 30 °C, full from 39 °C, full speed if the probe fails.', 11.5, TX2)
+    s.save('sat_luefter_kuehlschrank.svg')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     wasserwaage()
@@ -397,3 +605,7 @@ if __name__ == '__main__':
     ein_ausgaenge()
     menue()
     nordelettronica()
+    luefter_4pin()
+    luefter_mosfet(True)
+    luefter_mosfet(False)
+    luefter_kuehlschrank()

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1000" height="640" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700" text-anchor="start">Lüfter 4-polig (PWM) am Satelliten · 4-pin PWM fan</text>
+<rect x="60" y="70" width="220" height="290" rx="10" fill="#1F3A2E" stroke="#3E6B57" stroke-width="2"/>
+<text x="170.0" y="96" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">Satellit / Panel</text>
+<text x="170.0" y="114" fill="#8D97A2" font-size="11.5" text-anchor="middle">ESP32 / C3 / S3 / C6 / P4</text>
+<rect x="258" y="133" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="145" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="end">3V3</text>
+<rect x="258" y="183" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="195" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="end">GPIO Tacho</text>
+<rect x="258" y="233" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="245" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="end">GPIO PWM</text>
+<rect x="258" y="283" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="295" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="end">GND</text>
+<rect x="690" y="70" width="280" height="290" rx="12" fill="#1D2127" stroke="#46505B" stroke-width="2"/>
+<text x="830" y="96" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">PC-Lüfter 4-polig</text>
+<text x="830" y="114" fill="#8D97A2" font-size="11.5" text-anchor="middle">12 V · Stecker / connector</text>
+<rect x="698" y="183" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="719" y="195" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">Tacho (grün)</text>
+<rect x="698" y="233" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="719" y="245" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">PWM (blau)</text>
+<rect x="698" y="283" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="719" y="295" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">GND (schwarz)</text>
+<rect x="698" y="323" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="719" y="335" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">+12 V (gelb)</text>
+<circle cx="905" cy="230" r="46" fill="#20262D" stroke="#46505B" stroke-width="2"/>
+<ellipse cx="905" cy="207.92000000000002" rx="9.200000000000001" ry="19.32" fill="#46505B" transform="rotate(18 905 230)"/>
+<ellipse cx="905" cy="207.92000000000002" rx="9.200000000000001" ry="19.32" fill="#46505B" transform="rotate(90 905 230)"/>
+<ellipse cx="905" cy="207.92000000000002" rx="9.200000000000001" ry="19.32" fill="#46505B" transform="rotate(162 905 230)"/>
+<ellipse cx="905" cy="207.92000000000002" rx="9.200000000000001" ry="19.32" fill="#46505B" transform="rotate(234 905 230)"/>
+<ellipse cx="905" cy="207.92000000000002" rx="9.200000000000001" ry="19.32" fill="#46505B" transform="rotate(306 905 230)"/>
+<circle cx="905" cy="230" r="9.200000000000001" fill="#2A3038" stroke="#5E6873" stroke-width="1.5"/>
+<rect x="60" y="400" width="220" height="100" rx="10" fill="#2A2418" stroke="#3E6B57" stroke-width="2"/>
+<text x="170.0" y="426" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">12-V-Bordnetz</text>
+<text x="170.0" y="444" fill="#8D97A2" font-size="11.5" text-anchor="middle">über Sicherung · fused</text>
+<rect x="258" y="458" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="470" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="end">GND</text>
+<rect x="258" y="483" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="495" fill="#E9EDF1" font-size="12.5" font-weight="700" text-anchor="end">+12 V</text>
+<path d="M272 140 H420 V150" fill="none" stroke="#FF6A5C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="409" y="150.0" width="22" height="40" rx="4" fill="#3A2F22" stroke="#F3A43B" stroke-width="2"/>
+<text x="438" y="175.0" fill="#F3A43B" font-size="12.5" font-weight="700" text-anchor="start">10 kΩ</text>
+<path d="M420 175 V190" fill="none" stroke="#5BD38A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 190 H698" fill="none" stroke="#5BD38A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="420" cy="190" r="5" fill="#5BD38A"/>
+<path d="M272 240 H698" fill="none" stroke="#3C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 290 H698" fill="none" stroke="#B8C0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 465 H600 V290" fill="none" stroke="#B8C0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="600" cy="290" r="5" fill="#B8C0C8"/>
+<path d="M272 490 H640 V330 H698" fill="none" stroke="#E8C547" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560" y="230" fill="#3C8DFF" font-size="12" font-weight="700" text-anchor="middle">direkt · direct</text>
+<path d="M700 400 h26" fill="none" stroke="#FF6A5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="736" y="405" fill="#E9EDF1" font-size="12.5" text-anchor="start">3,3 V vom Satelliten</text>
+<path d="M700 422 h26" fill="none" stroke="#E8C547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="736" y="427" fill="#E9EDF1" font-size="12.5" text-anchor="start">+12 V für den Lüfter</text>
+<path d="M700 444 h26" fill="none" stroke="#B8C0C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="736" y="449" fill="#E9EDF1" font-size="12.5" text-anchor="start">GND – gemeinsame Masse</text>
+<path d="M700 466 h26" fill="none" stroke="#5BD38A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="736" y="471" fill="#E9EDF1" font-size="12.5" text-anchor="start">Tacho (Drehzahl)</text>
+<path d="M700 488 h26" fill="none" stroke="#3C8DFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="736" y="493" fill="#E9EDF1" font-size="12.5" text-anchor="start">PWM (Leistung)</text>
+<rect x="24" y="530" width="952" height="96" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="44" y="556" fill="#E9EDF1" font-size="12.5" text-anchor="start">Blau (PWM) direkt an den GPIO, Grün (Tacho) an einen GPIO mit 10 kΩ nach 3,3 V. Masse von 12-V-Netz und</text>
+<text x="44" y="576" fill="#E9EDF1" font-size="12.5" text-anchor="start">Satellit verbinden. Web-IF: „+ Sensor“ → Lüfter, Typ 4-polig, beide GPIOs eintragen. Viele 4-polige Lüfter</text>
+<text x="44" y="596" fill="#E9EDF1" font-size="12.5" text-anchor="start">drehen bei 0 % langsam weiter – das ist so gewollt.</text>
+<text x="44" y="616" fill="#8D97A2" font-size="11.5" text-anchor="start">blue = PWM straight to a GPIO, green = tach with 10 kΩ to 3.3 V, common ground. Never 12 V on a GPIO.</text>
+</svg>

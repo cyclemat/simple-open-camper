@@ -120,11 +120,17 @@ Wi‑Fi is down (satellites have no rules, so the control is built into the sens
 GPIO with **10 kΩ to 3.3 V**. Connect the GND of the fan supply and the ESP32. The fan stays on 12 V; many 4-pin fans
 keep turning slowly at 0 % (by design).
 
+![4-pin fan on a satellite](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_4pol.svg)
+
 **Wiring 3-/2-pin:** **logic-level MOSFET** (e.g. IRLZ44N, AO3400 – switches reliably at 3.3 V) in the fan’s
 **negative lead**: source to GND, drain to black, gate via **100 Ω** to the control GPIO and **10 kΩ** to GND.
 **Flyback diode** (e.g. 1N5819) across the fan (cathode to +12 V). 3-pin: tach (yellow/green) via **1 kΩ** to the tach
 GPIO, **10 kΩ to 3.3 V**. Because the MOSFET chops the fan’s supply, the speed is measured every 10 s in a short window
 at full power (0.3 s) – barely audible.
+
+![3-pin fan via MOSFET](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_3pol.svg)
+
+![2-pin fan via MOSFET](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_2pol.svg)
 
 **On the panel** each fan shows up as:
 - **Fan** – switch with power (dimmable). Setting the power or switching off = **manual** (stays like that, also after
@@ -138,6 +144,8 @@ If the temperature is missing for more than 1 min (sensor disconnected, satellit
 (`satellite/platformio.ini`, section `[sensors]`) or `SENS_FAN`; no fan is set up out of the box.
 
 #### Absorption fridge: why the fan helps
+
+![Fans at an absorption fridge](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/sat_luefter_kuehlschrank.svg)
 
 ##### How it works
 
