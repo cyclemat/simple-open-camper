@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.64 – in Arbeit
+## 0.2.64 – 2026-12-25
 
 **Verbessert**
 - **Swift/Sterling: Sargent EC480** *(Beta)*: Die ältere Anlage EC480 schaltet anders als die EC6xx (Kennung `00A`
