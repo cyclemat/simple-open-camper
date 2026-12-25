@@ -14,7 +14,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - **Fingerabdruck für die automatische Erkennung** *(Beta)*: Die Liste „Nicht erkannte Bluetooth-Geräte“ zeigt hinter
   der Hersteller-ID die ersten Bytes der Herstellerdaten. Beim Zuordnen von Hand schreibt das Panel eine Zeile
   „Fingerabdruck: …“ ins Protokoll (Typ, Name, Dienste, Hersteller-ID, Daten, Dienstdaten, MAC-Anfang) – zum Einschicken,
-  damit wir die Erkennung erweitern können.
+  damit wir die Erkennung erweitern können ([#39](https://github.com/cyclemat/simple-open-camper/issues/39)).
 
 **Verbessert**
 - **Automatische Erkennung erweitert** *(Beta, Merkmale aus aiobmsble, Apache-2.0)*: Topband-Akkus (Offgridtec,

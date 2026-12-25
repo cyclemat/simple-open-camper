@@ -59,7 +59,7 @@ das Panel ab 0.2.63 *(Beta)* meist an ihren Werbedaten; sonst ebenfalls von Hand
 Ab 0.2.63 *(Beta)* zeigt die Liste hinter **Hersteller** auch die ersten Bytes der Herstellerdaten. Ordnest du ein Gerät
 von Hand zu, schreibt das Panel eine Zeile **„Fingerabdruck: …“** ins Protokoll (Typ, Name, Dienste, Hersteller-ID,
 Daten, Dienstdaten, Anfang der MAC-Adresse). Läuft das Gerät danach mit dem gewählten Typ, schick uns diese Zeile in
-einem [GitHub-Issue](https://github.com/cyclemat/simple-open-camper/issues) – damit erkennt das Panel das Gerät in
+einem Kommentar im [Issue #39](https://github.com/cyclemat/simple-open-camper/issues/39) – damit erkennt das Panel das Gerät in
 einer der nächsten Versionen von selbst. Die Zeile enthält nur den Anfang der MAC-Adresse (Hersteller), nicht die ganze.
 
 Die Zuordnung von Hand gibt es **nur in der Weboberfläche**, nicht am Panel.

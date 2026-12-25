@@ -59,7 +59,7 @@ and Truma Cooler – they have no fixed name. [Offgridtec](EN-Battery-Offgridtec
 From 0.2.63 *(beta)* the list also shows the first bytes of the manufacturer data after **Manufacturer**. When you
 assign a device by hand, the panel writes a line **"Fingerabdruck: …"** (fingerprint) to the log (type, name,
 services, manufacturer ID, data, service data, start of the MAC address). If the device works with the chosen type,
-please send us that line in a [GitHub issue](https://github.com/cyclemat/simple-open-camper/issues) – so the panel can
+please send us that line as a comment in [issue #39](https://github.com/cyclemat/simple-open-camper/issues/39) – so the panel can
 detect the device by itself in one of the next versions. The line only contains the start of the MAC address
 (manufacturer part), not the whole address.
 
