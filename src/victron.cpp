@@ -443,6 +443,8 @@ bool victron_from_bms(const BmsInfo &b, VictronInfo &v) {
       v.pv_w = b.pv_w;
       v.yield_kwh = b.yield_wh >= 0 ? b.yield_wh / 1000.0f : NAN;
       v.load_i = b.load_a;
+      v.dc_on = b.dc_on;     // Lastausgang (KA Solar), sonst -1
+      v.can_dc = b.can_dc;
       return true;
     case BMS_DEV_DCDC:
       v.kind = VIC_DCDC;

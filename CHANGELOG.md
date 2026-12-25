@@ -10,6 +10,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Wattstunde“ liest jetzt auch die Rahmen der Wattstunde-Akkus (Startzeichen 0xE8 statt `m`; dieselbe
   Topband-Technik). Vorher kam von diesen Akkus kein gültiger Rahmen an. Zuordnung weiter von Hand (kein fester Name).
   Neue Wiki-Seite „Wattstunde“. Wattstunde Nova („BT-Battery“) läuft wie bisher über „PowerBoozt / Wattstunde Nova“.
+- **KA Solar / KickAss MPPT** *(Beta, an keinem Regler getestet)*: Neuer Bluetooth-Treiber für die MPPT-Laderegler
+  mit der App „KA Solar“ (Modbus über FFE0/FFE1). Batterie (SoC, Spannung, Ladestrom, Temperatur), Solar (Spannung,
+  Leistung), Last, Ladephase, Fehler im Klartext, Ertrag heute/gesamt, Modell und Firmware. Der **Lastausgang** lässt
+  sich am Panel in der Detailansicht ein- und ausschalten (mit Rückfrage, wie in der App). PV-Leistung aus einem
+  Register, das die App nicht liest (Vermutung; sonst Ladeleistung). Zuordnung von Hand (kein fester Name).
+  Einstellungen, Werksreset und Ausgleichsladung bewusst nicht. Neue Wiki-Seite „KA Solar“.
 
 ## 0.2.61 – 2026-12-24
 

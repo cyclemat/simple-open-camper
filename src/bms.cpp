@@ -75,6 +75,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_CTEK: return "CTEK Battery Sense";
     case BMS_INTACT: return "intAct Battery-Guard";
     case BMS_ECTIVE: return "ECTIVE / Olys / Antarion Solar";
+    case BMS_KASOLAR: return "KA Solar (KickAss MPPT)";
     case BMS_TBS: return "Enerdrive / TBS Dashboard";
     case BMS_INDUS: return "Thetford iNDUS";
     case BMS_LIONTRON: return "Liontron EKOcast";
@@ -99,6 +100,7 @@ BmsDev bms_dev_of(BmsModel m) {
   switch (m) {
     case BMS_RENOGY_BT:   // noch nicht erkannt: meist ein Laderegler
     case BMS_ECTIVE:      // ECTIVE/Olys/Antarion = MPPT-Solarladeregler
+    case BMS_KASOLAR:     // KA Solar / KickAss MPPT
     case BMS_RENOGY_SOLAR: return BMS_DEV_SOLAR;
     case BMS_RENOGY_DCC: return BMS_DEV_DCDC;
     case BMS_RENOGY_INV: return BMS_DEV_INVERTER;
@@ -3575,6 +3577,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_CTEK: on = BMS_CTEK_ON; break;
       case BMS_INTACT: on = BMS_INTACT_ON; break;
       case BMS_ECTIVE: on = BMS_ECTIVE_ON; break;
+      case BMS_KASOLAR: on = BMS_KASOLAR_ON; break;
       case BMS_TBS: on = BMS_TBS_ON; break;
       case BMS_INDUS: on = BMS_INDUS_ON; break;
       case BMS_BTHOME: on = BMS_BTHOME_ON; break;
@@ -3907,6 +3910,9 @@ void bms_connect_now() {
 #endif
 #if BMS_ECTIVE_ON
     case BMS_ECTIVE: good = ective_connect(copy, c); break;
+#endif
+#if BMS_KASOLAR_ON
+    case BMS_KASOLAR: good = generic_connect(copy, c, 0xFFE0, 0xFFE1, 0xFFE1, "KA Solar FFE0/FFE1"); break;
 #endif
 #if BMS_TBS_ON
     case BMS_TBS: good = tbs_connect(copy, c); break;
@@ -6877,6 +6883,92 @@ void bms_poll_now() {
       ok = v > 5 && v < 70 && soc <= 100;
     }
 #endif
+#if BMS_KASOLAR_ON
+  } else if (model == BMS_KASOLAR) {
+    // KA Solar / KickAss MPPT (Protokollwissen aus der App "KA Solar", eigene Umsetzung; BETA, an keinem Geraet
+    // getestet). Modbus-RTU an Adresse 1, Register Big-Endian:
+    //  0x000A x11 Geraeteinfo: 0x000C..0x0013 Modell (16 ASCII), 0x0014 Firmware /100
+    //  0x0101 x19 Live: [0] SoC % · [1] Batterie 0,1 V · [2] Ladestrom 0,01 A · [3] Ladeleistung W · [4] Hi Regler-,
+    //    Lo Batterietemperatur (Vorzeichen-Betrag, 255 = kein Fuehler) · [5..7] Last 0,1 V / 0,01 A / W · [8] PV 0,1 V ·
+    //    [9]/[10] vermutlich PV-Strom 0,01 A / PV-Leistung W (die App liest sie nicht) · [12] Hi Last an, Lo Ladephase ·
+    //    [13] Fehlerbits · [14] Betriebstage · [15..16] Entladung gesamt Wh · [17..18] Ertrag gesamt Wh
+    //  0x0400 x5 heute: [0] Ertrag Wh · [1] Entladung Wh · [2] max. Ladeleistung W · [3]/[4] max./min. Batterie 0,1 V
+    //  Schalten wie die App: 0x0120 = 1 (Last an) / 0 (aus), FC 06.
+    int8_t wdc = -1;
+    std::string nm;
+    {
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (b) {
+        wdc = b->want_dc;
+        nm = b->name;
+      }
+    }
+    auto be = [&](int i) -> uint16_t { return (uint8_t)d[2 * i] << 8 | (uint8_t)d[2 * i + 1]; };
+    if (model_unread(mac, model) && renogy_rd(mac, wr, 0x01, 0x000A, 11, d, 1) && d.size() >= 22) {
+      std::string t = renogy_text(d.substr(4, 16));
+      char fw[24];
+      snprintf(fw, sizeof(fw), " (Firmware %u.%02u)", (unsigned)(be(10) / 100), (unsigned)(be(10) % 100));
+      Lock l;
+      if (Bat *b = find_mac(mac)) b->model_text = (t.empty() ? std::string("KA Solar") : "KA Solar " + t) + fw;
+    }
+    if (wdc >= 0) {
+      bool sent = renogy_wr(mac, wr, 0x01, 0x0120, wdc ? 1 : 0);
+      delay(400);
+      logf("%s: Lastausgang %s %s", nm.c_str(), wdc ? "ein" : "aus", sent ? "gesendet" : "- Senden fehlgeschlagen");
+      Lock l;
+      Bat *b = find_mac(mac);
+      if (b && b->want_dc == wdc) b->want_dc = -1;
+    }
+    bool got = renogy_rd(mac, wr, 0x01, 0x0101, 19, d) && d.size() >= 38;
+    if (got) {
+      if (dbglog_on()) {
+        char hx[80];
+        for (int k = 0; k < 38; k++) snprintf(hx + 2 * k, 3, "%02X", (uint8_t)d[k]);
+        log_w("BMS %s: KA Solar 0x0101 x19 = %s (0x010A..0x010C: %u %u %u)", mac.c_str(), hx, (unsigned)be(9), (unsigned)be(10), (unsigned)be(11));
+      }
+      auto tc = [](uint8_t t) -> float { return t == 255 ? NAN : t > 128 ? -(float)(t - 128) : (float)t; };
+      if (be(0) <= 100) soc = be(0);
+      v = be(1) / 10.0f;
+      a = be(2) / 100.0f;
+      float t_reg = tc(be(4) >> 8);
+      temp = tc(be(4) & 0xFF);
+      ex.load_a = be(6) / 100.0f;
+      ex.load_w = be(7);
+      ex.pv_v = be(8) / 10.0f;
+      // 0x010B (vermutlich PV-Leistung) nur nehmen, wenn plausibel; sonst die sichere Ladeleistung 0x0104
+      ex.pv_w = be(10) > 0 && be(10) < 5000 ? be(10) : be(3);
+      ex.dc_on = (be(12) >> 8) != 0;
+      static const int8_t ST[7] = {0, 3, 3, 7, 4, 5, 3};   // aus, Start, MPPT, Ausgleich, Boost, Float, Begrenzung
+      int ph = be(12) & 0xFF;
+      ex.state = ph < 7 ? ST[ph] : -1;
+      uint16_t f = be(13);
+      alarms = f;
+      static const char *const FT[14] = {"Batterie tiefentladen", "Batterie Überspannung", "Batterie Unterspannung",
+                                         "Last Kurzschluss", "Last überlastet", "Regler zu heiß", "Umgebung zu heiß",
+                                         "PV überlastet", "PV Kurzschluss", "PV Überspannung", nullptr, nullptr,
+                                         "PV verpolt", "Batterie verpolt"};
+      std::string note;
+      for (int k = 0; k < 14; k++)
+        if ((f >> k & 1) && FT[k]) note += (note.empty() ? "" : ", ") + std::string(tr(FT[k]));
+      if (!isnan(t_reg)) {
+        char tb[32];
+        snprintf(tb, sizeof(tb), "%s %.0f °C", tr("Regler"), t_reg);
+        note = note.empty() ? std::string(tb) : note + " · " + tb;
+      }
+      uint32_t tot = (uint32_t)be(17) << 16 | be(18);
+      if (renogy_rd(mac, wr, 0x01, 0x0400, 5, d, 1) && d.size() >= 10) ex.yield_wh = be(0);
+      else ex.yield_wh = -1;
+      if (tot) {
+        char tb[40];
+        snprintf(tb, sizeof(tb), "%s %.1f kWh", tr("gesamt"), tot / 1000.0f);
+        note += std::string(" · ") + tb;
+      }
+      Lock l;
+      if (Bat *b = find_mac(mac)) b->bt_note = note;
+      ok = true;
+    }
+#endif
 #if BMS_ECTIVE_ON
   } else if (model == BMS_ECTIVE) {
     // "OK" an den Schreibkanal (2AF1) schreiben; der Regler streamt daraufhin einen 39-stelligen ASCII-Dezimalrahmen
@@ -7669,6 +7761,7 @@ static BmsInfo info_of(const Bat &b) {
   i.can_usb = b.model == BMS_RENOGY_PS && b.has;
   i.can_ac = i.can_dc =
       (b.model == BMS_BLUETTI && b.rid) || ((b.model == BMS_ALLPOWERS || b.model == BMS_RENOGY_PS || b.model == BMS_BRIGHTEMS || is_anker(b.model) || is_ecoflow(b.model)) && b.has);
+  if (b.model == BMS_KASOLAR && b.has) i.can_dc = true;   // Laderegler: nur der Lastausgang
   i.remain_min = b.ex.remain;
   i.hum = b.hum;
   i.press = b.press;
@@ -8012,7 +8105,7 @@ bool bms_set_output(const std::string &mac, bool ac, bool on) {
 #endif
   Lock l;
   Bat *b = find_mac(lower(mac));
-  if (!b || bms_dev_of(b->model) != BMS_DEV_PSTATION) return false;
+  if (!b || (bms_dev_of(b->model) != BMS_DEV_PSTATION && !(b->model == BMS_KASOLAR && !ac))) return false;
   (ac ? b->want_ac : b->want_dc) = on ? 1 : 0;
   uint32_t now = millis();
   if (b->connected) b->next_poll = now;

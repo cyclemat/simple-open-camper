@@ -524,6 +524,19 @@ static void ps_cb(lv_event_t *e) {
   int x = (int)(intptr_t)lv_event_get_user_data(e);   // Ausgang * 2 + (0 ein, 1 aus)
   int which = x / 2;
   bool on = (x % 2) == 0;
+  if (s_v->kind == VIC_SOLAR) {   // Laderegler: Lastausgang erst nach Rueckfrage
+    std::string mac = s_v->mac;
+    ui_confirm(tr("Lastausgang"), on ? tr("Lastausgang des Ladereglers einschalten?") : tr("Lastausgang des Ladereglers ausschalten?"),
+               on ? tr("Einschalten") : tr("Ausschalten"), !on, [mac, on]() {
+                 if (bms_set_output(mac, false, on)) {
+                   if (s_v && s_v->mac == mac) ps_show(1, on ? 1 : 0);
+                   ui_toast(tr("Wird geschaltet – der Laderegler meldet den neuen Zustand gleich."));
+                 } else {
+                   ui_toast(tr("Dieses Gerät lässt sich nicht schalten."));
+                 }
+               });
+    return;
+  }
   if (which == 2 ? bms_set_usb(s_v->mac, on) : bms_set_output(s_v->mac, which == 0, on)) {
     ps_show(which, on ? 1 : 0);
     ui_toast("Wird geschaltet – die Power Station meldet den neuen Zustand gleich.");
@@ -533,7 +546,7 @@ static void ps_cb(lv_event_t *e) {
 }
 
 static void ps_build(lv_obj_t *card, const VictronInfo &v) {
-  const char *name[3] = {"AC-Ausgang", "DC-Ausgang", "USB-Ausgang"};
+  const char *name[3] = {"AC-Ausgang", v.kind == VIC_SOLAR ? "Lastausgang" : "DC-Ausgang", "USB-Ausgang"};
   bool can[3] = {v.can_ac, v.can_dc, v.can_usb};
   for (int w = 0; w < 3; w++) {
     if (!can[w]) continue;
@@ -1211,7 +1224,7 @@ void ui_vic_update() {
   if (v.error > 0) st = tr("Gerät meldet Fehler ") + std::to_string(v.error) + tr(" – Details in VictronConnect.");
   lv_label_set_text(s_v->status, st.c_str());
   ctl_sync(v);
-  if (v.kind == VIC_PSTATION) {
+  if (v.kind == VIC_PSTATION || v.can_dc) {
     ps_show(0, v.ac_on);
     ps_show(1, v.dc_on);
     ps_show(2, v.usb_on);
@@ -1360,7 +1373,7 @@ void ui_vic_open(const std::string &key) {
   lv_label_set_long_mode(d->status, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(d->status, lv_pct(100));
   if (v.can_limit || v.can_mode) ctl_build(card, v);   // MultiPlus/Ladegeraet/Orion ueber den GX oder per Bluetooth bedienen
-  if (v.bms && v.kind == VIC_PSTATION && (v.can_ac || v.can_dc)) ps_build(card, v);   // Power Station: Ausgaenge
+  if (v.bms && (v.kind == VIC_PSTATION || v.kind == VIC_SOLAR) && (v.can_ac || v.can_dc)) ps_build(card, v);   // Ausgaenge
   if (v.bms && (v.kind == VIC_HEATER || v.kind == VIC_FRIDGE)) hf_build(card, v);   // Heizung/Kuehlbox bedienen
 
 

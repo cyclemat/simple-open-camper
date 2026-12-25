@@ -100,6 +100,7 @@
     - [intAct Battery-Guard](Akku-Intact)
     - [Enerdrive / TBS Dashboard](Akku-Enerdrive)
     - [JBD / Xiaoxiang](Akku-JBD)
+    - [KA Solar (KickAss MPPT)](Akku-KA-Solar)
     - [JK-BMS](Akku-JK)
     - [LiTime / Redodo / PowerQueen](Akku-LiTime)
     - [Liontron](Akku-Liontron)

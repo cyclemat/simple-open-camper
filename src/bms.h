@@ -238,6 +238,17 @@
 #define BMS_ECTIVE_ON 1
 #endif
 #endif
+// KA Solar / KickAss MPPT (App "KA Solar", Code com.ruijing.mppt): Modbus-RTU an Adresse 1 ueber eine BLE-UART-Bruecke
+// (Dienst FFE0, Schreiben und Notify FFE1). Liest Batterie, Solar, Last, Ladephase, Fehler, Ertrag; schaltet den
+// Lastausgang (Register 0x0120, wie die App). Einstellungen, Werksreset und Ausgleichsladung bewusst NICHT.
+// Kein fester Name -> nur von Hand zuzuordnen. BETA, an keinem Geraet getestet. docs/protokolle/ka_solar.md.
+#ifndef BMS_KASOLAR_ON
+#if PANEL_SATELLITE
+#define BMS_KASOLAR_ON 0
+#else
+#define BMS_KASOLAR_ON 1
+#endif
+#endif
 // Enerdrive ePRO / TBS Dashboard Mobile (App "ePRO Battery Monitor", = TBS Electronics "Dashboard Mobile"):
 // zwei Wege. Weg A = BT-1-Schema wie Renogy (Dienst FFD0 Schreiben FFD1, FFF0 Notify FFF1) mit Modbus RTU,
 // Registerkarte wie SRNE/Rover -> TBS Omnicharge Solar ist bereits von unserem Renogy-Treiber abgedeckt
@@ -346,7 +357,8 @@ enum BmsModel : uint8_t {
   BMS_TBS = 53,        // Enerdrive ePRO / TBS (QuickLink-Dienst 65333333-…, Weg B); Weg A = Renogy Laderegler. BETA
   BMS_INTACT = 54,     // intAct Battery-Guard GL10 ("BLE-VoltageCheck", Service 1814/2A53, nur Spannung), nur lesen, BETA
   BMS_ICECO = 55,      // Iceco Zwei-Zonen-Kuehlbox (Dienst FFF0, ASCII, Dauerverbindung), BETA
-  BMS_BTBAT = 56       // "BT-Battery": PowerBoozt, Wattstunde Nova (Dienst FFF0, ASCII ":0154…~"), nur lesen; Nova BETA
+  BMS_BTBAT = 56,      // "BT-Battery": PowerBoozt, Wattstunde Nova (Dienst FFF0, ASCII ":0154…~"), nur lesen; Nova BETA
+  BMS_KASOLAR = 57     // KA Solar / KickAss MPPT (Modbus-RTU Adresse 1 ueber FFE0/FFE1, nur von Hand zuzuordnen), BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

@@ -51,7 +51,7 @@ gehört, aber keinem Typ zugeordnet hat. So ordnest du eins zu:
    Protokoll (siehe unten) zeigt, ob das Gerät antwortet.
 
 Nur von Hand zuzuordnen sind z. B. [Offgridtec](Akku-Offgridtec), [Wattstunde](Akku-Wattstunde),
-[Berger (ASCII)](Akku-Berger) und Truma Cooler –
+[KA Solar](Akku-KA-Solar), [Berger (ASCII)](Akku-Berger) und Truma Cooler –
 sie haben keinen festen Namen.
 
 Die Zuordnung von Hand gibt es **nur in der Weboberfläche**, nicht am Panel.
