@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.62 – in Arbeit
+## 0.2.62 – 2026-12-25
 
 **Neu**
 - **Wattstunde-Akkus (App „WATTSTUNDE“)** *(Beta, an keinem Akku getestet)*: Der Typ „Offgridtec / Topband /
