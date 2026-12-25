@@ -1,10 +1,16 @@
 # ☀️ KA Solar (KickAss MPPT)
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *beta – not tested on any controller (from 0.2.62)* ·
-Connection: Bluetooth, connection · load output switchable
+**Settings → [Batteries (BMS)](EN-Batteries)**
 
-**For:** MPPT solar charge controllers from **KickAss** (KickAss Products, Australia) with the **"KA Solar"** app, e.g.
-KickAss MPPT 20 A and 40 A or the 20 A in-line controller (12/24 V).
+| | |
+|---|---|
+| **Manufacturer** | KickAss Products (Australia), brand **KickAss** |
+| **Devices** | MPPT solar charge controllers with the **"KA Solar"** app, e.g. KickAss MPPT 20 A and 40 A, 20 A in-line controller (12/24 V) |
+| **Device kind** | solar charge controller (MPPT) |
+| **Type in the panel** | **"KA Solar / KickAss MPPT (untested)"** – group "Charging – charge controllers, DC-DC chargers, inverters" |
+| **Connection** | Bluetooth, connection · assign by hand (no fixed name) |
+| **Can do** | read values · switch the load output on/off (with confirmation) |
+| **Status** | ***beta*** – built in from 0.2.62, **not tested on any real controller**. PV power from a guessed register (otherwise charge power), PV current not shown yet. |
 
 > **Beta:** the protocol was worked out from the KA Solar app, but we couldn't check it on **any real controller**
 > yet. Feedback (see below) helps a lot.

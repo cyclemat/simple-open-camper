@@ -1,11 +1,19 @@
 # 🔋 Wattstunde
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Beta – an keinem Akku getestet (ab 0.2.62)* · Anbindung: Bluetooth,
-Verbindung, nur zuhören
+**Einstellungen → [Akkus (BMS)](Akkus)**
 
-**Hersteller:** WATTSTUNDE – LiFePO4-Akkus mit Bluetooth und der App **„WATTSTUNDE“**. Das BMS stammt von **Topband**;
-der Akku spricht dasselbe Protokoll wie [Offgridtec](Akku-Offgridtec). Im Panel heißt der Typ darum
-**„Offgridtec / Topband / Wattstunde“**.
+| | |
+|---|---|
+| **Hersteller** | **WATTSTUNDE** (Marke); das BMS stammt von **Topband** |
+| **Geräte** | LiFePO4-Akkus mit Bluetooth und der App **„WATTSTUNDE“** (12 V und 24 V) – **nicht** Wattstunde Nova |
+| **Geräteart** | Akku (BMS) |
+| **Typ im Panel** | **„Offgridtec / Topband / Wattstunde (ungetestet)“** – Gruppe „Akkus“ |
+| **Anbindung** | Bluetooth, Verbindung, nur zuhören · von Hand zuordnen (kein fester Name) |
+| **Kann** | Werte lesen (nur lesen) |
+| **Status** | ***Beta*** – eingebaut ab 0.2.62, **an keinem echten Akku getestet** |
+
+Der Akku spricht dasselbe Protokoll wie [Offgridtec](Akku-Offgridtec), nur mit anderem Startzeichen – darum teilen sich
+beide einen Typ im Panel.
 
 ## Welcher Typ für welchen Akku?
 

@@ -1,10 +1,16 @@
 # ☀️ KA Solar (KickAss MPPT)
 
-**Einstellungen → [Akkus (BMS)](Akkus)** · Stand: *Beta – an keinem Regler getestet (ab 0.2.62)* · Anbindung:
-Bluetooth, Verbindung · Lastausgang schaltbar
+**Einstellungen → [Akkus (BMS)](Akkus)**
 
-**Für:** MPPT-Solarladeregler von **KickAss** (KickAss Products, Australien) mit der App **„KA Solar“**, z. B. KickAss
-MPPT 20 A und 40 A oder der 20-A-In-Line-Regler (12/24 V).
+| | |
+|---|---|
+| **Hersteller** | KickAss Products (Australien), Marke **KickAss** |
+| **Geräte** | MPPT-Solarladeregler mit der App **„KA Solar“**, z. B. KickAss MPPT 20 A und 40 A, 20-A-In-Line-Regler (12/24 V) |
+| **Geräteart** | Solarladeregler (MPPT) |
+| **Typ im Panel** | **„KA Solar / KickAss MPPT (ungetestet)“** – Gruppe „Laden – Laderegler, Ladebooster, Wechselrichter“ |
+| **Anbindung** | Bluetooth, Verbindung · von Hand zuordnen (kein fester Name) |
+| **Kann** | Werte lesen · Lastausgang ein/aus (mit Rückfrage) |
+| **Status** | ***Beta*** – eingebaut ab 0.2.62, **an keinem echten Regler getestet**. PV-Leistung aus einem vermuteten Register (sonst Ladeleistung), PV-Strom noch nicht angezeigt. |
 
 > **Beta:** Das Protokoll ist aus der KA-Solar-App herausgearbeitet, aber wir konnten es noch **an keinem echten
 > Regler** prüfen. Rückmeldungen (siehe unten) helfen uns sehr.

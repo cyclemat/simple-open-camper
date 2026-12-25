@@ -1,11 +1,19 @@
 # 🔋 Wattstunde
 
-**Settings → [Batteries (BMS)](EN-Batteries)** · Status: *beta – not tested on any battery (from 0.2.62)* · Connection:
-Bluetooth, connection, listen only
+**Settings → [Batteries (BMS)](EN-Batteries)**
 
-**Manufacturer:** WATTSTUNDE – LiFePO4 batteries with Bluetooth and the **"WATTSTUNDE"** app. The BMS comes from
-**Topband**; the battery speaks the same protocol as [Offgridtec](EN-Battery-Offgridtec). In the panel the type is
-therefore called **"Offgridtec / Topband / Wattstunde"**.
+| | |
+|---|---|
+| **Manufacturer** | **WATTSTUNDE** (brand); the BMS comes from **Topband** |
+| **Devices** | LiFePO4 batteries with Bluetooth and the **"WATTSTUNDE"** app (12 V and 24 V) – **not** Wattstunde Nova |
+| **Device kind** | battery (BMS) |
+| **Type in the panel** | **"Offgridtec / Topband / Wattstunde (untested)"** – group "Batteries" |
+| **Connection** | Bluetooth, connection, listen only · assign by hand (no fixed name) |
+| **Can do** | read values (read only) |
+| **Status** | ***beta*** – built in from 0.2.62, **not tested on any real battery** |
+
+The battery speaks the same protocol as [Offgridtec](EN-Battery-Offgridtec), only with a different start byte – that's
+why both share one type in the panel.
 
 ## Which type for which battery?
 
