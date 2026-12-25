@@ -36,3 +36,6 @@ Thanks to everyone who helped with pull requests, patches or detailed bug report
 - **wec-iis** – Victron-Übersicht auf dem CrowPanel Advanced 5" (800 × 480): Textlayout ohne Überlappung,
   Quellenzeile nur bei Unterschied (#31, #33, #34) / Victron overview on the CrowPanel Advanced 5" (800 × 480):
   non-overlapping text layout, source line shown only when it differs
+- **felixschilling (Félix)** – PowerBoozt- und Wattstunde-Nova-Akkus („BT-Battery“), Gree-Klimaanlagen im WLAN,
+  Truma iNet X: Schalter „Dieselheizung“ (#36, #37, #38) / PowerBoozt and Wattstunde Nova batteries ("BT-Battery"),
+  Gree air conditioners over Wi-Fi, Truma iNet X: "diesel heater" switch
