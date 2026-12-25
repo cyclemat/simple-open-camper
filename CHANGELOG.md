@@ -3,6 +3,13 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.65 – in Arbeit
+
+**Verbessert**
+- **Waveshare 4.3B: genauere Startmessung** (Issue #16): Der Befehl `boot` zeigt beim 4.3B den Startbild-Schritt in
+  Teilen (Schalter, SD-Karte, Bild, erstes Zeichnen), um den fehlenden internen Speicher zu finden. Nur beim 4.3B,
+  ohne Wirkung auf den Betrieb.
+
 ## 0.2.64 – 2026-12-25
 
 **Verbessert**

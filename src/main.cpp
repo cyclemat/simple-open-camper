@@ -277,10 +277,19 @@ void setup() {
   }
   debug_mark("display");
   pswitch_begin();      // Schalter am Kabel (Relais/Dimmer am Panel) – frueh, damit Ausgaenge schnell ihren Zustand haben
+#if BOARD_WS43B
+  debug_mark("schalter");   // nur 4.3B (Issue #16): der Schritt "startbild" frisst dort ~110 KB – fein aufgeteilt
+#endif
   sd_begin();          // braucht den IO-Expander (CS) aus board_init; vor dem Startbild (eigenes Bild auf der Karte)
+#if BOARD_WS43B
+  debug_mark("sd-karte");
+#endif
   // Startbild (splash.jpg im Projektordner): gleich zeigen, waehrend der Rest startet; unten ein Ladebalken mit echtem
   // Fortschritt (WLAN, MQTT, Geraete, Oberflaeche) – es schliesst sich selbst (splash_tick in loop)
   if (splash_show()) {
+#if BOARD_WS43B
+    debug_mark("bild");   // Startbild dekodiert; danach erstes Zeichnen (splash_step) und Licht an
+#endif
     splash_step(2);
     board_set_backlight(g_settings.brightness);
   }

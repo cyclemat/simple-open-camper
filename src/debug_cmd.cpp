@@ -79,7 +79,11 @@ struct Mark {
   const char *name;
   uint32_t ms, free_int, min_int, min_ps;   // min_ps: Tiefstwert PSRAM in KB
 };
+#if BOARD_WS43B
+static Mark s_marks[24];   // 4.3B: drei zusaetzliche Messpunkte im Startbild-Schritt (main.cpp, Issue #16)
+#else
 static Mark s_marks[20];
+#endif
 static uint8_t s_nmarks = 0;
 
 void debug_mark(const char *name) {
