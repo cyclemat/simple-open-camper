@@ -57,6 +57,14 @@ progress{width:220px;height:10px;accent-color:var(--ac)}
 #unsup{display:none;border-color:var(--err)}
 .cmds{display:flex;gap:8px;flex-wrap:wrap}
 .cmds .pill{font-weight:600}
+.grp{border-top:1px solid var(--line);padding:8px 0 4px}
+.grp:first-child{border-top:0;padding-top:0}
+.grp summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::before{content:"▸";color:var(--tx2);transition:.15s}
+.grp[open] summary::before{transform:rotate(90deg)}
+.grp .cnt{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--line);color:var(--tx2)}
+.grp .cmds{padding:4px 0 6px}
 .cmds .pill small{display:block;font-weight:400;font-size:11px;color:var(--tx2)}
 .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tx2)}
 .f input[type=number]{background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:10px;font:inherit;padding:8px 10px;min-height:40px;width:110px}
@@ -69,6 +77,9 @@ progress{width:220px;height:10px;accent-color:var(--ac)}
 #bsres ul{margin:0;padding-left:18px;font:12.5px/1.5 ui-monospace,Consolas,Menlo,monospace}
 #bsres .tag{font:600 11px/1 Inter,system-ui,sans-serif;border-radius:999px;padding:2px 7px;margin-left:6px;border:1px solid var(--line);color:var(--tx2)}
 #bsres .tag.ok{border-color:var(--ok);color:var(--ok)}
+.how{border-color:var(--ac)}
+.how ol{margin:4px 0 0;padding-left:22px;font-size:15px}
+.how li{margin:4px 0}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--tx);max-width:420px;padding:18px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:560px){#log{height:52vh}.pill,.btn{flex:1 1 auto}}
@@ -88,6 +99,16 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div class="row" id="langs"><button class="pill" data-lang="de">Deutsch</button><button class="pill" data-lang="en">English</button><button class="pill" data-lang="es">Español</button><button class="pill" data-lang="fr">Français</button></div>
   </header>
 
+  <div class="card how">
+    <h2 data-t="how_h">So geht’s</h2>
+    <ol>
+      <li data-t="how1">Panel bzw. Satellit mit dem USB-Kabel an den Computer anschließen.</li>
+      <li data-t="how2">Unten auf „Verbinden“ drücken und im Fenster das Gerät auswählen.</li>
+      <li data-t="how3">„Bericht erstellen“ drücken, dann „Als Datei speichern“ und die Datei mit einer kurzen Beschreibung des Problems auf GitHub oder in Discord schicken.</li>
+    </ol>
+    <p class="hint" data-t="how4">Alles Weitere (Befehle, Bus-Mitschnitt, Bildschirmfoto) brauchst du nur, wenn wir dich darum bitten.</p>
+  </div>
+
   <div class="card" id="unsup"><h2 data-t="unsup_h">Dieser Browser kann nicht per USB verbinden</h2>
     <p class="hint" data-t="unsup">Bitte Google Chrome oder Microsoft Edge am PC oder Mac nehmen (Safari und Firefox können kein Web Serial).
       Die Seite muss über https oder http://localhost geöffnet sein.</p></div>
@@ -104,6 +125,21 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       oder „USB JTAG/serial debug unit“). Ist der Anschluss belegt, zuerst den Monitor in VS Code bzw. PlatformIO schließen.</p>
   </div>
 
+  <div class="card">
+    <h2 data-t="rep_h">Bericht für ein Issue</h2>
+    <p class="hint" style="margin-top:0" data-t="rep_hint">Fragt nacheinander „info“, „boot“ und „tasks“ ab und hängt die letzten Log-Zeilen und erkannte
+      Abstürze an. MAC-Adressen, WLAN-Namen, IP-Adressen und Gerätenamen im Netz werden unkenntlich gemacht – bitte trotzdem kurz durchlesen,
+      bevor du ihn veröffentlichst.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn p" id="brep" data-t="rep_b" disabled>Bericht erstellen</button>
+      <label class="sw"><input type="checkbox" id="anon" checked><span data-t="anon">Private Angaben entfernen</span></label>
+      <button class="btn" id="brcopy" data-t="copy" disabled>Kopieren</button>
+      <button class="btn" id="brsave" data-t="rsave" disabled>Als Datei speichern</button>
+      <span class="hint" id="repst" style="margin:0"></span>
+    </div>
+    <textarea id="rep" readonly spellcheck="false"></textarea>
+  </div>
+
   <div class="card" id="crash">
     <h2 id="crashh">Absturz erkannt</h2>
     <p class="hint" data-t="crash_hint">Das Gerät ist abgestürzt bzw. neu gestartet. Bitte „Bericht erstellen“ drücken und den Bericht mit
@@ -115,12 +151,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 
   <div class="card">
     <h2 data-t="cmd_h">Befehle</h2>
-    <div class="cmds" id="cmds"></div>
+    <div id="cmds"></div>
     <div class="row" style="margin-top:10px">
       <input type="text" id="cin" data-tp="cin" placeholder="Befehl eingeben, z. B. help" autocomplete="off" spellcheck="false" disabled>
       <button class="btn" id="bsend" data-t="send" disabled>Senden</button>
     </div>
-    <p class="hint" data-t="cmd_hint">„help“ zeigt alle Befehle, die die Firmware auf diesem Gerät kennt. Pfeil hoch/runter holt frühere Befehle.</p>
+    <p class="hint" data-t="cmd_hint">Viele Befehle gibt es nur mit dem passenden Modul bzw. Board – sonst antwortet das Gerät mit „Unbekannter Befehl“.
+      „help“ zeigt, was diese Firmware kennt. Pfeil hoch/runter holt frühere Befehle.</p>
   </div>
 
   <div class="card">
@@ -139,20 +176,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </div>
   </div>
 
-  <div class="card">
-    <h2 data-t="rep_h">Bericht für ein Issue</h2>
-    <p class="hint" style="margin-top:0" data-t="rep_hint">Fragt nacheinander „info“, „boot“ und „tasks“ ab und hängt die letzten Log-Zeilen und erkannte
-      Abstürze an. MAC-Adressen, WLAN-Namen, IP-Adressen und Gerätenamen im Netz werden unkenntlich gemacht – bitte trotzdem kurz durchlesen,
-      bevor du ihn veröffentlichst.</p>
-    <div class="row" style="margin-top:10px">
-      <button class="btn p" id="brep" data-t="rep_b" disabled>Bericht erstellen</button>
-      <label class="sw"><input type="checkbox" id="anon" checked><span data-t="anon">Private Angaben entfernen</span></label>
-      <button class="btn" id="brcopy" data-t="copy" disabled>Kopieren</button>
-      <button class="btn" id="brsave" data-t="rsave" disabled>Als Datei speichern</button>
-      <span class="hint" id="repst" style="margin:0"></span>
-    </div>
-    <textarea id="rep" readonly spellcheck="false"></textarea>
-  </div>
 
   <div class="card" id="bscard">
     <h2 data-t="bs_h">Bus-Mitschnitt (CAN, LIN, RS485, NMEA)</h2>
@@ -223,6 +246,10 @@ const $ = s => document.querySelector(s);
 // ---------------------------------------------------------------- Texte (Deutsch zuerst, Englisch)
 const EN = {
   title: 'Simple Open Camper – Diagnostics',
+  how_h: 'How it works', how1: 'Connect the panel or satellite to the computer with the USB cable.',
+  how2: 'Press “Connect” below and choose the device in the window.',
+  how3: 'Press “Create report”, then “Save as file”, and send the file with a short description of the problem on GitHub or Discord.',
+  how4: 'You only need everything else (commands, bus capture, screenshot) if we ask you to.',
   sub: 'Connect a panel or satellite via USB and use the log, commands, report and screenshot right in the browser (Chrome or Edge on PC/Mac). Nothing is uploaded – everything stays on your computer.',
   lflash: 'Flasher', lwiki: 'Wiki', liss: 'Report a bug (GitHub)',
   unsup_h: 'This browser cannot connect via USB',
@@ -234,7 +261,7 @@ const EN = {
   crash_hint: 'The device crashed or restarted. Please press “Create report” and attach the report to the issue with a short description (what were you doing?).',
   crash_ok: 'Hide', reboot_seen: 'Restart detected',
   cmd_h: 'Commands', send: 'Send', cin: 'Type a command, e.g. help',
-  cmd_hint: '“help” lists all commands the firmware knows on this device. Arrow up/down recalls earlier commands.',
+  cmd_hint: 'Many commands only exist with the matching module or board – otherwise the device answers “Unbekannter Befehl” (unknown command). “help” shows what this firmware knows. Arrow up/down recalls earlier commands.',
   log_h: 'Log', flt: 'Filter (text or /regex/)', onlyerr: 'Errors/warnings only', autos: 'Follow', tstamp: 'Time',
   save: 'Save log', clear: 'Clear', lines: '{} lines',
   rep_h: 'Report for an issue',
@@ -250,7 +277,7 @@ const EN = {
   yes: 'Yes', no: 'Cancel', reboot_q: 'Really restart the device?',
   c_info: 'State, memory, network', c_boot: 'Start steps & memory', c_tasks: 'Tasks & stack reserve', c_ble: 'Bluetooth',
   c_rs485: 'Cable ports', c_sockets: 'Network sockets', c_logon: 'Debug log on', c_logoff: 'Debug log off', c_help: 'All commands',
-  c_reboot: 'Restart',
+  c_reboot: 'Restart', cmd_q: 'Really run “{}”?',
   bs_h: 'Bus capture (CAN, LIN, RS485, NMEA)',
   bs_hint: 'Finds out which message belongs to which button or signal: first record a quiet phase, then operate each signal on its own. The device only listens and sends nothing on the bus.',
   bs_rate: 'Bit rate', bs_rx: 'RX pin (GPIO)', bs_baud: 'Baud', bs_par: 'Format', bs_n: 'Number of signals/buttons',
@@ -271,6 +298,10 @@ const EN = {
 };
 const ES = {
   title: 'Simple Open Camper – Diagnóstico',
+  how_h: 'Así funciona', how1: 'Conecta el panel o el satélite al ordenador con el cable USB.',
+  how2: 'Pulsa «Conectar» abajo y elige el dispositivo en la ventana.',
+  how3: 'Pulsa «Crear informe», luego «Guardar como archivo», y envía el archivo con una breve descripción del problema por GitHub o Discord.',
+  how4: 'Todo lo demás (comandos, captura de bus, captura de pantalla) solo lo necesitas si te lo pedimos.',
   sub: 'Conecta un panel o satélite por USB y usa el registro, los comandos, el informe y la captura de pantalla directamente en el navegador (Chrome o Edge en PC/Mac). No se sube nada: todo se queda en tu ordenador.',
   lflash: 'Flasher', lwiki: 'Wiki', liss: 'Informar de un fallo (GitHub)',
   unsup_h: 'Este navegador no puede conectarse por USB',
@@ -282,7 +313,7 @@ const ES = {
   crash_hint: 'El dispositivo ha fallado o se ha reiniciado. Pulsa «Crear informe» y adjunta el informe a la incidencia con una breve descripción (¿qué estabas haciendo?).',
   crash_ok: 'Ocultar', reboot_seen: 'Reinicio detectado',
   cmd_h: 'Comandos', send: 'Enviar', cin: 'Escribe un comando, p. ej. help',
-  cmd_hint: '«help» muestra todos los comandos que conoce el firmware de este dispositivo. Flecha arriba/abajo recupera comandos anteriores.',
+  cmd_hint: 'Muchos comandos solo existen con el módulo o la placa correspondiente; si no, el dispositivo responde «Unbekannter Befehl» (comando desconocido). «help» muestra lo que conoce este firmware. Flecha arriba/abajo recupera comandos anteriores.',
   log_h: 'Registro', flt: 'Filtrar (texto o /regex/)', onlyerr: 'Solo errores/avisos', autos: 'Seguir', tstamp: 'Hora',
   save: 'Guardar registro', clear: 'Vaciar', lines: '{} líneas',
   rep_h: 'Informe para una incidencia',
@@ -298,7 +329,7 @@ const ES = {
   yes: 'Sí', no: 'Cancelar', reboot_q: '¿Reiniciar el dispositivo de verdad?',
   c_info: 'Estado, memoria, red', c_boot: 'Pasos de arranque y memoria', c_tasks: 'Tareas y reserva de pila', c_ble: 'Bluetooth',
   c_rs485: 'Puertos por cable', c_sockets: 'Sockets de red', c_logon: 'Registro de depuración on', c_logoff: 'Registro de depuración off',
-  c_help: 'Todos los comandos', c_reboot: 'Reiniciar',
+  c_help: 'Todos los comandos', c_reboot: 'Reiniciar', cmd_q: '¿Ejecutar de verdad «{}»?',
   bs_h: 'Captura de bus (CAN, LIN, RS485, NMEA)',
   bs_hint: 'Averigua qué mensaje corresponde a cada tecla o señal: primero se graba una fase en reposo y después se acciona cada señal por separado. El dispositivo solo escucha y no envía nada al bus.',
   bs_rate: 'Velocidad', bs_rx: 'Pin RX (GPIO)', bs_baud: 'Baudios', bs_par: 'Formato', bs_n: 'Número de señales/teclas',
@@ -319,6 +350,10 @@ const ES = {
 };
 const FR = {
   title: 'Simple Open Camper – Diagnostic',
+  how_h: 'Mode d’emploi', how1: 'Branche le panneau ou le satellite à l’ordinateur avec le câble USB.',
+  how2: 'Appuie sur « Connecter » ci-dessous et choisis l’appareil dans la fenêtre.',
+  how3: 'Appuie sur « Créer un rapport », puis « Enregistrer comme fichier », et envoie le fichier avec une courte description du problème sur GitHub ou Discord.',
+  how4: 'Le reste (commandes, capture de bus, capture d’écran) ne te sert que si nous te le demandons.',
   sub: 'Branche un panneau ou un satellite en USB et utilise le journal, les commandes, le rapport et la capture d’écran directement dans le navigateur (Chrome ou Edge sur PC/Mac). Rien n’est envoyé : tout reste sur ton ordinateur.',
   lflash: 'Flasher', lwiki: 'Wiki', liss: 'Signaler un bug (GitHub)',
   unsup_h: 'Ce navigateur ne peut pas se connecter en USB',
@@ -330,7 +365,7 @@ const FR = {
   crash_hint: 'L’appareil a planté ou redémarré. Appuie sur « Créer un rapport » et joins le rapport au ticket avec une courte description (que faisais-tu ?).',
   crash_ok: 'Masquer', reboot_seen: 'Redémarrage détecté',
   cmd_h: 'Commandes', send: 'Envoyer', cin: 'Saisir une commande, p. ex. help',
-  cmd_hint: '« help » affiche toutes les commandes que le firmware connaît sur cet appareil. Flèche haut/bas rappelle les commandes précédentes.',
+  cmd_hint: 'Beaucoup de commandes n’existent qu’avec le module ou la carte correspondants – sinon l’appareil répond « Unbekannter Befehl » (commande inconnue). « help » montre ce que ce firmware connaît. Flèche haut/bas rappelle les commandes précédentes.',
   log_h: 'Journal', flt: 'Filtrer (texte ou /regex/)', onlyerr: 'Erreurs/avertissements seulement', autos: 'Suivre', tstamp: 'Heure',
   save: 'Enregistrer le journal', clear: 'Vider', lines: '{} lignes',
   rep_h: 'Rapport pour un ticket',
@@ -346,7 +381,7 @@ const FR = {
   yes: 'Oui', no: 'Annuler', reboot_q: 'Vraiment redémarrer l’appareil ?',
   c_info: 'État, mémoire, réseau', c_boot: 'Étapes de démarrage et mémoire', c_tasks: 'Tâches et réserve de pile', c_ble: 'Bluetooth',
   c_rs485: 'Ports filaires', c_sockets: 'Sockets réseau', c_logon: 'Journal de débogage on', c_logoff: 'Journal de débogage off',
-  c_help: 'Toutes les commandes', c_reboot: 'Redémarrer',
+  c_help: 'Toutes les commandes', c_reboot: 'Redémarrer', cmd_q: 'Vraiment exécuter « {} » ?',
   bs_h: 'Capture de bus (CAN, LIN, RS485, NMEA)',
   bs_hint: 'Trouve quel message correspond à quelle touche ou quel signal : d’abord enregistrer une phase de repos, puis actionner chaque signal séparément. L’appareil écoute seulement et n’envoie rien sur le bus.',
   bs_rate: 'Débit', bs_rx: 'Broche RX (GPIO)', bs_baud: 'Bauds', bs_par: 'Format', bs_n: 'Nombre de signaux/touches',
@@ -386,7 +421,7 @@ const DE_EXTRA = {
   reboot_q: 'Gerät wirklich neu starten?',
   c_info: 'Zustand, Speicher, Netz', c_boot: 'Startschritte & Speicher', c_tasks: 'Aufgaben & Stack-Reserve', c_ble: 'Bluetooth',
   c_rs485: 'Anschlüsse am Kabel', c_sockets: 'Netz-Sockets', c_logon: 'Debug-Log an', c_logoff: 'Debug-Log aus', c_help: 'Alle Befehle',
-  c_reboot: 'Neustart',
+  c_reboot: 'Neustart', cmd_q: 'Befehl „{}“ wirklich ausführen?',
   bs_cur: 'wie eingestellt', bs_sig: 'Signal {}', bs_name: 'Name von Signal {}', bs_starting: 'Starte Mitschnitt …',
   bs_rest: 'Ruhephase: bitte nichts anfassen – noch {} s',
   bs_step: 'Signal {} von {}: {}',
@@ -402,17 +437,103 @@ document.querySelectorAll('[data-t]').forEach(e => { DE[e.dataset.t] = e.textCon
 document.querySelectorAll('[data-tp]').forEach(e => { DE[e.dataset.tp] = e.placeholder; });
 Object.assign(DE, DE_EXTRA);
 
-// Schnellknoepfe: [Befehl, Beschreibung, Rueckfrage]
-const CMDS = [['info', 'c_info'], ['boot', 'c_boot'], ['tasks', 'c_tasks'], ['ble', 'c_ble'], ['rs485', 'c_rs485'],
-  ['sockets', 'c_sockets'], ['log an', 'c_logon'], ['log aus', 'c_logoff'], ['help', 'c_help'], ['reboot', 'c_reboot', true]];
+// Befehle in Gruppen: [Befehl, [de, en, es, fr], Rueckfrage]. Was eine Firmware nicht kennt, beantwortet sie mit
+// "Unbekannter Befehl" (viele Befehle gibt es nur mit dem passenden Modul bzw. Board).
+const LI = () => ['de', 'en', 'es', 'fr'].indexOf(LANG);
+const CMD_GROUPS = [
+  [['Allgemein', 'General', 'General', 'Général'], [
+    ['info', ['Zustand, Speicher, Netz', 'State, memory, network', 'Estado, memoria, red', 'État, mémoire, réseau']],
+    ['boot', ['Startschritte & Speicher', 'Start steps & memory', 'Arranque y memoria', 'Démarrage et mémoire']],
+    ['tasks', ['Aufgaben & Stack-Reserve', 'Tasks & stack reserve', 'Tareas y reserva de pila', 'Tâches et réserve de pile']],
+    ['sockets', ['Netz-Sockets', 'Network sockets', 'Sockets de red', 'Sockets réseau']],
+    ['report', ['Diagnose auf SD-Karte', 'Diagnostics to SD card', 'Diagnóstico a la tarjeta SD', 'Diagnostic sur carte SD']],
+    ['rules', ['Regeln', 'Rules', 'Reglas', 'Règles']],
+    ['help', ['Alle Befehle', 'All commands', 'Todos los comandos', 'Toutes les commandes']],
+    ['reboot', ['Neustart', 'Restart', 'Reiniciar', 'Redémarrer'], 1]]],
+  [['Debug-Log', 'Debug log', 'Registro de depuración', 'Journal de débogage'], [
+    ['log', ['Stand', 'Status', 'Estado', 'État']],
+    ['log an', ['einschalten', 'switch on', 'activar', 'activer']],
+    ['log aus', ['ausschalten', 'switch off', 'desactivar', 'désactiver']],
+    ['log zeigen', ['letzte 8 KB', 'last 8 KB', 'últimos 8 KB', 'derniers 8 Ko']]]],
+  [['Netz & Internet', 'Network & internet', 'Red e internet', 'Réseau et internet'], [
+    ['wifi', ['WLAN-Stand', 'Wi-Fi status', 'Estado del wifi', 'État du wifi']],
+    ['wifi scan', ['WLAN-Netze suchen', 'Scan for Wi-Fi', 'Buscar redes wifi', 'Chercher les réseaux wifi']],
+    ['wifi ?', ['WLAN einrichten (Hilfe)', 'Wi-Fi setup (help)', 'Configurar wifi (ayuda)', 'Configurer le wifi (aide)']],
+    ['wifi2', ['Ausweich-WLAN', 'Fallback Wi-Fi', 'Wifi de reserva', 'Wifi de secours']],
+    ['mqttuser', ['MQTT-Benutzer', 'MQTT users', 'Usuarios MQTT', 'Utilisateurs MQTT']],
+    ['notify', ['Benachrichtigungen', 'Notifications', 'Notificaciones', 'Notifications']],
+    ['wetter', ['Wetter', 'Weather', 'Tiempo', 'Météo']],
+    ['webpw', ['Web-Passwort zurücksetzen', 'Reset web password', 'Restablecer contraseña web', 'Réinitialiser le mot de passe web'], 1]]],
+  [['Bluetooth & Funk', 'Bluetooth & radio', 'Bluetooth y radio', 'Bluetooth et radio'], [
+    ['ble', ['Bluetooth-Geräte', 'Bluetooth devices', 'Dispositivos Bluetooth', 'Appareils Bluetooth']],
+    ['btmod', ['BT-Modul', 'BT module', 'Módulo BT', 'Module BT']],
+    ['btmod debug 1', ['BT-Modul: Diagnose an', 'BT module: diagnostics on', 'Módulo BT: diagnóstico on', 'Module BT : diagnostic on']],
+    ['btmod debug 0', ['BT-Modul: Diagnose aus', 'BT module: diagnostics off', 'Módulo BT: diagnóstico off', 'Module BT : diagnostic off']],
+    ['c6filter', ['BT-Vorfilter (C6)', 'BT pre-filter (C6)', 'Prefiltro BT (C6)', 'Préfiltre BT (C6)']],
+    ['renogy scan', ['Renogy-Register roh', 'Renogy registers raw', 'Registros Renogy en bruto', 'Registres Renogy bruts']],
+    ['zb', ['Zigbee-Modul', 'Zigbee module', 'Módulo Zigbee', 'Module Zigbee']],
+    ['zb list', ['Zigbee-Geräte', 'Zigbee devices', 'Dispositivos Zigbee', 'Appareils Zigbee']],
+    ['cc1101', ['CC1101-Funk', 'CC1101 radio', 'Radio CC1101', 'Radio CC1101']],
+    ['mesh', ['Meshtastic', 'Meshtastic', 'Meshtastic', 'Meshtastic']],
+    ['modem', ['Mobilfunk-Modem', 'Cellular modem', 'Módem móvil', 'Modem cellulaire']],
+    ['ipixel', ['iPixel-Anzeigen', 'iPixel displays', 'Pantallas iPixel', 'Afficheurs iPixel']]]],
+  [['Kabel & Busse', 'Cables & buses', 'Cables y buses', 'Câbles et bus'], [
+    ['rs485', ['RS485-Anschlüsse', 'RS485 ports', 'Puertos RS485', 'Ports RS485']],
+    ['can', ['CAN-Stand', 'CAN status', 'Estado CAN', 'État CAN']],
+    ['can mit', ['CAN: letzte 16 Nachrichten', 'CAN: last 16 messages', 'CAN: últimos 16 mensajes', 'CAN : 16 derniers messages']],
+    ['can stop', ['CAN-Mitschnitt aus', 'CAN capture off', 'Captura CAN off', 'Capture CAN off']],
+    ['mitschnitt', ['Bus-Mitschnitt: Stand', 'Bus capture: status', 'Captura de bus: estado', 'Capture de bus : état']],
+    ['mitschnitt stop', ['Bus-Mitschnitt beenden', 'Stop bus capture', 'Detener la captura', 'Arrêter la capture']],
+    ['gps', ['GPS', 'GPS', 'GPS', 'GPS']],
+    ['softuart', ['Software-UART', 'Software UART', 'UART por software', 'UART logiciel']],
+    ['nbus', ['N-BUS (Büttner)', 'N-BUS (Büttner)', 'N-BUS (Büttner)', 'N-BUS (Büttner)']],
+    ['votronic', ['Votronic', 'Votronic', 'Votronic', 'Votronic']],
+    ['hobby', ['Hobby CI-BUS', 'Hobby CI-BUS', 'Hobby CI-BUS', 'Hobby CI-BUS']],
+    ['masscombi', ['Mass Combi', 'Mass Combi', 'Mass Combi', 'Mass Combi']],
+    ['masterbus', ['MasterBus', 'MasterBus', 'MasterBus', 'MasterBus']],
+    ['dio', ['Ein-/Ausgänge (4.3B)', 'Inputs/outputs (4.3B)', 'Entradas/salidas (4.3B)', 'Entrées/sorties (4.3B)']]]],
+  [['Fahrzeug, Heizung, Energie', 'Vehicle, heating, energy', 'Vehículo, calefacción, energía', 'Véhicule, chauffage, énergie'], [
+    ['fahrzeug', ['Fahrzeug-CAN', 'Vehicle CAN', 'CAN del vehículo', 'CAN du véhicule']],
+    ['swift', ['Swift/Sterling', 'Swift/Sterling', 'Swift/Sterling', 'Swift/Sterling']],
+    ['hymer', ['Hymer', 'Hymer', 'Hymer', 'Hymer']],
+    ['alarm', ['Alarmanlage', 'Alarm system', 'Alarma', 'Alarme']],
+    ['inetbox', ['Truma iNet Box', 'Truma iNet Box', 'Truma iNet Box', 'Truma iNet Box']],
+    ['lin', ['LIN (CP Plus)', 'LIN (CP Plus)', 'LIN (CP Plus)', 'LIN (CP Plus)']],
+    ['lin assistent', ['LIN-Assistent', 'LIN assistant', 'Asistente LIN', 'Assistant LIN']],
+    ['ars', ['ArSilicii', 'ArSilicii', 'ArSilicii', 'ArSilicii']],
+    ['ars assistent', ['ArSilicii-Assistent', 'ArSilicii assistant', 'Asistente ArSilicii', 'Assistant ArSilicii']],
+    ['ective', ['ECTIVE', 'ECTIVE', 'ECTIVE', 'ECTIVE']],
+    ['tbs', ['TBS / Enerdrive', 'TBS / Enerdrive', 'TBS / Enerdrive', 'TBS / Enerdrive']],
+    ['vctl', ['Victron-Steuerung', 'Victron control', 'Control Victron', 'Commande Victron']],
+    ['gxout', ['Werte an den GX', 'Values to the GX', 'Valores al GX', 'Valeurs vers le GX']]]],
+  [['Display', 'Display', 'Pantalla', 'Écran'], [
+    ['touch', ['Touch', 'Touch', 'Táctil', 'Tactile']],
+    ['lcd', ['Display-Timing', 'Display timing', 'Temporización de pantalla', 'Timing de l’écran']],
+    ['exio', ['Hilfs-Chip (7B)', 'Helper chip (7B)', 'Chip auxiliar (7B)', 'Puce auxiliaire (7B)']],
+    ['ramspur', ['RAM-Spur (S3)', 'RAM trace (S3)', 'Traza de RAM (S3)', 'Trace RAM (S3)']]]],
+  [['Updates (mit Rückfrage)', 'Updates (with confirmation)', 'Actualizaciones (con confirmación)', 'Mises à jour (avec confirmation)'], [
+    ['panelupd check', ['Neue Panel-Version?', 'New panel version?', '¿Nueva versión del panel?', 'Nouvelle version du panneau ?']],
+    ['panelupd', ['Panel aktualisieren', 'Update panel', 'Actualizar el panel', 'Mettre à jour le panneau'], 1],
+    ['h2upd check', ['Zigbee-Modul prüfen', 'Check Zigbee module', 'Comprobar módulo Zigbee', 'Vérifier le module Zigbee']],
+    ['h2upd status', ['Zigbee-Update: Stand', 'Zigbee update: status', 'Actualización Zigbee: estado', 'Mise à jour Zigbee : état']],
+    ['h2upd', ['Zigbee-Modul aktualisieren', 'Update Zigbee module', 'Actualizar módulo Zigbee', 'Mettre à jour le module Zigbee'], 1],
+    ['btmodupd', ['BT-Modul aktualisieren', 'Update BT module', 'Actualizar módulo BT', 'Mettre à jour le module BT'], 1],
+    ['c6soc', ['Funkchip: unsere Firmware', 'Radio chip: our firmware', 'Chip de radio: nuestro firmware', 'Puce radio : notre firmware'], 1],
+    ['c6update', ['Funkchip: Original-Firmware', 'Radio chip: original firmware', 'Chip de radio: firmware original', 'Puce radio : firmware d’origine'], 1]]],
+];
+const CMDS = CMD_GROUPS.flatMap(g => g[1]);
+const grpOpen = new Set(JSON.parse(localStorage.getItem('soc-diag-grp') || '[0]'));
 
 function applyLang() {
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L(e.dataset.t); });
   document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = L(e.dataset.tp); });
   document.querySelectorAll('#langs [data-lang]').forEach(b => b.classList.toggle('act', b.dataset.lang === LANG));
-  $('#cmds').innerHTML = CMDS.map(([c, d, q]) => `<button class="pill${q ? ' r' : ''}" data-cmd="${c}" ${port ? '' : 'disabled'}>` +
-    `${c}<small>${L(d)}</small></button>`).join('');
+  const li = LI();
+  $('#cmds').innerHTML = CMD_GROUPS.map(([t, list], gi) => `<details class="grp" data-g="${gi}"${grpOpen.has(gi) ? ' open' : ''}>` +
+    `<summary>${escH(t[li])} <span class="cnt">${list.length}</span></summary><div class="cmds">` +
+    list.map(([c, d, q]) => `<button class="pill${q ? ' r' : ''}" data-cmd="${escH(c)}" ${port ? '' : 'disabled'}>` +
+      `${escH(d[li])}<small>${escH(c)}</small></button>`).join('') + '</div></details>').join('');
   setState();
   countLines();
   bsForm();
@@ -675,11 +796,17 @@ $('#cin').addEventListener('keydown', e => {
   else if (e.key === 'ArrowUp' && hpos > 0) { $('#cin').value = hist[--hpos]; e.preventDefault(); }
   else if (e.key === 'ArrowDown') { hpos = Math.min(hist.length, hpos + 1); $('#cin').value = hist[hpos] || ''; e.preventDefault(); }
 });
+$('#cmds').addEventListener('toggle', e => {
+  const d = e.target.closest && e.target.closest('details[data-g]');
+  if (!d) return;
+  d.open ? grpOpen.add(+d.dataset.g) : grpOpen.delete(+d.dataset.g);
+  localStorage.setItem('soc-diag-grp', JSON.stringify([...grpOpen]));
+}, true);
 $('#cmds').addEventListener('click', async e => {
   const b = e.target.closest('[data-cmd]');
   if (!b || b.disabled) return;
-  const c = b.dataset.cmd, q = CMDS.find(x => x[0] === c)[2];
-  if (q && !(await ask(L('reboot_q')))) return;
+  const c = b.dataset.cmd, q = (CMDS.find(x => x[0] === c) || [])[2];
+  if (q && !(await ask(c === 'reboot' ? L('reboot_q') : L('cmd_q', c)))) return;
   send(c);
 });
 function ask(text) {
