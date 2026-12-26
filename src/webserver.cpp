@@ -29,6 +29,8 @@
 #include "truma_cpplus.h"
 #include "truma_combi.h"
 #include "lin_heat.h"
+#include "cibus.h"
+#include "dometic_cibus.h"
 #include "autoterm.h"       // Autoterm Air 2D/4D per UART (Heizungs-Schnittstelle)
 #include "wbus.h"           // Webasto W-Bus (Heizungs-Schnittstelle)
 #include "soc/soc_caps.h"
@@ -1833,6 +1835,22 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
   l["red_rx"] = lc.red_rx;
   l["status"] = lin_status();
 #endif
+#if WITH_CIBUS
+  // CI-BUS (Kuehlschrank) – eigener Anschluss neben der LIN-Heizung
+  {
+    CiCfg cc = cibus_cfg();
+    JsonObject ci = d["cibus"].to<JsonObject>();
+    ci["uart_n"] = (int)SOC_UART_HP_NUM;
+    ci["dev"] = cc.dev;
+    ci["uart"] = cc.uart;
+    ci["rx"] = cc.rx;
+    ci["tx"] = cc.tx;
+    ci["en"] = cc.en;
+    ci["ctl"] = cc.ctl;
+    ci["status"] = cibus_status();
+    if (cc.dev == CI_DOMETIC_RC || cc.dev == CI_DOMETIC_RM) ci["raw"] = dometic_ci_info();
+  }
+#endif
   std::string s;
   serializeJson(d, s);
   return send_json(req, s);
@@ -1870,6 +1888,22 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (j["ptx"].is<int>()) c.ptx = pin(j["ptx"]);   // Autoterm: Bedienteil durchschleifen
     if (j["wmin"].is<int>()) c.wmin = (uint8_t)constrain((int)j["wmin"], 10, 255);   // Webasto: Laufzeit
     lin_set_cfg(c);
+    return send_ok(req);
+  }
+#endif
+#if WITH_CIBUS
+  // CI-BUS: {"cibus":{"dev":2,"uart":1,"rx":5,"tx":6,"en":-1,"ctl":false}}
+  if (d["cibus"].is<JsonObject>()) {
+    JsonObject j = d["cibus"];
+    CiCfg c = cibus_cfg();
+    auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
+    if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, CI_DEV_MAX);
+    if (j["uart"].is<int>()) c.uart = (int8_t)constrain((int)j["uart"], 1, (int)SOC_UART_HP_NUM - 1);
+    if (j["rx"].is<int>()) c.rx = pin(j["rx"]);
+    if (j["tx"].is<int>()) c.tx = pin(j["tx"]);
+    if (j["en"].is<int>()) c.en = pin(j["en"]);
+    if (j["ctl"].is<bool>()) c.ctl = j["ctl"].as<bool>();
+    cibus_set_cfg(c);
     return send_ok(req);
   }
 #endif

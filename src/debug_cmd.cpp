@@ -39,6 +39,8 @@
 #include "serport.h"
 #include "can.h"
 #include "canfd.h"
+#include "cibus.h"
+#include "dometic_cibus.h"
 #include "swiftcan.h"
 #include "masterbus.h"
 #include "vehcan.h"
@@ -711,6 +713,19 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "ipixel") || !strncmp(cmd, "ipixel ", 7)) {
     ipixel_debug(s_raw + 6);   // iPixel-LED-Anzeigen: Stand, suchen, Text/Datei senden, Rohbefehl
 #endif
+  } else if (!strcmp(cmd, "cibus")) {   // CI-BUS (Kuehlschrank): Einstellung, Stand, Rohzustand
+#if WITH_CIBUS
+    CiCfg c = cibus_cfg();
+    static const char *const DEV[] = {"aus", "Thetford", "Dometic RC10 (Kompressor)", "Dometic RM/RML (Absorber)"};
+    std::string st = cibus_status();
+    log_printf("CI-BUS: %s, UART%d RX %d TX %d EN %d, Schalten %s, %s\n", DEV[c.dev <= CI_DEV_MAX ? c.dev : 0], c.uart, c.rx,
+               c.tx, c.en, c.ctl ? "erlaubt" : "aus", c.dev == CI_OFF ? "-" : st.empty() ? "laeuft" : st.c_str());
+    std::string r = dometic_ci_info();
+    if (!r.empty()) log_printf("  %s\n", r.c_str());
+    log_printf("  Mithoeren: mitschnitt lin <rx> 19200 (Diagnose-Seite: CI-BUS)\n");
+#else
+    log_printf("CI-BUS ist in dieser Firmware nicht enthalten\n");
+#endif
 #if WITH_CC1101
   } else if (!strcmp(cmd, "cc1101")) {
     cc1101_debug();
@@ -947,8 +962,8 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s%s\n",
-               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_CANFD ? ", canfd" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s%s%s\n",
+               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_CIBUS ? ", cibus" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_CANFD ? ", canfd" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");

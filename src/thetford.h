@@ -2,7 +2,7 @@
 // Nur Protokollwissen aus skrebber/thetford (GPL-2.0, Code von horchi/linux-homectld) – eigene Umsetzung, kein
 // fremder Code (docs/protokolle/thetford_cibus.md). NUR LESEN: Schreibbefehle (Rahmen 0x0B) sind in der Quelle
 // nicht geprueft und deshalb nicht eingebaut.
-// Laeuft ueber die Kabel-Schnittstelle (lin_heat.h, Geraet LIN_THETFORD). Fragt ein anderes Geraet den Kuehlschrank
+// Laeuft am eigenen CI-BUS-Anschluss (cibus.h, Geraet CI_THETFORD; bis 0.2.65 im Platz der LIN-Heizung). Fragt ein anderes Geraet den Kuehlschrank
 // ab (Bordpanel als Master), hoert das Panel nur mit; sonst fragt es selbst alle 5 s ab (Rahmen 0x0C).
 // Werte wie die Anschluesse eines Satelliten "Thetford" (pt_ext.h).
 #pragma once

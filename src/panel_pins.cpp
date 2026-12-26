@@ -11,6 +11,7 @@
 #include "gps.h"
 #include "hobby.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "meshtastic.h"
 #include "modem.h"
 #include "pswitch.h"
@@ -150,6 +151,14 @@ void for_each_user(const PinFn &f) {
     add(c.en, "LIN", "Heizung (LIN) EN");
     add(c.red_rx, "LIN", "Heizung (LIN) roter Bus");
     add(c.ptx, "LIN", "Heizung (LIN) Bedienteil");
+  }
+  {
+    CiCfg c = cibus_cfg();
+    if (c.dev != CI_OFF) {
+      add(c.rx, "CI-BUS", "CI-BUS RX");
+      add(c.tx, "CI-BUS", "CI-BUS TX");
+      add(c.en, "CI-BUS", "CI-BUS EN");
+    }
   }
   {
     CanConfig c = can_config();

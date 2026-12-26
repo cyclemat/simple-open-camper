@@ -69,30 +69,58 @@
 - ECO/MAX könnte vertauscht angezeigt werden (die Vorlage widerspricht sich da) – bitte melden.
   Protokoll: [docs/protokolle/iceco_ble.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/iceco_ble.md).
 
-### 🧊 Thetford-Kühlschrank am CI-Bus *(Beta, seit 0.2.28, ungetestet, nur lesen)*
+### 🧊 Kühlschrank am CI-BUS – Dometic und Thetford *(Beta, seit 0.2.66, ungetestet)*
 
-- Absorber-Kühlschränke von **Thetford** (N3000/N4000, T2000) mit CI-Bus-Anschluss, wie in vielen europäischen
-  Wohnwagen.
-- **Anzeige:** Kühlschrank an/aus mit Energiequelle (Auto, Gas, 12 V, 230 V, Nacht), Störung mit Klartext,
-  Kühlstufe 1–5 (T2000 auch Gefrierfach), D+ (Motor läuft), Netz- und Bordspannung – in der Geräteliste unter
-  **„Thetford“**. **Bedienen geht noch nicht** (die Befehle sind nicht sicher bekannt).
-- **Anschluss:** CI-Bus ist ein LIN-Bus (19200 Baud). Wie bei der Heizung per Kabel einen LIN-Transceiver
-  (z. B. TJA1020/TJA1021, [bei Amazon](https://link.amazon/B0iOdFabL)) an eine serielle Schnittstelle des Panels:
+Der **CI-BUS** (CIVD-Standard) ist ein LIN-Bus (12 V, 19200 Baud), über den in vielen Wohnwagen und Wohnmobilen das
+Bordpanel den Kühlschrank bedient. Das Panel hat dafür einen **eigenen Anschluss** – **neben** der Heizung per Kabel
+(Truma CP Plus / Combi, Alde). **Beides läuft gleichzeitig**: jedes über eine eigene Schnittstelle (UART) mit eigenen
+Pins und einem eigenen LIN-Modul.
 
-  ```
-  CI-Bus (Kühlschrank)      LIN-Transceiver            Panel (ESP32)
-  LIN  ──────────────────── LIN              TXD ───── TX-Pin
-  Masse ─────────────────── GND              RXD ───── RX-Pin
-  +12 V ─────────────────── VBAT             GND ───── GND
-                                             SLP ───── Freigabe-Pin oder fest 3,3 V
-  ```
+| Kühlschrank | Anzeige | Bedienen |
+|---|---|---|
+| **Dometic RC10 / RCL10.4** (Kompressor) | an/aus, Versorgung (230 V / 24 V / 12 V), Betriebsart, Kühlstufe 1–5, Kompressor läuft, Tür offen, Störung mit Code (W04, W10 …) | an/aus, Kühlstufe 1–5, Normal/Silent/Turbo – nur mit **„Schalten erlauben“** |
+| **Dometic RM / RML 10.4T** (Absorber) | an/aus, Energie (Auto Gas, Gas, 12 V, Auto 230 V, 230 V), Kühlstufe, Tür offen, Störung (12-V-Leitung getrennt, kein Gas …) | nein – die Befehle sind nicht bekannt |
+| **Thetford N3000 / N4000 / T2000** (Absorber) | an/aus mit Energiequelle (Auto, Gas, 12 V, 230 V, Nacht), Kühlstufe (T2000 auch Gefrierfach), D+, Netz- und Bordspannung, Störung | nein |
 
-  Fragt schon ein Bordpanel (z. B. Hobby-LSG, Truma) den Kühlschrank ab, hört das Panel nur mit. Ist der Kühlschrank
-  allein, fragt das Panel selbst – dann am Transceiver den Master-Jumper bzw. 1-kΩ-Widerstand setzen.
-- **Einrichten:** Einstellungen → **Gas/Heizung** → **Heizung per Kabel** → Gerät **„Kühlschrank Thetford am
-  CI-Bus“**, Schnittstelle und Pins wählen. Belegt die Kabel-Schnittstelle (dann keine Heizung per Kabel gleichzeitig).
-- Nur Protokollwissen aus skrebber/thetford (GPL), eigene Umsetzung:
-  [docs/protokolle/thetford_cibus.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/thetford_cibus.md).
+Die Werte erscheinen in der Geräteliste unter **„Dometic“** bzw. **„Thetford“** und lassen sich auf Kacheln legen.
+Die **Innentemperatur** meldet keiner dieser Kühlschränke über den CI-BUS (dafür einen Temperaturfühler nehmen).
+
+**Was man braucht:** ein **LIN-Modul** (z. B. das grüne TJA1021-Breakout, [bei Amazon](https://link.amazon/B0iOdFabL)) – dasselbe wie für die
+Heizung. Wer Heizung **und** Kühlschrank anschließt, braucht **zwei Module**.
+
+![CI-BUS und Truma-LIN gleichzeitig: zwei LIN-Module am Panel](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/cibus_lin_anschluss.svg)
+
+```
+CI-BUS (Kühlschrank)      LIN-Modul 2 (TJA1021)        Panel (ESP32)
+CI-BUS ────────────────── LIN              TXD ─────── TX-Pin (UART B)
+Masse ─────────────────── GND              RXD ─────── RX-Pin (UART B)
++12 V (Bordnetz) ──────── VBAT             GND ─────── GND
+                                           SLP/EN ──── Freigabe-Pin oder fest 3,3 V
+
+Truma / Alde (LIN)        LIN-Modul 1      TXD/RXD ─── TX-/RX-Pin (UART A, Heizung per Kabel)
+```
+
+- **Wer führt den Bus?** Gibt es schon ein Bordpanel als Master (Truma CP Plus CI, Hobby, Toptron …), **hört das Panel
+  nur mit** (Anzeige ja, Schalten nein) – den Master-Jumper am Modul **offen lassen**. Ist kein anderes Bedienteil da,
+  fragt das Panel den Kühlschrank selbst jede Sekunde ab – dann am Modul den **Master-Jumper** bzw. **1 kΩ** zwischen LIN
+  und VBAT setzen. Ohne Master zeigt ein Dometic-Kühlschrank **„W04“**.
+- Am Dometic-Kühlschrank im Menü die **CI-BUS-Bedienung einschalten** (sonst antwortet er nicht).
+- **Nur einen Kühlschrank** am CI-BUS anschließen (Dometic und Thetford melden sich auf derselben Kennung).
+- **Einrichten:** Einstellungen → **Gas/Heizung** → **„Kühlschrank am CI-BUS“**: Gerät, Schnittstelle, RX-/TX-Pin und
+  Freigabe-Pin (-1 = fest an). Die Schnittstelle muss eine **andere** sein als bei „Heizung per Kabel“ – das Panel
+  prüft das. War Thetford früher unter „Heizung per Kabel“ eingerichtet, übernimmt das Panel die Einstellung beim
+  ersten Start mit 0.2.66 automatisch; die Heizungs-Schnittstelle ist danach wieder frei.
+- **Schalten erlauben** (nur Dometic RC10): Schalter unter „Kühlschrank am CI-BUS“, mit Rückfrage. Geht nur, wenn das
+  Panel selbst Master ist. Das Panel sendet den Befehl wie das Original-Bedienteil (zweimal mit Übernahme-Merker, dann
+  ohne) und prüft am gemeldeten Zustand, ob der Kühlschrank ihn übernommen hat – sonst bis zu dreimal, danach Hinweis
+  „Kühlschrank hat den Befehl nicht übernommen“.
+- **Fehlersuche:** serieller Befehl `cibus` (Einstellung, Stand, letzter Rohzustand) und auf der
+  **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** → Bus-Mitschnitt → **CI-BUS** (RX-Pin des
+  LIN-Moduls angeben): zeigt jede Kennung mit Prüfsumme und Bedeutung. Über so einen Mitschnitt – vor allem von einem
+  Dometic RM/RML beim Umschalten am Kühlschrank – freuen wir uns.
+- Protokollwissen: Dometic RC10 aus Morett85/esphome-dometic-cibus und toluen-kodekrets/esphome-dometic-rc10 (beide
+  MIT), Absorber und Thetford nur als Wissen aus GPL-Projekten, eigene Umsetzung:
+  [docs/protokolle/cibus.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cibus.md).
 
 ---
 

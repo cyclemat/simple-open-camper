@@ -11,7 +11,7 @@
 // LIN_COMBI: Truma Combi direkt ohne CP Plus – das Panel ist Master (truma_combi.cpp, Beta)
 // LIN_AUTOTERM: Autoterm Air 2D/4D (Planar) per UART, 5-V-Pegel (autoterm.cpp, Beta, seit 0.2.28)
 // LIN_WBUS: Webasto W-Bus (Thermo Top, Air Top) mit LIN-Transceiver, 2400 Baud 8E1 (wbus.cpp, Beta, seit 0.2.28)
-// LIN_THETFORD: Thetford-Kuehlschrank am CI-Bus, nur lesen (thetford.cpp, Beta, seit 0.2.28, nicht im Satelliten)
+// LIN_THETFORD: nur noch fuer alte Einstellungen – seit 0.2.66 laeuft Thetford am eigenen CI-BUS-Anschluss (cibus.h)
 enum LinDev : uint8_t { LIN_OFF = 0, LIN_CPPLUS = 1, LIN_ALDE = 2, LIN_COMBI = 3, LIN_AUTOTERM = 4, LIN_WBUS = 5, LIN_THETFORD = 6 };
 #define LIN_DEV_MAX 6
 
@@ -39,6 +39,8 @@ void lin_set_cfg(const LinCfg &c);           // speichern und sofort anwenden
 uint8_t lin_dev();                           // gewaehltes Geraet (LIN_OFF, LIN_CPPLUS, LIN_ALDE)
 std::string lin_status();                    // leer = laeuft
 bool lin_uses(int uart, int rx, int tx);     // fuer RS485: belegt die Heizung diese Schnittstelle oder Pins?
+// belegt ein ANDERES Modul (RS485, Hobby, Votronic, GPS, Zigbee …) diese Schnittstelle/Pins? Leer = frei (auch CI-BUS)
+std::string lin_port_busy(int uart, int rx, int tx);
 void lin_default_pins(int &rx, int &tx);     // Werks-Buchse dieses Panels (fuer die Vorbelegung im Editor), -1 = keine
 #else
 #define WITH_LIN 0
@@ -48,5 +50,6 @@ inline void lin_set_cfg(const LinCfg &) {}
 inline uint8_t lin_dev() { return LIN_OFF; }
 inline std::string lin_status() { return ""; }
 inline bool lin_uses(int, int, int) { return false; }
+inline std::string lin_port_busy(int, int, int) { return ""; }
 inline void lin_default_pins(int &rx, int &tx) { rx = -1; tx = -1; }
 #endif

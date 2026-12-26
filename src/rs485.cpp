@@ -20,6 +20,7 @@
 #include "settings.h"         // BT-Modul: Pins und an/aus (Settings.btm_*)
 #include "zb_direct.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "gps.h"
 #include "meshtastic.h"
 #include "modem.h"
@@ -1900,7 +1901,7 @@ bool uart_free(int bus, int u, int rx, int tx) {
     if (h.uart_on && h.uart == u && (h.rx >= 0 || h.tx >= 0)) return false;
     if (v.uart_on && v.uart == u && v.rx >= 0) return false;
   }
-  if (lin_uses(u, rx, tx)) return false;
+  if (lin_uses(u, rx, tx) || cibus_uses(u, rx, tx)) return false;
   // GPS, Meshtastic, Modem und N-BUS halten ihre Schnittstelle selbst – sonst nimmt das BT-Modul dieselbe
   if (gps_uses(u, rx, tx) || mesh_uses(u, rx, tx) || modem_uses(u, rx, tx) || nbus_uses(u, rx, tx) || masscombi_uses(u, rx, tx))
     return false;
@@ -1976,6 +1977,10 @@ void bus_apply(int bus) {
   if (serport_is_ext(c.uart)) c.rx = c.tx = -1;   // Pins des Panels bleiben frei
   if (lin_uses(c.uart, c.rx, c.tx) || (c.de >= 0 && lin_uses(-1, c.de, c.de))) {
     set_status(bus, tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung (LIN)"));
+    return;
+  }
+  if (cibus_uses(c.uart, c.rx, c.tx) || (c.de >= 0 && cibus_uses(-1, c.de, c.de))) {
+    set_status(bus, tr("Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)"));
     return;
   }
   {

@@ -14,7 +14,7 @@
 #include "truma_combi.h"
 #include "autoterm.h"
 #include "wbus.h"
-#include "thetford.h"
+#include "cibus.h"
 #include "i18n/i18n.h"
 #include "btmod.h"
 #if PANEL_SATELLITE
@@ -52,8 +52,8 @@ std::string s_status;
 
 bool dev_built(uint8_t d) {
   return (d == LIN_CPPLUS && WITH_TRUMA_CPPLUS) || (d == LIN_ALDE && WITH_ALDE) || (d == LIN_COMBI && WITH_TRUMA_COMBI) ||
-         (d == LIN_AUTOTERM && WITH_AUTOTERM) || (d == LIN_WBUS && WITH_WBUS) ||
-         (d == LIN_THETFORD && WITH_THETFORD);
+         (d == LIN_AUTOTERM && WITH_AUTOTERM) || (d == LIN_WBUS && WITH_WBUS);
+  // LIN_THETFORD (bis 0.2.65) laeuft seit 0.2.66 am eigenen CI-BUS-Anschluss (cibus.cpp uebernimmt die Pins)
 }
 
 void load() {
@@ -156,6 +156,10 @@ std::string check(const LinCfg &in) {
   std::string e = busy(c.uart, c.rx, c.tx);
   if (e.empty() && c.en >= 0) e = busy(c.uart, c.en, c.en);
   if (!e.empty()) return e;
+  if (cibus_uses(c.uart, c.rx, c.tx) || (c.en >= 0 && cibus_uses(-1, c.en, c.en)) ||
+      (((c.dev == LIN_ALDE && c.model != 3020) || (c.dev == LIN_AUTOTERM && c.ptx >= 0)) && c.red_rx >= 0 &&
+       cibus_uses(c.red_uart, c.red_rx, c.ptx)))
+    return tr("Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)");
   if (c.dev == LIN_ALDE && c.model != 3020 && c.red_rx >= 0) {
     if (c.red_uart < 1 || c.red_uart >= n || c.red_uart == c.uart || !GPIO_IS_VALID_GPIO(c.red_rx) ||
         c.red_rx == c.rx || c.red_rx == c.tx || c.red_rx == c.en)
@@ -186,7 +190,6 @@ void apply() {
   combi_stop();
   autoterm_stop();
   wbus_stop();
-  thetford_stop();
   LinCfg c = lin_cfg();
   if (c.dev == LIN_OFF) {
     set_status("");
@@ -198,7 +201,6 @@ void apply() {
               : c.dev == LIN_COMBI    ? combi_start(c.uart, c.rx, c.tx, c.en, c.combi)
               : c.dev == LIN_AUTOTERM ? autoterm_start(c)
               : c.dev == LIN_WBUS     ? wbus_start(c)
-              : c.dev == LIN_THETFORD ? thetford_start(c)
                                       : alde_start(c);
     if (!ok) e = tr("Die Schnittstelle ließ sich nicht einrichten");
   }
@@ -214,7 +216,6 @@ void lin_begin() {
   }
   autoterm_register();   // Kachel-Quellen anmelden (liefern nur Daten, wenn das Geraet gewaehlt ist)
   wbus_register();
-  thetford_register();
   apply();
 }
 
@@ -271,6 +272,8 @@ bool lin_uses(int uart, int rx, int tx) {
     return true;
   return false;
 }
+
+std::string lin_port_busy(int uart, int rx, int tx) { return busy(uart, rx, tx); }
 
 void lin_default_pins(int &rx, int &tx) {
   rx = LIN_DEF_RX;

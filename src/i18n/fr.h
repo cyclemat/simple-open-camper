@@ -654,7 +654,7 @@
 {"Niedrig", "Bas"},  // src/freshjet.cpp:165
 {"Mittel", "Moyen"},  // src/freshjet.cpp:165
 {"Hoch", "Élevé"},  // src/freshjet.cpp:165
-{"Turbo", ""},  // src/freshjet.cpp:165
+{"Turbo", "Turbo"},  // src/freshjet.cpp:165
 {"Dometic FreshJet", ""},  // src/freshjet.cpp:171
 {"Entfeuchten (am Gerät gewählt)", "Déshumidifier (choisi sur l'appareil)"},  // src/freshjet.cpp:196
 {"Dometic", ""},  // src/freshjet.cpp:216
@@ -3741,4 +3741,26 @@
     {"Absturz", "Plantage"},  // Panel-Info (panel_info.cpp)
     {"Watchdog", "Watchdog"},  // Panel-Info (panel_info.cpp)
     {"Spannungseinbruch", "Chute de tension"},  // Panel-Info (panel_info.cpp)
+{"Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)", "Cette interface ou ces broches sont déjà utilisées par le CI-BUS (réfrigérateur)"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel – der CI-BUS braucht eine eigene", "Cette interface ou ces broches sont déjà utilisées par le chauffage filaire – le CI-BUS a besoin des siennes"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kühlschrank hat den Befehl nicht übernommen", "Le réfrigérateur n’a pas accepté la commande"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Ein anderes Bedienteil ist Master – Schalten geht nur ohne", "Un autre panneau de commande est maître – la commande ne marche que sans lui"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Normal", "Normal"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Silent", "Silencieux"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"kein CI-Master", "pas de maître CI"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Tür länger als 2 min offen", "porte ouverte plus de 2 min"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Auto Gas", "Auto gaz"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Auto 230 V", "Auto 230 V"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"12-V-Leitung getrennt", "ligne 12 V déconnectée"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kein Gas", "Pas de gaz"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Versorgung:", "Alimentation :"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"nur mithören", "écoute seule"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kompressor läuft", "Compresseur en marche"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kühlschranktür offen", "Porte du réfrigérateur ouverte"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Dieser Kühlschrank lässt sich nicht schalten", "Ce réfrigérateur ne peut pas être commandé"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Schalten ist für den Kühlschrank nicht erlaubt (Gas/Heizung → CI-BUS)", "La commande du réfrigérateur n’est pas autorisée (Gaz/Chauffage → CI-BUS)"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Zustand des Kühlschranks noch nicht gelesen", "État du réfrigérateur pas encore lu"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kühlstufe 1 bis 5", "Niveau de froid 1 à 5"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Panel ist Master – noch keine Antwort vom Kühlschrank", "Le panneau est maître – pas encore de réponse du réfrigérateur"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Höre mit …", "Écoute …"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
 // clang-format on

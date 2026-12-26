@@ -21,6 +21,7 @@
 // andere Kabel-Module fuer die Belegungspruefung
 #include "gps.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "hobby.h"
 #include "votronic.h"
 #include "meshtastic.h"
@@ -474,6 +475,7 @@ std::string masscombi_set(const McCfg &in) {
       for (int p : mine) hit |= pin_hit(lc.rx, p) || pin_hit(lc.tx, p) || pin_hit(lc.en, p);
       if (hit) return tr("Diese Schnittstelle oder dieser Pin nutzt schon die Heizung am Kabel");
     }
+    if (cibus_uses(c.uart, c.rx, tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)");
     if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart))
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
     if (mesh_uses(c.uart, c.rx, tx)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon Meshtastic");

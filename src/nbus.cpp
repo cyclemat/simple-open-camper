@@ -16,6 +16,7 @@
 // andere Kabel-Module für die Belegungsprüfung
 #include "gps.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "hobby.h"
 #include "votronic.h"
 #include "meshtastic.h"
@@ -227,6 +228,7 @@ std::string nbus_set(const NbusCfg &in) {
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) || pin_hit(lc.en, c.rx)))
       return tr("Diese Schnittstelle oder dieser Pin nutzt schon die Heizung am Kabel");
+    if (cibus_uses(c.uart, c.rx, -1)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)");
     if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart))
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
     if (mesh_uses(c.uart, c.rx, -1)) return tr("Diese Schnittstelle oder dieser Pin nutzt schon Meshtastic");

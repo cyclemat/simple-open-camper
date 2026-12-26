@@ -12,6 +12,19 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   aus, hört nur mit (sendet, bestätigt und stört nichts). Senden nur mit einem zweiten Schalter `WITH_CANFD_TX` und
   danach einzeln in der Weboberfläche erlaubt. Einrichten unter RS485 / CAN → CAN FD, ansehen mit `canfd` und im
   Bus-Mitschnitt der Diagnose-Seite (`mitschnitt canfd`). Anleitung im Wiki „CAN-Bus“.
+- 🧊 **Kühlschrank am CI-BUS: eigener Anschluss, Dometic dazu** *(Beta, an keinem Kühlschrank getestet)*: Der CI-BUS
+  hat jetzt einen eigenen Anschluss (eigene Schnittstelle, eigene Pins, eigenes LIN-Modul) und läuft **gleichzeitig**
+  mit der Heizung per Kabel (Truma CP Plus/Combi, Alde). Neu: **Dometic RC10 / RCL10.4** (Kompressor) – an/aus,
+  Versorgung, Betriebsart, Kühlstufe, Kompressor, Tür, Fehlercode; **Schalten** (an/aus, Stufe 1–5, Normal/Silent/
+  Turbo) nur mit „Schalten erlauben“ (Rückfrage) und nur, wenn das Panel den Bus führt; der Befehl wird am Zustand
+  geprüft und bis zu dreimal wiederholt. **Dometic RM / RML 10.4T** (Absorber) nur lesen. Thetford zieht vom
+  LIN-Platz auf den CI-BUS-Anschluss um (Einstellung wird beim ersten Start übernommen). Hört nur mit, wenn ein
+  Bordpanel Master ist. Einrichten unter Gas/Heizung → „Kühlschrank am CI-BUS“, serieller Befehl `cibus`.
+  Protokollwissen Dometic RC10 aus Morett85 und toluen-kodekrets (MIT), Absorber nur als Wissen (GPL);
+  docs/protokolle/cibus.md. Wiki „Kühlbox“ mit Anschlussschema (zwei LIN-Module).
+- **Diagnose-Seite: CI-BUS im Bus-Mitschnitt** *(Beta)*: eigener Knopf „CI-BUS“ (LIN 19200); bei LIN und CI-BUS
+  zeigt das Ergebnis jede Kennung mit ID, Paritäts- und Prüfsummen-Prüfung (klassisch/erweitert) und – beim CI-BUS –
+  der Bedeutung bekannter Rahmen (Kühlschrank-Zustand/-Befehl, Alde, Wecken, Diagnose). Alle vier Sprachen.
 
 **Verbessert**
 - **Log nennt Gerät und Treiber:** Bluetooth-Zeilen tragen Name, Treiber und Adress-Ende (z. B. „Akku Heck [JBD · …EE:FF]“),

@@ -35,6 +35,7 @@
 #include "mopeka.h"
 #include "truma_cpplus.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "truma_inetx.h"
 #include "truma_inetbox.h"
 #include "hymer.h"
@@ -350,6 +351,7 @@ void setup() {
   votronic_begin();    // Votronic (S-BC per Bluetooth / Display-Link per Kabel) – ab Werk aus
   rs485_begin();       // RS485 (Satelliten am Kabel, Modbus-Relaisplatinen) – ab Werk aus, nach Hobby/Votronic
   lin_begin();         // Heizung am LIN-Bus (Truma CP Plus oder Alde) – ab Werk aus, nach RS485 (prueft die Pins)
+  cibus_begin();       // CI-BUS (Kuehlschrank Dometic/Thetford) – eigener Anschluss neben der LIN-Heizung, ab Werk aus
   can_begin();         // CAN-Bus (nur Boards mit CAN-Pins, z. B. Waveshare 4.3B) – ab Werk aus, nur mithoeren
   vehcan_begin();      // Fahrzeug-CAN (Tueren/Motor vom Basisfahrzeug, Signale von der SD) – ab Werk aus, nie senden
   swiftcan_begin();    // Swift/Sterling-Wohnwagen am CAN-Bus – ab Werk aus

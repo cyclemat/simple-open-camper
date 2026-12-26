@@ -185,7 +185,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       aufnehmen, dann jedes Signal einzeln betätigen. Das Gerät hört nur mit und sendet nichts auf den Bus.</p>
     <div class="row" id="bsbus" style="margin-top:10px">
       <button class="pill act" data-bus="can">CAN</button><button class="pill" data-bus="n2k">NMEA 2000</button>
-      <button class="pill" data-bus="lin">LIN</button><button class="pill" data-bus="rs485">RS485</button>
+      <button class="pill" data-bus="lin">LIN</button><button class="pill" data-bus="cibus">CI-BUS</button><button class="pill" data-bus="rs485">RS485</button>
       <button class="pill" data-bus="nmea">NMEA 0183</button>
       <button class="pill" data-bus="canfd">CAN FD</button>
     </div>
@@ -198,7 +198,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </div>
     <p class="hint" data-t="bs_pins">CAN: Pins und „CAN ein“ in der Weboberfläche unter Einstellungen → CAN. CAN FD: nur mit selbst gebauter Firmware mit
       WITH_CANFD und MCP2518FD-Modul, eingerichtet unter RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: nur den RX-Pin des
-      Transceivers angeben – auch der Pin eines laufenden Moduls geht (nur mithören).</p>
+      Transceivers angeben – auch der Pin eines laufenden Moduls geht (nur mithören). CI-BUS: RX-Pin des LIN-Transceivers am
+      Kühlschrank-Bus, 19200 Baud; zeigt zusätzlich Kennung, Prüfsumme und bekannte CI-BUS-Rahmen.</p>
     <div id="bsnames"></div>
     <h3 style="font-size:15px;margin:14px 0 2px" data-t="bs_notes_h">Vergleichswerte / Notizen (optional)</h3>
     <p class="hint" style="margin-top:0" data-t="bs_notes_hint">Was zeigt das Original-Bedienteil oder ein Messgerät gerade an? Temperaturen,
@@ -294,7 +295,7 @@ const EN = {
   bs_ex: ['e.g. inside temperature 21.5 °C', 'e.g. battery 12.8 V', 'e.g. outside temperature 4 °C', 'e.g. fresh water 60 %', 'e.g. charging current 3.2 A', 'e.g. clock on the control panel 14:05'], bs_notes_lbl: 'Comparison values / notes',
   bs_hint: 'Finds out which message belongs to which button or signal: first record a quiet phase, then operate each signal on its own. The device only listens and sends nothing on the bus.',
   bs_rate: 'Bit rate', bs_rx: 'RX pin (GPIO)', bs_baud: 'Baud', bs_par: 'Format', bs_n: 'Number of signals/buttons',
-  bs_pins: 'CAN: pins and “CAN on” in the web interface under Settings → CAN. CAN FD: only with a self-built firmware with WITH_CANFD and an MCP2518FD module, set up under RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: just enter the RX pin of the transceiver – the pin of a running module works too (listen only).',
+  bs_pins: 'CAN: pins and “CAN on” in the web interface under Settings → CAN. CAN FD: only with a self-built firmware with WITH_CANFD and an MCP2518FD module, set up under RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: just enter the RX pin of the transceiver – the pin of a running module works too (listen only). CI-BUS: RX pin of the LIN transceiver on the fridge bus, 19200 baud; also shows identifier, checksum and known CI-BUS frames.',
   bs_start: 'Start capture', bs_next: 'Next', bs_again: 'Again', bs_skip: 'Skip', bs_abort: 'Cancel',
   bs_bits: 'Byte 0 = first data byte, bit 0 = lowest bit. Identifiers that also change during the quiet phase are hidden.',
   bs_save: 'Save result', bs_raw: 'Save raw data (for us)',
@@ -307,6 +308,7 @@ const EN = {
   bs_res: 'Result', bs_none: 'Nothing clear found – operate the signal more distinctly or check the bus/baud rate.',
   bs_only: 'only with this signal', bs_also: 'also with: {}', bs_newkey: 'identifier appeared only with this signal',
   bs_byte: 'byte {}', bs_bit: 'bit {}', bs_field: 'field {}', bs_vals: 'values', bs_noisy: '{} identifiers change on their own (hidden)',
+  bs_ov: 'Identifiers on the bus', ck_enh: 'checksum enhanced (LIN 2.x) OK', ck_cls: 'checksum classic (LIN 1.x) OK', ck_bad: 'checksum does not match (fragment or other format)', ck_none: 'no response (header only)', par_bad: 'parity error in the PID', ci_wake: 'wake-up (Thetford)', ci_fcmd: 'fridge command from the master (Dometic RC10)', ci_fst: 'fridge status (Dometic / Thetford)', ci_alde_c: 'Alde: command', ci_alde_i: 'Alde: status', ci_diag_q: 'LIN diagnostics: request', ci_diag_a: 'LIN diagnostics: response',
   bs_done: 'Done – {} signals recorded', bs_lost: 'Connection lost – capture stopped',
 };
 const ES = {
@@ -349,7 +351,7 @@ const ES = {
   bs_ex: ['p. ej. temperatura interior 21,5 °C', 'p. ej. batería 12,8 V', 'p. ej. temperatura exterior 4 °C', 'p. ej. agua limpia 60 %', 'p. ej. corriente de carga 3,2 A', 'p. ej. hora en el panel de control 14:05'], bs_notes_lbl: 'Valores de comparación / notas',
   bs_hint: 'Averigua qué mensaje corresponde a cada tecla o señal: primero se graba una fase en reposo y después se acciona cada señal por separado. El dispositivo solo escucha y no envía nada al bus.',
   bs_rate: 'Velocidad', bs_rx: 'Pin RX (GPIO)', bs_baud: 'Baudios', bs_par: 'Formato', bs_n: 'Número de señales/teclas',
-  bs_pins: 'CAN: pines y «CAN activado» en la interfaz web, en Ajustes → CAN. CAN FD: solo con un firmware compilado por uno mismo con WITH_CANFD y un módulo MCP2518FD, configurado en RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: indica solo el pin RX del transceptor; también sirve el pin de un módulo en marcha (solo escucha).',
+  bs_pins: 'CAN: pines y «CAN activado» en la interfaz web, en Ajustes → CAN. CAN FD: solo con un firmware compilado por uno mismo con WITH_CANFD y un módulo MCP2518FD, configurado en RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: indica solo el pin RX del transceptor; también sirve el pin de un módulo en marcha (solo escucha). CI-BUS: pin RX del transceptor LIN en el bus de la nevera, 19200 baudios; muestra además identificador, suma de comprobación y tramas CI-BUS conocidas.',
   bs_start: 'Iniciar captura', bs_next: 'Siguiente', bs_again: 'Repetir', bs_skip: 'Omitir', bs_abort: 'Cancelar',
   bs_bits: 'Byte 0 = primer byte de datos, bit 0 = bit más bajo. Se ocultan los identificadores que también cambian en la fase de reposo.',
   bs_save: 'Guardar resultado', bs_raw: 'Guardar datos en bruto (para nosotros)',
@@ -362,6 +364,7 @@ const ES = {
   bs_res: 'Resultado', bs_none: 'No se encontró nada claro: acciona la señal de forma más marcada o revisa el bus/la velocidad.',
   bs_only: 'solo con esta señal', bs_also: 'también con: {}', bs_newkey: 'el identificador solo apareció con esta señal',
   bs_byte: 'byte {}', bs_bit: 'bit {}', bs_field: 'campo {}', bs_vals: 'valores', bs_noisy: '{} identificadores cambian solos (ocultos)',
+  bs_ov: 'Identificadores en el bus', ck_enh: 'suma de comprobación extendida (LIN 2.x) OK', ck_cls: 'suma de comprobación clásica (LIN 1.x) OK', ck_bad: 'la suma no coincide (fragmento u otro formato)', ck_none: 'sin respuesta (solo cabecera)', par_bad: 'error de paridad en el PID', ci_wake: 'despertar (Thetford)', ci_fcmd: 'orden del maestro a la nevera (Dometic RC10)', ci_fst: 'estado de la nevera (Dometic / Thetford)', ci_alde_c: 'Alde: orden', ci_alde_i: 'Alde: estado', ci_diag_q: 'diagnóstico LIN: petición', ci_diag_a: 'diagnóstico LIN: respuesta',
   bs_done: 'Listo: {} señales grabadas', bs_lost: 'Conexión perdida: captura detenida',
 };
 const FR = {
@@ -404,7 +407,7 @@ const FR = {
   bs_ex: ['p. ex. température intérieure 21,5 °C', 'p. ex. batterie 12,8 V', 'p. ex. température extérieure 4 °C', 'p. ex. eau propre 60 %', 'p. ex. courant de charge 3,2 A', 'p. ex. heure sur le tableau de commande 14:05'], bs_notes_lbl: 'Valeurs de comparaison / notes',
   bs_hint: 'Trouve quel message correspond à quelle touche ou quel signal : d’abord enregistrer une phase de repos, puis actionner chaque signal séparément. L’appareil écoute seulement et n’envoie rien sur le bus.',
   bs_rate: 'Débit', bs_rx: 'Broche RX (GPIO)', bs_baud: 'Bauds', bs_par: 'Format', bs_n: 'Nombre de signaux/touches',
-  bs_pins: 'CAN : broches et « CAN activé » dans l’interface web sous Réglages → CAN. CAN FD : uniquement avec un firmware compilé soi-même avec WITH_CANFD et un module MCP2518FD, réglé sous RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183 : indiquer seulement la broche RX du transceiver – la broche d’un module en marche convient aussi (écoute seule).',
+  bs_pins: 'CAN : broches et « CAN activé » dans l’interface web sous Réglages → CAN. CAN FD : uniquement avec un firmware compilé soi-même avec WITH_CANFD et un module MCP2518FD, réglé sous RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183 : indiquer seulement la broche RX du transceiver – la broche d’un module en marche convient aussi (écoute seule). CI-BUS : broche RX du transceiver LIN sur le bus du réfrigérateur, 19200 bauds ; affiche aussi l’identifiant, la somme de contrôle et les trames CI-BUS connues.',
   bs_start: 'Démarrer la capture', bs_next: 'Suivant', bs_again: 'Recommencer', bs_skip: 'Passer', bs_abort: 'Annuler',
   bs_bits: 'Octet 0 = premier octet de données, bit 0 = bit le plus bas. Les identifiants qui changent aussi pendant la phase de repos sont masqués.',
   bs_save: 'Enregistrer le résultat', bs_raw: 'Enregistrer les données brutes (pour nous)',
@@ -417,6 +420,7 @@ const FR = {
   bs_res: 'Résultat', bs_none: 'Rien de net trouvé – actionner le signal plus nettement ou vérifier le bus/le débit.',
   bs_only: 'seulement avec ce signal', bs_also: 'aussi avec : {}', bs_newkey: 'identifiant apparu seulement avec ce signal',
   bs_byte: 'octet {}', bs_bit: 'bit {}', bs_field: 'champ {}', bs_vals: 'valeurs', bs_noisy: '{} identifiants changent tout seuls (masqués)',
+  bs_ov: 'Identifiants sur le bus', ck_enh: 'somme de contrôle étendue (LIN 2.x) OK', ck_cls: 'somme de contrôle classique (LIN 1.x) OK', ck_bad: 'la somme ne correspond pas (fragment ou autre format)', ck_none: 'sans réponse (en-tête seul)', par_bad: 'erreur de parité dans le PID', ci_wake: 'réveil (Thetford)', ci_fcmd: 'commande du maître au réfrigérateur (Dometic RC10)', ci_fst: 'état du réfrigérateur (Dometic / Thetford)', ci_alde_c: 'Alde : commande', ci_alde_i: 'Alde : état', ci_diag_q: 'diagnostic LIN : requête', ci_diag_a: 'diagnostic LIN : réponse',
   bs_done: 'Terminé – {} signaux enregistrés', bs_lost: 'Connexion perdue – capture arrêtée',
 };
 const DICT = {en: EN, es: ES, fr: FR};
@@ -452,6 +456,7 @@ const DE_EXTRA = {
   bs_res: 'Ergebnis', bs_none: 'Nichts Eindeutiges gefunden – das Signal deutlicher betätigen oder Bus/Baudrate prüfen.',
   bs_only: 'nur bei diesem Signal', bs_also: 'auch bei: {}', bs_newkey: 'Kennung kam nur bei diesem Signal',
   bs_byte: 'Byte {}', bs_bit: 'Bit {}', bs_field: 'Feld {}', bs_vals: 'Werte', bs_noisy: '{} Kennungen ändern sich von selbst (ausgeblendet)',
+  bs_ov: 'Kennungen am Bus', ck_enh: 'Prüfsumme erweitert (LIN 2.x) OK', ck_cls: 'Prüfsumme klassisch (LIN 1.x) OK', ck_bad: 'Prüfsumme passt nicht (Bruchstück oder anderes Format)', ck_none: 'ohne Antwort (nur Kopf)', par_bad: 'Paritätsfehler in der PID', ci_wake: 'Wecken (Thetford)', ci_fcmd: 'Kühlschrank-Befehl vom Master (Dometic RC10)', ci_fst: 'Kühlschrank-Zustand (Dometic / Thetford)', ci_alde_c: 'Alde: Befehl', ci_alde_i: 'Alde: Zustand', ci_diag_q: 'LIN-Diagnose: Anfrage', ci_diag_a: 'LIN-Diagnose: Antwort',
   bs_done: 'Fertig – {} Signale aufgenommen', bs_lost: 'Verbindung verloren – Mitschnitt beendet',
 };
 document.querySelectorAll('[data-t]').forEach(e => { DE[e.dataset.t] = e.textContent.trim().replace(/\s+/g, ' '); });
@@ -521,6 +526,7 @@ const CMD_GROUPS = [
     ['alarm', ['Alarmanlage', 'Alarm system', 'Alarma', 'Alarme']],
     ['inetbox', ['Truma iNet Box', 'Truma iNet Box', 'Truma iNet Box', 'Truma iNet Box']],
     ['lin', ['LIN (CP Plus)', 'LIN (CP Plus)', 'LIN (CP Plus)', 'LIN (CP Plus)']],
+    ['cibus', ['CI-BUS (Kühlschrank)', 'CI-BUS (fridge)', 'CI-BUS (nevera)', 'CI-BUS (réfrigérateur)']],
     ['lin assistent', ['LIN-Assistent', 'LIN assistant', 'Asistente LIN', 'Assistant LIN']],
     ['ars', ['ArSilicii', 'ArSilicii', 'ArSilicii', 'ArSilicii']],
     ['ars assistent', ['ArSilicii-Assistent', 'ArSilicii assistant', 'Asistente ArSilicii', 'Assistant ArSilicii']],
@@ -1057,6 +1063,7 @@ const BUS = {
   can: {rate: ['', 125, 250, 500, 1000], cmd: f => 'mitschnitt can' + (f.rate ? ' ' + f.rate : '')},
   n2k: {cmd: () => 'mitschnitt can 250'},
   lin: {rx: 1, baud: [19200, 9600, 10417, 2400], cmd: f => `mitschnitt lin ${f.rx} ${f.baud}`},
+  cibus: {rx: 1, cmd: f => `mitschnitt lin ${f.rx} 19200`},   // CI-BUS = LIN 19200, dazu bekannte Rahmen (linInfo)
   rs485: {rx: 1, baud: [9600, 19200, 38400, 57600, 115200, 4800, 2400], par: 1, cmd: f => `mitschnitt rs485 ${f.rx} ${f.baud}${f.par ? ' ' + f.par : ''}`},
   nmea: {rx: 1, baud: [4800, 38400, 9600], cmd: f => `mitschnitt nmea ${f.rx} ${f.baud}`},
   canfd: {cmd: () => 'mitschnitt canfd'},   // MCP2518FD, nur Firmware mit WITH_CANFD; Bitraten aus der Einstellung
@@ -1118,9 +1125,26 @@ function pgnText(key) {   // NMEA 2000: 29-Bit-Kennung -> PGN und Absender
   const pgn = pf < 240 ? (dp << 16) | (pf << 8) : (dp << 16) | (pf << 8) | ps;
   return ` (PGN ${pgn}, Absender/src 0x${sa.toString(16).toUpperCase().padStart(2, '0')})`;
 }
+// LIN / CI-BUS: Kennung aus der PID, Paritaet, Pruefsumme (letztes Byte der Antwort), bekannte CI-BUS-Rahmen
+const hx2 = v => v.toString(16).toUpperCase().padStart(2, '0');
+const linPid = id => { const b = i => (id >> i) & 1; return id | ((b(0) ^ b(1) ^ b(2) ^ b(4)) << 6) | ((1 ^ b(1) ^ b(3) ^ b(4) ^ b(5)) << 7); };
+const linSum = (start, d) => { let s = start; for (const x of d) { s += x; if (s >= 256) s -= 255; } return (~s) & 255; };
+const CI_IDS = {0x00: 'ci_wake', 0x0B: 'ci_fcmd', 0x0C: 'ci_fst', 0x1A: 'ci_alde_c', 0x1B: 'ci_alde_i', 0x3C: 'ci_diag_q', 0x3D: 'ci_diag_a'};
+function linInfo(k, d) {   // k = "l<PID>", d = Bytes nach der PID (Daten + Pruefsumme)
+  const pid = parseInt(k.slice(1), 16), id = pid & 0x3F;
+  let ck = 'ck_none';
+  if (d && d.length >= 2) {
+    const data = d.slice(0, -1), c = d[d.length - 1];
+    ck = c === linSum(pid, data) ? 'ck_enh' : c === linSum(0, data) ? 'ck_cls' : 'ck_bad';
+  }
+  return {pid, id, par: linPid(id) === pid, ck, known: bs.bus === 'cibus' ? CI_IDS[id] : undefined};
+}
 function keyText(k) {
   if (k[0] === 's' || k[0] === 'x') return '0x' + k.slice(1) + (bs.bus === 'n2k' ? pgnText(k) : '');
-  if (k[0] === 'l') return 'LIN PID 0x' + k.slice(1);
+  if (k[0] === 'l') {
+    const x = linInfo(k);
+    return `LIN PID 0x${k.slice(1)} (ID 0x${hx2(x.id)}${x.known ? ' – ' + L(x.known) : ''})`;
+  }
   if (k[0] === 'r') return 'RS485 ' + k.slice(1, 3) + ' ' + k.slice(3, 5) + ' (' + k.split('-')[1] + ' Byte)';
   if (k[0] === 'n') return k.slice(1);
   return k;
@@ -1281,6 +1305,19 @@ function bsAnalyse() {
   if (notes.length) {
     txt.push('== ' + L('bs_notes_lbl'), ...notes.map(n => '  ' + n), '');
     html += `<h3>${escH(L('bs_notes_lbl'))}</h3><ul>${notes.map(n => `<li>${escH(n)}</li>`).join('')}</ul>`;
+  }
+  if (bs.bus === 'lin' || bs.bus === 'cibus') {   // Uebersicht: jede Kennung mit Paritaet, Pruefsumme, Bedeutung
+    const ov = [...bs.last].filter(([k]) => k[0] === 'l').sort(([a], [b]) => (parseInt(a.slice(1), 16) & 63) - (parseInt(b.slice(1), 16) & 63));
+    if (ov.length) {
+      const lines = ov.map(([k, d]) => {
+        const x = linInfo(k, d), bytes = [...d].map(hx2).join(' ');
+        const tags = [L(x.ck)].concat(x.par ? [] : [L('par_bad')]);
+        return {h: `${escH(keyText(k))} · ${d.length} B <span class="tag${x.ck === 'ck_enh' || x.ck === 'ck_cls' ? ' ok' : ''}">${escH(tags.join(', '))}</span>` +
+          (bytes ? ` <span style="color:var(--tx2)">${escH(bytes)}</span>` : ''), t: `${keyText(k)}  ${d.length} B  [${tags.join(', ')}]  ${bytes}`};
+      });
+      html += `<h3>${escH(L('bs_ov'))}</h3><ul>${lines.map(x => `<li>${x.h}</li>`).join('')}</ul>`;
+      txt.push('== ' + L('bs_ov'), ...lines.map(x => '  ' + x.t), '');
+    }
   }
   for (let i = 0; i < nSig; i++) {
     const name = bs.names[i], ph = bs.ph[i + 1];

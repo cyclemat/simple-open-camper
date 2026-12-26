@@ -6,7 +6,8 @@
 Bilder: sat_wasserwaage.svg (MPU-6050), sat_ds18b20.svg (Temperaturfuehler), sat_tanksonden.svg,
 sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche),
 eblock_nordelettronica.svg (E-Block Nordelettronica am RS485), sat_luefter_4pol/3pol/2pol.svg und
-sat_luefter_kuehlschrank.svg (Luefter), canfd_mcp2518fd.svg (CAN FD am ESP32).
+sat_luefter_kuehlschrank.svg (Luefter), canfd_mcp2518fd.svg (CAN FD am ESP32),
+cibus_lin_anschluss.svg (CI-BUS und LIN-Heizung gleichzeitig).
 """
 import os
 
@@ -651,6 +652,78 @@ def canfd():
     s.save('canfd_mcp2518fd.svg')
 
 
+# ------------------------------------------------------------------------------------------------- CI-BUS + LIN
+def cibus():
+    s = Svg(1100, 790, 'CI-BUS + Truma-LIN gleichzeitig: zwei LIN-Module am Panel · two LIN modules at once')
+    TXC, RXC, SLP, LIN, V12 = AMBER, BLUE, '#B57BFF', '#E8D44D', '#FF8A3D'
+    # Panel
+    s.board(50, 70, 230, 410, 'Panel')
+    s.t(165, 470, 'ESP32-S3 / ESP32-P4', 11.5, TX2, anchor='middle')
+    s.t(165, 118, 'UART A · Heizung', 12, AMBER, 700, 'middle')
+    s.t(165, 298, 'UART B · CI-BUS', 12, AMBER, 700, 'middle')
+    rows = (('TX-Pin →', 140, TXC), ('RX-Pin ←', 180, RXC), ('GPIO → SLP', 220, SLP), ('GND', 260, GND),
+            ('TX-Pin →', 320, TXC), ('RX-Pin ←', 360, RXC), ('GPIO → SLP', 400, SLP), ('GND', 440, GND))
+    for k, y, c in rows:
+        s.pin(265, y, k, c, 'r', 12.5)
+    # zwei LIN-Module
+    for y0, name, sub in ((100, 'LIN-Modul 1', 'TJA1021 · Heizung / heater'), (290, 'LIN-Modul 2', 'TJA1021 · CI-BUS')):
+        s.board(430, y0 + 10, 230, 180, name, sub)
+    for y in (140, 180, 220, 260, 320, 360, 400, 440):
+        k = {140: 'TXD', 180: 'RXD', 220: 'SLP / EN', 260: 'GND', 320: 'TXD', 360: 'RXD', 400: 'SLP / EN', 440: 'GND'}[y]
+        c = {'TXD': TXC, 'RXD': RXC, 'SLP / EN': SLP, 'GND': GND}[k]
+        s.pin(445, y, k, c, 'l', 12.5)
+    for k, y, c in (('LIN', 170, LIN), ('VBAT', 210, V12), ('GND', 250, GND),
+                    ('LIN', 350, LIN), ('VBAT', 390, V12), ('GND', 430, GND)):
+        s.pin(645, y, k, c, 'r', 13)
+    # Leitungen Panel -> Module
+    for _, y, c in rows:
+        s.path(f'M272 {y} H438', c, 3.5, '9 6' if c == SLP else None)
+    s.t(355, 242, 'optional', 11, SLP, 700, 'middle')
+    s.t(355, 422, 'optional', 11, SLP, 700, 'middle')
+    # 12-V-Schiene
+    s.r(690, 74, 120, 40, fill='#2A3038', stroke='#46505B', rx=10)
+    s.t(750, 92, '+12 V', 13, V12, 700, 'middle')
+    s.t(750, 107, 'Bordnetz, Sicherung', 10.5, TX2, anchor='middle')
+    s.path('M750 114 V390', V12)
+    s.path('M652 210 H750', V12)
+    s.path('M652 390 H750', V12)
+    s.dot(750, 210, V12)
+    s.dot(750, 390, V12)
+    # Geraete
+    s.r(840, 120, 230, 150, fill='#2A3038', stroke='#46505B', rx=12)
+    s.t(955, 148, 'Truma Combi / CP Plus', 14, TX, 700, 'middle')
+    s.t(955, 166, '(oder Alde) · LIN', 11.5, TX2, anchor='middle')
+    s.t(955, 252, 'RJ12: LIN Pin 3, Masse Pin 5', 11, TX2, anchor='middle')
+    s.r(840, 300, 230, 160, fill='#2A3038', stroke='#46505B', rx=12)
+    s.t(955, 328, 'Kühlschrank · fridge', 14, TX, 700, 'middle')
+    s.t(955, 346, 'Dometic RC10 / RML, Thetford', 11.5, TX2, anchor='middle')
+    s.t(955, 444, 'CI-BUS-Leitung + Masse', 11, TX2, anchor='middle')
+    for k, y, c in (('LIN', 190, LIN), ('Masse', 225, GND), ('CI-BUS', 380, LIN), ('Masse', 415, GND)):
+        s.pin(855, y, k, c, 'l', 12.5)
+    s.path('M652 170 H770 V190 H848', LIN)
+    s.path('M652 250 H770 V225 H848', GND)
+    s.path('M652 350 H790 V380 H848', LIN)
+    s.path('M652 430 H790 V415 H848', GND)
+    legend(s, 54, 520, [(TXC, 'TX → TXD'), (RXC, 'RX ← RXD'), (SLP, 'SLP / EN (optional)'), (GND, 'GND / Masse'),
+                        (LIN, 'LIN / CI-BUS'), (V12, '+12 V (VBAT)')])
+    s.r(300, 500, 776, 270)
+    s.t(320, 526, 'Wichtig · important', 14, TX, 700)
+    lines = (
+        'Zwei getrennte Busse, zwei LIN-Module: Heizung (Truma/Alde) und CI-BUS laufen gleichzeitig.',
+        'Jedes Modul an eine eigene Schnittstelle (UART) mit eigenen Pins – Weboberfläche Gas/Heizung:',
+        '„Heizung per Kabel“ und „Kühlschrank am CI-BUS“. Logik 3,3 V; VBAT 12 V vom Bordnetz.',
+        'Master-Jumper bzw. 1 kΩ (LIN–VBAT) nur, wenn das Panel den Bus führt (CP Plus abgesteckt bzw.',
+        'kein Bordpanel am CI-BUS). Führt ein Bordpanel den Bus, Jumper offen lassen – nur mithören.',
+        'SLP/EN fest an 3,3 V, wenn kein Pin frei ist. Nur einen Kühlschrank am CI-BUS anschließen.',
+    )
+    for i, l in enumerate(lines):
+        s.t(320, 552 + i * 22, l, 12.5, TX)
+    s.t(320, 700, 'Two separate buses, two LIN modules, two UARTs – heater and CI-BUS run at the same time.', 11.5, TX2)
+    s.t(320, 718, 'Master jumper / 1 kΩ only if the panel runs the bus; otherwise leave it open (listen only).', 11.5, TX2)
+    s.t(320, 736, '3.3 V logic, VBAT from the 12 V supply. SLP/EN to 3.3 V if no GPIO is free.', 11.5, TX2)
+    s.save('cibus_lin_anschluss.svg')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     wasserwaage()
@@ -664,3 +737,4 @@ if __name__ == '__main__':
     luefter_mosfet(False)
     luefter_kuehlschrank()
     canfd()
+    cibus()

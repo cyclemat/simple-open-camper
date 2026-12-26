@@ -129,7 +129,8 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | Dometic | CFX3, CFX5 | BT Verbindung (Kopplung) | Beta, ungetestet | [Kühlbox](Kuehlbox) |
 | Engel | MT35, MT45 | BT Verbindung | Beta, ungetestet | [Kühlbox](Kuehlbox) |
 | Iceco | Kompressor-Kühlboxen mit BT | BT Verbindung | Beta, ungetestet | [Kühlbox](Kuehlbox) |
-| Thetford | Kühlschrank am CI-BUS (nur lesen) | CI-BUS | Beta, ungetestet | [Fahrzeug: Hobby](Fahrzeug-Hobby) |
+| Dometic | Kühlschrank RC10 / RCL10.4 (Kompressor, schalten mit Freigabe), RM / RML 10.4T (nur lesen) | CI-BUS (LIN) | Beta, ungetestet | [Kühlbox](Kuehlbox) |
+| Thetford | Kühlschrank N3000 / N4000 / T2000 am CI-BUS (nur lesen) | CI-BUS (LIN) | Beta, ungetestet | [Kühlbox](Kuehlbox) |
 
 ## 🚐 Fahrzeug und Bordtechnik
 

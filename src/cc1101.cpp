@@ -12,6 +12,7 @@
 #include "meshtastic.h"
 #include "modem.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "sat/sat_sens.h"
 #include "i18n/i18n.h"
 
@@ -264,6 +265,8 @@ std::string cc1101_set(const Cc1101Cfg &in) {
     LinCfg lc = lin_cfg();
     if (lin_dev() != LIN_OFF && (mine(lc.rx) || mine(lc.tx) || mine(lc.en)))
       return tr("Diese Pins nutzt schon die Heizung am Kabel");
+    for (int8_t p : all)
+      if (p >= 0 && cibus_uses(-1, p, p)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)");
     std::string hit;
     sat_sens_for_pins([&](int p, const String &what, bool, bool) {
       if (hit.empty() && mine(p)) hit = what.c_str();

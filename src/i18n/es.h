@@ -654,7 +654,7 @@
 {"Niedrig", "Bajo"},  // src/freshjet.cpp:165
 {"Mittel", "Medio"},  // src/freshjet.cpp:165
 {"Hoch", "Alto"},  // src/freshjet.cpp:165
-{"Turbo", ""},  // src/freshjet.cpp:165
+{"Turbo", "Turbo"},  // src/freshjet.cpp:165
 {"Dometic FreshJet", ""},  // src/freshjet.cpp:171
 {"Entfeuchten (am Gerät gewählt)", "Deshumidificar (elegido en el aparato)"},  // src/freshjet.cpp:196
 {"Dometic", ""},  // src/freshjet.cpp:216
@@ -3741,4 +3741,26 @@
     {"Absturz", "Fallo"},  // Panel-Info (panel_info.cpp)
     {"Watchdog", "Watchdog"},  // Panel-Info (panel_info.cpp)
     {"Spannungseinbruch", "Caída de tensión"},  // Panel-Info (panel_info.cpp)
+{"Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)", "Esta interfaz o estos pines ya los usa el CI-BUS (nevera)"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel – der CI-BUS braucht eine eigene", "Esta interfaz o estos pines ya los usa la calefacción por cable: el CI-BUS necesita una propia"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kühlschrank hat den Befehl nicht übernommen", "La nevera no aceptó la orden"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Ein anderes Bedienteil ist Master – Schalten geht nur ohne", "Otro panel de control es maestro: solo se puede conmutar sin él"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Normal", "Normal"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Silent", "Silencioso"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"kein CI-Master", "sin maestro CI"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Tür länger als 2 min offen", "puerta abierta más de 2 min"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Auto Gas", "Auto gas"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Auto 230 V", "Auto 230 V"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"12-V-Leitung getrennt", "línea de 12 V desconectada"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kein Gas", "Sin gas"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Versorgung:", "Alimentación:"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"nur mithören", "solo escucha"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kompressor läuft", "Compresor en marcha"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kühlschranktür offen", "Puerta de la nevera abierta"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Dieser Kühlschrank lässt sich nicht schalten", "Esta nevera no se puede conmutar"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Schalten ist für den Kühlschrank nicht erlaubt (Gas/Heizung → CI-BUS)", "No se permite conmutar la nevera (Gas/Calefacción → CI-BUS)"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Zustand des Kühlschranks noch nicht gelesen", "Estado de la nevera aún no leído"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Kühlstufe 1 bis 5", "Nivel de frío 1 a 5"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Panel ist Master – noch keine Antwort vom Kühlschrank", "El panel es maestro: la nevera aún no responde"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Höre mit …", "Escuchando …"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
 // clang-format on

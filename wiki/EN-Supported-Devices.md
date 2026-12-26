@@ -130,7 +130,8 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | Dometic | CFX3, CFX5 | BT connection (pairing) | beta, untested | [Cool box](EN-Fridge) |
 | Engel | MT35, MT45 | BT connection | beta, untested | [Cool box](EN-Fridge) |
 | Iceco | Compressor cool boxes with BT | BT connection | beta, untested | [Cool box](EN-Fridge) |
-| Thetford | fridge on the CI-BUS (read only) | CI-BUS | beta, untested | [Vehicle: Hobby](EN-Vehicle-Hobby) |
+| Dometic | fridge RC10 / RCL10.4 (compressor, switching when allowed), RM / RML 10.4T (read only) | CI-BUS (LIN) | beta, untested | [Cool box](EN-Fridge) |
+| Thetford | fridge N3000 / N4000 / T2000 on the CI-BUS (read only) | CI-BUS (LIN) | beta, untested | [Cool box](EN-Fridge) |
 
 ## 🚐 Vehicle and on-board systems
 

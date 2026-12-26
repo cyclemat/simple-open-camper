@@ -18,6 +18,7 @@
 #include "settings.h"
 #include "gps.h"
 #include "lin_heat.h"
+#include "cibus.h"
 #include "meshtastic.h"
 #include "nbus.h"
 #include "masscombi.h"
@@ -393,6 +394,7 @@ std::string modem_set(const ModemCfg &in) {
     if (lin_dev() != LIN_OFF && (lc.uart == c.uart || pin_hit(lc.rx, c.rx) || pin_hit(lc.tx, c.rx) || pin_hit(lc.rx, c.tx) ||
                                  pin_hit(lc.tx, c.tx)))
       return tr("Diese Schnittstelle oder diese Pins nutzt schon die Heizung am Kabel");
+    if (cibus_uses(c.uart, c.rx, c.tx)) return tr("Diese Schnittstelle oder diese Pins nutzt schon der CI-BUS (Kühlschrank)");
     if ((hobby_cfg().uart_on && hobby_cfg().uart == c.uart) || (votronic_cfg().uart_on && votronic_cfg().uart == c.uart))
       return tr("Diese Schnittstelle ist schon belegt (Hobby oder Votronic)");
 #if WITH_ZB_DIRECT
