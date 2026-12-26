@@ -36,7 +36,7 @@ struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
   Lock &operator=(const Lock &) = delete;
 };
 uint32_t s_ver = 1;
-uart_port_t s_uart = UART_NUM_2;
+uart_port_t s_uart = UART_NUM_1;   // wird beim Start aus der Einstellung gesetzt (C3/C6 haben kein UART2)
 int s_rx = -1, s_tx = -1, s_en = -1;
 TaskHandle_t s_task = nullptr;
 volatile bool s_stop = false;
