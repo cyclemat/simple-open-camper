@@ -1,6 +1,7 @@
 // Serielle Schnittstellen fuer Module – siehe serport.h
 #include "serport.h"
 #include <HardwareSerial.h>
+#include "esp32-hal-log.h"   // log_w: welches Modul ueber welche Schnittstelle laeuft
 #include <mutex>
 #include "driver/uart.h"
 #include "i18n/i18n.h"
@@ -490,7 +491,22 @@ class SoftPort : public SerPort {
 #endif
 }  // namespace
 
-SerPort *serport_open(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err) {
+static SerPort *open_raw(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err);
+
+// Mit Modulname eine Zeile ins Log: welches Modul ueber welche Schnittstelle laeuft (Nutzerwunsch 2026-12-26)
+SerPort *serport_open(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err, const char *who) {
+  std::string e;
+  SerPort *p = open_raw(uart, rx, tx, baud, rxbuf, &e);
+  if (err) *err = e;
+  if (who) {
+    std::string txs = tx >= 0 ? "TX " + std::to_string(tx) : std::string("nur lesen");
+    if (p) log_w("%s: %s, RX %d, %s, %lu Baud", who, serport_name(uart).c_str(), rx, txs.c_str(), (unsigned long)baud);
+    else log_w("%s: %s (RX %d, %s) – %s", who, serport_name(uart).c_str(), rx, txs.c_str(), e.c_str());
+  }
+  return p;
+}
+
+static SerPort *open_raw(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err) {
   if (serport_is_soft(uart)) {
 #if WITH_SOFTUART
     int slot = uart - SERPORT_SOFT;

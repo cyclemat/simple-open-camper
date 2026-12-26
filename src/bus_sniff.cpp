@@ -12,12 +12,13 @@
 #include <string>
 #include "app_config.h"
 #include "can.h"
+#include "canfd.h"
 #include "panel_pins.h"
 
 namespace {
 
-enum Mode : uint8_t { M_OFF = 0, M_CAN, M_LIN, M_RS485, M_NMEA };
-const char *const MODE_NAME[] = {"aus", "can", "lin", "rs485", "nmea"};
+enum Mode : uint8_t { M_OFF = 0, M_CAN, M_LIN, M_RS485, M_NMEA, M_CANFD };
+const char *const MODE_NAME[] = {"aus", "can", "lin", "rs485", "nmea", "canfd"};
 
 const int MAXD = 84;             // Bytes je Eintrag (NMEA-Satz bis 82 Zeichen)
 struct Ent {
@@ -48,6 +49,9 @@ volatile bool s_stop = false;
 // CAN-Teil
 int s_can_sub = 0;
 bool s_can_forced = false;
+#if WITH_CANFD
+int s_canfd_sub = 0;             // CAN FD (MCP2518FD, nur mit WITH_CANFD)
+#endif
 
 // Neuer Inhalt fuer eine Kennung (aus CAN- bzw. UART-Task)
 void put(const char *key, const uint8_t *d, int len) {
@@ -95,6 +99,16 @@ void can_frame(const CanFrame &f) {
   if (f.ext) snprintf(k, sizeof(k), "x%08lX", (unsigned long)(f.id & 0x1FFFFFFF));
   else snprintf(k, sizeof(k), "s%03lX", (unsigned long)(f.id & 0x7FF));
   put(k, f.data, f.rtr ? 0 : (f.len > 8 ? 8 : f.len));
+}
+#endif
+
+#if WITH_CANFD
+void canfd_frame(const CanFdFrame &f) {   // gleiche Kennungen wie CAN, Laenge bis 64
+  if (s_mode != M_CANFD) return;
+  char k[12];
+  if (f.ext) snprintf(k, sizeof(k), "x%08lX", (unsigned long)(f.id & 0x1FFFFFFF));
+  else snprintf(k, sizeof(k), "s%03lX", (unsigned long)(f.id & 0x7FF));
+  put(k, f.data, f.rtr ? 0 : f.len);
 }
 #endif
 
@@ -288,6 +302,13 @@ void stop_all(bool say) {
   if (s_can_forced) can_force_listen(0);
   s_can_forced = false;
 #endif
+#if WITH_CANFD
+  if (s_canfd_sub) {
+    canfd_unsubscribe(s_canfd_sub);
+    canfd_force_listen(false);
+  }
+  s_canfd_sub = 0;
+#endif
   if (s_task) {
     s_stop = true;
     for (int i = 0; i < 50 && s_task; i++) vTaskDelay(pdMS_TO_TICKS(10));
@@ -320,11 +341,28 @@ std::string start(Mode m, const char *a) {
     s_rate = br ? br : (forced ? forced : c.bitrate);
     s_port = "CAN TX " + std::to_string(c.tx) + " RX " + std::to_string(c.rx) + (forced ? " (Fahrzeug-CAN)" : "");
     s_mode = M_CAN;
-    s_can_sub = can_subscribe(0, 0, can_frame);
+    s_can_sub = can_subscribe(0, 0, can_frame, "Bus-Mitschnitt");
     if (!s_can_sub) return "CAN-Abo fehlgeschlagen";
     return "";
 #else
     return "Diese Firmware hat kein CAN";
+#endif
+  }
+  if (m == M_CANFD) {
+#if WITH_CANFD
+    CanFdCfg c = canfd_cfg();
+    CanFdStatus st = canfd_status();
+    if (!c.on) return "CAN FD ist aus – in der Weboberfläche unter RS485 / CAN → CAN FD einschalten";
+    if (!st.running) return "CAN FD läuft nicht: " + st.state;
+    canfd_force_listen(true);   // waehrenddessen nur mithoeren
+    s_rate = c.bitrate;
+    s_port = "CAN FD " + canfd_port();
+    s_mode = M_CANFD;
+    s_canfd_sub = canfd_subscribe(0, 0, canfd_frame, "Bus-Mitschnitt");
+    if (!s_canfd_sub) return "CAN-FD-Abo fehlgeschlagen";
+    return "";
+#else
+    return "Diese Firmware hat kein CAN FD (nur mit Schalter WITH_CANFD beim Selbstbauen)";
 #endif
   }
   char *end = nullptr;
@@ -344,7 +382,7 @@ std::string start(Mode m, const char *a) {
 void bus_sniff_cmd(const char *args) {
   while (*args == ' ') args++;
   if (!*args) {
-    if (s_mode == M_OFF) log_printf("Mitschnitt aus. mitschnitt can [kbit] | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | nmea <rx> [baud] | stop\n");
+    if (s_mode == M_OFF) log_printf("Mitschnitt aus. mitschnitt can [kbit] | canfd | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | nmea <rx> [baud] | stop\n");
     else log_printf("Mitschnitt %s %lu über %s: %d Kennungen, %lu Rahmen, %lu ausgelassen\n", MODE_NAME[s_mode], (unsigned long)s_rate,
                     s_port.c_str(), s_n, (unsigned long)s_frames, (unsigned long)s_drop);
     return;
@@ -353,10 +391,10 @@ void bus_sniff_cmd(const char *args) {
     stop_all(true);
     return;
   }
-  Mode m = !strncmp(args, "can", 3) ? M_CAN : !strncmp(args, "lin", 3) ? M_LIN : !strncmp(args, "rs485", 5) ? M_RS485
+  Mode m = !strncmp(args, "canfd", 5) ? M_CANFD : !strncmp(args, "can", 3) ? M_CAN : !strncmp(args, "lin", 3) ? M_LIN : !strncmp(args, "rs485", 5) ? M_RS485
            : !strncmp(args, "nmea", 4) ? M_NMEA : M_OFF;
   if (m == M_OFF) {
-    log_printf("@B E Unbekannte Art – can, lin, rs485, nmea oder stop\n");
+    log_printf("@B E Unbekannte Art – can, canfd, lin, rs485, nmea oder stop\n");
     return;
   }
   stop_all(false);

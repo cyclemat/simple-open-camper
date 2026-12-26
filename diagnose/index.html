@@ -187,6 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <button class="pill act" data-bus="can">CAN</button><button class="pill" data-bus="n2k">NMEA 2000</button>
       <button class="pill" data-bus="lin">LIN</button><button class="pill" data-bus="rs485">RS485</button>
       <button class="pill" data-bus="nmea">NMEA 0183</button>
+      <button class="pill" data-bus="canfd">CAN FD</button>
     </div>
     <div class="row" style="margin-top:10px;align-items:flex-end">
       <label class="f" id="bsf-rate"><span data-t="bs_rate">Bitrate</span><select id="bsrate"></select></label>
@@ -195,7 +196,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <label class="f" id="bsf-par"><span data-t="bs_par">Format</span><select id="bspar"><option value="">8N1</option><option value="8e1">8E1</option></select></label>
       <label class="f"><span data-t="bs_n">Anzahl Signale/Tasten</span><input type="number" id="bsn" min="1" max="30" value="3"></label>
     </div>
-    <p class="hint" data-t="bs_pins">CAN: Pins und „CAN ein“ in der Weboberfläche unter Einstellungen → CAN. LIN, RS485, NMEA 0183: nur den RX-Pin des
+    <p class="hint" data-t="bs_pins">CAN: Pins und „CAN ein“ in der Weboberfläche unter Einstellungen → CAN. CAN FD: nur mit selbst gebauter Firmware mit
+      WITH_CANFD und MCP2518FD-Modul, eingerichtet unter RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: nur den RX-Pin des
       Transceivers angeben – auch der Pin eines laufenden Moduls geht (nur mithören).</p>
     <div id="bsnames"></div>
     <h3 style="font-size:15px;margin:14px 0 2px" data-t="bs_notes_h">Vergleichswerte / Notizen (optional)</h3>
@@ -292,7 +294,7 @@ const EN = {
   bs_ex: ['e.g. inside temperature 21.5 °C', 'e.g. battery 12.8 V', 'e.g. outside temperature 4 °C', 'e.g. fresh water 60 %', 'e.g. charging current 3.2 A', 'e.g. clock on the control panel 14:05'], bs_notes_lbl: 'Comparison values / notes',
   bs_hint: 'Finds out which message belongs to which button or signal: first record a quiet phase, then operate each signal on its own. The device only listens and sends nothing on the bus.',
   bs_rate: 'Bit rate', bs_rx: 'RX pin (GPIO)', bs_baud: 'Baud', bs_par: 'Format', bs_n: 'Number of signals/buttons',
-  bs_pins: 'CAN: pins and “CAN on” in the web interface under Settings → CAN. LIN, RS485, NMEA 0183: just enter the RX pin of the transceiver – the pin of a running module works too (listen only).',
+  bs_pins: 'CAN: pins and “CAN on” in the web interface under Settings → CAN. CAN FD: only with a self-built firmware with WITH_CANFD and an MCP2518FD module, set up under RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: just enter the RX pin of the transceiver – the pin of a running module works too (listen only).',
   bs_start: 'Start capture', bs_next: 'Next', bs_again: 'Again', bs_skip: 'Skip', bs_abort: 'Cancel',
   bs_bits: 'Byte 0 = first data byte, bit 0 = lowest bit. Identifiers that also change during the quiet phase are hidden.',
   bs_save: 'Save result', bs_raw: 'Save raw data (for us)',
@@ -347,7 +349,7 @@ const ES = {
   bs_ex: ['p. ej. temperatura interior 21,5 °C', 'p. ej. batería 12,8 V', 'p. ej. temperatura exterior 4 °C', 'p. ej. agua limpia 60 %', 'p. ej. corriente de carga 3,2 A', 'p. ej. hora en el panel de control 14:05'], bs_notes_lbl: 'Valores de comparación / notas',
   bs_hint: 'Averigua qué mensaje corresponde a cada tecla o señal: primero se graba una fase en reposo y después se acciona cada señal por separado. El dispositivo solo escucha y no envía nada al bus.',
   bs_rate: 'Velocidad', bs_rx: 'Pin RX (GPIO)', bs_baud: 'Baudios', bs_par: 'Formato', bs_n: 'Número de señales/teclas',
-  bs_pins: 'CAN: pines y «CAN activado» en la interfaz web, en Ajustes → CAN. LIN, RS485, NMEA 0183: indica solo el pin RX del transceptor; también sirve el pin de un módulo en marcha (solo escucha).',
+  bs_pins: 'CAN: pines y «CAN activado» en la interfaz web, en Ajustes → CAN. CAN FD: solo con un firmware compilado por uno mismo con WITH_CANFD y un módulo MCP2518FD, configurado en RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183: indica solo el pin RX del transceptor; también sirve el pin de un módulo en marcha (solo escucha).',
   bs_start: 'Iniciar captura', bs_next: 'Siguiente', bs_again: 'Repetir', bs_skip: 'Omitir', bs_abort: 'Cancelar',
   bs_bits: 'Byte 0 = primer byte de datos, bit 0 = bit más bajo. Se ocultan los identificadores que también cambian en la fase de reposo.',
   bs_save: 'Guardar resultado', bs_raw: 'Guardar datos en bruto (para nosotros)',
@@ -402,7 +404,7 @@ const FR = {
   bs_ex: ['p. ex. température intérieure 21,5 °C', 'p. ex. batterie 12,8 V', 'p. ex. température extérieure 4 °C', 'p. ex. eau propre 60 %', 'p. ex. courant de charge 3,2 A', 'p. ex. heure sur le tableau de commande 14:05'], bs_notes_lbl: 'Valeurs de comparaison / notes',
   bs_hint: 'Trouve quel message correspond à quelle touche ou quel signal : d’abord enregistrer une phase de repos, puis actionner chaque signal séparément. L’appareil écoute seulement et n’envoie rien sur le bus.',
   bs_rate: 'Débit', bs_rx: 'Broche RX (GPIO)', bs_baud: 'Bauds', bs_par: 'Format', bs_n: 'Nombre de signaux/touches',
-  bs_pins: 'CAN : broches et « CAN activé » dans l’interface web sous Réglages → CAN. LIN, RS485, NMEA 0183 : indiquer seulement la broche RX du transceiver – la broche d’un module en marche convient aussi (écoute seule).',
+  bs_pins: 'CAN : broches et « CAN activé » dans l’interface web sous Réglages → CAN. CAN FD : uniquement avec un firmware compilé soi-même avec WITH_CANFD et un module MCP2518FD, réglé sous RS485 / CAN → CAN FD. LIN, RS485, NMEA 0183 : indiquer seulement la broche RX du transceiver – la broche d’un module en marche convient aussi (écoute seule).',
   bs_start: 'Démarrer la capture', bs_next: 'Suivant', bs_again: 'Recommencer', bs_skip: 'Passer', bs_abort: 'Annuler',
   bs_bits: 'Octet 0 = premier octet de données, bit 0 = bit le plus bas. Les identifiants qui changent aussi pendant la phase de repos sont masqués.',
   bs_save: 'Enregistrer le résultat', bs_raw: 'Enregistrer les données brutes (pour nous)',
@@ -501,6 +503,7 @@ const CMD_GROUPS = [
     ['can', ['CAN-Stand', 'CAN status', 'Estado CAN', 'État CAN']],
     ['can mit', ['CAN: letzte 16 Nachrichten', 'CAN: last 16 messages', 'CAN: últimos 16 mensajes', 'CAN : 16 derniers messages']],
     ['can stop', ['CAN-Mitschnitt aus', 'CAN capture off', 'Captura CAN off', 'Capture CAN off']],
+    ['canfd', ['CAN-FD-Stand (nur selbst gebaut)', 'CAN FD status (self-built only)', 'Estado CAN FD (solo compilación propia)', 'État CAN FD (compilation perso uniquement)']],
     ['mitschnitt', ['Bus-Mitschnitt: Stand', 'Bus capture: status', 'Captura de bus: estado', 'Capture de bus : état']],
     ['mitschnitt stop', ['Bus-Mitschnitt beenden', 'Stop bus capture', 'Detener la captura', 'Arrêter la capture']],
     ['gps', ['GPS', 'GPS', 'GPS', 'GPS']],
@@ -590,8 +593,26 @@ function ts(d) {
   const p = n => String(n).padStart(2, '0');
   return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')}`;
 }
+// Bluetooth-Geraete aus "info" ("  Name [Treiber · AA:BB:CC:DD:EE:FF] Status"): Log-Zeilen mit einer bekannten Adresse
+// bekommen Name und Treiber angehaengt – auch die Zeilen des Bluetooth-Stacks (dort teils mit umgedrehter Bytefolge)
+const btDev = new Map();
+const RX_BTDEV = /^\s{2}(.+?) \[(.+?) · ((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\]/;
+const RX_MAC = /\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b/g;
+function btNote(s) {
+  const m = s.match(RX_BTDEV);
+  if (m) {
+    const mac = m[3].toUpperCase(), tag = `${m[1]} [${m[2]}]`;
+    btDev.set(mac, tag);
+    btDev.set(mac.split(':').reverse().join(':'), tag);
+    return s;
+  }
+  if (!btDev.size || s.includes(' [')) return s;
+  const hits = [...new Set((s.match(RX_MAC) || []).map(x => x.toUpperCase()))].map(x => btDev.get(x)).filter(Boolean);
+  return hits.length ? s + '  ‹' + hits.join(', ') + '›' : s;
+}
 function addLine(s, k) {
   s = s.replace(/\x1b\[[0-9;]*m/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+  if (k === undefined) s = btNote(s);
   if (s.startsWith('@B ') && k === undefined && bsLine(s)) return;   // Bus-Mitschnitt: Datenzeilen nicht ins Log
   const l = {t: new Date(), s, k: k ?? cls(s)};
   lines.push(l);
@@ -1038,6 +1059,7 @@ const BUS = {
   lin: {rx: 1, baud: [19200, 9600, 10417, 2400], cmd: f => `mitschnitt lin ${f.rx} ${f.baud}`},
   rs485: {rx: 1, baud: [9600, 19200, 38400, 57600, 115200, 4800, 2400], par: 1, cmd: f => `mitschnitt rs485 ${f.rx} ${f.baud}${f.par ? ' ' + f.par : ''}`},
   nmea: {rx: 1, baud: [4800, 38400, 9600], cmd: f => `mitschnitt nmea ${f.rx} ${f.baud}`},
+  canfd: {cmd: () => 'mitschnitt canfd'},   // MCP2518FD, nur Firmware mit WITH_CANFD; Bitraten aus der Einstellung
 };
 let bsBus = localStorage.getItem('soc-diag-bus') || 'can';
 if (!BUS[bsBus]) bsBus = 'can';

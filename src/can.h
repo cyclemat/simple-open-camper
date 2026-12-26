@@ -55,7 +55,8 @@ void can_set_config(const CanConfig &c);       // speichert (NVS "can") und star
 CanStatus can_status();
 bool can_send(const CanFrame &f);              // false: aus, nur mithoeren oder Warteschlange voll
 // Nachrichten abonnieren: (id & mask) == (want & mask). Aufruf im CAN-Task – kurz halten, nichts an LVGL.
-int can_subscribe(uint32_t want, uint32_t mask, CanHandler h);
+// who = Modulname fuer das Log ("CAN: Swift/Sterling hoert mit – TX 20, RX 19, 250 kbit/s, …")
+int can_subscribe(uint32_t want, uint32_t mask, CanHandler h, const char *who = nullptr);
 void can_unsubscribe(int handle);
 void can_monitor(bool on);                     // Mitschnitt der letzten 16 Nachrichten an/aus (Diagnose)
 std::vector<CanFrame> can_recent();

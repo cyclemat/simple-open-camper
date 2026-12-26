@@ -611,7 +611,7 @@ void apply() {
       return;
     }
     s_task = th;
-    if (!s_sub) s_sub = can_subscribe(0, 0, on_frame);
+    if (!s_sub) s_sub = can_subscribe(0, 0, on_frame, "NMEA 2000");
   } else if (!s_cfg.on && s_run) {
     if (s_sub) {
       can_unsubscribe(s_sub);

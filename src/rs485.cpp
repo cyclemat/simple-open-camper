@@ -231,9 +231,8 @@ class NullPort : public SerPort {
 };
 SerPort *open_port(const Rs485Cfg &c, uint32_t baud) {
   std::string err;
-  SerPort *p = serport_open(c.uart, c.rx, c.tx, baud, 1024, &err);
+  SerPort *p = serport_open(c.uart, c.rx, c.tx, baud, 1024, &err, "RS485");   // Erfolg/Fehler stehen damit im Log
   if (p) return p;
-  log_w("RS485: %s – %s", serport_name(c.uart).c_str(), err.c_str());
   return new NullPort();
 }
 struct Port {

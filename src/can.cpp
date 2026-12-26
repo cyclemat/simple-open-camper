@@ -66,7 +66,9 @@ bool timing_for(uint32_t br, twai_timing_config_t &t) {
 
 void set_state(const char *s) {
   Lock l;
+  if (s_state == s) return;
   s_state = s;
+  log_w("CAN: %s", s);   // Zustandswechsel ins Log (an, aus, Busfehler …)
 }
 
 // wirksame Einstellung: Fahrzeug-CAN erzwingt nur mithoeren und seine Bitrate
@@ -198,6 +200,7 @@ void start_bus() {
   s_stop = false;
   s_running = true;
   set_state(run_text());
+  log_w("CAN: TX %d, RX %d, %lu kbit/s", s_cfg.tx, s_cfg.rx, (unsigned long)(eff_bitrate() / 1000));
   if (xTaskCreate(can_task, "can", 3072, nullptr, 4, &s_task) != pdPASS) {
     stop_bus();
     set_state("kein Speicher für den CAN-Task");
@@ -277,11 +280,14 @@ bool can_send(const CanFrame &f) {
   return true;
 }
 
-int can_subscribe(uint32_t want, uint32_t mask, CanHandler h) {
+int can_subscribe(uint32_t want, uint32_t mask, CanHandler h, const char *who) {
   if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
   Lock l;
   int hd = s_next_handle++;
   s_subs.push_back({hd, want, mask, h});
+  if (who)
+    log_w("CAN: %s hört mit – TX %d, RX %d, %lu kbit/s, %s", who, s_cfg.tx, s_cfg.rx, (unsigned long)(eff_bitrate() / 1000),
+          s_state.c_str());
   return hd;
 }
 
@@ -347,7 +353,7 @@ CanStatus can_status() {
   return st;
 }
 bool can_send(const CanFrame &) { return false; }
-int can_subscribe(uint32_t, uint32_t, CanHandler) { return 0; }
+int can_subscribe(uint32_t, uint32_t, CanHandler, const char *) { return 0; }
 void can_unsubscribe(int) {}
 void can_monitor(bool) {}
 std::vector<CanFrame> can_recent() { return {}; }

@@ -57,7 +57,8 @@ class SerPort : public Stream {
 };
 
 // Oeffnet die Schnittstelle (8N1). rx/tx nur bei eingebauten UARTs. nullptr = Fehler (Text in *err).
-SerPort *serport_open(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err = nullptr);
+// who = Modulname fuer das Log (z. B. "GPS"): dann steht beim Oeffnen "GPS: UART4, RX 53, TX 54, 9600 Baud" im Log
+SerPort *serport_open(int uart, int rx, int tx, uint32_t baud, size_t rxbuf, std::string *err = nullptr, const char *who = nullptr);
 // SC16IS752-Kanal (UART 10..19): die Pins haengen am Baustein, die Pin-Felder des Moduls gelten nicht
 inline bool serport_is_ext(int uart) { return uart >= SERPORT_EXT && uart < SERPORT_SOFT; }
 // Software-UART (UART 20..23): Pins wie bei den eingebauten UARTs

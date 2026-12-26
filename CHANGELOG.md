@@ -3,6 +3,23 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.66 – in Arbeit
+
+**Neu**
+- **CAN FD zum Selbstbauen** *(Beta, an keinem Modul getestet, in keiner fertigen Firmware)*: eigenes Modul für einen
+  Zusatzbaustein Microchip MCP2518FD am SPI-Bus (bis 64 Byte je Nachricht, Datenteil bis 8 Mbit/s) – der CAN-Anschluss
+  des ESP32 kann nur klassisches CAN. Nur mit Build-Schalter `WITH_CANFD` (P4: Umgebung `crowpanel-p4-canfd`), ab Werk
+  aus, hört nur mit (sendet, bestätigt und stört nichts). Senden nur mit einem zweiten Schalter `WITH_CANFD_TX` und
+  danach einzeln in der Weboberfläche erlaubt. Einrichten unter RS485 / CAN → CAN FD, ansehen mit `canfd` und im
+  Bus-Mitschnitt der Diagnose-Seite (`mitschnitt canfd`). Anleitung im Wiki „CAN-Bus“.
+
+**Verbessert**
+- **Log nennt Gerät und Treiber:** Bluetooth-Zeilen tragen Name, Treiber und Adress-Ende (z. B. „Akku Heck [JBD · …EE:FF]“),
+  Trennungen nennen den Grund im Klartext. CAN-Module (MasterBus, NMEA 2000, RV-C, Swift/Sterling, Akku am CAN) und
+  serielle Module (GPS, Mass Combi, Meshtastic, N-BUS, Votronic, RS485) melden beim Start, über welche Schnittstelle
+  und welche Pins sie laufen. `info` listet die eingerichteten Bluetooth-Geräte; die Diagnose-Seite ergänzt Zeilen mit
+  bekannter Adresse um den Gerätenamen.
+
 ## 0.2.65 – 2026-12-26
 
 **Neu**

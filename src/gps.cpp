@@ -414,7 +414,7 @@ void task(void *) {
   int bi = 0;
   uint32_t baud = c.baud ? c.baud : BAUDS[0];
   std::string err;
-  SerPort *sp = serport_open(c.uart, c.rx, c.tx, baud, 512, &err);
+  SerPort *sp = serport_open(c.uart, c.rx, c.tx, baud, 512, &err, "GPS");
   if (!sp) {
     set_status(err);
     {

@@ -6,6 +6,7 @@
 #include <vector>
 #include "board_p4.h"
 #include "can.h"
+#include "canfd.h"
 #include "cc1101.h"
 #include "gps.h"
 #include "hobby.h"
@@ -192,6 +193,18 @@ void for_each_user(const PinFn &f) {
       add(c.gdo2, "CC1101", "CC1101 GDO2");
     }
   }
+#if WITH_CANFD
+  {
+    CanFdCfg c = canfd_cfg();
+    if (c.on) {
+      add(c.sck, "CAN FD", "CAN FD SCK");
+      add(c.miso, "CAN FD", "CAN FD MISO");
+      add(c.mosi, "CAN FD", "CAN FD MOSI");
+      add(c.cs, "CAN FD", "CAN FD CS");
+      add(c.irq, "CAN FD", "CAN FD INT");
+    }
+  }
+#endif
   {
     HobbyCfg c = hobby_cfg();
     if (c.uart_on) {

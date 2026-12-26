@@ -101,7 +101,7 @@ void task(void *) {
     c = s_cfg;
   }
   std::string err;
-  SerPort *sp = serport_open(c.uart, c.rx, c.listen ? -1 : c.tx, MC_BAUD, 256, &err);
+  SerPort *sp = serport_open(c.uart, c.rx, c.listen ? -1 : c.tx, MC_BAUD, 256, &err, "Mass Combi");
   if (!sp) {
     set_status(err.empty() ? std::string(tr("Schnittstelle nicht verfügbar")) : err);
     Lock l;

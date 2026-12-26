@@ -97,7 +97,7 @@ void task(void *) {
     c = s_cfg;
   }
   std::string err;
-  SerPort *sp = serport_open(c.uart, c.rx, -1, NBUS_BAUD, 256, &err);   // nur lesen: TX = -1
+  SerPort *sp = serport_open(c.uart, c.rx, -1, NBUS_BAUD, 256, &err, "N-BUS");   // nur lesen: TX = -1
   if (!sp) {
     set_status(err.empty() ? std::string(tr("Schnittstelle nicht verfügbar")) : err);
     Lock l;

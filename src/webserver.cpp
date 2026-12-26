@@ -77,6 +77,7 @@
 #include "nbus.h"          // Büttner / Dometic am N-BUS-Kabel
 #include "masscombi.h"     // Mastervolt Mass Combi (QRS232)
 #include "cc1101.h"        // Funkmodul CC1101 (Grundlage)
+#include "canfd.h"         // CAN FD ueber MCP2518FD (nur mit Schalter WITH_CANFD)
 #include "meshtastic.h"    // Meshtastic-Funkgeraet
 #include "modem.h"         // Mobilfunk-Modem (LTE)
 #include "serport.h"       // Zusatz-UARTs (SC16IS752) fuer GPS, Votronic, RS485
@@ -374,6 +375,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["nbus"] = (bool)WITH_NBUS;
   d["feat"]["masscombi"] = (bool)WITH_MASSCOMBI;
   d["feat"]["cc1101"] = (bool)WITH_CC1101;
+  d["feat"]["canfd"] = (bool)WITH_CANFD;
   d["feat"]["mesh"] = (bool)WITH_MESHTASTIC;
   d["feat"]["modem"] = (bool)WITH_MODEM;
   d["feat"]["cbe"] = (bool)WITH_CBE;
@@ -3244,6 +3246,69 @@ static esp_err_t h_cc_post(httpd_req_t *req) {
 }
 #endif
 
+#if WITH_CANFD
+// CAN FD ueber MCP2518FD (Beta, nur mit Schalter): {"cfg":{..},"st":{..}}
+static esp_err_t h_canfd_get(httpd_req_t *req) {
+  JsonDocument d(&s_ps);
+  CanFdCfg c = canfd_cfg();
+  JsonObject o = d["cfg"].to<JsonObject>();
+  o["on"] = c.on;
+  o["sck"] = c.sck;
+  o["miso"] = c.miso;
+  o["mosi"] = c.mosi;
+  o["cs"] = c.cs;
+  o["irq"] = c.irq;
+  o["xtal"] = c.xtal;
+  o["bitrate"] = c.bitrate;
+  o["dbitrate"] = c.dbitrate;
+  o["tx"] = c.tx;
+  CanFdStatus i = canfd_status();
+  JsonObject st = d["st"].to<JsonObject>();
+  st["state"] = i.state;
+  st["running"] = i.running;
+  st["found"] = i.found;
+  st["listen"] = i.listen;
+  st["tx_built"] = i.tx_built;
+  st["rx"] = i.rx;
+  st["rx_fd"] = i.rx_fd;
+  st["tx"] = i.tx;
+  st["lost"] = i.lost;
+  st["bus_errors"] = i.bus_errors;
+  st["rec"] = i.rec;
+  st["tec"] = i.tec;
+  std::string s;
+  serializeJson(d, s);
+  return send_json(req, s);
+}
+// POST {"cfg":{… fehlende Felder bleiben}}
+static esp_err_t h_canfd_post(httpd_req_t *req) {
+  size_t len;
+  char *body = read_body(req, 512, len);
+  if (!body) return send_err(req, "400 Bad Request", "Leere Anfrage");
+  JsonDocument d(&s_ps);
+  DeserializationError e = deserializeJson(d, body, len);
+  heap_caps_free(body);
+  if (e) return send_err(req, "400 Bad Request", "Ungültiges JSON");
+  if (!d["cfg"].is<JsonObject>()) return send_err(req, "400 Bad Request", "cfg fehlt");
+  JsonObject o = d["cfg"];
+  CanFdCfg c = canfd_cfg();
+  auto pin = [&](const char *k, int8_t &v) { if (o[k].is<int>()) v = (int8_t)constrain((int)o[k], -1, 60); };
+  if (o["on"].is<bool>()) c.on = o["on"];
+  pin("sck", c.sck);
+  pin("miso", c.miso);
+  pin("mosi", c.mosi);
+  pin("cs", c.cs);
+  pin("irq", c.irq);
+  if (o["xtal"].is<int>()) c.xtal = (uint8_t)constrain((int)o["xtal"], 0, 255);
+  if (o["bitrate"].is<uint32_t>()) c.bitrate = o["bitrate"];
+  if (o["dbitrate"].is<uint32_t>()) c.dbitrate = o["dbitrate"];
+  if (o["tx"].is<bool>()) c.tx = o["tx"];   // ohne WITH_CANFD_TX setzt canfd_set es wieder auf false
+  std::string err = canfd_set(c);
+  if (!err.empty()) return send_err(req, "400 Bad Request", err.c_str());
+  return send_ok(req);
+}
+#endif
+
 #if WITH_CBE
 // E-Block CBE DS-300: {"cfg":{..},"st":{..},"scan":".."}
 static esp_err_t h_cbe_get(httpd_req_t *req) {
@@ -5101,7 +5166,7 @@ void web_start() {
 #else
   cfg.stack_size = 8192;   // S3: interner RAM knapp; gemessen mit offenem Editor max. ~2,5 KB
 #endif
-  cfg.max_uri_handlers = 136;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
+  cfg.max_uri_handlers = 140;   // je Eintrag nur ein Zeiger; Fehler meldet reg()
   // Hoechstens 3 Besucher gleichzeitig (Editor/Live-Ansicht, HA-Integration, App); eine vierte Verbindung schliesst die
   // aelteste. So kann der Webserver den kleinen Socket-Vorrat (P4: 16 fuer alles) nicht mehr leeren.
   cfg.max_open_sockets = 3;
@@ -5243,6 +5308,10 @@ void web_start() {
 #if WITH_CC1101
   reg("/api/cc1101", HTTP_GET, h_cc_get);
   reg("/api/cc1101", HTTP_POST, h_cc_post);
+#endif
+#if WITH_CANFD
+  reg("/api/canfd", HTTP_GET, h_canfd_get);
+  reg("/api/canfd", HTTP_POST, h_canfd_post);
 #endif
 #if WITH_WSENS
   reg("/api/wsens", HTTP_GET, h_ws_get);

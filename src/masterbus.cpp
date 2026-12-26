@@ -914,7 +914,7 @@ void apply() {
   }
   if (on) {
     if (!s_sem) s_sem = xSemaphoreCreateBinary();
-    if (!s_sub) s_sub = can_subscribe(0, 0, on_frame);   // alles; on_frame nimmt nur 29-Bit-Rahmen
+    if (!s_sub) s_sub = can_subscribe(0, 0, on_frame, "MasterBus");   // alles; on_frame nimmt nur 29-Bit-Rahmen
   }
   if (tx && s_sem) {   // der Task laeuft nur, solange das Panel abfragen soll – Mitzaehlen der Geraete braucht ihn nicht
     if (!s_task) {

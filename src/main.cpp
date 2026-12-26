@@ -61,6 +61,7 @@
 #include "nbus.h"
 #include "masscombi.h"
 #include "cc1101.h"
+#include "canfd.h"   // CAN FD ueber MCP2518FD (nur mit Schalter WITH_CANFD)
 #include "meshtastic.h"
 #include "modem.h"
 #include "rs485.h"
@@ -337,6 +338,7 @@ void setup() {
   starlink_begin();    // Starlink lokal (gRPC) – ab Werk aus
   panel_info_begin();  // Panel-Info (Laufzeit, Speicher, Neustart-Grund) – Werte nur mit Debug-Log
   cc1101_begin();      // Funkmodul CC1101 (Grundlage, Beta) – ab Werk aus
+  canfd_begin();       // CAN FD ueber MCP2518FD (nur mit Schalter WITH_CANFD, Beta) – ab Werk aus, nur mithoeren
   modem_begin();       // Mobilfunk-Modem (LTE, Beta) – ab Werk aus
   mesh_begin();        // Meshtastic-Funkgeraet (Beta) – ab Werk aus
   gps_begin();         // GPS-Empfaenger am Kabel (NEO-6/7/M8) – ab Werk aus

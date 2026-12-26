@@ -31,7 +31,7 @@ struct PanelPin {
 #if !PANEL_SATELLITE
 const PanelPin *panel_pin_info(int pin);                 // nullptr = an diesem Board nicht frei
 // Wer belegt den Pin? "" = frei. self = Bereich, der gerade speichert und sich nicht selbst melden soll
-// ("Schalter", "Sensoren", "Zigbee", "RS485", "LIN", "CAN", "GPS", "Modem", "Meshtastic", "CC1101", "Hobby", "Votronic")
+// ("Schalter", "Sensoren", "Zigbee", "RS485", "LIN", "CAN", "GPS", "Modem", "Meshtastic", "CC1101", "CAN FD", "Hobby", "Votronic")
 std::string panel_pin_owner(int pin, const char *self = nullptr);
 // Pruefung fuer ein Modul beim Speichern: "" = alle Pins frei und am Board nutzbar, sonst Fehlertext.
 // what = Bezeichnung fuer die Meldung (z. B. "LIN RX"), out/adc = gebrauchte Faehigkeit.

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1000" height="700" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700" text-anchor="start">CAN FD: MCP2518FD-Modul am ESP32 · CAN FD module wiring</text>
+<rect x="50" y="70" width="230" height="360" rx="10" fill="#1F3A2E" stroke="#3E6B57" stroke-width="2"/>
+<text x="165.0" y="96" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">Panel</text>
+<text x="165.0" y="114" fill="#8D97A2" font-size="11.5" text-anchor="middle">ESP32-S3 / ESP32-P4</text>
+<rect x="258" y="133" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="145" fill="#FF6A5C" font-size="12.5" font-weight="700" text-anchor="end">3V3</text>
+<rect x="258" y="173" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="185" fill="#B8C0C8" font-size="12.5" font-weight="700" text-anchor="end">GND</text>
+<rect x="258" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="235" fill="#F3A43B" font-size="12.5" font-weight="700" text-anchor="end">GPIO → SCK</text>
+<rect x="258" y="263" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="275" fill="#3C8DFF" font-size="12.5" font-weight="700" text-anchor="end">GPIO → MOSI</text>
+<rect x="258" y="303" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="315" fill="#4FD1C5" font-size="12.5" font-weight="700" text-anchor="end">GPIO ← MISO</text>
+<rect x="258" y="343" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="355" fill="#B57BFF" font-size="12.5" font-weight="700" text-anchor="end">GPIO → CS</text>
+<rect x="258" y="383" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="251" y="395" fill="#E8C547" font-size="12.5" font-weight="700" text-anchor="end">GPIO ← INT</text>
+<rect x="430" y="70" width="270" height="360" rx="10" fill="#1D2A3F" stroke="#3E6B57" stroke-width="2"/>
+<text x="565.0" y="96" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">MCP2518FD-Modul</text>
+<text x="565.0" y="114" fill="#8D97A2" font-size="11.5" text-anchor="middle">CAN-FD-Controller + Transceiver</text>
+<rect x="438" y="133" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="145" fill="#FF6A5C" font-size="12.5" font-weight="700" text-anchor="start">3V3 / VIO</text>
+<rect x="438" y="173" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="185" fill="#B8C0C8" font-size="12.5" font-weight="700" text-anchor="start">GND</text>
+<rect x="438" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="235" fill="#F3A43B" font-size="12.5" font-weight="700" text-anchor="start">SCK</text>
+<rect x="438" y="263" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="275" fill="#3C8DFF" font-size="12.5" font-weight="700" text-anchor="start">SDI</text>
+<rect x="438" y="303" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="315" fill="#4FD1C5" font-size="12.5" font-weight="700" text-anchor="start">SDO</text>
+<rect x="438" y="343" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="355" fill="#B57BFF" font-size="12.5" font-weight="700" text-anchor="start">CS / nCS</text>
+<rect x="438" y="383" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="459" y="395" fill="#E8C547" font-size="12.5" font-weight="700" text-anchor="start">INT / nINT</text>
+<rect x="678" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="671" y="235" fill="#E8D44D" font-size="13" font-weight="700" text-anchor="end">CANH</text>
+<rect x="678" y="263" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="671" y="275" fill="#5BD38A" font-size="13" font-weight="700" text-anchor="end">CANL</text>
+<rect x="678" y="303" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="671" y="315" fill="#B8C0C8" font-size="13" font-weight="700" text-anchor="end">GND</text>
+<text x="636" y="336" fill="#8D97A2" font-size="11.5" text-anchor="middle">Quarz 40 MHz</text>
+<rect x="590" y="345" width="92" height="66" rx="8" fill="#2A3038" stroke="#46505B" stroke-width="2"/>
+<text x="636" y="368" fill="#E9EDF1" font-size="13" font-weight="700" text-anchor="middle">120 Ω</text>
+<text x="636" y="386" fill="#8D97A2" font-size="11" text-anchor="middle">nur am</text>
+<text x="636" y="401" fill="#8D97A2" font-size="11" text-anchor="middle">Busende</text>
+<path d="M272 140 H438" fill="none" stroke="#FF6A5C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 180 H438" fill="none" stroke="#B8C0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 230 H438" fill="none" stroke="#F3A43B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 270 H438" fill="none" stroke="#3C8DFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 310 H438" fill="none" stroke="#4FD1C5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 350 H438" fill="none" stroke="#B57BFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M272 390 H438" fill="none" stroke="#E8C547" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<text x="355" y="410" fill="#E8C547" font-size="11.5" font-weight="700" text-anchor="middle">INT optional</text>
+<rect x="820" y="150" width="160" height="200" rx="12" fill="#2A3038" stroke="#46505B" stroke-width="2"/>
+<text x="900" y="182" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">CAN-FD-Bus</text>
+<text x="900" y="200" fill="#8D97A2" font-size="11.5" text-anchor="middle">z. B. Fahrzeug</text>
+<rect x="828" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="849" y="235" fill="#E8D44D" font-size="12.5" font-weight="700" text-anchor="start">CANH</text>
+<rect x="828" y="263" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="849" y="275" fill="#5BD38A" font-size="12.5" font-weight="700" text-anchor="start">CANL</text>
+<rect x="828" y="303" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="849" y="315" fill="#B8C0C8" font-size="12.5" font-weight="700" text-anchor="start">GND</text>
+<path d="M692 230 C735 230 735 270 760 250 C785 230 785 230 828 230" fill="none" stroke="#E8D44D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692 270 C735 270 735 230 760 250 C785 270 785 270 828 270" fill="none" stroke="#5BD38A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692 310 H828" fill="none" stroke="#B8C0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<text x="760" y="296" fill="#8D97A2" font-size="11" text-anchor="middle">verdrillt</text>
+<text x="760" y="334" fill="#8D97A2" font-size="11" text-anchor="middle">GND optional</text>
+<path d="M54 460 h26" fill="none" stroke="#FF6A5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="465" fill="#E9EDF1" font-size="12.5" text-anchor="start">3,3 V</text>
+<path d="M54 482 h26" fill="none" stroke="#B8C0C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="487" fill="#E9EDF1" font-size="12.5" text-anchor="start">GND / Masse</text>
+<path d="M54 504 h26" fill="none" stroke="#F3A43B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="509" fill="#E9EDF1" font-size="12.5" text-anchor="start">SCK (Takt)</text>
+<path d="M54 526 h26" fill="none" stroke="#3C8DFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="531" fill="#E9EDF1" font-size="12.5" text-anchor="start">MOSI → SDI</text>
+<path d="M54 548 h26" fill="none" stroke="#4FD1C5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="553" fill="#E9EDF1" font-size="12.5" text-anchor="start">MISO ← SDO</text>
+<path d="M54 570 h26" fill="none" stroke="#B57BFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="575" fill="#E9EDF1" font-size="12.5" text-anchor="start">CS (Auswahl)</text>
+<path d="M54 592 h26" fill="none" stroke="#E8C547" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="597" fill="#E9EDF1" font-size="12.5" text-anchor="start">INT (Meldung, optional)</text>
+<rect x="300" y="450" width="676" height="230" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="320" y="476" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">Wichtig · important</text>
+<text x="320" y="500" fill="#E9EDF1" font-size="12.5" text-anchor="start">Logik nur mit 3,3 V: keine 5 V an einen GPIO. Hat das Modul VCC (5 V, Transceiver) und VIO</text>
+<text x="320" y="520" fill="#E9EDF1" font-size="12.5" text-anchor="start">(Logik), dann 5 V an VCC und 3,3 V an VIO – nach Beschriftung des Moduls gehen.</text>
+<text x="320" y="544" fill="#E9EDF1" font-size="12.5" text-anchor="start">Transceiver muss CAN FD können (MCP2562FD, ATA6563, TJA1462 …), nicht SN65HVD230/TJA1050.</text>
+<text x="320" y="568" fill="#E9EDF1" font-size="12.5" text-anchor="start">Alle GPIOs frei wählbar (Board-Infos). SPI3 – nicht zusammen mit dem CC1101.</text>
+<text x="320" y="592" fill="#E9EDF1" font-size="12.5" text-anchor="start">Nur Firmware mit Schalter WITH_CANFD (P4: crowpanel-p4-canfd). Web-IF: RS485 / CAN → CAN FD:</text>
+<text x="320" y="612" fill="#E9EDF1" font-size="12.5" text-anchor="start">Pins, Quarz und beide Bitraten eintragen. Ab Werk nur mithören – sendet und stört nichts.</text>
+<text x="320" y="640" fill="#8D97A2" font-size="11.5" text-anchor="start">3.3 V logic only; VCC 5 V + VIO 3.3 V if the module has both. CAN FD transceiver required.</text>
+<text x="320" y="658" fill="#8D97A2" font-size="11.5" text-anchor="start">Any free GPIOs. Own SPI bus (not with CC1101). Self-built firmware with WITH_CANFD only.</text>
+</svg>

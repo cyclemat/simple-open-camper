@@ -6,7 +6,7 @@
 Bilder: sat_wasserwaage.svg (MPU-6050), sat_ds18b20.svg (Temperaturfuehler), sat_tanksonden.svg,
 sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche),
 eblock_nordelettronica.svg (E-Block Nordelettronica am RS485), sat_luefter_4pol/3pol/2pol.svg und
-sat_luefter_kuehlschrank.svg (Luefter).
+sat_luefter_kuehlschrank.svg (Luefter), canfd_mcp2518fd.svg (CAN FD am ESP32).
 """
 import os
 
@@ -597,6 +597,60 @@ def luefter_kuehlschrank():
     s.save('sat_luefter_kuehlschrank.svg')
 
 
+# ------------------------------------------------------------------------------------------------- CAN FD
+def canfd():
+    s = Svg(1000, 700, 'CAN FD: MCP2518FD-Modul am ESP32 · CAN FD module wiring')
+    SCK, MOSI, MISO, CS, INT = AMBER, BLUE, '#4FD1C5', '#B57BFF', '#E8C547'
+    CANH, CANL = '#E8D44D', GREEN
+    # ESP32 (Panel)
+    s.board(50, 70, 230, 360, 'Panel', 'ESP32-S3 / ESP32-P4')
+    rows = (('3V3', 140, V33), ('GND', 180, GND), ('GPIO → SCK', 230, SCK), ('GPIO → MOSI', 270, MOSI),
+            ('GPIO ← MISO', 310, MISO), ('GPIO → CS', 350, CS), ('GPIO ← INT', 390, INT))
+    for k, y, c in rows:
+        s.pin(265, y, k, c, 'r', 12.5)
+    # MCP2518FD-Modul
+    s.board(430, 70, 270, 360, 'MCP2518FD-Modul', 'CAN-FD-Controller + Transceiver', fill='#1D2A3F')
+    for k, y, c in (('3V3 / VIO', 140, V33), ('GND', 180, GND), ('SCK', 230, SCK), ('SDI', 270, MOSI),
+                    ('SDO', 310, MISO), ('CS / nCS', 350, CS), ('INT / nINT', 390, INT)):
+        s.pin(445, y, k, c, 'l', 12.5)
+    for k, y, c in (('CANH', 230, CANH), ('CANL', 270, CANL), ('GND', 310, GND)):
+        s.pin(685, y, k, c, 'r', 13)
+    s.t(636, 336, 'Quarz 40 MHz', 11.5, TX2, anchor='middle')
+    s.r(590, 345, 92, 66, fill='#2A3038', stroke='#46505B', rx=8)
+    s.t(636, 368, '120 Ω', 13, TX, 700, 'middle')
+    s.t(636, 386, 'nur am', 11, TX2, anchor='middle')
+    s.t(636, 401, 'Busende', 11, TX2, anchor='middle')
+    # Leitungen ESP32 -> Modul
+    for _, y, c in rows:
+        dash = '9 6' if c == INT else None
+        s.path(f'M272 {y} H438', c, 3.5, dash)
+    s.t(355, 410, 'INT optional', 11.5, INT, 700, 'middle')
+    # Bus
+    s.r(820, 150, 160, 200, fill='#2A3038', stroke='#46505B', rx=12)
+    s.t(900, 182, 'CAN-FD-Bus', 14, TX, 700, 'middle')
+    s.t(900, 200, 'z. B. Fahrzeug', 11.5, TX2, anchor='middle')
+    for k, y, c in (('CANH', 230, CANH), ('CANL', 270, CANL), ('GND', 310, GND)):
+        s.pin(835, y, k, c, 'l', 12.5)
+    s.path('M692 230 C735 230 735 270 760 250 C785 230 785 230 828 230', CANH)
+    s.path('M692 270 C735 270 735 230 760 250 C785 270 785 270 828 270', CANL)
+    s.path('M692 310 H828', GND, 3.5, '9 6')
+    s.t(760, 296, 'verdrillt', 11, TX2, anchor='middle')
+    s.t(760, 334, 'GND optional', 11, TX2, anchor='middle')
+    legend(s, 54, 460, [(V33, '3,3 V'), (GND, 'GND / Masse'), (SCK, 'SCK (Takt)'), (MOSI, 'MOSI → SDI'),
+                        (MISO, 'MISO ← SDO'), (CS, 'CS (Auswahl)'), (INT, 'INT (Meldung, optional)')])
+    s.r(300, 450, 676, 230)
+    s.t(320, 476, 'Wichtig · important', 14, TX, 700)
+    s.t(320, 500, 'Logik nur mit 3,3 V: keine 5 V an einen GPIO. Hat das Modul VCC (5 V, Transceiver) und VIO', 12.5, TX)
+    s.t(320, 520, '(Logik), dann 5 V an VCC und 3,3 V an VIO – nach Beschriftung des Moduls gehen.', 12.5, TX)
+    s.t(320, 544, 'Transceiver muss CAN FD können (MCP2562FD, ATA6563, TJA1462 …), nicht SN65HVD230/TJA1050.', 12.5, TX)
+    s.t(320, 568, 'Alle GPIOs frei wählbar (Board-Infos). SPI3 – nicht zusammen mit dem CC1101.', 12.5, TX)
+    s.t(320, 592, 'Nur Firmware mit Schalter WITH_CANFD (P4: crowpanel-p4-canfd). Web-IF: RS485 / CAN → CAN FD:', 12.5, TX)
+    s.t(320, 612, 'Pins, Quarz und beide Bitraten eintragen. Ab Werk nur mithören – sendet und stört nichts.', 12.5, TX)
+    s.t(320, 640, '3.3 V logic only; VCC 5 V + VIO 3.3 V if the module has both. CAN FD transceiver required.', 11.5, TX2)
+    s.t(320, 658, 'Any free GPIOs. Own SPI bus (not with CC1101). Self-built firmware with WITH_CANFD only.', 11.5, TX2)
+    s.save('canfd_mcp2518fd.svg')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     wasserwaage()
@@ -609,3 +663,4 @@ if __name__ == '__main__':
     luefter_mosfet(True)
     luefter_mosfet(False)
     luefter_kuehlschrank()
+    canfd()

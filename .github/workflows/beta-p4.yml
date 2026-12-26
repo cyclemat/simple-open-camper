@@ -75,6 +75,9 @@ jobs:
           mkdir -p dist/hoch
           cp p4-sock32/.pio/build/crowpanel-p4-hoch/{firmware,bootloader,partitions,firmware.factory}.bin dist/hoch/ 2>/dev/null || true
           ls -l dist dist/wifi6-r1 dist/hoch
+          # CAN FD (MCP2518FD) ist nur zum Selbstbauen (WITH_CANFD, ab Werk aus): hier nur kompilieren, mit Senden,
+          # damit beide Teile mitgeprueft werden. Kein Artefakt, nie im Release.
+          PLATFORMIO_BUILD_FLAGS="-DWITH_CANFD_TX=1" pio run -d p4-sock32 -e crowpanel-p4-canfd
 
       - uses: actions/upload-artifact@v6
         with:

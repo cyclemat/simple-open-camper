@@ -224,7 +224,7 @@ bool rv_dim(uint8_t idx, int pct, std::string *err) {
 const PtExt RV_EXT = {RVC_SAT_ID, "RV-C (CAN)", rv_points, rv_version, rv_switch, rv_dim};
 
 void apply() {
-  if (s_cfg.on && !s_sub) s_sub = can_subscribe(0, 0, on_frame);
+  if (s_cfg.on && !s_sub) s_sub = can_subscribe(0, 0, on_frame, "RV-C");
   else if (!s_cfg.on && s_sub) {
     can_unsubscribe(s_sub);
     s_sub = 0;

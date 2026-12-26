@@ -1,5 +1,6 @@
 // Funkmodul CC1101 – siehe cc1101.h und docs/protokolle/cc1101.md
 #include "cc1101.h"
+#include "canfd.h"
 #include "panel_pins.h"
 #if WITH_CC1101
 #include <Arduino.h>
@@ -253,6 +254,9 @@ std::string cc1101_set(const Cc1101Cfg &in) {
       std::string e = panel_pins_io_conflict({c.sck, c.miso, c.mosi, c.cs, c.gdo0, c.gdo2});   // Schalter/Sensoren, Board
       if (!e.empty()) return e;
     }
+#if WITH_CANFD
+    if (canfd_cfg().on) return "Der SPI-Bus wird schon von CAN FD (MCP2518FD) genutzt – beide zusammen gehen nicht";
+#endif
     GpsCfg g = gps_cfg();
     if (g.on && (mine(g.rx) || mine(g.tx))) return tr("Diese Pins nutzt schon der GPS-Empfänger");
     for (int8_t p : all)

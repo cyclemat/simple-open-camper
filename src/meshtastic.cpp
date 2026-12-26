@@ -457,7 +457,7 @@ void task(void *) {
       }
       if (c.via == 0) {
         std::string err;
-        sp = serport_open(c.uart, c.rx, c.tx, c.baud, 1024, &err);
+        sp = serport_open(c.uart, c.rx, c.tx, c.baud, 1024, &err, "Meshtastic");
         if (!sp) {
           set_status(err);
           retry_at = now + 30000;

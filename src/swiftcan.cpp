@@ -354,7 +354,7 @@ const PtExt SW_EXT = {SWIFT_SAT_ID, "Swift/Sterling (CAN)", sw_points, sw_versio
 
 void apply() {
   if (s_cfg.on && !s_sub) {
-    s_sub = can_subscribe(0, 0x700, on_frame);   // Kennungen 000–0FF, Rest filtert on_frame
+    s_sub = can_subscribe(0, 0x700, on_frame, "Swift/Sterling");   // Kennungen 000–0FF, Rest filtert on_frame
     s_t0 = millis() | 1;
   }
   else if (!s_cfg.on && s_sub) {
@@ -527,7 +527,7 @@ static void sn_start(int sec, bool all) {
   s_sn_t0 = millis();
   s_sn_end = s_sn_t0 + (uint32_t)sec * 1000;
   s_snq = q;
-  s_sn_sub = can_subscribe(0, 0, sn_frame);   // alle Kennungen (auch 29 Bit)
+  s_sn_sub = can_subscribe(0, 0, sn_frame, "Swift-Mitschnitt");   // alle Kennungen (auch 29 Bit)
   SW_OUT("Swift-Mitschnitt %d s: %s. Jetzt am Bedienteil schalten bzw. am Panel/Satelliten. Ende: swift stop\n", sec,
          all ? "jede Nachricht" : "00A/00B (Befehle) jedes Mal, alles andere nur bei Aenderung");
   SW_OUT("  Zeit s   Kennung  Laenge  Daten (hex)               Bedeutung\n");

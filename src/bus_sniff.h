@@ -6,6 +6,7 @@
 // Leitung wird nur ein RX-Pin angeschlossen (eine freie UART, darf auch der RX-Pin eines laufenden Moduls sein).
 //
 //   mitschnitt can [kbit]                  CAN (Pins/Einschalten unter Einstellungen → CAN), z. B. "mitschnitt can 250"
+//   mitschnitt canfd                       CAN FD ueber MCP2518FD (nur Firmware mit WITH_CANFD), bis 64 Byte je Rahmen
 //   mitschnitt lin <rx> [baud]             LIN (Vorgabe 19200): Rahmen = Break, 0x55, PID, Daten
 //   mitschnitt rs485 <rx> [baud] [8e1]     RS485/seriell (Vorgabe 9600 8N1): Rahmen = Schub bis zur Sendepause
 //   mitschnitt nmea <rx> [baud]            NMEA 0183 (Vorgabe 4800): ein Satz je Zeile

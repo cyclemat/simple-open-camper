@@ -38,6 +38,7 @@
 #include "rs485.h"
 #include "serport.h"
 #include "can.h"
+#include "canfd.h"
 #include "swiftcan.h"
 #include "masterbus.h"
 #include "vehcan.h"
@@ -340,6 +341,15 @@ static void print_info() {
   float bv = board_battery_voltage();
   if (bv > 0) log_printf("Akku: %.2f V\n", bv);
   log_printf("Hintergrundbeleuchtung: %u %%%s\n", board_backlight(), board_is_dimmed() ? " (Ruhezustand)" : "");
+#if WITH_BMS
+  {   // eingerichtete Bluetooth-Geraete: Name, Treiber, Adressende – so lassen sich Log-Zeilen mit Adresse zuordnen
+    std::vector<BmsInfo> l = bms_list();
+    if (!l.empty()) log_printf("Bluetooth-Geraete (%u):\n", (unsigned)l.size());
+    for (auto &b : l)
+      log_printf("  %s [%s \xC2\xB7 %s] %s\n", b.name.c_str(), b.model_text.empty() ? bms_model_text(b.model) : b.model_text.c_str(),
+                 b.mac.c_str(), b.status.c_str());
+  }
+#endif
   log_printf("==========================================\n\n");
 }
 
@@ -704,6 +714,12 @@ static void run(const char *cmd) {
 #if WITH_CC1101
   } else if (!strcmp(cmd, "cc1101")) {
     cc1101_debug();
+  } else if (!strcmp(cmd, "canfd")) {   // CAN FD (MCP2518FD): Stand, Zaehler, Anschluss
+#if WITH_CANFD
+    canfd_debug("");
+#else
+    log_printf("CAN FD ist in dieser Firmware nicht enthalten (nur mit Schalter WITH_CANFD beim Selbstbauen)\n");
+#endif
 #endif
 #if WITH_MODEM
   } else if (!strcmp(cmd, "modem")) {
@@ -931,8 +947,8 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s\n",
-               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s%s\n",
+               WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_CANFD ? ", canfd" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
     if (WITH_SOFTUART) log_printf("Software-UART: softuart (UART 20..23: Pins, Baud, empfangene Bytes, Rahmenfehler)\n");
@@ -954,7 +970,7 @@ static void run(const char *cmd) {
     log_printf("ArSilicii (TTK-Bus): ars, ars assistent, ars mitschnitt [roh], ars stop; Werte: rs485\n");
 #endif
 #if WITH_BUS_SNIFF
-    log_printf("Bus-Mitschnitt (Diagnose-Seite): mitschnitt can [kbit] | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | nmea <rx> [baud] | stop\n");
+    log_printf("Bus-Mitschnitt (Diagnose-Seite): mitschnitt can [kbit]%s | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | nmea <rx> [baud] | stop\n", WITH_CANFD ? " | canfd" : "");
 #endif
     if (WITH_BMS) log_printf("Renogy: renogy scan (Register des verbundenen Renogy-Geraets roh ins Log)\n");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28

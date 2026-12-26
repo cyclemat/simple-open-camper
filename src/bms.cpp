@@ -422,6 +422,22 @@ static std::string lower(std::string s) {
   return s;
 }
 
+// Fuer das Log (nicht das kurze Protokoll im Panel): "<Name>: …" -> "<Name> [<Treiber> · …EE:FF]: …", damit man in
+// Log und Bericht sofort sieht, welches Geraet mit welchem Treiber gemeint ist (Nutzerwunsch 2026-12-26).
+static std::string log_tag(const char *msg) {
+  const char *c = strstr(msg, ": ");
+  if (!c || c == msg || !s_mtx) return msg;
+  std::string nm(msg, c - msg);
+  Lock l;
+  for (auto &b : s_bats)
+    if (b.name == nm) {
+      std::string t = nm + " [" + bms_model_text(b.model);
+      if (b.mac.size() >= 5) t += std::string(" \xC2\xB7 \xE2\x80\xA6") + b.mac.substr(b.mac.size() - 5);   // " · …EE:FF"
+      return t + "]" + c;
+    }
+  return msg;
+}
+
 static void logf(const char *fmt, ...) {
   char b[240];
   int n = snprintf(b, sizeof(b), "%6lus ", (unsigned long)(millis() / 1000));
@@ -431,7 +447,12 @@ static void logf(const char *fmt, ...) {
   va_end(ap);
   // Als Warnung ausgeben -> steht auch im Debug-Log (Akkus, Power Stations, Dieselheizung: Zeilen tragen den Namen
   // des Geraets, z. B. "Standheizung: Ein/Aus 1 angefordert"). Das Protokoll ist kurz und nur bei Ereignissen.
-  log_w("BMS %s", b);
+  {
+    char ts[16];
+    memcpy(ts, b, n);
+    ts[n] = 0;
+    log_w("BMS %s%s", ts, log_tag(b + n).c_str());
+  }
   Lock l;
   s_log.push_back(b);
   while (s_log.size() > 14) s_log.pop_front();
@@ -2055,8 +2076,8 @@ void ClientCB::onDisconnect(NimBLEClient *c, int reason) {
       if (!b.foreign) b.status = "Verbindung getrennt";   // der Hinweis "gehoert zu den Gassensoren" bleibt stehen
       s_ver++;
       if (reason == 0x205 || reason == 0x206) b.auth_fail = true;   // Kopplung passt nicht (mehr)
-      logf("%s: getrennt (Grund %d) nach %lu s, Signal zuletzt %d dBm", b.name.c_str(), reason,
-           (unsigned long)((millis() - b.conn_ms) / 1000), b.rssi);
+      logf("%s: getrennt (Grund 0x%X %s) nach %lu s, Signal zuletzt %d dBm", b.name.c_str(), reason,
+           NimBLEUtils::returnCodeToString(reason), (unsigned long)((millis() - b.conn_ms) / 1000), b.rssi);
       // Kopplung abgelehnt und keine PIN eingetragen: Akku verlangt vermutlich eine (gilt fuer alle Typen). Ab dem
       // naechsten Versuch PIN-Eingabe erlauben (wants_pin_io) – fragt der Akku dann wirklich, meldet onPassKeyEntry.
       if (b.auth_fail && b.pin.empty()) {
@@ -7701,7 +7722,7 @@ void bms_begin() {
   uint32_t now = millis();
   for (auto &b : s_bats) b.next_try = now + 15000;   // erst nach dem Start von WLAN und Display
 #if WITH_CAN && BMS_CANBAT_ON
-  if (can_available()) can_subscribe(0x350, 0x7F0, cb_frame);   // 0x350..0x35F (laeuft nur, wenn CAN an ist)
+  if (can_available()) can_subscribe(0x350, 0x7F0, cb_frame, "Akku (CAN)");   // 0x350..0x35F (laeuft nur, wenn CAN an ist)
 #endif
 #if WITH_NBUS && BMS_NBUS_ON
   nbus_set_handler(nb_frame);   // Büttner / Dometic am N-BUS-Kabel (läuft nur, wenn der N-BUS eingeschaltet ist)
