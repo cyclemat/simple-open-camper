@@ -713,16 +713,27 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "ipixel") || !strncmp(cmd, "ipixel ", 7)) {
     ipixel_debug(s_raw + 6);   // iPixel-LED-Anzeigen: Stand, suchen, Text/Datei senden, Rohbefehl
 #endif
-  } else if (!strcmp(cmd, "cibus")) {   // CI-BUS (Kuehlschrank): Einstellung, Stand, Rohzustand
+  } else if (!strcmp(cmd, "cibus") || !strncmp(cmd, "cibus ", 6)) {   // CI-BUS: Stand; "cibus suchen" = Geraet erkennen
 #if WITH_CIBUS
+    if (!strcmp(cmd, "cibus suchen") || !strcmp(cmd, "cibus scan")) {
+      std::string e = cibus_scan_start();
+      if (!e.empty()) {
+        log_printf("CI-BUS erkennen: %s\n", e.c_str());
+        return;
+      }
+      for (int i = 0; i < 80 && cibus_scanning(); i++) delay(50);
+      log_printf("CI-BUS erkennen: %s\n", cibus_scan_result().c_str());
+      return;
+    }
     CiCfg c = cibus_cfg();
-    static const char *const DEV[] = {"aus", "Thetford", "Dometic RC10 (Kompressor)", "Dometic RM/RML (Absorber)"};
+    static const char *const DEV[] = {"aus", "Thetford", "Dometic RC10 (Kompressor)", "Dometic RM/RML (Absorber)", "kein Kuehlschrank"};
     std::string st = cibus_status();
-    log_printf("CI-BUS: %s, UART%d RX %d TX %d EN %d, Schalten %s, %s\n", DEV[c.dev <= CI_DEV_MAX ? c.dev : 0], c.uart, c.rx,
-               c.tx, c.en, c.ctl ? "erlaubt" : "aus", c.dev == CI_OFF ? "-" : st.empty() ? "laeuft" : st.c_str());
+    log_printf("CI-BUS: %s, weitere 0x%02X (1 WR, 2 Solar, 4 Lader, 8 Klima Dometic, 16 Klima Truma), UART%d RX %d TX %d EN %d, Schalten %s, %s\n",
+               DEV[c.dev <= CI_DEV_MAX ? c.dev : 0], c.ext, c.uart, c.rx, c.tx, c.en, c.ctl ? "erlaubt" : "aus",
+               c.dev == CI_OFF ? "-" : st.empty() ? "laeuft" : st.c_str());
     std::string r = dometic_ci_info();
     if (!r.empty()) log_printf("  %s\n", r.c_str());
-    log_printf("  Mithoeren: mitschnitt lin <rx> 19200 (Diagnose-Seite: CI-BUS)\n");
+    log_printf("  Mithoeren: mitschnitt lin <rx> 19200 (Diagnose-Seite: CI-BUS) | Geraet erkennen: cibus suchen\n");
 #else
     log_printf("CI-BUS ist in dieser Firmware nicht enthalten\n");
 #endif

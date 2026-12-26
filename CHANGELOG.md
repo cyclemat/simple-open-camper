@@ -17,16 +17,25 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   mit der Heizung per Kabel (Truma CP Plus/Combi, Alde). Neu: **Dometic RC10 / RCL10.4** (Kompressor) – an/aus,
   Versorgung, Betriebsart, Kühlstufe, Kompressor, Tür, Fehlercode; **Schalten** (an/aus, Stufe 1–5, Normal/Silent/
   Turbo) nur mit „Schalten erlauben“ (Rückfrage) und nur, wenn das Panel den Bus führt; der Befehl wird am Zustand
-  geprüft und bis zu dreimal wiederholt. **Dometic RM / RML 10.4T** (Absorber) nur lesen. Thetford zieht vom
+  geprüft und bis zu dreimal wiederholt. **Dometic RM / RML 10.4T** (Absorber): an/aus, Energie (Auto/Gas/12 V/
+  230 V und gerade genutzte Quelle), Kühlstufe, Tür, Türrahmenheizung, Störung; Schalten (an/aus, Energie, Stufe)
+  ebenfalls nur mit „Schalten erlauben“ (Belegung aus einer ungeprüften Liste). **Weitere Geräte am CI-BUS (nur
+  lesen, einzeln einschaltbar, auch ohne Kühlschrank):** Dometic-Wechselrichter, -Solarregler, -Ladegerät,
+  -Klimaanlage und Truma Aventa/Saphir (unter „Truma CI“). Einstellungen/Schutzgrenzen von Wechselrichter und
+  Ladegerät werden bewusst nicht gesendet. **„Gerät am Bus erkennen“** (Befehl `cibus suchen`): LIN-Diagnose zeigt
+  Hersteller, Funktion und Variante der Geräte am Bus. Thetford zieht vom
   LIN-Platz auf den CI-BUS-Anschluss um (Einstellung wird beim ersten Start übernommen). Hört nur mit, wenn ein
   Bordpanel Master ist. Einrichten unter Gas/Heizung → „Kühlschrank am CI-BUS“, serieller Befehl `cibus`.
   Protokollwissen Dometic RC10 aus Morett85 und toluen-kodekrets (MIT), Absorber nur als Wissen (GPL);
   docs/protokolle/cibus.md. Wiki „Kühlbox“ mit Anschlussschema (zwei LIN-Module).
 - **Diagnose-Seite: CI-BUS im Bus-Mitschnitt** *(Beta)*: eigener Knopf „CI-BUS“ (LIN 19200); bei LIN und CI-BUS
   zeigt das Ergebnis jede Kennung mit ID, Paritäts- und Prüfsummen-Prüfung (klassisch/erweitert) und – beim CI-BUS –
-  der Bedeutung bekannter Rahmen (Kühlschrank-Zustand/-Befehl, Alde, Wecken, Diagnose). Alle vier Sprachen.
+  der Bedeutung bekannter Rahmen (Kühlschrank-Zustand/-Befehl, Wechselrichter, Solar, Lader, Klima, Alde, Wecken),
+  LIN-Diagnose-Anfragen/-Antworten mit Hersteller-Namen. Alle vier Sprachen.
 
 **Verbessert**
+- **Truma Combi direkt (ab 2018):** Das Log nennt einmal die von der Combi gemeldete Brenner- und Heizstab-Leistung und
+  warnt, wenn das nicht zur Einstellung „Combi E“ passt.
 - **Log nennt Gerät und Treiber:** Bluetooth-Zeilen tragen Name, Treiber und Adress-Ende (z. B. „Akku Heck [JBD · …EE:FF]“),
   Trennungen nennen den Grund im Klartext. CAN-Module (MasterBus, NMEA 2000, RV-C, Swift/Sterling, Akku am CAN) und
   serielle Module (GPS, Mass Combi, Meshtastic, N-BUS, Votronic, RS485) melden beim Start, über welche Schnittstelle

@@ -1847,8 +1847,11 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
     ci["tx"] = cc.tx;
     ci["en"] = cc.en;
     ci["ctl"] = cc.ctl;
+    ci["ext"] = cc.ext;
     ci["status"] = cibus_status();
-    if (cc.dev == CI_DOMETIC_RC || cc.dev == CI_DOMETIC_RM) ci["raw"] = dometic_ci_info();
+    ci["scan"] = cibus_scan_result();
+    ci["scanning"] = cibus_scanning();
+    if (cc.dev >= CI_DOMETIC_RC) ci["raw"] = dometic_ci_info();
   }
 #endif
   std::string s;
@@ -1895,6 +1898,11 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
   // CI-BUS: {"cibus":{"dev":2,"uart":1,"rx":5,"tx":6,"en":-1,"ctl":false}}
   if (d["cibus"].is<JsonObject>()) {
     JsonObject j = d["cibus"];
+    if (j["scan"] | false) {   // Geraet am Bus erkennen (LIN-Diagnose)
+      std::string e = cibus_scan_start();
+      if (!e.empty()) return send_err(req, "409 Conflict", e.c_str());
+      return send_ok(req);
+    }
     CiCfg c = cibus_cfg();
     auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
     if (j["dev"].is<int>()) c.dev = (uint8_t)constrain((int)j["dev"], 0, CI_DEV_MAX);
@@ -1903,6 +1911,7 @@ static esp_err_t h_heat_post(httpd_req_t *req) {
     if (j["tx"].is<int>()) c.tx = pin(j["tx"]);
     if (j["en"].is<int>()) c.en = pin(j["en"]);
     if (j["ctl"].is<bool>()) c.ctl = j["ctl"].as<bool>();
+    if (j["ext"].is<int>()) c.ext = (uint8_t)constrain((int)j["ext"], 0, 31);
     cibus_set_cfg(c);
     return send_ok(req);
   }

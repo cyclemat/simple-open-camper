@@ -79,11 +79,30 @@ Pins und einem eigenen LIN-Modul.
 | Kühlschrank | Anzeige | Bedienen |
 |---|---|---|
 | **Dometic RC10 / RCL10.4** (Kompressor) | an/aus, Versorgung (230 V / 24 V / 12 V), Betriebsart, Kühlstufe 1–5, Kompressor läuft, Tür offen, Störung mit Code (W04, W10 …) | an/aus, Kühlstufe 1–5, Normal/Silent/Turbo – nur mit **„Schalten erlauben“** |
-| **Dometic RM / RML 10.4T** (Absorber) | an/aus, Energie (Auto Gas, Gas, 12 V, Auto 230 V, 230 V), Kühlstufe, Tür offen, Störung (12-V-Leitung getrennt, kein Gas …) | nein – die Befehle sind nicht bekannt |
+| **Dometic RM / RML 10.4T** (Absorber) | an/aus, Energie (Auto/Gas/12 V/230 V, bei Auto die gerade genutzte Quelle), Kühlstufe, Tür offen, Türrahmenheizung, Störung (12-V-Leitung getrennt, kein Gas …) | an/aus, Energie, Kühlstufe 1–5 – nur mit **„Schalten erlauben“** (Belegung aus einer ungeprüften Liste) |
 | **Thetford N3000 / N4000 / T2000** (Absorber) | an/aus mit Energiequelle (Auto, Gas, 12 V, 230 V, Nacht), Kühlstufe (T2000 auch Gefrierfach), D+, Netz- und Bordspannung, Störung | nein |
 
 Die Werte erscheinen in der Geräteliste unter **„Dometic“** bzw. **„Thetford“** und lassen sich auf Kacheln legen.
 Die **Innentemperatur** meldet keiner dieser Kühlschränke über den CI-BUS (dafür einen Temperaturfühler nehmen).
+
+**Weitere Geräte am CI-BUS (nur lesen):** Am selben Anschluss liest das Panel auf Wunsch auch mit – einzeln
+einschalten unter „Weitere Geräte am CI-BUS“, auch ganz ohne Kühlschrank (Gerät „Kein Kühlschrank (nur weitere Geräte)“):
+
+| Gerät | Anzeige (Geräteliste) |
+|---|---|
+| **Dometic-Wechselrichter** | an/aus, Netz OK, Bypass, Last %, Strom, Eingangsspannung (Skalierung unsicher), Störung mit Grund (Unter-/Überspannung, Überlast, Übertemperatur …) |
+| **Dometic-Solarregler** | an/aus, Spannung, Strom, Leistung, Phase (Bulk/MPPT, Absorption, Float, Desulfatierung), reduziert, Sicherung/Fehler |
+| **Dometic-Ladegerät** | lädt, Silent, reduziert, Störung, Ladestrom |
+| **Dometic-Klimaanlage** | an/aus mit Betriebsart, Lüfter und Schlafmodus (Temperatur nur als Rohwert – die Unterlagen widersprechen sich) |
+| **Truma Aventa / Saphir** (Klima am CI-BUS) | unter **„Truma CI“**: an/aus mit Betriebsart und Lüfter, Raumtemperatur, Soll, Licht %, Störung |
+
+Einstellungen und Schutzgrenzen von Wechselrichter und Ladegerät schickt das Panel **bewusst nicht** (umgeht
+Schutzfunktionen). Die Klimaanlagen lassen sich noch nicht bedienen. **Thetford läuft nur allein** am CI-BUS.
+
+**Gerät am Bus erkennen:** Der Knopf unter „Kühlschrank am CI-BUS“ (bzw. serieller Befehl `cibus suchen`) fragt per
+LIN-Diagnose, wer am Bus hängt, und zeigt Hersteller, Funktion und Variante – z. B. „Dometic · Kompressor-Kühlschrank
+(RC10/RCL10.4)“ oder „Truma · Aventa Comfort“. Das geht nur, wenn kein anderes Bedienteil den Bus führt; nicht jedes Gerät
+antwortet darauf.
 
 **Was man braucht:** ein **LIN-Modul** (z. B. das grüne TJA1021-Breakout, [bei Amazon](https://link.amazon/B0iOdFabL)) – dasselbe wie für die
 Heizung. Wer Heizung **und** Kühlschrank anschließt, braucht **zwei Module**.
@@ -110,16 +129,19 @@ Truma / Alde (LIN)        LIN-Modul 1      TXD/RXD ─── TX-/RX-Pin (UART A,
   Freigabe-Pin (-1 = fest an). Die Schnittstelle muss eine **andere** sein als bei „Heizung per Kabel“ – das Panel
   prüft das. War Thetford früher unter „Heizung per Kabel“ eingerichtet, übernimmt das Panel die Einstellung beim
   ersten Start mit 0.2.66 automatisch; die Heizungs-Schnittstelle ist danach wieder frei.
-- **Schalten erlauben** (nur Dometic RC10): Schalter unter „Kühlschrank am CI-BUS“, mit Rückfrage. Geht nur, wenn das
-  Panel selbst Master ist. Das Panel sendet den Befehl wie das Original-Bedienteil (zweimal mit Übernahme-Merker, dann
-  ohne) und prüft am gemeldeten Zustand, ob der Kühlschrank ihn übernommen hat – sonst bis zu dreimal, danach Hinweis
-  „Kühlschrank hat den Befehl nicht übernommen“.
+- **Schalten erlauben** (Dometic RC10 und RM/RML): Schalter unter „Kühlschrank am CI-BUS“, mit Rückfrage. Geht nur, wenn
+  das Panel selbst Master ist. Das Panel sendet den Befehl wie das Original-Bedienteil (RC10: zweimal mit
+  Übernahme-Merker, dann ohne; RM: zweimal, die Uhr des Kühlschranks wird dabei mit der Panel-Uhr gestellt) und prüft am
+  gemeldeten Zustand, ob der Kühlschrank ihn übernommen hat – sonst bis zu dreimal, danach Hinweis
+  „Kühlschrank hat den Befehl nicht übernommen“. Beim RM schaltet die Wahl einer Energie den Kühlschrank ein.
 - **Fehlersuche:** serieller Befehl `cibus` (Einstellung, Stand, letzter Rohzustand) und auf der
   **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** → Bus-Mitschnitt → **CI-BUS** (RX-Pin des
-  LIN-Moduls angeben): zeigt jede Kennung mit Prüfsumme und Bedeutung. Über so einen Mitschnitt – vor allem von einem
-  Dometic RM/RML beim Umschalten am Kühlschrank – freuen wir uns.
+  LIN-Moduls angeben): zeigt jede Kennung mit Prüfsumme und Bedeutung, auch LIN-Diagnose-Anfragen und -Antworten.
+  Über so einen Mitschnitt – vor allem von einem Dometic RM/RML beim Umschalten am Kühlschrank oder von einem
+  Wechselrichter/Solarregler mit Vergleichswerten – freuen wir uns.
 - Protokollwissen: Dometic RC10 aus Morett85/esphome-dometic-cibus und toluen-kodekrets/esphome-dometic-rc10 (beide
-  MIT), Absorber und Thetford nur als Wissen aus GPL-Projekten, eigene Umsetzung:
+  MIT), Absorber und Thetford nur als Wissen aus GPL-Projekten, weitere Dometic-Geräte und Truma-Klima aus gesammelten
+  Protokollbeschreibungen (ungeprüft), eigene Umsetzung:
   [docs/protokolle/cibus.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cibus.md).
 
 ---

@@ -76,11 +76,30 @@ Alde). **Both run at the same time**: each on its own serial interface (UART) wi
 | Fridge | Display | Control |
 |---|---|---|
 | **Dometic RC10 / RCL10.4** (compressor) | on/off, supply (230 V / 24 V / 12 V), mode, cooling level 1–5, compressor running, door open, fault with code (W04, W10 …) | on/off, cooling level 1–5, normal/silent/turbo – only with **"Allow switching"** |
-| **Dometic RM / RML 10.4T** (absorption) | on/off, energy (auto gas, gas, 12 V, auto 230 V, 230 V), cooling level, door open, fault (12 V line disconnected, no gas …) | no – the commands are unknown |
+| **Dometic RM / RML 10.4T** (absorption) | on/off, energy (auto/gas/12 V/230 V, with auto the source in use), cooling level, door open, door frame heater, fault (12 V line disconnected, no gas …) | on/off, energy, cooling level 1–5 – only with **"Allow switching"** (layout from an unverified list) |
 | **Thetford N3000 / N4000 / T2000** (absorption) | on/off with energy source (auto, gas, 12 V, 230 V, night), cooling level (T2000 also freezer), D+, mains and supply voltage, fault | no |
 
 The values appear in the device list under **"Dometic"** or **"Thetford"** and can be placed on tiles. None of these
 fridges reports the **inside temperature** on the CI-BUS (use a temperature sensor for that).
+
+**Other devices on the CI-BUS (read only):** on the same port the panel can also listen to more devices – switch each
+on under "Other devices on the CI-BUS", even without a fridge (device "No fridge (other devices only)"):
+
+| Device | Display (device list) |
+|---|---|
+| **Dometic inverter** | on/off, mains OK, bypass, load %, current, input voltage (scaling uncertain), fault with reason (under-/overvoltage, overload, overtemperature …) |
+| **Dometic solar controller** | on/off, voltage, current, power, phase (bulk/MPPT, absorption, float, desulfation), reduced, fuse/fault |
+| **Dometic charger** | charging, silent, reduced, fault, charge current |
+| **Dometic air conditioner** | on/off with mode, fan and sleep mode (temperature only as raw value – the sources contradict each other) |
+| **Truma Aventa / Saphir** (AC on the CI-BUS) | under **"Truma CI"**: on/off with mode and fan, room temperature, target, light %, fault |
+
+The panel **deliberately does not send** settings and protection limits to the inverter and charger (that would bypass
+protective functions). The air conditioners cannot be controlled yet. **Thetford only runs on its own** on the CI-BUS.
+
+**Detect device on the bus:** the button under "Fridge on the CI-BUS" (or the serial command `cibus scan`) asks via LIN
+diagnostics who is on the bus and shows supplier, function and variant – e.g. "Dometic · Compressor fridge
+(RC10/RCL10.4)" or "Truma · Aventa Comfort". This only works when no other control panel runs the bus; not every
+device answers.
 
 **What you need:** a **LIN module** (e.g. the green TJA1021 breakout, [on Amazon](https://link.amazon/B0iOdFabL)) – the same as for the heater.
 Connecting heater **and** fridge needs **two modules**.
@@ -107,16 +126,19 @@ Truma / Alde (LIN)        LIN module 1     TXD/RXD ─── TX/RX pin (UART A, 
   (-1 = always on). The interface must be a **different** one than for "Wired heater" – the panel checks this. If
   Thetford used to be set up under "Wired heater", the panel takes over the setting automatically on the first start
   with 0.2.66; the heater interface is free again afterwards.
-- **Allow switching** (Dometic RC10 only): switch under "Fridge on the CI-BUS", with a confirmation. Only works when the
-  panel itself is master. The panel sends the command like the original control panel (twice with the apply flag, then
-  without) and checks the reported state to see whether the fridge took it – otherwise up to three times, then the note
-  "The fridge did not accept the command".
+- **Allow switching** (Dometic RC10 and RM/RML): switch under "Fridge on the CI-BUS", with a confirmation. Only works
+  when the panel itself is master. The panel sends the command like the original control panel (RC10: twice with the
+  apply flag, then without; RM: twice, setting the fridge clock to the panel clock) and checks the reported state to
+  see whether the fridge took it – otherwise up to three times, then the note "The fridge did not accept the command".
+  On the RM, choosing an energy source switches the fridge on.
 - **Troubleshooting:** serial command `cibus` (setting, state, last raw status) and on the
   **[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** → bus capture → **CI-BUS** (enter the
-  RX pin of the LIN module): shows every identifier with checksum and meaning. Such a capture – especially from a
-  Dometic RM/RML while switching on the fridge – would help us a lot.
+  RX pin of the LIN module): shows every identifier with checksum and meaning, including LIN diagnostic requests and
+  responses. Such a capture – especially from a Dometic RM/RML while switching on the fridge, or from an
+  inverter/solar controller with reference values – would help us a lot.
 - Protocol knowledge: Dometic RC10 from Morett85/esphome-dometic-cibus and toluen-kodekrets/esphome-dometic-rc10 (both
-  MIT), absorption fridges and Thetford only as knowledge from GPL projects, own implementation:
+  MIT), absorption fridges and Thetford only as knowledge from GPL projects, other Dometic devices and Truma AC from
+  collected protocol descriptions (unverified), own implementation:
   [docs/protokolle/cibus.md](https://github.com/cyclemat/simple-open-camper/blob/main/docs/protokolle/cibus.md).
 
 ---

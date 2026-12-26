@@ -323,6 +323,15 @@ static void cycle_2018(const Want &w, uint32_t now) {
       uint64_t x = le64(a);
       n.room = temp12(x & 0xFFF);
       n.water = temp12((x >> 12) & 0xFFF);
+      // Byte 3/4: Brenner- bzw. Heizstab-Leistung in 100 W (fest je Geraet, z. B. 3C 00 = Combi 6, 3C 12 = Combi 6 E)
+      static bool s_cap_logged = false;
+      if (!s_cap_logged && a[3] >= 10 && a[3] <= 100 && a[4] <= 40) {
+        s_cap_logged = true;
+        log_w("Combi meldet Brenner %u W, Heizstab %u W%s", a[3] * 100u, a[4] * 100u,
+              (a[4] != 0) != s_el ? (a[4] ? " – Heizstab vorhanden, aber nicht als Combi E eingestellt"
+                                          : " – kein Heizstab gemeldet, aber als Combi E eingestellt")
+                                  : "");
+      }
     }
     if (ok2) {
       uint64_t x = le64(b);

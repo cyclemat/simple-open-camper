@@ -1,19 +1,36 @@
-// Dometic-Kuehlschrank am CI-BUS – siehe dometic_cibus.h und docs/protokolle/cibus.md
+// Dometic-Geraete am CI-BUS – siehe dometic_cibus.h und docs/protokolle/cibus.md
 //
-// LIN 19200 Baud 8N1, erweiterte Pruefsumme (LIN 2.x, PID mitgerechnet).
-// Rahmen 0x0C (PID 0x4C), Antwort 8 Byte vom Kuehlschrank:
-//   RC10 / RCL10.4 (Kompressor):
-//     D0 Bit 0–1 Versorgung (0 230 V, 1 24 V, 2 12 V), Bit 3–4 Betriebsart (0 Normal, 2 Silent, 3 Turbo),
-//        Bit 5 immer 1, Bit 6 Kompressor laeuft
-//     D1 Kuehlstufe 1–5   D2 Bit 5 Tuer offen   D3 Bit 2/3 Luefter 1/2 vorhanden
-//     D6 Bit 0–6 Fehlercode (Bit 7 immer 1)   D7 Bit 7 eingeschaltet, Bit 2–4 Uebernahme-/Aenderungsmerker
-//   RM/RML 10.4T (Absorber):
-//     B0 Energie (9 Auto Gas, 11 Gas, 21 12 V, 25 Auto 230 V, 31 230 V), B1 Kuehlstufe, B3 Fehler
-//     (6 = 12-V-Leitung getrennt, 50 = kein Gas), B4 Bit 4 (0x10) Tuer offen
-// Rahmen 0x0B (PID 0x8B) vom Master an den RC10: D0 = 0x20 | Betriebsart<<3 | Versorgung, D1 = Stufe, D2 = 0x80,
-//   D3–D6 = 0, D7 = an<<7 | Uebernahme (0x0C). Ablauf: zweimal mit Uebernahme-Merker, dann ohne; danach am Zustand
-//   pruefen, ob der Kuehlschrank es uebernommen hat (sonst bis zu dreimal wiederholen).
-// Ohne Master zeigt der Kuehlschrank "W04". Die Innentemperatur steht in keinem bekannten Rahmen.
+// LIN 19200 Baud 8N1, Pruefsumme erweitert (LIN 2.x) – klassisch wird beim Empfang auch angenommen.
+// Das Panel fragt als Master jede Sekunde die Zustandsrahmen der eingeschalteten Geraete ab; fuehrt schon ein anderes
+// Bedienteil den Bus, hoert es nur mit.
+//
+// Kuehlschrank RC10 / RCL10.4 (Kompressor) – Zustand 0x0C, Befehl 0x0B:
+//   D0 Bit 0–1 Versorgung (0 230 V, 1 24 V, 2 12 V), Bit 3–4 Betriebsart (0 Normal, 2 Silent, 3 Turbo), Bit 5 = 1,
+//      Bit 6 Kompressor laeuft   D1 Stufe 1–5   D2 Bit 5 Tuer offen   D6 Bit 0–6 Fehlercode   D7 Bit 7 an
+//   Befehl: D0 = 0x20 | Betriebsart<<3 | Versorgung, D1 Stufe, D2 0x80, D3–D6 0, D7 = an<<7 | Uebernahme (0x0C);
+//   zweimal mit Uebernahme-Merker, dann ohne.
+// Kuehlschrank RM / RML (Absorber) – Zustand 0x0C, Befehl 0x0B:
+//   B0 Bit 0–2 gewaehlte Betriebsart (0 aus, 1 Auto, 3 Gas, 5 12 V, 7 230 V), Bit 3–4 gerade genutzte Energie
+//      (1 Gas, 2 12 V, 3 230 V) – passt zu den Mitschnitten 0x09 Auto/Gas, 0x0B Gas, 0x15 12 V, 0x19 Auto/230 V, 0x1F
+//   B1 Kuehlstufe, Bits gespiegelt: 8 = 1, 4 = 2, C = 3, 2 = 4, A = 5   B2 Bit 0 Tuerrahmenheizung   B3 Fehler
+//   (6 12-V-Leitung getrennt, 50 kein Gas)   B4 Temperatur/Tuer (Bit 4 Tuer offen?)   B5 Luefter
+//   Befehl: Betriebsart, Stufe, Tuerheizung, Stunde (BCD), Minute (BCD), FF FF FF
+// Solarregler – Zustand 0x20: B0–1 Spannung LE x 0,01 V, B2–3 Strom LE x 0,1 A, B4 Bit 0–1 Phase (Bulk/MPPT,
+//   Absorption, Float, Desulfatierung), Bit 2 an, Bit 3 reduziert, Bit 4 Sicherung/Fehler, Bit 6 MPPT aktiv
+// Ladegeraet – Zustand 0x16 bzw. 0x19: B0 Strom x 0,2 A, B1 Bit 0 Silent, 1 reduziert, 2 Fehler, 3 laedt.
+//   Der Steuerrahmen (0x15/0x18, Ladespannung) ist bewusst NICHT eingebaut (umgeht Schutzfunktionen).
+// Klimaanlage – Zustand 0x17 (Befehl 0x08 nicht eingebaut), je nach Hersteller anders belegt:
+//   Dometic: B0 Bit 0–2 Modus (0 Auto, 1 Kuehlen, 2 Entfeuchten, 3 Heizen, 4 Lueften), Bit 3 Schlafmodus, Bit 7 an;
+//            B1 Bit 1–3 Luefter (0 niedrig, 1 mittel, 2 hoch, 3 Turbo, 4 Auto) – Solltemperatur unklar, nur Rohwert
+//   Truma Aventa/Saphir: B0–1 Ist-Temperatur (Bit 0–11 x 0,1 – 273 °C), B2–3 Soll (0 = aus), B4 Luefter (0x71 niedrig,
+//            0x72 mittel, 0x73 hoch, 0x74 Nacht), B5 Bit 0–3 Modus (0 aus, 4 Lueften, 5 Kuehlen, 6 Heizen, 7 Auto),
+//            Bit 5 Stoerung, B6 Licht %
+// Wechselrichter – nur Zustand 0x1D lesen:
+//   D0 Eingangsspannung (Skalierung unsicher, hier 0,1 V)   D1 Ausgangsstrom A   D2 Last %
+//   D3 Bit 0 UVP, 1 OVP, 2 Ueberlast, 3 Fehler   D4 Bit 0 an, 1 Netz OK, 2 LIN-Fehler, 3 Einstellfehler,
+//   4 Uebertemperatur, 5 Batterie niedrig, 6 Batterie hoch, 7 Netz-Sync   D5 Bit 6 Bypass, Bit 7 Netz-Sync
+//   Der Steuerrahmen 0x1C ist bewusst NICHT eingebaut (umgeht Schutzfunktionen).
+// Ohne Master zeigt ein Dometic-Kuehlschrank "W04". Die Innentemperatur steht in keinem bekannten Rahmen.
 #include "app_config.h"
 #include "dometic_cibus.h"
 #if WITH_CIBUS
@@ -21,6 +38,7 @@
 #include <math.h>
 #include <mutex>
 #include <string.h>
+#include <time.h>
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_timer.h"
@@ -31,7 +49,11 @@
 namespace {
 
 const uint8_t ID_CMD = 0x0B, ID_STATUS = 0x0C;
-const uint8_t SYNC = 0x0C;   // Uebernahme-Merker in D7 (toluen-kodekrets; Morett85 nur 0x08)
+// abgefragte Zustandsrahmen je Geraet und Befehlsrahmen anderer Master (zeigen an, dass schon jemand den Bus fuehrt)
+enum Slot : uint8_t { S_FRIDGE, S_INV, S_SOLAR, S_CHG1, S_CHG2, S_AC, S_N };
+const uint8_t SLOT_ID[S_N] = {0x0C, 0x1D, 0x20, 0x16, 0x19, 0x17};
+const uint8_t CMD_IDS[] = {0x0B, 0x1C, 0x15, 0x18, 0x08};
+const uint8_t SYNC = 0x0C;   // RC10: Uebernahme-Merker in D7 (toluen-kodekrets; Morett85 nur 0x08)
 const uint32_t POLL_MS = 1000, LISTEN_MS = 3000, LOST_MS = 30000, OTHER_MASTER_MS = 15000;
 
 std::recursive_mutex s_mtx;
@@ -47,24 +69,29 @@ int s_rx = -1, s_tx = -1, s_en = -1;
 TaskHandle_t s_task = nullptr;
 volatile bool s_stop = false;
 bool s_running = false;
-uint8_t s_dev = CI_DOMETIC_RC;
+uint8_t s_dev = CI_DOMETIC_RC;   // Kuehlschrank: CI_DOMETIC_RC, CI_DOMETIC_RM oder CI_NO_FRIDGE
 bool s_ctl = false;
+uint8_t s_ext = 0;   // CI_X_*
 
-struct St {
+struct Frame {
   bool has = false;
   uint8_t d[8] = {};
   uint32_t ms = 0;
-  uint32_t other_ms = 0;   // zuletzt einen fremden Master gesehen
-  bool master = false;     // Panel fragt selbst ab
-  uint8_t fails = 0;       // unbeantwortete Abfragen in Folge
-} s_st;
+  bool fresh() const { return has && millis() - ms < LOST_MS; }
+};
+Frame s_f[S_N];
+Frame &s_fr = s_f[S_FRIDGE];
+uint32_t s_other_ms = 0;     // zuletzt einen fremden Master gesehen
+bool s_master = false;       // Panel fragt selbst ab
+uint8_t s_fails = 0;         // unbeantwortete Abfragen in Folge
 
 struct Cmd {
   bool pend = false;
   bool on = false;
-  uint8_t level = 3, mode = 0;
+  uint8_t level = 3;
+  uint8_t mode = 0;          // RC10: 0/2/3 (Normal/Silent/Turbo); RM: 1/3/5/7 (Auto/Gas/12 V/230 V)
 } s_cmd;
-std::string s_note;   // Ergebnis des letzten Befehls (leer = ok)
+std::string s_note;          // Ergebnis des letzten Befehls (leer = ok)
 
 uint8_t pid_of(uint8_t id) {
   id &= 0x3F;
@@ -82,15 +109,35 @@ uint8_t sum(uint8_t start, const uint8_t *d, size_t n) {
 }
 bool sum_ok(uint8_t id, const uint8_t *d, uint8_t ck) { return ck == sum(pid_of(id), d, 8) || ck == sum(0, d, 8); }
 
-bool fresh() { return s_st.has && millis() - s_st.ms < LOST_MS; }
+bool fridge() { return s_dev == CI_DOMETIC_RC || s_dev == CI_DOMETIC_RM; }
+bool slot_on(int i) {
+  switch (i) {
+    case S_FRIDGE: return fridge();
+    case S_INV: return s_ext & CI_X_INV;
+    case S_SOLAR: return s_ext & CI_X_SOLAR;
+    case S_CHG1:
+    case S_CHG2: return s_ext & CI_X_CHG;
+    case S_AC: return s_ext & (CI_X_AC_DOM | CI_X_AC_TRUMA);
+    default: return false;
+  }
+}
 
-void take(const uint8_t *d, bool own) {
+// RM: Kuehlstufe mit gespiegelten Bits (laut Liste des Nutzers); 1..5 direkt als Rueckfall
+const uint8_t RM_LV[6] = {0, 0x8, 0x4, 0xC, 0x2, 0xA};
+int rm_level(uint8_t b) {
+  for (int i = 1; i <= 5; i++)
+    if (b == RM_LV[i]) return i;
+  return b >= 1 && b <= 5 ? b : -1;
+}
+uint8_t bcd(int v) { return (uint8_t)(((v / 10) << 4) | (v % 10)); }
+
+void take(Frame &f, const uint8_t *d, bool own) {
   Lock l;
-  if (!s_st.has || memcmp(s_st.d, d, 8)) s_ver++;
-  memcpy(s_st.d, d, 8);
-  s_st.has = true;
-  s_st.ms = millis();
-  if (!own) s_st.other_ms = millis();
+  if (!f.has || memcmp(f.d, d, 8)) s_ver++;
+  memcpy(f.d, d, 8);
+  f.has = true;
+  f.ms = millis();
+  if (!own) s_other_ms = millis();
 }
 
 void send_break() {
@@ -104,9 +151,9 @@ void send_break() {
   uart_flush_input(s_uart);
 }
 
-// Kopf senden (Break, 0x55, PID) und die Antwort des Kuehlschranks einsammeln
-bool poll(uint8_t out[8]) {
-  const uint8_t h[2] = {0x55, pid_of(ID_STATUS)};
+// Kopf senden (Break, 0x55, PID) und die Antwort des Geraets einsammeln
+bool poll(uint8_t id, uint8_t out[8]) {
+  const uint8_t h[2] = {0x55, pid_of(id)};
   uart_flush_input(s_uart);
   send_break();
   uart_write_bytes(s_uart, (const char *)h, 2);
@@ -118,7 +165,7 @@ bool poll(uint8_t out[8]) {
     int r = uart_read_bytes(s_uart, b + n, sizeof(b) - n, pdMS_TO_TICKS(5));
     if (r > 0) n += r;
     for (int i = 0; i + 11 <= n; i++)
-      if (b[i] == 0x55 && b[i + 1] == h[1] && sum_ok(ID_STATUS, b + i + 2, b[i + 10])) {
+      if (b[i] == 0x55 && b[i + 1] == h[1] && sum_ok(id, b + i + 2, b[i + 10])) {
         memcpy(out, b + i + 2, 8);
         return true;
       }
@@ -140,7 +187,7 @@ void send_frame(uint8_t id, const uint8_t d[8]) {
   uart_flush_input(s_uart);   // eigenes Echo verwerfen
 }
 
-// Mithoeren: Zustand (0x55 4C …) uebernehmen; fremde Befehle (0x55 8B …) zeigen einen anderen Master an
+// Mithoeren: Zustaende uebernehmen; fremde Befehle zeigen einen anderen Master an
 void listen(uint32_t ms) {
   static uint8_t b[64];
   static int n = 0;
@@ -152,14 +199,22 @@ void listen(uint32_t ms) {
     int i = 0;
     for (; i + 11 <= n; i++) {
       if (b[i] != 0x55) continue;
-      if (b[i + 1] == pid_of(ID_STATUS) && sum_ok(ID_STATUS, b + i + 2, b[i + 10])) {
-        take(b + i + 2, false);
-        i += 10;
-      } else if (b[i + 1] == pid_of(ID_CMD) && sum_ok(ID_CMD, b + i + 2, b[i + 10])) {
-        Lock l;
-        s_st.other_ms = millis();
-        i += 10;
-      }
+      const uint8_t p = b[i + 1];
+      const uint8_t *d = b + i + 2;
+      bool hit = false;
+      for (int k = 0; k < S_N && !hit; k++)
+        if (p == pid_of(SLOT_ID[k]) && sum_ok(SLOT_ID[k], d, b[i + 10])) {
+          take(s_f[k], d, false);
+          hit = true;
+        }
+      for (uint8_t id : CMD_IDS)
+        if (!hit && p == pid_of(id) && sum_ok(id, d, b[i + 10])) {
+          Lock l;
+          s_other_ms = millis();
+          hit = true;
+        }
+      if (!hit) continue;
+      i += 10;
     }
     int keep = n - i;
     if (keep > 10) keep = 10;
@@ -168,37 +223,67 @@ void listen(uint32_t ms) {
   }
 }
 
-// RC10: stimmt der gemeldete Zustand mit dem Befehl ueberein?
+// stimmt der gemeldete Zustand mit dem Befehl ueberein?
 bool matches(const uint8_t *d, const Cmd &c) {
-  bool on = d[7] & 0x80;
-  if (on != c.on) return false;
-  if (!c.on) return true;
-  return d[1] == c.level && ((d[0] >> 3) & 3) == c.mode;
+  if (s_dev == CI_DOMETIC_RC) {
+    bool on = d[7] & 0x80;
+    if (on != c.on) return false;
+    if (!c.on) return true;
+    return d[1] == c.level && ((d[0] >> 3) & 3) == c.mode;
+  }
+  const uint8_t m = d[0] & 7;
+  if (!c.on) return m == 0;
+  return m == c.mode && rm_level(d[1]) == c.level;
+}
+
+void build(const Cmd &c, const uint8_t *st, uint8_t f[8]) {
+  if (s_dev == CI_DOMETIC_RC) {
+    const uint8_t f0[8] = {(uint8_t)(0x20 | (c.mode << 3) | (st[0] & 0x03)), c.level, 0x80, 0, 0, 0, 0, (uint8_t)(c.on ? 0x80 : 0)};
+    memcpy(f, f0, 8);
+    return;
+  }
+  int hh = 0, mm = 0;   // Uhr des Kuehlschranks aus der Panel-Uhr (sonst 00:00)
+  time_t now = time(nullptr);
+  if (now > 1700000000) {
+    struct tm t;
+    localtime_r(&now, &t);
+    hh = t.tm_hour;
+    mm = t.tm_min;
+  }
+  const uint8_t f0[8] = {(uint8_t)(c.on ? c.mode : 0), RM_LV[c.level], (uint8_t)(st[2] & 0x01), bcd(hh), bcd(mm), 0xFF, 0xFF, 0xFF};
+  memcpy(f, f0, 8);
 }
 
 void run_cmd() {
   Cmd c;
-  uint8_t supply;
+  uint8_t st[8];
   {
     Lock l;
     c = s_cmd;
-    supply = s_st.d[0] & 0x03;
+    memcpy(st, s_fr.d, 8);
   }
-  uint8_t f[8] = {(uint8_t)(0x20 | (c.mode << 3) | supply), c.level, 0x80, 0, 0, 0, 0, (uint8_t)(c.on ? 0x80 : 0)};
+  uint8_t f[8];
+  build(c, st, f);
   bool ok = false;
   for (int attempt = 0; attempt < 3 && !ok && !s_stop; attempt++) {
-    f[7] = (uint8_t)((c.on ? 0x80 : 0) | SYNC);
-    send_frame(ID_CMD, f);
-    vTaskDelay(pdMS_TO_TICKS(50));
-    send_frame(ID_CMD, f);
-    vTaskDelay(pdMS_TO_TICKS(50));
-    f[7] = c.on ? 0x80 : 0;
-    send_frame(ID_CMD, f);
+    if (s_dev == CI_DOMETIC_RC) {
+      f[7] = (uint8_t)((c.on ? 0x80 : 0) | SYNC);
+      send_frame(ID_CMD, f);
+      vTaskDelay(pdMS_TO_TICKS(50));
+      send_frame(ID_CMD, f);
+      vTaskDelay(pdMS_TO_TICKS(50));
+      f[7] = c.on ? 0x80 : 0;
+      send_frame(ID_CMD, f);
+    } else {
+      send_frame(ID_CMD, f);
+      vTaskDelay(pdMS_TO_TICKS(50));
+      send_frame(ID_CMD, f);
+    }
     for (int i = 0; i < 6 && !ok && !s_stop; i++) {   // bis 1,5 s auf die Uebernahme warten
       vTaskDelay(pdMS_TO_TICKS(250));
       uint8_t d[8];
-      if (poll(d)) {
-        take(d, true);
+      if (poll(ID_STATUS, d)) {
+        take(s_fr, d, true);
         ok = matches(d, c);
       }
     }
@@ -211,6 +296,27 @@ void run_cmd() {
   s_ver++;
 }
 
+void poll_one(uint8_t id, Frame &fr) {
+  uint8_t d[8];
+  if (poll(id, d)) {
+    take(fr, d, true);
+    Lock l;
+    s_fails = 0;
+    return;
+  }
+  bool reset;
+  {
+    Lock l;
+    reset = ++s_fails >= 5;
+    if (reset) s_fails = 0;
+  }
+  if (reset) {   // Leitung haengt? Pins neu setzen (wie Morett85)
+    uart_set_pin(s_uart, s_tx, s_rx, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+    if (s_rx >= 0) gpio_pullup_en((gpio_num_t)s_rx);
+    uart_flush_input(s_uart);
+  }
+}
+
 void task(void *) {
   listen(LISTEN_MS);
   uint32_t last = 0;
@@ -218,30 +324,26 @@ void task(void *) {
     bool other, pend;
     {
       Lock l;
-      other = s_st.other_ms && millis() - s_st.other_ms < OTHER_MASTER_MS;
-      if (s_st.master == other) {
-        s_st.master = !other;
+      other = s_other_ms && millis() - s_other_ms < OTHER_MASTER_MS;
+      if (s_master == other) {
+        s_master = !other;
         s_ver++;
         log_i("Dometic CI-BUS: %s", other ? "anderer Master am Bus – nur mithören" : "Panel ist Master");
       }
       pend = s_cmd.pend;
     }
     if (!other) {
-      if (pend && s_ctl && s_dev == CI_DOMETIC_RC) {
+      if (pend && s_ctl && fridge()) {
         run_cmd();
         last = millis();
       } else if (millis() - last >= POLL_MS) {
         last = millis();
-        uint8_t d[8];
-        if (poll(d)) {
-          take(d, true);
-          Lock l;
-          s_st.fails = 0;
-        } else if ([] { Lock l; return ++s_st.fails >= 5; }()) {   // Leitung haengt? Pins neu setzen (wie Morett85)
-          { Lock l; s_st.fails = 0; }
-          uart_set_pin(s_uart, s_tx, s_rx, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
-          if (s_rx >= 0) gpio_pullup_en((gpio_num_t)s_rx);
-          uart_flush_input(s_uart);
+        bool first = true;
+        for (int k = 0; k < S_N && !s_stop; k++) {
+          if (!slot_on(k)) continue;
+          if (!first) listen(15);   // kurze Pause zwischen den Rahmen
+          first = false;
+          poll_one(SLOT_ID[k], s_f[k]);
         }
       }
     } else if (pend) {
@@ -257,8 +359,19 @@ void task(void *) {
 }
 
 // ---------------------------------------------------------------- Werte wie ein Satellit (pt_ext.h)
-const char *mode_name(uint8_t m) { return m == 2 ? "Silent" : m == 3 ? "Turbo" : m == 0 ? "Normal" : "?"; }
+const char *rc_mode_name(uint8_t m) { return m == 2 ? "Silent" : m == 3 ? "Turbo" : m == 0 ? "Normal" : "?"; }
 const char *supply_name(uint8_t s) { return s == 0 ? "230 V" : s == 1 ? "24 V" : s == 2 ? "12 V" : "?"; }
+const char *rm_mode_name(uint8_t m) {
+  switch (m & 7) {
+    case 0: return "Aus";
+    case 1: return "Auto";
+    case 3: return "Gas";
+    case 5: return "12 V";
+    case 7: return "230 V";
+    default: return nullptr;
+  }
+}
+const char *rm_src_name(uint8_t s) { return s == 1 ? "Gas" : s == 2 ? "12 V" : s == 3 ? "230 V" : nullptr; }
 std::string rc_err(uint8_t e) {
   char b[48];
   const char *t = e == 4 ? tr("kein CI-Master") : e == 10 ? tr("Tür länger als 2 min offen") : "";
@@ -266,32 +379,35 @@ std::string rc_err(uint8_t e) {
   snprintf(b, sizeof(b), "%s%02u%s%s", pre, e, *t ? " " : "", t);
   return b;
 }
-const char *rm_energy(uint8_t b) {
-  switch (b) {
-    case 9: return "Auto Gas";
-    case 11: return "Gas";
-    case 21: return "12 V";
-    case 25: return "Auto 230 V";
-    case 31: return "230 V";
-    default: return nullptr;
-  }
-}
 std::string rm_err(uint8_t e) {
   if (e == 6) return tr("12-V-Leitung getrennt");
   if (e == 50) return tr("Kein Gas");
   return std::string(tr("Störung")) + " " + std::to_string(e);
 }
+std::string inv_flags(const uint8_t *d) {
+  static const char *const P[4] = {"Unterspannung", "Überspannung", "Überlast", "Fehler"};
+  static const char *const S[5] = {"LIN-Fehler", "Einstellfehler", "Übertemperatur", "Batterie niedrig", "Batterie hoch"};
+  std::string r;
+  auto add = [&](const char *t) {
+    if (!r.empty()) r += ", ";
+    r += tr(t);
+  };
+  for (int i = 0; i < 4; i++)
+    if (d[3] & (1 << i)) add(P[i]);
+  for (int i = 0; i < 5; i++)
+    if (d[4] & (1 << (i + 2))) add(S[i]);
+  return r;
+}
 
 std::vector<SatPoint> dc_points() {
   std::vector<SatPoint> r;
-  r.reserve(8);   // add() gibt eine Referenz zurueck – kein Umkopieren
+  r.reserve(32);   // add() gibt eine Referenz zurueck – kein Umkopieren
   Lock l;
   if (!s_running) return r;
-  const uint8_t *d = s_st.d;
-  const bool ok = fresh();
-  const bool rc = s_dev == CI_DOMETIC_RC;
-  const bool ctl = rc && s_ctl && s_st.master;
-  auto add = [&](SatPointKind k, uint8_t idx, const std::string &name, uint8_t cls, const char *unit, float v, bool on) -> SatPoint & {
+  const bool ctl = fridge() && s_ctl && s_master;
+  auto add = [&](const Frame &fr, SatPointKind k, uint8_t idx, const std::string &name, uint8_t cls, const char *unit, float v,
+                 bool on) -> SatPoint & {
+    const bool ok = fr.fresh();
     SatPoint p;
     p.kind = k;
     p.idx = idx;
@@ -302,51 +418,175 @@ std::vector<SatPoint> dc_points() {
     p.ok = ok && (k == SP_INPUT || k == SP_SWITCH || !isnan(v));
     p.value = v;
     p.on = on;
-    p.age_s = s_st.ms ? (int32_t)((millis() - s_st.ms) / 1000) : -1;
-    if (!ok) p.status = s_st.has ? tr(TXT_SAT_OFFLINE) : tr("Kein Kühlschrank am Bus");
+    p.age_s = fr.ms ? (int32_t)((millis() - fr.ms) / 1000) : -1;
+    if (!ok) p.status = fr.has ? tr(TXT_SAT_OFFLINE) : tr("Keine Antwort am Bus");
     r.push_back(p);
     return r.back();
   };
-  if (rc) {
+  const uint8_t *d = s_fr.d;
+  const bool ok = s_fr.fresh();
+  if (s_dev == CI_DOMETIC_RC) {
     const bool on = ok && (d[7] & 0x80);
     const uint8_t err = d[6] & 0x7F;
-    SatPoint &p = add(ctl ? SP_SWITCH : SP_INPUT, 1, tr("Kühlschrank"), SC_ONOFF, "", on ? 1 : 0, on);
+    SatPoint &p = add(s_fr, ctl ? SP_SWITCH : SP_INPUT, 1, tr("Kühlschrank"), SC_ONOFF, "", on ? 1 : 0, on);
     if (ctl) p.confirm_off = true;
     if (ok) {
-      p.status = std::string(tr("Versorgung:")) + " " + supply_name(d[0] & 3) + " · " + tr(mode_name((d[0] >> 3) & 3));
-      if (!s_st.master) p.status += std::string(" · ") + tr("nur mithören");
+      p.status = std::string(tr("Versorgung:")) + " " + supply_name(d[0] & 3) + " · " + tr(rc_mode_name((d[0] >> 3) & 3));
+      if (!s_master) p.status += std::string(" · ") + tr("nur mithören");
       if (!s_note.empty()) p.status += " · " + s_note;
     }
-    SatPoint &e = add(SP_INPUT, 2, tr("Kühlschrank Störung"), SC_BINARY, "", ok && err ? 1 : 0, ok && err);
+    SatPoint &e = add(s_fr, SP_INPUT, 2, tr("Kühlschrank Störung"), SC_BINARY, "", ok && err ? 1 : 0, ok && err);
     if (ok && err) e.status = rc_err(err);
     const bool comp = ok && (d[0] & 0x40);
-    add(SP_INPUT, 3, tr("Kompressor läuft"), SC_ONOFF, "", comp ? 1 : 0, comp);
+    add(s_fr, SP_INPUT, 3, tr("Kompressor läuft"), SC_ONOFF, "", comp ? 1 : 0, comp);
     const bool door = ok && (d[2] & 0x20);
-    add(SP_INPUT, 4, tr("Kühlschranktür offen"), SC_BINARY, "", door ? 1 : 0, door);
-    SatPoint &lv = add(SP_ANALOG, 1, tr("Kühlstufe"), SC_NONE, "", ok && d[1] >= 1 && d[1] <= 5 ? (float)d[1] : NAN, false);
+    add(s_fr, SP_INPUT, 4, tr("Kühlschranktür offen"), SC_BINARY, "", door ? 1 : 0, door);
+    SatPoint &lv = add(s_fr, SP_ANALOG, 1, tr("Kühlstufe"), SC_NONE, "", ok && d[1] >= 1 && d[1] <= 5 ? (float)d[1] : NAN, false);
     if (ctl) lv.ctl = SPC_NUMBER;
-    SatPoint &md = add(SP_ANALOG, 2, tr("Betriebsart"), SC_NONE, "", NAN, false);
+    SatPoint &md = add(s_fr, SP_ANALOG, 2, tr("Betriebsart"), SC_NONE, "", NAN, false);
     md.ctl = ctl ? SPC_SELECT : SPC_TEXT;
     if (ok) {
       md.ok = true;
-      md.status = tr(mode_name((d[0] >> 3) & 3));
+      md.status = tr(rc_mode_name((d[0] >> 3) & 3));
     }
-  } else {
-    const char *en = rm_energy(d[0]);
-    const bool on = ok && d[0] != 0;
-    SatPoint &p = add(SP_INPUT, 1, tr("Kühlschrank"), SC_ONOFF, "", on ? 1 : 0, on);
+  } else if (s_dev == CI_DOMETIC_RM) {
+    const uint8_t m = d[0] & 7;
+    const bool on = ok && m != 0;
+    const char *mn = rm_mode_name(m), *src = rm_src_name((d[0] >> 3) & 3);
+    SatPoint &p = add(s_fr, ctl ? SP_SWITCH : SP_INPUT, 1, tr("Kühlschrank"), SC_ONOFF, "", on ? 1 : 0, on);
+    if (ctl) p.confirm_off = true;
     if (ok) {
       char hx[8];
       snprintf(hx, sizeof(hx), "0x%02X", d[0]);
-      p.status = std::string(tr("Energie:")) + " " + (en ? tr(en) : hx);
-      if (!s_st.master) p.status += std::string(" · ") + tr("nur mithören");
+      p.status = std::string(tr("Energie:")) + " " + (mn ? tr(mn) : hx);
+      if (src && m == 1) p.status += std::string(" (") + tr(src) + ")";
+      if (!s_master) p.status += std::string(" · ") + tr("nur mithören");
+      if (!s_note.empty()) p.status += " · " + s_note;
     }
-    SatPoint &e = add(SP_INPUT, 2, tr("Kühlschrank Störung"), SC_BINARY, "", ok && d[3] ? 1 : 0, ok && d[3]);
+    SatPoint &e = add(s_fr, SP_INPUT, 2, tr("Kühlschrank Störung"), SC_BINARY, "", ok && d[3] ? 1 : 0, ok && d[3]);
     if (ok && d[3]) e.status = rm_err(d[3]);
     const bool door = ok && (d[4] & 0x10);
-    add(SP_INPUT, 4, tr("Kühlschranktür offen"), SC_BINARY, "", door ? 1 : 0, door);
-    add(SP_ANALOG, 1, tr("Kühlstufe"), SC_NONE, "", ok && d[1] >= 1 && d[1] <= 5 ? (float)d[1] : NAN, false);
+    add(s_fr, SP_INPUT, 4, tr("Kühlschranktür offen"), SC_BINARY, "", door ? 1 : 0, door);
+    const bool dh = ok && (d[2] & 0x01);
+    add(s_fr, SP_INPUT, 5, tr("Türrahmenheizung"), SC_ONOFF, "", dh ? 1 : 0, dh);
+    const int lvl = rm_level(d[1]);
+    SatPoint &lv = add(s_fr, SP_ANALOG, 1, tr("Kühlstufe"), SC_NONE, "", ok && lvl > 0 ? (float)lvl : NAN, false);
+    if (ctl) lv.ctl = SPC_NUMBER;
+    if (ok) {
+      char raw[16];
+      snprintf(raw, sizeof(raw), "0x%02X", d[1]);
+      lv.status = std::string(tr("Rohwert")) + " " + raw;
+    }
+    SatPoint &md = add(s_fr, SP_ANALOG, 2, tr("Energie"), SC_NONE, "", NAN, false);
+    md.ctl = ctl ? SPC_SELECT : SPC_TEXT;
+    if (ok) {
+      md.ok = true;
+      md.status = mn ? tr(mn) : "?";
+    }
   }
+  if (s_ext & CI_X_INV) {
+    const Frame &s_iv = s_f[S_INV];
+    const uint8_t *v = s_iv.d;
+    const bool iok = s_iv.fresh();
+    const bool on = iok && (v[4] & 0x01);
+    SatPoint &p = add(s_iv, SP_INPUT, 11, tr("Wechselrichter"), SC_ONOFF, "", on ? 1 : 0, on);
+    if (iok && !s_master) p.status = tr("nur mithören");
+    const bool grid = iok && (v[4] & 0x02);
+    add(s_iv, SP_INPUT, 12, tr("Wechselrichter Netz OK"), SC_ONOFF, "", grid ? 1 : 0, grid);
+    const std::string fl = iok ? inv_flags(v) : "";
+    SatPoint &e = add(s_iv, SP_INPUT, 13, tr("Wechselrichter Störung"), SC_BINARY, "", fl.empty() ? 0 : 1, !fl.empty());
+    if (!fl.empty()) e.status = fl;
+    const bool byp = iok && (v[5] & 0x40);
+    add(s_iv, SP_INPUT, 14, tr("Wechselrichter Bypass"), SC_ONOFF, "", byp ? 1 : 0, byp);
+    add(s_iv, SP_ANALOG, 11, tr("Wechselrichter Last"), SC_NONE, "%", iok ? (float)v[2] : NAN, false);
+    add(s_iv, SP_ANALOG, 12, tr("Wechselrichter Strom"), SC_CURRENT, "A", iok ? (float)v[1] : NAN, false);
+    SatPoint &u = add(s_iv, SP_ANALOG, 13, tr("Wechselrichter Eingangsspannung"), SC_VOLTAGE, "V", iok ? v[0] / 10.0f : NAN, false);
+    u.status = tr("Skalierung unsicher");
+  }
+  if (s_ext & CI_X_SOLAR) {
+    const Frame &f = s_f[S_SOLAR];
+    const uint8_t *v = f.d;
+    const bool ok = f.fresh();
+    const float volt = ok ? (v[0] | (v[1] << 8)) * 0.01f : NAN, amp = ok ? (v[2] | (v[3] << 8)) * 0.1f : NAN;
+    const bool on = ok && (v[4] & 0x04);
+    static const char *const PH[4] = {"Bulk (MPPT)", "Absorption", "Float", "Desulfatierung"};
+    SatPoint &p = add(f, SP_INPUT, 21, tr("Solarregler"), SC_ONOFF, "", on ? 1 : 0, on);
+    if (ok) p.status = tr(PH[v[4] & 3]);
+    const bool red = ok && (v[4] & 0x08), fuse = ok && (v[4] & 0x10);
+    add(f, SP_INPUT, 22, tr("Solarregler reduziert"), SC_ONOFF, "", red ? 1 : 0, red);
+    add(f, SP_INPUT, 23, tr("Solarregler Sicherung/Fehler"), SC_BINARY, "", fuse ? 1 : 0, fuse);
+    add(f, SP_ANALOG, 21, tr("Solar Spannung"), SC_VOLTAGE, "V", volt, false);
+    add(f, SP_ANALOG, 22, tr("Solar Strom"), SC_CURRENT, "A", amp, false);
+    add(f, SP_ANALOG, 23, tr("Solar Leistung"), SC_POWER, "W", ok ? volt * amp : NAN, false);
+  }
+  if (s_ext & CI_X_CHG) {
+    // 0x16 oder 0x19 – je nach Modell; es zaehlt der zuletzt gemeldete
+    const Frame &f = s_f[S_CHG2].fresh() && (!s_f[S_CHG1].fresh() || s_f[S_CHG2].ms > s_f[S_CHG1].ms) ? s_f[S_CHG2] : s_f[S_CHG1];
+    const uint8_t *v = f.d;
+    const bool ok = f.fresh();
+    const bool chg = ok && (v[1] & 0x08), sil = ok && (v[1] & 0x01), red = ok && (v[1] & 0x02), err = ok && (v[1] & 0x04);
+    add(f, SP_INPUT, 31, tr("Ladegerät lädt"), SC_ONOFF, "", chg ? 1 : 0, chg);
+    add(f, SP_INPUT, 32, tr("Ladegerät Silent"), SC_ONOFF, "", sil ? 1 : 0, sil);
+    add(f, SP_INPUT, 33, tr("Ladegerät reduziert"), SC_ONOFF, "", red ? 1 : 0, red);
+    add(f, SP_INPUT, 34, tr("Ladegerät Störung"), SC_BINARY, "", err ? 1 : 0, err);
+    add(f, SP_ANALOG, 31, tr("Ladestrom"), SC_CURRENT, "A", ok ? v[0] * 0.2f : NAN, false);
+  }
+  if (s_ext & CI_X_AC_DOM) {
+    const Frame &f = s_f[S_AC];
+    const uint8_t *v = f.d;
+    const bool ok = f.fresh();
+    static const char *const MD[5] = {"Auto", "Kühlen", "Entfeuchten", "Heizen", "Lüften"};
+    static const char *const FN[5] = {"niedrig", "mittel", "hoch", "Turbo", "Auto"};
+    const bool on = ok && (v[0] & 0x80);
+    SatPoint &p = add(f, SP_INPUT, 41, tr("Klimaanlage"), SC_ONOFF, "", on ? 1 : 0, on);
+    if (ok) {
+      const uint8_t m = v[0] & 7, fn = (v[1] >> 1) & 7;
+      char raw[24];
+      snprintf(raw, sizeof(raw), "0x%02X 0x%02X", v[0], v[1]);
+      p.status = std::string(m < 5 ? tr(MD[m]) : "?") + " · " + tr("Lüfter") + " " + (fn < 5 ? tr(FN[fn]) : "?") +
+                 ((v[0] & 0x08) ? std::string(" · ") + tr("Schlafmodus") : "") + " · " + tr("Rohwert") + " " + raw;
+    }
+  }
+  return r;
+}
+
+// Truma Aventa/Saphir am CI-BUS (Rahmen 0x17) – eigene Gruppe "Truma CI"
+float truma_temp(uint16_t raw) { return (raw & 0x0FFF) * 0.1f - 273.0f; }
+std::vector<SatPoint> tc_points() {
+  std::vector<SatPoint> r;
+  Lock l;
+  if (!s_running || !(s_ext & CI_X_AC_TRUMA)) return r;
+  const Frame &f = s_f[S_AC];
+  const uint8_t *v = f.d;
+  const bool ok = f.fresh();
+  auto add = [&](SatPointKind k, uint8_t idx, const char *name, uint8_t cls, const char *unit, float val, bool on,
+                 const std::string &st) {
+    SatPoint p;
+    p.kind = k;
+    p.idx = idx;
+    p.id = sat_point_id(k, idx);
+    p.name = tr(name);
+    p.cls = cls;
+    p.unit = unit;
+    p.ok = ok && (k == SP_INPUT || !isnan(val));
+    p.value = val;
+    p.on = on;
+    p.age_s = f.ms ? (int32_t)((millis() - f.ms) / 1000) : -1;
+    p.status = ok ? st : f.has ? tr(TXT_SAT_OFFLINE) : tr("Keine Antwort am Bus");
+    r.push_back(p);
+  };
+  const uint8_t m = v[5] & 0x0F;
+  const char *mn = m == 0 ? "Aus" : m == 4 ? "Lüften" : m == 5 ? "Kühlen" : m == 6 ? "Heizen" : m == 7 ? "Auto" : "?";
+  const char *fn = v[4] == 0x71 ? "niedrig" : v[4] == 0x72 ? "mittel" : v[4] == 0x73 ? "hoch" : v[4] == 0x74 ? "Nacht" : "–";
+  const uint16_t ist = v[0] | (v[1] << 8), soll = v[2] | (v[3] << 8);
+  const bool on = ok && m != 0;
+  add(SP_INPUT, 1, "Klimaanlage", SC_ONOFF, "", on ? 1 : 0, on,
+      std::string(tr(mn)) + " · " + tr("Lüfter") + " " + tr(fn) + (s_master ? "" : std::string(" · ") + tr("nur mithören")));
+  const bool err = ok && (v[5] & 0x20);
+  add(SP_INPUT, 2, "Klimaanlage Störung", SC_BINARY, "", err ? 1 : 0, err, "");
+  add(SP_TEMP, 1, "Klimaanlage Raumtemperatur", SC_TEMP, "°C", ok && (ist & 0x0FFF) ? truma_temp(ist) : NAN, false, "");
+  add(SP_ANALOG, 1, "Klimaanlage Soll", SC_TEMP, "°C", ok && (soll & 0x0FFF) ? truma_temp(soll) : NAN, false, "");
+  if (v[6] <= 100) add(SP_ANALOG, 2, "Klimaanlage Licht", SC_NONE, "%", ok ? (float)v[6] : NAN, false, "");
   return r;
 }
 uint32_t dc_version() { return s_ver; }
@@ -355,23 +595,35 @@ uint32_t dc_version() { return s_ver; }
 bool queue(int on, int level, int mode, std::string *err) {
   Lock l;
   const char *e = nullptr;
-  if (!s_running || s_dev != CI_DOMETIC_RC) e = "Dieser Kühlschrank lässt sich nicht schalten";
+  if (!s_running || !fridge()) e = "Dieser Kühlschrank lässt sich nicht schalten";
   else if (!s_ctl) e = "Schalten ist für den Kühlschrank nicht erlaubt (Gas/Heizung → CI-BUS)";
-  else if (!s_st.master) e = "Ein anderes Bedienteil ist Master – Schalten geht nur ohne";
-  else if (!fresh()) e = "Zustand des Kühlschranks noch nicht gelesen";
+  else if (!s_master) e = "Ein anderes Bedienteil ist Master – Schalten geht nur ohne";
+  else if (!s_fr.fresh()) e = "Zustand des Kühlschranks noch nicht gelesen";
   if (e) {
     if (err) *err = tr(e);
     return false;
   }
+  const uint8_t *d = s_fr.d;
   if (!s_cmd.pend) {
-    s_cmd.on = s_st.d[7] & 0x80;
-    s_cmd.level = s_st.d[1] >= 1 && s_st.d[1] <= 5 ? s_st.d[1] : 3;
-    s_cmd.mode = (s_st.d[0] >> 3) & 3;
-    if (s_cmd.mode == 1) s_cmd.mode = 0;
+    if (s_dev == CI_DOMETIC_RC) {
+      s_cmd.on = d[7] & 0x80;
+      s_cmd.level = d[1] >= 1 && d[1] <= 5 ? d[1] : 3;
+      s_cmd.mode = (d[0] >> 3) & 3;
+      if (s_cmd.mode == 1) s_cmd.mode = 0;
+    } else {
+      const uint8_t m = d[0] & 7;
+      s_cmd.on = m != 0;
+      s_cmd.mode = rm_mode_name(m) && m ? m : 1;   // aus bzw. unbekannt: beim Einschalten Auto
+      const int lv = rm_level(d[1]);
+      s_cmd.level = lv > 0 ? lv : 3;
+    }
   }
   if (on >= 0) s_cmd.on = on;
   if (level >= 1) s_cmd.level = (uint8_t)level;
-  if (mode >= 0) s_cmd.mode = (uint8_t)mode;
+  if (mode >= 0) {
+    s_cmd.mode = (uint8_t)mode;
+    if (s_dev == CI_DOMETIC_RM) s_cmd.on = true;   // Energie waehlen schaltet ein
+  }
   s_cmd.pend = true;
   s_note.clear();
   s_ver++;
@@ -381,23 +633,32 @@ bool dc_sw(uint8_t idx, bool on, std::string *err) {
   if (idx != 1) return false;
   return queue(on ? 1 : 0, -1, -1, err);
 }
-const char *const MODES[3] = {"Normal", "Silent", "Turbo"};
-const uint8_t MODE_VAL[3] = {0, 2, 3};
+const char *const RC_MODES[3] = {"Normal", "Silent", "Turbo"};
+const uint8_t RC_VAL[3] = {0, 2, 3};
+const char *const RM_MODES[4] = {"Auto", "Gas", "12 V", "230 V"};
+const uint8_t RM_VAL[4] = {1, 3, 5, 7};
 bool dc_ctl(SatPointKind k, uint8_t idx, PointCtl &out) {
   if (k != SP_ANALOG || (idx != 1 && idx != 2)) return false;
   Lock l;
-  if (!s_running || s_dev != CI_DOMETIC_RC || !s_ctl || !s_st.master) return false;
-  out.settable = fresh();
+  if (!s_running || !fridge() || !s_ctl || !s_master) return false;
+  const uint8_t *d = s_fr.d;
+  out.settable = s_fr.fresh();
   if (idx == 1) {
     out.ctl = SPC_NUMBER;
-    out.value = fresh() ? (float)(s_cmd.pend ? s_cmd.level : s_st.d[1]) : NAN;
+    int lv = s_dev == CI_DOMETIC_RC ? d[1] : rm_level(d[1]);
+    out.value = s_fr.fresh() ? (float)(s_cmd.pend ? s_cmd.level : lv) : NAN;
     out.vmin = 1;
     out.vmax = 5;
     out.step = 1;
+  } else if (s_dev == CI_DOMETIC_RC) {
+    out.ctl = SPC_SELECT;
+    for (const char *m : RC_MODES) out.opts.push_back(tr(m));
+    out.text = tr(rc_mode_name(s_cmd.pend ? s_cmd.mode : (d[0] >> 3) & 3));
   } else {
     out.ctl = SPC_SELECT;
-    for (const char *m : MODES) out.opts.push_back(tr(m));
-    out.text = tr(mode_name(s_cmd.pend ? s_cmd.mode : (s_st.d[0] >> 3) & 3));
+    for (const char *m : RM_MODES) out.opts.push_back(tr(m));
+    const char *mn = rm_mode_name(s_cmd.pend ? s_cmd.mode : d[0] & 7);
+    out.text = mn ? tr(mn) : "";
   }
   return true;
 }
@@ -413,18 +674,27 @@ bool dc_cmd(SatPointKind k, uint8_t idx, char what, const std::string &value, st
     return queue(-1, (int)lroundf(v), -1, err);
   }
   if (idx == 2) {
-    for (int i = 0; i < 3; i++)
-      if (value == MODES[i] || value == tr(MODES[i])) return queue(-1, -1, MODE_VAL[i], err);
+    if (s_dev == CI_DOMETIC_RC) {
+      for (int i = 0; i < 3; i++)
+        if (value == RC_MODES[i] || value == tr(RC_MODES[i])) return queue(-1, -1, RC_VAL[i], err);
+    } else {
+      for (int i = 0; i < 4; i++)
+        if (value == RM_MODES[i] || value == tr(RM_MODES[i])) return queue(-1, -1, RM_VAL[i], err);
+    }
     if (err) *err = tr("Wert außerhalb des Bereichs");
     return false;
   }
   return false;
 }
 const PtExt DC_EXT = {DOMETIC_CI_SAT_ID, "Dometic (CI-BUS)", dc_points, dc_version, dc_sw, nullptr, dc_ctl, dc_cmd};
+const PtExt TC_EXT = {"Truma CI", "Truma Aventa/Saphir (CI-BUS)", tc_points, dc_version, nullptr};
 
 }   // namespace
 
-void dometic_ci_register() { pt_ext_add(&DC_EXT); }
+void dometic_ci_register() {
+  pt_ext_add(&DC_EXT);
+  pt_ext_add(&TC_EXT);
+}
 
 bool dometic_ci_start(const CiCfg &c) {
   dometic_ci_stop();
@@ -454,18 +724,23 @@ bool dometic_ci_start(const CiCfg &c) {
   s_en = c.en;
   {
     Lock l;
-    s_st = St();
+    for (Frame &f : s_f) f = Frame();
+    s_other_ms = 0;
+    s_master = false;
+    s_fails = 0;
     s_cmd = Cmd();
     s_note.clear();
     s_dev = c.dev;
-    s_ctl = c.ctl && c.dev == CI_DOMETIC_RC;
+    s_ctl = c.ctl && fridge();
+    s_ext = c.ext;
     s_running = true;
     s_ver++;
   }
   s_stop = false;
   xTaskCreate(task, "dometic_ci", 3072, nullptr, 5, &s_task);
-  log_i("Dometic CI-BUS: %s auf UART%d (RX %d, TX %d)%s", c.dev == CI_DOMETIC_RC ? "RC10" : "RM/RML", c.uart, c.rx, c.tx,
-        s_ctl ? ", Schalten erlaubt" : "");
+  log_i("Dometic CI-BUS: %s, weitere 0x%02X auf UART%d (RX %d, TX %d)%s",
+        c.dev == CI_DOMETIC_RC ? "RC10" : c.dev == CI_DOMETIC_RM ? "RM/RML" : "kein Kühlschrank", c.ext,
+        c.uart, c.rx, c.tx, s_ctl ? ", Schalten erlaubt" : "");
   return true;
 }
 
@@ -485,12 +760,21 @@ void dometic_ci_stop() {
 std::string dometic_ci_info() {
   Lock l;
   if (!s_running) return "";
-  if (!s_st.has) return s_st.master ? tr("Panel ist Master – noch keine Antwort vom Kühlschrank") : tr("Höre mit …");
+  std::string r;
   char b[96];
-  const uint8_t *d = s_st.d;
-  snprintf(b, sizeof(b), "0x0C: %02X %02X %02X %02X %02X %02X %02X %02X · %s · %lu s", d[0], d[1], d[2], d[3], d[4], d[5], d[6],
-           d[7], s_st.master ? "Master" : tr("nur mithören"), (unsigned long)((millis() - s_st.ms) / 1000));
-  return b;
+  auto line = [&](const char *what, uint8_t id, const Frame &f) {
+    if (!f.has) return;
+    const uint8_t *d = f.d;
+    snprintf(b, sizeof(b), "%s 0x%02X: %02X %02X %02X %02X %02X %02X %02X %02X (%lu s)", what, id, d[0], d[1], d[2], d[3], d[4],
+             d[5], d[6], d[7], (unsigned long)((millis() - f.ms) / 1000));
+    if (!r.empty()) r += " · ";
+    r += b;
+  };
+  static const char *const NM[S_N] = {"Kühlschrank", "Wechselrichter", "Solar", "Lader", "Lader", "Klima"};
+  for (int k = 0; k < S_N; k++)
+    if (slot_on(k)) line(tr(NM[k]), SLOT_ID[k], s_f[k]);
+  if (r.empty()) return s_master ? tr("Panel ist Master – noch keine Antwort") : tr("Höre mit …");
+  return r + " · " + (s_master ? "Master" : tr("nur mithören"));
 }
 
 #endif
