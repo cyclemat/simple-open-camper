@@ -307,9 +307,12 @@ CiCfg cibus_cfg() {
 void cibus_set_cfg(const CiCfg &in) {
   CiCfg c = in;
   if (!dev_ok(c.dev)) c.dev = CI_OFF;
-  if (c.dev != CI_DOMETIC_RC && c.dev != CI_DOMETIC_RM) c.ctl = false;
   c.ext &= 0x1F;
   if ((c.ext & CI_X_AC_DOM) && (c.ext & CI_X_AC_TRUMA)) c.ext &= ~CI_X_AC_TRUMA;
+  // Schalten gibt es fuer die Dometic-Kuehlschraenke und die Truma-Klimaanlage (eine Freigabe fuer beide)
+  const bool fridge = c.dev == CI_DOMETIC_RC || c.dev == CI_DOMETIC_RM;
+  const bool ac = (fridge || c.dev == CI_NO_FRIDGE) && (c.ext & CI_X_AC_TRUMA);
+  if (!fridge && !ac) c.ctl = false;
   {
     std::lock_guard<std::recursive_mutex> l(s_mtx);
     load();

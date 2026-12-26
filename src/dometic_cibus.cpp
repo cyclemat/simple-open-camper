@@ -19,12 +19,14 @@
 //   Absorption, Float, Desulfatierung), Bit 2 an, Bit 3 reduziert, Bit 4 Sicherung/Fehler, Bit 6 MPPT aktiv
 // Ladegeraet – Zustand 0x16 bzw. 0x19: B0 Strom x 0,2 A, B1 Bit 0 Silent, 1 reduziert, 2 Fehler, 3 laedt.
 //   Der Steuerrahmen (0x15/0x18, Ladespannung) ist bewusst NICHT eingebaut (umgeht Schutzfunktionen).
-// Klimaanlage – Zustand 0x17 (Befehl 0x08 nicht eingebaut), je nach Hersteller anders belegt:
+// Klimaanlage – Zustand 0x17, je nach Hersteller anders belegt (Befehl 0x08 nur fuer Truma eingebaut):
 //   Dometic: B0 Bit 0–2 Modus (0 Auto, 1 Kuehlen, 2 Entfeuchten, 3 Heizen, 4 Lueften), Bit 3 Schlafmodus, Bit 7 an;
 //            B1 Bit 1–3 Luefter (0 niedrig, 1 mittel, 2 hoch, 3 Turbo, 4 Auto) – Solltemperatur unklar, nur Rohwert
 //   Truma Aventa/Saphir: B0–1 Ist-Temperatur (Bit 0–11 x 0,1 – 273 °C), B2–3 Soll (0 = aus), B4 Luefter (0x71 niedrig,
 //            0x72 mittel, 0x73 hoch, 0x74 Nacht), B5 Bit 0–3 Modus (0 aus, 4 Lueften, 5 Kuehlen, 6 Heizen, 7 Auto),
 //            Bit 5 Stoerung, B6 Licht %
+//   Truma-Befehl 0x08: B0–1 Soll (Bit 0–11 wie oben, Bit 12–15 Regelart 0 normal 16–31 °C, 1 Automatik 18–25 °C),
+//            B2 Luefter 0x71–0x74, B3 Modus 0/4/5/6/7, B4–5 0xFF, B6 Licht 0–100 % (0xFF ohne Licht), B7 0xFF
 // Wechselrichter – nur Zustand 0x1D lesen:
 //   D0 Eingangsspannung (Skalierung unsicher, hier 0,1 V)   D1 Ausgangsstrom A   D2 Last %
 //   D3 Bit 0 UVP, 1 OVP, 2 Ueberlast, 3 Fehler   D4 Bit 0 an, 1 Netz OK, 2 LIN-Fehler, 3 Einstellfehler,
@@ -42,13 +44,14 @@
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_timer.h"
+#include "heat_ext.h"   // Truma-Klimaanlage am CI-BUS als Klima-Kachel
 #include "pt_ext.h"
 #include "sat_proto.h"
 #include "i18n/i18n.h"
 
 namespace {
 
-const uint8_t ID_CMD = 0x0B, ID_STATUS = 0x0C;
+const uint8_t ID_CMD = 0x0B, ID_STATUS = 0x0C, ID_AC_CMD = 0x08;
 // abgefragte Zustandsrahmen je Geraet und Befehlsrahmen anderer Master (zeigen an, dass schon jemand den Bus fuehrt)
 enum Slot : uint8_t { S_FRIDGE, S_INV, S_SOLAR, S_CHG1, S_CHG2, S_AC, S_N };
 const uint8_t SLOT_ID[S_N] = {0x0C, 0x1D, 0x20, 0x16, 0x19, 0x17};
@@ -92,6 +95,17 @@ struct Cmd {
   uint8_t mode = 0;          // RC10: 0/2/3 (Normal/Silent/Turbo); RM: 1/3/5/7 (Auto/Gas/12 V/230 V)
 } s_cmd;
 std::string s_note;          // Ergebnis des letzten Befehls (leer = ok)
+
+// Truma Aventa/Saphir: vorgemerkter Befehl 0x08 (Ausgangspunkt ist der zuletzt gemeldete Zustand)
+struct AcCmd {
+  bool pend = false;
+  uint8_t mode = 0;          // 0 aus, 4 Lueften, 5 Kuehlen, 6 Heizen, 7 Auto
+  uint8_t fan = 0x71;        // 0x71 niedrig … 0x74 Nacht
+  float target = 22;         // °C
+  uint8_t light = 0xFF;      // 0–100 %, 0xFF = kein Licht
+} s_ac;
+uint8_t s_ac_last = 5;       // zuletzt genutzte Betriebsart (Einschalten ohne Angabe)
+std::string s_ac_note;
 
 uint8_t pid_of(uint8_t id) {
   id &= 0x3F;
@@ -296,6 +310,90 @@ void run_cmd() {
   s_ver++;
 }
 
+// ---------------------------------------------------------------- Truma-Klimaanlage steuern (0x08)
+float truma_temp(uint16_t raw) { return (raw & 0x0FFF) * 0.1f - 273.0f; }
+uint16_t ac_raw(const AcCmd &c) {
+  float t = isnan(c.target) ? 22 : c.target;
+  const float lo = c.mode == 7 ? 18 : 16, hi = c.mode == 7 ? 25 : 31;
+  t = t < lo ? lo : t > hi ? hi : t;
+  uint16_t r = (uint16_t)lroundf((t + 273.0f) * 10.0f) & 0x0FFF;
+  return c.mode == 7 ? (uint16_t)(r | 0x1000) : r;   // Bit 12: Regelart Automatik
+}
+bool ac_matches(const uint8_t *d, const AcCmd &c) {
+  if ((d[5] & 0x0F) != c.mode) return false;
+  if (!c.mode) return true;
+  const int soll = (d[2] | (d[3] << 8)) & 0x0FFF, want = ac_raw(c) & 0x0FFF;
+  if (soll - want > 5 || want - soll > 5) return false;          // 0,5 °C Spielraum
+  if (c.mode != 7 && d[4] != c.fan) return false;
+  if (c.light <= 100 && d[6] <= 100 && (d[6] + 10 < c.light || d[6] > c.light + 10)) return false;
+  return true;
+}
+void run_ac() {
+  AcCmd c;
+  {
+    Lock l;
+    c = s_ac;
+  }
+  const uint16_t t = ac_raw(c);
+  const uint8_t f[8] = {(uint8_t)(t & 0xFF), (uint8_t)(t >> 8), c.fan, c.mode, 0xFF, 0xFF, c.light, 0xFF};
+  bool ok = false;
+  for (int attempt = 0; attempt < 3 && !ok && !s_stop; attempt++) {
+    send_frame(ID_AC_CMD, f);
+    vTaskDelay(pdMS_TO_TICKS(50));
+    send_frame(ID_AC_CMD, f);
+    for (int i = 0; i < 8 && !ok && !s_stop; i++) {   // bis 2 s auf die Uebernahme warten
+      vTaskDelay(pdMS_TO_TICKS(250));
+      uint8_t d[8];
+      if (poll(SLOT_ID[S_AC], d)) {
+        take(s_f[S_AC], d, true);
+        ok = ac_matches(d, c);
+      }
+    }
+  }
+  Lock l;
+  if (s_ac.pend && s_ac.mode == c.mode && s_ac.fan == c.fan && s_ac.target == c.target && s_ac.light == c.light)
+    s_ac.pend = false;
+  s_ac_note = ok ? "" : tr("Klimaanlage hat den Befehl nicht übernommen");
+  if (!ok)
+    log_w("Truma CI-BUS: Klima-Befehl nicht übernommen (%02X %02X %02X %02X FF FF %02X FF)", f[0], f[1], f[2], f[3], f[6]);
+  s_ver++;
+}
+
+// Befehl vormerken; mode/fan/light < 0 bzw. target NAN = unveraendert
+bool ac_queue(int mode, float target, int fan, int light, std::string *err) {
+  Lock l;
+  const Frame &fr = s_f[S_AC];
+  const char *e = nullptr;
+  if (!s_running || !(s_ext & CI_X_AC_TRUMA)) e = "Keine Truma-Klimaanlage am CI-BUS eingerichtet";
+  else if (!s_ctl) e = "Schalten ist nicht erlaubt (Gas/Heizung → CI-BUS)";
+  else if (!s_master) e = "Ein anderes Bedienteil ist Master – Schalten geht nur ohne";
+  else if (!fr.fresh()) e = "Zustand der Klimaanlage noch nicht gelesen";
+  if (e) {
+    s_ac_note = tr(e);
+    if (err) *err = s_ac_note;
+    s_ver++;
+    return false;
+  }
+  const uint8_t *v = fr.d;
+  if (!s_ac.pend) {
+    const uint8_t m = v[5] & 0x0F;
+    s_ac.mode = m == 0 || (m >= 4 && m <= 7) ? m : 0;
+    s_ac.fan = v[4] >= 0x71 && v[4] <= 0x74 ? v[4] : 0x71;
+    const uint16_t soll = v[2] | (v[3] << 8);
+    s_ac.target = (soll & 0x0FFF) ? roundf(truma_temp(soll)) : 22;
+    s_ac.light = v[6] <= 100 ? v[6] : 0xFF;
+  }
+  if (mode >= 0) s_ac.mode = (uint8_t)mode;
+  if (!isnan(target)) s_ac.target = roundf(target);
+  if (fan >= 0) s_ac.fan = (uint8_t)fan;
+  if (light >= 0 && s_ac.light != 0xFF) s_ac.light = (uint8_t)(light > 100 ? 100 : light);
+  if (s_ac.mode) s_ac_last = s_ac.mode;
+  s_ac.pend = true;
+  s_ac_note.clear();
+  s_ver++;
+  return true;
+}
+
 void poll_one(uint8_t id, Frame &fr) {
   uint8_t d[8];
   if (poll(id, d)) {
@@ -321,7 +419,7 @@ void task(void *) {
   listen(LISTEN_MS);
   uint32_t last = 0;
   while (!s_stop) {
-    bool other, pend;
+    bool other, pend, ac_pend;
     {
       Lock l;
       other = s_other_ms && millis() - s_other_ms < OTHER_MASTER_MS;
@@ -331,10 +429,14 @@ void task(void *) {
         log_i("Dometic CI-BUS: %s", other ? "anderer Master am Bus – nur mithören" : "Panel ist Master");
       }
       pend = s_cmd.pend;
+      ac_pend = s_ac.pend;
     }
     if (!other) {
       if (pend && s_ctl && fridge()) {
         run_cmd();
+        last = millis();
+      } else if (ac_pend && s_ctl) {
+        run_ac();
         last = millis();
       } else if (millis() - last >= POLL_MS) {
         last = millis();
@@ -346,10 +448,11 @@ void task(void *) {
           poll_one(SLOT_ID[k], s_f[k]);
         }
       }
-    } else if (pend) {
+    } else if (pend || ac_pend) {
       Lock l;
-      s_cmd.pend = false;
-      s_note = tr("Ein anderes Bedienteil ist Master – Schalten geht nur ohne");
+      if (pend) s_note = tr("Ein anderes Bedienteil ist Master – Schalten geht nur ohne");
+      if (ac_pend) s_ac_note = tr("Ein anderes Bedienteil ist Master – Schalten geht nur ohne");
+      s_cmd.pend = s_ac.pend = false;
       s_ver++;
     }
     listen(100);
@@ -551,7 +654,7 @@ std::vector<SatPoint> dc_points() {
 }
 
 // Truma Aventa/Saphir am CI-BUS (Rahmen 0x17) – eigene Gruppe "Truma CI"
-float truma_temp(uint16_t raw) { return (raw & 0x0FFF) * 0.1f - 273.0f; }
+bool tc_can() { return s_running && (s_ext & CI_X_AC_TRUMA) && s_ctl && s_master; }
 std::vector<SatPoint> tc_points() {
   std::vector<SatPoint> r;
   Lock l;
@@ -580,8 +683,10 @@ std::vector<SatPoint> tc_points() {
   const char *fn = v[4] == 0x71 ? "niedrig" : v[4] == 0x72 ? "mittel" : v[4] == 0x73 ? "hoch" : v[4] == 0x74 ? "Nacht" : "–";
   const uint16_t ist = v[0] | (v[1] << 8), soll = v[2] | (v[3] << 8);
   const bool on = ok && m != 0;
-  add(SP_INPUT, 1, "Klimaanlage", SC_ONOFF, "", on ? 1 : 0, on,
-      std::string(tr(mn)) + " · " + tr("Lüfter") + " " + tr(fn) + (s_master ? "" : std::string(" · ") + tr("nur mithören")));
+  add(tc_can() ? SP_SWITCH : SP_INPUT, 1, "Klimaanlage", SC_ONOFF, "", on ? 1 : 0, on,
+      std::string(tr(mn)) + " · " + tr("Lüfter") + " " + tr(fn) + (s_master ? "" : std::string(" · ") + tr("nur mithören")) +
+          (s_ac_note.empty() ? "" : std::string(" · ") + s_ac_note));
+  if (tc_can()) r.back().confirm_off = true;
   const bool err = ok && (v[5] & 0x20);
   add(SP_INPUT, 2, "Klimaanlage Störung", SC_BINARY, "", err ? 1 : 0, err, "");
   add(SP_TEMP, 1, "Klimaanlage Raumtemperatur", SC_TEMP, "°C", ok && (ist & 0x0FFF) ? truma_temp(ist) : NAN, false, "");
@@ -687,13 +792,103 @@ bool dc_cmd(SatPointKind k, uint8_t idx, char what, const std::string &value, st
   return false;
 }
 const PtExt DC_EXT = {DOMETIC_CI_SAT_ID, "Dometic (CI-BUS)", dc_points, dc_version, dc_sw, nullptr, dc_ctl, dc_cmd};
-const PtExt TC_EXT = {"Truma CI", "Truma Aventa/Saphir (CI-BUS)", tc_points, dc_version, nullptr};
+bool tc_sw(uint8_t idx, bool on, std::string *err) {
+  if (idx != 1) return false;
+  uint8_t last;
+  {
+    Lock l;
+    last = s_ac_last;
+  }
+  return ac_queue(on ? last : 0, NAN, -1, -1, err);
+}
+bool tc_ctl(SatPointKind k, uint8_t idx, PointCtl &out) {
+  if (k != SP_ANALOG || idx != 2) return false;
+  Lock l;
+  const Frame &f = s_f[S_AC];
+  if (!tc_can() || f.d[6] > 100) return false;
+  out.ctl = SPC_NUMBER;
+  out.settable = f.fresh();
+  out.value = f.fresh() ? (float)(s_ac.pend && s_ac.light <= 100 ? s_ac.light : f.d[6]) : NAN;
+  out.vmin = 0;
+  out.vmax = 100;
+  out.step = 10;
+  out.unit = "%";
+  return true;
+}
+bool tc_cmd(SatPointKind k, uint8_t idx, char what, const std::string &value, std::string *err) {
+  if (k != SP_ANALOG || idx != 2 || what != 'v') return false;
+  char *end = nullptr;
+  float v = strtof(value.c_str(), &end);
+  if (end == value.c_str() || isnan(v) || v < 0 || v > 100) {
+    if (err) *err = tr("Wert außerhalb des Bereichs");
+    return false;
+  }
+  return ac_queue(-1, NAN, -1, (int)lroundf(v), err);
+}
+const PtExt TC_EXT = {"Truma CI", "Truma Aventa/Saphir (CI-BUS)", tc_points, dc_version, tc_sw, nullptr, tc_ctl, tc_cmd};
+
+// ---- Klima-Kachel (heat_ext.h) wie die Aventa am CP Plus
+const char *const TC_MODES[4] = {"Lüften", "Kühlen", "Heizen", "Auto"};
+const uint8_t TC_MODE_CODE[4] = {4, 5, 6, 7};
+const char *const TC_FANS[4] = {"Niedrig", "Mittel", "Hoch", "Nacht"};
+bool tc_get(TrumaHeatInfo &o) {
+  Lock l;
+  if (!s_running || !(s_ext & CI_X_AC_TRUMA)) return false;
+  const Frame &f = s_f[S_AC];
+  const uint8_t *v = f.d;
+  o = TrumaHeatInfo();
+  o.key = CIBUS_AC_KEY;
+  o.source = "Truma Klima (CI-BUS)";
+  o.aircon = true;
+  o.has_water = false;
+  o.energy_style = HES_NONE;
+  o.energy_writable = false;
+  o.mode_count = 4;
+  for (int i = 0; i < 4; i++) o.mode_names[i] = TC_MODES[i];
+  o.fan_count = 4;
+  for (int i = 0; i < 4; i++) o.fan_names[i] = TC_FANS[i];
+  o.has = f.has;
+  o.connected = f.fresh();
+  const uint8_t m = s_ac.pend ? s_ac.mode : (uint8_t)(v[5] & 0x0F), fan = s_ac.pend ? s_ac.fan : v[4];
+  o.heat_on = f.has && m != 0;
+  for (int i = 0; i < 4; i++)
+    if (m == TC_MODE_CODE[i]) o.heat_mode = i;
+  if (fan >= 0x71 && fan <= 0x74) o.fan = fan - 0x71;
+  const uint16_t ist = v[0] | (v[1] << 8), soll = v[2] | (v[3] << 8);
+  o.room_target = s_ac.pend ? s_ac.target : (soll & 0x0FFF) ? truma_temp(soll) : NAN;
+  o.room_actual = f.has && (ist & 0x0FFF) ? truma_temp(ist) : NAN;
+  o.running = o.heat_on;
+  o.busy = s_ac.pend;
+  o.error = f.has && (v[5] & 0x20) ? 1 : 0;
+  o.age_s = f.ms ? (int32_t)((millis() - f.ms) / 1000) : -1;
+  o.status = !f.has ? tr("Keine Antwort am Bus")
+             : !s_ac_note.empty() ? s_ac_note
+             : !s_master ? tr("Ein anderes Bedienteil ist Master – Schalten geht nur ohne")
+             : !s_ctl ? tr("Schalten ist nicht erlaubt (Gas/Heizung → CI-BUS)")
+                      : std::string("OK");
+  return true;
+}
+void tc_set_heat(bool on, float t, uint8_t mode) {
+  ac_queue(on ? TC_MODE_CODE[mode < 4 ? mode : 1] : 0, on ? t : NAN, -1, -1, nullptr);
+}
+void tc_set_fan(uint8_t idx) {
+  if (idx > 3) return;
+  int mode = -1;
+  {
+    Lock l;
+    const uint8_t m = s_ac.pend ? s_ac.mode : (uint8_t)(s_f[S_AC].d[5] & 0x0F);
+    if (m == 0) mode = 4;   // wie die Truma-Bedienung: Luefterstufe bei ausgeschalteter Anlage = Lueften
+  }
+  ac_queue(mode, NAN, 0x71 + idx, -1, nullptr);
+}
+const HeatExt TC_HEAT = {CIBUS_AC_KEY, "Truma", "CI-BUS", tc_get, dc_version, tc_set_heat, nullptr, nullptr, nullptr, tc_set_fan};
 
 }   // namespace
 
 void dometic_ci_register() {
   pt_ext_add(&DC_EXT);
   pt_ext_add(&TC_EXT);
+  heat_ext_add(&TC_HEAT);   // Klima-Kachel erscheint nur, wenn die Truma-Klimaanlage eingeschaltet ist
 }
 
 bool dometic_ci_start(const CiCfg &c) {
@@ -730,8 +925,10 @@ bool dometic_ci_start(const CiCfg &c) {
     s_fails = 0;
     s_cmd = Cmd();
     s_note.clear();
+    s_ac = AcCmd();
+    s_ac_note.clear();
     s_dev = c.dev;
-    s_ctl = c.ctl && fridge();
+    s_ctl = c.ctl && (fridge() || (c.ext & CI_X_AC_TRUMA));
     s_ext = c.ext;
     s_running = true;
     s_ver++;

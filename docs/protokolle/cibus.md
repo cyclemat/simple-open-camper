@@ -149,8 +149,10 @@ Befehl `0x1C`: **bewusst weggelassen (umgeht Schutzfunktionen).**
 Bit 3 lädt. Befehl `0x15`/`0x18`: **bewusst weggelassen (umgeht Schutzfunktionen).**
 
 **Klimaanlage, Zustand `0x17`:** B0 Bits 0–2 Betriebsart (Kühlen/Entfeuchten/Heizen/Lüften/Auto), Bit 3 Schlafmodus,
-Bit 7 an; B1 Bits 1–3 Lüfter (niedrig/mittel/hoch/Nacht). Die Temperatur-Bytes sind in der Quelle widersprüchlich –
-Simple Open Camper zeigt sie nur als Rohwert. Steuern (`0x08`) ist noch nicht eingebaut.
+Bit 7 an; B1 Bits 1–3 Lüfter (niedrig/mittel/hoch/Nacht). Die Temperatur-Bytes sind in der Quelle widersprüchlich
+(das Beispiel `0x16` passt weder zu „mittel“ noch zu 22 °C) – Simple Open Camper zeigt sie nur als Rohwert und
+steuert die Dometic-Klimaanlage deshalb nicht. **Mitschnitte gesucht** (Anleitung im Wiki „Kühlbox“): `0x08` und
+`0x17` beim Ändern von Betriebsart, Lüfter, Solltemperatur (1-°C-Schritte), Schlafmodus und Licht.
 
 ## Truma Aventa / Saphir am CI-BUS (`0x08` / `0x17`)
 
@@ -164,8 +166,13 @@ Beispiel `6C 0B 00 00 00 C0 00 FF` = 19,4 °C, aus.
 
 Befehl `0x08`: B0–B1 Soll + Regelart (Normal 16–31 °C, Automatik 18–25 °C), B2 Lüfter `0x71`–`0x74`, B3 Betriebsart
 (0/4/5/6/7 wie oben), B4–B5 `0xFF`, B6 Licht 0–100 % (`0xFF` bei Variante 0 ohne Licht), B7 `0xFF`.
-Beispiel `E0 05 72 05 FF FF 32 FF` = 22,4 °C, mittel, Kühlen, Licht 50 %. Simple Open Camper liest bisher nur
-(Gerät „Truma CI“); Steuern ist noch nicht eingebaut.
+Die Beispielwerte der Quelle passen teils nicht zur Formel (z. B. `E0 05` für 22,4 °C; richtig wäre `8A 0B`) –
+Simple Open Camper rechnet nach der Formel.
+
+Simple Open Camper zeigt die Werte unter „Truma CI“ und als Klima-Kachel „Truma Klima (CI-BUS)“. Mit „Schalten
+erlauben“ (und nur, wenn das Panel Master ist) sendet es `0x08` zweimal und prüft danach den Zustand (bis zu drei
+Versuche): Betriebsart, Soll (bei Auto mit Regelart 1, 18–25 °C), Lüfter, Licht (nur wenn das Gerät Licht meldet).
+Der Befehl wird nicht dauernd wiederholt – ob die Anlage das braucht, ist noch nicht geprüft.
 
 ## Thetford N3000 / N4000 / T2000 – nur lesen
 

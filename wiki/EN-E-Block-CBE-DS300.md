@@ -51,6 +51,16 @@ In detail, with diagrams and pictures: **[danderik88's README](https://github.co
 | 9 | grey water full (REC 3/3) | 3V3 → 100 kΩ → ADS A2 → pin 9 |
 | 11 | AGND – probe ground (**not** ground!) | **own wire** to ADS GND |
 | 13 / 2 / 8 / 7 | grey ⅓ / fresh ⅓, ⅔, full | optional, like pin 9 to more inputs |
+| 5 | D+ (alternator running, 12 V) | optional: divider → ADS input, type "on/off input" |
+| 10 | 230 V present (signal) | optional: divider → ADS input, type "on/off input" |
+| 12 | +12 V (B1, starter battery) | optional: divider → ADS input, type "voltage" |
+| 4 | fridge relay – switched with **+12 V** (not to ground) | not supported yet |
+| 1 / 16 | unknown | leave free |
+
+Pins 4, 5, 10, 12 and 1/16 according to the [WomoNET wiki](https://wiki.womonet.io/protocols/cbe_ds_series/) (reverse
+engineering, unverified). There the connector on the board is called **J9**: TE **AMPMODU MOD II**, 16 pins, 2 × 8,
+2.54 mm pitch – instead of the 3D print a MOD II 2 × 8 receptacle housing fits. Never connect the 12 V signals (D+,
+230 V, B1) directly to the ADS1115, always through a divider (e.g. 100 kΩ / 22 kΩ, divider factor ≈ 5.5).
 
 - **I²C** from the panel (J13) to PCF8574, ADS1115 and the input side of the relay module (VCC = **3.3 V**).
 - **PCF8574 P0 → IN1** (12 V loads), **P1 → IN2** (pump). 5 V for the relay coils on **JD-VCC**.
@@ -91,7 +101,8 @@ A second ADS1115 (0x49) gives four more inputs (B0–B3), e.g. for all fresh-wat
 ## Sources and licence
 
 Pinout, circuit and notes: [danderik88/cbe-ds300-esphome-panel](https://github.com/danderik88/cbe-ds300-esphome-panel),
-MIT licence, Copyright (c) danderik88. CBE is a trademark of its owner; SOC is not affiliated with CBE.
+MIT licence, Copyright (c) danderik88. More pins and connector type: [WomoNET wiki "CBE DS Powerblock Series"](https://wiki.womonet.io/protocols/cbe_ds_series/)
+(knowledge only). CBE is a trademark of its owner; SOC is not affiliated with CBE.
 
 ---
 

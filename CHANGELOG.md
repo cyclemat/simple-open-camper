@@ -21,8 +21,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   230 V und gerade genutzte Quelle), Kühlstufe, Tür, Türrahmenheizung, Störung; Schalten (an/aus, Energie, Stufe)
   ebenfalls nur mit „Schalten erlauben“ (Belegung aus einer ungeprüften Liste). **Weitere Geräte am CI-BUS (nur
   lesen, einzeln einschaltbar, auch ohne Kühlschrank):** Dometic-Wechselrichter, -Solarregler, -Ladegerät,
-  -Klimaanlage und Truma Aventa/Saphir (unter „Truma CI“). Einstellungen/Schutzgrenzen von Wechselrichter und
-  Ladegerät werden bewusst nicht gesendet. **„Gerät am Bus erkennen“** (Befehl `cibus suchen`): LIN-Diagnose zeigt
+  -Klimaanlage und Truma Aventa/Saphir. **Truma Aventa/Saphir am CI-BUS auch bedienen** (Klima-Kachel „Truma Klima
+  (CI-BUS)“ und Gruppe „Truma CI“: an/aus, Lüften/Kühlen/Heizen/Auto, Soll, Lüfter, Licht) – nur mit „Schalten
+  erlauben“, Befehl 0x08 wird am Zustand geprüft. Einstellungen/Schutzgrenzen von Wechselrichter und
+  Ladegerät werden bewusst nicht gesendet. Dometic-Klimaanlage nur Anzeige – **Mitschnitte gesucht** (Anleitung im Wiki „Kühlbox“). **„Gerät am Bus erkennen“** (Befehl `cibus suchen`): LIN-Diagnose zeigt
   Hersteller, Funktion und Variante der Geräte am Bus. Thetford zieht vom
   LIN-Platz auf den CI-BUS-Anschluss um (Einstellung wird beim ersten Start übernommen). Hört nur mit, wenn ein
   Bordpanel Master ist. Einrichten unter Gas/Heizung → „Kühlschrank am CI-BUS“, serieller Befehl `cibus`.
@@ -34,6 +36,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   LIN-Diagnose-Anfragen/-Antworten mit Hersteller-Namen. Alle vier Sprachen.
 
 **Verbessert**
+- **Wiki E-Block CBE DS-300:** weitere Pins des 16-poligen Steckers (D+, 230-V-Signal, Starterbatterie, Kühlschrank-Relais) und Steckertyp (AMPMODU MOD II).
 - **Truma Combi direkt (ab 2018):** Das Log nennt einmal die von der Combi gemeldete Brenner- und Heizstab-Leistung und
   warnt, wenn das nicht zur Einstellung „Combi E“ passt.
 - **Log nennt Gerät und Treiber:** Bluetooth-Zeilen tragen Name, Treiber und Adress-Ende (z. B. „Akku Heck [JBD · …EE:FF]“),

@@ -43,6 +43,7 @@
 #define CPPLUS_AC_KEY "trumaheat:cpplus_ac"   // Klimaanlage (Aventa/Saphir) am CP Plus, Kachel "Klima" (heat_ext.h)
 #define CPPLUS_ACC_KEY "trumaheat:cpplus_acc" // Klimaautomatik des CP Plus (AUTO bei ACC = ON), eigene Klima-Kachel
 #define INETX_AC_KEY "trumaheat:inetx_ac"   // Truma Aventa am iNet X / mit eigener iNet-X-Schnittstelle
+#define CIBUS_AC_KEY "trumaheat:cibus_ac"   // Truma Aventa/Saphir direkt am CI-BUS (dometic_cibus.cpp)
 // Heizung an einem Satelliten: "trumaheat:sat/<Satellit>/<art>" (art = cpplus | inetx | inetbox | alde), siehe panelsat
 #define TRUMA_HEAT_SAT_PREFIX "trumaheat:sat/"
 

@@ -85,7 +85,7 @@ Pins und einem eigenen LIN-Modul.
 Die Werte erscheinen in der Geräteliste unter **„Dometic“** bzw. **„Thetford“** und lassen sich auf Kacheln legen.
 Die **Innentemperatur** meldet keiner dieser Kühlschränke über den CI-BUS (dafür einen Temperaturfühler nehmen).
 
-**Weitere Geräte am CI-BUS (nur lesen):** Am selben Anschluss liest das Panel auf Wunsch auch mit – einzeln
+**Weitere Geräte am CI-BUS:** Am selben Anschluss liest das Panel auf Wunsch auch mit – einzeln
 einschalten unter „Weitere Geräte am CI-BUS“, auch ganz ohne Kühlschrank (Gerät „Kein Kühlschrank (nur weitere Geräte)“):
 
 | Gerät | Anzeige (Geräteliste) |
@@ -93,11 +93,21 @@ einschalten unter „Weitere Geräte am CI-BUS“, auch ganz ohne Kühlschrank (
 | **Dometic-Wechselrichter** | an/aus, Netz OK, Bypass, Last %, Strom, Eingangsspannung (Skalierung unsicher), Störung mit Grund (Unter-/Überspannung, Überlast, Übertemperatur …) |
 | **Dometic-Solarregler** | an/aus, Spannung, Strom, Leistung, Phase (Bulk/MPPT, Absorption, Float, Desulfatierung), reduziert, Sicherung/Fehler |
 | **Dometic-Ladegerät** | lädt, Silent, reduziert, Störung, Ladestrom |
-| **Dometic-Klimaanlage** | an/aus mit Betriebsart, Lüfter und Schlafmodus (Temperatur nur als Rohwert – die Unterlagen widersprechen sich) |
-| **Truma Aventa / Saphir** (Klima am CI-BUS) | unter **„Truma CI“**: an/aus mit Betriebsart und Lüfter, Raumtemperatur, Soll, Licht %, Störung |
+| **Dometic-Klimaanlage** | an/aus mit Betriebsart, Lüfter und Schlafmodus (Temperatur nur als Rohwert – die Unterlagen widersprechen sich). **Mitschnitte gesucht**, siehe unten |
+| **Truma Aventa / Saphir** (Klima am CI-BUS) | unter **„Truma CI“** und als Klima-Kachel **„Truma Klima (CI-BUS)“**: an/aus, Betriebsart (Lüften/Kühlen/Heizen/Auto), Lüfter, Raumtemperatur, Soll, Licht %, Störung – **bedienbar** mit „Schalten erlauben“ |
 
 Einstellungen und Schutzgrenzen von Wechselrichter und Ladegerät schickt das Panel **bewusst nicht** (umgeht
-Schutzfunktionen). Die Klimaanlagen lassen sich noch nicht bedienen. **Thetford läuft nur allein** am CI-BUS.
+Schutzfunktionen). Die Dometic-Klimaanlage bleibt nur Anzeige (Unterlagen widersprüchlich). **Thetford läuft nur
+allein** am CI-BUS.
+
+> **🎙️ Mitschnitte gesucht – Dometic-Klimaanlage am CI-BUS:** Bei der Dometic-Klimaanlage passen die bekannten
+> Unterlagen nicht zusammen (Solltemperatur und Lüfter), deshalb lässt sie sich noch nicht bedienen. Wer eine hat und
+> ein LIN-Modul anschließen kann: **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** →
+> Bus-Mitschnitt → **CI-BUS** (bis 0.2.65: **LIN** mit **19200 Baud**), RX-Pin des LIN-Moduls angeben, Aufnahme
+> starten und dann am Original-Bedienteil bzw. der Fernbedienung **nacheinander** ändern: an/aus, jede Betriebsart,
+> jede Lüfterstufe, Solltemperatur in 1-°C-Schritten (z. B. 18 → 22 → 26 °C), Schlafmodus, Licht. Dabei aufschreiben,
+> was wann geändert wurde (Uhrzeit oder Reihenfolge), und den Bericht im Discord oder als GitHub-Issue schicken.
+> Mithören geht auch, während das Panel den CI-BUS selbst abfragt; ein anderes Bedienteil darf dabei den Bus führen.
 
 **Gerät am Bus erkennen:** Der Knopf unter „Kühlschrank am CI-BUS“ (bzw. serieller Befehl `cibus suchen`) fragt per
 LIN-Diagnose, wer am Bus hängt, und zeigt Hersteller, Funktion und Variante – z. B. „Dometic · Kompressor-Kühlschrank
@@ -129,11 +139,13 @@ Truma / Alde (LIN)        LIN-Modul 1      TXD/RXD ─── TX-/RX-Pin (UART A,
   Freigabe-Pin (-1 = fest an). Die Schnittstelle muss eine **andere** sein als bei „Heizung per Kabel“ – das Panel
   prüft das. War Thetford früher unter „Heizung per Kabel“ eingerichtet, übernimmt das Panel die Einstellung beim
   ersten Start mit 0.2.66 automatisch; die Heizungs-Schnittstelle ist danach wieder frei.
-- **Schalten erlauben** (Dometic RC10 und RM/RML): Schalter unter „Kühlschrank am CI-BUS“, mit Rückfrage. Geht nur, wenn
+- **Schalten erlauben** (Dometic RC10, RM/RML und Truma-Klimaanlage): Schalter unter „Kühlschrank am CI-BUS“, mit
+  Rückfrage – eine Freigabe für alle schaltbaren Geräte am CI-BUS. Geht nur, wenn
   das Panel selbst Master ist. Das Panel sendet den Befehl wie das Original-Bedienteil (RC10: zweimal mit
   Übernahme-Merker, dann ohne; RM: zweimal, die Uhr des Kühlschranks wird dabei mit der Panel-Uhr gestellt) und prüft am
   gemeldeten Zustand, ob der Kühlschrank ihn übernommen hat – sonst bis zu dreimal, danach Hinweis
   „Kühlschrank hat den Befehl nicht übernommen“. Beim RM schaltet die Wahl einer Energie den Kühlschrank ein.
+  Die Truma-Klimaanlage bekommt Betriebsart, Soll, Lüfter und Licht ebenso zweimal und wird am Zustand geprüft.
 - **Fehlersuche:** serieller Befehl `cibus` (Einstellung, Stand, letzter Rohzustand) und auf der
   **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** → Bus-Mitschnitt → **CI-BUS** (RX-Pin des
   LIN-Moduls angeben): zeigt jede Kennung mit Prüfsumme und Bedeutung, auch LIN-Diagnose-Anfragen und -Antworten.

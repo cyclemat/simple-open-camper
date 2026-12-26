@@ -82,7 +82,7 @@ Alde). **Both run at the same time**: each on its own serial interface (UART) wi
 The values appear in the device list under **"Dometic"** or **"Thetford"** and can be placed on tiles. None of these
 fridges reports the **inside temperature** on the CI-BUS (use a temperature sensor for that).
 
-**Other devices on the CI-BUS (read only):** on the same port the panel can also listen to more devices – switch each
+**Other devices on the CI-BUS:** on the same port the panel can also listen to more devices – switch each
 on under "Other devices on the CI-BUS", even without a fridge (device "No fridge (other devices only)"):
 
 | Device | Display (device list) |
@@ -90,11 +90,21 @@ on under "Other devices on the CI-BUS", even without a fridge (device "No fridge
 | **Dometic inverter** | on/off, mains OK, bypass, load %, current, input voltage (scaling uncertain), fault with reason (under-/overvoltage, overload, overtemperature …) |
 | **Dometic solar controller** | on/off, voltage, current, power, phase (bulk/MPPT, absorption, float, desulfation), reduced, fuse/fault |
 | **Dometic charger** | charging, silent, reduced, fault, charge current |
-| **Dometic air conditioner** | on/off with mode, fan and sleep mode (temperature only as raw value – the sources contradict each other) |
-| **Truma Aventa / Saphir** (AC on the CI-BUS) | under **"Truma CI"**: on/off with mode and fan, room temperature, target, light %, fault |
+| **Dometic air conditioner** | on/off with mode, fan and sleep mode (temperature only as raw value – the sources contradict each other). **Captures wanted**, see below |
+| **Truma Aventa / Saphir** (AC on the CI-BUS) | under **"Truma CI"** and as the climate tile **"Truma Klima (CI-BUS)"**: on/off, mode (ventilate/cool/heat/auto), fan, room temperature, target, light %, fault – **controllable** with "Allow switching" |
 
 The panel **deliberately does not send** settings and protection limits to the inverter and charger (that would bypass
-protective functions). The air conditioners cannot be controlled yet. **Thetford only runs on its own** on the CI-BUS.
+protective functions). The Dometic air conditioner stays display only (contradicting sources). **Thetford only runs on
+its own** on the CI-BUS.
+
+> **🎙️ Captures wanted – Dometic air conditioner on the CI-BUS:** for the Dometic air conditioner the known sources do
+> not fit together (target temperature and fan), so it cannot be controlled yet. If you have one and can connect a LIN
+> module: **[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** → bus capture → **CI-BUS**
+> (up to 0.2.65: **LIN** at **19200 baud**), enter the RX pin of the LIN module, start the capture and then change
+> **one after another** on the original control panel or remote: on/off, every mode, every fan level, target
+> temperature in 1 °C steps (e.g. 18 → 22 → 26 °C), sleep mode, light. Write down what you changed when (time or
+> order) and send the report on Discord or as a GitHub issue. Listening also works while the panel polls the CI-BUS
+> itself; another control panel may run the bus meanwhile.
 
 **Detect device on the bus:** the button under "Fridge on the CI-BUS" (or the serial command `cibus scan`) asks via LIN
 diagnostics who is on the bus and shows supplier, function and variant – e.g. "Dometic · Compressor fridge
@@ -126,11 +136,13 @@ Truma / Alde (LIN)        LIN module 1     TXD/RXD ─── TX/RX pin (UART A, 
   (-1 = always on). The interface must be a **different** one than for "Wired heater" – the panel checks this. If
   Thetford used to be set up under "Wired heater", the panel takes over the setting automatically on the first start
   with 0.2.66; the heater interface is free again afterwards.
-- **Allow switching** (Dometic RC10 and RM/RML): switch under "Fridge on the CI-BUS", with a confirmation. Only works
+- **Allow switching** (Dometic RC10, RM/RML and Truma air conditioner): switch under "Fridge on the CI-BUS", with a
+  confirmation – one permission for all switchable devices on the CI-BUS. Only works
   when the panel itself is master. The panel sends the command like the original control panel (RC10: twice with the
   apply flag, then without; RM: twice, setting the fridge clock to the panel clock) and checks the reported state to
   see whether the fridge took it – otherwise up to three times, then the note "The fridge did not accept the command".
-  On the RM, choosing an energy source switches the fridge on.
+  On the RM, choosing an energy source switches the fridge on. The Truma air conditioner gets mode, target, fan and
+  light the same way (twice, then checked against its state).
 - **Troubleshooting:** serial command `cibus` (setting, state, last raw status) and on the
   **[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** → bus capture → **CI-BUS** (enter the
   RX pin of the LIN module): shows every identifier with checksum and meaning, including LIN diagnostic requests and

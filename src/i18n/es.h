@@ -3814,4 +3814,8 @@
 {"Kompressor-Kühlschrank (RC10/RCL10.4)", "Nevera de compresor (RC10/RCL10.4)"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
 {"Dachlüfter", "Ventilador de techo"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
 {"Solarladeregler", "Regulador de carga solar"},  // CI-BUS (cibus.cpp, dometic_cibus.cpp)
+{"Klimaanlage hat den Befehl nicht übernommen", "El aire acondicionado no aceptó la orden"},  // CI-BUS Truma-Klima (dometic_cibus.cpp)
+{"Keine Truma-Klimaanlage am CI-BUS eingerichtet", "No hay aire acondicionado Truma configurado en el CI-BUS"},  // CI-BUS Truma-Klima (dometic_cibus.cpp)
+{"Schalten ist nicht erlaubt (Gas/Heizung → CI-BUS)", "Conmutar no está permitido (Gas/Calefacción → CI-BUS)"},  // CI-BUS Truma-Klima (dometic_cibus.cpp)
+{"Zustand der Klimaanlage noch nicht gelesen", "Estado del aire acondicionado aún no leído"},  // CI-BUS Truma-Klima (dometic_cibus.cpp)
 // clang-format on

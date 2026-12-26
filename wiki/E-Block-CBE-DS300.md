@@ -51,6 +51,16 @@ Ausführlich, mit Schaltplan und Bildern: **[README von danderik88](https://gith
 | 9 | Grauwasser voll (REC 3/3) | 3V3 → 100 kΩ → ADS A2 → Pin 9 |
 | 11 | AGND – Sondenmasse (**nicht** Masse!) | **eigener Draht** zu ADS-GND |
 | 13 / 2 / 8 / 7 | Grau ⅓ / Frisch ⅓, ⅔, voll | optional, wie Pin 9 an weitere Eingänge |
+| 5 | D+ (Lichtmaschine läuft, 12 V) | optional: Teiler → ADS-Eingang, Art „Ein/Aus-Eingang“ |
+| 10 | 230 V vorhanden (Signal) | optional: Teiler → ADS-Eingang, Art „Ein/Aus-Eingang“ |
+| 12 | +12 V (B1, Starterbatterie) | optional: Teiler → ADS-Eingang, Art „Spannung“ |
+| 4 | Kühlschrank-Relais – schaltet mit **+12 V** (nicht gegen Masse) | noch nicht unterstützt |
+| 1 / 16 | unbekannt | frei lassen |
+
+Pin 4, 5, 10, 12 und 1/16 nach dem [WomoNET-Wiki](https://wiki.womonet.io/protocols/cbe_ds_series/) (Reverse
+Engineering, ungeprüft). Dort heißt der Stecker auf der Platine **J9**: TE **AMPMODU MOD II**, 16-polig, 2 × 8,
+Raster 2,54 mm – statt des 3D-Drucks passt ein MOD-II-Buchsengehäuse 2 × 8. Die 12-V-Signale (D+, 230 V, B1) nie direkt
+an den ADS1115 legen, immer über einen Teiler (z. B. 100 kΩ / 22 kΩ, Teilerfaktor ≈ 5,5).
 
 - **I²C** vom Panel (J13) zu PCF8574, ADS1115 und Eingangsseite des Relaismoduls (VCC = **3,3 V**).
 - **PCF8574 P0 → IN1** (12-V-Verbraucher), **P1 → IN2** (Pumpe). 5 V für die Relaisspulen an **JD-VCC**.
@@ -92,7 +102,8 @@ Landstrom.
 ## Quellen und Lizenz
 
 Belegung, Schaltung und Hinweise: [danderik88/cbe-ds300-esphome-panel](https://github.com/danderik88/cbe-ds300-esphome-panel),
-MIT-Lizenz, Copyright (c) danderik88. CBE ist eine Marke ihres Inhabers; SOC ist nicht mit CBE verbunden.
+MIT-Lizenz, Copyright (c) danderik88. Weitere Pins und Steckertyp: [WomoNET-Wiki „CBE DS Powerblock Series“](https://wiki.womonet.io/protocols/cbe_ds_series/)
+(nur als Wissen). CBE ist eine Marke ihres Inhabers; SOC ist nicht mit CBE verbunden.
 
 ---
 
