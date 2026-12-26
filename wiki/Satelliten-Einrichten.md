@@ -50,6 +50,15 @@ Satelliten öffnet sich auch jederzeit mit 3× schnell aus/an.
 Am Panel nimmt **Antippen** eines Satelliten in der Liste ihn auch wieder heraus (**Entfernen**), im Editor heißt das
 **Vergessen**.
 
+## 🩺 Fehlersuche per USB (ab 0.2.66, Beta)
+
+Die **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** funktioniert auch am Satelliten:
+Satellit per USB an den PC, Seite in Chrome oder Edge öffnen, **Verbinden**. Log, **Bericht** und die Befehle
+`info`, `tasks`, `boot`, `log`, `can`, `swift`, `fahrzeug`, `hymer`, `inetbox`, `ble`, `wlan`, `webpw`, `neustart`
+gehen wie am Panel (`hilfe` listet sie), soweit das Modul im Satelliten steckt. Der **Bus-Mitschnitt** (CAN, LIN,
+RS485, NMEA) läuft ebenfalls; bei LIN/RS485/NMEA den RX-Pin am Satelliten angeben. Ältere Satelliten kennen nur
+`swift` – dort meldet die Seite „Keine Antwort“.
+
 ---
 
 ← Zurück zu [Satelliten](Satelliten)

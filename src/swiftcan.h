@@ -60,7 +60,6 @@ uint32_t swiftcan_sat_version();
 // 9 Versorgung – 6–9 nur EC480); val wie sat_io_switch:
 // 0 aus, 1 an, 2 umschalten, >=SAT_VAL_BRI0 Helligkeit. false = nicht erlaubt/kein Zustand/CAN sendet nicht.
 bool swiftcan_sat_switch(uint8_t idx, uint8_t val);
-void swiftcan_sniff_cmd(const char *args);   // Satellit: "mitschnitt can|stop" fuer die Diagnose-Seite (@B-Format)
 #endif
 #else
 static inline void swiftcan_begin() {}

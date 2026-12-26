@@ -46,9 +46,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   **Tankheizung**, **Wasserpumpe** und **Versorgung** (aus nur nach Rückfrage) schaltbar, der **Batteriestrom** wird
   angezeigt. Am EC480 keine falschen Temperaturen mehr aus `083` (die Innentemperatur kommt dort nicht über den Bus).
   `swift schalte` kennt 1–9.
-- **Satellit: Bus-Mitschnitt der Diagnose-Seite** *(Beta)*: Die USB-Konsole des Satelliten versteht jetzt
-  `mitschnitt can` / `mitschnitt stop` im Format der Diagnose-Seite und `info` – vorher meldete die Seite am Satelliten
-  „Keine Antwort – Firmware zu alt“.
+- **Satellit: Diagnose-Befehle wie am Panel** *(Beta)*: Die USB-Konsole aller Satelliten (vorher nur mit Swift/Sterling
+  und dann nur `swift`) versteht jetzt `info`, `tasks`, `boot`, `log [an|aus|zeigen]`, `can [mit|stop]`, `swift`,
+  `fahrzeug`, `hymer`, `inetbox`, `ble`, `renogy scan`, `wlan`, `webpw`, `neustart`, `hilfe` – soweit das Modul im
+  Satelliten steckt – und den **Bus-Mitschnitt** der Diagnose-Seite (CAN, LIN, RS485, NMEA). Satelliten mit Display
+  reichen alles außer `lcd …` weiter. Vorher meldete die Diagnose-Seite am Satelliten „Keine Antwort – Firmware zu alt“.
 - **Wiki E-Block CBE DS-300:** weitere Pins des 16-poligen Steckers (D+, 230-V-Signal, Starterbatterie, Kühlschrank-Relais) und Steckertyp (AMPMODU MOD II); eigenes Anschlussbild (Relais, ADS1115, Stecker 17/J9), Links zum Original-Schaltplan bei WomoNET.
 - **Truma Combi direkt (ab 2018):** Das Log nennt einmal die von der Combi gemeldete Brenner- und Heizstab-Leistung und
   warnt, wenn das nicht zur Einstellung „Combi E“ passt.

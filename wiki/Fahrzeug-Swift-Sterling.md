@@ -107,7 +107,7 @@ EC480-Bedienteil selbst, sie kommt nicht über den Bus.
   und zeigt sofort, ob gesendet wurde.
 - **Diagnose-Seite am Satelliten** (ab 0.2.66): Der Bus-Mitschnitt der
   [Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/) geht jetzt auch am Satelliten (Art **CAN**,
-  Bitrate leer oder 125). Ältere Satelliten kennen nur `swift` – dort meldet die Seite „Keine Antwort“.
+  Bitrate leer oder 125), ebenso alle anderen Diagnose-Befehle (siehe [Satelliten einrichten](Satelliten-Einrichten)). Ältere Satelliten kennen nur `swift` – dort meldet die Seite „Keine Antwort“.
 - Schalten reagiert nicht: Der Befehl wird nur gesendet, wenn „Lichter schalten“ erlaubt ist – **am Satelliten in
   dessen Weboberfläche**, nicht am Panel – und (nur EC6xx) `033` und `05B` in den letzten 30 Sekunden kamen. `swift`
   zeigt den Grund und, ob S.O.C. die Anlage als EC480 oder EC6xx erkannt hat; ab 0.2.64 steht der Grund auch im

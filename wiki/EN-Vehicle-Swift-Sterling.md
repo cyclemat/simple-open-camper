@@ -107,7 +107,7 @@ temperature is measured by the EC480 control panel itself and does not come over
   and shows right away whether it was sent.
 - **Diagnostics page on a satellite** (from 0.2.66): the bus capture of the
   [diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/) now also works on a satellite (type
-  **CAN**, bit rate empty or 125). Older satellites only know `swift` – there the page reports “No response”.
+  **CAN**, bit rate empty or 125), as do all other diagnostic commands (see [Satellite setup](EN-Satellite-Setup)). Older satellites only know `swift` – there the page reports “No response”.
 - Switching does nothing: the command is only sent if “switch lights” is allowed – **on the satellite, in its web
   interface**, not on the panel – and (EC6xx only) `033` and `05B` arrived within the last 30 seconds. `swift` shows
   the reason and whether S.O.C. detected an EC480 or an EC6xx; from 0.2.64 the reason is also in the satellite's

@@ -122,7 +122,6 @@ uint8_t s_sn_cnt = 0;
 uint32_t s_sn_t0 = 0, s_sn_end = 0, s_sn_out = 0;
 volatile uint32_t s_sn_lost = 0;
 bool s_sn_all = false;
-bool s_sn_bus = false;      // Ausgabe im Format der Diagnose-Seite ("@B …", Befehl "mitschnitt can" am Satelliten)
 char s_last_tx[128] = "";   // letzter Schaltversuch (Ergebnis), fuer "swift"
 uint32_t s_last_tx_ms = 0;
 
@@ -514,15 +513,6 @@ static void sn_stop(const char *why) {
   s_sn_sub = 0;
   vTaskDelay(pdMS_TO_TICKS(20));
   vQueueDelete(q);
-  if (s_sn_bus) {
-    if (s_sn_lost) SW_OUT("@B D %lu\n", (unsigned long)s_sn_lost);
-    SW_OUT("@B X\n");
-    free(s_sn_last);
-    s_sn_last = nullptr;
-    s_sn_cnt = 0;
-    s_sn_bus = false;
-    return;
-  }
   SW_OUT("Swift-Mitschnitt %s: %lu Zeilen, %lu verloren. Kennungen auf dem Bus (Anzahl):\n", why,
          (unsigned long)s_sn_out, (unsigned long)s_sn_lost);
   for (uint8_t i = 0; i < s_sn_cnt; i++)
@@ -534,13 +524,9 @@ static void sn_stop(const char *why) {
   s_sn_cnt = 0;
 }
 
-static void sn_start(int sec, bool all, bool bus = false) {
+static void sn_start(int sec, bool all) {
   sn_stop("abgebrochen");
   if (!s_cfg.on) {
-    if (bus) {
-      SW_OUT("@B E Swift/Sterling-CAN ist aus – erst in der Weboberfläche des Satelliten einschalten\n");
-      return;
-    }
     SW_OUT("Swift/Sterling-CAN ist aus – erst in der Weboberflaeche einschalten (setzt den Bus auf 125 kbit/s).\n");
     return;
   }
@@ -549,22 +535,17 @@ static void sn_start(int sec, bool all, bool bus = false) {
   if (!q) {
     free(s_sn_last);
     s_sn_last = nullptr;
-    SW_OUT(bus ? "@B E Kein Speicher für den Mitschnitt\n" : "Swift-Mitschnitt: zu wenig Speicher\n");
+    SW_OUT("Swift-Mitschnitt: zu wenig Speicher\n");
     return;
   }
   s_sn_cnt = 0;
   s_sn_out = 0;
   s_sn_lost = 0;
   s_sn_all = all;
-  s_sn_bus = bus;
   s_sn_t0 = millis();
   s_sn_end = s_sn_t0 + (uint32_t)sec * 1000;
   s_snq = q;
   s_sn_sub = can_subscribe(0, 0, sn_frame, "Swift-Mitschnitt");   // alle Kennungen (auch 29 Bit)
-  if (bus) {   // Sargent/Swift-Bus: immer 125 kbit/s
-    SW_OUT("@B S can 125000 Satellit (Swift/Sterling-CAN)\n");
-    return;
-  }
   SW_OUT("Swift-Mitschnitt %d s: %s. Jetzt am Bedienteil schalten bzw. am Panel/Satelliten. Ende: swift stop\n", sec,
          all ? "jede Nachricht" : "00A/00B (Befehle) jedes Mal, alles andere nur bei Aenderung");
   SW_OUT("  Zeit s   Kennung  Laenge  Daten (hex)               Bedeutung\n");
@@ -589,16 +570,6 @@ void swiftcan_loop() {
       memcpy(e->d, f.data, 8);
       if (e->n < 65535) e->n++;
     }
-    if (s_sn_bus) {   // wie bus_sniff: nur neuer Inhalt je Kennung
-      if (!changed && !first) continue;
-      char line[64];
-      int p = snprintf(line, sizeof line, "@B F %lu %c%0*lX %u ", (unsigned long)(f.ms - s_sn_t0), f.ext ? 'x' : 's',
-                       f.ext ? 8 : 3, (unsigned long)f.id, (unsigned)f.len);
-      for (int i = 0; i < f.len && i < 8 && p < (int)sizeof(line) - 3; i++) p += snprintf(line + p, sizeof line - p, "%02X", f.data[i]);
-      SW_OUT("%s\n", line);
-      s_sn_out++;
-      continue;
-    }
     if (!s_sn_all && !changed && !((f.id == 0x00B || f.id == 0x00A) && !f.ext)) continue;
     char hex[3 * 8 + 1] = "";
     for (int i = 0; i < f.len && i < 8; i++) snprintf(hex + i * 3, 4, "%02X ", f.data[i]);
@@ -608,35 +579,6 @@ void swiftcan_loop() {
   }
   if (s_snq && (int32_t)(millis() - s_sn_end) >= 0) sn_stop("fertig");
 }
-
-#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
-// Satellit: "mitschnitt can [kbit]" / "mitschnitt stop" / "mitschnitt" fuer die Diagnose-Seite (Ausgabe "@B …",
-// nur Aenderungen je Kennung, hoechstens 1 h). Der Bus bleibt wie eingestellt (125 kbit/s, Satellit bestaetigt Rahmen).
-void swiftcan_sniff_cmd(const char *a) {
-  while (*a == ' ') a++;
-  if (!*a) {
-    if (s_snq && s_sn_bus) SW_OUT("Mitschnitt can 125000 über Satellit: %u Kennungen, %lu Zeilen, %lu ausgelassen\n", s_sn_cnt,
-                                  (unsigned long)s_sn_out, (unsigned long)s_sn_lost);
-    else SW_OUT("Mitschnitt aus. Am Satelliten: mitschnitt can | stop\n");
-    return;
-  }
-  if (!strncmp(a, "stop", 4) || !strncmp(a, "aus", 3)) {
-    if (s_snq) sn_stop("beendet");
-    else SW_OUT("@B X\n");
-    return;
-  }
-  if (strncmp(a, "can", 3) || !strncmp(a, "canfd", 5)) {
-    SW_OUT("@B E Am Satelliten geht nur der CAN-Mitschnitt (Swift/Sterling)\n");
-    return;
-  }
-  int kb = atoi(a + 3);
-  if (kb && kb != 125) {
-    SW_OUT("@B E Der Swift/Sterling-CAN läuft fest mit 125 kbit/s – ohne Angabe oder mit 125 starten\n");
-    return;
-  }
-  sn_start(3600, false, true);
-}
-#endif
 
 // Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-9>"
 void swiftcan_cmd(const char *a) {

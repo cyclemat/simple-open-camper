@@ -13,7 +13,9 @@
 #include "app_config.h"
 #include "can.h"
 #include "canfd.h"
+#if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
 #include "panel_pins.h"
+#endif
 
 namespace {
 
@@ -220,10 +222,14 @@ void uart_task(void *) {
 // RX-Pin pruefen: am Board nutzbar oder von einem Modul (mithoeren erlaubt); Board-Pins (Konsole, Display …) nie
 std::string pin_err(int rx) {
   if (rx < 0 || !GPIO_IS_VALID_GPIO(rx)) return "Ungültiger RX-Pin";
+#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
+  return "";   // Satellit: Pins frei waehlbar (nur RX, es wird nie gesendet)
+#else
   if (panel_pin_info(rx)) return "";
   std::string o = panel_pin_owner(rx);
   if (!o.empty() && o.find("Board") == std::string::npos && o.find("Konsole") == std::string::npos) return "";
   return "GPIO " + std::to_string(rx) + " ist an diesem Board nicht frei" + (o.empty() ? "" : " (" + o + ")");
+#endif
 }
 
 std::string uart_start(Mode m, int rx, uint32_t baud, bool even) {
@@ -252,10 +258,12 @@ std::string uart_start(Mode m, int rx, uint32_t baud, bool even) {
   s_uart = u;
   s_rx = rx;
   s_port = "UART" + std::to_string(u) + " RX " + std::to_string(rx) + (even ? " 8E1" : " 8N1");
+#if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
   {
     std::string o = panel_pin_owner(rx);
     if (!o.empty()) s_port += " (mithören an: " + o + ")";
   }
+#endif
   s_stop = false;
   s_fl = 0;
   s_mode = m;

@@ -2795,6 +2795,7 @@ static void lcd_testbild() {
   s_lcd.setCursor(30 + kw, 112);
   s_lcd.print("Bernstein");
 }
+bool sat_diag_cmd(const char *line) __attribute__((weak));   // sat_diag.cpp (nicht im Victron-Display)
 static void lcd_serial() {
   static char line[64];
   static uint8_t n = 0;
@@ -2806,7 +2807,10 @@ static void lcd_serial() {
     }
     line[n] = 0;
     n = 0;
-    if (strncmp(line, "lcd ", 4)) continue;
+    if (strncmp(line, "lcd ", 4)) {
+      if (sat_diag_cmd) sat_diag_cmd(line);   // info, tasks, mitschnitt … wie ohne Display
+      continue;
+    }
     const char *a = line + 4;
     if (!strncmp(a, "spi ", 4)) {   // SPI-Takt in MHz (z. B. 10, 20, 27, 40)
       int mhz = constrain(atoi(a + 4), 1, 80);

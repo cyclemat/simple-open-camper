@@ -22,11 +22,7 @@
 #pragma once
 
 #ifndef WITH_BUS_SNIFF
-#if !(defined(PANEL_SATELLITE) && PANEL_SATELLITE)
-#define WITH_BUS_SNIFF 1
-#else
-#define WITH_BUS_SNIFF 0
-#endif
+#define WITH_BUS_SNIFF 1   // Panels und Satelliten (seit 0.2.66; Satellit: src/sat/sat_diag.cpp)
 #endif
 
 #if WITH_BUS_SNIFF

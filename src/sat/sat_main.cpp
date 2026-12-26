@@ -34,6 +34,7 @@
 #include "../can.h"
 #include "../vehcan.h"
 #include "../swiftcan.h"
+#include "sat_diag.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
 static const uint32_t AP_OFF_MS = 120000;     // so lange verbunden und niemand im Einrichtungs-WLAN: abschalten
@@ -164,31 +165,6 @@ static void wifi_loop() {
   }
 }
 
-#if WITH_SWIFTCAN && !SAT_DISPLAY
-// Serielle Befehle ueber USB (Diagnose nur auf Anfrage; Satelliten mit Display nutzen die Konsole fuer "lcd ...")
-static void sat_serial() {
-  static char line[64];
-  static uint8_t n = 0;
-  while (Serial.available()) {
-    char c = Serial.read();
-    if (c != '\n' && c != '\r') {
-      if (n < sizeof(line) - 1) line[n++] = c;
-      continue;
-    }
-    line[n] = 0;
-    n = 0;
-    if (!line[0]) continue;
-    for (char *q = line; *q; q++) *q = (char)tolower((unsigned char)*q);
-    if (!strncmp(line, "swift", 5) && (line[5] == 0 || line[5] == ' ')) swiftcan_cmd(line + 5);
-    // Diagnose-Seite: Bus-Mitschnitt (nur CAN) und Kennzeile; boot/tasks/fs gibt es am Satelliten nicht
-    else if (!strncmp(line, "mitschnitt", 10) && (line[10] == 0 || line[10] == ' ')) swiftcan_sniff_cmd(line + 10);
-    else if (!strcmp(line, "info")) {
-      Serial.printf("Simple Open Camper Satellit %s\n", SAT_FW_VERSION);
-      swiftcan_cmd("");
-    } else Serial.printf("Befehle: info | swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9> | mitschnitt can | mitschnitt stop\n");
-  }
-}
-#endif
 
 void setup() {
   Serial.begin(115200);
@@ -266,9 +242,7 @@ void loop() {
   sat_oled_loop();
 #if WITH_SWIFTCAN
   swiftcan_loop();      // Mitschnitt "swift mit" auf die USB-Konsole (nur waehrend er laeuft)
-#if !SAT_DISPLAY
-  sat_serial();
 #endif
-#endif
+  sat_diag_loop();      // Diagnose-Befehle ueber USB (wie die Panels) und Bus-Mitschnitt der Diagnose-Seite
   delay(2);
 }
