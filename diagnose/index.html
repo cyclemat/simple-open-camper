@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Open Camper – Diagnose</title>
+<!-- Diagnose per USB direkt aus Chrome/Edge (Web Serial). Kein Server, nichts verlaesst den Rechner. -->
+<style>
+:root{--bg:#E3E6EA;--bg2:#F5F6F8;--card:#FFFFFF;--tx:#161A20;--tx2:#58626E;--line:#D0D5DB;--in:#F5F6F8;
+  --ac:#F3A43B;--acd:#DD7B1F;--ink:#1E1206;--bl:#3C8DFF;--err:#E5483A;--ok:#2FA866;--warn:#C77A12;--logbg:#F5F6F8}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1013;--bg2:#16191E;--card:#1D2127;--tx:#E6EAEE;--tx2:#9AA4AF;--line:#2B3138;
+  --in:#16191E;--err:#FF6A5C;--ok:#5BD38A;--warn:#F3A43B;--logbg:#121519}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--bl)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 14px 48px}
+header{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin:0 0 14px}
+header .t{flex:1;min-width:240px}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--tx2);margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.card h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.hint{color:var(--tx2);font-size:13px;margin:6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill,.btn{border:1px solid var(--line);background:var(--in);color:var(--tx);font:inherit;font-weight:600;font-size:14px;
+  padding:9px 15px;border-radius:999px;cursor:pointer;min-height:40px}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--ink)}
+.btn.r,.pill.r{color:var(--err)}
+.btn:disabled,.pill:disabled{opacity:.45;cursor:default}
+.btn:not(:disabled):hover,.pill:not(:disabled):hover{filter:brightness(1.07)}
+.pill.act{background:var(--bl);border-color:var(--bl);color:#fff}
+input[type=text],select{background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:10px;font:inherit;padding:8px 10px;min-height:40px}
+input[type=text]{flex:1;min-width:160px}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--tx2);user-select:none}
+.sw input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:.15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked{background:var(--ac)}
+.sw input:checked::after{left:19px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--tx2);display:inline-block}
+.dot.on{background:var(--ok)}
+#st{font-size:14px;color:var(--tx2)}
+#log{background:var(--logbg);border:1px solid var(--line);border-radius:12px;height:46vh;min-height:260px;overflow:auto;
+  font:12.5px/1.4 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;padding:8px 10px;white-space:pre-wrap;word-break:break-all;margin-top:10px}
+#log .e{color:var(--err)}
+#log .w{color:var(--warn)}
+#log .s{color:var(--bl)}
+#log .x{color:var(--err);font-weight:700;background:color-mix(in srgb,var(--err) 12%,transparent)}
+#log .c{color:var(--tx2)}
+#crash{display:none;border-color:var(--err)}
+#crash h2{color:var(--err)}
+#crash pre,#rep{font:12px/1.4 ui-monospace,Consolas,Menlo,monospace;background:var(--logbg);border:1px solid var(--line);border-radius:10px;
+  padding:8px;max-height:220px;overflow:auto;white-space:pre-wrap;margin:8px 0 0}
+#rep{width:100%;height:260px;color:var(--tx);display:none;resize:vertical}
+#shotbox{display:none;margin-top:10px}
+#shotbox canvas{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+progress{width:220px;height:10px;accent-color:var(--ac)}
+#unsup{display:none;border-color:var(--err)}
+.cmds{display:flex;gap:8px;flex-wrap:wrap}
+.cmds .pill{font-weight:600}
+.cmds .pill small{display:block;font-weight:400;font-size:11px;color:var(--tx2)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--tx);max-width:420px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media (max-width:560px){#log{height:52vh}.pill,.btn{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t">
+      <h1 data-t="title">Simple Open Camper – Diagnose</h1>
+      <p class="sub" data-t="sub">Panel oder Satellit per USB anschließen und Log, Befehle, Bericht und Bildschirmfoto direkt im Browser nutzen
+        (Chrome oder Edge am PC/Mac). Nichts wird hochgeladen – alles bleibt auf deinem Rechner.</p>
+      <p class="sub" style="margin-top:4px"><a href="../flasher/" data-t="lflash">Flasher</a> ·
+        <a href="https://github.com/cyclemat/simple-open-camper/wiki" data-t="lwiki">Wiki</a> ·
+        <a href="https://github.com/cyclemat/simple-open-camper/issues" data-t="liss">Fehler melden (GitHub)</a></p>
+    </div>
+    <div class="row" id="langs"><button class="pill" data-lang="de">Deutsch</button><button class="pill" data-lang="en">English</button><button class="pill" data-lang="es">Español</button><button class="pill" data-lang="fr">Français</button></div>
+  </header>
+
+  <div class="card" id="unsup"><h2 data-t="unsup_h">Dieser Browser kann nicht per USB verbinden</h2>
+    <p class="hint" data-t="unsup">Bitte Google Chrome oder Microsoft Edge am PC oder Mac nehmen (Safari und Firefox können kein Web Serial).
+      Die Seite muss über https oder http://localhost geöffnet sein.</p></div>
+
+  <div class="card">
+    <h2><span class="dot" id="dot"></span><span data-t="con_h">Verbinden</span></h2>
+    <div class="row">
+      <button class="btn p" id="bcon" data-t="con">Verbinden</button>
+      <button class="btn" id="bdis" data-t="dis" disabled>Trennen</button>
+      <select id="baud" title="Baud"><option>115200</option><option>921600</option><option>460800</option><option>57600</option><option>9600</option></select>
+      <span id="st" data-t="st_off">Nicht verbunden</span>
+    </div>
+    <p class="hint" data-t="con_hint">Gerät per USB anschließen, „Verbinden“ drücken und den Anschluss wählen (meist „USB-SERIAL CH340“, „CP210x“
+      oder „USB JTAG/serial debug unit“). Ist der Anschluss belegt, zuerst den Monitor in VS Code bzw. PlatformIO schließen.</p>
+  </div>
+
+  <div class="card" id="crash">
+    <h2 id="crashh">Absturz erkannt</h2>
+    <p class="hint" data-t="crash_hint">Das Gerät ist abgestürzt bzw. neu gestartet. Bitte „Bericht erstellen“ drücken und den Bericht mit
+      einer kurzen Beschreibung (was hast du gerade gemacht?) im Issue anhängen.</p>
+    <pre id="crashtxt"></pre>
+    <div class="row" style="margin-top:8px"><button class="btn p" id="bcrep" data-t="rep_b">Bericht erstellen</button>
+      <button class="btn" id="bcok" data-t="crash_ok">Ausblenden</button></div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="cmd_h">Befehle</h2>
+    <div class="cmds" id="cmds"></div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="cin" data-tp="cin" placeholder="Befehl eingeben, z. B. help" autocomplete="off" spellcheck="false" disabled>
+      <button class="btn" id="bsend" data-t="send" disabled>Senden</button>
+    </div>
+    <p class="hint" data-t="cmd_hint">„help“ zeigt alle Befehle, die die Firmware auf diesem Gerät kennt. Pfeil hoch/runter holt frühere Befehle.</p>
+  </div>
+
+  <div class="card">
+    <h2 data-t="log_h">Log</h2>
+    <div class="row">
+      <input type="text" id="flt" data-tp="flt" placeholder="Filtern (Text oder /regex/)" autocomplete="off" spellcheck="false">
+      <label class="sw"><input type="checkbox" id="onlyerr"><span data-t="onlyerr">Nur Fehler/Warnungen</span></label>
+      <label class="sw"><input type="checkbox" id="autos" checked><span data-t="autos">Mitlaufen</span></label>
+      <label class="sw"><input type="checkbox" id="tstamp" checked><span data-t="tstamp">Uhrzeit</span></label>
+    </div>
+    <div id="log"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="bsave" data-t="save">Log speichern</button>
+      <button class="btn" id="bclear" data-t="clear">Leeren</button>
+      <span class="hint" id="lcnt" style="margin:0"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="rep_h">Bericht für ein Issue</h2>
+    <p class="hint" style="margin-top:0" data-t="rep_hint">Fragt nacheinander „info“, „boot“ und „tasks“ ab und hängt die letzten Log-Zeilen und erkannte
+      Abstürze an. MAC-Adressen, WLAN-Namen, IP-Adressen und Gerätenamen im Netz werden unkenntlich gemacht – bitte trotzdem kurz durchlesen,
+      bevor du ihn veröffentlichst.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn p" id="brep" data-t="rep_b" disabled>Bericht erstellen</button>
+      <label class="sw"><input type="checkbox" id="anon" checked><span data-t="anon">Private Angaben entfernen</span></label>
+      <button class="btn" id="brcopy" data-t="copy" disabled>Kopieren</button>
+      <button class="btn" id="brsave" data-t="rsave" disabled>Als Datei speichern</button>
+      <span class="hint" id="repst" style="margin:0"></span>
+    </div>
+    <textarea id="rep" readonly spellcheck="false"></textarea>
+  </div>
+
+  <div class="card">
+    <h2 data-t="shot_h">Bildschirmfoto</h2>
+    <p class="hint" style="margin-top:0" data-t="shot_hint">Holt das Bild, das die Oberfläche gerade zeichnet (Panels mit Display, Firmware ab 0.2.30).
+      Das dauert je nach Bild 5–40 Sekunden.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn p" id="bshot" data-t="shot_b" disabled>Bildschirmfoto holen</button>
+      <progress id="shotp" max="100" value="0" style="display:none"></progress>
+      <span class="hint" id="shotst" style="margin:0"></span>
+    </div>
+    <div id="shotbox"><canvas id="shotc"></canvas>
+      <div class="row" style="margin-top:8px"><button class="btn" id="bshsave" data-t="shot_save">Als PNG speichern</button></div></div>
+  </div>
+</div>
+
+<dialog id="dlg"><p id="dlgt" style="margin:0 0 14px"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="dlgno" data-t="no">Abbrechen</button>
+    <button class="btn p" id="dlgyes" data-t="yes">Ja</button></div></dialog>
+
+<script>
+'use strict';
+const PAGE_VER = '1.0';
+const $ = s => document.querySelector(s);
+
+// ---------------------------------------------------------------- Texte (Deutsch zuerst, Englisch)
+const EN = {
+  title: 'Simple Open Camper – Diagnostics',
+  sub: 'Connect a panel or satellite via USB and use the log, commands, report and screenshot right in the browser (Chrome or Edge on PC/Mac). Nothing is uploaded – everything stays on your computer.',
+  lflash: 'Flasher', lwiki: 'Wiki', liss: 'Report a bug (GitHub)',
+  unsup_h: 'This browser cannot connect via USB',
+  unsup: 'Please use Google Chrome or Microsoft Edge on a PC or Mac (Safari and Firefox have no Web Serial). The page must be opened via https or http://localhost.',
+  con_h: 'Connect', con: 'Connect', dis: 'Disconnect', st_off: 'Not connected', st_on: 'Connected', st_lost: 'Connection lost',
+  con_hint: 'Plug the device in via USB, press “Connect” and choose the port (usually “USB-SERIAL CH340”, “CP210x” or “USB JTAG/serial debug unit”). If the port is busy, close the monitor in VS Code / PlatformIO first.',
+  busy: 'Port is busy – is it open in another program (VS Code monitor, flasher tab)?',
+  crash_h: 'Crash detected', reboot_h: 'Restart detected',
+  crash_hint: 'The device crashed or restarted. Please press “Create report” and attach the report to the issue with a short description (what were you doing?).',
+  crash_ok: 'Hide', reboot_seen: 'Restart detected',
+  cmd_h: 'Commands', send: 'Send', cin: 'Type a command, e.g. help',
+  cmd_hint: '“help” lists all commands the firmware knows on this device. Arrow up/down recalls earlier commands.',
+  log_h: 'Log', flt: 'Filter (text or /regex/)', onlyerr: 'Errors/warnings only', autos: 'Follow', tstamp: 'Time',
+  save: 'Save log', clear: 'Clear', lines: '{} lines',
+  rep_h: 'Report for an issue',
+  rep_hint: 'Asks for “info”, “boot” and “tasks” one after the other and adds the last log lines and detected crashes. MAC addresses, Wi-Fi names, IP addresses and network host names are masked – please read it anyway before you publish it.',
+  rep_b: 'Create report', anon: 'Remove private data', copy: 'Copy', rsave: 'Save as file',
+  rep_run: 'Asking: {} …', rep_done: 'Report ready', copied: 'Copied',
+  shot_h: 'Screenshot', shot_b: 'Get screenshot',
+  shot_hint: 'Fetches the image the user interface is drawing right now (panels with a display, firmware 0.2.30 or newer). Takes 5–40 seconds depending on the image.',
+  shot_save: 'Save as PNG', shot_wait: 'Waiting for the panel …', shot_rx: 'Receiving {} × {} …', shot_ok: 'Done in {} s',
+  shot_noans: 'No answer from the panel (firmware 0.2.30 or newer? does it have a display?).',
+  shot_bad: 'Data garbled (a log line probably got in between) – please try again. Update the firmware if it keeps happening.',
+  shot_to: 'Aborted – no more data from the panel.',
+  yes: 'Yes', no: 'Cancel', reboot_q: 'Really restart the device?',
+  c_info: 'State, memory, network', c_boot: 'Start steps & memory', c_tasks: 'Tasks & stack reserve', c_ble: 'Bluetooth',
+  c_rs485: 'Cable ports', c_sockets: 'Network sockets', c_logon: 'Debug log on', c_logoff: 'Debug log off', c_help: 'All commands',
+  c_reboot: 'Restart',
+};
+const ES = {
+  title: 'Simple Open Camper – Diagnóstico',
+  sub: 'Conecta un panel o satélite por USB y usa el registro, los comandos, el informe y la captura de pantalla directamente en el navegador (Chrome o Edge en PC/Mac). No se sube nada: todo se queda en tu ordenador.',
+  lflash: 'Flasher', lwiki: 'Wiki', liss: 'Informar de un fallo (GitHub)',
+  unsup_h: 'Este navegador no puede conectarse por USB',
+  unsup: 'Usa Google Chrome o Microsoft Edge en PC o Mac (Safari y Firefox no tienen Web Serial). La página debe abrirse por https o http://localhost.',
+  con_h: 'Conectar', con: 'Conectar', dis: 'Desconectar', st_off: 'No conectado', st_on: 'Conectado', st_lost: 'Conexión perdida',
+  con_hint: 'Conecta el dispositivo por USB, pulsa «Conectar» y elige el puerto (normalmente «USB-SERIAL CH340», «CP210x» o «USB JTAG/serial debug unit»). Si el puerto está ocupado, cierra antes el monitor de VS Code / PlatformIO.',
+  busy: 'El puerto está ocupado: ¿está abierto en otro programa (monitor de VS Code, pestaña del flasher)?',
+  crash_h: 'Fallo detectado', reboot_h: 'Reinicio detectado',
+  crash_hint: 'El dispositivo ha fallado o se ha reiniciado. Pulsa «Crear informe» y adjunta el informe a la incidencia con una breve descripción (¿qué estabas haciendo?).',
+  crash_ok: 'Ocultar', reboot_seen: 'Reinicio detectado',
+  cmd_h: 'Comandos', send: 'Enviar', cin: 'Escribe un comando, p. ej. help',
+  cmd_hint: '«help» muestra todos los comandos que conoce el firmware de este dispositivo. Flecha arriba/abajo recupera comandos anteriores.',
+  log_h: 'Registro', flt: 'Filtrar (texto o /regex/)', onlyerr: 'Solo errores/avisos', autos: 'Seguir', tstamp: 'Hora',
+  save: 'Guardar registro', clear: 'Vaciar', lines: '{} líneas',
+  rep_h: 'Informe para una incidencia',
+  rep_hint: 'Consulta «info», «boot» y «tasks» uno tras otro y añade las últimas líneas del registro y los fallos detectados. Las direcciones MAC, los nombres de wifi, las direcciones IP y los nombres de equipo en la red se ocultan; léelo de todos modos antes de publicarlo.',
+  rep_b: 'Crear informe', anon: 'Quitar datos privados', copy: 'Copiar', rsave: 'Guardar como archivo',
+  rep_run: 'Consultando: {} …', rep_done: 'Informe listo', copied: 'Copiado',
+  shot_h: 'Captura de pantalla', shot_b: 'Obtener captura',
+  shot_hint: 'Obtiene la imagen que la interfaz está dibujando ahora (paneles con pantalla, firmware 0.2.30 o posterior). Tarda entre 5 y 40 segundos según la imagen.',
+  shot_save: 'Guardar como PNG', shot_wait: 'Esperando al panel …', shot_rx: 'Recibiendo {} × {} …', shot_ok: 'Listo en {} s',
+  shot_noans: 'El panel no responde (¿firmware 0.2.30 o posterior? ¿tiene pantalla?).',
+  shot_bad: 'Datos alterados (probablemente se coló una línea del registro); inténtalo de nuevo. Si se repite, actualiza el firmware.',
+  shot_to: 'Cancelado: el panel ya no envía datos.',
+  yes: 'Sí', no: 'Cancelar', reboot_q: '¿Reiniciar el dispositivo de verdad?',
+  c_info: 'Estado, memoria, red', c_boot: 'Pasos de arranque y memoria', c_tasks: 'Tareas y reserva de pila', c_ble: 'Bluetooth',
+  c_rs485: 'Puertos por cable', c_sockets: 'Sockets de red', c_logon: 'Registro de depuración on', c_logoff: 'Registro de depuración off',
+  c_help: 'Todos los comandos', c_reboot: 'Reiniciar',
+};
+const FR = {
+  title: 'Simple Open Camper – Diagnostic',
+  sub: 'Branche un panneau ou un satellite en USB et utilise le journal, les commandes, le rapport et la capture d’écran directement dans le navigateur (Chrome ou Edge sur PC/Mac). Rien n’est envoyé : tout reste sur ton ordinateur.',
+  lflash: 'Flasher', lwiki: 'Wiki', liss: 'Signaler un bug (GitHub)',
+  unsup_h: 'Ce navigateur ne peut pas se connecter en USB',
+  unsup: 'Utilise Google Chrome ou Microsoft Edge sur PC ou Mac (Safari et Firefox n’ont pas Web Serial). La page doit être ouverte en https ou via http://localhost.',
+  con_h: 'Connexion', con: 'Connecter', dis: 'Déconnecter', st_off: 'Non connecté', st_on: 'Connecté', st_lost: 'Connexion perdue',
+  con_hint: 'Branche l’appareil en USB, appuie sur « Connecter » et choisis le port (en général « USB-SERIAL CH340 », « CP210x » ou « USB JTAG/serial debug unit »). Si le port est occupé, ferme d’abord le moniteur de VS Code / PlatformIO.',
+  busy: 'Le port est occupé : est-il ouvert dans un autre programme (moniteur VS Code, onglet du flasher) ?',
+  crash_h: 'Plantage détecté', reboot_h: 'Redémarrage détecté',
+  crash_hint: 'L’appareil a planté ou redémarré. Appuie sur « Créer un rapport » et joins le rapport au ticket avec une courte description (que faisais-tu ?).',
+  crash_ok: 'Masquer', reboot_seen: 'Redémarrage détecté',
+  cmd_h: 'Commandes', send: 'Envoyer', cin: 'Saisir une commande, p. ex. help',
+  cmd_hint: '« help » affiche toutes les commandes que le firmware connaît sur cet appareil. Flèche haut/bas rappelle les commandes précédentes.',
+  log_h: 'Journal', flt: 'Filtrer (texte ou /regex/)', onlyerr: 'Erreurs/avertissements seulement', autos: 'Suivre', tstamp: 'Heure',
+  save: 'Enregistrer le journal', clear: 'Vider', lines: '{} lignes',
+  rep_h: 'Rapport pour un ticket',
+  rep_hint: 'Interroge « info », « boot » et « tasks » l’un après l’autre et ajoute les dernières lignes du journal et les plantages détectés. Les adresses MAC, noms de wifi, adresses IP et noms d’hôtes du réseau sont masqués – relis-le quand même avant de le publier.',
+  rep_b: 'Créer un rapport', anon: 'Retirer les données privées', copy: 'Copier', rsave: 'Enregistrer comme fichier',
+  rep_run: 'Interrogation : {} …', rep_done: 'Rapport prêt', copied: 'Copié',
+  shot_h: 'Capture d’écran', shot_b: 'Prendre une capture',
+  shot_hint: 'Récupère l’image que l’interface dessine en ce moment (panneaux avec écran, firmware 0.2.30 ou plus récent). Prend 5 à 40 secondes selon l’image.',
+  shot_save: 'Enregistrer en PNG', shot_wait: 'En attente du panneau …', shot_rx: 'Réception {} × {} …', shot_ok: 'Terminé en {} s',
+  shot_noans: 'Pas de réponse du panneau (firmware 0.2.30 ou plus récent ? a-t-il un écran ?).',
+  shot_bad: 'Données perturbées (une ligne du journal s’est sans doute intercalée) – réessaie. Si cela se répète, mets le firmware à jour.',
+  shot_to: 'Interrompu – le panneau n’envoie plus de données.',
+  yes: 'Oui', no: 'Annuler', reboot_q: 'Vraiment redémarrer l’appareil ?',
+  c_info: 'État, mémoire, réseau', c_boot: 'Étapes de démarrage et mémoire', c_tasks: 'Tâches et réserve de pile', c_ble: 'Bluetooth',
+  c_rs485: 'Ports filaires', c_sockets: 'Sockets réseau', c_logon: 'Journal de débogage on', c_logoff: 'Journal de débogage off',
+  c_help: 'Toutes les commandes', c_reboot: 'Redémarrer',
+};
+const DICT = {en: EN, es: ES, fr: FR};
+let LANG = (localStorage.getItem('soc-diag-lang') || navigator.language || 'de').toLowerCase().slice(0, 2);
+if (!['de', 'en', 'es', 'fr'].includes(LANG)) LANG = 'en';
+const DE = {};   // deutsche Texte stehen im HTML und werden beim Start eingesammelt
+function L(k, ...a) {
+  let s = (LANG === 'de' ? DE[k] : DICT[LANG][k]) ?? EN[k] ?? DE[k] ?? k;
+  for (const x of a) s = s.replace('{}', x);
+  return s;
+}
+const DE_EXTRA = {
+  st_on: 'Verbunden', st_lost: 'Verbindung verloren',
+  busy: 'Anschluss belegt – ist er in einem anderen Programm offen (Monitor in VS Code, Flasher-Tab)?',
+  crash_h: 'Absturz erkannt', reboot_h: 'Neustart erkannt', reboot_seen: 'Neustart erkannt', lines: '{} Zeilen',
+  rep_run: 'Frage ab: {} …', rep_done: 'Bericht fertig', copied: 'Kopiert',
+  shot_wait: 'Warte auf das Panel …', shot_rx: 'Empfange {} × {} …', shot_ok: 'Fertig in {} s',
+  shot_noans: 'Keine Antwort vom Panel (Firmware ab 0.2.30? Hat es ein Display?).',
+  shot_bad: 'Daten gestört (vermutlich kam eine Log-Zeile dazwischen) – bitte noch einmal versuchen. Kommt das immer wieder: Firmware aktualisieren.',
+  shot_to: 'Abgebrochen – vom Panel kommen keine Daten mehr.',
+  reboot_q: 'Gerät wirklich neu starten?',
+  c_info: 'Zustand, Speicher, Netz', c_boot: 'Startschritte & Speicher', c_tasks: 'Aufgaben & Stack-Reserve', c_ble: 'Bluetooth',
+  c_rs485: 'Anschlüsse am Kabel', c_sockets: 'Netz-Sockets', c_logon: 'Debug-Log an', c_logoff: 'Debug-Log aus', c_help: 'Alle Befehle',
+  c_reboot: 'Neustart',
+};
+document.querySelectorAll('[data-t]').forEach(e => { DE[e.dataset.t] = e.textContent.trim().replace(/\s+/g, ' '); });
+document.querySelectorAll('[data-tp]').forEach(e => { DE[e.dataset.tp] = e.placeholder; });
+Object.assign(DE, DE_EXTRA);
+
+// Schnellknoepfe: [Befehl, Beschreibung, Rueckfrage]
+const CMDS = [['info', 'c_info'], ['boot', 'c_boot'], ['tasks', 'c_tasks'], ['ble', 'c_ble'], ['rs485', 'c_rs485'],
+  ['sockets', 'c_sockets'], ['log an', 'c_logon'], ['log aus', 'c_logoff'], ['help', 'c_help'], ['reboot', 'c_reboot', true]];
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = L(e.dataset.t); });
+  document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = L(e.dataset.tp); });
+  document.querySelectorAll('#langs [data-lang]').forEach(b => b.classList.toggle('act', b.dataset.lang === LANG));
+  $('#cmds').innerHTML = CMDS.map(([c, d, q]) => `<button class="pill${q ? ' r' : ''}" data-cmd="${c}" ${port ? '' : 'disabled'}>` +
+    `${c}<small>${L(d)}</small></button>`).join('');
+  setState();
+  countLines();
+  $('#crashh').textContent = L(crashReal ? 'crash_h' : 'reboot_h');
+}
+$('#langs').onclick = e => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  LANG = b.dataset.lang;
+  localStorage.setItem('soc-diag-lang', LANG);
+  applyLang();
+};
+
+// ---------------------------------------------------------------- Log
+const MAX_LINES = 20000;
+const lines = [];          // {t: Zeit, s: Text, k: Klasse}
+let part = '';             // angefangene Zeile
+let lastRx = 0;
+const dec = new TextDecoder('utf-8');
+const RX_CRASH = /Guru Meditation|task_wdt:|abort\(\) was called|Backtrace:|Stack canary|Stack smashing|LoadProhibited|StoreProhibited|InstrFetchProhibited|IllegalInstruction|assert failed|Interrupt wdt timeout|Brownout detector|CORRUPT HEAP|Load access fault|Store access fault|Illegal instruction/i;
+const RX_BOOT = /^(rst:0x|ESP-ROM:|ets [A-Z][a-z]{2} |Rebooting\.\.\.)/;
+const RX_ERR = /^(E \(|\[\s*\d+\]\[E\]|\[E\])|\bERROR\b|\bFehler\b|failed\b/i;
+const RX_WARN = /^(W \(|\[\s*\d+\]\[W\]|\[W\])|\bWarnung\b|\bwarning\b/i;
+let crashLines = [];       // Ausschnitte rund um erkannte Abstuerze (fuer den Bericht)
+let crashPending = 0;      // noch so viele Zeilen nach dem Absturz mitnehmen
+
+function cls(s) {
+  if (RX_CRASH.test(s)) return 'x';
+  if (RX_BOOT.test(s)) return 's';
+  if (RX_ERR.test(s)) return 'e';
+  if (RX_WARN.test(s)) return 'w';
+  return '';
+}
+function ts(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, '0')}`;
+}
+function addLine(s, k) {
+  s = s.replace(/\x1b\[[0-9;]*m/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+  const l = {t: new Date(), s, k: k ?? cls(s)};
+  lines.push(l);
+  if (lines.length > MAX_LINES) lines.splice(0, lines.length - MAX_LINES);
+  if (l.k === 'x' || (l.k === 's' && /^rst:0x|Rebooting/.test(s))) onCrash(l);
+  else if (crashPending > 0) { crashLines.push(l); crashPending--; showCrash(); }
+  if (capture) capture.push(l);
+  if (match(l)) appendDom(l);
+}
+function onText(txt) {
+  part += txt;
+  let i;
+  while ((i = part.indexOf('\n')) >= 0) {
+    addLine(part.slice(0, i).replace(/\r$/, ''));
+    part = part.slice(i + 1);
+  }
+  if (part.length > 4000) { addLine(part); part = ''; }
+}
+function flushPart() { if (part) { addLine(part.replace(/\r$/, '')); part = ''; } }
+
+let fltRx = null;
+function setFilter() {
+  const v = $('#flt').value.trim();
+  fltRx = null;
+  if (v) {
+    const m = v.match(/^\/(.+)\/([a-z]*)$/);
+    try { fltRx = m ? new RegExp(m[1], m[2].includes('i') ? 'i' : '') : new RegExp(v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); }
+    catch { fltRx = null; }
+  }
+  redraw();
+}
+const match = l => (!$('#onlyerr').checked || l.k === 'e' || l.k === 'w' || l.k === 'x' || l.k === 's') && (!fltRx || fltRx.test(l.s));
+const logEl = $('#log');
+function lineEl(l) {
+  const d = document.createElement('div');
+  if (l.k) d.className = l.k;
+  d.textContent = ($('#tstamp').checked ? ts(l.t) + '  ' : '') + l.s;
+  return d;
+}
+let pendDom = [], domTimer = 0;
+function appendDom(l) {
+  pendDom.push(l);
+  if (!domTimer) domTimer = requestAnimationFrame(() => {
+    domTimer = 0;
+    const f = document.createDocumentFragment();
+    for (const x of pendDom) f.appendChild(lineEl(x));
+    pendDom = [];
+    logEl.appendChild(f);
+    while (logEl.childElementCount > 4000) logEl.firstChild.remove();
+    if ($('#autos').checked) logEl.scrollTop = logEl.scrollHeight;
+    countLines();
+  });
+}
+function redraw() {
+  logEl.textContent = '';
+  const sel = lines.filter(match).slice(-4000);
+  const f = document.createDocumentFragment();
+  for (const l of sel) f.appendChild(lineEl(l));
+  logEl.appendChild(f);
+  logEl.scrollTop = logEl.scrollHeight;
+  countLines();
+}
+function countLines() { $('#lcnt').textContent = L('lines', lines.length); }
+$('#flt').oninput = setFilter;
+$('#onlyerr').onchange = redraw;
+$('#tstamp').onchange = redraw;
+$('#bclear').onclick = () => { lines.length = 0; redraw(); };
+$('#bsave').onclick = () => download(`soc-log-${fileTime()}.txt`, lines.map(l => ts(l.t) + '  ' + l.s).join('\n') + '\n', 'text/plain');
+
+function fileTime() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function download(name, data, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type}));
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+// ---------------------------------------------------------------- Absturz
+let crashReal = false;   // echter Absturz (nicht nur Neustart)
+function onCrash(l) {
+  if (l.k === 'x') crashReal = true;
+  const i = lines.lastIndexOf(l);
+  if (crashPending <= 0) {   // neuer Absturz: 15 Zeilen davor mitnehmen
+    crashLines.push({t: l.t, s: '----- ' + ts(l.t) + ' -----', k: 's'});
+    for (const x of lines.slice(Math.max(0, i - 15), i)) crashLines.push(x);
+  }
+  crashLines.push(l);
+  crashPending = 40;
+  if (crashLines.length > 600) crashLines.splice(0, crashLines.length - 600);
+  showCrash();
+}
+let crashShowT = 0;
+function showCrash() {
+  if (crashShowT) return;
+  crashShowT = setTimeout(() => {
+    crashShowT = 0;
+    $('#crash').style.display = 'block';
+    $('#crashh').textContent = L(crashReal ? 'crash_h' : 'reboot_h');
+    $('#crashtxt').textContent = crashLines.slice(-80).map(x => x.s).join('\n');
+  }, 150);
+}
+$('#bcok').onclick = () => { $('#crash').style.display = 'none'; };
+
+// ---------------------------------------------------------------- Serielle Verbindung
+let port = null, reader = null, keep = false, loopP = null, sendQ = Promise.resolve();
+async function connect() {
+  let p;
+  try { p = await navigator.serial.requestPort(); } catch { return; }   // Auswahl abgebrochen
+  try {
+    // Nur oeffnen, Steuerleitungen (DTR/RTS) nicht umschalten: ein Wechsel loest an vielen Boards einen Neustart aus
+    await p.open({baudRate: +$('#baud').value, bufferSize: 1 << 16});
+  } catch (e) {
+    addLine('[' + (e && e.name === 'InvalidStateError' ? L('busy') : (e.message || e)) + ']', 'e');
+    return;
+  }
+  port = p;
+  keep = true;
+  setState();
+  addLine('[' + L('st_on') + ' – ' + portName(p) + ', ' + $('#baud').value + ' Baud]', 'c');
+  loopP = readLoop();
+}
+function portName(p) {
+  const i = p.getInfo ? p.getInfo() : {};
+  const vid = i.usbVendorId, map = {0x303A: 'Espressif USB', 0x1A86: 'CH34x', 0x10C4: 'CP210x', 0x0403: 'FTDI'};
+  return vid ? (map[vid] || 'USB ' + vid.toString(16).padStart(4, '0')) : 'USB';
+}
+async function readLoop() {
+  while (port && port.readable && keep) {
+    reader = port.readable.getReader();
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        if (value && value.length) onBytes(value);
+      }
+    } catch (e) {
+      if (keep) addLine('[' + L('st_lost') + ': ' + (e.message || e) + ']', 'e');
+    } finally {
+      try { reader.releaseLock(); } catch {}
+      reader = null;
+    }
+    if (!keep) break;
+    if (!port || !port.readable) break;
+  }
+  flushPart();
+  if (keep) {   // Kabel gezogen o. ae.
+    keep = false;
+    try { await port.close(); } catch {}
+    port = null;
+    setState(true);
+  }
+}
+async function disconnect() {
+  keep = false;
+  shotAbort();
+  try { if (reader) await reader.cancel(); } catch {}
+  try { await loopP; } catch {}
+  try { await sendQ; } catch {}
+  try { await port.close(); } catch {}
+  port = null;
+  flushPart();
+  addLine('[' + L('st_off') + ']', 'c');
+  setState();
+}
+async function send(cmd, echo = true) {
+  if (!port || !port.writable) return;
+  if (echo) {   // WLAN-Passwoerter nicht ins Log schreiben
+    const shown = /^\s*(wifi2?|wlan2?)\s+\S/i.test(cmd) ? cmd.replace(/^(\s*\S+\s+).*/, '$1…') : cmd;
+    addLine('> ' + shown, 'c');
+  }
+  const p = port;   // nacheinander senden (ein Schreiber zur Zeit)
+  sendQ = sendQ.then(async () => {
+    if (!p.writable) return;
+    const w = p.writable.getWriter();
+    try { await w.write(new TextEncoder().encode(cmd + '\n')); } finally { w.releaseLock(); }
+  }).catch(e => addLine('[' + (e.message || e) + ']', 'e'));
+  return sendQ;
+}
+function setState(lost) {
+  const on = !!port;
+  $('#dot').classList.toggle('on', on);
+  $('#st').textContent = on ? L('st_on') + ' – ' + portName(port) : lost ? L('st_lost') : L('st_off');
+  $('#bcon').disabled = on;
+  $('#bdis').disabled = !on;
+  $('#baud').disabled = on;
+  for (const id of ['#cin', '#bsend', '#brep', '#bshot', '#bcrep']) $(id).disabled = !on || (id !== '#cin' && id !== '#bsend' && busy);
+  document.querySelectorAll('#cmds .pill').forEach(b => { b.disabled = !on; });
+}
+$('#bcon').onclick = connect;
+$('#bdis').onclick = disconnect;
+if (navigator.serial) navigator.serial.addEventListener('disconnect', e => { if (port && e.target === port) { keep = false; port = null; setState(true); } });
+
+// Eingabe mit Verlauf
+const hist = JSON.parse(localStorage.getItem('soc-diag-hist') || '[]');
+let hpos = hist.length;
+function sendInput() {
+  const v = $('#cin').value.trim();
+  if (!v) return;
+  if (!/^\s*(wifi2?|wlan2?)\s+\S/i.test(v)) {   // Befehle mit Passwort nicht im Verlauf speichern
+    if (hist[hist.length - 1] !== v) hist.push(v);
+    if (hist.length > 50) hist.splice(0, hist.length - 50);
+    localStorage.setItem('soc-diag-hist', JSON.stringify(hist));
+  }
+  hpos = hist.length;
+  $('#cin').value = '';
+  send(v);
+}
+$('#bsend').onclick = sendInput;
+$('#cin').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendInput();
+  else if (e.key === 'ArrowUp' && hpos > 0) { $('#cin').value = hist[--hpos]; e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { hpos = Math.min(hist.length, hpos + 1); $('#cin').value = hist[hpos] || ''; e.preventDefault(); }
+});
+$('#cmds').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cmd]');
+  if (!b || b.disabled) return;
+  const c = b.dataset.cmd, q = CMDS.find(x => x[0] === c)[2];
+  if (q && !(await ask(L('reboot_q')))) return;
+  send(c);
+});
+function ask(text) {
+  return new Promise(res => {
+    const d = $('#dlg');
+    $('#dlgt').textContent = text;
+    const done = v => { d.close(); res(v); };
+    $('#dlgyes').onclick = () => done(true);
+    $('#dlgno').onclick = () => done(false);
+    d.oncancel = () => res(false);
+    d.showModal();
+  });
+}
+
+// ---------------------------------------------------------------- Empfang: Text oder Bildschirmfoto
+// Antwort auf "screenshot":  SOCSHOT <b> <h> RLE565\n  Laeufe [Anzahl 1..255][Pixel RGB565 LE]  \nSOCEND\n
+// (aeltere Firmware: RGB565 roh, b*h*2 Bytes)
+const MARK = new TextEncoder().encode('SOCSHOT ');
+let shot = null;   // laufender Empfang
+function findSeq(a, seq, from = 0) {
+  outer: for (let i = from; i <= a.length - seq.length; i++) {
+    for (let j = 0; j < seq.length; j++) if (a[i + j] !== seq[j]) continue outer;
+    return i;
+  }
+  return -1;
+}
+function concat(a, b) { const c = new Uint8Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; }
+let hold = new Uint8Array(0);   // Bytes, die auf die Kopfzeile warten
+function onBytes(b) {
+  lastRx = performance.now();
+  if (shot && shot.st === 'data') { const rest = shotFeed(b); if (rest && rest.length) onBytes(rest); return; }
+  if (shot && shot.st === 'wait') {
+    const a = concat(hold, b);
+    const i = findSeq(a, MARK);
+    if (i < 0) {   // noch keine Kopfzeile: Text weitergeben, Ende behalten (Kennung kann geteilt ankommen)
+      const keepN = Math.min(a.length, MARK.length + 40);
+      onText(dec.decode(a.subarray(0, a.length - keepN), {stream: true}));
+      hold = a.slice(a.length - keepN);
+      return;
+    }
+    const nl = a.indexOf(10, i);
+    if (nl < 0) { onText(dec.decode(a.subarray(0, i), {stream: true})); hold = a.slice(i); return; }
+    onText(dec.decode(a.subarray(0, i), {stream: true}));
+    hold = new Uint8Array(0);
+    const head = new TextDecoder().decode(a.subarray(i + MARK.length, nl)).trim().split(/\s+/);
+    shotStart(+head[0], +head[1], head[2]);
+    const rest = a.subarray(nl + 1);
+    if (rest.length) onBytes(rest);
+    return;
+  }
+  if (shot && shot.st === 'tail') { const rest = shotTail(b); if (rest && rest.length) onText(dec.decode(rest, {stream: true})); return; }
+  onText(dec.decode(b, {stream: true}));
+}
+
+let busy = false;
+async function getShot() {
+  if (!port || busy) return;
+  busy = true; setState();
+  $('#shotst').textContent = L('shot_wait');
+  $('#shotp').style.display = 'none';
+  shot = {st: 'wait', t0: performance.now()};
+  hold = new Uint8Array(0);
+  await send('screenshot');
+  shotWatch();
+}
+function shotWatch() {
+  clearInterval(shotWatch.t);
+  shotWatch.t = setInterval(() => {
+    if (!shot) { clearInterval(shotWatch.t); return; }
+    const now = performance.now();
+    if (shot.st === 'wait' && now - shot.t0 > 12000) shotFail(L('shot_noans'));
+    else if (shot.st !== 'wait' && now - lastRx > 8000) shotFail(L('shot_to'));
+  }, 500);
+}
+function shotStart(w, h, fmt) {
+  if (!(w > 0 && h > 0 && w <= 4096 && h <= 4096) || (fmt !== 'RLE565' && fmt !== 'RGB565')) { shotFail(L('shot_bad')); return; }
+  const c = $('#shotc');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  shot = {st: 'data', w, h, fmt, total: w * h, done: 0, rest: new Uint8Array(0), img: ctx.createImageData(w, h), ctx, t0: performance.now(), tail: []};
+  $('#shotst').textContent = L('shot_rx', w, h);
+  $('#shotp').style.display = '';
+  $('#shotp').value = 0;
+}
+function put(px, v, n, at) {   // RGB565 -> RGBA, n-mal ab Pixel at
+  const r = (v >> 11) & 31, g = (v >> 5) & 63, b = v & 31;
+  const R = (r << 3) | (r >> 2), G = (g << 2) | (g >> 4), B = (b << 3) | (b >> 2);
+  for (let k = at * 4, e = (at + n) * 4; k < e; k += 4) { px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = 255; }
+}
+function shotFeed(b) {
+  const s = shot, px = s.img.data;
+  const a = s.rest.length ? concat(s.rest, b) : b;
+  let i = 0;
+  if (s.fmt === 'RLE565') {
+    for (; i + 3 <= a.length && s.done < s.total; i += 3) {
+      const run = a[i];
+      if (run === 0 || s.done + run > s.total) { shotFail(L('shot_bad')); return null; }
+      put(px, a[i + 1] | (a[i + 2] << 8), run, s.done);
+      s.done += run;
+    }
+  } else {
+    for (; i + 2 <= a.length && s.done < s.total; i += 2) put(px, a[i] | (a[i + 1] << 8), 1, s.done++);
+  }
+  $('#shotp').value = Math.floor(s.done * 100 / s.total);
+  if (s.done < s.total) { s.rest = a.slice(i); return null; }
+  s.ctx.putImageData(s.img, 0, 0);
+  s.st = 'tail';
+  return shotTail(a.subarray(i));
+}
+function shotTail(b) {   // "\nSOCEND\n" abwarten, danach weiter als Text
+  const s = shot;
+  for (let i = 0; i < b.length; i++) {
+    s.tail.push(b[i]);
+    if (s.tail.length >= 8) {
+      const ok = String.fromCharCode(...s.tail.slice(0, 8)) === '\nSOCEND\n';
+      shotDone(ok);
+      return b.subarray(i + 1);
+    }
+  }
+  return null;
+}
+function shotDone(ok) {
+  const s = shot;
+  shot = null; busy = false; setState();
+  $('#shotbox').style.display = 'block';
+  $('#shotst').textContent = L('shot_ok', ((performance.now() - s.t0) / 1000).toFixed(1)) + (ok ? '' : ' (?)');
+  $('#shotp').style.display = 'none';
+}
+function shotFail(msg) {
+  if (shot && shot.st === 'wait' && hold.length) onText(dec.decode(hold, {stream: true}));
+  hold = new Uint8Array(0);
+  shot = null; busy = false; setState();
+  $('#shotst').textContent = msg;
+  $('#shotp').style.display = 'none';
+  addLine('[' + msg + ']', 'e');
+}
+function shotAbort() { if (shot) { shot = null; busy = false; } }
+$('#bshot').onclick = getShot;
+$('#bshsave').onclick = () => $('#shotc').toBlob(b => download(`soc-screenshot-${fileTime()}.png`, b), 'image/png');
+
+// ---------------------------------------------------------------- Bericht
+let capture = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function ask_cmd(c) {   // Befehl senden, Antwort einsammeln bis 1,2 s Ruhe (hoechstens 8 s)
+  capture = [];
+  const t0 = performance.now();
+  await send(c);
+  await sleep(300);
+  while (performance.now() - t0 < 8000 && (performance.now() - lastRx < 1200 || capture.length === 0 && performance.now() - t0 < 3000)) await sleep(150);
+  flushPart();
+  const out = capture;
+  capture = null;
+  return out.map(l => l.s);
+}
+function anonymize(t) {
+  const keepIp = new Set(['4.3.2.1', '0.0.0.0', '127.0.0.1', '255.255.255.0', '255.255.255.255']);
+  return t.split('\n').map(s => {
+    s = s.replace(/\b([0-9A-Fa-f]{2})([:-])[0-9A-Fa-f]{2}\2[0-9A-Fa-f]{2}\2[0-9A-Fa-f]{2}\2[0-9A-Fa-f]{2}\2([0-9A-Fa-f]{2})\b/g,
+      (m, a, sep, z) => ['xx', 'xx', 'xx', 'xx', 'xx', z].join(sep));
+    s = s.replace(/\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g, (m, a, b) => keepIp.has(m) ? m : `${a}.${b}.x.x`);
+    s = s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '‹e-mail›');
+    s = s.replace(/\b[\w-]+\.[\w-]+\.ts\.net\b/gi, '‹tailnet›');
+    s = s.replace(/(https?:\/\/)[\w-]+\.local\b/gi, '$1‹name›.local');
+    if (/WLAN|Wi-?Fi|SSID|Verbunden mit|Connected to|dBm|AP\b/i.test(s)) s = s.replace(/"[^"]*"/g, '"‹wlan›"');
+    s = s.replace(/(pass(?:wort|word)?|pw|token|key|schl(?:ü|ue)ssel)\s*[:=]\s*\S+/gi, '$1: ‹…›');
+    return s;
+  }).join('\n');
+}
+async function makeReport() {
+  if (!port || busy) return;
+  busy = true; setState();
+  const out = [];
+  const d = new Date();
+  out.push('Simple Open Camper – Diagnose-Bericht / diagnostics report');
+  out.push(`Zeit/time: ${d.toISOString()}   Seite/page: ${PAGE_VER}   Browser: ${navigator.userAgent.replace(/\s*\(.*?\)\s*/, ' ')}`);
+  out.push(`Anschluss/port: ${portName(port)}, ${$('#baud').value} Baud`);
+  const before = lines.slice(-300).map(l => ts(l.t) + '  ' + l.s);
+  for (const c of ['info', 'boot', 'tasks']) {
+    $('#repst').textContent = L('rep_run', c);
+    out.push('', '===== ' + c + ' =====');
+    const r = await ask_cmd(c);
+    out.push(...(r.length ? r : ['(keine Antwort / no answer)']));
+  }
+  if (crashLines.length) {
+    out.push('', '===== Abstürze / crashes =====');
+    out.push(...crashLines.map(l => l.s));
+  }
+  out.push('', '===== Log (letzte 300 Zeilen vor dem Bericht / last 300 lines before the report) =====');
+  out.push(...before);
+  let txt = out.join('\n') + '\n';
+  if ($('#anon').checked) txt = anonymize(txt);
+  $('#rep').value = txt;
+  $('#rep').style.display = 'block';
+  $('#brcopy').disabled = $('#brsave').disabled = false;
+  $('#repst').textContent = L('rep_done');
+  busy = false; setState();
+}
+$('#brep').onclick = makeReport;
+$('#bcrep').onclick = () => { $('#brep').scrollIntoView({behavior: 'smooth', block: 'center'}); makeReport(); };
+$('#brcopy').onclick = async () => { try { await navigator.clipboard.writeText($('#rep').value); $('#repst').textContent = L('copied'); } catch {} };
+$('#brsave').onclick = () => download(`soc-bericht-${fileTime()}.txt`, $('#rep').value, 'text/plain');
+
+// ---------------------------------------------------------------- Start
+if (!('serial' in navigator)) $('#unsup').style.display = 'block';
+applyLang();
+</script>
+</body>
+</html>

@@ -7,10 +7,13 @@
   &nbsp;
   <a href="https://cyclemat.github.io/simple-open-camper/simulator/?live&lang=en"><img src="https://img.shields.io/badge/%F0%9F%96%A5%EF%B8%8F_Live_demo-5BD38A?style=for-the-badge&labelColor=5BD38A" alt="🖥️ Live demo" height="48"></a>
   &nbsp;
+  <a href="https://cyclemat.github.io/simple-open-camper/diagnose/"><img src="https://img.shields.io/badge/%F0%9F%A9%BA_Diagnostics-DD7B1F?style=for-the-badge&labelColor=DD7B1F" alt="🩺 Diagnostics" height="48"></a>
+  &nbsp;
   <a href="https://github.com/cyclemat/simple-open-camper/wiki/EN-Home"><img src="https://img.shields.io/badge/%F0%9F%93%96_Manual_%28wiki%29-3C8DFF?style=for-the-badge" alt="📖 Manual (wiki)" height="48"></a>
 </p>
 <p align="center">Flash the firmware via USB straight from Chrome or Edge – no download, no installation.<br>
-<a href="https://cyclemat.github.io/simple-open-camper/simulator/?live&lang=en">Live demo</a>: try the panel in your browser – with sample data on every page.</p>
+<a href="https://cyclemat.github.io/simple-open-camper/simulator/?live&lang=en">Live demo</a>: try the panel in your browser – with sample data on every page.<br>
+<a href="https://cyclemat.github.io/simple-open-camper/diagnose/">Diagnostics</a>: log, commands, report for an issue and screenshot via USB – also right in the browser.</p>
 
 <h1 align="center"><img src="assets/van-right.svg" height="36" alt=""> Simple Open Camper <img src="assets/van-left.svg" height="36" alt=""></h1>
 <h3 align="center">S.O.C. – touch panel for your camper: heating, power and Victron, gas and water, fridge and lights – local, no cloud, no Home Assistant</h3>
@@ -105,6 +108,9 @@ Later updates via the web interface or with **"Nur Firmware (Update)"** (firmwar
 settings stay. Building it yourself with PlatformIO:
 [Installation](https://github.com/cyclemat/simple-open-camper/wiki/EN-Installation) ·
 [Configuration](https://github.com/cyclemat/simple-open-camper/wiki/EN-Configuration).
+
+Something not working? The **[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** (Chrome/Edge,
+USB) shows the log, detects crashes and creates a report you can attach to an issue – private data is masked.
 
 ## 🚧 Beta – testers welcome
 

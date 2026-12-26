@@ -6,6 +6,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.65 – in Arbeit
 
 **Neu**
+- **Diagnose-Seite im Browser** *(Beta)*: neben dem Online-Flasher unter `…/simple-open-camper/diagnose/` (Chrome/Edge,
+  USB, Deutsch/Englisch/Spanisch/Französisch). Live-Log mit Filter und farbigen Fehlern, Knöpfe für die
+  Diagnose-Befehle, Absturz-Erkennung, „Bericht erstellen“ (info/boot/tasks + Log, private Angaben unkenntlich) und
+  Bildschirmfoto als PNG. Im README und im Flasher verlinkt.
 - **Waveshare 8-Relais-Platine als Satellit** *(Beta, ungetestet)*: ESP32-S3-ETH-8DI-8RO mit 8 Relais (am
   I²C-Baustein TCA9554), 8 Eingängen mit Optokoppler und RS485. Eigene Firmware im Online-Flasher („Waveshare
   8-Relais“, Umgebung `satellite-relay8`); Relais und Eingänge werden beim ersten Start angelegt. Wiki: Satelliten →

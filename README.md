@@ -7,10 +7,13 @@
   &nbsp;
   <a href="https://cyclemat.github.io/simple-open-camper/simulator/"><img src="https://img.shields.io/badge/%F0%9F%96%A5%EF%B8%8F_Live--Demo-5BD38A?style=for-the-badge&labelColor=5BD38A" alt="🖥️ Live-Demo" height="48"></a>
   &nbsp;
+  <a href="https://cyclemat.github.io/simple-open-camper/diagnose/"><img src="https://img.shields.io/badge/%F0%9F%A9%BA_Diagnose-DD7B1F?style=for-the-badge&labelColor=DD7B1F" alt="🩺 Diagnose" height="48"></a>
+  &nbsp;
   <a href="https://github.com/cyclemat/simple-open-camper/wiki"><img src="https://img.shields.io/badge/%F0%9F%93%96_Handbuch_%28Wiki%29-3C8DFF?style=for-the-badge" alt="📖 Handbuch (Wiki)" height="48"></a>
 </p>
 <p align="center">Firmware per USB direkt aus Chrome oder Edge aufspielen – ohne Download, ohne Installation.<br>
-<a href="https://cyclemat.github.io/simple-open-camper/simulator/">Live-Demo</a>: das Panel im Browser ausprobieren – mit Beispieldaten auf allen Seiten.</p>
+<a href="https://cyclemat.github.io/simple-open-camper/simulator/">Live-Demo</a>: das Panel im Browser ausprobieren – mit Beispieldaten auf allen Seiten.<br>
+<a href="https://cyclemat.github.io/simple-open-camper/diagnose/">Diagnose</a>: Log, Befehle, Bericht fürs Issue und Bildschirmfoto per USB – ebenfalls direkt im Browser.</p>
 
 <h1 align="center"><img src="assets/van-right.svg" height="36" alt=""> Simple Open Camper <img src="assets/van-left.svg" height="36" alt=""></h1>
 <h3 align="center">S.O.C. – Touch-Panel für den Camper: Heizung, Strom und Victron, Gas und Wasser, Kühlbox und Licht – lokal, ohne Cloud, ohne Home Assistant</h3>
@@ -104,6 +107,10 @@ Pinbelegung je Board: [Board-Infos](https://github.com/cyclemat/simple-open-camp
 Updates später über die Weboberfläche oder mit **„Nur Firmware (Update)“** im Online-Flasher – die Einstellungen
 bleiben. Selbst bauen mit PlatformIO: [Installation](https://github.com/cyclemat/simple-open-camper/wiki/Installation) ·
 [Konfiguration](https://github.com/cyclemat/simple-open-camper/wiki/Konfiguration).
+
+Läuft etwas nicht? Die **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** (Chrome/Edge, USB)
+zeigt das Log, erkennt Abstürze und erstellt einen Bericht, den du ans Issue hängen kannst – private Angaben werden
+dabei unkenntlich gemacht.
 
 ## 🚧 Beta – Tester willkommen
 
