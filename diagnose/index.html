@@ -58,6 +58,17 @@ progress{width:220px;height:10px;accent-color:var(--ac)}
 .cmds{display:flex;gap:8px;flex-wrap:wrap}
 .cmds .pill{font-weight:600}
 .cmds .pill small{display:block;font-weight:400;font-size:11px;color:var(--tx2)}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tx2)}
+.f input[type=number]{background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:10px;font:inherit;padding:8px 10px;min-height:40px;width:110px}
+#bsnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
+#bsnames input{min-width:0}
+#bsrun{display:none;margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg2)}
+#bsrun .big{font-size:18px;font-weight:700;margin:0 0 4px}
+#bsres{display:none;margin-top:12px}
+#bsres h3{font-size:15px;margin:14px 0 6px}
+#bsres ul{margin:0;padding-left:18px;font:12.5px/1.5 ui-monospace,Consolas,Menlo,monospace}
+#bsres .tag{font:600 11px/1 Inter,system-ui,sans-serif;border-radius:999px;padding:2px 7px;margin-left:6px;border:1px solid var(--line);color:var(--tx2)}
+#bsres .tag.ok{border-color:var(--ok);color:var(--ok)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--tx);max-width:420px;padding:18px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:560px){#log{height:52vh}.pill,.btn{flex:1 1 auto}}
@@ -143,6 +154,49 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <textarea id="rep" readonly spellcheck="false"></textarea>
   </div>
 
+  <div class="card" id="bscard">
+    <h2 data-t="bs_h">Bus-Mitschnitt (CAN, LIN, RS485, NMEA)</h2>
+    <p class="hint" style="margin-top:0" data-t="bs_hint">Findet heraus, welche Nachricht zu welcher Taste bzw. welchem Signal gehört: erst Ruhe
+      aufnehmen, dann jedes Signal einzeln betätigen. Das Gerät hört nur mit und sendet nichts auf den Bus.</p>
+    <div class="row" id="bsbus" style="margin-top:10px">
+      <button class="pill act" data-bus="can">CAN</button><button class="pill" data-bus="n2k">NMEA 2000</button>
+      <button class="pill" data-bus="lin">LIN</button><button class="pill" data-bus="rs485">RS485</button>
+      <button class="pill" data-bus="nmea">NMEA 0183</button>
+    </div>
+    <div class="row" style="margin-top:10px;align-items:flex-end">
+      <label class="f" id="bsf-rate"><span data-t="bs_rate">Bitrate</span><select id="bsrate"></select></label>
+      <label class="f" id="bsf-rx"><span data-t="bs_rx">RX-Pin (GPIO)</span><input type="number" id="bsrx" min="0" max="60" placeholder="21"></label>
+      <label class="f" id="bsf-baud"><span data-t="bs_baud">Baud</span><select id="bsbaud"></select></label>
+      <label class="f" id="bsf-par"><span data-t="bs_par">Format</span><select id="bspar"><option value="">8N1</option><option value="8e1">8E1</option></select></label>
+      <label class="f"><span data-t="bs_n">Anzahl Signale/Tasten</span><input type="number" id="bsn" min="1" max="30" value="3"></label>
+    </div>
+    <p class="hint" data-t="bs_pins">CAN: Pins und „CAN ein“ in der Weboberfläche unter Einstellungen → CAN. LIN, RS485, NMEA 0183: nur den RX-Pin des
+      Transceivers angeben – auch der Pin eines laufenden Moduls geht (nur mithören).</p>
+    <div id="bsnames"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn p" id="bsstart" data-t="bs_start" disabled>Mitschnitt starten</button>
+    </div>
+    <div id="bsrun">
+      <p class="big" id="bsstep"></p>
+      <p class="hint" id="bsdo" style="margin-top:0"></p>
+      <p class="hint" id="bslive"></p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn p" id="bsnext" data-t="bs_next">Weiter</button>
+        <button class="btn" id="bsagain" data-t="bs_again">Nochmal</button>
+        <button class="btn" id="bsskip" data-t="bs_skip">Überspringen</button>
+        <button class="btn r" id="bsabort" data-t="bs_abort">Abbrechen</button>
+      </div>
+    </div>
+    <div id="bsres">
+      <div id="bsrestxt"></div>
+      <p class="hint" data-t="bs_bits">Byte 0 = erstes Datenbyte, Bit 0 = niedrigstes Bit. Kennungen, die sich auch in der Ruhephase ändern, sind ausgeblendet.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn p" id="bssave" data-t="bs_save">Ergebnis speichern</button>
+        <button class="btn" id="bsraw" data-t="bs_raw">Rohdaten speichern (für uns)</button>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <h2 data-t="shot_h">Bildschirmfoto</h2>
     <p class="hint" style="margin-top:0" data-t="shot_hint">Holt das Bild, das die Oberfläche gerade zeichnet (Panels mit Display, Firmware ab 0.2.30).
@@ -197,6 +251,23 @@ const EN = {
   c_info: 'State, memory, network', c_boot: 'Start steps & memory', c_tasks: 'Tasks & stack reserve', c_ble: 'Bluetooth',
   c_rs485: 'Cable ports', c_sockets: 'Network sockets', c_logon: 'Debug log on', c_logoff: 'Debug log off', c_help: 'All commands',
   c_reboot: 'Restart',
+  bs_h: 'Bus capture (CAN, LIN, RS485, NMEA)',
+  bs_hint: 'Finds out which message belongs to which button or signal: first record a quiet phase, then operate each signal on its own. The device only listens and sends nothing on the bus.',
+  bs_rate: 'Bit rate', bs_rx: 'RX pin (GPIO)', bs_baud: 'Baud', bs_par: 'Format', bs_n: 'Number of signals/buttons',
+  bs_pins: 'CAN: pins and “CAN on” in the web interface under Settings → CAN. LIN, RS485, NMEA 0183: just enter the RX pin of the transceiver – the pin of a running module works too (listen only).',
+  bs_start: 'Start capture', bs_next: 'Next', bs_again: 'Again', bs_skip: 'Skip', bs_abort: 'Cancel',
+  bs_bits: 'Byte 0 = first data byte, bit 0 = lowest bit. Identifiers that also change during the quiet phase are hidden.',
+  bs_save: 'Save result', bs_raw: 'Save raw data (for us)',
+  bs_cur: 'as set', bs_sig: 'Signal {}', bs_name: 'Name of signal {}', bs_starting: 'Starting capture …',
+  bs_rest: 'Quiet phase: please do not touch anything – {} s left',
+  bs_step: 'Signal {} of {}: {}',
+  bs_do: 'Operate it now: switch on, wait 2 s, switch off – 2 to 3 times. Then “Next”.',
+  bs_live: '{} identifiers on the bus, {} changes in this step', bs_via: 'via {}',
+  bs_err: 'Error: {}', bs_noans: 'No answer – firmware too old (0.2.65 or newer needed)?',
+  bs_res: 'Result', bs_none: 'Nothing clear found – operate the signal more distinctly or check the bus/baud rate.',
+  bs_only: 'only with this signal', bs_also: 'also with: {}', bs_newkey: 'identifier appeared only with this signal',
+  bs_byte: 'byte {}', bs_bit: 'bit {}', bs_field: 'field {}', bs_vals: 'values', bs_noisy: '{} identifiers change on their own (hidden)',
+  bs_done: 'Done – {} signals recorded', bs_lost: 'Connection lost – capture stopped',
 };
 const ES = {
   title: 'Simple Open Camper – Diagnóstico',
@@ -228,6 +299,23 @@ const ES = {
   c_info: 'Estado, memoria, red', c_boot: 'Pasos de arranque y memoria', c_tasks: 'Tareas y reserva de pila', c_ble: 'Bluetooth',
   c_rs485: 'Puertos por cable', c_sockets: 'Sockets de red', c_logon: 'Registro de depuración on', c_logoff: 'Registro de depuración off',
   c_help: 'Todos los comandos', c_reboot: 'Reiniciar',
+  bs_h: 'Captura de bus (CAN, LIN, RS485, NMEA)',
+  bs_hint: 'Averigua qué mensaje corresponde a cada tecla o señal: primero se graba una fase en reposo y después se acciona cada señal por separado. El dispositivo solo escucha y no envía nada al bus.',
+  bs_rate: 'Velocidad', bs_rx: 'Pin RX (GPIO)', bs_baud: 'Baudios', bs_par: 'Formato', bs_n: 'Número de señales/teclas',
+  bs_pins: 'CAN: pines y «CAN activado» en la interfaz web, en Ajustes → CAN. LIN, RS485, NMEA 0183: indica solo el pin RX del transceptor; también sirve el pin de un módulo en marcha (solo escucha).',
+  bs_start: 'Iniciar captura', bs_next: 'Siguiente', bs_again: 'Repetir', bs_skip: 'Omitir', bs_abort: 'Cancelar',
+  bs_bits: 'Byte 0 = primer byte de datos, bit 0 = bit más bajo. Se ocultan los identificadores que también cambian en la fase de reposo.',
+  bs_save: 'Guardar resultado', bs_raw: 'Guardar datos en bruto (para nosotros)',
+  bs_cur: 'como está ajustado', bs_sig: 'Señal {}', bs_name: 'Nombre de la señal {}', bs_starting: 'Iniciando captura …',
+  bs_rest: 'Fase de reposo: no toques nada – quedan {} s',
+  bs_step: 'Señal {} de {}: {}',
+  bs_do: 'Acciónala ahora: enciende, espera 2 s, apaga – de 2 a 3 veces. Después, «Siguiente».',
+  bs_live: '{} identificadores en el bus, {} cambios en este paso', bs_via: 'por {}',
+  bs_err: 'Error: {}', bs_noans: 'Sin respuesta: ¿firmware demasiado antiguo (hace falta 0.2.65 o posterior)?',
+  bs_res: 'Resultado', bs_none: 'No se encontró nada claro: acciona la señal de forma más marcada o revisa el bus/la velocidad.',
+  bs_only: 'solo con esta señal', bs_also: 'también con: {}', bs_newkey: 'el identificador solo apareció con esta señal',
+  bs_byte: 'byte {}', bs_bit: 'bit {}', bs_field: 'campo {}', bs_vals: 'valores', bs_noisy: '{} identificadores cambian solos (ocultos)',
+  bs_done: 'Listo: {} señales grabadas', bs_lost: 'Conexión perdida: captura detenida',
 };
 const FR = {
   title: 'Simple Open Camper – Diagnostic',
@@ -259,6 +347,23 @@ const FR = {
   c_info: 'État, mémoire, réseau', c_boot: 'Étapes de démarrage et mémoire', c_tasks: 'Tâches et réserve de pile', c_ble: 'Bluetooth',
   c_rs485: 'Ports filaires', c_sockets: 'Sockets réseau', c_logon: 'Journal de débogage on', c_logoff: 'Journal de débogage off',
   c_help: 'Toutes les commandes', c_reboot: 'Redémarrer',
+  bs_h: 'Capture de bus (CAN, LIN, RS485, NMEA)',
+  bs_hint: 'Trouve quel message correspond à quelle touche ou quel signal : d’abord enregistrer une phase de repos, puis actionner chaque signal séparément. L’appareil écoute seulement et n’envoie rien sur le bus.',
+  bs_rate: 'Débit', bs_rx: 'Broche RX (GPIO)', bs_baud: 'Bauds', bs_par: 'Format', bs_n: 'Nombre de signaux/touches',
+  bs_pins: 'CAN : broches et « CAN activé » dans l’interface web sous Réglages → CAN. LIN, RS485, NMEA 0183 : indiquer seulement la broche RX du transceiver – la broche d’un module en marche convient aussi (écoute seule).',
+  bs_start: 'Démarrer la capture', bs_next: 'Suivant', bs_again: 'Recommencer', bs_skip: 'Passer', bs_abort: 'Annuler',
+  bs_bits: 'Octet 0 = premier octet de données, bit 0 = bit le plus bas. Les identifiants qui changent aussi pendant la phase de repos sont masqués.',
+  bs_save: 'Enregistrer le résultat', bs_raw: 'Enregistrer les données brutes (pour nous)',
+  bs_cur: 'comme réglé', bs_sig: 'Signal {}', bs_name: 'Nom du signal {}', bs_starting: 'Démarrage de la capture …',
+  bs_rest: 'Phase de repos : ne touche à rien – encore {} s',
+  bs_step: 'Signal {} sur {} : {}',
+  bs_do: 'Actionne-le maintenant : allumer, attendre 2 s, éteindre – 2 à 3 fois. Ensuite « Suivant ».',
+  bs_live: '{} identifiants sur le bus, {} changements dans cette étape', bs_via: 'via {}',
+  bs_err: 'Erreur : {}', bs_noans: 'Pas de réponse – firmware trop ancien (0.2.65 ou plus récent requis) ?',
+  bs_res: 'Résultat', bs_none: 'Rien de net trouvé – actionner le signal plus nettement ou vérifier le bus/le débit.',
+  bs_only: 'seulement avec ce signal', bs_also: 'aussi avec : {}', bs_newkey: 'identifiant apparu seulement avec ce signal',
+  bs_byte: 'octet {}', bs_bit: 'bit {}', bs_field: 'champ {}', bs_vals: 'valeurs', bs_noisy: '{} identifiants changent tout seuls (masqués)',
+  bs_done: 'Terminé – {} signaux enregistrés', bs_lost: 'Connexion perdue – capture arrêtée',
 };
 const DICT = {en: EN, es: ES, fr: FR};
 let LANG = (localStorage.getItem('soc-diag-lang') || navigator.language || 'de').toLowerCase().slice(0, 2);
@@ -282,6 +387,16 @@ const DE_EXTRA = {
   c_info: 'Zustand, Speicher, Netz', c_boot: 'Startschritte & Speicher', c_tasks: 'Aufgaben & Stack-Reserve', c_ble: 'Bluetooth',
   c_rs485: 'Anschlüsse am Kabel', c_sockets: 'Netz-Sockets', c_logon: 'Debug-Log an', c_logoff: 'Debug-Log aus', c_help: 'Alle Befehle',
   c_reboot: 'Neustart',
+  bs_cur: 'wie eingestellt', bs_sig: 'Signal {}', bs_name: 'Name von Signal {}', bs_starting: 'Starte Mitschnitt …',
+  bs_rest: 'Ruhephase: bitte nichts anfassen – noch {} s',
+  bs_step: 'Signal {} von {}: {}',
+  bs_do: 'Jetzt betätigen: einschalten, 2 s warten, ausschalten – 2- bis 3-mal. Danach „Weiter“.',
+  bs_live: '{} Kennungen am Bus, {} Änderungen in diesem Schritt', bs_via: 'über {}',
+  bs_err: 'Fehler: {}', bs_noans: 'Keine Antwort – Firmware zu alt (ab 0.2.65)?',
+  bs_res: 'Ergebnis', bs_none: 'Nichts Eindeutiges gefunden – das Signal deutlicher betätigen oder Bus/Baudrate prüfen.',
+  bs_only: 'nur bei diesem Signal', bs_also: 'auch bei: {}', bs_newkey: 'Kennung kam nur bei diesem Signal',
+  bs_byte: 'Byte {}', bs_bit: 'Bit {}', bs_field: 'Feld {}', bs_vals: 'Werte', bs_noisy: '{} Kennungen ändern sich von selbst (ausgeblendet)',
+  bs_done: 'Fertig – {} Signale aufgenommen', bs_lost: 'Verbindung verloren – Mitschnitt beendet',
 };
 document.querySelectorAll('[data-t]').forEach(e => { DE[e.dataset.t] = e.textContent.trim().replace(/\s+/g, ' '); });
 document.querySelectorAll('[data-tp]').forEach(e => { DE[e.dataset.tp] = e.placeholder; });
@@ -300,6 +415,7 @@ function applyLang() {
     `${c}<small>${L(d)}</small></button>`).join('');
   setState();
   countLines();
+  bsForm();
   $('#crashh').textContent = L(crashReal ? 'crash_h' : 'reboot_h');
 }
 $('#langs').onclick = e => {
@@ -336,6 +452,7 @@ function ts(d) {
 }
 function addLine(s, k) {
   s = s.replace(/\x1b\[[0-9;]*m/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+  if (s.startsWith('@B ') && k === undefined && bsLine(s)) return;   // Bus-Mitschnitt: Datenzeilen nicht ins Log
   const l = {t: new Date(), s, k: k ?? cls(s)};
   lines.push(l);
   if (lines.length > MAX_LINES) lines.splice(0, lines.length - MAX_LINES);
@@ -527,6 +644,8 @@ function setState(lost) {
   $('#baud').disabled = on;
   for (const id of ['#cin', '#bsend', '#brep', '#bshot', '#bcrep']) $(id).disabled = !on || (id !== '#cin' && id !== '#bsend' && busy);
   document.querySelectorAll('#cmds .pill').forEach(b => { b.disabled = !on; });
+  $('#bsstart').disabled = !on || busy || bs.st !== 'idle';
+  if (!on && bs.st !== 'idle' && bs.st !== 'done') bsFail(L('bs_lost'));
 }
 $('#bcon').onclick = connect;
 $('#bdis').onclick = disconnect;
@@ -759,6 +878,269 @@ $('#brep').onclick = makeReport;
 $('#bcrep').onclick = () => { $('#brep').scrollIntoView({behavior: 'smooth', block: 'center'}); makeReport(); };
 $('#brcopy').onclick = async () => { try { await navigator.clipboard.writeText($('#rep').value); $('#repst').textContent = L('copied'); } catch {} };
 $('#brsave').onclick = () => download(`soc-bericht-${fileTime()}.txt`, $('#rep').value, 'text/plain');
+
+// ---------------------------------------------------------------- Bus-Mitschnitt-Assistent
+// Firmware-Befehl "mitschnitt" (bus_sniff.cpp) meldet je Kennung nur Aenderungen:  @B F <ms> <kennung> <laenge> <hex>
+// Phase 0 = Ruhe, Phase 1..n = Signale. Auswertung: Bits/Bytes (NMEA 0183: Felder), die sich in Phase i aendern,
+// aber nicht in der Ruhe; dazu Kennungen, die nur in Phase i auftauchen.
+const BUS = {
+  can: {rate: ['', 125, 250, 500, 1000], cmd: f => 'mitschnitt can' + (f.rate ? ' ' + f.rate : '')},
+  n2k: {cmd: () => 'mitschnitt can 250'},
+  lin: {rx: 1, baud: [19200, 9600, 10417, 2400], cmd: f => `mitschnitt lin ${f.rx} ${f.baud}`},
+  rs485: {rx: 1, baud: [9600, 19200, 38400, 57600, 115200, 4800, 2400], par: 1, cmd: f => `mitschnitt rs485 ${f.rx} ${f.baud}${f.par ? ' ' + f.par : ''}`},
+  nmea: {rx: 1, baud: [4800, 38400, 9600], cmd: f => `mitschnitt nmea ${f.rx} ${f.baud}`},
+};
+let bsBus = localStorage.getItem('soc-diag-bus') || 'can';
+if (!BUS[bsBus]) bsBus = 'can';
+const bs = {st: 'idle'};
+function bsForm() {
+  const b = BUS[bsBus];
+  document.querySelectorAll('#bsbus [data-bus]').forEach(x => x.classList.toggle('act', x.dataset.bus === bsBus));
+  $('#bsf-rate').style.display = b.rate ? '' : 'none';
+  $('#bsf-rx').style.display = b.rx ? '' : 'none';
+  $('#bsf-baud').style.display = b.baud ? '' : 'none';
+  $('#bsf-par').style.display = b.par ? '' : 'none';
+  if (b.rate) $('#bsrate').innerHTML = b.rate.map(r => `<option value="${r}">${r ? r + ' kbit/s' : L('bs_cur')}</option>`).join('');
+  if (b.baud) $('#bsbaud').innerHTML = b.baud.map(r => `<option>${r}</option>`).join('');
+  bsNames();
+}
+function bsNames() {
+  const n = Math.max(1, Math.min(30, +$('#bsn').value || 1));
+  const box = $('#bsnames'), old = [...box.querySelectorAll('input')].map(i => i.value);
+  box.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = L('bs_sig', i + 1);
+    inp.title = L('bs_name', i + 1);
+    inp.value = old[i] || '';
+    box.appendChild(inp);
+  }
+}
+$('#bsbus').onclick = e => {
+  const x = e.target.closest('[data-bus]');
+  if (!x || bs.st !== 'idle' && bs.st !== 'done') return;
+  bsBus = x.dataset.bus;
+  localStorage.setItem('soc-diag-bus', bsBus);
+  bsForm();
+};
+$('#bsn').oninput = bsNames;
+
+const hex2b = h => { const a = new Uint8Array(h.length >> 1); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; };
+const asc = b => String.fromCharCode(...b);
+function pgnText(key) {   // NMEA 2000: 29-Bit-Kennung -> PGN und Absender
+  if (key[0] !== 'x') return '';
+  const id = parseInt(key.slice(1), 16), dp = (id >> 24) & 1, pf = (id >> 16) & 255, ps = (id >> 8) & 255, sa = id & 255;
+  const pgn = pf < 240 ? (dp << 16) | (pf << 8) : (dp << 16) | (pf << 8) | ps;
+  return ` (PGN ${pgn}, Absender/src 0x${sa.toString(16).toUpperCase().padStart(2, '0')})`;
+}
+function keyText(k) {
+  if (k[0] === 's' || k[0] === 'x') return '0x' + k.slice(1) + (bs.bus === 'n2k' ? pgnText(k) : '');
+  if (k[0] === 'l') return 'LIN PID 0x' + k.slice(1);
+  if (k[0] === 'r') return 'RS485 ' + k.slice(1, 3) + ' ' + k.slice(3, 5) + ' (' + k.split('-')[1] + ' Byte)';
+  if (k[0] === 'n') return k.slice(1);
+  return k;
+}
+function bsLine(s) {   // true = Zeile verbraucht
+  const p = s.split(' ');
+  if (p[1] === 'F') {
+    if (!bs.ph) return false;   // ohne Assistent (Befehl von Hand): ins Log
+    bsFrame(+p[2], p[3], +p[4], p[5] || '');
+    return true;
+  }
+  if (p[1] === 'S' && bs.st === 'starting') {
+    bs.port = p.slice(4).join(' ');
+    bs.rate = p[3];
+    addLine(`[Mitschnitt/capture ${p[2]} ${p[3]} – ${L('bs_via', bs.port)}]`, 'c');
+    bsPhase(0);
+    return true;
+  }
+  if (p[1] === 'E' && bs.st === 'starting') { bsFail(L('bs_err', p.slice(2).join(' '))); return false; }
+  if (p[1] === 'D' && bs.ph) { bs.drop = +p[2]; return true; }
+  return false;
+}
+function bsFrame(ms, key, len, h) {
+  const d = hex2b(h), ph = bs.ph[bs.cur];
+  if (bs.raw.length < 200000) bs.raw.push([ms, key, len, h, bs.cur]);
+  ph.n++;
+  const prev = bs.last.get(key);
+  bs.last.set(key, d);
+  if (!bs.first.has(key)) bs.first.set(key, bs.cur);
+  if (!prev) return;
+  let c = ph.ch.get(key);
+  if (!c) ph.ch.set(key, c = {bits: new Set(), vals: new Map(), len: false});
+  if (key[0] === 'n') {   // NMEA 0183: Felder vergleichen
+    const a = asc(prev).split('*')[0].split(','), b = asc(d).split('*')[0].split(',');
+    for (let i = 1; i < Math.max(a.length, b.length); i++)
+      if (a[i] !== b[i]) { c.bits.add('f' + i); bsVal(c, 'f' + i, b[i] ?? ''); bsVal(c, 'f' + i, a[i] ?? ''); }
+    return;
+  }
+  if (prev.length !== d.length) c.len = true;
+  for (let i = 0; i < Math.min(prev.length, d.length); i++) {
+    const x = prev[i] ^ d[i];
+    if (!x) continue;
+    for (let bit = 0; bit < 8; bit++) if (x & (1 << bit)) c.bits.add(i + ':' + bit);
+    bsVal(c, 'b' + i, d[i].toString(16).toUpperCase().padStart(2, '0'));
+    bsVal(c, 'b' + i, prev[i].toString(16).toUpperCase().padStart(2, '0'));
+  }
+}
+function bsVal(c, k, v) { let s = c.vals.get(k); if (!s) c.vals.set(k, s = new Set()); if (s.size < 12) s.add(v); }
+
+function bsStart() {
+  if (!port || busy) return;
+  const f = {rate: $('#bsrate').value, rx: $('#bsrx').value.trim(), baud: $('#bsbaud').value, par: $('#bspar').value};
+  if (BUS[bsBus].rx && !/^\d+$/.test(f.rx)) { $('#bsrx').focus(); return; }
+  const names = [...$('#bsnames').querySelectorAll('input')].map((x, i) => x.value.trim() || L('bs_sig', i + 1));
+  Object.assign(bs, {st: 'starting', bus: bsBus, names, cur: 0, ph: null, last: new Map(), first: new Map(), raw: [], drop: 0,
+    port: '', rate: '', t0: Date.now(), cmd: BUS[bsBus].cmd(f)});
+  $('#bsres').style.display = 'none';
+  $('#bsrun').style.display = 'block';
+  $('#bsstep').textContent = L('bs_starting');
+  $('#bsdo').textContent = '';
+  $('#bslive').textContent = '';
+  for (const id of ['#bsnext', '#bsagain', '#bsskip']) $(id).disabled = true;
+  setState();
+  send(bs.cmd);
+  clearTimeout(bs.to);
+  bs.to = setTimeout(() => { if (bs.st === 'starting') bsFail(L('bs_noans')); }, 6000);
+}
+function bsPhase(i) {
+  clearTimeout(bs.to);
+  if (!bs.ph) bs.ph = [];
+  bs.cur = i;
+  bs.ph[i] = {name: i ? bs.names[i - 1] : 'Ruhe/idle', n: 0, ch: new Map(), t: Date.now()};
+  bs.st = i ? 'step' : 'rest';
+  for (const id of ['#bsnext', '#bsagain', '#bsskip']) $(id).disabled = !i;
+  if (!i) {
+    let left = 10;
+    const tick = () => {
+      if (bs.st !== 'rest') return;
+      $('#bsstep').textContent = L('bs_rest', left);
+      $('#bsdo').textContent = '';
+      if (left-- <= 0) bsPhase(1);
+      else bs.to = setTimeout(tick, 1000);
+    };
+    tick();
+  } else {
+    $('#bsstep').textContent = L('bs_step', i, bs.names.length, bs.names[i - 1]);
+    $('#bsdo').textContent = L('bs_do');
+  }
+  bsLive();
+}
+function bsLive() {
+  clearTimeout(bs.lt);
+  if (bs.st !== 'rest' && bs.st !== 'step') return;
+  const ph = bs.ph[bs.cur];
+  let n = 0;
+  for (const c of ph.ch.values()) n += c.bits.size ? 1 : 0;
+  $('#bslive').textContent = L('bs_live', bs.last.size, n) + (bs.port ? ' · ' + L('bs_via', bs.port) : '') + (bs.drop ? ` · ${bs.drop} ⚠` : '');
+  bs.lt = setTimeout(bsLive, 500);
+}
+$('#bsstart').onclick = bsStart;
+$('#bsnext').onclick = () => { if (bs.st === 'step') bs.cur < bs.names.length ? bsPhase(bs.cur + 1) : bsEnd(); };
+$('#bsagain').onclick = () => { if (bs.st === 'step') { bs.raw = bs.raw.filter(r => r[4] !== bs.cur); bsPhase(bs.cur); } };
+$('#bsskip').onclick = () => { if (bs.st === 'step') { bs.ph[bs.cur].skip = true; bs.cur < bs.names.length ? bsPhase(bs.cur + 1) : bsEnd(); } };
+$('#bsabort').onclick = () => { if (bs.st !== 'idle' && bs.st !== 'done') { send('mitschnitt stop'); bsReset(); } };
+function bsReset() {
+  clearTimeout(bs.to); clearTimeout(bs.lt);
+  bs.st = 'idle'; bs.ph = null;
+  $('#bsrun').style.display = 'none';
+  setState();
+}
+function bsFail(msg) {
+  clearTimeout(bs.to); clearTimeout(bs.lt);
+  bs.st = 'idle'; bs.ph = null;
+  $('#bsstep').textContent = msg;
+  $('#bsdo').textContent = $('#bslive').textContent = '';
+  for (const id of ['#bsnext', '#bsagain', '#bsskip']) $(id).disabled = true;
+  setState();
+}
+function bsEnd() {
+  send('mitschnitt stop');
+  clearTimeout(bs.to); clearTimeout(bs.lt);
+  bs.st = 'done';
+  $('#bsrun').style.display = 'none';
+  bs.result = bsAnalyse();
+  $('#bsrestxt').innerHTML = bs.result.html;
+  $('#bsres').style.display = 'block';
+  bs.ph.forEach((p, i) => { if (i) p.end = Date.now(); });
+  setState();
+}
+function escH(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+function bsAnalyse() {
+  const rest = bs.ph[0], nSig = bs.names.length;
+  const noisy = k => rest.ch.get(k)?.bits || new Set();
+  // je Signal: Kandidaten (Kennung, Bit/Feld), die in der Ruhe stillstanden
+  const cand = [];
+  for (let i = 1; i <= nSig; i++) {
+    const ph = bs.ph[i], list = [];
+    if (ph && !ph.skip) {
+      for (const [k, c] of ph.ch) {
+        const nz = noisy(k);
+        for (const b of c.bits) if (!nz.has(b)) list.push({k, b, c});
+        if (c.len && !rest.ch.get(k)?.len) list.push({k, b: 'len', c});
+      }
+    }
+    cand.push(list);
+  }
+  const where = (k, b, self) => {   // in welchen anderen Signalen aendert sich dasselbe?
+    const r = [];
+    cand.forEach((l, j) => { if (j !== self && l.some(x => x.k === k && x.b === b)) r.push(j + 1); });
+    return r;
+  };
+  let html = `<h3>${escH(L('bs_res'))} – ${escH(bs.bus.toUpperCase())} ${escH(bs.rate)} · ${escH(L('bs_via', bs.port))}</h3>`;
+  const noisyKeys = [...rest.ch.values()].filter(c => c.bits.size).length;
+  if (noisyKeys) html += `<p class="hint">${escH(L('bs_noisy', noisyKeys))}</p>`;
+  const txt = [`Simple Open Camper – Bus-Mitschnitt / bus capture`, `Bus: ${bs.bus} ${bs.rate}  ${L('bs_via', bs.port)}`,
+    `Befehl/command: ${bs.cmd}`, `Zeit/time: ${new Date(bs.t0).toISOString()}`, `Kennungen/identifiers: ${bs.last.size}, ausgelassen/dropped: ${bs.drop}`, ''];
+  for (let i = 0; i < nSig; i++) {
+    const name = bs.names[i], ph = bs.ph[i + 1];
+    html += `<h3>${i + 1}. ${escH(name)}</h3>`;
+    txt.push(`== ${i + 1}. ${name}` + (ph && ph.skip ? ' (übersprungen/skipped)' : ''));
+    if (!ph || ph.skip) { html += '<p class="hint">–</p>'; continue; }
+    // nach Kennung gruppieren; Bits einer Kennung zusammenfassen
+    const byKey = new Map();
+    for (const x of cand[i]) { if (!byKey.has(x.k)) byKey.set(x.k, []); byKey.get(x.k).push(x); }
+    const newKeys = [...bs.first].filter(([k, p]) => p === i + 1).map(([k]) => k);
+    const items = [];
+    for (const k of newKeys) items.push({score: 0, h: `${escH(keyText(k))} <span class="tag ok">${escH(L('bs_newkey'))}</span>`,
+      t: `${keyText(k)}  [${L('bs_newkey')}]`});
+    for (const [k, xs] of byKey) {
+      const parts = [], tparts = [];
+      let score = 9;
+      for (const x of xs.sort((a, b) => a.b.localeCompare(b.b, undefined, {numeric: true}))) {
+        const o = where(k, x.b, i);
+        score = Math.min(score, o.length);
+        let lbl, vals = '';
+        if (x.b === 'len') lbl = 'Länge/length';
+        else if (x.b[0] === 'f') { lbl = L('bs_field', x.b.slice(1)); vals = [...(x.c.vals.get(x.b) || [])].join(' | '); }
+        else {
+          const [by, bi] = x.b.split(':');
+          lbl = L('bs_byte', by) + ' ' + L('bs_bit', bi);
+          vals = [...(x.c.vals.get('b' + by) || [])].join(' ');
+        }
+        const tag = o.length ? L('bs_also', o.join(', ')) : L('bs_only');
+        parts.push(`${escH(lbl)}${vals ? ' <span style="color:var(--tx2)">(' + escH(L('bs_vals')) + ': ' + escH(vals) + ')</span>' : ''}` +
+          `<span class="tag${o.length ? '' : ' ok'}">${escH(tag)}</span>`);
+        tparts.push(`${lbl}${vals ? ' (' + vals + ')' : ''} [${tag}]`);
+      }
+      items.push({score, h: `${escH(keyText(k))}: ${parts.join(', ')}`, t: `${keyText(k)}: ${tparts.join(', ')}`});
+    }
+    items.sort((a, b) => a.score - b.score);
+    if (!items.length) { html += `<p class="hint">${escH(L('bs_none'))}</p>`; txt.push('  ' + L('bs_none')); continue; }
+    html += '<ul>' + items.slice(0, 40).map(x => `<li>${x.h}</li>`).join('') + '</ul>';
+    for (const x of items) txt.push('  ' + x.t);
+  }
+  return {html, txt: txt.join('\n') + '\n'};
+}
+$('#bssave').onclick = () => { if (bs.result) download(`soc-mitschnitt-${bs.bus}-${fileTime()}.txt`, bs.result.txt, 'text/plain'); };
+$('#bsraw').onclick = () => {
+  if (!bs.ph) return;
+  const j = {tool: 'soc-diagnose ' + PAGE_VER, bus: bs.bus, rate: bs.rate, port: bs.port, cmd: bs.cmd, time: new Date(bs.t0).toISOString(),
+    dropped: bs.drop, phases: bs.ph.map((p, i) => ({nr: i, name: p.name, skipped: !!p.skip})),
+    frames: bs.raw};   // [ms, kennung, laenge, hex, phase]
+  download(`soc-mitschnitt-${bs.bus}-${fileTime()}.json`, JSON.stringify(j), 'application/json');
+};
 
 // ---------------------------------------------------------------- Start
 if (!('serial' in navigator)) $('#unsup').style.display = 'block';

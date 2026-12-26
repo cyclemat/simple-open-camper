@@ -10,6 +10,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   USB, Deutsch/Englisch/Spanisch/Französisch). Live-Log mit Filter und farbigen Fehlern, Knöpfe für die
   Diagnose-Befehle, Absturz-Erkennung, „Bericht erstellen“ (info/boot/tasks + Log, private Angaben unkenntlich) und
   Bildschirmfoto als PNG. Im README und im Flasher verlinkt.
+- **Bus-Mitschnitt-Assistent für CAN, NMEA 2000, LIN, RS485 und NMEA 0183** *(Beta, an keinem Bus getestet)*: auf der
+  Diagnose-Seite Bus und Zahl der Signale/Tasten wählen, 10 s Ruhe aufnehmen, dann Signal 1, 2 … einzeln betätigen –
+  die Seite nennt je Signal die Kennung, das Byte und das Bit (NMEA 0183: das Feld), das sich nur dabei ändert, und
+  speichert Ergebnis und Rohdaten. Neuer serieller Befehl `mitschnitt can|lin|rs485|nmea` (meldet nur Änderungen,
+  nennt die benutzte Schnittstelle). Das Panel hört nur mit: CAN läuft währenddessen „nur mithören“, an der seriellen
+  Leitung wird nur ein RX-Pin auf eine freie UART gelegt (auch am Pin eines laufenden Moduls möglich).
 - **Waveshare 8-Relais-Platine als Satellit** *(Beta, ungetestet)*: ESP32-S3-ETH-8DI-8RO mit 8 Relais (am
   I²C-Baustein TCA9554), 8 Eingängen mit Optokoppler und RS485. Eigene Firmware im Online-Flasher („Waveshare
   8-Relais“, Umgebung `satellite-relay8`); Relais und Eingänge werden beim ersten Start angelegt. Wiki: Satelliten →

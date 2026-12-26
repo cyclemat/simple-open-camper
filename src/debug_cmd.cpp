@@ -52,6 +52,7 @@
 #include "bms.h"         // Befehl "renogy scan" (ohne Akkus leere Ersatzfunktion)
 #include "lin_sniff.h"   // LIN-Mitschnitt, Befehl "lin" (nur Panels mit CP Plus)
 #include "ars_sniff.h"   // ArSilicii-Mitschnitt, Befehl "ars" (Panels mit RS485)
+#include "bus_sniff.h"   // Bus-Mitschnitt fuer die Diagnose-Seite, Befehl "mitschnitt" (CAN/LIN/RS485/NMEA)
 #include "btmod.h"       // externes BT-Modul, Befehl "btmod" (alle Panels; ohne Satelliten leere Ersatzfunktionen)
 #include "btmod_update.h"   // Befehl "btmodupd": Modul-Firmware ueber das Kabel aufspielen
 #include "panel_update.h"   // Befehl "panelupd": Panel-Firmware aus dem Internet aktualisieren
@@ -906,6 +907,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "lin") || !strncmp(cmd, "lin ", 4)) {   // LIN-Mitschnitt am CP Plus (lin_sniff.h)
     lin_sniff_cmd(cmd + 3);
 #endif
+#if WITH_BUS_SNIFF
+  } else if (!strcmp(cmd, "mitschnitt") || !strncmp(cmd, "mitschnitt ", 11) || !strcmp(cmd, "sniff") || !strncmp(cmd, "sniff ", 6)) {
+    bus_sniff_cmd(cmd + (cmd[0] == 'm' ? 10 : 5));   // CAN/LIN/RS485/NMEA: nur Aenderungen (Diagnose-Seite)
+#endif
 #if WITH_ARS_SNIFF
   } else if (!strcmp(cmd, "ars") || !strncmp(cmd, "ars ", 4)) {   // ArSilicii-Mitschnitt am TTK-Bus (ars_sniff.h)
     ars_sniff_cmd(cmd + 3);
@@ -947,6 +952,9 @@ static void run(const char *cmd) {
 #endif
 #if WITH_ARS_SNIFF
     log_printf("ArSilicii (TTK-Bus): ars, ars assistent, ars mitschnitt [roh], ars stop; Werte: rs485\n");
+#endif
+#if WITH_BUS_SNIFF
+    log_printf("Bus-Mitschnitt (Diagnose-Seite): mitschnitt can [kbit] | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | nmea <rx> [baud] | stop\n");
 #endif
     if (WITH_BMS) log_printf("Renogy: renogy scan (Register des verbundenen Renogy-Geraets roh ins Log)\n");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28
@@ -998,6 +1006,9 @@ void debug_poll() {
 #endif
 #if WITH_ARS_SNIFF
   ars_sniff_poll();
+#endif
+#if WITH_BUS_SNIFF
+  bus_sniff_poll();
 #endif
   // Debug-Log an: einmal gut 60 s nach dem Start (WLAN, MQTT, Bluetooth laufen dann) Startschritte und Tasks ins Log –
   // zeigt ohne serielles Kabel, wohin der interne RAM geht (Issue #9). Spaeter eingeschaltet: einmal danach.
