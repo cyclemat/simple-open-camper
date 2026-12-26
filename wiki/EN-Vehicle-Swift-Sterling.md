@@ -84,10 +84,12 @@ The **heating** cannot be controlled in this version.
 
 The **Sargent EC480** talks differently from the EC6xx units: it reports neither dimmers (`033`) nor heating (`05B`),
 and its control panel switches on ID `00A`. S.O.C. detects this by itself after about 5 seconds of listening and then
-sends on `00A` like the original control panel. Switchable on the EC480: **interior light**, **awning light** and the
+sends on `00A` like the original control panel. Switchable on the EC480: **interior light**, **awning light**, the
 **battery selection** (switch “Vehicle battery selected”: on = vehicle battery, off = leisure battery – like the button
-on the control panel). There are no dimmers there. S.O.C. does not convert the EC480's temperatures and voltages yet –
-reference values from the control panel are still missing.
+on the control panel; it falls back by itself after almost a minute) and from 0.2.66 also **tank heating**, **water
+pump** and **power** (off only after confirmation). There are no dimmers there. New in 0.2.66: **battery current**.
+S.O.C. does not convert the voltages and the outside temperature yet (a second reference value is missing); the inside
+temperature is measured by the EC480 control panel itself and does not come over the bus.
 
 ## Troubleshooting
 
@@ -101,8 +103,11 @@ reference values from the control panel are still missing.
   for 120 seconds, `swift stop` ends early. At the end there is a list of all IDs on the bus.
   This shows what the control panel really sends when switching: start the capture, switch the interior light on and
   off on the control panel, copy the output and send it in. **`swift schalte 1`** (1 interior light, 2 awning,
-  3 entrance, 4/5 dimmers, 6 battery selection on the EC480) switches from the console and shows right away whether it
-  was sent.
+  3 entrance, 4/5 dimmers, on the EC480 6 battery selection, 7 tank heating, 8 pump, 9 power) switches from the console
+  and shows right away whether it was sent.
+- **Diagnostics page on a satellite** (from 0.2.66): the bus capture of the
+  [diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/) now also works on a satellite (type
+  **CAN**, bit rate empty or 125). Older satellites only know `swift` – there the page reports “No response”.
 - Switching does nothing: the command is only sent if “switch lights” is allowed – **on the satellite, in its web
   interface**, not on the panel – and (EC6xx only) `033` and `05B` arrived within the last 30 seconds. `swift` shows
   the reason and whether S.O.C. detected an EC480 or an EC6xx; from 0.2.64 the reason is also in the satellite's

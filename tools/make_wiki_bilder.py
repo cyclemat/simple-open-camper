@@ -7,7 +7,8 @@ Bilder: sat_wasserwaage.svg (MPU-6050), sat_ds18b20.svg (Temperaturfuehler), sat
 sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau der Weboberflaeche),
 eblock_nordelettronica.svg (E-Block Nordelettronica am RS485), sat_luefter_4pol/3pol/2pol.svg und
 sat_luefter_kuehlschrank.svg (Luefter), canfd_mcp2518fd.svg (CAN FD am ESP32),
-cibus_lin_anschluss.svg (CI-BUS und LIN-Heizung gleichzeitig).
+cibus_lin_anschluss.svg (CI-BUS und LIN-Heizung gleichzeitig),
+cbe_ds300_anschluss.svg (CBE DS-300 an Stecker 17 / J9, eigene Zeichnung).
 """
 import os
 
@@ -724,6 +725,93 @@ def cibus():
     s.save('cibus_lin_anschluss.svg')
 
 
+def cbe_ds300():
+    s = Svg(1100, 930, 'CBE DS-300: Relais + ADS1115 an Stecker 17 (J9) · wiring to connector 17 (J9)')
+    V12, GREY, PROBE, AG, SW = '#FF8A3D', '#B57BFF', '#7FB8FF', GREEN, '#E8D44D'
+    # Panel
+    s.board(30, 80, 190, 200, 'Panel')
+    s.t(125, 262, 'ESP32-P4 · J13 (I²C)', 11.5, TX2, anchor='middle')
+    bus = (('SCL', 120, SCL), ('SDA', 150, SDA), ('3V3', 180, V33), ('GND', 210, GND))
+    for k, y, c in bus:
+        s.pin(213, y, k, c, 'r', 12.5)
+    # PCF8574
+    s.board(290, 80, 90, 290, 'PCF8574')
+    s.t(335, 355, '0x20', 11.5, TX2, anchor='middle')
+    for k, y, c in bus:
+        s.pin(297, y, k if k != '3V3' else 'VCC', c, 'l', 11.5)
+    outs = (('P0', 145), ('P1', 230), ('P2', 315))
+    for k, y in outs:
+        s.pin(373, y, k, TX, 'r', 12)
+    # Relaismodul
+    s.board(410, 70, 250, 330, '4-Kanal-Relaismodul', 'Low-aktiv · 4-channel, low active', fill='#22303A')
+    for i, (k, y) in enumerate(outs):
+        s.pin(417, y, 'IN' + str(i + 1), TX, 'l', 12)
+        s.path(f'M380 {y} H410', TX, 3)
+        b = 110 + i * 85
+        s.t(540, b + 62, ('K1 · 12-V-Verbraucher', 'K2 · Pumpe / pump', 'K3 · Kühlschrank / fridge')[i], 11.5,
+            (SW, SW, V12)[i], 700, 'middle')
+        for j, kk in enumerate(('NO', 'COM', 'NC')):
+            s.pin(653, b + 10 + j * 25, kk, TX2, 'r', 11.5)
+    s.t(535, 388, 'VCC 3,3 V · JD-VCC 5 V (Brücke ab / jumper off)', 10.5, TX2, anchor='middle')
+    # ADS1115
+    s.board(410, 470, 250, 250, 'ADS1115', '0x48 (ADDR → GND)')
+    ads = (('SCL', 530, SCL), ('SDA', 560, SDA), ('VDD', 590, V33), ('GND', 620, GND))
+    for k, y, c in ads:
+        s.pin(417, y, k, c, 'l', 11.5)
+    for k, y, c in (('A0 · NTC innen', 530, TX2), ('A1 · NTC außen', 560, TX2), ('A2 · Grau voll', 590, GREY),
+                    ('A3 · frei / free', 620, TX3), ('GND', 680, AG)):
+        s.pin(653, y, k, c, 'r', 11.5)
+    s.t(535, 652, 'NTC: 3V3 → 10 kΩ → A → Fühler → GND', 10.5, TX2, anchor='middle')
+    # I2C-Leitungen
+    for n, (k, y, c) in enumerate(bus):
+        x = 238 + n * 12
+        s.path(f'M220 {y} H290', c, 3)
+        s.path(f'M{x} {y} V{ads[n][1]} H410', c, 3)
+        s.dot(x, y, c, 4)
+    # Stecker 17 / J9
+    s.r(860, 60, 215, 600, fill='#2A3038', stroke='#46505B', rx=12)
+    s.t(967, 84, 'Stecker 17 / J9', 14, TX, 700, 'middle')
+    s.t(967, 101, 'TE AMPMODU MOD II · 2 × 8', 10.5, TX2, anchor='middle')
+    py = lambda n: 100 + n * 33
+    pins = {1: ('?', TX3), 2: ('Frisch ⅓', PROBE), 3: ('Masse / GND', GND), 4: ('Kühlschrank +12 V', V12),
+            5: ('D+ (12 V)', TX2), 6: ('Pumpe / pump', SW), 7: ('Frisch voll', PROBE), 8: ('Frisch ⅔', PROBE),
+            9: ('Grau voll / grey', GREY), 10: ('230 V (Signal)', TX2), 11: ('AGND Sonden', AG),
+            12: ('+12 V B1', V12), 13: ('Grau ⅓ (?)', GREY), 14: ('12-V-Verbraucher', SW),
+            15: ('+12 V B2', V12), 16: ('?', TX3)}
+    for n, (k, c) in pins.items():
+        s.pin(870, py(n), f'{n} · {k}', c, 'l', 12)
+    # Relais -> Stecker
+    s.path(f'M653 145 H700 V{py(3)} H862', GND)
+    s.path(f'M653 230 H700 V{py(3)}', GND)
+    s.dot(700, py(3), GND)
+    s.path(f'M653 170 H720 V{py(14)} H862', SW)
+    s.path(f'M653 255 H740 V{py(6)} H862', SW)
+    s.path(f'M653 290 H760 V{py(4)} H862', V12)
+    s.path(f'M653 315 H780 V{py(15)} H862', V12)
+    s.r(764, 410, 32, 46, fill='#3A2A20', stroke=V12, rx=6)
+    s.t(780, 438, 'F', 13, V12, 700, 'middle')
+    s.t(800, 436, '2 A', 11, V12, 700)
+    # Messwandler -> Stecker
+    s.path(f'M653 590 H800 V{py(9)} H862', GREY)
+    s.path(f'M653 680 H820 V{py(11)} H862', AG)
+    s.t(664, 608, '100 kΩ → 3V3', 10.5, GREY, 700)
+    legend(s, 34, 330, [(SCL, 'SCL'), (SDA, 'SDA'), (V33, '3,3 V'), (GND, 'Masse / GND'), (SW, 'gegen Masse geschaltet'),
+                        (V12, '+12 V (Kühlschrank)'), (GREY, 'Tanksonde / probe'), (AG, 'AGND (Sondenmasse)')])
+    s.r(30, 740, 1045, 175)
+    s.t(50, 766, 'Wichtig · important', 14, TX, 700)
+    lines = (
+        'K1 + K2 an NC, COM an Pin 3: in Ruhe (Panel aus/defekt) bleiben 12-V-Verbraucher und Pumpe an.',
+        'K3 (Kühlschrank) an NO: COM über Sicherung an Pin 15 (+12 V), NO an Pin 4 – Panel aus = Kühlschrank aus.',
+        'Tanksonden: 3V3 → 100 kΩ → ADS-Eingang → Sonde; Pin 11 (AGND) mit eigenem Draht an ADS-GND, nicht an Pin 3.',
+        '12-V-Signale (Pin 5, 10, 12) nur über Teiler (z. B. 100 kΩ / 22 kΩ) an weitere Eingänge. Pins 1, 4, 5, 10, 12, 13, 16',
+        'nach WomoNET bzw. danderik88, ungeprüft – Lage am Stecker vorher nachmessen.',
+    )
+    for i, l in enumerate(lines):
+        s.t(50, 790 + i * 20, l, 12.5, TX)
+    s.t(50, 896, 'K1/K2 on NC (fail-safe on), K3 fridge on NO from fused +12 V (pin 15) to pin 4. AGND (pin 11) separate wire to ADS GND.', 11.5, TX2)
+    s.save('cbe_ds300_anschluss.svg')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     wasserwaage()
@@ -738,3 +826,4 @@ if __name__ == '__main__':
     luefter_kuehlschrank()
     canfd()
     cibus()
+    cbe_ds300()

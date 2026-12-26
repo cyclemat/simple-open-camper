@@ -84,10 +84,12 @@ Die **Heizung** lässt sich in dieser Fassung nicht stellen.
 
 Das **Sargent EC480** spricht anders als die EC6xx-Anlagen: Es meldet weder Dimmer (`033`) noch Heizung (`05B`), und
 sein Bedienteil schaltet auf der Kennung `00A`. S.O.C. erkennt das nach etwa 5 Sekunden Mitlesen von selbst und
-sendet dann wie das Original-Bedienteil auf `00A`. Am EC480 schaltbar: **Innenlicht**, **Vorzeltlicht** und die
+sendet dann wie das Original-Bedienteil auf `00A`. Am EC480 schaltbar: **Innenlicht**, **Vorzeltlicht**, die
 **Batterie-Wahl** (Schalter „Fahrzeugbatterie gewählt“: an = Fahrzeugbatterie, aus = Aufbaubatterie – wie die Taste am
-Bedienteil). Dimmer gibt es dort nicht. Temperaturen und Spannungen des EC480 rechnet S.O.C. noch nicht um – dafür
-fehlen Vergleichswerte vom Bedienteil.
+Bedienteil; springt nach knapp einer Minute von selbst zurück) und ab 0.2.66 auch **Tankheizung**, **Wasserpumpe** und
+**Versorgung** (aus nur nach Rückfrage). Dimmer gibt es dort nicht. Neu ab 0.2.66: **Batteriestrom**. Spannungen und
+Außentemperatur rechnet S.O.C. noch nicht um (es fehlt ein zweiter Vergleichswert); die Innentemperatur misst das
+EC480-Bedienteil selbst, sie kommt nicht über den Bus.
 
 ## Fehlersuche
 
@@ -101,7 +103,11 @@ fehlen Vergleichswerte vom Bedienteil.
   120 Sekunden lang, `swift stop` beendet vorher. Am Ende steht eine Liste aller Kennungen auf dem Bus.
   So findet man heraus, was das Bedienteil beim Schalten wirklich sendet: Mitschnitt starten, am Bedienteil das
   Innenlicht ein- und ausschalten, Ausgabe kopieren und mitschicken. **`swift schalte 1`** (1 Innenlicht, 2 Vorzelt,
-  3 Eingang, 4/5 Dimmer, 6 Batterie-Wahl am EC480) schaltet von der Konsole aus und zeigt sofort, ob gesendet wurde.
+  3 Eingang, 4/5 Dimmer, am EC480 6 Batterie-Wahl, 7 Tankheizung, 8 Pumpe, 9 Versorgung) schaltet von der Konsole aus
+  und zeigt sofort, ob gesendet wurde.
+- **Diagnose-Seite am Satelliten** (ab 0.2.66): Der Bus-Mitschnitt der
+  [Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/) geht jetzt auch am Satelliten (Art **CAN**,
+  Bitrate leer oder 125). Ältere Satelliten kennen nur `swift` – dort meldet die Seite „Keine Antwort“.
 - Schalten reagiert nicht: Der Befehl wird nur gesendet, wenn „Lichter schalten“ erlaubt ist – **am Satelliten in
   dessen Weboberfläche**, nicht am Panel – und (nur EC6xx) `033` und `05B` in den letzten 30 Sekunden kamen. `swift`
   zeigt den Grund und, ob S.O.C. die Anlage als EC480 oder EC6xx erkannt hat; ab 0.2.64 steht der Grund auch im

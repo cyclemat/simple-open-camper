@@ -178,8 +178,14 @@ static void sat_serial() {
     line[n] = 0;
     n = 0;
     if (!line[0]) continue;
+    for (char *q = line; *q; q++) *q = (char)tolower((unsigned char)*q);
     if (!strncmp(line, "swift", 5) && (line[5] == 0 || line[5] == ' ')) swiftcan_cmd(line + 5);
-    else Serial.printf("Befehle: swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-5>\n");
+    // Diagnose-Seite: Bus-Mitschnitt (nur CAN) und Kennzeile; boot/tasks/fs gibt es am Satelliten nicht
+    else if (!strncmp(line, "mitschnitt", 10) && (line[10] == 0 || line[10] == ' ')) swiftcan_sniff_cmd(line + 10);
+    else if (!strcmp(line, "info")) {
+      Serial.printf("Simple Open Camper Satellit %s\n", SAT_FW_VERSION);
+      swiftcan_cmd("");
+    } else Serial.printf("Befehle: info | swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9> | mitschnitt can | mitschnitt stop\n");
   }
 }
 #endif

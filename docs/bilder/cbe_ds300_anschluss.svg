@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="930" viewBox="0 0 1100 930" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="1100" height="930" rx="18" fill="#0F1215"/>
+<text x="24" y="38" fill="#E9EDF1" font-size="19" font-weight="700" text-anchor="start">CBE DS-300: Relais + ADS1115 an Stecker 17 (J9) · wiring to connector 17 (J9)</text>
+<rect x="30" y="80" width="190" height="200" rx="10" fill="#1F3A2E" stroke="#3E6B57" stroke-width="2"/>
+<text x="125.0" y="106" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">Panel</text>
+<text x="125" y="262" fill="#8D97A2" font-size="11.5" text-anchor="middle">ESP32-P4 · J13 (I²C)</text>
+<rect x="206" y="113" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="199" y="125" fill="#F3A43B" font-size="12.5" font-weight="700" text-anchor="end">SCL</text>
+<rect x="206" y="143" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="199" y="155" fill="#3C8DFF" font-size="12.5" font-weight="700" text-anchor="end">SDA</text>
+<rect x="206" y="173" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="199" y="185" fill="#FF6A5C" font-size="12.5" font-weight="700" text-anchor="end">3V3</text>
+<rect x="206" y="203" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="199" y="215" fill="#B8C0C8" font-size="12.5" font-weight="700" text-anchor="end">GND</text>
+<rect x="290" y="80" width="90" height="290" rx="10" fill="#1F3A2E" stroke="#3E6B57" stroke-width="2"/>
+<text x="335.0" y="106" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">PCF8574</text>
+<text x="335" y="355" fill="#8D97A2" font-size="11.5" text-anchor="middle">0x20</text>
+<rect x="290" y="113" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="311" y="125" fill="#F3A43B" font-size="11.5" font-weight="700" text-anchor="start">SCL</text>
+<rect x="290" y="143" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="311" y="155" fill="#3C8DFF" font-size="11.5" font-weight="700" text-anchor="start">SDA</text>
+<rect x="290" y="173" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="311" y="185" fill="#FF6A5C" font-size="11.5" font-weight="700" text-anchor="start">VCC</text>
+<rect x="290" y="203" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="311" y="215" fill="#B8C0C8" font-size="11.5" font-weight="700" text-anchor="start">GND</text>
+<rect x="366" y="138" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="359" y="150" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="end">P0</text>
+<rect x="366" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="359" y="235" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="end">P1</text>
+<rect x="366" y="308" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="359" y="320" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="end">P2</text>
+<rect x="410" y="70" width="250" height="330" rx="10" fill="#22303A" stroke="#3E6B57" stroke-width="2"/>
+<text x="535.0" y="96" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">4-Kanal-Relaismodul</text>
+<text x="535.0" y="114" fill="#8D97A2" font-size="11.5" text-anchor="middle">Low-aktiv · 4-channel, low active</text>
+<rect x="410" y="138" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="150" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">IN1</text>
+<path d="M380 145 H410" fill="none" stroke="#E9EDF1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540" y="172" fill="#E8D44D" font-size="11.5" font-weight="700" text-anchor="middle">K1 · 12-V-Verbraucher</text>
+<rect x="646" y="113" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="125" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">NO</text>
+<rect x="646" y="138" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="150" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">COM</text>
+<rect x="646" y="163" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="175" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">NC</text>
+<rect x="410" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="235" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">IN2</text>
+<path d="M380 230 H410" fill="none" stroke="#E9EDF1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540" y="257" fill="#E8D44D" font-size="11.5" font-weight="700" text-anchor="middle">K2 · Pumpe / pump</text>
+<rect x="646" y="198" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="210" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">NO</text>
+<rect x="646" y="223" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="235" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">COM</text>
+<rect x="646" y="248" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="260" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">NC</text>
+<rect x="410" y="308" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="320" fill="#E9EDF1" font-size="12" font-weight="700" text-anchor="start">IN3</text>
+<path d="M380 315 H410" fill="none" stroke="#E9EDF1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540" y="342" fill="#FF8A3D" font-size="11.5" font-weight="700" text-anchor="middle">K3 · Kühlschrank / fridge</text>
+<rect x="646" y="283" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="295" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">NO</text>
+<rect x="646" y="308" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="320" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">COM</text>
+<rect x="646" y="333" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="345" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">NC</text>
+<text x="535" y="388" fill="#8D97A2" font-size="10.5" text-anchor="middle">VCC 3,3 V · JD-VCC 5 V (Brücke ab / jumper off)</text>
+<rect x="410" y="470" width="250" height="250" rx="10" fill="#1F3A2E" stroke="#3E6B57" stroke-width="2"/>
+<text x="535.0" y="496" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">ADS1115</text>
+<text x="535.0" y="514" fill="#8D97A2" font-size="11.5" text-anchor="middle">0x48 (ADDR → GND)</text>
+<rect x="410" y="523" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="535" fill="#F3A43B" font-size="11.5" font-weight="700" text-anchor="start">SCL</text>
+<rect x="410" y="553" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="565" fill="#3C8DFF" font-size="11.5" font-weight="700" text-anchor="start">SDA</text>
+<rect x="410" y="583" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="595" fill="#FF6A5C" font-size="11.5" font-weight="700" text-anchor="start">VDD</text>
+<rect x="410" y="613" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="431" y="625" fill="#B8C0C8" font-size="11.5" font-weight="700" text-anchor="start">GND</text>
+<rect x="646" y="523" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="535" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">A0 · NTC innen</text>
+<rect x="646" y="553" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="565" fill="#8D97A2" font-size="11.5" font-weight="700" text-anchor="end">A1 · NTC außen</text>
+<rect x="646" y="583" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="595" fill="#B57BFF" font-size="11.5" font-weight="700" text-anchor="end">A2 · Grau voll</text>
+<rect x="646" y="613" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="625" fill="#5E6873" font-size="11.5" font-weight="700" text-anchor="end">A3 · frei / free</text>
+<rect x="646" y="673" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="639" y="685" fill="#5BD38A" font-size="11.5" font-weight="700" text-anchor="end">GND</text>
+<text x="535" y="652" fill="#8D97A2" font-size="10.5" text-anchor="middle">NTC: 3V3 → 10 kΩ → A → Fühler → GND</text>
+<path d="M220 120 H290" fill="none" stroke="#F3A43B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M238 120 V530 H410" fill="none" stroke="#F3A43B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="238" cy="120" r="4" fill="#F3A43B"/>
+<path d="M220 150 H290" fill="none" stroke="#3C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M250 150 V560 H410" fill="none" stroke="#3C8DFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="250" cy="150" r="4" fill="#3C8DFF"/>
+<path d="M220 180 H290" fill="none" stroke="#FF6A5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262 180 V590 H410" fill="none" stroke="#FF6A5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="262" cy="180" r="4" fill="#FF6A5C"/>
+<path d="M220 210 H290" fill="none" stroke="#B8C0C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M274 210 V620 H410" fill="none" stroke="#B8C0C8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="274" cy="210" r="4" fill="#B8C0C8"/>
+<rect x="860" y="60" width="215" height="600" rx="12" fill="#2A3038" stroke="#46505B" stroke-width="2"/>
+<text x="967" y="84" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="middle">Stecker 17 / J9</text>
+<text x="967" y="101" fill="#8D97A2" font-size="10.5" text-anchor="middle">TE AMPMODU MOD II · 2 × 8</text>
+<rect x="863" y="126" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="138" fill="#5E6873" font-size="12" font-weight="700" text-anchor="start">1 · ?</text>
+<rect x="863" y="159" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="171" fill="#7FB8FF" font-size="12" font-weight="700" text-anchor="start">2 · Frisch ⅓</text>
+<rect x="863" y="192" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="204" fill="#B8C0C8" font-size="12" font-weight="700" text-anchor="start">3 · Masse / GND</text>
+<rect x="863" y="225" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="237" fill="#FF8A3D" font-size="12" font-weight="700" text-anchor="start">4 · Kühlschrank +12 V</text>
+<rect x="863" y="258" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="270" fill="#8D97A2" font-size="12" font-weight="700" text-anchor="start">5 · D+ (12 V)</text>
+<rect x="863" y="291" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="303" fill="#E8D44D" font-size="12" font-weight="700" text-anchor="start">6 · Pumpe / pump</text>
+<rect x="863" y="324" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="336" fill="#7FB8FF" font-size="12" font-weight="700" text-anchor="start">7 · Frisch voll</text>
+<rect x="863" y="357" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="369" fill="#7FB8FF" font-size="12" font-weight="700" text-anchor="start">8 · Frisch ⅔</text>
+<rect x="863" y="390" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="402" fill="#B57BFF" font-size="12" font-weight="700" text-anchor="start">9 · Grau voll / grey</text>
+<rect x="863" y="423" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="435" fill="#8D97A2" font-size="12" font-weight="700" text-anchor="start">10 · 230 V (Signal)</text>
+<rect x="863" y="456" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="468" fill="#5BD38A" font-size="12" font-weight="700" text-anchor="start">11 · AGND Sonden</text>
+<rect x="863" y="489" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="501" fill="#FF8A3D" font-size="12" font-weight="700" text-anchor="start">12 · +12 V B1</text>
+<rect x="863" y="522" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="534" fill="#B57BFF" font-size="12" font-weight="700" text-anchor="start">13 · Grau ⅓ (?)</text>
+<rect x="863" y="555" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="567" fill="#E8D44D" font-size="12" font-weight="700" text-anchor="start">14 · 12-V-Verbraucher</text>
+<rect x="863" y="588" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="600" fill="#FF8A3D" font-size="12" font-weight="700" text-anchor="start">15 · +12 V B2</text>
+<rect x="863" y="621" width="14" height="14" rx="3" fill="#C9A43A" stroke="#7A6420"/>
+<text x="884" y="633" fill="#5E6873" font-size="12" font-weight="700" text-anchor="start">16 · ?</text>
+<path d="M653 145 H700 V199 H862" fill="none" stroke="#B8C0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M653 230 H700 V199" fill="none" stroke="#B8C0C8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="700" cy="199" r="5" fill="#B8C0C8"/>
+<path d="M653 170 H720 V562 H862" fill="none" stroke="#E8D44D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M653 255 H740 V298 H862" fill="none" stroke="#E8D44D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M653 290 H760 V232 H862" fill="none" stroke="#FF8A3D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M653 315 H780 V595 H862" fill="none" stroke="#FF8A3D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="764" y="410" width="32" height="46" rx="6" fill="#3A2A20" stroke="#FF8A3D" stroke-width="2"/>
+<text x="780" y="438" fill="#FF8A3D" font-size="13" font-weight="700" text-anchor="middle">F</text>
+<text x="800" y="436" fill="#FF8A3D" font-size="11" font-weight="700" text-anchor="start">2 A</text>
+<path d="M653 590 H800 V397 H862" fill="none" stroke="#B57BFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M653 680 H820 V463 H862" fill="none" stroke="#5BD38A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="664" y="608" fill="#B57BFF" font-size="10.5" font-weight="700" text-anchor="start">100 kΩ → 3V3</text>
+<path d="M34 330 h26" fill="none" stroke="#F3A43B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="335" fill="#E9EDF1" font-size="12.5" text-anchor="start">SCL</text>
+<path d="M34 352 h26" fill="none" stroke="#3C8DFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="357" fill="#E9EDF1" font-size="12.5" text-anchor="start">SDA</text>
+<path d="M34 374 h26" fill="none" stroke="#FF6A5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="379" fill="#E9EDF1" font-size="12.5" text-anchor="start">3,3 V</text>
+<path d="M34 396 h26" fill="none" stroke="#B8C0C8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="401" fill="#E9EDF1" font-size="12.5" text-anchor="start">Masse / GND</text>
+<path d="M34 418 h26" fill="none" stroke="#E8D44D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="423" fill="#E9EDF1" font-size="12.5" text-anchor="start">gegen Masse geschaltet</text>
+<path d="M34 440 h26" fill="none" stroke="#FF8A3D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="445" fill="#E9EDF1" font-size="12.5" text-anchor="start">+12 V (Kühlschrank)</text>
+<path d="M34 462 h26" fill="none" stroke="#B57BFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="467" fill="#E9EDF1" font-size="12.5" text-anchor="start">Tanksonde / probe</text>
+<path d="M34 484 h26" fill="none" stroke="#5BD38A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="489" fill="#E9EDF1" font-size="12.5" text-anchor="start">AGND (Sondenmasse)</text>
+<rect x="30" y="740" width="1045" height="175" rx="14" fill="#181D22" stroke="#272E36" stroke-width="2"/>
+<text x="50" y="766" fill="#E9EDF1" font-size="14" font-weight="700" text-anchor="start">Wichtig · important</text>
+<text x="50" y="790" fill="#E9EDF1" font-size="12.5" text-anchor="start">K1 + K2 an NC, COM an Pin 3: in Ruhe (Panel aus/defekt) bleiben 12-V-Verbraucher und Pumpe an.</text>
+<text x="50" y="810" fill="#E9EDF1" font-size="12.5" text-anchor="start">K3 (Kühlschrank) an NO: COM über Sicherung an Pin 15 (+12 V), NO an Pin 4 – Panel aus = Kühlschrank aus.</text>
+<text x="50" y="830" fill="#E9EDF1" font-size="12.5" text-anchor="start">Tanksonden: 3V3 → 100 kΩ → ADS-Eingang → Sonde; Pin 11 (AGND) mit eigenem Draht an ADS-GND, nicht an Pin 3.</text>
+<text x="50" y="850" fill="#E9EDF1" font-size="12.5" text-anchor="start">12-V-Signale (Pin 5, 10, 12) nur über Teiler (z. B. 100 kΩ / 22 kΩ) an weitere Eingänge. Pins 1, 4, 5, 10, 12, 13, 16</text>
+<text x="50" y="870" fill="#E9EDF1" font-size="12.5" text-anchor="start">nach WomoNET bzw. danderik88, ungeprüft – Lage am Stecker vorher nachmessen.</text>
+<text x="50" y="896" fill="#8D97A2" font-size="11.5" text-anchor="start">K1/K2 on NC (fail-safe on), K3 fridge on NO from fused +12 V (pin 15) to pin 4. AGND (pin 11) separate wire to ADS GND.</text>
+</svg>

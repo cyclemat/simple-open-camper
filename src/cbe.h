@@ -2,6 +2,8 @@
 // Anschlussbelegung von Stecker 17 und Schaltung nach danderik88/cbe-ds300-esphome-panel (MIT):
 //   PCF8574 (0x20) -> 2-Kanal-Relaismodul (Low-aktiv), Relais 1 COM->Pin 3 (GND) NC->Pin 14 (C.GEN, 12-V-Verbraucher),
 //   Relais 2 COM->Pin 3 NC->Pin 6 (C.POMPA, Wasserpumpe). Ruhe = NC zu = an (Panel aus/defekt -> Camper bleibt an).
+//   Optional Relais 3 (Kuehlschrank, Pinbelegung nach WomoNET): COM->Pin 15 (+12 V B2, abgesichert) NO->Pin 4
+//   (+12 V schaltet das Kuehlschrank-Relais im DS-300). Immer NO: Panel aus/defekt -> Kuehlschrank aus.
 //   ADS1115 (0x48, optional zweiter 0x49) -> NTC-Fuehler (3V3 -> 10 kOhm -> A -> NTC -> GND), Tanksonden
 //   (3V3 -> 100 kOhm -> A -> Sonde; Pin 11 AGND -> ADS-GND), Spannungen (Teiler).
 // Ab Werk aus. Werte und Schalter wie die Anschluesse eines Satelliten "CBE" (pt_ext.h).
@@ -47,6 +49,7 @@ struct CbeCfg {
   uint8_t ads2 = 0;         // zweiter ADS1115 (0x49..0x4B), 0 = keiner
   uint8_t bit_main = 0;     // PCF8574-Ausgang fuer 12-V-Verbraucher (0..7, 255 = keiner)
   uint8_t bit_pump = 1;     // PCF8574-Ausgang fuer Wasserpumpe
+  uint8_t bit_fridge = 255; // PCF8574-Ausgang fuer Kuehlschrank (Pin 4, immer NO), 255 = keiner
   bool nc = true;           // Relais an NC (Ruhe = an); false = an NO (angezogen = an)
   bool confirm = true;      // 12 V nur nach Rueckfrage ausschalten
   float wet = 1.6f;         // Sonde nass unter dieser Spannung (V)
@@ -57,6 +60,7 @@ struct CbeCfg {
 struct CbeState {
   bool pcf_ok = false, ads1_ok = false, ads2_ok = false;
   bool main_on = true, pump_on = true;
+  bool fridge_on = false;   // bleibt ueber einen Neustart erhalten (NVS)
   float v[CBE_CH];          // Rohspannung am Eingang (NAN = nicht gemessen)
   float val[CBE_CH];        // umgerechnet (°C, V, 1/0)
 };
@@ -71,7 +75,8 @@ void cbe_loop();                         // aus loop(): misst reihum, blockiert 
 CbeCfg cbe_cfg();
 void cbe_set_cfg(const CbeCfg &c);
 CbeState cbe_state();
-bool cbe_set(bool pump, bool on, std::string *err);   // pump=false: 12-V-Verbraucher
+enum CbeOut : uint8_t { CBE_OUT_MAIN = 0, CBE_OUT_PUMP = 1, CBE_OUT_FRIDGE = 2 };
+bool cbe_set(uint8_t out, bool on, std::string *err);   // out: CbeOut
 std::string cbe_scan();                  // gefundene I2C-Adressen, z. B. "0x20 0x48 0x5D"
 #else
 static inline void cbe_begin() {}

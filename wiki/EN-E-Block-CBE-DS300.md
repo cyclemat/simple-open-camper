@@ -19,12 +19,13 @@ relay module (PCF8574) and an ADC (ADS1115) on the I²C connector.
 |---|---|---|
 | **12 V loads** (pin 14, C.GEN) | switch | switching off asks first (can be turned off) |
 | **Water pump** (pin 6, C.POMPA) | switch | |
+| **Fridge** (pin 4, +12 V) | switch | from 0.2.66 (beta), own relay on NO, no output set by default |
 | **Fresh water**, **grey water** | tank (steps from the probes) | one input per probe |
 | Temperature probes (CBE NTC inside/outside) | temperature | B value, R25, series resistor adjustable |
 | Voltages (e.g. starter battery via divider) | voltage | divider factor adjustable |
 | On/off inputs (D+, mains) | on/off | above 6 V (after divider) = on |
 
-Plus the **full page "E-block"**: the two switches large at the top, tanks, temperatures and voltages below
+Plus the **full page "E-block"**: the switches large at the top, tanks, temperatures and voltages below
 (editor → page → *Full page: E-block*; also in the [live view](EN-Live-View)).
 
 ## What you need
@@ -33,7 +34,7 @@ Plus the **full page "E-block"**: the two switches large at the top, tanks, temp
 |---|---|
 | ESP32-P4 panel with I²C connector | e.g. [CrowPanel Advanced 7"/9"/10.1"](EN-Board-CrowPanel-Advanced-7-P4): socket **J13** (HY2.0-4P: 1 SCL, 2 SDA, 3 3V3, 4 GND) |
 | PCF8574 module | address 0x20 (A0–A2 to GND) |
-| 2-channel relay module, 5 V coils, opto-isolated, **low-level trigger**, with `GND · VCC · JD-VCC` | **remove** the VCC–JD-VCC jumper |
+| 2-channel relay module, 5 V coils, opto-isolated, **low-level trigger**, with `GND · VCC · JD-VCC` | **remove** the VCC–JD-VCC jumper; with a fridge use a **4-channel module** |
 | ADS1115 module | address 0x48 (ADDR to GND **with a wire**) |
 | Resistors | 10 kΩ 1 % per NTC probe, 100 kΩ per tank probe |
 | Plug for connector 17 | 3D-print file in danderik88's repo |
@@ -42,9 +43,14 @@ Plus the **full page "E-block"**: the two switches large at the top, tanks, temp
 
 In detail, with diagrams and pictures: **[danderik88's README](https://github.com/danderik88/cbe-ds300-esphome-panel#3-wire-the-interface)**.
 
+![CBE DS-300: relays and ADS1115 on connector 17 (J9)](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/cbe_ds300_anschluss.svg)
+
+*Own drawing based on danderik88 and WomoNET. The original DS-300 schematic and the block diagram are in the
+[WomoNET wiki](https://wiki.womonet.io/protocols/cbe_ds_series/) ([archive copy](https://web.archive.org/web/20260215222141/https://wiki.womonet.io/protocols/cbe_ds_series/)) – for licence reasons they are not shown here.*
+
 | Connector 17 | Signal | to |
 |---|---|---|
-| 15 | +12 V (B2) | 2 A fuse → buck converter → panel |
+| 15 | +12 V (B2) | 2 A fuse → buck converter → panel; with a fridge also (through a fuse) **COM** of relay 3 |
 | 3 | ground | buck converter, COM of both relays |
 | 14 | C.GEN – 12 V loads (to ground = on) | **NC** of relay 1 |
 | 6 | C.POMPA – water pump (to ground = on) | **NC** of relay 2 |
@@ -54,7 +60,7 @@ In detail, with diagrams and pictures: **[danderik88's README](https://github.co
 | 5 | D+ (alternator running, 12 V) | optional: divider → ADS input, type "on/off input" |
 | 10 | 230 V present (signal) | optional: divider → ADS input, type "on/off input" |
 | 12 | +12 V (B1, starter battery) | optional: divider → ADS input, type "voltage" |
-| 4 | fridge relay – switched with **+12 V** (not to ground) | not supported yet |
+| 4 | fridge relay – switched with **+12 V** (not to ground) | **NO** of relay 3 (from 0.2.66, beta) |
 | 1 / 16 | unknown | leave free |
 
 Pins 4, 5, 10, 12 and 1/16 according to the [WomoNET wiki](https://wiki.womonet.io/protocols/cbe_ds_series/) (reverse
@@ -63,7 +69,10 @@ engineering, unverified). There the connector on the board is called **J9**: TE 
 230 V, B1) directly to the ADS1115, always through a divider (e.g. 100 kΩ / 22 kΩ, divider factor ≈ 5.5).
 
 - **I²C** from the panel (J13) to PCF8574, ADS1115 and the input side of the relay module (VCC = **3.3 V**).
-- **PCF8574 P0 → IN1** (12 V loads), **P1 → IN2** (pump). 5 V for the relay coils on **JD-VCC**.
+- **PCF8574 P0 → IN1** (12 V loads), **P1 → IN2** (pump), optionally **P2 → IN3** (fridge). 5 V for the relay coils
+  on **JD-VCC**.
+- **Fridge (relay 3):** COM through its own fuse to pin 15 (+12 V), **NO** to pin 4. Unlike relays 1/2 this is
+  **always NO**: panel off, restarting or broken = fridge relay in the DS-300 off. Never tie pin 4 to ground.
 - **NTC probes:** 3V3 → 10 kΩ → ADS A0 (or A1) → probe → GND.
 - **Fail-safe:** at rest (panel off, restarting, broken) the NC contacts are closed → loads and pump stay **on**. The
   panel energises a relay only to switch something **off**.
@@ -74,7 +83,8 @@ engineering, unverified). There the connector on the board is called **J9**: TE 
 1. Editor → **Settings → E-block** → turn on *Connect the e-block via relays and ADC*.
 2. **Scan I²C bus**: 0x20 (PCF8574) and 0x48 (ADS1115) must show up (plus the panel's own addresses, e.g. 0x5D
    touch).
-3. Relays: address, outputs (default P0 = 12 V loads, P1 = pump), *Relays on the NC contacts* (default).
+3. Relays: address, outputs (default P0 = 12 V loads, P1 = pump, fridge = *none*), *Relays on the NC contacts*
+   (default; does not apply to the fridge, which is always NO).
 4. ADC: choose the type of each input. Defaults as in danderik88's build: **A0** temperature inside, **A1**
    temperature outside, **A2** grey water probe (full). Each input shows the measured voltage live.
 5. **Save.** The values appear in the device list under **"CBE"**.
@@ -91,7 +101,10 @@ A second ADS1115 (0x49) gives four more inputs (B0–B3), e.g. for all fresh-wat
 
 ## Good to know
 
-- **After a panel restart** the 12 V loads and the pump are **on** again (as with the CBE control panel).
+- **After a panel restart** the 12 V loads and the pump are **on** again (as with the CBE control panel). The fridge
+  gets its last state back.
+- **A 12 V fridge drains the battery:** best couple it to D+ with a [rule](EN-Rules) (pin 5 as on/off input) or
+  switch it off at low voltage.
 - **No low-voltage cut-off any more:** the old control panel switched off below about 10 V, the DS-300 itself does
   not. Keep an eye on the battery (e.g. with a [rule](EN-Rules) that switches off the 12 V loads).
 - **No resistor** between pin 14/6 and ground – otherwise the DS-300 does not switch.

@@ -59,15 +59,17 @@ bool ads_read(int ch, float &v) {
 
 // Ausgangsbyte aus den Sollzustaenden: Relais Low-aktiv (Bit 0 = Relais zieht an).
 // NC-Verdrahtung: an = Relais in Ruhe = Bit 1. NO-Verdrahtung: an = Relais zieht an = Bit 0.
+// Kuehlschrank immer NO (an = Relais zieht an), unabhaengig von nc.
 uint8_t out_byte() {
   uint8_t o = 0xFF;
-  auto put = [&](uint8_t bit, bool on) {
+  auto put = [&](uint8_t bit, bool on, bool nc) {
     if (bit > 7) return;
-    bool high = s_cfg.nc ? on : !on;
+    bool high = nc ? on : !on;
     if (!high) o &= ~(1u << bit);
   };
-  put(s_cfg.bit_main, s_st.main_on);
-  put(s_cfg.bit_pump, s_st.pump_on);
+  put(s_cfg.bit_main, s_st.main_on, s_cfg.nc);
+  put(s_cfg.bit_pump, s_st.pump_on, s_cfg.nc);
+  put(s_cfg.bit_fridge, s_st.fridge_on, false);
   return o;
 }
 
@@ -177,6 +179,7 @@ std::vector<SatPoint> cbe_points() {
   };
   if (s_cfg.pcf && s_cfg.bit_main < 8) sw(1, "12-V-Verbraucher", s_st.main_on, s_cfg.confirm);
   if (s_cfg.pcf && s_cfg.bit_pump < 8) sw(2, "Wasserpumpe", s_st.pump_on, false);
+  if (s_cfg.pcf && s_cfg.bit_fridge < 8) sw(3, "Kühlschrank", s_st.fridge_on, false);
   add_tank(r, CBE_CH_FRESH, 1, "Frischwasser");
   add_tank(r, CBE_CH_GREY, 2, "Grauwasser");
   for (int i = 0; i < CBE_CH; i++) {
@@ -215,8 +218,8 @@ std::vector<SatPoint> cbe_points() {
 uint32_t cbe_version() { return s_ver; }
 
 bool cbe_sw(uint8_t idx, bool on, std::string *err) {
-  if (idx != 1 && idx != 2) return false;
-  return cbe_set(idx == 2, on, err);
+  if (idx < 1 || idx > 3) return false;
+  return cbe_set(idx - 1, on, err);
 }
 
 const PtExt CBE_EXT = {CBE_SAT_ID, "CBE DS-300 (I2C)", cbe_points, cbe_version, cbe_sw};
@@ -232,6 +235,8 @@ void load() {
   c.ads2 = p.getUChar("ads2", 0);
   c.bit_main = p.getUChar("bm", 0);
   c.bit_pump = p.getUChar("bp", 1);
+  c.bit_fridge = p.getUChar("bf", 255);
+  s_st.fridge_on = p.getBool("fo", false);
   c.nc = p.getBool("nc", true);
   c.confirm = p.getBool("cf", true);
   c.wet = p.getFloat("wet", 1.6f);
@@ -266,6 +271,7 @@ void save(const CbeCfg &c) {
   p.putUChar("ads2", c.ads2);
   p.putUChar("bm", c.bit_main);
   p.putUChar("bp", c.bit_pump);
+  p.putUChar("bf", c.bit_fridge);
   p.putBool("nc", c.nc);
   p.putBool("cf", c.confirm);
   p.putFloat("wet", c.wet);
@@ -285,6 +291,13 @@ void save(const CbeCfg &c) {
   p.end();
 }
 
+void save_fridge(bool on) {
+  Preferences p;
+  if (!p.begin("cbe", false)) return;
+  p.putBool("fo", on);
+  p.end();
+}
+
 }   // namespace
 
 void cbe_begin() {
@@ -293,7 +306,7 @@ void cbe_begin() {
   pt_ext_add(&CBE_EXT);
   if (s_cfg.on) {
     Lock l;
-    pcf_write();   // nach einem Neustart sind beide wieder an (wie die CBE-Bedienteile)
+    pcf_write();   // nach einem Neustart sind 12 V und Pumpe wieder an (wie die CBE-Bedienteile), Kuehlschrank wie zuletzt
     s_st.ads1_ok = s_cfg.ads1 && board_i2c_probe(s_cfg.ads1);
     s_st.ads2_ok = s_cfg.ads2 && board_i2c_probe(s_cfg.ads2);
   }
@@ -353,6 +366,7 @@ void cbe_set_cfg(const CbeCfg &c) {
     Lock l;
     bool was = s_cfg.on;
     s_cfg = c;
+    if (s_cfg.bit_fridge > 7 || s_cfg.bit_fridge == s_cfg.bit_main || s_cfg.bit_fridge == s_cfg.bit_pump) s_cfg.bit_fridge = 255;
     reset_values();
     s_st.ads1_ok = s_st.ads2_ok = false;
     s_ver++;
@@ -363,20 +377,24 @@ void cbe_set_cfg(const CbeCfg &c) {
       s_st.pcf_ok = false;
     }
   }
-  save(c);
+  save(cbe_cfg());
 }
 
 CbeState cbe_state() { Lock l; return s_st; }
 std::vector<SatPoint> cbe_point_list() { return cbe_points(); }
 uint32_t cbe_ver() { return s_ver; }
 
-bool cbe_set(bool pump, bool on, std::string *err) {
+bool cbe_set(uint8_t out, bool on, std::string *err) {
   Lock l;
   if (!s_cfg.on || !s_cfg.pcf) {
     if (err) *err = tr("E-Block ist nicht eingerichtet.");
     return false;
   }
-  bool &st = pump ? s_st.pump_on : s_st.main_on;
+  if (out > CBE_OUT_FRIDGE || (out == CBE_OUT_FRIDGE && s_cfg.bit_fridge > 7)) {
+    if (err) *err = tr("E-Block ist nicht eingerichtet.");
+    return false;
+  }
+  bool &st = out == CBE_OUT_PUMP ? s_st.pump_on : out == CBE_OUT_FRIDGE ? s_st.fridge_on : s_st.main_on;
   bool old = st;
   st = on;
   if (!pcf_write()) {
@@ -384,6 +402,7 @@ bool cbe_set(bool pump, bool on, std::string *err) {
     if (err) *err = tr("Relaisbaustein (PCF8574) antwortet nicht.");
     return false;
   }
+  if (out == CBE_OUT_FRIDGE && old != on) save_fridge(on);
   s_ver++;
   return true;
 }

@@ -70,19 +70,30 @@ Am EC480 kommen `032`, `05A`, `083`, `082`, `0D2` – **nie** `033` oder `05B`. 
 |---|---|
 | 5 / 6 | Innenlicht / Vorzeltlicht umschalten (`032` Byte 2 / 3) |
 | 2 | Batterie-Wahl umschalten (`032` Byte 1: 0 Aufbau, 1 Fahrzeug) |
-| 7 | schaltet `032` Byte 4 um – Bedeutung offen (Tankheizung? indirektes Licht?) |
+| 7 | Tankheizung (Frisch- und Abwasser) umschalten (`032` Byte 4) |
+| 3 | Wasserpumpe umschalten (`032` Byte 0; geht bei leerem Frischwassertank mit Warnung gleich wieder aus) |
+| 4 | Versorgung ein/aus (`032` Byte 7; beim Einschalten geht das Innenlicht mit an) |
 | 8 | keine sichtbare Änderung (beim EC6xx Eingangslicht) |
+| 0x15 / 0x16 / 0x17 | Pfeiltasten (Menü), keine Änderung am Bus |
+
+Befehle 3, 4 und 7 aus einem zweiten Mitschnitt mit Notizen (2026-12-26). Die Batterie-Wahl springt nach etwa
+48 s von selbst auf die Aufbaubatterie zurück (`032` Byte 1 wird 0 ohne Tastendruck) – sie wählt, welche Batterie
+das Netzteil lädt (der Strom in `082` springt dabei).
 
 - Nach dem ersten Tastendruck sendet das Netzteil einmal `0AC` und `0AD` mit Text (ASCII, vermutlich Kennung/Stand).
-- `082`: Bytes 0–1 und 2–3 Little Endian (um 970–994 bzw. 988–993), Byte 4 = 2, Byte 5 schwankt (48–75), Bytes 6–7
-  `02 00` bzw. `01 FF`. Vermutlich Spannungen/Strom – Umrechnung offen (Vergleichswerte vom Bedienteil fehlen).
-- `083`: Bytes 2–3 um 520–536, 4–5 um 891–926, Byte 6 = 0xAD, Byte 7 wechselt mit der Batterie-Wahl. Passt **nicht** zur
-  Kelvin-Umrechnung der EC6xx. Die Innentemperatur misst das EC480-Bedienteil selbst, die Außentemperatur kommt vom
-  EC500 über den Bus (Angabe des Nutzers).
+- `082`: **Byte 5 = Batteriestrom × 0,1 A** (Bedienteil 3,2 A = `0x20`; sinkt beim Zuschalten von Verbrauchern,
+  springt bei der Batterie-Wahl). Byte 4 = 2 (Richtung? bisher nur Laden gesehen), Bytes 6–7 `02 00` bzw. `01 FF`.
+  Bytes 0–1 und 2–3 Little Endian (um 973 bzw. 997): steigen/fallen mit der Batterie-Wahl wie zwei
+  Batteriespannungen (Bedienteil: Aufbau 14,3–14,4 V) – Umrechnung offen, ein zweiter Messpunkt fehlt.
+- `083`: Bytes 2–3 Außentemperatur-Rohwert (551–554 bei 5,7–5,9 °C; Umrechnung offen, zweiter Messpunkt fehlt),
+  Bytes 4–5 um 905–914 – **nicht** die Innentemperatur (die stieg dabei von 14,5 auf 15,7 °C; der Fühler sitzt im
+  EC480-Bedienteil und kommt nicht über den Bus). Byte 6 = 173 = Version des Netzteils (Anzeige „PSU173“),
+  Byte 7 = 1 bei Aufbaubatterie, 0 bei Fahrzeugbatterie. Passt **nicht** zur Kelvin-Umrechnung der EC6xx – S.O.C.
+  zeigt am EC480 deshalb keine Temperaturen aus `083`.
 - `0D2`: immer `01 02 00 00 00 00 00 00`.
 
 Das Panel erkennt das EC480 nach 5 s Mitlesen (`032` da, `033`/`05B` nie, `082` oder `0D2` da) und sendet dann
-Befehl 5, 6 und 2 im obigen Format auf `00A`.
+Befehl 5, 6, 2, 7, 3 und 4 im obigen Format auf `00A` (Versorgung ausschalten nur nach Rückfrage).
 
 ## Bewusst weggelassen
 

@@ -30,13 +30,26 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Bordpanel Master ist. Einrichten unter Gas/Heizung → „Kühlschrank am CI-BUS“, serieller Befehl `cibus`.
   Protokollwissen Dometic RC10 aus Morett85 und toluen-kodekrets (MIT), Absorber nur als Wissen (GPL);
   docs/protokolle/cibus.md. Wiki „Kühlbox“ mit Anschlussschema (zwei LIN-Module).
+- 🔌 **CBE DS-300: Kühlschrank schalten** *(Beta, an keinem Fahrzeug getestet)*: optional ein drittes Relais
+  (4-Kanal-Modul) für das Kühlschrank-Relais im DS-300 (Stecker 17 Pin 4 bekommt +12 V von Pin 15). Immer an NO –
+  Panel aus oder defekt = Kühlschrank aus; der Zustand bleibt über einen Neustart erhalten. Ab Werk kein Ausgang
+  eingestellt (E-Block → Relais → „Kühlschrank (Pin 4, +12 V)“). Erscheint als Schalter „Kühlschrank“ unter „CBE“.
 - **Diagnose-Seite: CI-BUS im Bus-Mitschnitt** *(Beta)*: eigener Knopf „CI-BUS“ (LIN 19200); bei LIN und CI-BUS
   zeigt das Ergebnis jede Kennung mit ID, Paritäts- und Prüfsummen-Prüfung (klassisch/erweitert) und – beim CI-BUS –
   der Bedeutung bekannter Rahmen (Kühlschrank-Zustand/-Befehl, Wechselrichter, Solar, Lader, Klima, Alde, Wecken),
-  LIN-Diagnose-Anfragen/-Antworten mit Hersteller-Namen. Alle vier Sprachen.
+  LIN-Diagnose-Anfragen/-Antworten mit Hersteller-Namen, Schlafbefehl; dazu Kennungen aus dem Ford Nugget
+  (Hella-Batteriesensor, Eberspächer, Zentralelektronik) und der Hinweis, dass Kennungen je Fahrzeug vergeben werden.
+  Alle vier Sprachen.
 
 **Verbessert**
-- **Wiki E-Block CBE DS-300:** weitere Pins des 16-poligen Steckers (D+, 230-V-Signal, Starterbatterie, Kühlschrank-Relais) und Steckertyp (AMPMODU MOD II).
+- **Swift/Sterling am Sargent EC480** *(Beta, ungetestet)*: nach einem zweiten Mitschnitt mit Notizen (Leo) sind
+  **Tankheizung**, **Wasserpumpe** und **Versorgung** (aus nur nach Rückfrage) schaltbar, der **Batteriestrom** wird
+  angezeigt. Am EC480 keine falschen Temperaturen mehr aus `083` (die Innentemperatur kommt dort nicht über den Bus).
+  `swift schalte` kennt 1–9.
+- **Satellit: Bus-Mitschnitt der Diagnose-Seite** *(Beta)*: Die USB-Konsole des Satelliten versteht jetzt
+  `mitschnitt can` / `mitschnitt stop` im Format der Diagnose-Seite und `info` – vorher meldete die Seite am Satelliten
+  „Keine Antwort – Firmware zu alt“.
+- **Wiki E-Block CBE DS-300:** weitere Pins des 16-poligen Steckers (D+, 230-V-Signal, Starterbatterie, Kühlschrank-Relais) und Steckertyp (AMPMODU MOD II); eigenes Anschlussbild (Relais, ADS1115, Stecker 17/J9), Links zum Original-Schaltplan bei WomoNET.
 - **Truma Combi direkt (ab 2018):** Das Log nennt einmal die von der Combi gemeldete Brenner- und Heizstab-Leistung und
   warnt, wenn das nicht zur Einstellung „Combi E“ passt.
 - **Log nennt Gerät und Treiber:** Bluetooth-Zeilen tragen Name, Treiber und Adress-Ende (z. B. „Akku Heck [JBD · …EE:FF]“),

@@ -17,9 +17,14 @@
 //        (5–10 schalten um). Byte 5/6 tragen den zuletzt gemeldeten Heizungszustand – so stellt ein Lichtbefehl
 //        die Heizung nicht um. Byte 7 hat keine bekannte Rueckmeldung; das Panel sendet 1.
 //   EC480 (aeltere Anlage, Mitschnitt eines Nutzers 2026-12-25): kein 033/05B, dafuer 082/0D2. Das Bedienteil sendet
-//        auf 00A: 0 Befehl, 1 = 0xC1, Rest 0 (Befehl 5 Innenlicht, 6 Vorzeltlicht, 2 Batterie-Wahl, 7 schaltet 032 Byte 4
-//        – Bedeutung offen, 8 ohne sichtbare Wirkung). 0AC/0AD: Text (Kennung des Netzteils). 082/083: Werte, Umrechnung
-//        noch offen (083 passt nicht zur Kelvin-Umrechnung der EC6xx).
+//        auf 00A: 0 Befehl, 1 = 0xC1, Rest 0. Befehle (2. Mitschnitt 2026-12-26 mit Notizen): 2 Batterie-Wahl
+//        (032 Byte 1, springt nach ~48 s von selbst auf Aufbau zurueck), 3 Pumpe (Byte 0), 4 Versorgung ein/aus (Byte 7,
+//        schaltet das Innenlicht mit ein), 5 Innenlicht (Byte 2), 6 Vorzeltlicht (Byte 3), 7 Tankheizung (Byte 4),
+//        8 ohne sichtbare Wirkung, 0x15/0x16/0x17 Pfeiltasten (Menue). 0AC/0AD: Text (Kennung des Netzteils).
+//        082: 5 Batteriestrom x0,1 A (3,2 A am Bedienteil = 0x20), 4 = 2 (Richtung?), 0–1/2–3 Spannungen?
+//        (Rohwerte ~973/997, Umrechnung offen). 083: 2–3 Aussentemperatur-Rohwert (552 bei 5,7 °C, Umrechnung offen),
+//        4–5 NICHT die Innentemperatur (der Fuehler sitzt im EC480), 6 Version Netzteil (173 = "PSU173"),
+//        7 = 1 Aufbaubatterie gewaehlt. Innentemperatur kommt beim EC480 nicht ueber den Bus.
 #include "app_config.h"
 #include "swiftcan.h"
 #if WITH_SWIFTCAN
@@ -117,6 +122,7 @@ uint8_t s_sn_cnt = 0;
 uint32_t s_sn_t0 = 0, s_sn_end = 0, s_sn_out = 0;
 volatile uint32_t s_sn_lost = 0;
 bool s_sn_all = false;
+bool s_sn_bus = false;      // Ausgabe im Format der Diagnose-Seite ("@B …", Befehl "mitschnitt can" am Satelliten)
 char s_last_tx[128] = "";   // letzter Schaltversuch (Ergebnis), fuer "swift"
 uint32_t s_last_tx_ms = 0;
 
@@ -190,14 +196,20 @@ std::vector<SatPoint> sw_points() {
   // Punkte erscheinen erst, wenn ihre Nachricht einmal kam (nicht jeder Wohnwagen hat alles)
   if (s_ms[F032]) {
     const uint8_t *d = s_d[F032];
-    flag(F032, 1, "Pumpe", d[0] > 0);
+    const bool e480 = ec480();
+    if (!e480) flag(F032, 1, "Pumpe", d[0] > 0);   // EC480: Pumpe und Versorgung sind Schalter (unten)
     flag(F032, 2, "Landstrom", d[6] > 0);
     flag(F032, 3, "Motor läuft", d[5] > 0);
-    flag(F032, 4, "Versorgung an", d[7] > 0);
+    if (!e480) flag(F032, 4, "Versorgung an", d[7] > 0);
     add(F032, SP_SWITCH, 1, "Innenlicht", SC_BINARY, "", d[2] > 0, d[2] > 0);
     add(F032, SP_SWITCH, 2, "Vorzeltlicht", SC_BINARY, "", d[3] > 0, d[3] > 0);
     // Batterie-Wahl wie am Original-Bedienteil (an = Fahrzeugbatterie); schaltbar nur am EC480 (Befehl 2 auf 00A)
-    if (ec480()) add(F032, SP_SWITCH, 6, "Fahrzeugbatterie gewählt", SC_BINARY, "", d[1] > 0, d[1] > 0);
+    if (e480) {
+      add(F032, SP_SWITCH, 6, "Fahrzeugbatterie gewählt", SC_BINARY, "", d[1] > 0, d[1] > 0);
+      add(F032, SP_SWITCH, 7, "Tankheizung", SC_BINARY, "", d[4] > 0, d[4] > 0);
+      add(F032, SP_SWITCH, 8, "Wasserpumpe", SC_BINARY, "", d[0] > 0, d[0] > 0);
+      add(F032, SP_SWITCH, 9, "Versorgung", SC_BINARY, "", d[7] > 0, d[7] > 0).confirm_off = true;
+    }
   }
   if (s_ms[F033]) {
     const uint8_t *d = s_d[F033];
@@ -224,7 +236,10 @@ std::vector<SatPoint> sw_points() {
     flag(F05B, 14, "Warmwasser", d[5] == 1 || d[5] == 2);
     flag(F05B, 15, "Warmwasser Boost", d[5] == 2);
   }
-  if (s_ms[F083]) {
+  if (s_ms[F082] && ec480()) {   // EC480: Batteriestrom (Vorzeichen noch unklar, bisher nur Laden gesehen)
+    add(F082, SP_ANALOG, 3, "Aufbaubatterie Strom", SC_CURRENT, "A", s_d[F082][5] / 10.0f, false);
+  }
+  if (s_ms[F083] && !ec480()) {   // EC480: 083 traegt keine Temperaturen in Kelvin (siehe oben)
     const uint8_t *d = s_d[F083];
     add(F083, SP_TEMP, 1, "Innentemperatur", SC_TEMP, "°C", kelvin10(d + 4), false);
     add(F083, SP_TEMP, 2, "Außentemperatur", SC_TEMP, "°C", kelvin10(d + 2), false);
@@ -308,7 +323,8 @@ send:
   return true;
 }
 
-// Ist-Zustand des Schalters idx (1 Innen, 2 Vorzelt, 3 Eingang, 4 Dimmer 1, 5 Dimmer 2, 6 Batterie-Wahl EC480);
+// Ist-Zustand des Schalters idx (1 Innen, 2 Vorzelt, 3 Eingang, 4 Dimmer 1, 5 Dimmer 2, 6 Batterie-Wahl EC480,
+// 7 Tankheizung EC480, 8 Pumpe EC480, 9 Versorgung EC480);
 // false = unbekannt
 bool sw_state(uint8_t idx, bool &on) {
   Lock l;
@@ -319,18 +335,21 @@ bool sw_state(uint8_t idx, bool &on) {
     case 4: if (!fresh(F033)) return false; on = s_d[F033][0] > 0; return true;
     case 5: if (!fresh(F033)) return false; on = s_d[F033][1] > 0; return true;
     case 6: if (!fresh(F032) || !ec480()) return false; on = s_d[F032][1] > 0; return true;
+    case 7: if (!fresh(F032) || !ec480()) return false; on = s_d[F032][4] > 0; return true;
+    case 8: if (!fresh(F032) || !ec480()) return false; on = s_d[F032][0] > 0; return true;
+    case 9: if (!fresh(F032) || !ec480()) return false; on = s_d[F032][7] > 0; return true;
     default: return false;
   }
 }
 
 bool sw_switch(uint8_t idx, bool on, std::string *err) {
-  static const uint8_t CMD[7] = {0, 5, 6, 8, 9, 10, 2};
-  if (idx < 1 || idx > 6) return false;
+  static const uint8_t CMD[10] = {0, 5, 6, 8, 9, 10, 2, 7, 3, 4};
+  if (idx < 1 || idx > 9) return false;
   bool cur;
   if (!sw_state(idx, cur)) {   // die Befehle schalten nur um – ohne Ist-Zustand waere das Ergebnis Zufall
     if (err) *err = tr("Noch kein Zustand vom Bus – Befehl nicht gesendet.");
     note_tx("NICHT gesendet: Ist-Zustand von Schalter %u unbekannt (%s fehlt oder aelter als 30 s)", idx,
-            idx <= 2 || idx == 6 ? "032" : idx == 3 ? "084" : "033");
+            idx <= 2 || idx >= 6 ? "032" : idx == 3 ? "084" : "033");
     return false;
   }
   if (cur == on) {
@@ -421,7 +440,7 @@ void swiftcan_sat_points(std::vector<SatPoint> &out, uint32_t nonce) {
 }
 uint32_t swiftcan_sat_version() { return sw_version(); }
 bool swiftcan_sat_switch(uint8_t idx, uint8_t val) {
-  if (idx < 1 || idx > 6) return false;
+  if (idx < 1 || idx > 9) return false;
   bool dimm = idx == 4 || idx == 5;
   bool ok;
   if (val >= SAT_VAL_BRI0) {   // Helligkeit 0..100 %
@@ -495,6 +514,15 @@ static void sn_stop(const char *why) {
   s_sn_sub = 0;
   vTaskDelay(pdMS_TO_TICKS(20));
   vQueueDelete(q);
+  if (s_sn_bus) {
+    if (s_sn_lost) SW_OUT("@B D %lu\n", (unsigned long)s_sn_lost);
+    SW_OUT("@B X\n");
+    free(s_sn_last);
+    s_sn_last = nullptr;
+    s_sn_cnt = 0;
+    s_sn_bus = false;
+    return;
+  }
   SW_OUT("Swift-Mitschnitt %s: %lu Zeilen, %lu verloren. Kennungen auf dem Bus (Anzahl):\n", why,
          (unsigned long)s_sn_out, (unsigned long)s_sn_lost);
   for (uint8_t i = 0; i < s_sn_cnt; i++)
@@ -506,9 +534,13 @@ static void sn_stop(const char *why) {
   s_sn_cnt = 0;
 }
 
-static void sn_start(int sec, bool all) {
+static void sn_start(int sec, bool all, bool bus = false) {
   sn_stop("abgebrochen");
   if (!s_cfg.on) {
+    if (bus) {
+      SW_OUT("@B E Swift/Sterling-CAN ist aus – erst in der Weboberfläche des Satelliten einschalten\n");
+      return;
+    }
     SW_OUT("Swift/Sterling-CAN ist aus – erst in der Weboberflaeche einschalten (setzt den Bus auf 125 kbit/s).\n");
     return;
   }
@@ -517,17 +549,22 @@ static void sn_start(int sec, bool all) {
   if (!q) {
     free(s_sn_last);
     s_sn_last = nullptr;
-    SW_OUT("Swift-Mitschnitt: zu wenig Speicher\n");
+    SW_OUT(bus ? "@B E Kein Speicher für den Mitschnitt\n" : "Swift-Mitschnitt: zu wenig Speicher\n");
     return;
   }
   s_sn_cnt = 0;
   s_sn_out = 0;
   s_sn_lost = 0;
   s_sn_all = all;
+  s_sn_bus = bus;
   s_sn_t0 = millis();
   s_sn_end = s_sn_t0 + (uint32_t)sec * 1000;
   s_snq = q;
   s_sn_sub = can_subscribe(0, 0, sn_frame, "Swift-Mitschnitt");   // alle Kennungen (auch 29 Bit)
+  if (bus) {   // Sargent/Swift-Bus: immer 125 kbit/s
+    SW_OUT("@B S can 125000 Satellit (Swift/Sterling-CAN)\n");
+    return;
+  }
   SW_OUT("Swift-Mitschnitt %d s: %s. Jetzt am Bedienteil schalten bzw. am Panel/Satelliten. Ende: swift stop\n", sec,
          all ? "jede Nachricht" : "00A/00B (Befehle) jedes Mal, alles andere nur bei Aenderung");
   SW_OUT("  Zeit s   Kennung  Laenge  Daten (hex)               Bedeutung\n");
@@ -552,6 +589,16 @@ void swiftcan_loop() {
       memcpy(e->d, f.data, 8);
       if (e->n < 65535) e->n++;
     }
+    if (s_sn_bus) {   // wie bus_sniff: nur neuer Inhalt je Kennung
+      if (!changed && !first) continue;
+      char line[64];
+      int p = snprintf(line, sizeof line, "@B F %lu %c%0*lX %u ", (unsigned long)(f.ms - s_sn_t0), f.ext ? 'x' : 's',
+                       f.ext ? 8 : 3, (unsigned long)f.id, (unsigned)f.len);
+      for (int i = 0; i < f.len && i < 8 && p < (int)sizeof(line) - 3; i++) p += snprintf(line + p, sizeof line - p, "%02X", f.data[i]);
+      SW_OUT("%s\n", line);
+      s_sn_out++;
+      continue;
+    }
     if (!s_sn_all && !changed && !((f.id == 0x00B || f.id == 0x00A) && !f.ext)) continue;
     char hex[3 * 8 + 1] = "";
     for (int i = 0; i < f.len && i < 8; i++) snprintf(hex + i * 3, 4, "%02X ", f.data[i]);
@@ -562,7 +609,36 @@ void swiftcan_loop() {
   if (s_snq && (int32_t)(millis() - s_sn_end) >= 0) sn_stop("fertig");
 }
 
-// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-6>"
+#if defined(PANEL_SATELLITE) && PANEL_SATELLITE
+// Satellit: "mitschnitt can [kbit]" / "mitschnitt stop" / "mitschnitt" fuer die Diagnose-Seite (Ausgabe "@B …",
+// nur Aenderungen je Kennung, hoechstens 1 h). Der Bus bleibt wie eingestellt (125 kbit/s, Satellit bestaetigt Rahmen).
+void swiftcan_sniff_cmd(const char *a) {
+  while (*a == ' ') a++;
+  if (!*a) {
+    if (s_snq && s_sn_bus) SW_OUT("Mitschnitt can 125000 über Satellit: %u Kennungen, %lu Zeilen, %lu ausgelassen\n", s_sn_cnt,
+                                  (unsigned long)s_sn_out, (unsigned long)s_sn_lost);
+    else SW_OUT("Mitschnitt aus. Am Satelliten: mitschnitt can | stop\n");
+    return;
+  }
+  if (!strncmp(a, "stop", 4) || !strncmp(a, "aus", 3)) {
+    if (s_snq) sn_stop("beendet");
+    else SW_OUT("@B X\n");
+    return;
+  }
+  if (strncmp(a, "can", 3) || !strncmp(a, "canfd", 5)) {
+    SW_OUT("@B E Am Satelliten geht nur der CAN-Mitschnitt (Swift/Sterling)\n");
+    return;
+  }
+  int kb = atoi(a + 3);
+  if (kb && kb != 125) {
+    SW_OUT("@B E Der Swift/Sterling-CAN läuft fest mit 125 kbit/s – ohne Angabe oder mit 125 starten\n");
+    return;
+  }
+  sn_start(3600, false, true);
+}
+#endif
+
+// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-9>"
 void swiftcan_cmd(const char *a) {
   while (*a == ' ') a++;
   if (!*a) {
@@ -587,9 +663,9 @@ void swiftcan_cmd(const char *a) {
   }
   if (!strncmp(a, "schalte", 7)) {   // umschalten wie ein Tipp auf die Kachel (nur wenn Schalten erlaubt)
     int i = atoi(a + 7);
-    if (i < 1 || i > 6) {
-      SW_OUT("swift schalte <1-6>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2, "
-             "6 Batterie-Wahl (EC480)\n");
+    if (i < 1 || i > 9) {
+      SW_OUT("swift schalte <1-9>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2, "
+             "6 Batterie-Wahl, 7 Tankheizung, 8 Pumpe, 9 Versorgung (6–9 nur EC480)\n");
       return;
     }
     bool cur;
@@ -602,7 +678,7 @@ void swiftcan_cmd(const char *a) {
     SW_OUT("Schalter %d: %s\n", i, s_last_tx);
     return;
   }
-  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-6>\n");
+  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9>\n");
 }
 
 #endif

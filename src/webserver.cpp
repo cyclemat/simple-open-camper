@@ -3365,6 +3365,7 @@ static esp_err_t h_cbe_get(httpd_req_t *req) {
   o["ads2"] = c.ads2;
   o["bm"] = c.bit_main;
   o["bp"] = c.bit_pump;
+  o["bf"] = c.bit_fridge;
   o["nc"] = c.nc;
   o["cf"] = c.confirm;
   o["wet"] = c.wet;
@@ -3387,6 +3388,7 @@ static esp_err_t h_cbe_get(httpd_req_t *req) {
   so["ads2"] = st.ads2_ok;
   so["main"] = st.main_on;
   so["pump"] = st.pump_on;
+  so["fridge"] = st.fridge_on;
   JsonArray va = so["v"].to<JsonArray>(), xa = so["x"].to<JsonArray>();
   for (int i = 0; i < CBE_CH; i++) {
     if (isnan(st.v[i])) va.add(nullptr); else va.add(roundf(st.v[i] * 1000) / 1000);
@@ -3397,7 +3399,7 @@ static esp_err_t h_cbe_get(httpd_req_t *req) {
   serializeJson(d, s);
   return send_json(req, s);
 }
-// {"cfg":{..}} speichert; {"set":{"pump":bool,"on":bool}} schaltet
+// {"cfg":{..}} speichert; {"set":{"out":0..2,"on":bool}} schaltet (0 12 V, 1 Pumpe, 2 Kuehlschrank; alt: "pump":bool)
 static esp_err_t h_cbe_post(httpd_req_t *req) {
   size_t len;
   char *body = read_body(req, 2048, len);
@@ -3415,6 +3417,7 @@ static esp_err_t h_cbe_post(httpd_req_t *req) {
     c.ads2 = o["ads2"] | c.ads2;
     c.bit_main = o["bm"] | c.bit_main;
     c.bit_pump = o["bp"] | c.bit_pump;
+    c.bit_fridge = o["bf"] | c.bit_fridge;
     c.nc = o["nc"] | c.nc;
     c.confirm = o["cf"] | c.confirm;
     c.wet = std::max(0.2f, std::min(3.2f, o["wet"] | c.wet));
@@ -3436,7 +3439,8 @@ static esp_err_t h_cbe_post(httpd_req_t *req) {
   }
   if (d["set"].is<JsonObjectConst>()) {
     std::string err;
-    if (!cbe_set(d["set"]["pump"] | false, d["set"]["on"] | true, &err)) return send_err(req, "409 Conflict", err.c_str());
+    int out = d["set"]["out"] | ((d["set"]["pump"] | false) ? 1 : 0);
+    if (!cbe_set((uint8_t)std::max(0, std::min(2, out)), d["set"]["on"] | true, &err)) return send_err(req, "409 Conflict", err.c_str());
   }
   return send_ok(req);
 }
