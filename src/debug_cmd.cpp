@@ -9,6 +9,7 @@
 #include <stdarg.h>
 #include <string>
 #include "esp_heap_caps.h"
+#include "esp_log.h"      // Screenshot: Log-Ausgabe waehrend des Sendens umleiten
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -180,6 +181,8 @@ static bool shot_write(const uint8_t *p, size_t n) {
   return Serial.write(p, n) == n;
 }
 
+static int shot_null_vprintf(const char *, va_list) { return 0; }   // Log-Ausgabe waehrend des Bildschirmfotos
+
 static void send_screenshot() {
   const uint16_t *fb = (const uint16_t *)board_framebuffer();
 #if UI_PORTRAIT
@@ -199,6 +202,16 @@ static void send_screenshot() {
     log_printf("Screenshot: dieses Display hat keinen Bildspeicher\n");
     return;
   }
+  // Waehrend des Sendens keine Log-Ausgabe auf dieselbe Leitung: die Log-Funktionen warten aktiv auf Platz im
+  // Sende-FIFO und geben die CPU nicht ab. Ein Bildschirmfoto dauert ueber UART 20-30 s – loggte Bluetooth dabei
+  // (nimble_host auf CPU 0, z. B. fehlgeschlagene Akku-Verbindung), kam der Leerlauf nicht dran und der Watchdog
+  // startete das Panel nach 5 s neu (P4, 2026-12-26). Ausserdem verdarben eingestreute Zeilen das Bild.
+  // Danach wieder wie vorher (auch das Debug-Log haengt sich hier ein und wird wiederhergestellt).
+  vprintf_like_t old_vp = esp_log_set_vprintf(shot_null_vprintf);
+#if !ARDUINO_USB_CDC_ON_BOOT
+  const bool dbg_uart = s_src == 1 && uartGetDebug() == 0;   // Arduino-Logs (log_w, log_printf) gehen auf UART0
+  if (dbg_uart) Serial.setDebugOutput(false);
+#endif
   char head[48];
   int hn = snprintf(head, sizeof(head), "SOCSHOT %d %d RLE565\n", LCD_H_RES, LCD_V_RES);
   uint32_t t0 = millis();
@@ -227,6 +240,10 @@ static void send_screenshot() {
     bytes += bn;
   }
   if (ok) ok = shot_write((const uint8_t *)"\nSOCEND\n", 8);
+#if !ARDUINO_USB_CDC_ON_BOOT
+  if (dbg_uart) Serial.setDebugOutput(true);
+#endif
+  esp_log_set_vprintf(old_vp);
   log_printf("Screenshot %s (%u KB, %lu ms)\n", ok ? "gesendet" : "abgebrochen", (unsigned)(bytes / 1024),
              (unsigned long)(millis() - t0));
 }

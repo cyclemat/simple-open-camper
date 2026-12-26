@@ -31,6 +31,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   kleiner). Die deutsche Firmware war nicht betroffen.
 - **Größenprüfung beim Bauen auch für die Panels**: Eine Firmware, die nicht in ihren Programmbereich passt, bricht
   den Bau jetzt mit einer Fehlermeldung ab, statt veröffentlicht zu werden (bisher nur bei den Satelliten).
+- **Bildschirmfoto über USB startete das Panel neu**: Schrieb Bluetooth während der Übertragung Meldungen ins Log
+  (z. B. eine fehlgeschlagene Akku-Verbindung), griff nach 5 s der Watchdog. Während des Bildschirmfotos ist die
+  Log-Ausgabe jetzt kurz stumm; eingestreute Log-Zeilen verderben das Bild auch nicht mehr.
 
 ## 0.2.64 – 2026-12-25
 
