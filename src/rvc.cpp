@@ -8,12 +8,27 @@
 //   1FEDA DC_DIMMER_STATUS_3   0 Instanz, 1 Gruppe, 2 Helligkeit ×0,5 %
 //   1FEDB DC_DIMMER_COMMAND_2  0 Instanz, 1 Gruppe FF, 2 Soll ×0,5 %, 3 Befehl (0 = Helligkeit setzen), 4 Dauer FF,
 //                              5 Verriegelung 00, 6–7 FF   (gesendet mit Prioritaet 6)
+// Heizung/Warmwasser (seit 0.2.67, nur lesen, Belegung laut WomoNET-Wiki „Timberline 1.0“, an keinem Geraet geprueft):
+//   1FFF7 WATERHEATER_STATUS   0 Instanz, 1 Betriebsart (0 aus, 1 Brenner, 2 Elektro, 3 beides, 4 Auto),
+//                              2–3 Soll, 4–5 Wasser (Temperatur wie oben), 6 Bits 0–1 Thermostat, 2–3 Brenner,
+//                              4–5 Heizstab, 6–7 Uebertemperatur-Abschaltung; 7 Bits 0–1 Zuendfehler, 2–3 Netz fehlt,
+//                              4–5 12 V fehlt, 6–7 12 V schwach  (2-Bit-Felder: 00 nein, 01 ja, 11 unbekannt)
+//   1FFE2 THERMOSTAT_STATUS_1  0 Instanz, 1 Bits 0–3 Betriebsart (0 aus, 1 kuehlen, 2 heizen, 3 auto, 4 lueften,
+//                              5 Zusatzheizung), 4–5 Luefter (0 auto, 1 dauernd), 2 Luefter ×0,5 %, 3–4 Heiz-Soll,
+//                              5–6 Kuehl-Soll
+//   1FFE4 FURNACE_STATUS       0 Instanz, 1 Bits 0–1 Betriebsart (0 auto, 1 manuell), 2–7 Waermequelle, 2 Geblaese ×0,5 %
+//   1FE97 CIRCULATION_PUMP_STATUS 0 Instanz, 1 Bits 0–3 (0 aus, 1 an, 5 Test), 2 Bits 0–1 Ueberstrom, 2–3 Unterstrom,
+//                              4–5 Temperatur
+//   1FECA DM_RV                0 Bits 0–1 Betrieb, 2–3 Modus, 4–5 gelbe Lampe (Warnung), 6–7 rote Lampe (Stoerung),
+//                              1 DSA (Geraeteart, z. B. 101 Warmwasser), 2–5 Fehlercode (FF = keiner)
+// Befehle (1FFF6, 1FEF9, 1FFE3, 1FE96) sendet das Panel nicht – Belegung nicht gesichert.
 #include "app_config.h"
 #include "rvc.h"
 #if WITH_RVC
 #include <Arduino.h>
 #include <Preferences.h>
 #include <math.h>
+#include <string.h>
 #include <mutex>
 #include <vector>
 #include "pt_ext.h"
@@ -23,7 +38,7 @@
 namespace {
 
 const uint32_t LOST_MS = 30000;
-enum : uint8_t { K_BATT = 1, K_TANK, K_TEMP, K_LIGHT };
+enum : uint8_t { K_BATT = 1, K_TANK, K_TEMP, K_LIGHT, K_WH, K_THERM, K_FURN, K_PUMP, K_DM };
 
 std::recursive_mutex s_mtx;
 struct Lock {   // sperrt s_mtx fuer die Dauer des Blocks
@@ -40,6 +55,8 @@ struct Val {
   uint8_t kind, inst;
   float v = NAN, a = NAN, soc = NAN, t = NAN;   // Batterie; Tank/Licht in v (%), Temperatur in t
   uint32_t ms = 0;
+  uint8_t raw[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};   // Heizung/Warmwasser/Diagnose: letzte Nachricht
+  uint8_t sa = 0;                                                      // deren Quelladresse
 };
 std::vector<Val> s_vals;
 
@@ -57,13 +74,24 @@ inline float temp16(const uint8_t *d) {
   uint16_t r = u16(d);
   return r >= 0xFF00 ? NAN : r * 0.03125f - 273.0f;
 }
+inline uint8_t bits2(const uint8_t *d, int byte, int shift) { return (d[byte] >> shift) & 3; }
+
+void store(Val &x, const CanFrame &f) {   // ganze Nachricht merken (Heizung/Warmwasser/Diagnose)
+  uint8_t b[8];
+  memset(b, 0xFF, 8);
+  memcpy(b, f.data, f.len < 8 ? f.len : 8);
+  if (memcmp(b, x.raw, 8) || x.sa != (f.id & 0xFF)) s_ver++;
+  memcpy(x.raw, b, 8);
+  x.sa = f.id & 0xFF;
+  x.ms = millis();
+}
 
 void on_frame(const CanFrame &f) {
   if (!f.ext || f.rtr || f.len < 3) return;
   uint32_t dgn = (f.id >> 8) & 0x1FFFF;
   const uint8_t *d = f.data;
   Lock l;
-  if (s_vals.size() > 48 && dgn != 0) {   // Schutz: zu viele Instanzen
+  if (s_vals.size() > 64 && dgn != 0) {   // Schutz: zu viele Instanzen
     bool known = false;
     for (auto &x : s_vals)
       if (x.inst == d[0]) known = true;
@@ -109,6 +137,21 @@ void on_frame(const CanFrame &f) {
       touch(x, x.v, d[2] * 0.5f);
       break;
     }
+    case 0x1FFF7:     // WATERHEATER_STATUS
+    case 0x1FFE2:     // THERMOSTAT_STATUS_1
+    case 0x1FFE4:     // FURNACE_STATUS
+    case 0x1FE97: {   // CIRCULATION_PUMP_STATUS
+      if (d[0] < 1 || d[0] > 8) return;   // Instanzen 1..8 (Warmwasser, Heizung, Pumpe 1..4)
+      const uint8_t k = dgn == 0x1FFF7 ? K_WH : dgn == 0x1FFE2 ? K_THERM : dgn == 0x1FFE4 ? K_FURN : K_PUMP;
+      if (k != K_THERM && d[0] > 4) return;
+      store(val(k, d[0]), f);
+      break;
+    }
+    case 0x1FECA: {   // DM_RV – Diagnose, je Geraeteart (DSA in Byte 1)
+      if (f.len < 6 || d[1] < 61 || d[1] > 250) return;
+      store(val(K_DM, d[1]), f);
+      break;
+    }
     default: break;
   }
 }
@@ -133,7 +176,7 @@ std::vector<SatPoint> rv_points() {
   if (!s_cfg.on) return r;
   for (auto &x : s_vals) {
     bool ok = x.ms && millis() - x.ms < LOST_MS;
-    auto add = [&](SatPointKind k, uint8_t idx, const std::string &name, uint8_t cls, const char *unit, float v, bool on) {
+    auto add = [&](SatPointKind k, uint8_t idx, const std::string &name, uint8_t cls, const char *unit, float v, bool on) -> SatPoint & {
       SatPoint p;
       p.kind = k;
       p.idx = idx;
@@ -147,8 +190,24 @@ std::vector<SatPoint> rv_points() {
       p.age_s = x.ms ? (int32_t)((millis() - x.ms) / 1000) : -1;
       if (!ok) p.status = tr(TXT_SAT_OFFLINE);
       r.push_back(p);
+      return r.back();
     };
-    char n[48];
+    auto text = [&](uint8_t idx, const std::string &name, const std::string &t) {   // Betriebsart als Text
+      SatPoint &p = add(SP_ANALOG, idx, name, SC_NONE, "", NAN, false);
+      p.ctl = SPC_TEXT;
+      if (ok && !t.empty()) {
+        p.ok = true;
+        p.status = t;
+      }
+    };
+    auto flag = [&](uint8_t idx, const char *fmt, uint8_t v2, uint8_t cls) {   // 2-Bit-Feld als Eingang (11 = fehlt)
+      if (v2 == 3) return;
+      char nm[64];
+      snprintf(nm, sizeof(nm), tr(fmt), (unsigned)x.inst);
+      add(SP_INPUT, idx, nm, cls, "", v2 == 1 ? 1 : 0, v2 == 1);
+    };
+    const uint8_t *d = x.raw;
+    char n[64];
     switch (x.kind) {
       case K_BATT: {
         if (x.inst > 15) break;
@@ -186,6 +245,89 @@ std::vector<SatPoint> rv_points() {
         bool on = !isnan(x.v) && x.v > 0;
         add(SP_SWITCH, x.inst, n, SC_BINARY, "", on ? 1 : 0, on);
         r.back().bri = isnan(x.v) || x.v < 1 ? (int8_t)100 : (int8_t)lroundf(x.v);   // dimmbar
+        break;
+      }
+      case K_WH: {   // Warmwasser 1..4: analog 101.. (je 4), Eingaenge 1.. (je 8)
+        static const char *const MODES[5] = {"Aus", "Brenner", "Elektro", "Gas + Elektro", "Automatik"};
+        const uint8_t a = 101 + (x.inst - 1) * 4, in = 1 + (x.inst - 1) * 8;
+        snprintf(n, sizeof(n), tr("Warmwasser %u Betriebsart"), (unsigned)x.inst);
+        text(a, n, d[1] < 5 ? tr(MODES[d[1]]) : "");
+        snprintf(n, sizeof(n), tr("Warmwasser %u Soll"), (unsigned)x.inst);
+        add(SP_ANALOG, a + 1, n, SC_TEMP, "°C", temp16(d + 2), false);
+        snprintf(n, sizeof(n), tr("Warmwasser %u Ist"), (unsigned)x.inst);
+        add(SP_ANALOG, a + 2, n, SC_TEMP, "°C", temp16(d + 4), false);
+        if (d[1] < 5) {
+          snprintf(n, sizeof(n), tr("Warmwasser %u an"), (unsigned)x.inst);
+          add(SP_INPUT, in, n, SC_ONOFF, "", d[1] ? 1 : 0, d[1] != 0);
+        }
+        flag(in + 1, "Warmwasser %u Brenner", bits2(d, 6, 2), SC_ONOFF);
+        flag(in + 2, "Warmwasser %u Heizstab", bits2(d, 6, 4), SC_ONOFF);
+        flag(in + 3, "Warmwasser %u Übertemperatur", bits2(d, 6, 6), SC_BINARY);
+        flag(in + 4, "Warmwasser %u Zündfehler", bits2(d, 7, 0), SC_BINARY);
+        flag(in + 5, "Warmwasser %u ohne Netz", bits2(d, 7, 2), SC_BINARY);
+        flag(in + 6, "Warmwasser %u 12 V fehlt", bits2(d, 7, 4), SC_BINARY);
+        flag(in + 7, "Warmwasser %u 12 V schwach", bits2(d, 7, 6), SC_BINARY);
+        break;
+      }
+      case K_THERM: {   // Thermostat-Zone 1..8: analog 121.. (je 4)
+        static const char *const MODES[6] = {"Aus", "Kühlen", "Heizen", "Auto", "Lüften", "Zusatzheizung"};
+        const uint8_t a = 121 + (x.inst - 1) * 4, m = d[1] & 0x0F, fm = bits2(d, 1, 4);
+        std::string t = m < 6 ? tr(MODES[m]) : "";
+        if (!t.empty() && fm < 2) t += std::string(" · ") + tr(fm ? "Lüfter dauernd" : "Lüfter Auto");
+        snprintf(n, sizeof(n), tr("Thermostat %u Betriebsart"), (unsigned)x.inst);
+        text(a, n, t);
+        snprintf(n, sizeof(n), tr("Thermostat %u Heizen Soll"), (unsigned)x.inst);
+        add(SP_ANALOG, a + 1, n, SC_TEMP, "°C", temp16(d + 3), false);
+        if (!isnan(temp16(d + 5))) {
+          snprintf(n, sizeof(n), tr("Thermostat %u Kühlen Soll"), (unsigned)x.inst);
+          add(SP_ANALOG, a + 2, n, SC_TEMP, "°C", temp16(d + 5), false);
+        }
+        if (d[2] <= 200) {
+          snprintf(n, sizeof(n), tr("Thermostat %u Lüfter"), (unsigned)x.inst);
+          add(SP_ANALOG, a + 3, n, SC_NONE, "%", d[2] * 0.5f, false);
+        }
+        break;
+      }
+      case K_FURN: {   // Heizung (Furnace) 1..4: analog 161.. (je 2)
+        const uint8_t a = 161 + (x.inst - 1) * 2, m = d[1] & 3, src = d[1] >> 2;
+        std::string t = m == 0 ? tr("Automatik") : m == 1 ? tr("Manuell") : "";
+        if (!t.empty() && src != 0x3F) {
+          char q[40];
+          snprintf(q, sizeof(q), tr("Wärmequelle %u"), (unsigned)src);
+          t += std::string(" · ") + q;
+        }
+        snprintf(n, sizeof(n), tr("Heizung %u Betriebsart"), (unsigned)x.inst);
+        text(a, n, t);
+        snprintf(n, sizeof(n), tr("Heizung %u Gebläse"), (unsigned)x.inst);
+        add(SP_ANALOG, a + 1, n, SC_NONE, "%", d[2] <= 200 ? d[2] * 0.5f : NAN, false);
+        break;
+      }
+      case K_PUMP: {   // Umwaelzpumpe 1..4: Eingaenge 41.. (je 2)
+        const uint8_t in = 41 + (x.inst - 1) * 2, o = d[1] & 0x0F;
+        snprintf(n, sizeof(n), tr("Umwälzpumpe %u"), (unsigned)x.inst);
+        SatPoint &p = add(SP_INPUT, in, n, SC_ONOFF, "", o == 1 || o == 5 ? 1 : 0, o == 1 || o == 5);
+        if (ok && o == 5) p.status = tr("Test");
+        if (d[2] != 0xFF) {
+          bool bad = bits2(d, 2, 0) == 1 || bits2(d, 2, 2) == 1 || bits2(d, 2, 4) == 1;
+          snprintf(n, sizeof(n), tr("Umwälzpumpe %u Störung"), (unsigned)x.inst);
+          add(SP_INPUT, in + 1, n, SC_BINARY, "", bad ? 1 : 0, bad);
+        }
+        break;
+      }
+      case K_DM: {   // Diagnose je Geraeteart: Eingang <DSA> (61..250), an = Warnung oder Stoerung
+        const bool red = bits2(d, 0, 6) == 1, yellow = bits2(d, 0, 4) == 1;
+        if (x.inst == 101) snprintf(n, sizeof(n), "%s", tr("Warmwasser Störung"));
+        else snprintf(n, sizeof(n), tr("RV-C-Gerät %u Störung"), (unsigned)x.inst);
+        SatPoint &p = add(SP_INPUT, x.inst, n, SC_BINARY, "", red || yellow ? 1 : 0, red || yellow);
+        if (ok) {
+          std::string t = red ? tr("Störung") : yellow ? tr("Warnung") : "";
+          if (d[2] != 0xFF || d[3] != 0xFF || d[4] != 0xFF || d[5] != 0xFF) {
+            char q[48];
+            snprintf(q, sizeof(q), "%s %02X %02X %02X %02X", tr("Fehlercode"), d[2], d[3], d[4], d[5]);
+            t += (t.empty() ? "" : " · ") + std::string(q);
+          }
+          p.status = t;
+        }
         break;
       }
     }

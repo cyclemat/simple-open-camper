@@ -3,6 +3,16 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.67 – in Arbeit
+
+**Neu**
+- 🔥 **RV-C: Heizung und Warmwasser mitlesen** *(Beta, an keinem Gerät getestet)*: Hydronik-Heizungen wie die
+  Timberline 1.0 am RV-C-Bus – Warmwasser (Betriebsart, Soll, Wassertemperatur, Brenner, Heizstab, Übertemperatur,
+  Zündfehler, Netz/12 V), Thermostat-Zonen (Betriebsart, Heiz-/Kühl-Soll, Lüfter), Heizung (Betriebsart,
+  Wärmequelle, Gebläse), Umwälzpumpe (an/Test, Störung) und die Diagnose aller RV-C-Geräte (Warnung/Störung mit
+  Fehlercode). Nur lesen – Bedienen erst, wenn die Befehle gesichert sind. Belegung nach dem WomoNET-Wiki; Wiki
+  „RV-C“ mit Aufruf für Mitschnitte.
+
 ## 0.2.66 – 2026-12-26
 
 **Neu**

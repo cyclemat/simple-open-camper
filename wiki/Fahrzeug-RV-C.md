@@ -15,6 +15,19 @@ Satelliten „RV-C“ in der Geräteliste.
 | Frisch-, Grau-, Schwarzwasser, Gastank (auch zweite Tanks) | Tank in % |
 | Raumtemperatur N (Thermostate) | Temperatur |
 | Licht N (Dimmer) | Schalter mit Helligkeit – schalten/dimmen nur, wenn erlaubt |
+| Warmwasser N: Betriebsart, Soll, Wassertemperatur, an, Brenner, Heizstab, Übertemperatur, Zündfehler, Netz/12 V fehlt *(ab 0.2.67)* | Wert / Eingang |
+| Thermostat N: Betriebsart (mit Lüfter), Heiz- und Kühl-Soll, Lüfter % *(ab 0.2.67)* | Wert |
+| Heizung N: Betriebsart, Wärmequelle, Gebläse % *(ab 0.2.67)* | Wert |
+| Umwälzpumpe N: an (bzw. Test), Störung *(ab 0.2.67)* | Eingang |
+| Störung je Gerät (Diagnose DM_RV: Warnung/Störung mit Fehlercode) *(ab 0.2.67)* | Eingang |
+
+**Heizung und Warmwasser *(ab 0.2.67, Beta, an keinem Gerät getestet)*:** Hydronik-Heizungen wie die
+**Timberline 1.0** melden über RV-C Warmwasser, Thermostat-Zonen, Heizung und Umwälzpumpe. Das Panel liest nur mit;
+**bedienen geht noch nicht** – die Befehle sind bekannt, ihre Belegung aber nicht gesichert. Belegung nach dem
+[WomoNET-Wiki (Archiv)](https://web.archive.org/web/20260215230954/https://wiki.womonet.io/protocols/rv-c/timberline/).
+Hast du eine RV-C-Heizung (Timberline oder andere)? Über einen Mitschnitt freuen wir uns:
+**[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** → Bus-Mitschnitt → **CAN** mit 250 kbit/s,
+dabei am Bedienteil Betriebsart und Soll ändern.
 
 Die Lichter heißen „Licht 1, 2, …“ (Instanznummer) – in der Kachel umbenennen.
 

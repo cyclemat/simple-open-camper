@@ -15,6 +15,19 @@ called "RV-C".
 | Fresh, grey, black water, LP tank (also second tanks) | tank in % |
 | Room temperature N (thermostats) | temperature |
 | Light N (dimmer) | switch with brightness – switching/dimming only if allowed |
+| Water heater N: mode, setpoint, water temperature, on, burner, heating element, over-temperature, ignition failure, mains/12 V missing *(from 0.2.67)* | value / input |
+| Thermostat N: mode (with fan), heat and cool setpoint, fan % *(from 0.2.67)* | value |
+| Furnace N: mode, heat source, blower % *(from 0.2.67)* | value |
+| Circulation pump N: on (or test), fault *(from 0.2.67)* | input |
+| Fault per device (diagnostics DM_RV: warning/fault with fault code) *(from 0.2.67)* | input |
+
+**Heating and water heater *(from 0.2.67, beta, untested on any device)*:** hydronic heaters such as the
+**Timberline 1.0** report water heater, thermostat zones, furnace and circulation pump over RV-C. The panel only
+listens; **control is not possible yet** – the commands are known, but their byte layout is not confirmed. Layout from
+the [WomoNET wiki (archive)](https://web.archive.org/web/20260215230954/https://wiki.womonet.io/protocols/rv-c/timberline/).
+Do you have an RV-C heater (Timberline or another)? A capture would help us a lot:
+**[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** → bus capture → **CAN** at 250 kbit/s,
+while changing mode and setpoint on the control panel.
 
 Lights are called "Light 1, 2, …" (instance number) – rename them in the tile.
 
