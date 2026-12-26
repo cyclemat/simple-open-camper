@@ -13,7 +13,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - **Bus-Mitschnitt-Assistent für CAN, NMEA 2000, LIN, RS485 und NMEA 0183** *(Beta, an keinem Bus getestet)*: auf der
   Diagnose-Seite Bus und Zahl der Signale/Tasten wählen, 10 s Ruhe aufnehmen, dann Signal 1, 2 … einzeln betätigen –
   die Seite nennt je Signal die Kennung, das Byte und das Bit (NMEA 0183: das Feld), das sich nur dabei ändert, und
-  speichert Ergebnis und Rohdaten. Neuer serieller Befehl `mitschnitt can|lin|rs485|nmea` (meldet nur Änderungen,
+  speichert Ergebnis und Rohdaten. Sechs Zeilen für Vergleichswerte (z. B. Temperatur, Batteriespannung, Füllstand
+  am Original-Bedienteil) kommen mit ins Ergebnis, damit sich diese Werte in den Daten finden lassen. Neuer serieller Befehl `mitschnitt can|lin|rs485|nmea` (meldet nur Änderungen,
   nennt die benutzte Schnittstelle). Das Panel hört nur mit: CAN läuft währenddessen „nur mithören“, an der seriellen
   Leitung wird nur ein RX-Pin auf eine freie UART gelegt (auch am Pin eines laufenden Moduls möglich).
 - **Waveshare 8-Relais-Platine als Satellit** *(Beta, ungetestet)*: ESP32-S3-ETH-8DI-8RO mit 8 Relais (am

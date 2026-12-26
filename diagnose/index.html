@@ -70,6 +70,8 @@ progress{width:220px;height:10px;accent-color:var(--ac)}
 .f input[type=number]{background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:10px;font:inherit;padding:8px 10px;min-height:40px;width:110px}
 #bsnames{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:10px}
 #bsnames input{min-width:0}
+#bsnotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:8px}
+#bsnotes input{min-width:0}
 #bsrun{display:none;margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg2)}
 #bsrun .big{font-size:18px;font-weight:700;margin:0 0 4px}
 #bsres{display:none;margin-top:12px}
@@ -196,6 +198,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <p class="hint" data-t="bs_pins">CAN: Pins und „CAN ein“ in der Weboberfläche unter Einstellungen → CAN. LIN, RS485, NMEA 0183: nur den RX-Pin des
       Transceivers angeben – auch der Pin eines laufenden Moduls geht (nur mithören).</p>
     <div id="bsnames"></div>
+    <h3 style="font-size:15px;margin:14px 0 2px" data-t="bs_notes_h">Vergleichswerte / Notizen (optional)</h3>
+    <p class="hint" style="margin-top:0" data-t="bs_notes_hint">Was zeigt das Original-Bedienteil oder ein Messgerät gerade an? Temperaturen,
+      Batteriespannung, Füllstände, Uhrzeit … – je Zeile ein Wert. Die Zeilen kommen mit ins Ergebnis, damit wir diese Werte in den Daten suchen können.</p>
+    <div id="bsnotes"></div>
     <div class="row" style="margin-top:10px">
       <button class="btn p" id="bsstart" data-t="bs_start" disabled>Mitschnitt starten</button>
     </div>
@@ -279,6 +285,9 @@ const EN = {
   c_rs485: 'Cable ports', c_sockets: 'Network sockets', c_logon: 'Debug log on', c_logoff: 'Debug log off', c_help: 'All commands',
   c_reboot: 'Restart', cmd_q: 'Really run “{}”?',
   bs_h: 'Bus capture (CAN, LIN, RS485, NMEA)',
+  bs_notes_h: 'Comparison values / notes (optional)',
+  bs_notes_hint: 'What does the original control panel or a meter show right now? Temperatures, battery voltage, levels, time … – one value per line. The lines go into the result so we can look for these values in the data.',
+  bs_ex: ['e.g. inside temperature 21.5 °C', 'e.g. battery 12.8 V', 'e.g. outside temperature 4 °C', 'e.g. fresh water 60 %', 'e.g. charging current 3.2 A', 'e.g. clock on the control panel 14:05'], bs_notes_lbl: 'Comparison values / notes',
   bs_hint: 'Finds out which message belongs to which button or signal: first record a quiet phase, then operate each signal on its own. The device only listens and sends nothing on the bus.',
   bs_rate: 'Bit rate', bs_rx: 'RX pin (GPIO)', bs_baud: 'Baud', bs_par: 'Format', bs_n: 'Number of signals/buttons',
   bs_pins: 'CAN: pins and “CAN on” in the web interface under Settings → CAN. LIN, RS485, NMEA 0183: just enter the RX pin of the transceiver – the pin of a running module works too (listen only).',
@@ -331,6 +340,9 @@ const ES = {
   c_rs485: 'Puertos por cable', c_sockets: 'Sockets de red', c_logon: 'Registro de depuración on', c_logoff: 'Registro de depuración off',
   c_help: 'Todos los comandos', c_reboot: 'Reiniciar', cmd_q: '¿Ejecutar de verdad «{}»?',
   bs_h: 'Captura de bus (CAN, LIN, RS485, NMEA)',
+  bs_notes_h: 'Valores de comparación / notas (opcional)',
+  bs_notes_hint: '¿Qué muestra ahora el panel de control original o un medidor? Temperaturas, tensión de la batería, niveles, hora … – un valor por línea. Las líneas van al resultado para que podamos buscar esos valores en los datos.',
+  bs_ex: ['p. ej. temperatura interior 21,5 °C', 'p. ej. batería 12,8 V', 'p. ej. temperatura exterior 4 °C', 'p. ej. agua limpia 60 %', 'p. ej. corriente de carga 3,2 A', 'p. ej. hora en el panel de control 14:05'], bs_notes_lbl: 'Valores de comparación / notas',
   bs_hint: 'Averigua qué mensaje corresponde a cada tecla o señal: primero se graba una fase en reposo y después se acciona cada señal por separado. El dispositivo solo escucha y no envía nada al bus.',
   bs_rate: 'Velocidad', bs_rx: 'Pin RX (GPIO)', bs_baud: 'Baudios', bs_par: 'Formato', bs_n: 'Número de señales/teclas',
   bs_pins: 'CAN: pines y «CAN activado» en la interfaz web, en Ajustes → CAN. LIN, RS485, NMEA 0183: indica solo el pin RX del transceptor; también sirve el pin de un módulo en marcha (solo escucha).',
@@ -383,6 +395,9 @@ const FR = {
   c_rs485: 'Ports filaires', c_sockets: 'Sockets réseau', c_logon: 'Journal de débogage on', c_logoff: 'Journal de débogage off',
   c_help: 'Toutes les commandes', c_reboot: 'Redémarrer', cmd_q: 'Vraiment exécuter « {} » ?',
   bs_h: 'Capture de bus (CAN, LIN, RS485, NMEA)',
+  bs_notes_h: 'Valeurs de comparaison / notes (facultatif)',
+  bs_notes_hint: 'Qu’affiche en ce moment le tableau de commande d’origine ou un appareil de mesure ? Températures, tension de batterie, niveaux, heure … – une valeur par ligne. Les lignes vont dans le résultat pour que nous puissions chercher ces valeurs dans les données.',
+  bs_ex: ['p. ex. température intérieure 21,5 °C', 'p. ex. batterie 12,8 V', 'p. ex. température extérieure 4 °C', 'p. ex. eau propre 60 %', 'p. ex. courant de charge 3,2 A', 'p. ex. heure sur le tableau de commande 14:05'], bs_notes_lbl: 'Valeurs de comparaison / notes',
   bs_hint: 'Trouve quel message correspond à quelle touche ou quel signal : d’abord enregistrer une phase de repos, puis actionner chaque signal séparément. L’appareil écoute seulement et n’envoie rien sur le bus.',
   bs_rate: 'Débit', bs_rx: 'Broche RX (GPIO)', bs_baud: 'Bauds', bs_par: 'Format', bs_n: 'Nombre de signaux/touches',
   bs_pins: 'CAN : broches et « CAN activé » dans l’interface web sous Réglages → CAN. LIN, RS485, NMEA 0183 : indiquer seulement la broche RX du transceiver – la broche d’un module en marche convient aussi (écoute seule).',
@@ -406,6 +421,7 @@ if (!['de', 'en', 'es', 'fr'].includes(LANG)) LANG = 'en';
 const DE = {};   // deutsche Texte stehen im HTML und werden beim Start eingesammelt
 function L(k, ...a) {
   let s = (LANG === 'de' ? DE[k] : DICT[LANG][k]) ?? EN[k] ?? DE[k] ?? k;
+  if (typeof s !== 'string') return s;
   for (const x of a) s = s.replace('{}', x);
   return s;
 }
@@ -422,7 +438,8 @@ const DE_EXTRA = {
   c_info: 'Zustand, Speicher, Netz', c_boot: 'Startschritte & Speicher', c_tasks: 'Aufgaben & Stack-Reserve', c_ble: 'Bluetooth',
   c_rs485: 'Anschlüsse am Kabel', c_sockets: 'Netz-Sockets', c_logon: 'Debug-Log an', c_logoff: 'Debug-Log aus', c_help: 'Alle Befehle',
   c_reboot: 'Neustart', cmd_q: 'Befehl „{}“ wirklich ausführen?',
-  bs_cur: 'wie eingestellt', bs_sig: 'Signal {}', bs_name: 'Name von Signal {}', bs_starting: 'Starte Mitschnitt …',
+  bs_cur: 'wie eingestellt',
+  bs_ex: ['z. B. Innentemperatur 21,5 °C', 'z. B. Batterie 12,8 V', 'z. B. Außentemperatur 4 °C', 'z. B. Frischwasser 60 %', 'z. B. Ladestrom 3,2 A', 'z. B. Uhrzeit am Bedienteil 14:05'], bs_notes_lbl: 'Vergleichswerte / Notizen', bs_sig: 'Signal {}', bs_name: 'Name von Signal {}', bs_starting: 'Starte Mitschnitt …',
   bs_rest: 'Ruhephase: bitte nichts anfassen – noch {} s',
   bs_step: 'Signal {} von {}: {}',
   bs_do: 'Jetzt betätigen: einschalten, 2 s warten, ausschalten – 2- bis 3-mal. Danach „Weiter“.',
@@ -1033,7 +1050,20 @@ function bsForm() {
   if (b.rate) $('#bsrate').innerHTML = b.rate.map(r => `<option value="${r}">${r ? r + ' kbit/s' : L('bs_cur')}</option>`).join('');
   if (b.baud) $('#bsbaud').innerHTML = b.baud.map(r => `<option>${r}</option>`).join('');
   bsNames();
+  bsNotes();
 }
+function bsNotes() {
+  const box = $('#bsnotes');
+  if (!box.childElementCount) for (let i = 0; i < 6; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = 120;
+    box.appendChild(inp);
+  }
+  const ex = L('bs_ex');
+  [...box.querySelectorAll('input')].forEach((inp, i) => { inp.placeholder = (Array.isArray(ex) ? ex[i] : '') || ''; });
+}
+const bsNoteVals = () => [...$('#bsnotes').querySelectorAll('input')].map(x => x.value.trim()).filter(Boolean);
 function bsNames() {
   const n = Math.max(1, Math.min(30, +$('#bsn').value || 1));
   const box = $('#bsnames'), old = [...box.querySelectorAll('input')].map(i => i.value);
@@ -1223,6 +1253,11 @@ function bsAnalyse() {
   if (noisyKeys) html += `<p class="hint">${escH(L('bs_noisy', noisyKeys))}</p>`;
   const txt = [`Simple Open Camper – Bus-Mitschnitt / bus capture`, `Bus: ${bs.bus} ${bs.rate}  ${L('bs_via', bs.port)}`,
     `Befehl/command: ${bs.cmd}`, `Zeit/time: ${new Date(bs.t0).toISOString()}`, `Kennungen/identifiers: ${bs.last.size}, ausgelassen/dropped: ${bs.drop}`, ''];
+  const notes = bsNoteVals();
+  if (notes.length) {
+    txt.push('== ' + L('bs_notes_lbl'), ...notes.map(n => '  ' + n), '');
+    html += `<h3>${escH(L('bs_notes_lbl'))}</h3><ul>${notes.map(n => `<li>${escH(n)}</li>`).join('')}</ul>`;
+  }
   for (let i = 0; i < nSig; i++) {
     const name = bs.names[i], ph = bs.ph[i + 1];
     html += `<h3>${i + 1}. ${escH(name)}</h3>`;
@@ -1267,7 +1302,7 @@ $('#bssave').onclick = () => { if (bs.result) download(`soc-mitschnitt-${bs.bus}
 $('#bsraw').onclick = () => {
   if (!bs.ph) return;
   const j = {tool: 'soc-diagnose ' + PAGE_VER, bus: bs.bus, rate: bs.rate, port: bs.port, cmd: bs.cmd, time: new Date(bs.t0).toISOString(),
-    dropped: bs.drop, phases: bs.ph.map((p, i) => ({nr: i, name: p.name, skipped: !!p.skip})),
+    dropped: bs.drop, notes: bsNoteVals(), phases: bs.ph.map((p, i) => ({nr: i, name: p.name, skipped: !!p.skip})),
     frames: bs.raw};   // [ms, kennung, laenge, hex, phase]
   download(`soc-mitschnitt-${bs.bus}-${fileTime()}.json`, JSON.stringify(j), 'application/json');
 };
