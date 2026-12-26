@@ -220,8 +220,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <div id="bsrestxt"></div>
       <p class="hint" data-t="bs_bits">Byte 0 = erstes Datenbyte, Bit 0 = niedrigstes Bit. Kennungen, die sich auch in der Ruhephase ändern, sind ausgeblendet.</p>
       <div class="row" style="margin-top:10px">
-        <button class="btn p" id="bssave" data-t="bs_save">Ergebnis speichern</button>
+        <button class="btn p" id="bscopy" data-t="copy">Kopieren</button>
+        <button class="btn" id="bssave" data-t="bs_save">Ergebnis speichern</button>
         <button class="btn" id="bsraw" data-t="bs_raw">Rohdaten speichern (für uns)</button>
+        <span class="hint" id="bscst" style="margin:0"></span>
       </div>
     </div>
   </div>
@@ -1298,6 +1300,12 @@ function bsAnalyse() {
   }
   return {html, txt: txt.join('\n') + '\n'};
 }
+$('#bscopy').onclick = async () => {
+  if (!bs.result) return;
+  try { await navigator.clipboard.writeText(bs.result.txt); $('#bscst').textContent = L('copied'); }
+  catch { $('#bscst').textContent = '–'; }
+  setTimeout(() => { $('#bscst').textContent = ''; }, 3000);
+};
 $('#bssave').onclick = () => { if (bs.result) download(`soc-mitschnitt-${bs.bus}-${fileTime()}.txt`, bs.result.txt, 'text/plain'); };
 $('#bsraw').onclick = () => {
   if (!bs.ph) return;
