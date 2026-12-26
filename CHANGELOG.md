@@ -30,6 +30,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Bordpanel Master ist. Einrichten unter Gas/Heizung → „Kühlschrank am CI-BUS“, serieller Befehl `cibus`.
   Protokollwissen Dometic RC10 aus Morett85 und toluen-kodekrets (MIT), Absorber nur als Wissen (GPL);
   docs/protokolle/cibus.md. Wiki „Kühlbox“ mit Anschlussschema (zwei LIN-Module).
+- 🛰️ **CI-BUS auch am Satelliten** *(Beta, an keinem Gerät getestet)*: Kühlschrank (Dometic, Thetford), weitere
+  Dometic-Geräte und die Truma-Klimaanlage lassen sich jetzt auch an einen Satelliten anschließen (alle Satelliten mit
+  Heizung per Kabel, nicht die Display-Satelliten). Einrichten in der Weboberfläche des Satelliten unter „Kühlschrank am
+  CI-BUS“; am Panel erscheinen die Werte unter dem Satelliten, die Truma-Klimaanlage auch als Klima-Kachel. Schalten,
+  Kühlstufe und Betriebsart gehen vom Panel aus wie am Panel selbst (nur mit „Schalten erlauben“ am Satelliten).
+  Konsole: `cibus`, `cibus suchen`. Am ESP32-C3/C6 gibt es nur eine freie Schnittstelle – Heizung per Kabel und
+  CI-BUS dort nur einzeln. Dafür übertragen Satelliten jetzt auch, was sich an einem Wert einstellen lässt (Zahl,
+  Auswahl) und welche Schalter nur nach Rückfrage ausgehen – das gilt auch für Swift/Sterling „Versorgung“.
 - 🔌 **CBE DS-300: Kühlschrank schalten** *(Beta, an keinem Fahrzeug getestet)*: optional ein drittes Relais
   (4-Kanal-Modul) für das Kühlschrank-Relais im DS-300 (Stecker 17 Pin 4 bekommt +12 V von Pin 15). Immer an NO –
   Panel aus oder defekt = Kühlschrank aus; der Zustand bleibt über einen Neustart erhalten. Ab Werk kein Ausgang

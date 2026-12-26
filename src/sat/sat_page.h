@@ -8,6 +8,7 @@
 #include "sat_sens.h"
 #include "sat_shunt.h"
 #include "../lin_heat.h"   // WITH_LIN (Karte Heizung am LIN-Bus)
+#include "../cibus.h"      // WITH_CIBUS (Karte Kühlschrank am CI-BUS)
 #ifndef SAT_BLE_SENS
 #define SAT_BLE_SENS 1
 #endif
@@ -711,6 +712,38 @@ $('#bLnSave').onclick=()=>{const at=+$('#lnDev').value==4;post('/api/lin',{dev:+
  .then(()=>{toast('Gespeichert – die Heizung startet.');lnFilled=false;load()}).catch(e=>{toast(e.message,true);lnFilled=false;load()})};
 )HTML";
 #endif
+#if WITH_CIBUS
+// Kuehlschrank am CI-BUS (seit 0.2.66, Beta): eigener Anschluss neben der Heizung; Werte/Bedienen am Panel
+static const char SAT_PAGE_CI_CARD[] PROGMEM = R"HTML(<div class="card" id="ciCard" style="display:none"><h2>Kühlschrank am CI-BUS</h2>
+<p class="hint">Dometic- oder Thetford-Kühlschrank, weitere Dometic-Geräte und die Truma-Klimaanlage Aventa/Saphir am CI-BUS (LIN, 19200 Baud). Eigener Anschluss neben der Heizung per Kabel – beide laufen gleichzeitig, dafür ein zweiter LIN-Transceiver (z. B. TJA1020/TJA1021) an einer anderen Schnittstelle und anderen Pins. Am Panel erscheinen die Werte unter diesem Satelliten (Kühlschrank, Störung, Kühlstufe, Betriebsart …), die Truma-Klimaanlage zusätzlich als Klima-Kachel. Beta, an keinem Gerät getestet.</p>
+<div class="row"><label class="f"><span>Gerät</span><select id="ciDev"><option value="0">Aus</option><option value="2">Dometic RC10 / RCL10.4 (Kompressor)</option><option value="3">Dometic RM / RML (Absorber)</option><option value="1">Thetford N3000 / N4000 / T2000 (nur lesen)</option><option value="4">Kein Kühlschrank (nur weitere Geräte)</option></select></label></div>
+<div id="ciPins"><div class="row"><label class="f"><span>Schnittstelle</span><select id="ciUart"></select></label><label class="f"><span>RX (GPIO, vom Transceiver)</span><input id="ciRx" type="number" min="-1" max="48"></label><label class="f"><span>TX (GPIO, zum Transceiver)</span><input id="ciTx" type="number" min="-1" max="48"></label><label class="f"><span>Freigabe EN/SLP (GPIO, -1 = fest)</span><input id="ciEn" type="number" min="-1" max="48"></label></div>
+<div id="ciMore"><div class="row"><label class="ck"><input type="checkbox" id="ciX1">Dometic-Wechselrichter</label><label class="ck"><input type="checkbox" id="ciX2">Dometic-Solarregler</label><label class="ck"><input type="checkbox" id="ciX4">Dometic-Ladegerät</label></div>
+<div class="row"><label class="f"><span>Klimaanlage</span><select id="ciAc"><option value="0">keine</option><option value="8">Dometic (nur Anzeige)</option><option value="16">Truma Aventa / Saphir</option></select></label></div>
+<p class="hint">Wechselrichter, Solarregler, Lader und Dometic-Klima nur Anzeige – Einstellungen und Schutzgrenzen schickt der Satellit bewusst nicht.</p></div>
+<div class="row" id="ciCtlRow"><label class="ck"><input type="checkbox" id="ciCtl">Schalten erlauben (Kühlschrank an/aus, Kühlstufe, Betriebsart bzw. Energie; Truma-Klimaanlage)</label></div>
+<p class="hint">CI-BUS-Leitung an LIN des Transceivers, Masse dazu. Führt schon ein Bordpanel den Bus (Master), hört der Satellit nur mit und schaltet nicht; sonst fragt er selbst ab – dann am Transceiver den Master-Jumper bzw. 1-kΩ-Widerstand setzen. RX = TX-Ausgang des Transceivers, TX = dessen RX-Eingang – kommt nichts an, beide tauschen. ESP32-C3/C6 haben nur eine freie Schnittstelle (UART1): Heizung per Kabel und CI-BUS gehen dort nur einzeln. Mithören ohne Einrichten: Diagnose-Seite → Bus-Mitschnitt → CI-BUS.</p></div>
+<p class="hint" id="ciStat"></p><p class="hint" id="ciScan"></p>
+<div class="row"><button class="p" id="bCiSave" style="flex:none">Speichern</button><button id="bCiScan" style="flex:none">Gerät am Bus erkennen</button></div></div>
+)HTML";
+static const char SAT_PAGE_CI_JS[] PROGMEM = R"HTML(// ---------------- CI-BUS
+let ciFilled=false;
+function ciRender(){const C=S.cibus;if(!C)return;$('#ciCard').style.display='';
+ if(!ciFilled){ciFilled=true;const u=$('#ciUart');u.innerHTML='';for(let i=1;i<C.uart_n;i++)u.add(new Option('UART'+i,i));
+  $('#ciDev').value=C.dev;u.value=C.uart;$('#ciRx').value=C.rx;$('#ciTx').value=C.tx;$('#ciEn').value=C.en;$('#ciCtl').checked=!!C.ctl;
+  for(const b of [1,2,4])$('#ciX'+b).checked=!!(C.ext&b);$('#ciAc').value=C.ext&8?8:C.ext&16?16:0;ciBox()}
+ $('#ciStat').textContent=C.dev==0?'Aus.':C.status?'Fehler: '+C.status:'Schnittstelle läuft'+(C.raw?' · '+C.raw:'');
+ $('#ciScan').textContent=C.scan||'';const b=$('#bCiScan');b.disabled=!!C.scanning;b.textContent=C.scanning?'Erkennen läuft …':'Gerät am Bus erkennen'}
+function ciBox(){const v=+$('#ciDev').value,ac=+$('#ciAc').value;$('#ciPins').style.display=v?'':'none';$('#ciMore').style.display=v&&v!=1?'':'none';$('#ciCtlRow').style.display=v==2||v==3||(v==4&&ac==16)?'':'none'}
+$('#ciDev').onchange=ciBox;$('#ciAc').onchange=ciBox;
+{const r1=render;render=function(){r1();ciRender()}}
+const ciN=id=>{const v=$(id).value;return v===''?-1:+v};
+$('#bCiSave').onclick=()=>{const v=+$('#ciDev').value;let ext=0;if(v&&v!=1){for(const b of [1,2,4])if($('#ciX'+b).checked)ext|=b;ext|=+$('#ciAc').value}
+ post('/api/cibus',{dev:v,uart:+$('#ciUart').value,rx:ciN('#ciRx'),tx:ciN('#ciTx'),en:ciN('#ciEn'),ctl:$('#ciCtl').checked,ext})
+ .then(()=>{toast(v?'Gespeichert – der CI-BUS startet.':'Gespeichert.');ciFilled=false;load()}).catch(e=>{toast(e.message,true);ciFilled=false;load()})};
+$('#bCiScan').onclick=()=>post('/api/cibus',{scan:true}).then(()=>{toast('Erkennen läuft …');load()}).catch(e=>toast(e.message,true));
+)HTML";
+#endif
 static const char SAT_PAGE_IR_CARD[] PROGMEM = R"HTML(<div class="card" id="irCard"><h2>IR-Sender (Infrarot, Beta)</h2>
 <p class="hint">Der Satellit als Fernbedienung: eine oder mehrere IR-LEDs (940 nm) über einen Transistor an einem GPIO, in alle Richtungen verteilt, damit sie jedes Gerät im Wohnwagen erreichen. Die Geräte erscheinen am Panel als Kachel „Klima“ und werden dort bedient. IR hat keine Rückmeldung – angezeigt wird, was zuletzt gesendet wurde. Ab Werk aus.</p>
 <div class="row"><label class="f"><span>IR-LED (GPIO, -1 = aus)</span><input id="irPin" type="number" min="-1" max="48"></label></div>
@@ -883,6 +916,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #if WITH_LIN
     SAT_PAGE_LIN_CARD,
 #endif
+#if WITH_CIBUS
+    SAT_PAGE_CI_CARD,
+#endif
 #if !defined(WITH_SAT_IR) || WITH_SAT_IR
     SAT_PAGE_IR_CARD,
 #endif
@@ -919,6 +955,9 @@ static const char *const SAT_PAGE_PARTS[] = {
 #endif
 #if WITH_LIN
     SAT_PAGE_LIN_JS,
+#endif
+#if WITH_CIBUS
+    SAT_PAGE_CI_JS,
 #endif
 #if !defined(WITH_SAT_IR) || WITH_SAT_IR
     SAT_PAGE_IR_JS,

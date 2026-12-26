@@ -23,6 +23,8 @@
 #include "../truma_inetbox.h"
 #include "../bms.h"
 #include "../bus_sniff.h"
+#include "../cibus.h"
+#include "../dometic_cibus.h"
 
 #ifndef SAT_DISPLAY
 #define SAT_DISPLAY 0
@@ -88,6 +90,12 @@ void print_info() {
 #if WITH_SWIFTCAN
   if (swiftcan_cfg().on) log_printf("Swift/Sterling-CAN an (Details: swift)\n");
 #endif
+#if WITH_CIBUS
+  if (cibus_cfg().dev != CI_OFF) {
+    std::string st = cibus_status();
+    log_printf("CI-BUS an: %s (Details: cibus)\n", st.empty() ? "laeuft" : st.c_str());
+  }
+#endif
 #if WITH_BMS
   {   // eingerichtete Bluetooth-Geraete: Name, Treiber, Adressende
     std::vector<BmsInfo> l = bms_list();
@@ -137,9 +145,10 @@ void print_tasks() {
 
 void print_help() {
   log_printf("Befehle: info (bzw. debug/ram/status), tasks, boot, log [an|aus|zeigen], wlan, webpw (Web-Passwort "
-             "zuruecksetzen), neustart, hilfe%s%s%s%s%s%s\n",
+             "zuruecksetzen), neustart, hilfe%s%s%s%s%s%s%s\n",
              WITH_CAN ? ", can [mit|stop]" : "", WITH_SWIFTCAN ? ", swift" : "", WITH_VEHCAN ? ", fahrzeug" : "",
-             WITH_HYMER ? ", hymer" : "", WITH_TRUMA_INETBOX ? ", inetbox" : "", WITH_BMS ? ", ble, renogy scan" : "");
+             WITH_HYMER ? ", hymer" : "", WITH_TRUMA_INETBOX ? ", inetbox" : "", WITH_BMS ? ", ble, renogy scan" : "",
+             WITH_CIBUS ? ", cibus [suchen]" : "");
 #if WITH_BUS_SNIFF
   log_printf("Bus-Mitschnitt (Diagnose-Seite): mitschnitt can [kbit] | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | "
              "nmea <rx> [baud] | stop\n");
@@ -192,6 +201,26 @@ bool sat_diag_cmd(const char *line) {
   } else if (!strcmp(cmd, "can stop")) {
     can_monitor(false);
     log_printf("CAN-Mitschnitt aus\n");
+#endif
+#if WITH_CIBUS
+  } else if (!strcmp(cmd, "cibus suchen") || !strcmp(cmd, "cibus scan")) {   // Geraet am Bus erkennen (LIN-Diagnose)
+    std::string e = cibus_scan_start();
+    if (!e.empty()) {
+      log_printf("CI-BUS erkennen: %s\n", e.c_str());
+    } else {
+      for (int i = 0; i < 80 && cibus_scanning(); i++) delay(50);
+      log_printf("CI-BUS erkennen: %s\n", cibus_scan_result().c_str());
+    }
+  } else if (!strcmp(cmd, "cibus")) {   // wie am Panel (debug_cmd.cpp)
+    CiCfg c = cibus_cfg();
+    static const char *const DEV[] = {"aus", "Thetford", "Dometic RC10 (Kompressor)", "Dometic RM/RML (Absorber)", "kein Kuehlschrank"};
+    std::string st = cibus_status();
+    log_printf("CI-BUS: %s, weitere 0x%02X (1 WR, 2 Solar, 4 Lader, 8 Klima Dometic, 16 Klima Truma), UART%d RX %d TX %d EN %d, Schalten %s, %s\n",
+               DEV[c.dev <= CI_DEV_MAX ? c.dev : 0], c.ext, c.uart, c.rx, c.tx, c.en, c.ctl ? "erlaubt" : "aus",
+               c.dev == CI_OFF ? "-" : st.empty() ? "laeuft" : st.c_str());
+    std::string r = dometic_ci_info();
+    if (!r.empty()) log_printf("  %s\n", r.c_str());
+    log_printf("  Punkte am Panel: 141..158 (Kuehlschrank/Dometic), 193..199 (Truma CI) | Mithoeren: mitschnitt lin <rx> 19200\n");
 #endif
 #if WITH_HYMER
   } else if (!strcmp(cmd, "hymer")) {

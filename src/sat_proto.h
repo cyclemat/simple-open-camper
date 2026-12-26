@@ -124,10 +124,12 @@ struct SatPoint {
   float sc_cap = NAN, sc_tare = NAN, sc_kg = NAN, sc_tot = NAN, sc_day = NAN, sc_yday = NAN, sc_rate = NAN;
   bool sc_cal = false;
   uint8_t sc_kind = 0;
-  // nur im Panel
+  // confirm_off, ctl und cx kommen seit 0.2.66 auch vom Satelliten (MQTT/UDP/RS485, nicht im Bluetooth-Paket)
   bool confirm_off = false;   // Schalter: Ausschalten nur nach Rueckfrage (z. B. 12-V-Hauptschalter E-Block)
-  bool pin_off = false;       // Schalter: Ausschalten am Panel nur mit Code (Ziffernblock, Wegfahr-Alarm)
+  bool pin_off = false;       // nur im Panel – Schalter: Ausschalten am Panel nur mit Code (Ziffernblock, Wegfahr-Alarm)
   uint8_t ctl = 0;            // Bedienart fremder Geraete (SPC_*, MQTT): 0 = wie die Art
+  // Satelliten-Punkt mit ctl: was sich einstellen laesst – Zahl "min:max:schritt", Auswahl "a|b|c" (leer = nur Anzeige)
+  std::string cx;
   std::string key, sat;
 };
 

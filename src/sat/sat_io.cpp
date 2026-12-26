@@ -10,6 +10,7 @@
 #include "../can.h"
 #include "../vehcan.h"
 #include "../swiftcan.h"
+#include "sat_ptx.h"   // CI-BUS (Kuehlschrank, Klima) als Punkte 141.., 193..
 #include <math.h>
 #include <algorithm>
 #include "driver/gpio.h"
@@ -1192,6 +1193,7 @@ uint32_t sat_io_version() {
 #if WITH_SWIFTCAN
   v += swiftcan_sat_version() * 23;   // Swift/Sterling-CAN: neue Werte sofort ans Panel
 #endif
+  v += sat_ptx_version() * 29;   // CI-BUS (Kuehlschrank, Klima): neue Werte sofort ans Panel
   return v;
 }
 
@@ -1291,6 +1293,14 @@ bool sat_io_switch(uint8_t idx, uint8_t val) {
     return true;
   }
 #endif
+  if (sat_ptx_is_idx(idx)) {   // Kuehlschrank/Klima am CI-BUS (nur mit "Schalten erlauben"), vor Hymer (ab 100)
+    if (!sat_ptx_switch(idx, val)) return false;
+    Lock l;
+    s_nonce = esp_random();
+    s_sw_ms = millis();
+    s_ver++;
+    return true;
+  }
   if (hymer_is_idx(idx)) {   // Licht/Schalter im Hymer (per Bluetooth an der SCU)
     if (!hymer_switch(idx, val)) return false;
     Lock l;
@@ -1482,6 +1492,7 @@ std::vector<SatPoint> sat_io_points() {
 #if WITH_SWIFTCAN
   swiftcan_sat_points(r, s_nonce);   // Swift/Sterling-CAN (Karte "Swift/Sterling"): Werte/Lichter ab SWIFT_SAT_IDX_BASE
 #endif
+  sat_ptx_points(r, s_nonce);   // CI-BUS (Karte "Kühlschrank am CI-BUS"): Punkte 141..158 und 193..199
   return r;
 }
 

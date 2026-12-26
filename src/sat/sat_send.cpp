@@ -2,6 +2,7 @@
 #include "sat_config.h"
 #include "sat_io.h"
 #include "sat_heat.h"
+#include "sat_ptx.h"
 #include "sat_sens.h"   // Befehl "Flasche gewechselt" an die Gasflaschen-Waage
 #include "../sat_proto.h"
 #include "../truma.h"
@@ -213,6 +214,15 @@ static bool dev_cmd(JsonObjectConst d) {
   }
 #endif
   if (dev == "heat") ok = sat_heat_cmd(d);
+  if (dev == "sens" && op == "set") {   // Zahl/Auswahl einstellen (Kuehlstufe, Betriebsart am CI-BUS)
+    SatPointKind k;
+    uint8_t idx;
+    std::string w = d["w"] | "v", v = d["v"] | "", e;
+    if (sat_point_parse(id, k, idx) && sat_ptx_is_idx(idx) && w.size() == 1) {
+      ok = sat_ptx_cmd(k, idx, w[0], v, &e);
+      if (!ok) log_w("Einstellen %s: %s", id.c_str(), e.c_str());
+    }
+  }
 #if SAT_SENS
   if (dev == "sens" && op == "bottle") {   // Gasflaschen-Waage: Flaschengroesse / Flasche gewechselt
     SatPointKind k;

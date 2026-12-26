@@ -35,6 +35,7 @@
 #include "../vehcan.h"
 #include "../swiftcan.h"
 #include "sat_diag.h"
+#include "sat_ptx.h"
 
 static const uint32_t AP_AFTER_MS = 30000;    // so lange ohne WLAN: Einrichtungs-WLAN dazuschalten
 static const uint32_t AP_OFF_MS = 120000;     // so lange verbunden und niemand im Einrichtungs-WLAN: abschalten
@@ -205,6 +206,7 @@ void setup() {
   swiftcan_begin();     // Swift/Sterling-CAN (Werte ans Panel, Lichter schalten nur wenn erlaubt) – ab Werk aus
 #endif
   lin_begin();          // Heizung am LIN-Bus (Truma CP Plus/Combi, Alde) – nur mit WITH_LIN, ab Werk aus
+  sat_ptx_begin();      // CI-BUS (Kuehlschrank, Klima) – eigener Anschluss neben der Heizung, ab Werk aus
   sat_shunt_begin();    // SmartShunt (nur mit SAT_SHUNT)
   wifi_begin();
   sat_web_begin();

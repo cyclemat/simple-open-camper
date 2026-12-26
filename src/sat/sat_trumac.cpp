@@ -27,6 +27,7 @@
 #include "sat_ir.h"
 #include "sat_sens.h"
 #include "../lin_heat.h"
+#include "../cibus.h"
 #include "../heat_ext.h"
 
 namespace {
@@ -249,6 +250,7 @@ String check(const Cfg &c, bool others) {
     if (o.isEmpty() && sat_ir_uses(p)) o = "IR-Sender";
 #if WITH_LIN
     if (o.isEmpty() && lin_uses(-1, p, -1)) o = "Heizung per Kabel (LIN / UART)";
+    if (o.isEmpty() && cibus_uses(-1, p, -1)) o = "CI-BUS";
 #endif
     if (o.isEmpty() && (g_sat.modes & SAT_M_RS485) && (p == g_sat.rs_rx || p == g_sat.rs_tx || p == g_sat.rs_de)) o = "RS485";
     if (!o.isEmpty()) err = "GPIO " + String(p) + " ist schon belegt: " + o + " (" + PIN_NAMES[i] + ")";

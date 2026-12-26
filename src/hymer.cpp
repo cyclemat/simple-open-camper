@@ -70,6 +70,8 @@ static const HymerDef DEFS[] = {
     {121, 15, SP_ANALOG, SC_VOLTAGE, 0, 0, 0, "Netzspannung", "V"},
 };
 static const size_t N_DEFS = sizeof(DEFS) / sizeof(DEFS[0]);
+// Satellit: ab Nummer 140 liegen die CI-BUS-Punkte (src/sat/sat_ptx.h)
+static_assert(N_DEFS <= 40, "Hymer-Punkte reichen in den CI-BUS-Bereich (140) – sat_ptx.h verschieben");
 
 const char *hymer_point_name(uint8_t idx) {
   if (idx < HYMER_IDX_BASE || idx - HYMER_IDX_BASE >= (int)N_DEFS) return nullptr;

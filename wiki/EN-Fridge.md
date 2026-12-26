@@ -143,7 +143,15 @@ Truma / Alde (LIN)        LIN module 1     TXD/RXD ─── TX/RX pin (UART A, 
   see whether the fridge took it – otherwise up to three times, then the note "The fridge did not accept the command".
   On the RM, choosing an energy source switches the fridge on. The Truma air conditioner gets mode, target, fan and
   light the same way (twice, then checked against its state).
-- **Troubleshooting:** serial command `cibus` (setting, state, last raw status) and on the
+- **On a satellite** *(from 0.2.66, beta)*: the same connection also works on a
+  [satellite](EN-Satellites) (all with "Wired heater", not the display satellites). Set it up in the satellite's web
+  interface under **"Kühlschrank am CI-BUS"** (same fields as above). On the panel the values appear under the
+  satellite, the Truma air conditioner also as a climate tile; switching, cooling level and mode work from the panel.
+  "Allow switching" is set on the satellite. The **ESP32-C3/C6** have only one free serial interface (UART1) – wired
+  heater and CI-BUS only one at a time there; ESP32 and ESP32-S3 can do both. Panel and satellite show the satellite's
+  fridge on numbers 141–158 (Truma CI 193–199).
+- **Troubleshooting:** serial command `cibus` (setting, state, last raw status; on a satellite too, plus
+  `cibus suchen`) and on the
   **[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** → bus capture → **CI-BUS** (enter the
   RX pin of the LIN module): shows every identifier with checksum and meaning, including LIN diagnostic requests and
   responses. Such a capture – especially from a Dometic RM/RML while switching on the fridge, or from an

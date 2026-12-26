@@ -17,8 +17,10 @@
 #include "thetford.h"
 
 #ifndef WITH_CIBUS
-#define WITH_CIBUS WITH_THETFORD   // Panels mit LIN-Heizung; nicht im Satelliten
+#define WITH_CIBUS WITH_THETFORD   // Panels und Satelliten mit LIN-Heizung (seit 0.2.66 auch Satelliten, ohne CYD)
 #endif
+// Satellit (seit 0.2.66): Werte/Schalter gehen als eigene Punkte ans Panel (src/sat/sat_ptx.h), die Truma-Klimaanlage
+// als Klima-Kachel (heat_ext). Einstellung in der Weboberflaeche des Satelliten (Karte "Kühlschrank am CI-BUS").
 
 enum CiDev : uint8_t { CI_OFF = 0, CI_THETFORD = 1, CI_DOMETIC_RC = 2, CI_DOMETIC_RM = 3, CI_NO_FRIDGE = 4 };
 #define CI_DEV_MAX 4

@@ -10,8 +10,8 @@
 #include "lin_heat.h"
 
 #ifndef WITH_THETFORD
-#if PANEL_SATELLITE
-#define WITH_THETFORD 0
+#if PANEL_SATELLITE && defined(SAT_DISPLAY) && SAT_DISPLAY
+#define WITH_THETFORD 0   // Display-Satelliten (CYD): Speicher voll, kein CI-BUS
 #else
 #define WITH_THETFORD WITH_TRUMA_CPPLUS
 #endif

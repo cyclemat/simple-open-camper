@@ -1586,7 +1586,37 @@ bool panelsat_point_ctl(const std::string &key, PointCtl &out) {
     if (const PtExt *e = px_of(key, &rest)) return e->ctl && sat_point_parse(rest, k, idx) && e->ctl(k, idx, out);
   }
   int src = mq_parse(key, k, idx);
-  return src >= 0 && mqd_ctl(src, k, idx, out);
+  if (src >= 0) return mqd_ctl(src, k, idx, out);
+#if WITH_SATELLITES
+  if (src == -1 && panelsat_is_point_key(key) && s_mtx) {   // Punkt eines Satelliten mit Bedienart (seit 0.2.66)
+    Lock l;
+    const Dev *x = dev_of_key(key);
+    if (!x || (x->p.ctl != SPC_NUMBER && x->p.ctl != SPC_SELECT)) return false;
+    const SatPoint &p = x->p;
+    out.ctl = p.ctl;
+    out.settable = p.ok && !p.cx.empty();
+    out.unit = p.unit;
+    if (p.ctl == SPC_NUMBER) {
+      out.value = p.ok ? p.value : NAN;
+      float a = 0, b = 100, s = 1;
+      if (sscanf(p.cx.c_str(), "%f:%f:%f", &a, &b, &s) == 3 && b > a && s > 0) {
+        out.vmin = a;
+        out.vmax = b;
+        out.step = s;
+      }
+    } else {
+      out.text = p.status;
+      for (size_t i = 0; i <= p.cx.size();) {
+        size_t j = p.cx.find('|', i);
+        if (j == std::string::npos) j = p.cx.size();
+        if (j > i) out.opts.push_back(p.cx.substr(i, j - i));
+        i = j + 1;
+      }
+    }
+    return true;
+  }
+#endif
+  return false;
 }
 
 bool panelsat_point_set(const std::string &key, char what, const std::string &value, std::string *err) {
@@ -1602,6 +1632,24 @@ bool panelsat_point_set(const std::string &key, char what, const std::string &va
   }
   int src = mq_parse(key, k, idx);
   if (src >= 0) return mqd_cmd(src, k, idx, what, value, err);
+#if WITH_SATELLITES
+  if (src == -1 && what == 'v' && panelsat_is_point_key(key)) {   // Zahl/Auswahl am Satelliten (seit 0.2.66)
+    bool ok = false;
+    if (s_mtx) {
+      Lock l;
+      const Dev *x = dev_of_key(key);
+      ok = x && (x->p.ctl == SPC_NUMBER || x->p.ctl == SPC_SELECT) && !x->p.cx.empty();
+    }
+    if (ok) {
+      std::string v;
+      for (char c : value) {
+        if (c == '"' || c == '\\') v += '\\';
+        if ((unsigned char)c >= 0x20) v += c;
+      }
+      return panelsat_dev_cmd(key, "\"op\":\"set\",\"w\":\"v\",\"v\":\"" + v + "\"", err);
+    }
+  }
+#endif
   if (err) *err = tr("Das kann dieses Gerät nicht.");
   return false;
 }

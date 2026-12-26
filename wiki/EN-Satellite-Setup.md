@@ -54,7 +54,7 @@ On the panel, **tapping** a satellite in the list also takes it out again (**Rem
 
 The **[diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/)** also works on a satellite:
 connect the satellite to the PC by USB, open the page in Chrome or Edge, **Connect**. Log, **report** and the commands
-`info`, `tasks`, `boot`, `log`, `can`, `swift`, `fahrzeug`, `hymer`, `inetbox`, `ble`, `wlan`, `webpw`, `neustart`
+`info`, `tasks`, `boot`, `log`, `can`, `swift`, `fahrzeug`, `hymer`, `inetbox`, `ble`, `cibus`, `wlan`, `webpw`, `neustart`
 work as on the panel (`hilfe` lists them), as far as the module is in the satellite. The **bus capture** (CAN, LIN,
 RS485, NMEA) works too; for LIN/RS485/NMEA enter the RX pin on the satellite. Older satellites only know `swift` –
 there the page reports “No answer”.

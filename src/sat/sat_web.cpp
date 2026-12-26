@@ -8,6 +8,8 @@
 #include "../can.h"
 #include "../vehcan.h"   // vor sat_page.h (Karte Fahrzeug-CAN nur mit WITH_VEHCAN)
 #include "../swiftcan.h"   // vor sat_page.h (Karte Swift/Sterling nur mit WITH_SWIFTCAN)
+#include "../cibus.h"      // vor sat_page.h (Karte CI-BUS nur mit WITH_CIBUS)
+#include "../dometic_cibus.h"
 #include "sat_page.h"
 #include "sat_display.h"
 #include "sat_oled.h"
@@ -512,6 +514,25 @@ static void h_state() {
     }
   }
 #endif
+#if WITH_CIBUS
+  // CI-BUS (Kuehlschrank, Klima): eigener Anschluss neben der Heizung – wie im Panel (/api/heat {"cibus":…})
+  {
+    CiCfg cc = cibus_cfg();
+    JsonObject ci = d["cibus"].to<JsonObject>();
+    ci["uart_n"] = (int)SOC_UART_HP_NUM;
+    ci["dev"] = cc.dev;
+    ci["uart"] = cc.uart;
+    ci["rx"] = cc.rx;
+    ci["tx"] = cc.tx;
+    ci["en"] = cc.en;
+    ci["ctl"] = cc.ctl;
+    ci["ext"] = cc.ext;
+    ci["status"] = cibus_status();
+    ci["scan"] = cibus_scan_result();
+    ci["scanning"] = cibus_scanning();
+    if (cc.dev >= CI_DOMETIC_RC) ci["raw"] = dometic_ci_info();
+  }
+#endif
 #if WITH_BMS && (!defined(SAT_BLE_SENS) || SAT_BLE_SENS)
   // Akku-Modul: wie im Victron-Display (vicdisp/vd_main.cpp) – Akkus, Power Stations, Sensoren, Heizung, Kuehlbox
   JsonObject bm = d["bms"].to<JsonObject>();
@@ -802,6 +823,32 @@ static void h_lin() {
 }
 #endif
 
+#if WITH_CIBUS
+// CI-BUS: {"dev":2,"uart":1,"rx":5,"tx":6,"en":-1,"ctl":false,"ext":0} bzw. {"scan":true} (Geraet erkennen)
+static void h_cibus() {
+  JsonDocument d;
+  if (!body(d)) return;
+  if (d["scan"] | false) {
+    std::string e = cibus_scan_start();
+    if (!e.empty()) return send_err(e.c_str());
+    return send_ok();
+  }
+  CiCfg c = cibus_cfg();
+  auto pin = [](int v) { return (int8_t)constrain(v, -1, (int)SOC_GPIO_PIN_COUNT - 1); };
+  if (d["dev"].is<int>()) c.dev = (uint8_t)constrain((int)d["dev"], 0, CI_DEV_MAX);
+  if (d["uart"].is<int>()) c.uart = (int8_t)constrain((int)d["uart"], 1, (int)SOC_UART_HP_NUM - 1);
+  if (d["rx"].is<int>()) c.rx = pin(d["rx"]);
+  if (d["tx"].is<int>()) c.tx = pin(d["tx"]);
+  if (d["en"].is<int>()) c.en = pin(d["en"]);
+  if (d["ctl"].is<bool>()) c.ctl = d["ctl"].as<bool>();
+  if (d["ext"].is<int>()) c.ext = (uint8_t)constrain((int)d["ext"], 0, 31);
+  cibus_set_cfg(c);
+  std::string st = cibus_status();
+  if (c.dev && !st.empty()) return send_err(st.c_str());
+  send_ok();
+}
+#endif
+
 // Hymer Connect: {"pair":true} | {"forget":true} | {"switch":"switch112","on":true}
 static void h_hymer() {
   JsonDocument d;
@@ -969,6 +1016,9 @@ void sat_web_begin() {
 #endif
 #if WITH_LIN
   s_srv.on("/api/lin", HTTP_POST, G(h_lin));
+#endif
+#if WITH_CIBUS
+  s_srv.on("/api/cibus", HTTP_POST, G(h_cibus));
 #endif
   // IR-Sender: {"pin":n,"dev":bits}
   s_srv.on("/api/ir", HTTP_POST, G([] {

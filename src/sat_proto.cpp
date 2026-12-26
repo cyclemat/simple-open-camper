@@ -210,6 +210,9 @@ void sat_to_json(JsonObject o, const SatPoint &p) {
     if (p.odd) o["odd"] = true;
   }
   if (p.kind == SP_SWITCH) o["nonce"] = p.nonce;
+  if (p.kind == SP_SWITCH && p.confirm_off) o["cof"] = true;   // Ausschalten am Panel nur nach Rueckfrage
+  if (p.ctl) o["ctl"] = p.ctl;                                   // Bedienart (Zahl, Auswahl, Text)
+  if (p.ctl && !p.cx.empty()) o["cx"] = p.cx;
   if (p.kind == SP_SWITCH && p.bri >= 0) o["bri"] = p.bri;
   if (p.kind == SP_SWITCH && p.lt >= SAT_LT_CCT) {
     o["lt"] = p.lt;
@@ -277,7 +280,13 @@ void sat_from_json(JsonObjectConst o, SatPoint &p) {
   p.probes_n = o["n"] | 0;
   p.odd = o["odd"] | false;
   p.nonce = o["nonce"] | 0u;
-  p.bri = (int8_t)std::max(-1, std::min(100, (int)(o["bri"] | -1)));
+  p.confirm_off = p.kind == SP_SWITCH && (o["cof"] | false);
+  {
+    int c = o["ctl"] | 0;
+    p.ctl = c > SPC_NONE && c <= SPC_LOCK ? (uint8_t)c : SPC_NONE;
+  }
+  p.cx = p.ctl ? (o["cx"] | "") : "";
+  p.bri =(int8_t)std::max(-1, std::min(100, (int)(o["bri"] | -1)));
   int lt = o["lt"] | 0;
   p.lt = lt >= SAT_LT_CCT && lt <= SAT_LT_RGBW ? (uint8_t)lt : 0;
   p.hue = (int16_t)std::max(-1, std::min(359, (int)(o["hue"] | -1)));

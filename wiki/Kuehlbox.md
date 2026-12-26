@@ -146,7 +146,15 @@ Truma / Alde (LIN)        LIN-Modul 1      TXD/RXD ─── TX-/RX-Pin (UART A,
   gemeldeten Zustand, ob der Kühlschrank ihn übernommen hat – sonst bis zu dreimal, danach Hinweis
   „Kühlschrank hat den Befehl nicht übernommen“. Beim RM schaltet die Wahl einer Energie den Kühlschrank ein.
   Die Truma-Klimaanlage bekommt Betriebsart, Soll, Lüfter und Licht ebenso zweimal und wird am Zustand geprüft.
-- **Fehlersuche:** serieller Befehl `cibus` (Einstellung, Stand, letzter Rohzustand) und auf der
+- **Am Satelliten** *(ab 0.2.66, Beta)*: Derselbe Anschluss geht auch an einem
+  [Satelliten](Satelliten) (alle mit „Heizung per Kabel“, nicht die Display-Satelliten). Einrichten in der
+  Weboberfläche des Satelliten unter **„Kühlschrank am CI-BUS“** (gleiche Felder wie oben). Am Panel erscheinen die
+  Werte unter dem Satelliten, die Truma-Klimaanlage zusätzlich als Klima-Kachel; Schalten, Kühlstufe und Betriebsart
+  gehen vom Panel aus. „Schalten erlauben“ wird am Satelliten gesetzt. Am **ESP32-C3/C6** gibt es nur eine freie
+  serielle Schnittstelle (UART1) – Heizung per Kabel und CI-BUS gehen dort nur einzeln; ESP32 und ESP32-S3 schaffen
+  beides. Panel und Satellit zeigen den Satelliten-Kühlschrank auf den Nummern 141–158 (Truma CI 193–199).
+- **Fehlersuche:** serieller Befehl `cibus` (Einstellung, Stand, letzter Rohzustand; am Satelliten genauso, dazu
+  `cibus suchen`) und auf der
   **[Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/)** → Bus-Mitschnitt → **CI-BUS** (RX-Pin des
   LIN-Moduls angeben): zeigt jede Kennung mit Prüfsumme und Bedeutung, auch LIN-Diagnose-Anfragen und -Antworten.
   Über so einen Mitschnitt – vor allem von einem Dometic RM/RML beim Umschalten am Kühlschrank oder von einem
