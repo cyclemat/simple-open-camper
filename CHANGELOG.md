@@ -13,6 +13,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Fehlercode). Nur lesen – Bedienen erst, wenn die Befehle gesichert sind. Belegung nach dem WomoNET-Wiki; Wiki
   „RV-C“ mit Aufruf für Mitschnitte.
 
+**Behoben**
+- **Wattstunde NOVA Core wird beim Suchen erkannt** *(Beta, ungetestet)*: Er wirbt als „<Seriennummer> Nova“ mit Dienst
+  FFF0 und der eigenen MAC als Herstellerdaten – bisher kannte die Suche nur den Namen „BT-Battery“ (Issue #42).
+- **„Nicht erkannte Bluetooth-Geräte“ bei vielen Geräten in der Nähe** *(Beta)*: Die Liste nahm nur die ersten 24
+  Geräte auf – weit entfernte Akkus fielen hinter Thermometern und Lampen heraus. Jetzt verdrängt ein Gerät mit
+  typischem Akku-Dienst (FFF0/FFE0/FF00) bzw. stärkerem Signal den schwächsten Eintrag.
+
 ## 0.2.66 – 2026-12-26
 
 **Neu**

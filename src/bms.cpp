@@ -3476,6 +3476,19 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
     // PowerBoozt / Wattstunde Nova: Name "BT-Battery" (oft mit Leerzeichen aufgefuellt) zusammen mit Dienst FFF0
     if (model == BMS_UNKNOWN && un.rfind("BT-BATTERY", 0) == 0 && dev->isAdvertisingService(NimBLEUUID((uint16_t)0xFFF0)))
       model = BMS_BTBAT;
+    // Wattstunde NOVA Core (Issue #42): Name "<Seriennummer> Nova", Dienst FFF0, Herstellerdaten = eigene MAC (ohne
+    // Firmen-ID). Name auf "NOVA" endend oder Herstellerdaten gleich MAC, jeweils nur zusammen mit FFF0.
+    if (model == BMS_UNKNOWN && dev->isAdvertisingService(NimBLEUUID((uint16_t)0xFFF0))) {
+      bool nova = un.size() >= 5 && un.compare(un.size() - 5, 5, " NOVA") == 0;
+      if (!nova && dev->haveManufacturerData()) {
+        std::string md = dev->getManufacturerData();
+        NimBLEAddress ad = dev->getAddress();
+        const uint8_t *a = ad.getVal();   // LSB zuerst
+        nova = md.size() == 6;
+        for (int i = 0; nova && i < 6; i++) nova = (uint8_t)md[i] == a[5 - i];
+      }
+      if (nova) model = BMS_BTBAT;
+    }
 #endif
     if (model == BMS_UNKNOWN && un.rfind("JK", 0) == 0) model = BMS_JK;   // "JK-B2A24S…", "JK_…"
     // ANT: "ANT-BLE24…", "ANT-BLE3…" (Zeichen 4 beliebig)
@@ -3562,7 +3575,24 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
             if (x.sd.empty()) x.sd = sdx;
             return false;
           }
+        // Liste voll (24, z. B. auf dem Campingplatz): den schwaechsten Eintrag verdraengen. Typische Akku-Dienste
+        // (FFF0/FFE0/FF00) zaehlen wie 40 dB mehr Signal – sonst fiel ein weit entfernter Akku hinter Thermometern,
+        // Lampen usw. heraus (Issue #42: Wattstunde NOVA mit -93 dBm nie in der Liste).
+        auto score = [](const std::string &sv, int rssi) {
+          bool akku = sv.find("fff0") != std::string::npos || sv.find("ffe0") != std::string::npos ||
+                      sv.find("ff00") != std::string::npos;
+          return rssi + (akku ? 40 : 0);
+        };
+        BmsSeen *slot = nullptr;
         if (s_seen.size() < 24) {
+          s_seen.emplace_back();
+          slot = &s_seen.back();
+        } else {
+          int mine = score(svcs, dev->getRSSI());
+          for (auto &x : s_seen)
+            if (score(x.svc, x.rssi) < mine && (!slot || score(x.svc, x.rssi) < score(slot->svc, slot->rssi))) slot = &x;
+        }
+        if (slot) {
           BmsSeen x;
           x.mac = mac;
           x.name = name;
@@ -3572,7 +3602,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
           x.mid = mid;
           x.md = mdx;
           x.sd = sdx;
-          s_seen.push_back(x);
+          *slot = x;
           s_ver++;
         }
         return false;
