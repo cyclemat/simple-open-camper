@@ -23,7 +23,7 @@
 - 🌈 **WLED** on the same broker – on/off, brightness, colour
 - ⛽ **Truma LevelControl** over Bluetooth – up to two gas bottles
 - 🛢️ **Mopeka** over Bluetooth – up to four gas and tank sensors
-- ⚖️ **Senso4s** *(beta)* – Basic/Plus gas cylinder scale over Bluetooth, level in % and kg
+- ⚖️ **Senso4s** *(tested by a user)* – Basic/Plus gas cylinder scale over Bluetooth, level in % and kg
 - ⛽ **Gasolina** and **SkyRC PTS01 / Berger Smart Level Gas** *(beta, untested, from 0.2.31)* – ultrasonic gas
   sensors over Bluetooth, set up like Mopeka
 - 📐 **SkyRC spirit level** and **Berger/HY leveling sensor**, **Berger/HY axle-load scale**, **SkyRC battery monitor**

@@ -22,7 +22,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 |---|---|---|---|---|
 | Truma | LevelControl (gas cylinders, up to 4) | BT connection (short) | released | [Truma LevelControl](EN-Gas-Truma-LevelControl) |
 | Mopeka | Pro Check, Pro Plus, Pro Universal, H2O, Pro-200, TD40/TD200, Check Standard/XL, Lippert BottleCheck | BT listen | released | [Mopeka](EN-Gas-Mopeka) |
-| Senso4s | Basic, Plus (cylinder scale) | BT listen | beta, untested | [Senso4s](EN-Gas-Senso4s) |
+| Senso4s | Basic, Plus (cylinder scale) | BT listen | tested by a user | [Senso4s](EN-Gas-Senso4s) |
 | Gasolina | GSO-GCio4 (Gaso-1) | BT listen | beta, untested | [Gasolina](EN-Gas-Gasolina) |
 | SkyRC / Berger | PTS01 (Berger Smart Level Gas) | BT listen | beta, untested | [SkyRC PTS01](EN-Gas-SkyRC-PTS01) |
 | Rotarex | DIMES (SRG-1-WAVE, LPG cylinder) | BT listen | beta, untested | [Rotarex DIMES](EN-Gas-Rotarex-DIMES) |

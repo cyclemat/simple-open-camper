@@ -1,6 +1,6 @@
 # ⚖️ Senso4s
 
-**Einstellungen → Gas/Heizung → [Gas und Tanks](Gas-und-Tanks)** · Stand: *Beta, ungetestet* · Anbindung: Bluetooth, nur mithören
+**Einstellungen → Gas/Heizung → [Gas und Tanks](Gas-und-Tanks)** · Stand: *von Nutzer getestet* · Anbindung: Bluetooth, nur mithören
 
 - Die Gasflaschen-Waage **Senso4s Basic / Plus** steht unter der Flasche und sendet den Füllstand in % offen per
   Bluetooth (alle 15 Minuten neu). Keine Kopplung, kein Passwort, die Senso4s-App bleibt nutzbar.

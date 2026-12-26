@@ -17,7 +17,7 @@
 |---|---|---|
 | [Truma LevelControl](EN-Gas-Truma-LevelControl) | Bluetooth, short connection | one connection at a time |
 | [Mopeka](EN-Gas-Mopeka) (Pro Check, Pro Plus, TD40 …) | Bluetooth, listen only | Mopeka app keeps working |
-| [Senso4s Basic / Plus](EN-Gas-Senso4s) | Bluetooth, listen only | beta, untested |
+| [Senso4s Basic / Plus](EN-Gas-Senso4s) | Bluetooth, listen only | tested by a user |
 | [Gasolina](EN-Gas-Gasolina) | Bluetooth, listen only | beta, untested |
 | [SkyRC PTS01 / Berger Smart Level Gas](EN-Gas-SkyRC-PTS01) | Bluetooth, listen only | beta, untested |
 | [Rotarex DIMES](EN-Gas-Rotarex-DIMES) | Bluetooth, listen only | beta, untested |

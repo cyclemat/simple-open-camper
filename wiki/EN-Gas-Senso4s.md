@@ -1,6 +1,6 @@
 # ⚖️ Senso4s
 
-**Settings → Gas/Heating → [Gas and tanks](EN-Gas-and-Tanks)** · Status: *beta, untested* · Connection: Bluetooth, listen only
+**Settings → Gas/Heating → [Gas and tanks](EN-Gas-and-Tanks)** · Status: *tested by a user* · Connection: Bluetooth, listen only
 
 - The **Senso4s Basic / Plus** gas cylinder scale sits under the cylinder and broadcasts the level in % openly over
   Bluetooth (updated every 15 minutes). No pairing, no password, the Senso4s app keeps working.

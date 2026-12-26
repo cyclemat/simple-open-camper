@@ -23,7 +23,7 @@
 - 🌈 **WLED** über denselben Broker – Ein/Aus, Helligkeit, Farbe
 - ⛽ **Truma LevelControl** per Bluetooth – bis zu vier Gasflaschen
 - 🛢️ **Mopeka** per Bluetooth – bis zu vier Gas- und Tanksensoren
-- ⚖️ **Senso4s** *(Beta)* – Gasflaschen-Waage Basic/Plus per Bluetooth, Füllstand in % und kg
+- ⚖️ **Senso4s** *(von Nutzer getestet)* – Gasflaschen-Waage Basic/Plus per Bluetooth, Füllstand in % und kg
 - ⛽ **Gasolina** und **SkyRC PTS01 / Berger Smart Level Gas** *(Beta, ungetestet, ab 0.2.31)* – Ultraschall-Gassensoren
   per Bluetooth, eingerichtet wie Mopeka
 - 📐 **SkyRC-Wasserwaage** und **Berger/HY Nivellier-Kreisel**, **Berger/HY Achslast-Waage**, **SkyRC-Batteriewächter**

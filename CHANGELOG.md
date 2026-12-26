@@ -3,6 +3,13 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.68 – in Arbeit
+
+**Verbessert**
+- ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben
+  (alle 5 Minuten 15 Sekunden) von allein – in Wiki und Geräteliste jetzt „von Nutzer getestet“ statt „Beta,
+  ungetestet“ (Victron-Beta #2).
+
 ## 0.2.67 – 2026-12-26
 
 **Neu**

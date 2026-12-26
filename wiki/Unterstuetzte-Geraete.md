@@ -21,7 +21,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 |---|---|---|---|---|
 | Truma | LevelControl (Gasflaschen, bis 4) | BT Verbindung (kurz) | freigegeben | [Truma LevelControl](Gas-Truma-LevelControl) |
 | Mopeka | Pro Check, Pro Plus, Pro Universal, H2O, Pro-200, TD40/TD200, Check Standard/XL, Lippert BottleCheck | BT mithören | freigegeben | [Mopeka](Gas-Mopeka) |
-| Senso4s | Basic, Plus (Gasflaschen-Waage) | BT mithören | Beta, ungetestet | [Senso4s](Gas-Senso4s) |
+| Senso4s | Basic, Plus (Gasflaschen-Waage) | BT mithören | von Nutzer getestet | [Senso4s](Gas-Senso4s) |
 | Gasolina | GSO-GCio4 (Gaso-1) | BT mithören | Beta, ungetestet | [Gasolina](Gas-Gasolina) |
 | SkyRC / Berger | PTS01 (Berger Smart Level Gas) | BT mithören | Beta, ungetestet | [SkyRC PTS01](Gas-SkyRC-PTS01) |
 | Rotarex | DIMES (SRG-1-WAVE, LPG-Flasche) | BT mithören | Beta, ungetestet | [Rotarex DIMES](Gas-Rotarex-DIMES) |
