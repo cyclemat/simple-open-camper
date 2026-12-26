@@ -1,0 +1,1 @@
+{"name": "Waveshare 8-Relais (ESP32-S3-ETH-8DI-8RO, Beta)", "version": "0.2.65", "new_install_prompt_erase": true, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "../../../flasher/online/boot_app0.bin", "offset": 57344}, {"path": "../../../release/ota/satellit-relay8-ws.bin", "offset": 65536}]}]}
