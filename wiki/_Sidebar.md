@@ -1,6 +1,6 @@
 **[🇩🇪 Handbuch](Home)** · **[🇬🇧 English manual](EN-Home)**
 
-**[⚡ Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/)**
+**[⚡ Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/)** · **[🩺 Diagnose](Diagnose)**
 
 **[💬 Discord](https://discord.gg/wvPvU5Mc6G)**
 
@@ -177,6 +177,7 @@
 **Technik**
 - [Konfiguration (Module, Sprachen)](Konfiguration)
 - [Fehlersuche und Wartung](Fehlersuche)
+- [Diagnose-Seite (USB im Browser)](Diagnose)
 - [Werkzeuge (Screenshot, Flasher)](Werkzeuge)
 - [REST-API](REST-API)
 

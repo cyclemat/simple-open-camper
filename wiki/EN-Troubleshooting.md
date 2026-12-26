@@ -2,6 +2,9 @@
 
 ### 🛠 Maintenance and diagnostics
 
+- **🩺 [Diagnostics page](EN-Diagnostics) (easiest):** connect the device via USB, press “Connect” and “Create
+  report” in the browser (Chrome/Edge) – attach the file to an issue. Also log, crash detection, all commands as
+  buttons, screenshot and bus capture. *(from 0.2.65)*
 - **⚡ [Online flasher](https://cyclemat.github.io/simple-open-camper/flasher/) (easiest):** open it in the browser (Chrome or Edge on a PC), connect the device via USB,
   pick the firmware – no download, no installation. Sections **Panels** and **Satellites and accessories**, per device
   **"Firmware only (update)"** (settings stay) or **"Complete (set up anew)"**; P4 and round panel also in

@@ -2,6 +2,9 @@
 
 ### 🛠 Wartung und Diagnose
 
+- **🩺 [Diagnose-Seite](Diagnose) (am einfachsten):** Gerät per USB anschließen, im Browser (Chrome/Edge) „Verbinden“
+  und „Bericht erstellen“ – die Datei an ein Issue hängen. Dazu Log, Absturz-Erkennung, alle Befehle als Knöpfe,
+  Bildschirmfoto und Bus-Mitschnitt. *(ab 0.2.65)*
 - **Debug-Log (Fehlersuche):** in der Weboberfläche einschalten (Panel: Editor → Einstellungen → Info; Satelliten,
   Victron-Display, Zusatzdisplays: Karte „Fehlersuche“), **ab Werk aus**. Schreibt alle Meldungen der Firmware mit
   Uhrzeit mit, dazu alle 60 s Speicher, WLAN und Verbindungen (MQTT, Cerbo …) und beim Start den Grund des letzten
