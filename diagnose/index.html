@@ -577,6 +577,9 @@ async function connect() {
   setState();
   addLine('[' + L('st_on') + ' – ' + portName(p) + ', ' + $('#baud').value + ' Baud]', 'c');
   loopP = readLoop();
+  // Das erste Byte nach dem Oeffnen kommt beim USB-Seriell-Wandler oft verstuemmelt an: leere Zeile vorweg schlucken
+  // lassen, sonst wird aus dem ersten Befehl z. B. "?eboot" ("Unbekannter Befehl")
+  setTimeout(() => { if (port === p) send('', false); }, 300);
 }
 function portName(p) {
   const i = p.getInfo ? p.getInfo() : {};
