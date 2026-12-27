@@ -1448,6 +1448,11 @@ bool src_find(PtCache &c, uint32_t ver, F list, const std::string &key, const st
       }
     return false;
   };
+#if !WITH_SATELLITES
+  (void)c;
+  (void)ver;
+  return pick(list());   // ohne Satelliten gibt es die Sperre nicht (Pruefbau)
+#else
   if (!s_mtx || !psramFound()) return pick(list());
   uint32_t now = millis();
   {
@@ -1461,6 +1466,7 @@ bool src_find(PtCache &c, uint32_t ver, F list, const std::string &key, const st
   c.ms = now;
   c.ok = true;
   return pick(c.v);
+#endif
 }
 }   // namespace
 
