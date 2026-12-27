@@ -157,6 +157,7 @@ jobs:
           # Victron-Display am CYD (kompiliert sonst nur der grosse Bau): App zum Testen am Geraet
           pio run -d satellite -e esp32-cyd-victron
           pio run -d satellite -e esp32-c5
+          pio run -d satellite -e esp32-c5-wroom
           mkdir -p dist/c5
           cp $B/esp32-c5/{firmware,bootloader,partitions}.bin dist/c5/
           mkdir -p dist/cyd-victron

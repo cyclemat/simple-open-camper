@@ -70,7 +70,7 @@ void sat_config_load() {
 
 // Antennen-Umschalter des Waveshare ESP32-C5-Zero: GPIO 26, Low = Platinen-Antenne, High = IPEX-Buchse. Nur wenn
 // "Externe Antenne" je eingeschaltet war, wird der Pin getrieben – sonst bleibt er frei (Boards ohne Umschalter).
-#if defined(CONFIG_IDF_TARGET_ESP32C5)
+#if defined(CONFIG_IDF_TARGET_ESP32C5) && !defined(SAT_BOARD_C5_WROOM)
 static bool s_ant_driven = false;
 bool sat_ant_avail() { return true; }
 void sat_ant_apply() {

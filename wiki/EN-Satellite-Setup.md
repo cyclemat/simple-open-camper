@@ -16,7 +16,7 @@ This gets a new satellite onto the network without typing Wi-Fi details – simi
 
 1. On the panel tap **„Neuen Satelliten hinzufügen“** (add new satellite) under **Settings → Devices → Satellites**
    (editor: **Satellites** tab → “search new satellite”). The panel then searches via Bluetooth for 3 minutes.
-2. On the satellite **hold the BOOT button for 3 seconds** (ESP32/S3: GPIO 0, C3/C6: GPIO 9). No button:
+2. On the satellite **hold the BOOT button for 3 seconds** (ESP32/S3: GPIO 0, C3/C6: GPIO 9, C5: GPIO 28). No button:
    **switch the power off/on 3× in quick succession**. It is then visible for setup via Bluetooth for **3 minutes**.
 3. It shows up as **“Satellite-…”** – tap it or **“Set up”**.
 4. The panel connects via Bluetooth, agrees on a secret key with the satellite (ECDH P-256) and transfers

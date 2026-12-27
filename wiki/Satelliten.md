@@ -24,8 +24,8 @@ eine Antenne) und überbrückt Strecken, die Bluetooth allein nicht schafft.
 | Art | Umfang | Hinweise |
 |---|---|---|
 | ⛽ Truma LevelControl, 🛢️ Mopeka, ☀️ Victron | per Bluetooth | dieselben Module wie im Panel |
-| 🔋 Akkus, Power Stations, Renogy, Sensoren *(Beta)* | per Bluetooth, bis 6 Geräte | dasselbe Akku-Modul wie im Panel: alle Werte, Power-Station-Ausgänge schaltbar. Nur ESP32-C3, -C6 und -S3 (beim klassischen ESP32 reicht der interne Speicher nicht) |
-| 🔥 Dieselheizung, ❄️ Kühlbox *(Beta)* | per Bluetooth | am Panel bedienbar (Ein/Aus, Stufe bzw. Soll); gehört zum Akku-Modul, also nur ESP32-C3, -C6 und -S3 |
+| 🔋 Akkus, Power Stations, Renogy, Sensoren *(Beta)* | per Bluetooth, bis 6 Geräte | dasselbe Akku-Modul wie im Panel: alle Werte, Power-Station-Ausgänge schaltbar. Nur ESP32-C3, -C5, -C6 und -S3 (beim klassischen ESP32 reicht der interne Speicher nicht) |
+| 🔥 Dieselheizung, ❄️ Kühlbox *(Beta)* | per Bluetooth | am Panel bedienbar (Ein/Aus, Stufe bzw. Soll); gehört zum Akku-Modul, also nur ESP32-C3, -C5, -C6 und -S3 |
 | 🔥 Heizung am LIN-Bus *(Beta)* | Truma CP Plus, Truma Combi direkt, Alde Compact | LIN-Transceiver ([bei Amazon](https://link.amazon/B0iOdFabL)) an einer seriellen Schnittstelle; am Panel Heizungskachel mit Bedienseite |
 | 🧊 [Kühlschrank am CI-BUS](Kuehlbox) *(Beta, seit 0.2.66)* | Dometic RC10/RM/RML, Thetford, weitere Dometic-Geräte, Truma Aventa/Saphir | zweiter LIN-Transceiver; am Panel Werte unter dem Satelliten, Truma-Klima als Klima-Kachel (nicht an Display-Satelliten) |
 | 🔥 [Truma Trumatic C](Heizung-Trumatic-C) *(Beta, seit 0.2.37)* | analoges Bedienteil ersetzen: Winter/Sommer/Aus, Raumtemperatur 5–30 °C, Boiler 40/60 °C, Lampen | Relais, PhotoMOS und Optokoppler am Bedienteil-Stecker X2; am Panel Heizungskachel |

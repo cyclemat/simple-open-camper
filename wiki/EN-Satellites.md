@@ -24,8 +24,8 @@ one antenna there) and bridges distances Bluetooth alone cannot cover.
 | Type | Capacity | Notes |
 |---|---|---|
 | ⛽ Truma LevelControl, 🛢️ Mopeka, ☀️ Victron | via Bluetooth | same modules as in the panel |
-| 🔋 Batteries, power stations, Renogy, sensors *(Beta)* | via Bluetooth, up to 6 devices | the same battery module as in the panel: all values, power station outputs switchable. Only ESP32-C3, -C6 and -S3 (not enough internal memory on the classic ESP32) |
-| 🔥 Diesel heater, ❄️ cool box *(Beta)* | via Bluetooth | controllable from the panel (on/off, level or set point); part of the battery module, so only ESP32-C3, -C6 and -S3 |
+| 🔋 Batteries, power stations, Renogy, sensors *(Beta)* | via Bluetooth, up to 6 devices | the same battery module as in the panel: all values, power station outputs switchable. Only ESP32-C3, -C5, -C6 and -S3 (not enough internal memory on the classic ESP32) |
+| 🔥 Diesel heater, ❄️ cool box *(Beta)* | via Bluetooth | controllable from the panel (on/off, level or set point); part of the battery module, so only ESP32-C3, -C5, -C6 and -S3 |
 | 🔥 Heater on the LIN bus *(Beta)* | Truma CP Plus, Truma Combi direct, Alde Compact | LIN transceiver ([on Amazon](https://link.amazon/B0iOdFabL)) on a serial port; on the panel a heater tile with control page |
 | 🧊 [Fridge on the CI-BUS](EN-Fridge) *(beta, since 0.2.66)* | Dometic RC10/RM/RML, Thetford, other Dometic devices, Truma Aventa/Saphir | second LIN transceiver; on the panel values under the satellite, Truma AC as a climate tile (not on display satellites) |
 | 🔥 [Truma Trumatic C](EN-Heater-Trumatic-C) *(Beta, since 0.2.37)* | replace the analogue control panel: winter/summer/off, room temperature 5–30 °C, boiler 40/60 °C, lamps | relays, PhotoMOS and optocouplers at panel connector X2; on the panel a heater tile |

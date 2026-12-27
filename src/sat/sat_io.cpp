@@ -216,6 +216,29 @@ static const PinInfo PINS[] = {
     {22, true, false, true, nullptr},
     {23, true, false, true, nullptr},
 };
+#elif defined(CONFIG_IDF_TARGET_ESP32C5) && defined(SAT_BOARD_C5_WROOM)
+// Waveshare ESP32-C5-WIFI6-KIT (ESP32-C5-WROOM-1 mit PSRAM; Leiste wie ESP32-C5-DevKitC-1). Analog an GPIO 1–6,
+// 11/12 = Buchse "UART" (Log), 13/14 = Buchse "USB", 15 vom PSRAM belegt, 16–22 Flash, 27 RGB-LED, 28 BOOT.
+static const char *CHIP_NAME = "ESP32-C5 (WIFI6-KIT)";
+static const PinInfo PINS[] = {
+    {0, true, false, true, nullptr},
+    {1, true, true, true, nullptr},
+    {2, true, true, true, "Startpin"},
+    {3, true, true, true, "Startpin"},
+    {4, true, true, true, nullptr},
+    {5, true, true, true, nullptr},
+    {6, true, true, true, "auf der Platine mit der Akkuspannung verbunden (Teiler 1:3)"},
+    {7, true, false, true, "Startpin"},
+    {8, true, false, true, nullptr},
+    {9, true, false, true, nullptr},
+    {10, true, false, true, nullptr},
+    {13, true, false, true, "Buchse „USB“ (D−) – nur frei, wenn dort nichts steckt"},
+    {14, true, false, true, "Buchse „USB“ (D+) – nur frei, wenn dort nichts steckt"},
+    {23, true, false, true, nullptr},
+    {24, true, false, true, nullptr},
+    {25, true, false, true, "Startpin"},
+    {26, true, false, true, "Startpin"},
+};
 #elif defined(CONFIG_IDF_TARGET_ESP32C5)
 // ESP32-C5 (Waveshare ESP32-C5-Zero, ESP32-C5-MINI-KIT; Modul ESP32-C5-MINI-1). Analog an GPIO 1–6, 13/14 USB,
 // 16–22 Flash. Am Zero liegen 23–25 nur auf Loetflaechen, am MINI-KIT fehlen 13/14 an der Leiste.

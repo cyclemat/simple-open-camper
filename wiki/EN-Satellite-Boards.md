@@ -13,8 +13,38 @@ One environment per chip in the PlatformIO menu:
 | `satellite-c3-oled` | ESP32-C3 with 0.42" OLED (ABrobot, 72 × 40) – [on Amazon](https://link.amazon/B00lVYc7g) | GPIO 0–4 | 5 / 6 (shared with the OLED) | shows a sensor value or the spirit level, see below |
 | `satellite-s3` | ESP32-S3 (DevKitC-1) | GPIO 1–10 | 8 / 9 | log over the "UART" port |
 | `satellite-c6` | ESP32-C6 (DevKitC-1, Super Mini) – [on Amazon](https://link.amazon/B0gJnV7Pv) | GPIO 0–6 | 23 / 22 | log over USB |
+| `esp32-c5` | ESP32-C5 (Waveshare ESP32-C5-Zero, ESP32-C5-MINI-KIT) – [on Amazon](https://link.amazon/B03VNlC0D) | GPIO 1–6 | 0 / 1 | *Beta, untested, from 0.2.69.* Wi-Fi 6 on 2.4 and 5 GHz, log over USB, see below |
 
 All need at least 4 MB flash. The web UI only lists the pins that the chip actually has free.
+
+## ESP32-C5 (Waveshare) *(from 0.2.69, beta, untested)*
+
+Satellite with Wi-Fi 6 on **2.4 and 5 GHz** – [on Amazon](https://link.amazon/B03VNlC0D). Same feature set as the ESP32-C6 satellite, **without CAN for now** (vehicle CAN, Swift/Sterling – the driver is not available for the C5 yet). Only compiled so far, not tried on any board; not yet in the online flasher (build it yourself: environment `esp32-c5` in the `satellite/` folder).
+
+| | ESP32-C5-Zero | ESP32-C5-MINI-KIT |
+|---|---|---|
+| Pins on the header | GPIO 0–12 (13/14 = USB); 23–25 as solder pads only | GPIO 0–5, 7–12, 15, 23–26 |
+| Antenna | on-board antenna **and** IPEX connector, switch on **GPIO 26** | fixed by variant: on-board or external ("-U") |
+| Special | – | battery connector with charger; battery voltage on GPIO 6 (divider 1 : 3) |
+| Pairing button | BOOT (GPIO 28) | BOOT (GPIO 28) |
+| RGB LED | GPIO 27 | GPIO 27 |
+
+**Switching the antenna (C5-Zero only):** in the satellite's web UI under **WLAN** turn on "Externe Antenne an der IPEX-Buchse" (external antenna on the IPEX connector) and save – takes effect immediately and survives a restart. Off by default = on-board antenna; the firmware then leaves GPIO 26 alone. On the C5-Zero do not use GPIO 26 for anything else. Do not enable the external antenna without one connected (hardly any range).
+
+### Waveshare ESP32-C5-WIFI6-KIT – separate variant `esp32-c5-wroom`
+
+The large C5 board (ESP32-C5-WROOM-1 module, 16 or 32 MB flash, 8 MB PSRAM, with on-board or external dual-band antenna) – [on Amazon](https://link.amazon/B01n86O9L). Its own firmware because it has more pins and more memory: full feature set like the S3 satellite (including Hymer and debug log, no CAN for now), updates also via the web UI. *Beta, compiled only, untested.*
+
+| | |
+|---|---|
+| Freely usable pins | GPIO 0–10, 23–26; 13/14 only if nothing is plugged into the "USB" port |
+| Analog (ADC1) | GPIO 1–6 |
+| Fixed | 11/12 "UART" port (log, flashing), 15 PSRAM, 27 RGB LED, 28 BOOT (pairing button) |
+| Battery | connector with charger; the battery voltage is wired to **GPIO 6** through a 1 : 3 divider |
+| Antenna | fixed by variant (on-board or external), no switch |
+| Flashing | via the **"UART"** port (enters download mode by itself) |
+
+Strapping pins (do not tie to ground or 3.3 V at power-up): GPIO 2, 3, 7, 25, 26, 27, 28.
 
 ## ESP32-C3 with OLED
 
