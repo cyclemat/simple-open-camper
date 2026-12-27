@@ -194,6 +194,13 @@ void crash_handler(arduino_panic_info_t *info, void *) {
   r.magic = CRASH_MAGIC;
 }
 #endif
+// Schutz gegen eine Startschleife: Stuerzt das Geraet mit eingeschaltetem Log zweimal hintereinander in der ersten
+// Minute ab (z. B. Speicher zu knapp am CYD mit Cerbo + Bluetooth), startet es ohne Log und schaltet den Schalter
+// aus – sonst hilft nur neu aufspielen. Zaehler im nicht geloeschten RAM: ueberlebt den Absturz, nicht das
+// Einschalten; kein Flash-Schreiben.
+const uint32_t LOOP_MAGIC = 0x4C4F4731;   // "LOG1"
+__NOINIT_ATTR uint32_t s_loop_magic;
+__NOINIT_ATTR uint32_t s_loop_n;
 std::string s_crash_text;   // "" = letzter Start war kein (aufgezeichneter) Absturz
 
 void crash_begin() {
@@ -327,6 +334,7 @@ void task(void *) {
     out += stamp() + status_line(false);   // beim Einschalten waehrend des Starts: nur Speicher
   }
   while (s_run) {
+    if (s_loop_n && millis() > 60000) s_loop_n = 0;   // eine Minute gelaufen: keine Startschleife
     esp_rom_install_channel_putc(2, stage_putc);   // Arduino setzt Kanal 2 bei Serial.begin/setDebugOutput zurueck
     vTaskDelay(pdMS_TO_TICKS(TICK_MS));
     size_t n;
@@ -430,6 +438,14 @@ void start() {
   if (s_run) return;
   if (!s_lock) s_lock = xSemaphoreCreateMutex();
   size_t stage = s_ring_cfg >= 32768 ? 2048 : 1024;
+  // Ohne PSRAM (CYD, WROOM, C3) liegt alles im internen RAM: nur starten, wenn danach noch Luft bleibt –
+  // sonst reisst das Log das Geraet mit (Victron-Beta #12)
+  if (!heap_caps_get_total_size(MALLOC_CAP_SPIRAM) &&
+      heap_caps_get_free_size(MALLOC_CAP_INTERNAL) < s_ring_cfg + 2 * stage + 4608 + 12 * 1024) {
+    log_w("Debug-Log: zu wenig freier Speicher (%u KB) - nicht gestartet",
+          (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024));
+    return;
+  }
   char *st = (char *)heap_caps_malloc(stage, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   s_take = (char *)heap_caps_malloc(stage, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   s_ring = (char *)heap_caps_malloc(s_ring_cfg, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
@@ -495,6 +511,21 @@ void dbglog_begin(size_t ring, const char *(*storage)()) {
     s_on = p.getBool("on", false);
     p.end();
   }
+  if (s_on) {
+    esp_reset_reason_t rr = esp_reset_reason();
+    bool crash = rr == ESP_RST_PANIC || rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT || rr == ESP_RST_WDT;
+    s_loop_n = (s_loop_magic == LOOP_MAGIC && crash) ? s_loop_n + 1 : 0;
+    s_loop_magic = LOOP_MAGIC;
+    if (s_loop_n >= 2) {   // zweimal in Folge frueh abgestuerzt: ohne Log starten, Schalter aus
+      s_loop_n = 0;
+      s_on = false;
+      if (p.begin("dbglog", false)) {
+        p.putBool("on", false);
+        p.end();
+      }
+      log_w("Debug-Log: nach wiederholtem Absturz beim Start ausgeschaltet");
+    }
+  }
   if (s_on) start();
 }
 
@@ -512,6 +543,14 @@ void dbglog_set(bool on) {
   s_on = on;
   if (on) {
     start();
+    if (!s_run) {   // kein Speicher: Schalter wieder aus, damit die Oberflaeche den echten Stand zeigt
+      s_on = false;
+      if (p.begin("dbglog", false)) {
+        p.putBool("on", false);
+        p.end();
+      }
+      return;
+    }
     dbglog_note("Debug-Log eingeschaltet");
   } else {
     dbglog_note("Debug-Log ausgeschaltet");

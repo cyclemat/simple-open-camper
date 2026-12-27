@@ -15,6 +15,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   (alle 5 Minuten 15 Sekunden) von allein – in Wiki und Geräteliste jetzt „von Nutzer getestet“ statt „Beta,
   ungetestet“ (Victron-Beta #2).
 
+**Behoben**
+- 🧯 **Debug-Log konnte ein Gerät in eine Startschleife bringen** *(Beta, ungetestet)*: Reichte der Speicher mit
+  eingeschaltetem Log nicht (CYD mit Cerbo GX und Bluetooth-Gerät, Victron-Beta #12), stürzte das Gerät ab und
+  startete das Log bei jedem Start wieder mit – es half nur neu aufspielen. Jetzt startet es nach zwei Abstürzen
+  in Folge ohne Log und schaltet den Schalter aus; Geräte ohne Zusatzspeicher starten das Log gar nicht erst, wenn
+  zu wenig Speicher frei ist.
+
 ## 0.2.67 – 2026-12-26
 
 **Neu**
