@@ -389,13 +389,17 @@ void loop() {
   static uint8_t marked = 0;   // Speicher nach 10 s und 60 s merken (Geraeteliste von Zigbee2MQTT ist dann da)
   if (marked == 0 && millis() > 10000) { debug_mark("nach 10 s"); marked = 1; }
   if (marked == 1 && millis() > 60000) { debug_mark("nach 60 s"); marked = 2; }
+  DEBUG_PERF(0);      // Befehl "perf": Zeiten nur waehrend einer Messung
   uint32_t wait = lv_timer_handler();
+  DEBUG_PERF(1);
   splash_tick();      // Startbild: Fortschritt nach echtem Stand, schliesst sich selbst
   handle_events();
   net_loop();
   web_loop();         // Webinterface "bei Bedarf": nach 15 min ohne Zugriff beenden
   sockets_watch();    // nur mit Debug-Log: volle Sockets protokollieren
+  DEBUG_PERF(2);
   ui_loop();
+  DEBUG_PERF(3);
   rules_loop();
   alarm_loop();       // Alarmanlage: Melder, Verlassen/Betreten, Sirenen (nur wenn eingerichtet)
   pswitch_loop();     // Schalter am Kabel: Zustaende verzoegert speichern
@@ -421,5 +425,6 @@ void loop() {
       broker_apply();
     }
   }
+  DEBUG_PERF(4);
   delay(wait > 10 ? 10 : (wait < 2 ? 2 : wait));
 }

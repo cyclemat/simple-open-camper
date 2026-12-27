@@ -8,6 +8,8 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include <string>
+#include <lvgl.h>
+#include "esp_timer.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"      // Screenshot: Log-Ausgabe waehrend des Sendens umleiten
 #include "esp_system.h"
@@ -615,6 +617,103 @@ static void wifi_scan_poll() {
   log_printf("Verbinden: wifi \"<Name>\" <Passwort>\n");
 }
 
+// ---- Befehl "perf": Tempo der Hauptschleife messen. Laeuft nur waehrend der Messung, kein Task, kein Heap. ----
+bool g_perf_on = false;
+namespace {
+struct Perf {
+  uint32_t end_ms, secs;
+  int64_t t_loop, t_last;   // Beginn des Durchlaufs / letzte Marke (0 = Durchlauf noch nicht begonnen)
+  uint32_t rest;            // Rest-Zeit des laufenden Durchlaufs
+  uint32_t n;               // Durchlaeufe
+  uint64_t sum[4];          // 0 = LVGL, 1 = Oberflaeche (ui_loop), 2 = Rest, 3 = ganzer Durchlauf ohne Pause (µs)
+  uint32_t mx[4];
+  uint32_t refr_n, refr_ms;   // LVGL: wie oft neu gezeichnet, Zeit dafuer
+  uint64_t refr_px;           // ... und wie viele Bildpunkte
+  lv_disp_drv_t *drv;
+  void (*old_mon)(lv_disp_drv_t *, uint32_t, uint32_t);
+} s_perf;
+
+void perf_mon(lv_disp_drv_t *d, uint32_t ms, uint32_t px) {
+  s_perf.refr_n++;
+  s_perf.refr_ms += ms;
+  s_perf.refr_px += px;
+  if (s_perf.old_mon) s_perf.old_mon(d, ms, px);
+}
+
+void perf_add(int i, uint32_t us) {
+  s_perf.sum[i] += us;
+  if (us > s_perf.mx[i]) s_perf.mx[i] = us;
+}
+
+void perf_line(const char *name, int i) {
+  Perf &p = s_perf;
+  uint32_t avg = p.n ? (uint32_t)(p.sum[i] / p.n) : 0;
+  uint32_t pct = p.sum[3] ? (uint32_t)(p.sum[i] * 100 / p.sum[3]) : 0;
+  log_printf("  %-28s Mittel %3u.%03u ms   laengster %4u.%01u ms   Anteil %3u %%\n", name, (unsigned)(avg / 1000),
+             (unsigned)(avg % 1000), (unsigned)(p.mx[i] / 1000), (unsigned)(p.mx[i] % 1000 / 100), (unsigned)pct);
+}
+
+void perf_done() {
+  Perf &p = s_perf;
+  g_perf_on = false;
+  if (p.drv) p.drv->monitor_cb = p.old_mon;
+  uint32_t ms = millis() - (p.end_ms - p.secs * 1000);
+  if (!ms) ms = 1;
+  log_printf("\nTempo der Hauptschleife, %u.%u s gemessen: %u Durchlaeufe (%u je Sekunde)\n", (unsigned)(ms / 1000),
+             (unsigned)(ms % 1000 / 100), (unsigned)p.n, (unsigned)((uint64_t)p.n * 1000 / ms));
+  perf_line("Durchlauf (ohne Pause)", 3);
+  perf_line("LVGL (zeichnen, Timer)", 0);
+  perf_line("Oberflaeche (ui_loop)", 1);
+  perf_line("Rest (Netz, Regeln, ...)", 2);
+  log_printf("  Auslastung der Schleife: %u %% (der Rest ist Pause)\n", (unsigned)(p.sum[3] / 10 / ms));
+  if (p.drv)
+    log_printf("  Bild neu gezeichnet: %u mal, %u.%02u Mio. Bildpunkte, %u ms Zeichenzeit\n", (unsigned)p.refr_n,
+               (unsigned)(p.refr_px / 1000000), (unsigned)(p.refr_px % 1000000 / 10000), (unsigned)p.refr_ms);
+  log_printf("  Zum Vergleichen: beide Firmwares auf derselben Seite, gleich lange, gleich bedienen.\n");
+}
+
+void perf_start(int secs) {
+  if (g_perf_on) { log_printf("perf: Messung laeuft schon.\n"); return; }
+  if (secs < 1) secs = 10;
+  if (secs > 120) secs = 120;
+  Perf &p = s_perf;
+  memset(&p, 0, sizeof(p));
+  p.secs = (uint32_t)secs;
+  p.end_ms = millis() + p.secs * 1000;
+  lv_disp_t *d = lv_disp_get_default();
+  if (d && d->driver) {
+    p.drv = d->driver;
+    p.old_mon = d->driver->monitor_cb;
+    d->driver->monitor_cb = perf_mon;
+  }
+  log_printf("perf: messe %d s - Ergebnis kommt von allein.\n", secs);
+  g_perf_on = true;
+}
+}  // namespace
+
+void debug_perf(uint8_t st) {
+  Perf &p = s_perf;
+  int64_t now = esp_timer_get_time();
+  if (st == 0) {
+    p.t_loop = p.t_last = now;
+    p.rest = 0;
+    return;
+  }
+  if (!p.t_loop) return;   // Messung mitten im Durchlauf gestartet: erst ab dem naechsten zaehlen
+  uint32_t d = (uint32_t)(now - p.t_last);
+  p.t_last = now;
+  if (st == 1) perf_add(0, d);
+  else if (st == 3) perf_add(1, d);
+  else p.rest += d;
+  if (st == 4) {
+    perf_add(2, p.rest);
+    perf_add(3, (uint32_t)(now - p.t_loop));
+    p.n++;
+    p.t_loop = 0;
+    if ((int32_t)(millis() - p.end_ms) >= 0) perf_done();
+  }
+}
+
 static void run(const char *cmd) {
   if (!strcmp(cmd, "debug") || !strcmp(cmd, "info") || !strcmp(cmd, "ram") || !strcmp(cmd, "status")) {
     print_info();
@@ -622,6 +721,8 @@ static void run(const char *cmd) {
     print_tasks();
   } else if (!strcmp(cmd, "boot")) {
     print_boot();
+  } else if (!strcmp(cmd, "perf") || !strncmp(cmd, "perf ", 5)) {
+    perf_start(atoi(cmd + 4));   // Tempo der Hauptschleife messen, ab Werk 10 s
   } else if (!strncmp(cmd, "ramspur a", 9) && (!strcmp(cmd + 9, "n") || !strcmp(cmd + 9, "us") ||
                                                    !strncmp(cmd + 9, "n ", 2) || !strncmp(cmd + 9, "us ", 3))) {
     bool on = cmd[9] == 'n';   // RAM-Spur fuer den naechsten Start vormerken bzw. zuruecknehmen (S3-Panels)
@@ -973,7 +1074,7 @@ static void run(const char *cmd) {
     delay(200);
     ESP.restart();
   } else if (!strcmp(cmd, "help") || !strcmp(cmd, "?") || !strcmp(cmd, "hilfe")) {
-    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s%s%s\n",
+    log_printf("Befehle: debug (bzw. info/ram/status), tasks, boot, perf [Sekunden] (Tempo messen), report (Diagnose auf SD-Karte), ramspur [an|aus|alle], ble%s%s%s, btmod [debug 0|1|2], wifi (WLAN einrichten, \"wifi ?\" zeigt wie), webpw (Web-Passwort zuruecksetzen), reboot, help%s%s%s%s%s%s%s%s%s%s%s\n",
                WITH_VOTRONIC ? ", votronic" : "", WITH_GPS ? ", gps" : "", WITH_VEHCAN ? ", fahrzeug (Fahrzeug-CAN)" : "", WITH_CIBUS ? ", cibus" : "", WITH_WEATHER ? ", wetter" : "", WITH_CC1101 ? ", cc1101" : "", WITH_CANFD ? ", canfd" : "", WITH_MESHTASTIC ? ", mesh [Text]" : "", WITH_MODEM ? ", modem" : "", WITH_HYMER ? ", hymer" : "", WITH_HOBBY ? ", hobby" : "", WITH_SCREENSHOT ? ", screenshot (tools/screenshot.py)" : "",
                HAS_C6 ? ", c6update (Funkchip-Original aus dem Internet), c6soc (unsere Funkchip-Firmware aus dem Release), c6datei (aus /sd/c6.bin), c6filter [aus|an]" : "",
                WITH_NOTIFY ? ", notify (Benachrichtigungen)" : "");
