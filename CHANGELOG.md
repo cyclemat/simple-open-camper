@@ -17,6 +17,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben
   (alle 5 Minuten 15 Sekunden) von allein – in Wiki und Geräteliste jetzt „von Nutzer getestet“ statt „Beta,
   ungetestet“ (Victron-Beta #2).
+- 🧠 **CYD (Satellit mit Anzeige und Victron-Display): 6 KB mehr freier Arbeitsspeicher** *(Beta, ungetestet)*: Der
+  Zeichenpuffer der Anzeige ist halb so groß (10 statt 20 Zeilen). Am CYD mit Cerbo GX und Bluetooth-Akku waren
+  vorher nur 28 KB frei.
 
 **Behoben**
 - 🧯 **Debug-Log konnte ein Gerät in eine Startschleife bringen** *(Beta, ungetestet)*: Reichte der Speicher mit

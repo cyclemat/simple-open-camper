@@ -262,7 +262,9 @@ class CydDisplay : public lgfx::LGFX_Device {
 
 static CydDisplay s_lcd;
 static const int W = 320, H = 240;
-static const int BUF_LINES = 20;   // Zeichenpuffer 320 x 20 Pixel (12,5 KB intern, DMA-faehig)
+// Zeichenpuffer 320 x 10 Pixel (6,25 KB intern, DMA-faehig). Bis 2026-12-27 20 Zeilen (12,5 KB): am CYD mit Cerbo und
+// Bluetooth-Akku blieben nur 28 KB frei, Tiefstwert 4 KB -> halbiert.
+static const int BUF_LINES = 10;
 static lv_disp_draw_buf_t s_buf;
 static lv_disp_drv_t s_disp_drv;
 static lv_indev_drv_t s_indev_drv;
