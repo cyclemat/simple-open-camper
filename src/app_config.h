@@ -146,8 +146,10 @@
 #endif
 // Bounce-Buffer (Pixel). 0 = aus. 10 Zeilen ist der Espressif-Standard.
 #ifndef LCD_BOUNCE_LINES
-// 2026-11-17 mit 15 getestet (+20 KB intern): Bildfehler blieben -> wieder 10. 600 muss durch die Zahl teilbar sein.
-#define LCD_BOUNCE_LINES 10
+// 2026-11-17 mit 15 getestet (+20 KB intern): Bildfehler blieben -> wieder 10. 600 und 480 muessen durch die Zahl
+// teilbar sein. 2026-12-27 am 7B mit 5 getestet: Bild ruhig, 21 KB internes RAM frei (58 -> 79 KB) -> Vorgabe 5.
+// Wer mit "lcd speichern" eigene Werte gespeichert hat, behaelt sie; "lcd puffer 10" stellt zurueck.
+#define LCD_BOUNCE_LINES 5
 #endif
 #define LCD_BOUNCE_BUFFER_PX (LCD_H_RES * LCD_BOUNCE_LINES)
 // malloc() unter dieser Groesse bleibt im internen RAM, darueber PSRAM (Framework-Vorgabe 1024, sdkconfig). S3-Panels:

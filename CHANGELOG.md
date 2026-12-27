@@ -22,6 +22,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Auswahllisten für Zusatzdisplays und Regeln entstehen nur noch, wenn die Weboberfläche sie abfragt. Speicher: P4 ohne
   Ausnahme-Tabellen in unseren Quellen (kleinere Firmware), kleinere Stacks für Webserver und Zigbee2MQTT am P4,
   Zigbee-Empfangspuffer (4 KB) erst beim Start des Moduls.
+- 🧠 **S3-Panels: rund 21 KB mehr freier Arbeitsspeicher – Zweig `beta2`** *(Beta, nur am Waveshare 7B getestet)*: Der
+  Zeilenpuffer des Displays ist ab Werk 5 statt 10 Zeilen groß. Am 7B gemessen: internes RAM frei 58 → 79 KB, Bild
+  bleibt ruhig. An 4.3B, 7" (800×480) und CrowPanel S3 ungetestet – falls das Bild dort zittert: serieller Befehl
+  `lcd puffer 10`, `lcd speichern`, Neustart.
 
 **Behoben**
 - 🧯 **Debug-Log konnte ein Gerät in eine Startschleife bringen** *(Beta, ungetestet)*: Reichte der Speicher mit
