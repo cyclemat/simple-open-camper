@@ -14,9 +14,12 @@
 6. When you first open the editor (`http://<panel>/`), set your own **access password** (factory default
    `panelsat`). Forgotten? Reset it on the panel under **Settings → Network** (round panel: serial command `webpw`).
 
-> 💡 **CrowPanel P4 only:** on the P4, Wi-Fi and Bluetooth run on a separate radio chip (ESP32-C6) with its **own
-> firmware**. Flashing above only touches the panel – it does not change the radio chip. For the best Wi-Fi/Bluetooth
-> stability (and the switchable Bluetooth), once press **“Load our radio chip firmware”** under **Settings → Info →
-> Radio module**, or in the editor under **Info** – the panel fetches the matching radio-chip firmware from the
-> internet and writes it itself, then restarts. Only needed if Wi-Fi/Bluetooth act up; the online flasher cannot reach
-> the radio chip. More: [Web interface](EN-Web-Interface).
+> ⚠️ **All P4 panels: update the radio chip firmware – strongly recommended!** On the P4, Wi-Fi and Bluetooth run on
+> a separate radio chip (ESP32-C6) with its **own firmware**. Flashing above only touches the panel – the radio chip
+> keeps the firmware the board was shipped with, which is often old and does not match the panel firmware.
+> **So right after the first flash** (and check again after larger panel updates): press **“Load our radio chip
+> firmware”** on the panel under **Settings → Info → Radio module**, or in the editor under **Info**. The panel
+> fetches the matching radio-chip firmware from the internet and writes it itself (about a minute, Wi-Fi must be
+> connected, do not cut power), then restarts. An outdated radio chip firmware can cause Wi-Fi drop-outs and
+> missing Bluetooth devices, and Bluetooth cannot be switched off with it. The online flasher cannot reach
+> the radio chip. More: [Web interface](EN-Web-Interface), [Troubleshooting](EN-Troubleshooting).

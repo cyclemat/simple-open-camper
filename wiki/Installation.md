@@ -12,12 +12,16 @@
 6. Beim ersten Öffnen des Editors (`http://<panel>/`) ein eigenes **Zugangspasswort** festlegen (ab Werk
    `panelsat`). Vergessen? Am Panel unter **Einstellungen → Netzwerk** zurücksetzen (rundes Panel: seriell `webpw`).
 
-> 💡 **Nur CrowPanel P4:** WLAN und Bluetooth laufen beim P4 über einen eigenen Funkchip (ESP32-C6) mit **eigener
-> Firmware**. Das Flashen oben betrifft nur das Panel – der Funkchip wird davon nicht berührt. Für die beste WLAN-/
-> Bluetooth-Stabilität (und das abschaltbare Bluetooth) einmal unter **Einstellungen → Info → Funkmodul** bzw. im
-> Editor unter **Info** den Knopf **„Unsere Funkchip-Firmware laden“** drücken – das Panel holt die passende
-> Funkchip-Firmware aus dem Internet und schreibt sie selbst, danach startet es neu. Nötig nur, wenn WLAN/Bluetooth
-> zicken; der Online-Flasher kann den Funkchip nicht erreichen. Mehr dazu: [Weboberfläche](Weboberflaeche).
+> ⚠️ **Alle P4-Panels: Funkchip-Firmware dringend aktualisieren!** WLAN und Bluetooth laufen beim P4 über einen
+> eigenen Funkchip (ESP32-C6) mit **eigener Firmware**. Das Flashen oben betrifft nur das Panel – der Funkchip
+> behält die Firmware, mit der das Board ausgeliefert wurde, und die ist oft alt und passt nicht zur
+> Panel-Firmware. **Deshalb gleich nach dem ersten Flashen** (und nach größeren Panel-Updates wieder nachsehen):
+> am Panel unter **Einstellungen → Info → Funkmodul** bzw. im Editor unter **Info** den Knopf **„Unsere
+> Funkchip-Firmware laden“** drücken. Das Panel holt die passende Funkchip-Firmware aus dem Internet und schreibt
+> sie selbst (etwa eine Minute, WLAN muss verbunden sein, Strom nicht trennen), danach startet es neu. Eine
+> veraltete Funkchip-Firmware kann WLAN-Abbrüche und fehlende Bluetooth-Geräte verursachen; außerdem lässt sich
+> Bluetooth damit nicht abschalten. Der Online-Flasher kann den Funkchip nicht erreichen. Mehr dazu:
+> [Weboberfläche](Weboberflaeche), [Fehlersuche](Fehlersuche).
 
 ### 📁 Fertige Firmware ohne neu zu bauen
 
