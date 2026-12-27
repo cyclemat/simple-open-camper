@@ -19,7 +19,7 @@ Alle brauchen mindestens 4 MB Flash. Das Web-IF zeigt nur die Pins, die der jewe
 
 ## ESP32-C5 (Waveshare) *(ab 0.2.69, Beta, ungetestet)*
 
-Satellit mit WLAN 6 auf **2,4 und 5 GHz** – [bei Amazon](https://link.amazon/B03VNlC0D). Umfang wie der ESP32-C6-Satellit, **vorerst ohne CAN** (Fahrzeug-CAN, Swift/Sterling – der Treiber fehlt für den C5 noch). Bisher nur kompiliert, an keinem Board ausprobiert; noch nicht im Online-Flasher (selbst bauen: Umgebung `esp32-c5` im Ordner `satellite/`).
+Satellit mit WLAN 6 auf **2,4 und 5 GHz** – [bei Amazon](https://link.amazon/B03VNlC0D). Umfang wie der ESP32-C6-Satellit; CAN (Fahrzeug-CAN, Swift/Sterling) läuft am C5 über den neuen CAN-Treiber von Espressif. Bisher nur kompiliert, an keinem Board ausprobiert; noch nicht im Online-Flasher (selbst bauen: Umgebung `esp32-c5` im Ordner `satellite/`).
 
 | | ESP32-C5-Zero | ESP32-C5-MINI-KIT |
 |---|---|---|
@@ -33,7 +33,7 @@ Satellit mit WLAN 6 auf **2,4 und 5 GHz** – [bei Amazon](https://link.amazon/B
 
 ### Waveshare ESP32-C5-WIFI6-KIT – eigene Variante `esp32-c5-wroom`
 
-Das große C5-Board (Modul ESP32-C5-WROOM-1, 16 oder 32 MB Flash, 8 MB PSRAM, mit Platinen- oder externer Dual-Band-Antenne) – [bei Amazon](https://link.amazon/B01n86O9L). Eigene Firmware, weil es mehr Pins und mehr Speicher hat: voller Umfang wie der S3-Satellit (auch Hymer und Debug-Log, vorerst ohne CAN), Updates auch über die Weboberfläche. *Beta, nur kompiliert, ungetestet.*
+Das große C5-Board (Modul ESP32-C5-WROOM-1, 16 oder 32 MB Flash, 8 MB PSRAM, mit Platinen- oder externer Dual-Band-Antenne) – [bei Amazon](https://link.amazon/B01n86O9L). Eigene Firmware, weil es mehr Pins und mehr Speicher hat: voller Umfang wie der S3-Satellit (auch Hymer und Debug-Log), Updates auch über die Weboberfläche. *Beta, nur kompiliert, ungetestet.*
 
 | | |
 |---|---|

@@ -7,13 +7,13 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 **Neu**
 - 📡 **Satellit für ESP32-C5** *(Beta, nur kompiliert, an keinem Board getestet)*: neue Satelliten-Variante für das
-  Waveshare ESP32-C5-Zero und das ESP32-C5-MINI-KIT (WLAN 6 auf 2,4 und 5 GHz). Umfang wie der C6-Satellit, aber vorerst
-  ohne CAN (Fahrzeug-CAN, Swift/Sterling). Das
+  Waveshare ESP32-C5-Zero und das ESP32-C5-MINI-KIT (WLAN 6 auf 2,4 und 5 GHz). Umfang wie der C6-Satellit; CAN
+  (Fahrzeug-CAN, Swift/Sterling) läuft dort über den neuen CAN-Treiber von Espressif. Das
   C5-Zero hat einen Antennen-Umschalter: in der Weboberfläche unter WLAN „Externe Antenne an der IPEX-Buchse“
   (ab Werk aus = Antenne auf der Platine). Kopplungs-Taste ist BOOT (GPIO 28). Noch nicht im Online-Flasher.
 - 📡 **Satellit für das Waveshare ESP32-C5-WIFI6-KIT** *(Beta, nur kompiliert, an keinem Board getestet)*: eigene
   Variante `esp32-c5-wroom` für das große C5-Board (16/32 MB Flash, 8 MB PSRAM, mehr Pins): voller Umfang wie der
-  S3-Satellit (mit Hymer und Debug-Log, vorerst ohne CAN), Update auch über die Weboberfläche, eigene Pin-Tabelle (GPIO 0–10, 13,
+  S3-Satellit (mit Hymer und Debug-Log), Update auch über die Weboberfläche, eigene Pin-Tabelle (GPIO 0–10, 13,
   14, 23–26). Log über die Buchse „UART“. Noch nicht im Online-Flasher.
 
 **Verbessert**
