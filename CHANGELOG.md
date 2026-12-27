@@ -3,13 +3,13 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.68 – in Arbeit
+## 0.2.68 – 2026-12-27
 
 **Neu**
 - ⏱️ **Befehl `perf`** *(Beta)*: misst über die serielle Konsole 10 Sekunden lang (oder `perf 30`) das Tempo der
   Hauptschleife – Zeit für LVGL, Oberfläche und Rest, Durchläufe je Sekunde, neu gezeichnete Bildpunkte. Damit
   lassen sich zwei Firmwares vergleichen. Kostet ohne Messung nichts. Auch als Knopf auf der Diagnose-Seite.
-- 🩺 **Victron-Display (CYD): Diagnose-Befehle über USB** *(Beta, ungetestet)*: `info`, `tasks`, `boot`, `log`,
+- 🩺 **Victron-Display (CYD): Diagnose-Befehle über USB** *(Beta, am CYD ausprobiert)*: `info`, `tasks`, `boot`, `log`,
   `ble`, `wlan`, `webpw`, `neustart`, `hilfe` wie an Panels und Satelliten – damit lassen sich Speicher und
   Stack-Reserven auch am Victron-Display ablesen (Victron-Beta #12).
 - 📟 **Victron Edition (CYD) jetzt im Hauptprojekt** *(Beta)*: Das Victron-Display hatte bis 0.2.60 ein eigenes
@@ -20,15 +20,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   `release/ota/` in der Weboberfläche hochladen. Die Dateien heißen `victron-display-cyd.bin`, `…-en.bin`,
   `…-st7789.bin` und `…-st7789-en.bin`. Die eigene Victron-Firmware fürs Waveshare 7" gibt es nicht mehr als fertige
   Datei – dort die normale Panel-Firmware nehmen. Die Export-Werkzeuge fürs alte Repository sind entfernt.
-  Der Online-Flasher zeigt das Victron-Display erst mit dem Release 0.2.68.
 
 **Verbessert**
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben
   (alle 5 Minuten 15 Sekunden) von allein – in Wiki und Geräteliste jetzt „von Nutzer getestet“ statt „Beta,
   ungetestet“ (Victron-Beta #2).
-- 🧠 **CYD (Satellit mit Anzeige und Victron-Display): 6 KB mehr freier Arbeitsspeicher** *(Beta, ungetestet)*: Der
-  Zeichenpuffer der Anzeige ist halb so groß (10 statt 20 Zeilen). Am CYD mit Cerbo GX und Bluetooth-Akku waren
-  vorher nur 28 KB frei.
+- 🧠 **CYD (Satellit mit Anzeige und Victron-Display): 6 KB mehr freier Arbeitsspeicher** *(am Victron-Display gemessen)*: Der
+  Zeichenpuffer der Anzeige ist halb so groß (10 statt 20 Zeilen). Am CYD mit Cerbo GX und Bluetooth-Akku sind
+  im Betrieb jetzt 35 statt 28 KB frei.
 
 **Behoben**
 - 🧯 **Debug-Log konnte ein Gerät in eine Startschleife bringen** *(Beta, ungetestet)*: Reichte der Speicher mit
