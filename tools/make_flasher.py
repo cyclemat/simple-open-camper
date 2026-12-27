@@ -52,7 +52,7 @@ for _i in ('ws7', 'ws43b', 'ws7800', 'ec7s3', 'rund'):
 UPD_EXTRA['shunt'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32-c3.bin', 0x2F0000)]
 # Satelliten seit 0.2.27 mit partitions_max.csv (ein Programmbereich 4032 KB, kein Updater, Updates per USB):
 # "Nur Firmware" schreibt die Tabelle mit (nvs bleibt -> Einstellungen bleiben)
-for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'sats3', 'satcyd', 'satcydst'):
+for _i in ('sat32', 'satc3', 'satc3o', 'satc6', 'satc5', 'sats3', 'satcyd', 'satcydst'):
     UPD_EXTRA[_i] = [('sat-partitionen.bin', 0x8000)]
 # Relais-Platine (kein USB): partitions_upd.csv mit Updater – einmal per Adapter umsteigen, danach Updates per WLAN
 UPD_EXTRA['relay'] = [('sat-upd-partitionen.bin', 0x8000), ('updater-esp32.bin', 0x2F0000)]
@@ -153,6 +153,8 @@ DEVICES = [
     ('satc3', 'sat', 'Satellit ESP32-C3', 'ESP32-C3 (z. B. Super Mini). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-C3', 'satellit-esp32-c3.bin', 'esp32-c3', False),
     ('satc3o', 'sat', 'Satellit ESP32-C3 mit OLED', 'ESP32-C3 mit 0,42"-OLED (72 × 40). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-C3', 'satellit-esp32-c3-oled.bin', 'esp32-c3-oled', False),
     ('satc6', 'sat', 'Satellit ESP32-C6', 'ESP32-C6. Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-C6', 'satellit-esp32-c6.bin', 'esp32-c6', False),
+    ('satc5', 'sat', 'Satellit ESP32-C5 (Beta)', 'Waveshare ESP32-C5-Zero und ESP32-C5-MINI-KIT, WLAN 6 auf 2,4 und 5 GHz. Am C5-Zero lässt sich in der Weboberfläche die externe Antenne wählen. Updates per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben). Beta: an keinem Board getestet', 'ESP32-C5', 'satellit-esp32-c5.bin', 'esp32-c5', False),
+    ('satc5w', 'sat', 'Satellit Waveshare ESP32-C5-WIFI6-KIT (Beta)', 'Das große C5-Board (ESP32-C5-WROOM-1, 16/32 MB Flash, 8 MB PSRAM): mehr Pins, voller Umfang, Updates auch über die Weboberfläche. Flashen über die Buchse „UART“. Beta: an keinem Board getestet', 'ESP32-C5', 'satellit-esp32-c5-wifi6kit.bin', 'esp32-c5-wroom', False),
     ('sats3', 'sat', 'Satellit ESP32-S3', 'ESP32-S3 (DevKitC-1). Ab 0.2.27 ein großer Programmbereich: Updates nur noch per USB hier im Online-Flasher („Nur Firmware“ – Einstellungen bleiben)', 'ESP32-S3', 'satellit-esp32-s3.bin', 'esp32-s3', False),
     ('relay', 'sat', '16-Relais-Platine', 'ESP32 mit 2 × 74HC595. Ab 0.2.27 größerer Programmbereich mit Updater: einmal per USB-TTL-Adapter „Nur Firmware“ (Einstellungen bleiben), danach Updates wieder über die Weboberfläche', 'ESP32', 'satellit-relay16.bin', 'esp32-relay16', False),
     ('relay8', 'sat', 'Waveshare 8-Relais (ESP32-S3-ETH-8DI-8RO, Beta)', 'ESP32-S3 mit 8 Relais und 8 Eingängen (Optokoppler), RS485. Relais und Eingänge werden beim ersten Start angelegt. Flashen über USB-C. Beta: an keiner Platine getestet', 'ESP32-S3', 'satellit-relay8-ws.bin', 'esp32-s3-relay8', False),

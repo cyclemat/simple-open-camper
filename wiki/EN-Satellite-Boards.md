@@ -19,7 +19,7 @@ All need at least 4 MB flash. The web UI only lists the pins that the chip actua
 
 ## ESP32-C5 (Waveshare) *(from 0.2.69, beta, untested)*
 
-Satellite with Wi-Fi 6 on **2.4 and 5 GHz** – [on Amazon](https://link.amazon/B03VNlC0D). Same feature set as the ESP32-C6 satellite; CAN (vehicle CAN, Swift/Sterling) uses Espressif's new CAN driver on the C5. Only compiled so far, not tried on any board; not yet in the online flasher (build it yourself: environment `esp32-c5` in the `satellite/` folder).
+Satellite with Wi-Fi 6 on **2.4 and 5 GHz** – [on Amazon](https://link.amazon/B03VNlC0D). Same feature set as the ESP32-C6 satellite; CAN (vehicle CAN, Swift/Sterling) uses Espressif's new CAN driver on the C5. Only compiled so far, not tried on any board. In the online flasher: "Satellit ESP32-C5" (build it yourself: environment `esp32-c5` in the `satellite/` folder).
 
 | | ESP32-C5-Zero | ESP32-C5-MINI-KIT |
 |---|---|---|
@@ -33,7 +33,7 @@ Satellite with Wi-Fi 6 on **2.4 and 5 GHz** – [on Amazon](https://link.amazon/
 
 ### Waveshare ESP32-C5-WIFI6-KIT – separate variant `esp32-c5-wroom`
 
-The large C5 board (ESP32-C5-WROOM-1 module, 16 or 32 MB flash, 8 MB PSRAM, with on-board or external dual-band antenna) – [on Amazon](https://link.amazon/B01n86O9L). Its own firmware because it has more pins and more memory: full feature set like the S3 satellite (including Hymer and debug log), updates also via the web UI. *Beta, compiled only, untested.*
+The large C5 board (ESP32-C5-WROOM-1 module, 16 or 32 MB flash, 8 MB PSRAM, with on-board or external dual-band antenna) – [on Amazon](https://link.amazon/B01n86O9L). Its own firmware because it has more pins and more memory: full feature set like the S3 satellite (including Hymer and debug log), updates also via the web UI. In the online flasher: "Satellit Waveshare ESP32-C5-WIFI6-KIT". *Beta, compiled only, untested.*
 
 | | |
 |---|---|
