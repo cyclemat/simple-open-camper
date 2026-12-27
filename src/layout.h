@@ -43,6 +43,7 @@ struct Layout {
 
 void layout_init();                       // LittleFS muss gemountet sein
 Layout layout_get();                      // Kopie
+Layout layout_names_for(const std::string &key);   // leeres Layout mit nur dem eigenen Namen dieses Schluessels (fuer ui_*_label)
 uint32_t layout_version();
 std::string layout_json();                // aktueller Stand als JSON
 // Speichert Layout aus dem Web-Editor. Rueckgabe: HTTP-Status (200, 400, 409)

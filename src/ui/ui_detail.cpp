@@ -162,7 +162,7 @@ void ui_detail_update() {
     ui_detail_close();
     return;
   }
-  Layout lay = layout_get();
+  Layout lay = layout_names_for(v.key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
   lv_label_set_text(s_d->title, layout_label(lay, v).c_str());
   bool on = v.known && v.on;
   lv_color_t c = light_display_color(v);
@@ -443,7 +443,7 @@ void ui_dim_open(const std::string &key, const std::string &title) {
   lv_obj_center(card);
 
   lv_obj_t *t = ui_label(card, "", F_TITLE, C_TEXT);
-  (lv_label_set_text)(t, title.empty() ? p.name.c_str() : title.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t, title.empty() ? p.name.c_str() : title.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
   lv_obj_set_width(t, lv_pct(100));
 
@@ -537,7 +537,7 @@ static lv_obj_t *cw_btn(lv_obj_t *parent, const std::string &txt, bool translate
   lv_obj_set_flex_align(b, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_t *l = ui_label(b, "", F_BODY, C_TEXT);
   if (translate) lv_label_set_text(l, txt.c_str());
-  else (lv_label_set_text)(l, txt.c_str());
+  else ui_label_set(l, txt.c_str());
   lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, (void *)ud);
   return b;
 }
@@ -581,7 +581,7 @@ static void cw_show_slider_val(float v) {
   if (!s_cw || !s_cw->val) return;
   const PointCtl &c = s_cw->c;
   std::string t = c.ctl == SPC_NUMBER ? ui_num(v, cw_dec(c.step), c.unit.c_str()) : std::to_string((int)v) + "\xE2\x80\xAF%";
-  (lv_label_set_text)(s_cw->val, t.c_str());
+  ui_label_set(s_cw->val, t.c_str());
 }
 static void cw_slider_cb(lv_event_t *e) {
   if (!s_cw) return;
@@ -609,7 +609,7 @@ static void cw_step_cb(lv_event_t *e) {
   s_cw->num = v;
   s_cw->t_touch = millis();
   if (c.ctl == SPC_CLIMATE) {
-    if (s_cw->tgt) (lv_label_set_text)(s_cw->tgt, ui_num(v, cw_dec(st), c.unit.c_str()).c_str());
+    if (s_cw->tgt) ui_label_set(s_cw->tgt, ui_num(v, cw_dec(st), c.unit.c_str()).c_str());
     cw_send('t', cw_numtxt(v));
   } else {
     if (s_cw->slider) lv_slider_set_value(s_cw->slider, (int)lroundf((v - c.vmin) / st), LV_ANIM_OFF);
@@ -673,7 +673,7 @@ static void cw_refresh(bool force) {
   s_cw->c.action = c.action;
   s_cw->c.on = c.on;
   s_cw->c.text = c.text;
-  if (s_cw->state) (lv_label_set_text)(s_cw->state, cw_state_text(c).c_str());
+  if (s_cw->state) ui_label_set(s_cw->state, cw_state_text(c).c_str());
   if (s_cw->power) {
     lv_obj_set_style_bg_color(s_cw->power, c.on ? C_AMBER : C_FIELD, 0);
     lv_obj_set_style_text_color(s_cw->power_lbl, c.on ? C_INK : C_TEXT, 0);
@@ -682,7 +682,7 @@ static void cw_refresh(bool force) {
   if (!busy) {
     s_cw->num = NAN;
     if (s_cw->tgt && c.ctl == SPC_CLIMATE)
-      (lv_label_set_text)(s_cw->tgt, isnan(c.target) ? "–" : ui_num(c.target, cw_dec(c.step), c.unit.c_str()).c_str());
+      ui_label_set(s_cw->tgt, isnan(c.target) ? "–" : ui_num(c.target, cw_dec(c.step), c.unit.c_str()).c_str());
     if (s_cw->slider && !lv_obj_has_state(s_cw->slider, LV_STATE_PRESSED)) {
       float v = c.ctl == SPC_NUMBER ? c.value : (float)c.pos;
       if (!isnan(v) && v >= (c.ctl == SPC_NUMBER ? c.vmin : 0)) {
@@ -731,7 +731,7 @@ void ui_ctl_open(const std::string &key, const std::string &title) {
   lv_obj_center(card);
 
   lv_obj_t *t = ui_label(card, "", F_TITLE, C_TEXT);
-  (lv_label_set_text)(t, title.empty() ? p.name.c_str() : title.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t, title.empty() ? p.name.c_str() : title.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
   lv_obj_set_width(t, lv_pct(100));
   w->state = ui_label(card, "", F_BODY, C_TEXT2);

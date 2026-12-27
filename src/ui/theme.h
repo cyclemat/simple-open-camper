@@ -1,6 +1,7 @@
 // Farben, Schriften und kleine Bausteine der Panel-Oberflaeche
 #pragma once
 #include <lvgl.h>
+#include <string.h>
 // UI_2X wie in app_config.h (rundes 720-px-Display); hier direkt aus dem Build-Schalter, weil theme.h auch in Quellen
 // ohne app_config.h steckt (Satelliten-Display)
 #ifndef UI_2X
@@ -18,7 +19,36 @@
 // Uebersetzung: jeder Label-Text laeuft durch tr() (Texte ohne Uebersetzung bleiben unveraendert).
 // Fuer Namen, die nie uebersetzt werden duerfen (Geraetenamen), (lv_label_set_text)(obj, txt) schreiben –
 // die Klammer um den Namen umgeht das Makro.
-#define lv_label_set_text(obj, txt) lv_label_set_text((obj), tr(txt))
+// Dazu: nur setzen, wenn sich der Text aendert – LVGL 8.4 baut das Label sonst jedes Mal neu und zeichnet es neu.
+static inline void ui_label_set(lv_obj_t *obj, const char *txt) {
+  if (txt) {
+    const char *cur = lv_label_get_text(obj);
+    if (cur && cur != txt && strcmp(cur, txt) == 0) return;   // cur == txt: eigener Text, LVGL legt ihn neu an
+  }
+  (lv_label_set_text)(obj, txt);
+}
+#define lv_label_set_text(obj, txt) ui_label_set((obj), tr(txt))
+
+// Dasselbe fuer die haeufigsten Stil-Setzer: LVGL 8.4 frischt das Objekt bei jedem Aufruf auf, auch wenn der Wert
+// schon so gesetzt ist. Verglichen wird genau der lokale Stilwert dieses Zustands/Teils (kein geerbter Wert).
+static inline void ui_style_color(lv_obj_t *obj, lv_style_prop_t prop, lv_color_t c, lv_style_selector_t sel) {
+  lv_style_value_t v;
+  if ((int)lv_obj_get_local_style_prop(obj, prop, &v, sel) == 1 && v.color.full == c.full) return;
+  v.color = c;
+  lv_obj_set_local_style_prop(obj, prop, v, sel);
+}
+static inline void ui_style_num(lv_obj_t *obj, lv_style_prop_t prop, int32_t n, lv_style_selector_t sel) {
+  lv_style_value_t v;
+  if ((int)lv_obj_get_local_style_prop(obj, prop, &v, sel) == 1 && v.num == n) return;
+  v.num = n;
+  lv_obj_set_local_style_prop(obj, prop, v, sel);
+}
+#define lv_obj_set_style_text_color(obj, c, sel) ui_style_color((obj), LV_STYLE_TEXT_COLOR, (c), (sel))
+#define lv_obj_set_style_bg_color(obj, c, sel) ui_style_color((obj), LV_STYLE_BG_COLOR, (c), (sel))
+#define lv_obj_set_style_border_color(obj, c, sel) ui_style_color((obj), LV_STYLE_BORDER_COLOR, (c), (sel))
+#define lv_obj_set_style_shadow_color(obj, c, sel) ui_style_color((obj), LV_STYLE_SHADOW_COLOR, (c), (sel))
+#define lv_obj_set_style_opa(obj, o, sel) ui_style_num((obj), LV_STYLE_OPA, (int32_t)(o), (sel))
+#define lv_obj_set_style_bg_opa(obj, o, sel) ui_style_num((obj), LV_STYLE_BG_OPA, (int32_t)(o), (sel))
 
 #define C_BG        lv_color_hex(0x0F1215)
 #define C_BAR       lv_color_hex(0x0B0D10)

@@ -487,9 +487,9 @@ void ui_heatpage_update() {
     lv_label_set_text(s_p.status, "Nicht eingeschaltet");
     return;
   }
-  Layout lay = layout_get();
-  (lv_label_set_text)(s_p.title, ui_heat_label(lay, h).c_str());
-  (lv_label_set_text)(s_p.src, h.source.c_str());
+  Layout lay = layout_names_for(h.key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
+  ui_label_set(s_p.title, ui_heat_label(lay, h).c_str());
+  ui_label_set(s_p.src, h.source.c_str());
   std::string st = h.status == "OK" ? (h.running ? (h.aircon ? "Läuft" : "Heizt gerade") : "Bereit") : h.status;
   if (h.busy && h.status == "OK") st = "Befehl wird übertragen …";
   lv_label_set_text(s_p.status, st.c_str());
@@ -504,7 +504,7 @@ void ui_heatpage_update() {
                              : std::string(h.aircon ? tr("Klima aus") : tr("Heizung aus"));
   if (h.heat_on && h.mode_count > 1 && h.heat_mode < h.mode_count) rs += std::string("  ·  ") + tr(h.mode_names[h.heat_mode]);
   if (truma_heat_venting(h)) rs = ui_vent_text(h.vent_level);
-  (lv_label_set_text)(s_p.room_sub, rs.c_str());
+  ui_label_set(s_p.room_sub, rs.c_str());
   bool burning = combi ? cx.room_demand : h.running;
   lv_obj_set_style_text_color(s_p.flame, burning ? C_AMBER : C_TEXT3, 0);
   lv_label_set_text(s_p.water_v, ui_temp_text(h.water_actual).c_str());
@@ -518,12 +518,12 @@ void ui_heatpage_update() {
     snprintf(b, sizeof(b), tr("  ·  Boost noch %d min"), cx.boost_min);
     ws += b;
   }
-  (lv_label_set_text)(s_p.water_sub, ws.c_str());
+  ui_label_set(s_p.water_sub, ws.c_str());
   if (!isnan(h.battery_v)) lv_label_set_text(s_p.en_v, ui_num(h.battery_v, 1, "V").c_str());
   else lv_label_set_text(s_p.en_v, energy_text(h));
   std::string es = isnan(h.battery_v) ? std::string() : std::string(tr(energy_text(h)));
   if (combi) es += std::string(es.empty() ? "" : "  ·  ") + tr(cx.supply230 ? "230 V vorhanden" : "kein 230 V");
-  (lv_label_set_text)(s_p.en_sub, es.c_str());
+  ui_label_set(s_p.en_sub, es.c_str());
   // Bedienelemente nur neu bauen, wenn sich etwas Sichtbares geaendert hat
   uint32_t sig = 17;
   auto mix = [&sig](int x) { sig = sig * 31 + (uint32_t)x; };

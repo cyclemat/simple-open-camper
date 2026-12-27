@@ -2,6 +2,7 @@
 #include "sat_proto.h"   // SatPoint (Ein-/Ausgaenge des GX)
 
 #if WITH_CERBO
+#include <string_view>
 #include <Arduino.h>
 #include <algorithm>
 #include <map>
@@ -347,24 +348,29 @@ std::string cerbo_portal_id() {
 // ---------------------------------------------------------------- Empfang
 // {"value": 12.5} -> 12.5, {"value": null} -> NAN. Text landet in *str (falls angegeben).
 static float parse_value(const char *p, size_t len, std::string *str = nullptr) {
-  std::string s(p, len);
+  std::string_view s(p, len);   // ohne Kopie der Nachricht (kommt mehrmals je Sekunde)
   size_t k = s.find("\"value\"");
-  if (k == std::string::npos) return NAN;
+  if (k == std::string_view::npos) return NAN;
   k = s.find(':', k);
-  if (k == std::string::npos) return NAN;
+  if (k == std::string_view::npos) return NAN;
   k++;
   while (k < s.size() && (s[k] == ' ' || s[k] == '\t')) k++;
   if (k >= s.size() || s[k] == 'n' || s[k] == '[' || s[k] == '{') return NAN;
   if (s[k] == '"') {
     size_t e = s.find('"', k + 1);
-    if (str && e != std::string::npos) *str = s.substr(k + 1, e - k - 1);
+    if (str && e != std::string_view::npos) str->assign(s.data() + k + 1, e - k - 1);
     return NAN;
   }
   if (s[k] == 't') return 1;
   if (s[k] == 'f') return 0;
+  char num[40];   // Zahl nullterminiert fuer strtof
+  size_t n = s.size() - k;
+  if (n >= sizeof(num)) n = sizeof(num) - 1;
+  memcpy(num, s.data() + k, n);
+  num[n] = 0;
   char *end = nullptr;
-  float v = strtof(s.c_str() + k, &end);
-  return end == s.c_str() + k ? NAN : v;
+  float v = strtof(num, &end);
+  return end == num ? NAN : v;
 }
 
 static int to_int(float v) { return isnan(v) ? -1 : (int)lroundf(v); }
@@ -400,6 +406,19 @@ static void in_put(const char *topic, int tlen, const char *data, int dlen) {
   s_inq_n = s_inq_n + 1;
 }
 #endif
+
+// Wert uebernehmen und melden, ob er sich geaendert hat (NAN == NAN gilt als gleich).
+static bool upd(float &a, float b) {
+  if (a == b || (isnan(a) && isnan(b))) return false;
+  a = b;
+  return true;
+}
+template <class A, class B> static bool upd(A &a, const B &b) {
+  A n = (A)b;
+  if (a == n) return false;
+  a = n;
+  return true;
+}
 
 static void handle(const std::string &topic, const char *payload, size_t len) {
   // N/<portal>/<dienst>/<instanz>/<pfad>
@@ -451,19 +470,20 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
       s_ver++;
     }
   }
+  bool chg = false;   // Versionszaehler nur bei echter Aenderung (sonst frischt die Oberflaeche bei jeder Nachricht auf)
   if (svc == "system") {
     if (path == "Serial") return;
-    else if (path == "Dc/Pv/Power") { d.pv_w = v; d.seen[T_SOLAR] = true; }
-    else if (path == "Dc/Pv/Current") d.pv_i = v;
-    else if (path == "Dc/Battery/Soc") { d.soc = v; d.seen[T_BATTERY] = true; }
-    else if (path == "Dc/Battery/Voltage") { d.bat_v = v; d.seen[T_BATTERY] = true; }
-    else if (path == "Dc/Battery/Current") d.bat_i = v;
-    else if (path == "Dc/Battery/Power") d.bat_w = v;
-    else if (path == "Dc/Battery/TimeToGo") d.ttg_s = v;
-    else if (path == "Dc/Battery/ConsumedAmphours") d.consumed = v;
-    else if (path == "Dc/System/Power") { d.dcsys_w = v; d.seen[T_DC] = true; }
-    else if (path == "Dc/Charger/Power") d.dc_charger_w = v;
-    else if (path == "Ac/ActiveIn/Source") d.ac_source = to_int(v);
+    else if (path == "Dc/Pv/Power") { chg |= upd(d.pv_w, v); chg |= upd(d.seen[T_SOLAR], true); }
+    else if (path == "Dc/Pv/Current") chg |= upd(d.pv_i, v);
+    else if (path == "Dc/Battery/Soc") { chg |= upd(d.soc, v); chg |= upd(d.seen[T_BATTERY], true); }
+    else if (path == "Dc/Battery/Voltage") { chg |= upd(d.bat_v, v); chg |= upd(d.seen[T_BATTERY], true); }
+    else if (path == "Dc/Battery/Current") chg |= upd(d.bat_i, v);
+    else if (path == "Dc/Battery/Power") chg |= upd(d.bat_w, v);
+    else if (path == "Dc/Battery/TimeToGo") chg |= upd(d.ttg_s, v);
+    else if (path == "Dc/Battery/ConsumedAmphours") chg |= upd(d.consumed, v);
+    else if (path == "Dc/System/Power") { chg |= upd(d.dcsys_w, v); chg |= upd(d.seen[T_DC], true); }
+    else if (path == "Dc/Charger/Power") chg |= upd(d.dc_charger_w, v);
+    else if (path == "Ac/ActiveIn/Source") chg |= upd(d.ac_source, to_int(v));
     else if (path.rfind("Ac/Grid/L", 0) == 0 || path.rfind("Ac/Genset/L", 0) == 0) {
       // Ac/Grid/L1/Power … L3: je Phase merken, Summe bilden (wie VRM)
       bool grid = path[3] == 'G' && path[4] == 'r';
@@ -471,15 +491,15 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
       int ph = lp == std::string::npos ? 0 : path[lp + 2] - '1';
       if (ph < 0 || ph > 2 || path.compare(path.size() - 6, 6, "/Power") != 0) return;
       float *arr = grid ? d.grid_ph : d.genset_ph;
-      arr[ph] = v;
+      chg |= upd(arr[ph], v);
       float sum = NAN;
       for (int i = 0; i < 3; i++)
         if (!isnan(arr[i])) sum = isnan(sum) ? arr[i] : sum + arr[i];
-      (grid ? d.grid_w : d.genset_w) = sum;
-      if (!isnan(sum)) d.seen[T_GRID] = true;
+      chg |= upd((grid ? d.grid_w : d.genset_w), sum);
+      if (!isnan(sum)) chg |= upd(d.seen[T_GRID], true);
     }
     else if (path.rfind("Relay/", 0) == 0 && path.size() > 12 && path.compare(path.size() - 6, 6, "/State") == 0)
-      d.relay[atoi(path.c_str() + 6)].state = to_int(v);
+      chg |= upd(d.relay[atoi(path.c_str() + 6)].state, to_int(v));
     else return;
   } else if (svc == "settings") {
     // Settings/Relay/Function (Relais 1), Settings/Relay/<n>/Function, Settings/Relay/<n>/CustomName
@@ -492,8 +512,8 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
       if (!sl) return;
       r = sl + 1;
     }
-    if (!strcmp(r, "Function")) d.relay[n].func = to_int(v);
-    else if (!strcmp(r, "CustomName")) d.relay[n].name = str;
+    if (!strcmp(r, "Function")) chg |= upd(d.relay[n].func, to_int(v));
+    else if (!strcmp(r, "CustomName")) chg |= upd(d.relay[n].name, str);
     else return;
   } else if (svc == "platform") {
     // Notifications/<n>/<Feld>; Zaehler (NumberOf…) und AcknowledgeAll braucht das Panel nicht
@@ -505,127 +525,127 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
     if (!sl || n < 0 || n > 63) return;
     const char *f = sl + 1;
     GxNote &x = d.note[n];
-    if (!strcmp(f, "Type")) x.type = isnan(v) ? -1 : to_int(v);
-    else if (!strcmp(f, "Active")) x.active = isnan(v) ? -1 : to_int(v);
-    else if (!strcmp(f, "Acknowledged")) x.acked = isnan(v) ? -1 : to_int(v);
+    if (!strcmp(f, "Type")) chg |= upd(x.type, isnan(v) ? -1 : to_int(v));
+    else if (!strcmp(f, "Active")) chg |= upd(x.active, isnan(v) ? -1 : to_int(v));
+    else if (!strcmp(f, "Acknowledged")) chg |= upd(x.acked, isnan(v) ? -1 : to_int(v));
     else if (!strcmp(f, "DateTime")) {
       // Sekunden passen nicht genau in float: Zahl direkt aus dem Inhalt lesen ({"value": 1795874121})
       const char *p = (const char *)memchr(payload, ':', len);
-      x.time = p ? (uint32_t)strtoul(p + 1, nullptr, 10) : 0;
-    } else if (!strcmp(f, "Description")) x.desc = str;
-    else if (!strcmp(f, "DeviceName")) x.device = str;
-    else if (!strcmp(f, "Value")) x.value = str;
+      chg |= upd(x.time, p ? (uint32_t)strtoul(p + 1, nullptr, 10) : 0);
+    } else if (!strcmp(f, "Description")) chg |= upd(x.desc, str);
+    else if (!strcmp(f, "DeviceName")) chg |= upd(x.device, str);
+    else if (!strcmp(f, "Value")) chg |= upd(x.value, str);
     else return;
   } else if (svc == "tank") {
     GxTank &t = d.tank[inst];
-    if (path == "Level") t.level = v;
-    else if (path == "Remaining") t.remaining = v;
-    else if (path == "Capacity") t.capacity = v;
-    else if (path == "FluidType") t.fluid = to_int(v);
-    else if (path == "CustomName") t.custom = str;
+    if (path == "Level") chg |= upd(t.level, v);
+    else if (path == "Remaining") chg |= upd(t.remaining, v);
+    else if (path == "Capacity") chg |= upd(t.capacity, v);
+    else if (path == "FluidType") chg |= upd(t.fluid, to_int(v));
+    else if (path == "CustomName") chg |= upd(t.custom, str);
     else if (path == "ProductName") {
-      t.product = str;
-      t.own = str == GX_OWN_PRODUCT;   // zuweisen: wird die Instanz frei bzw. neu belegt, gilt es nicht mehr
+      chg |= upd(t.product, str);
+      chg |= upd(t.own, str == GX_OWN_PRODUCT);   // zuweisen: wird die Instanz frei bzw. neu belegt, gilt es nicht mehr
     } else return;
   } else if (svc == "temperature") {
     GxTemp &t = d.temp[inst];
-    if (path == "Temperature") t.t = v;
-    else if (path == "Humidity") t.hum = v;
-    else if (path == "TemperatureType") t.type = to_int(v);
-    else if (path == "CustomName") t.custom = str;
+    if (path == "Temperature") chg |= upd(t.t, v);
+    else if (path == "Humidity") chg |= upd(t.hum, v);
+    else if (path == "TemperatureType") chg |= upd(t.type, to_int(v));
+    else if (path == "CustomName") chg |= upd(t.custom, str);
     else if (path == "ProductName") {
-      t.product = str;
-      t.own = str == GX_OWN_PRODUCT;
+      chg |= upd(t.product, str);
+      chg |= upd(t.own, str == GX_OWN_PRODUCT);
     } else return;
   } else if (svc == "digitalinput") {
     GxInput &t = d.din[inst];
-    if (path == "State") t.state = to_int(v);
-    else if (path == "Type") t.type = to_int(v);
-    else if (path == "CustomName") t.custom = str;
-    else if (path == "ProductName") t.product = str;
+    if (path == "State") chg |= upd(t.state, to_int(v));
+    else if (path == "Type") chg |= upd(t.type, to_int(v));
+    else if (path == "CustomName") chg |= upd(t.custom, str);
+    else if (path == "ProductName") chg |= upd(t.product, str);
     else return;
   } else if (dc_svc(svc) >= 0) {
     int k = dc_svc(svc);
     bool alt = k > 0;   // nur der DC-DC-Lader ist schaltbar
     Dcdc &x = d.dcdc[inst + k * ALT_OFFSET];
-    x.alt = alt;
-    if (path == "State") x.state = to_int(v);
-    else if (path == "Mode") x.mode = to_int(v);
-    else if (path == "Dc/0/Voltage") x.out_v = v;
-    else if (path == "Dc/0/Current") x.out_i = v;
-    else if (path == "Dc/0/Power") x.out_p = v;
-    else if (path == "Dc/In/V") x.in_v = v;
-    else if (path == "Dc/In/I") x.in_i = v;
-    else if (path == "Dc/In/P") x.in_p = v;
-    else if (path == "CustomName") x.custom = str;
-    else if (path == "ProductName") x.product = str;
+    chg |= upd(x.alt, alt);
+    if (path == "State") chg |= upd(x.state, to_int(v));
+    else if (path == "Mode") chg |= upd(x.mode, to_int(v));
+    else if (path == "Dc/0/Voltage") chg |= upd(x.out_v, v);
+    else if (path == "Dc/0/Current") chg |= upd(x.out_i, v);
+    else if (path == "Dc/0/Power") chg |= upd(x.out_p, v);
+    else if (path == "Dc/In/V") chg |= upd(x.in_v, v);
+    else if (path == "Dc/In/I") chg |= upd(x.in_i, v);
+    else if (path == "Dc/In/P") chg |= upd(x.in_p, v);
+    else if (path == "CustomName") chg |= upd(x.custom, str);
+    else if (path == "ProductName") chg |= upd(x.product, str);
     else return;
   } else if (svc == "vebus") {
-    d.vebus = true;
-    d.vb_inst = inst;
-    d.seen[T_GRID] = d.seen[T_CHARGER] = true;
-    if (path == "Ac/ActiveIn/P") d.vb_in_p = v;
-    else if (path == "Ac/ActiveIn/L1/P" && isnan(d.vb_in_p)) d.vb_in_p = v;
-    else if (path == "Ac/ActiveIn/L1/V") d.vb_in_v = v;
-    else if (path == "Ac/ActiveIn/L1/I") d.vb_in_i = v;
-    else if (path == "Ac/ActiveIn/CurrentLimit") d.vb_limit = v;
-    else if (path == "Ac/ActiveIn/Connected") d.vb_connected = to_int(v);
-    else if (path == "Ac/ActiveIn/CurrentLimitIsAdjustable") d.vb_limit_adj = to_int(v);
-    else if (path == "ModeIsAdjustable") d.vb_mode_adj = to_int(v);
-    else if (path == "State") d.vb_state = to_int(v);
-    else if (path == "Mode") d.vb_mode = to_int(v);
-    else if (path == "Dc/0/Power") d.vb_dc_w = v;
-    else if (path == "Dc/0/Current") d.vb_dc_i = v;
-    else if (path == "Dc/0/Voltage") d.vb_dc_v = v;
-    else if (path == "Ac/Out/P" || (path == "Ac/Out/L1/P" && isnan(d.vb_out_p))) { d.vb_out_p = v; d.seen[T_INVERTER] = true; }
-    else if (path == "Ac/Out/L1/V") d.vb_out_v = v;
-    else if (path == "Ac/Out/L1/I") d.vb_out_i = v;
+    chg |= upd(d.vebus, true);
+    chg |= upd(d.vb_inst, inst);
+    d.seen[T_GRID] = chg |= upd(d.seen[T_CHARGER], true);
+    if (path == "Ac/ActiveIn/P") chg |= upd(d.vb_in_p, v);
+    else if (path == "Ac/ActiveIn/L1/P" && isnan(d.vb_in_p)) chg |= upd(d.vb_in_p, v);
+    else if (path == "Ac/ActiveIn/L1/V") chg |= upd(d.vb_in_v, v);
+    else if (path == "Ac/ActiveIn/L1/I") chg |= upd(d.vb_in_i, v);
+    else if (path == "Ac/ActiveIn/CurrentLimit") chg |= upd(d.vb_limit, v);
+    else if (path == "Ac/ActiveIn/Connected") chg |= upd(d.vb_connected, to_int(v));
+    else if (path == "Ac/ActiveIn/CurrentLimitIsAdjustable") chg |= upd(d.vb_limit_adj, to_int(v));
+    else if (path == "ModeIsAdjustable") chg |= upd(d.vb_mode_adj, to_int(v));
+    else if (path == "State") chg |= upd(d.vb_state, to_int(v));
+    else if (path == "Mode") chg |= upd(d.vb_mode, to_int(v));
+    else if (path == "Dc/0/Power") chg |= upd(d.vb_dc_w, v);
+    else if (path == "Dc/0/Current") chg |= upd(d.vb_dc_i, v);
+    else if (path == "Dc/0/Voltage") chg |= upd(d.vb_dc_v, v);
+    else if (path == "Ac/Out/P" || (path == "Ac/Out/L1/P" && isnan(d.vb_out_p))) { chg |= upd(d.vb_out_p, v); chg |= upd(d.seen[T_INVERTER], true); }
+    else if (path == "Ac/Out/L1/V") chg |= upd(d.vb_out_v, v);
+    else if (path == "Ac/Out/L1/I") chg |= upd(d.vb_out_i, v);
     else return;
   } else if (svc == "inverter" || svc == "multi") {
-    d.inv = true;
-    d.seen[T_INVERTER] = true;
-    if (path == "Ac/Out/P" || (path == "Ac/Out/L1/P" && isnan(d.inv_p))) d.inv_p = v;
-    else if (path == "Ac/Out/L1/V") d.inv_v = v;
-    else if (path == "Ac/Out/L1/I") d.inv_i = v;
-    else if (path == "State") d.inv_state = to_int(v);
+    chg |= upd(d.inv, true);
+    chg |= upd(d.seen[T_INVERTER], true);
+    if (path == "Ac/Out/P" || (path == "Ac/Out/L1/P" && isnan(d.inv_p))) chg |= upd(d.inv_p, v);
+    else if (path == "Ac/Out/L1/V") chg |= upd(d.inv_v, v);
+    else if (path == "Ac/Out/L1/I") chg |= upd(d.inv_i, v);
+    else if (path == "State") chg |= upd(d.inv_state, to_int(v));
     else if (path == "Mode" && svc == "inverter") {   // Phoenix (VE.Direct): 2 ein, 4 aus, 5 ECO
       int m = to_int(v);
-      d.inv_mode = (m == 2 || m == 4 || m == 5) ? m : -1;
-      d.inv_inst = inst;
+      chg |= upd(d.inv_mode, (m == 2 || m == 4 || m == 5) ? m : -1);
+      chg |= upd(d.inv_inst, inst);
     }
-    else if (path == "Dc/0/Voltage") d.inv_dc_v = v;
-    else if (path == "CustomName") d.inv_custom = str;
-    else if (path == "ProductName") d.inv_product = str;
+    else if (path == "Dc/0/Voltage") chg |= upd(d.inv_dc_v, v);
+    else if (path == "CustomName") chg |= upd(d.inv_custom, str);
+    else if (path == "ProductName") chg |= upd(d.inv_product, str);
     else return;
   } else if (svc == "charger") {
-    d.charger = true;
-    d.seen[T_CHARGER] = true;
-    d.chg_inst = inst;
-    if (path == "State") d.chg_state = to_int(v);
-    else if (path == "Ac/In/CurrentLimit") d.chg_limit = v;
-    else if (path == "Mode") d.chg_mode = to_int(v);
-    else if (path == "Dc/0/Current") d.chg_i = v;
-    else if (path == "Dc/0/Voltage") d.chg_v = v;
-    else if (path == "Ac/In/L1/I") { d.chg_ac_i = v; d.seen[T_GRID] = true; }
+    chg |= upd(d.charger, true);
+    chg |= upd(d.seen[T_CHARGER], true);
+    chg |= upd(d.chg_inst, inst);
+    if (path == "State") chg |= upd(d.chg_state, to_int(v));
+    else if (path == "Ac/In/CurrentLimit") chg |= upd(d.chg_limit, v);
+    else if (path == "Mode") chg |= upd(d.chg_mode, to_int(v));
+    else if (path == "Dc/0/Current") chg |= upd(d.chg_i, v);
+    else if (path == "Dc/0/Voltage") chg |= upd(d.chg_v, v);
+    else if (path == "Ac/In/L1/I") { chg |= upd(d.chg_ac_i, v); chg |= upd(d.seen[T_GRID], true); }
     else return;
   } else if (svc == "solarcharger") {
-    d.seen[T_SOLAR] = true;
+    chg |= upd(d.seen[T_SOLAR], true);
     Mppt &m = d.mppt[inst];
     if (path == "State") {
-      d.sol_state = to_int(v);
-      m.state = to_int(v);
+      chg |= upd(d.sol_state, to_int(v));
+      chg |= upd(m.state, to_int(v));
     } else if (path == "History/Daily/0/Yield") {
       if (isnan(v)) d.yield.erase(inst);
-      else d.yield[inst] = v;
-      m.yield = v;
-    } else if (path == "Yield/Power") m.pv_w = v;
-    else if (path == "Dc/0/Voltage") m.v = v;
-    else if (path == "Dc/0/Current") m.i = v;
-    else if (path == "CustomName") m.custom = str;
-    else if (path == "ProductName") m.product = str;
+      else chg |= upd(d.yield[inst], v);
+      chg |= upd(m.yield, v);
+    } else if (path == "Yield/Power") chg |= upd(m.pv_w, v);
+    else if (path == "Dc/0/Voltage") chg |= upd(m.v, v);
+    else if (path == "Dc/0/Current") chg |= upd(m.i, v);
+    else if (path == "CustomName") chg |= upd(m.custom, str);
+    else if (path == "ProductName") chg |= upd(m.product, str);
     else return;
   } else return;
-  s_ver++;
+  if (chg) s_ver++;
 }
 
 static std::string s_rx_topic, s_rx;   // nur im MQTT-Task benutzt

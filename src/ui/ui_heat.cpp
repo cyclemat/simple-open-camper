@@ -335,7 +335,7 @@ static lv_obj_t *err_text(lv_obj_t *parent, const std::string &txt, const lv_fon
   lv_obj_t *l = ui_label(parent, "", font, col);
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(l, lv_pct(100));
-  (lv_label_set_text)(l, txt.c_str());   // Text aus der Datei: nicht durch tr()
+  ui_label_set(l, txt.c_str());   // Text aus der Datei: nicht durch tr()
   return l;
 }
 
@@ -351,7 +351,7 @@ static void err_poll_cb(lv_timer_t *) {
   char t[200];
   if (r.state == TET_FOUND || r.state == TET_EMPTY) {
     snprintf(t, sizeof(t), r.sev == "W" ? tr("Warnung, Code %d") : tr("Störung, Code %d"), s_err->code);
-    (lv_label_set_text)(s_err->title, t);
+    ui_label_set(s_err->title, t);
   }
   switch (r.state) {
     case TET_FOUND:
@@ -429,7 +429,7 @@ void ui_heat_err_popup(const TrumaHeatInfo &h) {
   char t[64];
   snprintf(t, sizeof(t), h.error ? tr("Störung, Code %d") : tr("Warnung, Code %d"), h.err_code);
   d->title = ui_label(hdr, "", F_TITLE, C_TEXT);
-  (lv_label_set_text)(d->title, t);
+  ui_label_set(d->title, t);
   lv_obj_align(d->title, LV_ALIGN_LEFT_MID, 48, 0);
   lv_obj_t *xb = ui_icon_button(hdr, ICON_CLOSE, err_close_cb, nullptr, 52);
   lv_obj_align(xb, LV_ALIGN_RIGHT_MID, 0, 0);
@@ -673,8 +673,8 @@ void ui_heat_update() {
     ui_heat_close();
     return;
   }
-  Layout lay = layout_get();
-  (lv_label_set_text)(s_h->title, ui_heat_label(lay, h).c_str());
+  Layout lay = layout_names_for(h.key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
+  ui_label_set(s_h->title, ui_heat_label(lay, h).c_str());
   std::string cur = tr("Innen ") + ui_temp_text(h.room_actual);
   if (!isnan(h.outdoor)) cur += tr("   ·   Außen ") + ui_temp_text(h.outdoor);
   if (!isnan(h.water_actual)) cur += tr("   ·   Wasser ") + ui_temp_text(h.water_actual);

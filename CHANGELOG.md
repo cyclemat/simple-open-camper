@@ -9,6 +9,14 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben
   (alle 5 Minuten 15 Sekunden) von allein – in Wiki und Geräteliste jetzt „von Nutzer getestet“ statt „Beta,
   ungetestet“ (Victron-Beta #2).
+- ⚡ **Schneller und sparsamer – Zweig `beta2`** *(Beta, nur kompiliert, an keinem Gerät getestet)*: Die Kacheln werden
+  je Durchlauf nur noch einmal aufgefrischt (vorher bis zu sechsmal); Werte vom Cerbo GX lösen nur bei echter
+  Änderung ein Auffrischen aus; die Abfrage einzelner Punkte (Cerbo, MQTT, RS485, Hobby, Hymer, Home Assistant) baut
+  nicht mehr für jede Kachel die ganze Liste neu; Texte und Farben werden nur gesetzt, wenn sie sich ändern (gilt für
+  alle Seiten); Heizung, Gas, Victron und Detailfenster kopieren nicht mehr das ganze Layout für einen Namen; die
+  Auswahllisten für Zusatzdisplays und Regeln entstehen nur noch, wenn die Weboberfläche sie abfragt. Speicher: P4 ohne
+  Ausnahme-Tabellen in unseren Quellen (kleinere Firmware), kleinere Stacks für Webserver und Zigbee2MQTT am P4,
+  Zigbee-Empfangspuffer (4 KB) erst beim Start des Moduls.
 
 ## 0.2.67 – 2026-12-26
 

@@ -102,7 +102,7 @@ static void set_clock_texts() {
     lv_label_set_text(s_time, b);
     if (s_date) {
       date_text(b, sizeof(b), tm);
-      (lv_label_set_text)(s_date, b);   // schon uebersetzt
+      ui_label_set(s_date, b);   // schon uebersetzt
     }
     s_last_min = tm.tm_min;
   } else {

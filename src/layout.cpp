@@ -222,6 +222,15 @@ Layout layout_get() {
   Lock lk;
   return s_layout;
 }
+Layout layout_names_for(const std::string &key) {
+  Lock lk;
+  Layout l;
+  l.rev = s_layout.rev;
+  l.grid = s_layout.grid;
+  auto it = s_layout.names.find(key);
+  if (it != s_layout.names.end()) l.names.insert(*it);
+  return l;
+}
 uint32_t layout_version() { return s_ver; }
 std::string layout_json() {
   Lock lk;

@@ -118,7 +118,7 @@ static void tile_paint(TileUi &t, bool force) {
     auto it = s_lay.names.find(t.key);
     label = it != s_lay.names.end() ? it->second : "Unbekanntes Gerät";
   }
-  (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t.name, label.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_text(t.icon, icon_any(t.icon_id.empty() ? auto_icon(found ? &v : nullptr) : t.icon_id.c_str()));
 
   lv_obj_t *o = t.obj;
@@ -190,7 +190,7 @@ static void gas_paint(TileUi &t, bool force) {
   for (char c : label) mix(c);
   if (!force && sig == t.sig) return;
   t.sig = sig;
-  (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t.name, label.c_str());   // Geraetename: nicht uebersetzen
   lv_obj_set_style_opa(t.obj, found ? LV_OPA_COVER : LV_OPA_50, 0);
   char b[64];
   if (!found) {
@@ -242,7 +242,7 @@ static void vic_paint(TileUi &t, bool force) {
   mix(tt.fill); mix(tt.stale); mix(v.kind); mix(lv_color_to32(tt.accent));
   if (!force && sig == t.sig) return;
   t.sig = sig;
-  (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t.name, label.c_str());   // Geraetename: nicht uebersetzen
   // im Editor gewaehltes Symbol hat Vorrang (z. B. Tropfen statt Badewanne beim AquaMeter)
   lv_label_set_text(t.icon, t.icon_id.empty() ? ui_vic_icon(found ? v.kind : VIC_UNKNOWN) : icon_any(t.icon_id.c_str()));
   lv_label_set_text(t.pct, tt.value.c_str());
@@ -273,7 +273,7 @@ static void heat_paint(TileUi &t, bool force) {
   mix(h.running); mix(h.connected); mix(h.heat_on); mix(h.error); mix(h.aircon);
   if (!force && sig == t.sig) return;
   t.sig = sig;
-  (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t.name, label.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_text(t.pct, value.c_str());
   lv_label_set_text(t.sub, sub.c_str());
   lv_color_t accent = !found ? C_TEXT3 : h.error ? C_RED : h.running ? (h.aircon ? C_BLUE : C_AMBER) : h.heat_on ? C_TEXT : C_TEXT2;
@@ -445,10 +445,10 @@ static void sio_paint(TileUi &t, bool force) {
   mix(tt.fill); mix(tt.dim); mix(lv_color_to32(tt.accent)); mix(tt.icon[2]);
   if (!force && sig == t.sig) return;
   t.sig = sig;
-  (lv_label_set_text)(t.name, label.c_str());   // Geraetename: nicht uebersetzen
-  (lv_label_set_text)(t.icon, tt.icon);
-  (lv_label_set_text)(t.pct, tt.value.c_str());
-  (lv_label_set_text)(t.sub, tt.sub.c_str());
+  ui_label_set(t.name, label.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(t.icon, tt.icon);
+  ui_label_set(t.pct, tt.value.c_str());
+  ui_label_set(t.sub, tt.sub.c_str());
   lv_obj_set_style_text_color(t.icon, tt.accent, 0);
   lv_obj_set_style_text_color(t.pct, (tt.fill >= 0 && tt.fill < 15) ? C_RED : C_TEXT, 0);
   lv_obj_set_style_opa(t.obj, tt.dim ? LV_OPA_50 : LV_OPA_COVER, 0);
@@ -1057,7 +1057,7 @@ static void fit_line(lv_obj_t *l) {
   if (narrowed) {
     lv_txt_get_size(&sz, s.c_str(), f, ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     if (sz.x <= w) {
-      (lv_label_set_text)(l, s.c_str());   // Text ist schon uebersetzt
+      ui_label_set(l, s.c_str());   // Text ist schon uebersetzt
       return;
     }
   }
@@ -1071,7 +1071,7 @@ static void fit_line(lv_obj_t *l) {
     std::string cut = s + dots;
     lv_txt_get_size(&sz, cut.c_str(), f, ls, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
     if (sz.x <= w) {
-      (lv_label_set_text)(l, cut.c_str());   // Text ist schon uebersetzt
+      ui_label_set(l, cut.c_str());   // Text ist schon uebersetzt
       return;
     }
   }
@@ -1420,7 +1420,7 @@ static void round_fit(TileUi &t) {
 
 static void round_label(lv_obj_t *p, const char *t, const lv_font_t *f, lv_color_t c, int y, int w = 260) {
   lv_obj_t *l = ui_label(p, "", f, c);
-  (lv_label_set_text)(l, t);
+  ui_label_set(l, t);
   lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
   lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
 #if UI_GRID > 1
@@ -1542,7 +1542,7 @@ static void round_data(const std::string &name, const RoundRows &rows) {
   lv_obj_add_flag(pg, LV_OBJ_FLAG_GESTURE_BUBBLE);
   lv_obj_add_event_cb(pg, round_data_click, LV_EVENT_CLICKED, nullptr);
   lv_obj_t *n = ui_label(pg, "", F_SMALL, C_TEXT2);
-  (lv_label_set_text)(n, name.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(n, name.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
   lv_obj_set_width(n, WN);
   if (UI_GRID > 1) lv_obj_set_height(n, lv_font_get_line_height(F_SMALL));   // eine Zeile
@@ -1560,8 +1560,8 @@ static void round_data(const std::string &name, const RoundRows &rows) {
   lv_obj_set_style_text_align(s_rd_val, LV_TEXT_ALIGN_CENTER, 0);
   lv_obj_align(s_rd_val, LV_ALIGN_TOP_MID, 0, LCD_V_RES / 2 - UI_RS(18));
   const auto &row = rows[s_rd - 1];
-  (lv_label_set_text)(s_rd_lab, row.first.c_str());   // schon uebersetzt
-  (lv_label_set_text)(s_rd_val, row.second.c_str());
+  ui_label_set(s_rd_lab, row.first.c_str());   // schon uebersetzt
+  ui_label_set(s_rd_val, row.second.c_str());
   rd_fit_value(s_rd_val);
 }
 
@@ -1616,9 +1616,9 @@ static void rc_paint() {
   char b[48];
   if (v.kind == VIC_PSTATION) {
     snprintf(b, sizeof(b), "%s", isnan(v.soc) ? "–" : (std::to_string((int)lroundf(v.soc)) + "\xE2\x80\xAF%").c_str());
-    (lv_label_set_text)(s_rc_val, b);
+    ui_label_set(s_rc_val, b);
     std::string sub = tr("rein ") + ui_num(v.ps_in_w, 0, "W") + tr("  ·  raus ") + ui_num(v.ps_out_w, 0, "W");
-    (lv_label_set_text)(s_rc_sub, sub.c_str());
+    ui_label_set(s_rc_sub, sub.c_str());
     rc_btn_style(s_rc_btn[0], v.ac_on == 1, C_AMBER);
     rc_btn_style(s_rc_btn[1], v.dc_on == 1, C_AMBER);
     rc_btn_style(s_rc_btn[2], v.usb_on == 1, C_AMBER);
@@ -1629,12 +1629,12 @@ static void rc_paint() {
     int cur = s_rc_want > -1000 ? s_rc_want : rc_cur(v, what, lo, hi);
     if (v.can_limit) snprintf(b, sizeof(b), "%s", cur > -1000 ? (std::to_string(cur) + "\xE2\x80\xAF" "A").c_str() : "…");
     else snprintf(b, sizeof(b), "%s", v.mode == 4 ? tr("Aus") : tr("Ein"));
-    (lv_label_set_text)(s_rc_val, b);
+    ui_label_set(s_rc_val, b);
     lv_label_set_text(s_rc_cap, v.can_limit ? (v.kind == VIC_DCDC ? "Ladestrom (max.)" : "Netzstrom-Begrenzung") : "Schalter");
     std::string sub = tr(victron_state_text(v.state));
     float w = victron_dc_watt(v);
     if (!isnan(w)) sub += "  ·  " + ui_num(w, 0, "W");
-    (lv_label_set_text)(s_rc_sub, sub.c_str());
+    ui_label_set(s_rc_sub, sub.c_str());
     lv_obj_t *l = s_rc_btn[0] ? lv_obj_get_child(s_rc_btn[0], 0) : nullptr;
     if (l) lv_label_set_text(l, v.mode == 4 ? "Einschalten" : "Ausschalten");
     rc_btn_style(s_rc_btn[0], v.mode != 4 && v.mode >= 0, C_AMBER);
@@ -1647,14 +1647,14 @@ static void rc_paint() {
   if (heat && v.ht_err) snprintf(b, sizeof(b), "E%d", v.ht_err);
   else if (heat && what == 1) snprintf(b, sizeof(b), "%d", cur);
   else snprintf(b, sizeof(b), "%d\xE2\x80\xAF°C", cur);
-  (lv_label_set_text)(s_rc_val, b);
+  ui_label_set(s_rc_val, b);
   const char *cap = heat ? (v.ht_err ? "Fehler – nur Ausschalten" : what == 1 ? "Stufe" : "Solltemperatur")
                          : v.fr_zones > 1 ? (s_rc_zone ? "Soll rechts (antippen: links)" : "Soll links (antippen: rechts)") : "Solltemperatur";
   lv_label_set_text(s_rc_cap, cap);
   std::string sub;
   if (heat && !isnan(v.aux)) sub = tr("innen ") + ui_num(v.aux, 0, "°C");
   if (!heat && v.fr_cur[s_rc_zone] > -128) sub = tr("jetzt ") + std::to_string(v.fr_cur[s_rc_zone]) + "\xE2\x80\xAF°C";
-  (lv_label_set_text)(s_rc_sub, sub.c_str());
+  ui_label_set(s_rc_sub, sub.c_str());
   int on = heat ? v.ht_on : v.fr_on;
   lv_obj_t *l = s_rc_btn[0] ? lv_obj_get_child(s_rc_btn[0], 0) : nullptr;
   if (l) lv_label_set_text(l, on == 1 ? "Ausschalten" : "Einschalten");
@@ -1745,7 +1745,7 @@ static void round_ctl_build(const std::string &name) {
   lv_obj_add_flag(pg, LV_OBJ_FLAG_GESTURE_BUBBLE);
   lv_obj_add_event_cb(pg, rc_bg_cb, LV_EVENT_CLICKED, nullptr);
   lv_obj_t *n = ui_label(pg, "", F_SMALL, C_TEXT2);
-  (lv_label_set_text)(n, name.c_str());   // Geraetename: nicht uebersetzen
+  ui_label_set(n, name.c_str());   // Geraetename: nicht uebersetzen
   lv_label_set_long_mode(n, LV_LABEL_LONG_DOT);
   lv_obj_set_width(n, UI_RS(220));
   lv_obj_set_style_text_align(n, LV_TEXT_ALIGN_CENTER, 0);
@@ -1851,8 +1851,8 @@ static void round_data_refresh() {
     return;
   }
   if (s_rd > 0 && s_rd_val) {
-    (lv_label_set_text)(s_rd_lab, rows[s_rd - 1].first.c_str());
-    (lv_label_set_text)(s_rd_val, rows[s_rd - 1].second.c_str());
+    ui_label_set(s_rd_lab, rows[s_rd - 1].first.c_str());
+    ui_label_set(s_rd_val, rows[s_rd - 1].second.c_str());
     rd_fit_value(s_rd_val);
   }
 }
@@ -2881,6 +2881,7 @@ void ui_loop() {
 #endif
   if (now - t_fast >= 100) {
     t_fast = now;
+    bool tiles_dirty = false;   // mehrere Quellen im selben Durchlauf: Kacheln nur einmal auffrischen
     if (layout_version() != s_seen_layout || z2m_devices_version() != s_seen_devs) {
       s_seen_layout = layout_version();
       s_seen_devs = z2m_devices_version();
@@ -2888,19 +2889,19 @@ void ui_loop() {
     }
     if (z2m_state_version() != s_seen_state) {
       s_seen_state = z2m_state_version();
-      tiles_update(false);
+      tiles_dirty = true;
       ui_detail_update();
     }
     if (truma_version() != s_seen_truma) {
       s_seen_truma = truma_version();
-      tiles_update(false);
+      tiles_dirty = true;
       ui_gas_update();
       ui_settings_tick_gas();
     }
     ui_heat_decoke_tick();
     if (ui_heat_version() != s_seen_heat) {
       s_seen_heat = ui_heat_version();
-      tiles_update(false);
+      tiles_dirty = true;
       ui_heat_update();
 #if WITH_HEATPAGE
       ui_heatpage_update();
@@ -2909,13 +2910,13 @@ void ui_loop() {
     }
     if (mopeka_version() != s_seen_mop) {
       s_seen_mop = mopeka_version();
-      tiles_update(false);
+      tiles_dirty = true;
       ui_gas_update();
       ui_settings_tick_mopeka();
     }
     if (victron_version() != s_seen_vic) {
       s_seen_vic = victron_version();
-      tiles_update(false);
+      tiles_dirty = true;
 #if WITH_GXOV
       ui_gxov_update();
 #endif
@@ -2927,13 +2928,14 @@ void ui_loop() {
       ui_settings_tick_hobby();
       ui_settings_tick_votronic();
       ui_settings_tick_hymer();                // Status, Kopplung und Werte von Hymer Connect
-      tiles_update(false);
+      tiles_dirty = true;
       ui_gas_update();
       ui_scale_update();
       ui_water_update();
       ui_vic_update();
       ui_settings_tick_sat();
     }
+    if (tiles_dirty) tiles_update(false);
     char msg[96];
     if (app_pop_toast(msg, sizeof(msg))) ui_toast(msg);
     ui_remote_tick();   // Zusatzdisplays: Kacheln senden, Befehle annehmen

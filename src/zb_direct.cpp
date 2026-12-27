@@ -327,7 +327,14 @@ void on_line(const char *line) {
 }
 
 void rx_task(void *) {
-  static char buf[ZB_LINK_MAX_LINE];
+  // Zeilenpuffer erst beim Start des Tasks anlegen (vorher statisch: 4 KB RAM belegt, auch wenn das Modul aus ist)
+  const size_t buf_sz = ZB_LINK_MAX_LINE;
+  char *buf = (char *)heap_caps_malloc_prefer(buf_sz, 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT, MALLOC_CAP_8BIT);
+  if (!buf) {
+    log_e("Zigbee direkt: kein Speicher fuer den Empfangspuffer");
+    vTaskDelete(nullptr);
+    return;
+  }
   size_t n = 0;
   uint8_t tmp[128];
   uint32_t last_info = 0;
@@ -346,7 +353,7 @@ void rx_task(void *) {
           n = 0;
           on_line(buf);
         }
-      } else if (n < sizeof(buf) - 1) {
+      } else if (n < buf_sz - 1) {
         buf[n++] = c;
       }
     }

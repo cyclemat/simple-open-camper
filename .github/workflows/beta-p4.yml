@@ -7,7 +7,7 @@ name: Beta-Testbau P4
 
 on:
   push:
-    branches: [beta]
+    branches: [beta, beta2]
 
 concurrency:
   group: beta-p4-${{ github.ref }}

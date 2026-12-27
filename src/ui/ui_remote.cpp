@@ -85,6 +85,9 @@ struct Avail {
   std::string k, n, p;
 };
 static std::vector<Avail> s_avail;
+// Die Liste liest nur die Weboberflaeche: einmal nach dem Start bauen, danach nur, wenn sie abgefragt wird.
+static volatile bool s_avail_req = false;
+static volatile uint32_t s_avail_gen = 0;
 static std::map<std::string, uint32_t> s_mq_sig;   // MQTT: zuletzt veroeffentlichter Stand je Kachel
 static uint32_t s_mq_time_ms = 0;
 static std::string topic_key(const std::string &k) {   // Kachel-Schluessel als Teil eines Topics
@@ -481,8 +484,9 @@ void ui_remote_tick() {
     }
     handle(m.payload.data(), m.payload.size(), "", false);
   }
-  if (!s_avail_ms || now - s_avail_ms >= 5000) {
-    s_avail_ms = now;
+  if (!s_avail_ms || s_avail_req) {
+    s_avail_req = false;
+    s_avail_ms = now ? now : 1;
     std::vector<Avail> av;
     Layout lay = layout_get();
     for (auto &pg : lay.pages)
@@ -493,6 +497,7 @@ void ui_remote_tick() {
       }
     Lock l;
     s_avail.swap(av);
+    s_avail_gen = s_avail_gen + 1;
   }
   if (now - s_send_ms >= 150) {   // je Runde hoechstens BURST Pakete: ~20 Kacheln pro Sekunde
     s_send_ms = now;
@@ -539,6 +544,11 @@ std::string ui_remote_json() {
 }
 
 std::string ui_remote_avail_json(const std::string &id) {
+  {   // frische Liste anfordern und kurz darauf warten (der UI-Task baut sie, hoechstens 1 s)
+    uint32_t g = s_avail_gen;
+    s_avail_req = true;
+    for (int i = 0; i < 40 && s_avail_gen == g; i++) vTaskDelay(pdMS_TO_TICKS(25));
+  }
   Lock l;
   load();
   JsonDocument d;

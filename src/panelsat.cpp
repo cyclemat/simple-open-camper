@@ -1427,6 +1427,43 @@ std::vector<SatPoint> panelsat_point_list() {
   return r;
 }
 
+// Einzelabfrage eines Punkts: Die Quellen liefern nur ganze Listen. Beim Auffrischen der Kacheln wird je Kachel
+// einmal gefragt – die Liste einer Quelle deshalb kurz merken (gleicher Versionsstand, hoechstens 500 ms alt),
+// statt sie fuer jeden Punkt neu aufzubauen. Nur mit PSRAM; ohne (CYD) wie bisher jedes Mal neu.
+namespace {
+struct PtCache {
+  std::vector<SatPoint> v;
+  uint32_t ver = 0, ms = 0;
+  bool ok = false;
+};
+PtCache s_pc[7];
+
+template <class F, class L>
+bool src_find(PtCache &c, uint32_t ver, F list, const std::string &key, const std::string &prefix, SatPoint &out, L local) {
+  auto pick = [&](const std::vector<SatPoint> &v) {
+    for (auto &p : v)
+      if (key.compare(prefix.size(), std::string::npos, p.id) == 0) {
+        out = local(p);
+        return true;
+      }
+    return false;
+  };
+  if (!s_mtx || !psramFound()) return pick(list());
+  uint32_t now = millis();
+  {
+    Lock l;
+    if (c.ok && c.ver == ver && now - c.ms < 500) return pick(c.v);
+  }
+  std::vector<SatPoint> v = list();   // ohne Sperre holen (die Quelle nimmt ihre eigene)
+  Lock l;
+  c.v = std::move(v);
+  c.ver = ver;
+  c.ms = now;
+  c.ok = true;
+  return pick(c.v);
+}
+}   // namespace
+
 bool panelsat_point_get(const std::string &key, SatPoint &out) {
   if (const PtExt *e = px_of(key)) {
     for (auto &p : e->points())
@@ -1444,63 +1481,18 @@ bool panelsat_point_get(const std::string &key, SatPoint &out) {
       }
     return false;
   }
-  if (rs_key(key)) {
-    for (auto &p : rs485_points())
-      if (rs_prefix() + p.id == key) {
-        out = rs_local(p);
-        return true;
-      }
-    return false;
-  }
-  if (ha_key(key)) {
-    for (auto &p : ha_link_points())
-      if (ha_prefix() + p.id == key) {
-        out = ha_local(p);
-        return true;
-      }
-    return false;
-  }
-  if (mq_key(key)) {
-    for (auto &p : mqd_points(MQD_DISCO))
-      if (mq_prefix() + p.id == key) {
-        out = mq_local(p);
-        return true;
-      }
-    return false;
-  }
-  if (mz_key(key)) {
-    for (auto &p : mqd_points(MQD_Z2M))
-      if (mz_prefix() + p.id == key) {
-        out = mz_local(p);
-        return true;
-      }
-    return false;
-  }
-  if (hb_key(key)) {
-    for (auto &p : hobby_points())
-      if (hb_prefix() + p.id == key) {
-        out = hb_local(p);
-        return true;
-      }
-    return false;
-  }
+  if (rs_key(key)) return src_find(s_pc[0], rs485_version(), [] { return rs485_points(); }, key, rs_prefix(), out, rs_local);
+  if (ha_key(key)) return src_find(s_pc[1], ha_link_version(), [] { return ha_link_points(); }, key, ha_prefix(), out, ha_local);
+  if (mq_key(key)) return src_find(s_pc[2], mqd_version(), [] { return mqd_points(MQD_DISCO); }, key, mq_prefix(), out, mq_local);
+  if (mz_key(key)) return src_find(s_pc[3], mqd_version(), [] { return mqd_points(MQD_Z2M); }, key, mz_prefix(), out, mz_local);
+  if (hb_key(key)) return src_find(s_pc[4], hobby_version(), [] { return hobby_points(); }, key, hb_prefix(), out, hb_local);
   if (gx_key(key)) {
     if (!gx_on()) return false;
-    for (auto &p : cerbo_points())
-      if (gx_prefix() + p.id == key) {
-        out = gx_local(p);
-        return true;
-      }
-    return false;
+    return src_find(s_pc[5], cerbo_version(), [] { return cerbo_points(); }, key, gx_prefix(), out, gx_local);
   }
   if (!hy_key(key)) return sat_point_get_raw(key, out);
   if (!hy_on()) return false;
-  for (auto &p : hymer_points())
-    if (hy_prefix() + p.id == key) {
-      out = hy_local(p);
-      return true;
-    }
-  return false;
+  return src_find(s_pc[6], hymer_version(), [] { return hymer_points(); }, key, hy_prefix(), out, hy_local);
 }
 
 bool panelsat_dim(const std::string &key, int pct, std::string *err) {
