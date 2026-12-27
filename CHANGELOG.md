@@ -9,6 +9,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - ⏱️ **Befehl `perf`** *(Beta)*: misst über die serielle Konsole 10 Sekunden lang (oder `perf 30`) das Tempo der
   Hauptschleife – Zeit für LVGL, Oberfläche und Rest, Durchläufe je Sekunde, neu gezeichnete Bildpunkte. Damit
   lassen sich zwei Firmwares vergleichen. Kostet ohne Messung nichts. Auch als Knopf auf der Diagnose-Seite.
+- 🩺 **Victron-Display (CYD): Diagnose-Befehle über USB** *(Beta, ungetestet)*: `info`, `tasks`, `boot`, `log`,
+  `ble`, `wlan`, `webpw`, `neustart`, `hilfe` wie an Panels und Satelliten – damit lassen sich Speicher und
+  Stack-Reserven auch am Victron-Display ablesen (Victron-Beta #12).
 
 **Verbessert**
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben

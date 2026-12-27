@@ -154,7 +154,11 @@ jobs:
           H=h2-bt/.pio/build/h2-bt
           cp $H/firmware.bin dist/bt-modul/firmware-h2.bin
           python -m esptool --chip esp32h2 merge_bin -o dist/bt-modul/bt-modul-h2-komplett.bin --flash_mode dio --flash_size 4MB             0x0 $H/bootloader.bin 0x8000 $H/partitions.bin 0x10000 $H/firmware.bin
-          ls -l dist dist/bt-modul
+          # Victron-Display am CYD (kompiliert sonst nur der grosse Bau): App zum Testen am Geraet
+          pio run -d satellite -e esp32-cyd-victron
+          mkdir -p dist/cyd-victron
+          cp $B/esp32-cyd-victron/{firmware,bootloader,partitions}.bin dist/cyd-victron/
+          ls -l dist dist/bt-modul dist/cyd-victron
 
       - uses: actions/upload-artifact@v6
         with:

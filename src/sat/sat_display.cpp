@@ -2795,7 +2795,7 @@ static void lcd_testbild() {
   s_lcd.setCursor(30 + kw, 112);
   s_lcd.print("Bernstein");
 }
-bool sat_diag_cmd(const char *line) __attribute__((weak));   // sat_diag.cpp (nicht im Victron-Display)
+bool sat_diag_cmd(const char *line) __attribute__((weak));   // sat_diag.cpp (fehlt nur noch im Victron-Display am Waveshare)
 static void lcd_serial() {
   static char line[64];
   static uint8_t n = 0;

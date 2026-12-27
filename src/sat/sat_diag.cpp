@@ -11,20 +11,50 @@
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+// Victron-Display (SAT_VICTRON_ONLY): dieselbe Konsole, aber ohne Satelliten-Teil (kein Panel, keine Bus-Module)
+#ifndef SAT_VICTRON_ONLY
+#define SAT_VICTRON_ONLY 0
+#endif
+#if SAT_VICTRON_ONLY
+#include "../soc_version.h"
+#else
 #include "sat_config.h"
 #include "sat_send.h"
+#endif
 #include "../devsetup.h"
 #include "../dbglog.h"
-#include "../can.h"
-#include "../vehcan.h"
-#include "../swiftcan.h"
 #include "../hymer.h"
 #include "../truma.h"
 #include "../truma_inetbox.h"
 #include "../bms.h"
+#if !SAT_VICTRON_ONLY
+#include "../can.h"
+#include "../vehcan.h"
+#include "../swiftcan.h"
 #include "../bus_sniff.h"
 #include "../cibus.h"
 #include "../dometic_cibus.h"
+#else   // diese Module sind im Victron-Display nicht mitgebaut
+#undef WITH_CAN
+#define WITH_CAN 0
+#undef WITH_VEHCAN
+#define WITH_VEHCAN 0
+#undef WITH_SWIFTCAN
+#define WITH_SWIFTCAN 0
+#undef WITH_BUS_SNIFF
+#define WITH_BUS_SNIFF 0
+#undef WITH_CIBUS
+#define WITH_CIBUS 0
+#endif
+#ifndef WITH_HYMER
+#define WITH_HYMER 0
+#endif
+#ifndef WITH_TRUMA_INETBOX
+#define WITH_TRUMA_INETBOX 0
+#endif
+#ifndef WITH_BMS
+#define WITH_BMS 0
+#endif
 
 #ifndef SAT_DISPLAY
 #define SAT_DISPLAY 0
@@ -56,8 +86,12 @@ void ram_line(const char *name, uint32_t caps) {
 
 void print_info() {
   uint32_t up = millis() / 1000;
+#if SAT_VICTRON_ONLY
+  log_printf("\n===== Simple Open Camper Victron-Display %s - Status =====\n", SOC_VERSION);
+#else
   log_printf("\n===== Simple Open Camper Satellit %s - Status =====\n", SAT_FW_VERSION);
   log_printf("Name \"%s\", Kennung %s\n", g_sat.name.c_str(), g_sat.id.c_str());
+#endif
   log_printf("Laufzeit %luh %02lum %02lus, letzter Start: %s\n", (unsigned long)(up / 3600), (unsigned long)(up / 60 % 60),
              (unsigned long)(up % 60), reset_reason());
   {
@@ -73,13 +107,19 @@ void print_info() {
     log_printf("WLAN \"%s\" %d dBm, Kanal %d, IP %s\n", WiFi.SSID().c_str(), WiFi.RSSI(), WiFi.channel(),
                WiFi.localIP().toString().c_str());
   else
+#if SAT_VICTRON_ONLY
+    log_printf("WLAN: nicht verbunden\n");
+#else
     log_printf("WLAN: nicht verbunden%s\n", g_sat.wifi_ssid.length() ? "" : " (kein WLAN eingerichtet)");
+#endif
   if (m & WIFI_AP) log_printf("Einrichtungs-WLAN an, IP %s\n", WiFi.softAPIP().toString().c_str());
+#if !SAT_VICTRON_ONLY
   uint32_t hb = sat_send_panel_hb_ms();
   log_printf("Panel: MQTT %s, UDP %s%s, RS485 %s, Schaltbefehle angenommen %lu, Bluetooth-Werbung %lu Geraete\n",
              sat_mqtt_connected() ? "verbunden" : sat_mqtt_status().c_str(), sat_send_udp_on() ? "an" : "aus",
              hb ? (" (Panel zuletzt vor " + std::to_string((millis() - hb) / 1000) + " s)").c_str() : "",
              sat_rs485_connected() ? "fragt ab" : "-", (unsigned long)sat_cmd_count(), (unsigned long)sat_adv_count());
+#endif
 #if WITH_CAN
   {
     CanStatus s = can_status();
