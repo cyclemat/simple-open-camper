@@ -583,7 +583,8 @@ static void handle(const std::string &topic, const char *payload, size_t len) {
   } else if (svc == "vebus") {
     chg |= upd(d.vebus, true);
     chg |= upd(d.vb_inst, inst);
-    d.seen[T_GRID] = chg |= upd(d.seen[T_CHARGER], true);
+    chg |= upd(d.seen[T_GRID], true);
+    chg |= upd(d.seen[T_CHARGER], true);
     if (path == "Ac/ActiveIn/P") chg |= upd(d.vb_in_p, v);
     else if (path == "Ac/ActiveIn/L1/P" && isnan(d.vb_in_p)) chg |= upd(d.vb_in_p, v);
     else if (path == "Ac/ActiveIn/L1/V") chg |= upd(d.vb_in_v, v);
