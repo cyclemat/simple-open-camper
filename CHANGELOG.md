@@ -5,6 +5,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.68 – in Arbeit
 
+**Neu**
+- ⏱️ **Befehl `perf`** *(Beta)*: misst über die serielle Konsole 10 Sekunden lang (oder `perf 30`) das Tempo der
+  Hauptschleife – Zeit für LVGL, Oberfläche und Rest, Durchläufe je Sekunde, neu gezeichnete Bildpunkte. Damit
+  lassen sich zwei Firmwares vergleichen. Kostet ohne Messung nichts. Auch als Knopf auf der Diagnose-Seite.
+
 **Verbessert**
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben
   (alle 5 Minuten 15 Sekunden) von allein – in Wiki und Geräteliste jetzt „von Nutzer getestet“ statt „Beta,
