@@ -245,7 +245,7 @@ void set_txt(lv_obj_t *l, const std::string &s) {
   if (!l) return;
   const char *c = lv_label_get_text(l);
   if (c && s == c) return;
-  (lv_label_set_text)(l, s.c_str());   // ohne tr(): Zahlen und Geraetenamen
+  ui_label_set(l, s.c_str());   // ohne tr(): Zahlen und Geraetenamen
 }
 
 std::string signed_num(float v, int dec, const char *unit) {

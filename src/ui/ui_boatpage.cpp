@@ -166,11 +166,11 @@ static void build_card(lv_obj_t *root, int k, int x, int y, int w, int h, const 
 
 static void set_card(int k, const std::string &n, const char *unit, const std::string &sub, lv_color_t col = C_TEXT) {
   Card &cd = s_b.c[k];
-  (lv_label_set_text)(cd.num, n.c_str());
+  ui_label_set(cd.num, n.c_str());
   lv_obj_set_style_text_color(cd.num, col, 0);
-  (lv_label_set_text)(cd.unit, unit);
+  ui_label_set(cd.unit, unit);
   lv_obj_align_to(cd.unit, cd.num, LV_ALIGN_OUT_RIGHT_BOTTOM, BP(6), -BP(8));
-  (lv_label_set_text)(cd.sub, sub.c_str());
+  ui_label_set(cd.sub, sub.c_str());
 }
 
 // ---- Ankerfenster ----
@@ -288,10 +288,10 @@ static void ov_update(const N2kNav &n) {
     }
     if (n.anc_quiet) info += std::string("\n") + tr("Alarmton aus – der Alarm besteht weiter.");
   }
-  (lv_label_set_text)(s_b.ov_state, st.c_str());
+  ui_label_set(s_b.ov_state, st.c_str());
   lv_obj_set_style_text_color(s_b.ov_state, sc, 0);
-  (lv_label_set_text)(s_b.ov_info, info.c_str());
-  if (s_b.ov_rad) (lv_label_set_text)(s_b.ov_rad, (std::string(tr("Radius")) + " " + std::to_string(n.anc_r) + " m").c_str());
+  ui_label_set(s_b.ov_info, info.c_str());
+  if (s_b.ov_rad) ui_label_set(s_b.ov_rad, (std::string(tr("Radius")) + " " + std::to_string(n.anc_r) + " m").c_str());
   if (s_b.ov_circ) lv_obj_set_style_border_color(s_b.ov_circ, n.anc_alarm ? C_RED : C_GREEN, 0);
   // Boot relativ zum Anker (Norden oben); ausserhalb der Anzeige am Rand
   if (n.anc && !isnan(n.anc_dist) && !isnan(n.anc_brg) && s_b.ov_boat) {
@@ -340,11 +340,11 @@ static void show() {
     lv_line_set_points(s_b.tw, s_b.twp, 2);
     lv_obj_clear_flag(s_b.tw, LV_OBJ_FLAG_HIDDEN);
   } else lv_obj_add_flag(s_b.tw, LV_OBJ_FLAG_HIDDEN);
-  (lv_label_set_text)(s_b.aws, isnan(n.aws) ? "–" : num(n.aws, 1).c_str());
+  ui_label_set(s_b.aws, isnan(n.aws) ? "–" : num(n.aws, 1).c_str());
   lv_obj_align(s_b.aws, LV_ALIGN_CENTER, 0, -BP(26));
-  (lv_label_set_text)(s_b.awa, isnan(n.awa) ? "" : side(n.awa).c_str());
+  ui_label_set(s_b.awa, isnan(n.awa) ? "" : side(n.awa).c_str());
   lv_obj_align(s_b.awa, LV_ALIGN_CENTER, 0, BP(42));
-  (lv_label_set_text)(s_b.rud, isnan(n.rudder) ? "" : (std::string(tr("Ruder")) + " " + side(n.rudder)).c_str());
+  ui_label_set(s_b.rud, isnan(n.rudder) ? "" : (std::string(tr("Ruder")) + " " + side(n.rudder)).c_str());
   lv_obj_align(s_b.rud, LV_ALIGN_BOTTOM_MID, 0, -BP(64));
   // Karten
   set_card(K_DEPTH, isnan(n.depth) ? "–" : num(n.depth, n.depth < 100 ? 1 : 0), "m", "");

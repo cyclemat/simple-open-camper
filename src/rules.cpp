@@ -165,6 +165,9 @@ void set_enabled_locked(int i, bool on);
 // Kacheln fuer die Auswahl im Editor: der Webserver-Task darf ui_tile_model nicht aufrufen -> hier zwischenspeichern
 std::vector<std::pair<std::string, std::string>> s_tiles;   // Schluessel, Name
 uint32_t s_tiles_ms = 0;
+// Nur die Weboberflaeche liest die Liste: nach dem Start einmal bauen, danach nur auf Abfrage (rules_json).
+volatile bool s_tiles_req = false;
+volatile uint32_t s_tiles_gen = 0;
 
 JsonArrayConst rules_c() { return s_doc["rules"].as<JsonArrayConst>(); }
 
@@ -600,12 +603,9 @@ void rules_loop() {
       s_st[i].resume_ms = 0;
       run_steps(i);
     }
-  // Start, Zeitgeber, Uhrzeit, Kacheln: hoechstens einmal pro Sekunde pruefen
-  static uint32_t tick = 0;
-  if (now - tick < 1000) return;
-  tick = now;
-  if (!s_tiles_ms || now - s_tiles_ms > 10000) {
-    s_tiles_ms = now;
+  if (!s_tiles_ms || (s_tiles_req && now - s_tiles_ms > 2000)) {
+    s_tiles_req = false;
+    s_tiles_ms = now ? now : 1;
     s_tiles.clear();
     for (auto &k : ui_tile_keys()) {
       TileModel m;
@@ -621,7 +621,12 @@ void rules_loop() {
     for (auto &v : mqtt_user_keys())   // eigene MQTT-Topics: ebenfalls ohne Kachel waehlbar
       if (std::find_if(s_tiles.begin(), s_tiles.end(), [&](const std::pair<std::string, std::string> &x) { return x.first == v.first; }) == s_tiles.end())
         s_tiles.push_back(v);
+    s_tiles_gen = s_tiles_gen + 1;
   }
+  // Start, Zeitgeber, Uhrzeit, Kacheln: hoechstens einmal pro Sekunde pruefen
+  static uint32_t tick = 0;
+  if (now - tick < 1000) return;
+  tick = now;
   bool start_now = !s_started && now - s_boot_ms > 10000;   // nach dem Start: Kacheln und Werte sind dann da
   int mins = now_minutes();
   bool new_minute = mins >= 0 && mins != s_last_minute;
@@ -660,6 +665,11 @@ void rules_loop() {
 }
 
 void rules_json(JsonObject out) {
+  if (s_mx && (!s_tiles_ms || millis() - s_tiles_ms > 10000)) {   // Kachel-Liste aelter als 10 s: neu anfordern, kurz warten
+    uint32_t g = s_tiles_gen;
+    s_tiles_req = true;
+    for (int i = 0; i < 40 && s_tiles_gen == g; i++) vTaskDelay(pdMS_TO_TICKS(25));
+  }
   Lock l;
   out["enabled"] = true;
   out["rules"] = s_doc["rules"];

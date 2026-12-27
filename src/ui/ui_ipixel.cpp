@@ -89,7 +89,7 @@ void text_cb(lv_event_t *) {
   o.max_len = 200;
   o.on_ok = [](const std::string &t, bool) {
     s_text = t;
-    if (s_d && s_d->text_val) (lv_label_set_text)(s_d->text_val, s_text.c_str());
+    if (s_d && s_d->text_val) ui_label_set(s_d->text_val, s_text.c_str());
   };
   ui_input_open(o);
 }
@@ -153,7 +153,7 @@ void refresh(lv_timer_t *) {
     dlg_close();
     return;
   }
-  (lv_label_set_text)(s_d->title, d.name.c_str());
+  ui_label_set(s_d->title, d.name.c_str());
   std::string sub;
   if (d.w) sub = std::to_string(d.w) + " × " + std::to_string(d.h) + " Pixel";
   if (d.grp) {
@@ -164,7 +164,7 @@ void refresh(lv_timer_t *) {
     snprintf(b, sizeof(b), tr("Gruppe %u"), (unsigned)d.grp);
     sub += (sub.empty() ? "" : " · ") + std::string(b) + ": " + names + " – " + tr("startet gleichzeitig");
   }
-  (lv_label_set_text)(s_d->sub, sub.c_str());
+  ui_label_set(s_d->sub, sub.c_str());
   int pct = 0;
   std::string what, st;
   if (ipixel_busy(&pct, &what)) {
@@ -175,7 +175,7 @@ void refresh(lv_timer_t *) {
     st = d.status.empty() ? ipixel_last_result() : d.status + (d.last.empty() ? "" : " – " + d.last);
     if (st.empty()) st = tr("Die Anzeige wird nur zum Senden kurz verbunden. iPixel-App am Handy vorher schließen.");
   }
-  (lv_label_set_text)(s_d->status, st.c_str());
+  ui_label_set(s_d->status, st.c_str());
   lv_label_set_text(lv_obj_get_child(s_d->pwr, 1), d.on ? "Ausschalten" : "Einschalten");
   if (!lv_slider_is_dragged(s_d->bri_sl)) lv_slider_set_value(s_d->bri_sl, d.bri, LV_ANIM_OFF);
 }
@@ -232,7 +232,7 @@ void build(IpxDlg *d) {
   d->text_val = ui_row(card, "Text", "", text_cb, nullptr, true);
   lv_obj_set_width(d->text_val, wd - 48 - 140);
   lv_label_set_long_mode(d->text_val, LV_LABEL_LONG_DOT);
-  (lv_label_set_text)(d->text_val, s_text.c_str());
+  ui_label_set(d->text_val, s_text.c_str());
   lv_obj_t *chips = wrap_row(card, 12);
   for (int i = 0; i < N_COLS; i++) {
     lv_obj_t *c = lv_obj_create(chips);
@@ -288,7 +288,7 @@ void build(IpxDlg *d) {
       lv_obj_t *b = ui_button(fl, nullptr, nullptr, false, file_cb, (void *)(intptr_t)i);
       lv_obj_set_height(b, 48);
       lv_obj_t *l = ui_label(b, "", F_BODY, C_TEXT);
-      (lv_label_set_text)(l, d->files[i].c_str());
+      ui_label_set(l, d->files[i].c_str());
     }
   }
 

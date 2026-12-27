@@ -3,6 +3,22 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.69 – in Arbeit
+
+**Verbessert**
+- ⚡ **Schneller und sparsamer** *(Beta, am P4 7" und Waveshare 7B gelaufen, Tempo nicht verglichen)*: Die Kacheln werden
+  je Durchlauf nur noch einmal aufgefrischt (vorher bis zu sechsmal); Werte vom Cerbo GX lösen nur bei echter
+  Änderung ein Auffrischen aus; die Abfrage einzelner Punkte (Cerbo, MQTT, RS485, Hobby, Hymer, Home Assistant) baut
+  nicht mehr für jede Kachel die ganze Liste neu; Texte und Farben werden nur gesetzt, wenn sie sich ändern (gilt für
+  alle Seiten); Heizung, Gas, Victron und Detailfenster kopieren nicht mehr das ganze Layout für einen Namen; die
+  Auswahllisten für Zusatzdisplays und Regeln entstehen nur noch, wenn die Weboberfläche sie abfragt. Speicher: P4 ohne
+  Ausnahme-Tabellen in unseren Quellen (kleinere Firmware), kleinere Stacks für Webserver und Zigbee2MQTT am P4,
+  Zigbee-Empfangspuffer (4 KB) erst beim Start des Moduls.
+- 🧠 **S3-Panels: rund 21 KB mehr freier Arbeitsspeicher** *(Beta, nur am Waveshare 7B getestet)*: Der
+  Zeilenpuffer des Displays ist ab Werk 5 statt 10 Zeilen groß. Am 7B gemessen: internes RAM frei 58 → 79 KB, Bild
+  bleibt ruhig. An 4.3B, 7" (800×480) und CrowPanel S3 ungetestet – falls das Bild dort zittert: serieller Befehl
+  `lcd puffer 10`, `lcd speichern`, Neustart.
+
 ## 0.2.68 – 2026-12-27
 
 **Neu**

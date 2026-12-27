@@ -2094,7 +2094,7 @@ static void build_hobby() {
       char w[96];
       snprintf(w, sizeof(w), tr("Achtung: UART%d benutzt das Zigbee-Modul – bitte eine andere wählen."), (int)ZBD_UART);
       lv_obj_t *wl = ui_label(s_content, "", F_SMALL, C_RED);
-      (lv_label_set_text)(wl, w);
+      ui_label_set(wl, w);
     }
 #endif
   }
@@ -2345,7 +2345,7 @@ static void build_votronic() {
       char w[96];
       snprintf(w, sizeof(w), tr("Achtung: UART%d benutzt das Zigbee-Modul – bitte eine andere wählen."), (int)ZBD_UART);
       lv_obj_t *wl = ui_label(s_content, "", F_SMALL, C_RED);
-      (lv_label_set_text)(wl, w);
+      ui_label_set(wl, w);
     }
 #endif
 #if WITH_HOBBY
@@ -3300,7 +3300,7 @@ static void dbg_state_fill() {
   else if (!dbglog_current().empty()) t = std::string(tr("Schreibt auf die SD-Karte: ")) + "panel/logs/" + dbglog_current();
   else if (sd_ok()) t = tr("An – SD-Karte wird eingebunden …");
   else t = tr("An – keine SD-Karte, nur die letzten 64 KB im Arbeitsspeicher (im Editor unter Info ansehen).");
-  (lv_label_set_text)(s_dbg_state, t.c_str());
+  ui_label_set(s_dbg_state, t.c_str());
 }
 static void dbg_sw_cb(lv_event_t *e) {
   bool on = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
@@ -3316,7 +3316,7 @@ static void info_fill() {
     TsStatus t = ts_status();
     std::string v = !t.on ? std::string(tr("aus (einschalten im Editor unter Netzwerk)"))
                     : t.ip.empty() ? std::string(tr(t.state.c_str())) : t.ip + "  ·  " + t.name;
-    (lv_label_set_text)(s_ts_val, v.c_str());
+    ui_label_set(s_ts_val, v.c_str());
   }
 #endif
   if (!s_info[0]) return;
@@ -3327,13 +3327,13 @@ static void info_fill() {
                     : ci.fw + (ci.update ? std::string(tr(" – passend wäre ")) + ci.host : std::string(tr(" (passend)")));
     if (ci.state == 1) v += tr(" – Update läuft …");
     else if (ci.state == 3) v += " – " + ci.msg;
-    (lv_label_set_text)(s_c6_val, v.c_str());
+    ui_label_set(s_c6_val, v.c_str());
   }
 #endif
 #if WITH_BTMOD_HCI
   if (s_btm_val) {
     std::string fw = btmod_hci_fw();
-    (lv_label_set_text)(s_btm_val, !fw.empty() ? fw.c_str() : btmod_hci_alive() ? tr("wird abgefragt …") : tr("keine Antwort"));
+    ui_label_set(s_btm_val, !fw.empty() ? fw.c_str() : btmod_hci_alive() ? tr("wird abgefragt …") : tr("keine Antwort"));
   }
 #endif
   char b[96];
@@ -3604,7 +3604,7 @@ static void build_info() {
   lv_label_set_long_mode(h, LV_LABEL_LONG_WRAP);
   lv_obj_set_width(h, lv_pct(100));
   lv_obj_t *pp = ui_label(sup, "", F_TITLE, C_AMBER);
-  (lv_label_set_text)(pp, "paypal.me/cyclemat");
+  ui_label_set(pp, "paypal.me/cyclemat");
 }
 
 

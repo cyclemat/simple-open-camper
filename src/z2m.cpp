@@ -1008,7 +1008,7 @@ void z2m_begin() {
   load_cache();
 #endif
 #if BOARD_P4
-  xTaskCreatePinnedToCore(worker, "z2m", 6144, nullptr, 4, nullptr, 0);   // gemessen: max. ~2,2 KB benutzt
+  xTaskCreatePinnedToCore(worker, "z2m", 4608, nullptr, 4, nullptr, 0);   // gemessen: max. ~2,2 KB benutzt (bis 0.2.67: 6144)
 #else
   xTaskCreatePinnedToCore(worker, "z2m", 4096, nullptr, 4, nullptr, 0);   // S3: RAM knapp; gemessen max. ~2,2 KB
 #endif

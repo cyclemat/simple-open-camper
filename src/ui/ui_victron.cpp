@@ -1166,8 +1166,8 @@ void ui_vic_update() {
     ui_vic_open(key);
     return;
   }
-  Layout lay = layout_get();
-  (lv_label_set_text)(s_v->title, ui_vic_label(lay, v).c_str());
+  Layout lay = layout_names_for(v.key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
+  ui_label_set(s_v->title, ui_vic_label(lay, v).c_str());
   VicTileText tt = ui_vic_tile_text(v, false, false);
   lv_obj_set_style_bg_color(s_v->hdr_bg, v.has ? tt.accent : C_FIELD, 0);
   lv_obj_set_style_text_color(s_v->hdr_icon, v.has ? C_INK : C_TEXT2, 0);

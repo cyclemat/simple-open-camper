@@ -338,8 +338,8 @@ void ui_gas_update() {
     ui_gas_close();
     return;
   }
-  Layout lay = layout_get();
-  (lv_label_set_text)(s_g->title, ui_gas_label(lay, g).c_str());
+  Layout lay = layout_names_for(g.key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
+  ui_label_set(s_g->title, ui_gas_label(lay, g).c_str());
   char b[64];
   lv_color_t col = g.has ? ui_gas_color(g.percent) : C_TEXT3;
   lv_obj_set_style_bg_color(s_g->hdr_bg, g.has ? col : C_FIELD, 0);
@@ -701,12 +701,12 @@ void ui_scale_update() {
     sc_close();
     return;
   }
-  Layout lay = layout_get();
+  Layout lay = layout_names_for(s_sc->key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
   auto nm = lay.names.find(s_sc->key);
   std::string name = nm != lay.names.end() && !nm->second.empty() ? nm->second
                      : s.name.length()                            ? std::string(s.name.c_str())
                                                                   : std::string(tr("Gasflasche"));
-  (lv_label_set_text)(s_sc->title, name.c_str());
+  ui_label_set(s_sc->title, name.c_str());
   bool has = s.pct >= 0;
   lv_color_t col = has ? ui_gas_color(s.pct) : C_TEXT3;
   lv_obj_set_style_bg_color(s_sc->hdr_bg, has ? col : C_FIELD, 0);
@@ -1072,12 +1072,12 @@ void ui_water_update() {
     ui_water_open(key);
     return;
   }
-  Layout lay = layout_get();
+  Layout lay = layout_names_for(s_wt->key);   // nur dieser eine Name, keine Kopie des ganzen Layouts
   auto nm = lay.names.find(s_wt->key);
   std::string name = nm != lay.names.end() && !nm->second.empty() ? nm->second
                      : f.name.length()                            ? std::string(f.name.c_str())
                      : std::string(tr(s_wt->aq ? "AquaMeter" : s_wt->tank ? "Wassertank" : "Wasserzähler"));
-  (lv_label_set_text)(s_wt->title, name.c_str());
+  ui_label_set(s_wt->title, name.c_str());
   char b[64];
   if (s_wt->tank) {
     bool has = !isnan(f.liters);
