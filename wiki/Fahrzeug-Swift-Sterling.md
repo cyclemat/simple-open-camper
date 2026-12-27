@@ -104,7 +104,10 @@ EC480-Bedienteil selbst, sie kommt nicht über den Bus.
   So findet man heraus, was das Bedienteil beim Schalten wirklich sendet: Mitschnitt starten, am Bedienteil das
   Innenlicht ein- und ausschalten, Ausgabe kopieren und mitschicken. **`swift schalte 1`** (1 Innenlicht, 2 Vorzelt,
   3 Eingang, 4/5 Dimmer, am EC480 6 Batterie-Wahl, 7 Tankheizung, 8 Pumpe, 9 Versorgung) schaltet von der Konsole aus
-  und zeigt sofort, ob gesendet wurde.
+  und zeigt sofort, ob gesendet wurde. **`swift sendetest`** *(ab 0.2.68, Beta, ungetestet)* prüft den Sendeweg am
+  Tisch: Satellit bzw. Panel vom Fahrzeug-Bus abziehen, 120 Ω zwischen CANH und CANL klemmen, Befehl eingeben. „Bus
+  bleibt an“ = der Sendeweg ist in Ordnung, „Bus aus“ = das Sendesignal kommt nicht am CAN-Baustein an (TX-Pin,
+  Lötstelle, Versorgung). Läuft Verkehr am Bus, lehnt der Test ab – am Fahrzeug sendet er nie.
 - **Diagnose-Seite am Satelliten** (ab 0.2.66): Der Bus-Mitschnitt der
   [Diagnose-Seite](https://cyclemat.github.io/simple-open-camper/diagnose/) geht jetzt auch am Satelliten (Art **CAN**,
   Bitrate leer oder 125), ebenso alle anderen Diagnose-Befehle (siehe [Satelliten einrichten](Satelliten-Einrichten)). Ältere Satelliten kennen nur `swift` – dort meldet die Seite „Keine Antwort“.

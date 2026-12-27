@@ -20,6 +20,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   `release/ota/` in der Weboberfläche hochladen. Die Dateien heißen `victron-display-cyd.bin`, `…-en.bin`,
   `…-st7789.bin` und `…-st7789-en.bin`. Die eigene Victron-Firmware fürs Waveshare 7" gibt es nicht mehr als fertige
   Datei – dort die normale Panel-Firmware nehmen. Die Export-Werkzeuge fürs alte Repository sind entfernt.
+- 🧪 **Swift/Sterling: `swift sendetest`** *(Beta, ungetestet)*: prüft am Tisch, ob das Sendesignal den CAN-Baustein
+  erreicht (Satellit bzw. Panel vom Fahrzeug-Bus abgezogen, 120 Ω zwischen CANH und CANL). Meldet „Bus bleibt an“
+  (Sendeweg in Ordnung) oder „Bus aus“ (TX-Pin, Lötstelle, Versorgung). Läuft Verkehr am Bus, lehnt der Test ab – am
+  Fahrzeug sendet er nie.
 
 **Verbessert**
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben

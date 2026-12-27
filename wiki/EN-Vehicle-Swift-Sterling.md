@@ -104,7 +104,11 @@ temperature is measured by the EC480 control panel itself and does not come over
   This shows what the control panel really sends when switching: start the capture, switch the interior light on and
   off on the control panel, copy the output and send it in. **`swift schalte 1`** (1 interior light, 2 awning,
   3 entrance, 4/5 dimmers, on the EC480 6 battery selection, 7 tank heating, 8 pump, 9 power) switches from the console
-  and shows right away whether it was sent.
+  and shows right away whether it was sent. **`swift sendetest`** *(from 0.2.68, beta, untested)* checks the
+  transmit path on the bench: unplug the satellite or panel from the vehicle bus, put 120 Ω between CANH and CANL,
+  enter the command. "Bus bleibt an" (bus stays on) = the transmit path is fine, "Bus aus" (bus off) = the transmit
+  signal does not reach the CAN transceiver (TX pin, solder joint, supply). If there is traffic on the bus the test
+  refuses – it never transmits on the vehicle.
 - **Diagnostics page on a satellite** (from 0.2.66): the bus capture of the
   [diagnostics page](https://cyclemat.github.io/simple-open-camper/diagnose/) now also works on a satellite (type
   **CAN**, bit rate empty or 125), as do all other diagnostic commands (see [Satellite setup](EN-Satellite-Setup)). Older satellites only know `swift` – there the page reports “No response”.

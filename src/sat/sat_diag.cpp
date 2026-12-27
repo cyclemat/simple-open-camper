@@ -194,7 +194,7 @@ void print_help() {
              "nmea <rx> [baud] | stop\n");
 #endif
 #if WITH_SWIFTCAN
-  log_printf("Swift/Sterling: swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9>\n");
+  log_printf("Swift/Sterling: swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9> | swift sendetest\n");
 #endif
 }
 

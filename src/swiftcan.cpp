@@ -580,7 +580,7 @@ void swiftcan_loop() {
   if (s_snq && (int32_t)(millis() - s_sn_end) >= 0) sn_stop("fertig");
 }
 
-// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-9>"
+// Serieller Befehl: "swift" | "swift mit [alle] [Sekunden]" | "swift stop" | "swift schalte <1-9>" | "swift sendetest"
 void swiftcan_cmd(const char *a) {
   while (*a == ' ') a++;
   if (!*a) {
@@ -620,7 +620,50 @@ void swiftcan_cmd(const char *a) {
     SW_OUT("Schalter %d: %s\n", i, s_last_tx);
     return;
   }
-  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9>\n");
+  if (!strncmp(a, "sendetest", 9)) {
+    // Sendeweg am Tisch pruefen (Satellit vom Fahrzeug abgezogen, 120 Ohm zwischen CANH und CANL): eine Testnachricht
+    // ohne Zustandspruefung. Laeuft Verkehr am Bus, wird abgelehnt - am Fahrzeug-Bus sendet der Test nie.
+    // Ohne zweiten Teilnehmer fehlt nur die Bestaetigung (kein Bus-aus); geht der Bus aus, kommt das Sendesignal nicht
+    // am Baustein an (Bitfehler). Danach den Bus neu starten, damit die wartende Testnachricht verworfen wird.
+    CanStatus s0 = can_status();
+    if (!s0.running) {
+      SW_OUT("Sendetest: CAN laeuft nicht (%s)\n", s0.state.c_str());
+      return;
+    }
+    delay(1000);
+    CanStatus s1 = can_status();
+    if (s1.rx != s0.rx) {
+      SW_OUT("Sendetest abgelehnt: am Bus ist Verkehr (%lu Nachrichten in 1 s). Der Test ist nur fuer den Tisch - "
+             "Satellit vom Fahrzeug-Bus abziehen und 120 Ohm zwischen CANH und CANL klemmen.\n",
+             (unsigned long)(s1.rx - s0.rx));
+      return;
+    }
+    CanFrame f;
+    f.id = 0x7FF;
+    f.len = 8;
+    memcpy(f.data, "SOCTEST", 8);
+    if (!can_send(f)) {
+      SW_OUT("Sendetest: Nachricht nicht angenommen (CAN steht auf \"nur mithoeren\" oder die Warteschlange ist voll)\n");
+      return;
+    }
+    bool off = false;
+    for (int i = 0; i < 40; i++) {
+      delay(50);
+      if (can_status().state.find("Bus aus") != std::string::npos) off = true;
+    }
+    CanStatus s2 = can_status();
+    SW_OUT("Sendetest: Zustand \"%s\", Sendefehler +%lu, Busfehler +%lu\n", s2.state.c_str(),
+           (unsigned long)(s2.tx_failed - s1.tx_failed), (unsigned long)(s2.bus_errors - s1.bus_errors));
+    if (off)
+      SW_OUT("Ergebnis: Bus aus -> der Sendeweg ist gestoert (TX-Pin bzw. Leitung zum Baustein, Loetstelle, Versorgung "
+             "des Bausteins, RX/TX vertauscht).\n");
+    else
+      SW_OUT("Ergebnis: Bus bleibt an -> der Sendeweg funktioniert. Am Tisch fehlt nur die Bestaetigung eines zweiten "
+             "Teilnehmers, das ist kein Fehler.\n");
+    can_set_config(can_config());   // Bus neu starten: wartende Testnachricht verwerfen, bevor er wieder ans Fahrzeug kommt
+    return;
+  }
+  SW_OUT("swift | swift mit [alle] [Sekunden] | swift stop | swift schalte <1-9> | swift sendetest (nur am Tisch)\n");
 }
 
 #endif
