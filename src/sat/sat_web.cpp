@@ -320,6 +320,7 @@ static void h_state() {
   w["rssi"] = WiFi.isConnected() ? WiFi.RSSI() : 0;
   w["ap"] = (WiFi.getMode() & WIFI_AP) != 0;
   w["ap_ssid"] = WiFi.softAPSSID();
+  if (sat_ant_avail()) w["ant"] = g_sat.ant_ext;
   JsonObject m = d["mqtt"].to<JsonObject>();
   m["host"] = g_sat.mqtt_host;
   m["port"] = g_sat.mqtt_port;
@@ -613,6 +614,10 @@ static void h_config() {
   }
   JsonObject w = d["wifi"];
   if (!w.isNull()) {
+    if (sat_ant_avail() && w["ant"].is<bool>() && (bool)w["ant"] != g_sat.ant_ext) {
+      g_sat.ant_ext = w["ant"];
+      sat_ant_apply();   // wirkt sofort, gespeichert wird unten
+    }
     if (w["ssid"].is<const char *>() && String((const char *)w["ssid"]) != g_sat.wifi_ssid) {
       g_sat.wifi_ssid = (const char *)w["ssid"];
       wifi_changed = true;

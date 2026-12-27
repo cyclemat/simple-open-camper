@@ -72,6 +72,7 @@ button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.d{color:v
 <h2 style="margin-top:6px">WLAN</h2>
 <div class="row"><label class="f"><span>Netzname (SSID)</span><input id="cSsid" maxlength="32"></label>
 <label class="f"><span>Passwort</span><input id="cWpass" type="password" maxlength="64" placeholder="unverändert"></label></div>
+<label class="ck" id="cAntRow" style="display:none"><input type="checkbox" id="cAnt">Externe Antenne an der IPEX-Buchse (nur Waveshare ESP32-C5-Zero, GPIO 26) – aus = Antenne auf der Platine</label>
 <div id="netList"></div>
 <div class="row" style="flex:none"><button id="bScanW" style="flex:none">Netze suchen</button></div>
 <p class="hint">Ohne WLAN-Verbindung öffnet der Satellit nach 30 s das Einrichtungs-WLAN „SOC-Satellite-…“, die Einstellungsseite erscheint dann von selbst (sonst http://4.3.2.1/).</p>
@@ -232,7 +233,7 @@ const age=s=>s==null||s<0?'noch nichts':s<60?'gerade eben':s<3600?'vor '+Math.ro
 const sig=r=>r>-65?'stark':r>-80?'mittel':'schwach';
 const num=(v,d,u)=>v==null?'–':v.toFixed(d).replace('.',',')+' '+u;
 function fill(){
- $('#cName').value=S.name;$('#cId').value=S.id;$('#cSsid').value=S.wifi.ssid;
+ $('#cName').value=S.name;$('#cId').value=S.id;$('#cSsid').value=S.wifi.ssid;if('ant' in S.wifi){$('#cAntRow').style.display='';$('#cAnt').checked=S.wifi.ant}
  $('#mMqtt').checked=S.modes.mqtt;$('#mUdp').checked=S.modes.udp;
  if(S.rs485){$('#mRs').checked=!!S.modes.rs485;const u=$('#rsUart');u.innerHTML='';for(let i=1;i<S.rs485.uarts;i++)u.add(new Option('UART'+i,i));u.value=S.rs485.uart;
   $('#rsBaud').value=S.rs485.baud;$('#rsRx').value=S.rs485.rx;$('#rsTx').value=S.rs485.tx;$('#rsDe').value=S.rs485.de}
@@ -455,7 +456,7 @@ $('#bSave').onclick=()=>{
   modes:{mqtt:$('#mMqtt').checked,udp:$('#mUdp').checked,rs485:$('#mRs').checked},
   rs485:{uart:+$('#rsUart').value||1,baud:+$('#rsBaud').value||115200,rx:$('#rsRx').value===''?-1:+$('#rsRx').value,tx:$('#rsTx').value===''?-1:+$('#rsTx').value,de:$('#rsDe').value===''?-1:+$('#rsDe').value},udp_target:$('#uIp').value.trim(),ble_pw:$('#sBlePw').value.trim(),
   ble:{truma:$('#pTruma').checked,mopeka:$('#pMopeka').checked,victron:$('#pVictron').checked,...('hymer' in S.ble?{hymer:$('#pHymer').checked}:{}),...('bms' in S.ble?{bms:$('#pBms').checked}:{})}};
- if($('#cWpass').value)d.wifi.pass=$('#cWpass').value;if($('#qPass').value)d.mqtt.pass=$('#qPass').value;
+ if('ant' in S.wifi)d.wifi.ant=$('#cAnt').checked;if($('#cWpass').value)d.wifi.pass=$('#cWpass').value;if($('#qPass').value)d.mqtt.pass=$('#qPass').value;
  post('/api/config',d).then(r=>{toast(r.restart?'Gespeichert – der Satellit startet neu und verbindet sich mit dem WLAN.':'Gespeichert.');$('#cWpass').value='';$('#qPass').value='';loaded=false;setTimeout(load,r.restart?8000:500)}).catch(e=>toast(e.message,true));
 };
 $('#bScanW').onclick=async()=>{$('#bScanW').disabled=true;$('#bScanW').textContent='Suche …';try{const r=await fetch('/api/wifiscan');const j=await r.json();if(!r.ok)throw new Error(j.error||'Suche fehlgeschlagen');

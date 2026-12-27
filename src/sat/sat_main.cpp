@@ -172,6 +172,7 @@ void setup() {
   delay(100);
   sat_fw_boot_check();  // Absturz-Schutz: dreimal abgestuerzt -> Kabel-Updater (sat_send.cpp)
   sat_config_load();
+  sat_ant_apply();      // C5-Zero: Antenne waehlen, bevor das WLAN startet
   if (devsetup::boot_check().factory) {   // 5x schnell neu gestartet: WLAN-Daten loeschen
     g_sat.wifi_ssid = "";
     g_sat.wifi_pass = "";

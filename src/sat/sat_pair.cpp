@@ -14,7 +14,9 @@
 #include "../sat_pair_crypto.h"
 
 #ifndef SAT_PAIR_BTN
-#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6)
+#if defined(CONFIG_IDF_TARGET_ESP32C5)
+#define SAT_PAIR_BTN 28  // BOOT-Taste der C5-Boards
+#elif defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6)
 #define SAT_PAIR_BTN 9   // BOOT-Taste der C3-/C6-Boards
 #else
 #define SAT_PAIR_BTN 0   // BOOT-Taste (GPIO0 ist nur beim Einschalten besonders, danach ein normaler Eingang)

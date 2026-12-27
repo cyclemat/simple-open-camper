@@ -216,6 +216,30 @@ static const PinInfo PINS[] = {
     {22, true, false, true, nullptr},
     {23, true, false, true, nullptr},
 };
+#elif defined(CONFIG_IDF_TARGET_ESP32C5)
+// ESP32-C5 (Waveshare ESP32-C5-Zero, ESP32-C5-MINI-KIT; Modul ESP32-C5-MINI-1). Analog an GPIO 1–6, 13/14 USB,
+// 16–22 Flash. Am Zero liegen 23–25 nur auf Loetflaechen, am MINI-KIT fehlen 13/14 an der Leiste.
+static const char *CHIP_NAME = "ESP32-C5";
+static const PinInfo PINS[] = {
+    {0, true, false, true, nullptr},
+    {1, true, true, true, nullptr},
+    {2, true, true, true, "Startpin"},
+    {3, true, true, true, "Startpin"},
+    {4, true, true, true, nullptr},
+    {5, true, true, true, nullptr},
+    {6, true, true, true, "beim MINI-KIT die Akkuspannung (Teiler 1:3)"},
+    {7, true, false, true, "Startpin"},
+    {8, true, false, true, nullptr},
+    {9, true, false, true, nullptr},
+    {10, true, false, true, nullptr},
+    {11, true, false, true, "UART0 TX (Log läuft über USB, daher frei)"},
+    {12, true, false, true, "UART0 RX (Log läuft über USB, daher frei)"},
+    {15, true, false, true, "nur MINI-KIT"},
+    {23, true, false, true, "Zero: Lötfläche"},
+    {24, true, false, true, "Zero: Lötfläche"},
+    {25, true, false, true, "Startpin; Zero: Lötfläche"},
+    {26, true, false, true, "Startpin; beim C5-Zero der Antennen-Umschalter – dort nicht belegen"},
+};
 #elif SAT_BOARD_CYD
 // ESP32-2432S028R: Display (2, 12–15, 21), Touch (25, 32, 33, 36, 39), SD (5, 18, 19, 23), RGB-LED (4, 16, 17),
 // Lichtsensor (34) und Lautsprecher (26) sind fest belegt.

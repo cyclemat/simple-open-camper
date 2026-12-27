@@ -42,6 +42,7 @@ void sat_config_load() {
   g_sat.mqtt_pass = p.getString("mpass", "");
   g_sat.base = p.getString("base", SAT_DEFAULT_BASE);
   g_sat.ha = p.getBool("ha", true);
+  g_sat.ant_ext = p.getBool("antext", false);
   g_sat.ha_prefix = p.getString("hapre", "homeassistant");
   // iNet X gibt es im Satelliten (noch) nicht; Hymer nur mit WITH_HYMER
   // ab Werk alles aus (Wunsch 2026-11-15): nur einschalten, was am Satelliten gebraucht wird
@@ -67,6 +68,22 @@ void sat_config_load() {
   s_ble = g_sat.ble;
 }
 
+// Antennen-Umschalter des Waveshare ESP32-C5-Zero: GPIO 26, Low = Platinen-Antenne, High = IPEX-Buchse. Nur wenn
+// "Externe Antenne" je eingeschaltet war, wird der Pin getrieben – sonst bleibt er frei (Boards ohne Umschalter).
+#if defined(CONFIG_IDF_TARGET_ESP32C5)
+static bool s_ant_driven = false;
+bool sat_ant_avail() { return true; }
+void sat_ant_apply() {
+  if (!g_sat.ant_ext && !s_ant_driven) return;
+  pinMode(26, OUTPUT);
+  digitalWrite(26, g_sat.ant_ext ? HIGH : LOW);
+  s_ant_driven = true;
+}
+#else
+bool sat_ant_avail() { return false; }
+void sat_ant_apply() {}
+#endif
+
 void sat_config_save() {
   Preferences p;
   p.begin("sat", false);
@@ -82,6 +99,7 @@ void sat_config_save() {
   p.putString("mpass", g_sat.mqtt_pass);
   p.putString("base", g_sat.base);
   p.putBool("ha", g_sat.ha);
+  p.putBool("antext", g_sat.ant_ext);
   p.putString("hapre", g_sat.ha_prefix);
 #if defined(SAT_BLE_SENS) && !SAT_BLE_SENS
   g_sat.ble = 0;

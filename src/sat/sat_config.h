@@ -33,12 +33,17 @@ struct SatConfig {
   // RS485 (ab Werk aus): Hardware-UART und GPIOs des Wandlers; DE nur fuer Wandler ohne automatische Umschaltung
   int8_t rs_uart = 1, rs_rx = -1, rs_tx = -1, rs_de = -1;
   uint32_t rs_baud = 115200;
+  // nur ESP32-C5 (Waveshare C5-Zero): externe Antenne an der IPEX-Buchse (GPIO 26 High). Ab Werk aus = GPIO 26
+  // bleibt unberuehrt (Platinen-Antenne; Boards ohne Umschalter)
+  bool ant_ext = false;
 };
 
 extern SatConfig g_sat;
 
 void sat_config_load();
 void sat_config_save();
+bool sat_ant_avail();         // Board-Familie mit Antennen-Umschalter (ESP32-C5)?
+void sat_ant_apply();         // Umschalter nach g_sat.ant_ext stellen
 String sat_default_id();      // "Satellite-<Bluetooth-MAC>" – so heisst der Satellit auch per Bluetooth
 String sat_ble_mac();         // "aa:bb:cc:dd:ee:ff"
 String sat_topic(const char *sub);   // "<base>/<id>/<sub>"

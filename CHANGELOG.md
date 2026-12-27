@@ -5,6 +5,12 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.69 – in Arbeit
 
+**Neu**
+- 📡 **Satellit für ESP32-C5** *(Beta, nur kompiliert, an keinem Board getestet)*: neue Satelliten-Variante für das
+  Waveshare ESP32-C5-Zero und das ESP32-C5-MINI-KIT (WLAN 6 auf 2,4 und 5 GHz). Umfang wie der C6-Satellit. Das
+  C5-Zero hat einen Antennen-Umschalter: in der Weboberfläche unter WLAN „Externe Antenne an der IPEX-Buchse“
+  (ab Werk aus = Antenne auf der Platine). Kopplungs-Taste ist BOOT (GPIO 28). Noch nicht im Online-Flasher.
+
 **Verbessert**
 - ⚡ **Schneller und sparsamer** *(Beta, am P4 7" und Waveshare 7B gelaufen, Tempo nicht verglichen)*: Die Kacheln werden
   je Durchlauf nur noch einmal aufgefrischt (vorher bis zu sechsmal); Werte vom Cerbo GX lösen nur bei echter
