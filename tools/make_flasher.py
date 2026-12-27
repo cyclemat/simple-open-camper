@@ -36,7 +36,7 @@ LANGS = {did: _langs(base) for did, base in (
     ('gj7', 'panel-guition-jc1060'), ('gj10', 'panel-guition-jc8012'), ('gj10r3', 'panel-guition-jc8012-r3'),
     ('ws4c', 'panel-waveshare-p4-4c'), ('ws4c1', 'panel-waveshare-p4-4c-r1'), ('ws7', 'panel-waveshare-7b'),
     ('ws43b', 'panel-waveshare-43b'), ('ws7800', 'panel-waveshare-7-800'), ('ec7s3', 'panel-crowpanel-s3-7'),
-    ('fn28', 'panel-freenove-28'))}
+    ('fn28', 'panel-freenove-28'), ('vdcyd', 'victron-display-cyd'), ('vdcydst', 'victron-display-cyd-st7789'))}
 # P4 seit 0.2.7 mit eigener Aufteilung: "Nur Firmware" schreibt Bootloader + Partitionstabelle mit (Einstellungen bleiben)
 P4_UPD_EXTRA = [('p4-bootloader.bin', 0x2000), ('p4-partitionen.bin', 0x8000)]
 P4_IDS = ('p4', 'p45', 'p49', 'p410', 'p4n2k', 'p4hoch')   # alle P4-Panels: gleiche Speicheraufteilung
@@ -162,7 +162,17 @@ DEVICES = [
     ('satcydst', 'sat', 'CYD-Satellit 2,8" – ST7789-Display', 'Alternativ-Firmware für CYDs mit ST7789- statt ILI9341-Display – nur, wenn das Bild mit der normalen Firmware nicht stimmt (blass, falsche Farben, auf dem Kopf). Der CYD2USB mit USB-C braucht sie nicht, den erkennt die normale Firmware selbst (Beta)', 'ESP32', 'satellit-cyd-st7789.bin', 'esp32-cyd-st7789', False),
     ('rdcydst', 'sat', 'Zusatzdisplay CYD 2,8" – ST7789-Display', 'Alternativ-Firmware für CYDs mit ST7789-Display, zeigt Kacheln des Hauptpanels (Beta)', 'ESP32', 'zusatzdisplay-cyd-st7789.bin', 'esp32-cyd-remote-st7789', True),
     ('rdrund', 'sat', 'Zusatzdisplay rund 1,46"', 'CrowPanel 1,46" als Zusatzdisplay', 'ESP32-S3', 'zusatzdisplay-146.bin', 'crowpanel-146-remote', False),
-    # Victron-Display: nicht im Hauptprojekt (eigenes Beta-Repo mit eigenem Online-Flasher)
+    # Victron-Display (CYD, eigenstaendig): seit 0.2.68 hier statt im frueheren Beta-Repo. Aufteilung partitions_upd.csv
+    # wie bisher -> "Nur Firmware" braucht keine Tabelle; Updates gehen auch ueber die Weboberflaeche (Datei aus ota/)
+    ('vdcyd', 'sat', 'Victron-Display CYD 2,8" (Victron Edition)', 'ESP32-2432S028R („Cheap Yellow Display“) als eigenständiges '
+     'Display ohne Panel: Cerbo GX per WLAN, Victron-Geräte, Gas, Akkus und Power Stations per Bluetooth – als Kacheln, '
+     'eingerichtet im Browser (WLAN „SOC-Victron-…“, Passwort panelsat, Seite 4.3.2.1). Deutsch oder Englisch. Updates: '
+     'hier „Nur Firmware“ (Einstellungen bleiben) oder in der Weboberfläche des Displays die Datei aus release/ota/ '
+     'hochladen. Bis 0.2.60 im eigenen Projekt „Victron Beta“ – Geräte von dort einfach hier aktualisieren',
+     'ESP32', 'victron-display-cyd.bin', 'esp32-cyd-victron', True),
+    ('vdcydst', 'sat', 'Victron-Display CYD 2,8" – ST7789-Display', 'Alternativ-Firmware für CYDs mit ST7789- statt '
+     'ILI9341-Display – nur, wenn das Bild mit der normalen Firmware nicht stimmt (blass, falsche Farben, auf dem Kopf). Beta',
+     'ESP32', 'victron-display-cyd-st7789.bin', 'esp32-cyd-victron-st7789', True),
     ('h2', 'sat', 'Funkmodul ESP32-H2 (Zigbee + Bluetooth)', 'Steckmodul für den P4 bzw. das runde Panel (eigener USB-Anschluss). Eine Firmware für beides: ab Werk Zigbee direkt; am P4 lässt es sich stattdessen als Bluetooth-Funkteil des Panels nutzen (Editor → RS485 → „H2-Steckplatz“, Beta) – das Panel schaltet das Modul selbst um, kein neues Aufspielen nötig', 'ESP32-H2',
      'zigbee-modul-h2.bin', None, False),
     ('btc3', 'sat', 'Bluetooth-Modul ESP32-C3 Super Mini (Beta)', 'Wird zum Bluetooth-Funkteil eines Panels (P4 und S3): Suche und Verbindungen (Akkus, Truma, Hymer, Victron, Sensoren) laufen über eine normale RX/TX-Leitung direkt Pin an Pin, der eigene Funkteil des Panels bleibt aus – mehr Funkzeit und Speicher für das WLAN. Ab Werk RX 20 / TX 21, andere Pins per USB-Befehl „pins RX TX“. Im Editor → RS485 → „Externes Bluetooth-Modul“ die Panel-Pins eintragen und einschalten. Beta: am CrowPanel 7" P4 getestet, an S3-Panels noch nicht', 'ESP32-C3', 'bt-modul-c3.bin', 'esp32-c3-btmod', False),

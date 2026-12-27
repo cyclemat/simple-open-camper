@@ -12,6 +12,15 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 🩺 **Victron-Display (CYD): Diagnose-Befehle über USB** *(Beta, ungetestet)*: `info`, `tasks`, `boot`, `log`,
   `ble`, `wlan`, `webpw`, `neustart`, `hilfe` wie an Panels und Satelliten – damit lassen sich Speicher und
   Stack-Reserven auch am Victron-Display ablesen (Victron-Beta #12).
+- 📟 **Victron Edition (CYD) jetzt im Hauptprojekt** *(Beta)*: Das Victron-Display hatte bis 0.2.60 ein eigenes
+  Repository mit eigenem Flasher und eigenem Versionsstand. Ab jetzt läuft alles hier – ein Projekt, ein
+  Online-Flasher (Bereich „Satelliten und Zubehör“ → „Victron-Display CYD 2,8"“, Deutsch/Englisch, auch für
+  ST7789-Displays), eine Versionsnummer, Anleitung im Wiki (Seite „Victron Edition“). Am Display ändert sich nichts.
+  Geräte aus dem alten Projekt: im Online-Flasher „Nur Firmware“ (Einstellungen bleiben) oder die Datei aus
+  `release/ota/` in der Weboberfläche hochladen. Die Dateien heißen `victron-display-cyd.bin`, `…-en.bin`,
+  `…-st7789.bin` und `…-st7789-en.bin`. Die eigene Victron-Firmware fürs Waveshare 7" gibt es nicht mehr als fertige
+  Datei – dort die normale Panel-Firmware nehmen. Die Export-Werkzeuge fürs alte Repository sind entfernt.
+  Der Online-Flasher zeigt das Victron-Display erst mit dem Release 0.2.68.
 
 **Verbessert**
 - ⚖️ **Senso4s von Nutzer getestet**: Die Gasflaschen-Waage aktualisiert ihren Wert mit dem Suchen in Schüben

@@ -28,8 +28,8 @@ Im [Online-Flasher](https://cyclemat.github.io/simple-open-camper/flasher/): „
 ST7789 um 180° gedreht eingebaut) erkennt die normale Firmware selbst. Ist das Bild mit der normalen Firmware trotzdem
 falsch (blass, falsche Farben, auf dem Kopf), die **Alternativ-Firmware „ST7789-Display“** nehmen – im Online-Flasher
 „CYD-Satellit 2,8" – ST7789-Display“ bzw. „Zusatzdisplay CYD 2,8" – ST7789-Display“ (Umgebungen `esp32-cyd-st7789`,
-`esp32-cyd-remote-st7789`). Das Victron-Display gibt es dafür im
-[Victron-Beta-Flasher](https://cyclemat.github.io/simply-open-camper-victron-beta/) als „CYD ST7789“ (ab der nächsten Version).
+`esp32-cyd-remote-st7789`). Das Victron-Display gibt es dafür im selben
+Online-Flasher als „Victron-Display CYD 2,8" – ST7789-Display“ (ab 0.2.68).
 Danke an ulrichhorn76 für den Hinweis.
 
 **CYD-Satellit** (ab 0.2.27): ein großer Programmbereich ohne Updater – Updates nur per USB im

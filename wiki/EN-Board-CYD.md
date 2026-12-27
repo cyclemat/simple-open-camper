@@ -29,8 +29,8 @@ In the [online flasher](https://cyclemat.github.io/simple-open-camper/flasher/):
 the **CYD2USB** (USB-C, ST7789 mounted rotated by 180°) by itself. If the picture is still wrong with the normal
 firmware (pale, wrong colours, upside down), use the **alternative firmware "ST7789-Display"** – in the online
 flasher "CYD-Satellit 2,8" – ST7789-Display" or "Zusatzdisplay CYD 2,8" – ST7789-Display" (environments
-`esp32-cyd-st7789`, `esp32-cyd-remote-st7789`). The Victron display has it in the
-[Victron beta flasher](https://cyclemat.github.io/simply-open-camper-victron-beta/) as "CYD ST7789" (from the next version).
+`esp32-cyd-st7789`, `esp32-cyd-remote-st7789`). The Victron display has it in the same
+online flasher as "Victron-Display CYD 2,8" – ST7789-Display" (from 0.2.68).
 Thanks to ulrichhorn76 for the report.
 
 **CYD satellite** (from 0.2.27): one large program partition without updater – updates via USB only, in the

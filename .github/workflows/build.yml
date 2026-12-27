@@ -144,7 +144,7 @@ jobs:
             dir: h2-bt
             envs: h2-bt
             artifact: h2-bt
-          # Victron-Display: nur als Artifact (die Beta-Dateien entstehen aus dem bereinigten Export, siehe Notizen)
+          # Victron-Display (CYD): seit 0.2.68 Teil des Releases (release_local.py, Flasher) statt eigenes Beta-Repo
           - name: Victron-Display
             dir: satellite
             envs: esp32-cyd-victron esp32-cyd-victron-en esp32-cyd-victron-st7789 esp32-cyd-victron-en-st7789

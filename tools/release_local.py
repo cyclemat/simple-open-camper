@@ -112,7 +112,11 @@ ENVS = [
     ('freenove28-panel-es', 'crowpanel146-sock32', 'panel-freenove-28-es'),
     ('freenove28-panel-fr', 'crowpanel146-sock32', 'panel-freenove-28-fr'),
     ('crowpanel-146-remote', 'crowpanel146', 'zusatzdisplay-146'),
-    # Victron-Display (esp32-cyd-victron/-en) bewusst nicht: liegt nur im Beta-Repo
+    # Victron-Display (CYD, eigenstaendig): seit 0.2.68 hier im Hauptprojekt statt im frueheren Beta-Repo
+    ('esp32-cyd-victron', 'satellite', 'victron-display-cyd'),
+    ('esp32-cyd-victron-en', 'satellite', 'victron-display-cyd-en'),
+    ('esp32-cyd-victron-st7789', 'satellite', 'victron-display-cyd-st7789'),
+    ('esp32-cyd-victron-en-st7789', 'satellite', 'victron-display-cyd-st7789-en'),
     ('esp32', 'satellite', 'satellit-esp32'),
     ('esp32-c3', 'satellite', 'satellit-esp32-c3'),
     ('esp32-c3-oled', 'satellite', 'satellit-esp32-c3-oled'),
@@ -135,7 +139,8 @@ ENVS = [
 H2BT_APP = os.path.join(ROOT, 'h2-bt', '.pio', 'build', 'h2-bt', 'firmware.bin')
 OBSOLETE = ('bt-modul-h2.bin', 'ota/bt-modul-h2.bin',   # bis 0.2.34 eigene Bluetooth-Firmware fuer den H2
             'ota/ws43b-en-partitionen.bin')   # 4.3B Englisch nimmt seit 0.2.35 s3-partitionen.bin
-WITH_UPDATER = {'esp32-cyd-remote', 'esp32-cyd-remote-st7789', 'esp32-relay16'}   # Relais-Platine: kein USB -> Updates per WLAN (Updater)
+WITH_UPDATER = {'esp32-cyd-remote', 'esp32-cyd-remote-st7789', 'esp32-relay16',   # Relais-Platine: kein USB -> Updates per WLAN (Updater)
+                'esp32-cyd-victron', 'esp32-cyd-victron-en', 'esp32-cyd-victron-st7789', 'esp32-cyd-victron-en-st7789'}
 # Seit 0.2.26: C3/C6-Satelliten und SmartShunt mit partitions_upd.csv – Komplettdatei mit dem Updater ihres Chips
 # Umgebung -> (Chip fuer esptool, Updater-Umgebung im Ordner satellite, Adresse des Updaters)
 # C6 mit eigener Aufteilung partitions_upd_c6.csv (Updater 1088 KB bei 0x2E0000)
