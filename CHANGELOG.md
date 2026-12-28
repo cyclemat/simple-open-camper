@@ -3,6 +3,11 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.70 – in Arbeit
+
+**Behoben**
+- 📖 **Wiki „Fahrzeug Swift/Sterling“ – Aderfarben am Sargent-Stecker berichtigt:** Dort stand „Minus / Masse = Weiß“. Laut Sargent-Händlerunterlage (EC500 mit EC480/EC300) ist der Stecker 6-polig: 1 Plus (Rot), 2 Plus (**Weiß**), 3 Data H (Grün), 4 Data L (Gelb), 5 Minus (Blau), 6 Minus (Schwarz). Wer nach der alten Tabelle angeschlossen hat, bitte nachmessen. *(Von uns an keinem Fahrzeug nachgemessen.)*
+
 ## 0.2.69 – 2026-12-28
 
 **Neu**

@@ -35,21 +35,26 @@ page scrolls vertically.
 
 ### Wire colours at the Sargent unit
 
-Usual colours of the data loom on Sargent units (EC series) – *community information, not measured by us on a
-vehicle*:
+Pinout of the 6-way “Control panel” connector on the power supply unit according to the Sargent dealer guide (EC500
+with EC480/EC300 control panel) – *not measured by us on a vehicle, other series may differ*:
 
-| Wire | Colour | To the panel / transceiver |
-|---|---|---|
-| Data H (CAN High) | Green (G) | CAN-H |
-| Data L (CAN Low) | Yellow (Y) | CAN-L |
-| Positive (+12 V) | Red (R) | not to the transceiver (3.3 V!) – only as supply through a fuse and a converter |
-| Negative / ground | White (W) | GND |
+| Pin | Wire | Colour | To the panel / transceiver |
+|---|---|---|---|
+| 1 | Positive (+12 V) | Red (R) | not to the transceiver (3.3 V!) – only as supply through a fuse and a converter |
+| 2 | Positive (+12 V) | **White (W)** | same as pin 1 – **white is positive here, not ground!** |
+| 3 | Data H (CAN High) | Green (G) | CAN-H |
+| 4 | Data L (CAN Low) | Yellow (Y) | CAN-L |
+| 5 | Negative / ground | Blue (U) | GND |
+| 6 | Negative / ground | Black (B) | GND |
+
+> **Corrected on 2026-12-28:** This table used to say “negative / ground = white”. That was wrong – according to
+> the Sargent guide white carries +12 V. If you wired by the old table, please measure.
 
 **Check before you tap in.** Converters (e.g. Auto-Trail, Swift) sometimes use their own intermediate looms or
 RJ45/Molex adapters, so colours may differ:
 
 - **Twisted pair:** green and yellow are usually twisted together inside the data loom.
-- **Idle voltage** with the system powered on, measured against ground (white / chassis negative):
+- **Idle voltage** with the system powered on, measured against ground (blue/black / chassis negative):
   CAN High (green) about **2.5 – 3.5 V**, CAN Low (yellow) about **1.5 – 2.5 V**.
 - If one of the two wires shows 12 V or 0 V, it is not the data line – do not connect it.
 
