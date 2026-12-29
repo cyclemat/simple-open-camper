@@ -29,6 +29,10 @@ Bekannte Typen: JBD, JK, Daly/Bulltron, LiTime, ANT, Berger, BT-Battery (PowerBo
 Antwortet keiner, sucht die App in den empfangenen Daten nach Feldern, die wie Zellspannungen oder eine
 Gesamtspannung aussehen, und schreibt sie als Vermutung in den Bericht.
 
+**Breite Suche (ab 0.2.1):** antwortet kein bekannter Typ, bietet die App an, die Leseanfragen aller Protokolle an
+jeden Schreib-Eintrag des Geräts zu schicken (rund 30 Anfragen, etwa zwei Minuten) und jede Antwort festzuhalten.
+In Dienste für Firmware-Updates schreibt sie nie. Welche Anfragen das sind, zeigt `test/ListRequests.java`.
+
 **Feld „Geräte-Code“:** nur nötig bei CTEK Battery Sense, Büttner und JBD-Akkus mit Passwort.
 
 **Protokolle nachpflegen:** jedes Protokoll ist eine Klasse in `src/de/simpleopencamper/btcheck/proto/` (reines
@@ -65,6 +69,10 @@ values. These only query data; nothing is switched or changed.
 Known types: JBD, JK, Daly/Bulltron, LiTime, ANT, Berger, BT-Battery (PowerBoozt, Wattstunde Nova), Super-B, Power Quarry, Renogy (battery, Pro, Smart Shunt), Eco-Worthy, Vatrer, Enerdrive/TBS, Offgridtec/Topband/Wattstunde, SmartBat, WattCycle, ECTIVE, intAct, CTEK, Büttner and Liontron.
 If none answers, the app looks for fields in the received data that look like cell voltages or a pack voltage and
 adds them to the report as guesses.
+
+**Wide search (from 0.2.1):** if no known type answers, the app offers to send the read requests of all protocols
+to every writable characteristic of the device (about 30 requests, roughly two minutes) and records every answer.
+It never writes to firmware-update services. `test/ListRequests.java` lists the requests.
 
 **Field "Device code":** only needed for CTEK Battery Sense, Büttner and JBD batteries with a password.
 

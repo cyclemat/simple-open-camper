@@ -109,6 +109,7 @@ public class MainActivity extends Activity {
     final List<String> tried = new ArrayList<>();
     final List<byte[]> frames = new ArrayList<>();
     Proto curProto, liveProto;
+    String wideInfo;
     BatData advData;
     String pumpKey;
     int detectIdx;
@@ -568,6 +569,7 @@ public class MainActivity extends Activity {
         shownStamp = -1;
         writeCount = 0;
         advData = null;
+        wideInfo = null;
         try {
             advData = Liontron.fromAdv(d.name == null ? "" : d.name,
                     d.rec == null ? new byte[0] : d.rec);
@@ -1008,7 +1010,7 @@ public class MainActivity extends Activity {
         if (detectIdx >= cands.size()) {
             curProto = null;
             curProbe = null;
-            advance();
+            askWide();
             return;
         }
         curProto = cands.get(detectIdx);
@@ -1023,6 +1025,139 @@ public class MainActivity extends Activity {
             log("   " + e);
         }
         h.postDelayed(detectTick, 150);
+    }
+
+    // ---- Breite Suche: die Leseanfragen ALLER Protokolle an jeden Schreib-Eintrag (fuer unbekannte Geraete)
+
+    /** Dienste, in die nie geschrieben wird (Firmware-Update). */
+    static final String[] NO_WRITE = {"00010203-0405-0607-0809-0a0b0c0d1911", "FE59", "FEF5",
+            "8e400001-f315-4f60-9fb8-838830daea50", "f000ffc0-0451-4000-b000-000000000000",
+            "1d14d6ee-fd63-4fa1-bfa4-8f47b42119f0"};
+
+    List<BluetoothGattCharacteristic> wideTargets() {
+        List<BluetoothGattCharacteristic> out = new ArrayList<>();
+        for (BluetoothGattService sv : svcs) {
+            String u = su(sv.getUuid());
+            boolean ok = (u.length() == 4 && (u.startsWith("FF") || u.startsWith("FE")))
+                    || u.startsWith("6e400001");
+            for (String n : NO_WRITE) if (n.equalsIgnoreCase(u)) ok = false;
+            if (!ok) continue;
+            for (BluetoothGattCharacteristic c : sv.getCharacteristics())
+                if ((c.getProperties() & (BluetoothGattCharacteristic.PROPERTY_WRITE
+                        | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)) != 0) out.add(c);
+        }
+        return out;
+    }
+
+    /** Die ersten Anfragen jedes Protokolls einsammeln (gegen eine Attrappe, die nur mitschreibt). */
+    Map<String, byte[]> wideFrames() {
+        final Map<String, byte[]> out = new LinkedHashMap<>();
+        final Map<String, String> seen = new HashMap<>();
+        for (final Proto p : Protos.all()) {
+            if (p.passive()) continue;
+            Link cap = new Link() {
+                public String name() { return link.name(); }
+                public String mac() { return link.mac(); }
+                public byte[] adv() { return link.adv(); }
+                public int mfrId() { return link.mfrId(); }
+                public byte[] mfrData() { return link.mfrData(); }
+                public boolean hasService(String svc) { return true; }
+                public int props(String svc, String chr) { return 31; }
+                public void write(String svc, String chr, byte[] d) {
+                    String hx = hex(d);
+                    if (d.length == 0 || d.length > mtu - 3 || seen.containsKey(hx)) return;
+                    seen.put(hx, p.id());
+                    int n = 1;
+                    String k = p.id();
+                    while (out.containsKey(k)) k = p.id() + " #" + (++n);
+                    out.put(k, d.clone());
+                }
+                public void writeResp(String svc, String chr, byte[] d) { write(svc, chr, d); }
+                public void read(String svc, String chr) { }
+                public void log(String x) { }
+                public long now() { return SystemClock.elapsedRealtime(); }
+                public String userCode() { return link.userCode(); }
+            };
+            try {
+                p.start(cap);
+                p.poll(cap);
+                p.poll(cap);
+            } catch (Throwable e) {
+                // Protokoll kann ohne echtes Geraet nicht starten – auslassen
+            }
+        }
+        // dazu ein paar verbreitete Anfragen, die kein Panel-Protokoll so schickt
+        String[][] more = {{"Daly alt (40)", "A540900800000000000000007D"}, {"Daly alt (80)", "A58090080000000000000000BD"},
+                {"Modbus Adresse 1", "0103000000104406"}};
+        for (String[] m : more) if (!seen.containsKey(hex(hexBytes(m[1])))) out.put(m[0], hexBytes(m[1]));
+        return out;
+    }
+
+    void askWide() {
+        final List<BluetoothGattCharacteristic> targets = wideTargets();
+        if (!active || targets.isEmpty()) {
+            advance();
+            return;
+        }
+        final Map<String, byte[]> fr = wideFrames();
+        int secs = (int) (fr.size() * targets.size() * 1.3);
+        setStatus(t("Kein bekannter Akku erkannt.", "No known battery detected."));
+        new AlertDialog.Builder(this)
+                .setTitle(t("Breite Suche starten?", "Start wide search?"))
+                .setMessage(t("Kein bekanntes Protokoll hat geantwortet. Die App kann jetzt die Leseanfragen aller "
+                                + "Protokolle (" + fr.size() + ") an jeden Schreib-Eintrag (" + targets.size()
+                                + ") schicken und jede Antwort festhalten. Dauer etwa " + (secs / 60 + 1)
+                                + " Minuten. Reine Abfragen – bitte nur bei Akkus.",
+                        "No known protocol answered. The app can now send the read requests of all protocols ("
+                                + fr.size() + ") to every writable characteristic (" + targets.size()
+                                + ") and record every answer. Takes about " + (secs / 60 + 1)
+                                + " minutes. Read requests only – batteries only, please."))
+                .setCancelable(false)
+                .setPositiveButton(t("Starten", "Start"), (d, w) -> {
+                    if (!active) return;
+                    planWide(targets, fr);
+                    advance();
+                })
+                .setNegativeButton(t("Überspringen", "Skip"), (d, w) -> {
+                    if (active) advance();
+                })
+                .show();
+    }
+
+    void planWide(List<BluetoothGattCharacteristic> targets, Map<String, byte[]> fr) {
+        wideInfo = fr.size() + t(" Anfragen an ", " requests to ") + targets.size()
+                + t(" Einträge", " characteristics");
+        log(t("breite Suche: ", "wide search: ") + wideInfo);
+        final int total = fr.size() * targets.size();
+        final int[] n = {0};
+        for (final Map.Entry<String, byte[]> e : fr.entrySet())
+            for (final BluetoothGattCharacteristic c : targets) {
+                ops.add(() -> {
+                    curProbe = e.getKey() + " -> " + su(c.getUuid());
+                    setStatus(t("Breite Suche ", "Wide search ") + (++n[0]) + "/" + total + ": " + curProbe);
+                    log(">> " + curProbe + ": " + hex(e.getValue()));
+                    String k = "w:" + key(c);
+                    arm(k, 2500);
+                    try {
+                        boolean nr = (c.getProperties()
+                                & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0;
+                        c.setWriteType(nr ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                                : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+                        c.setValue(e.getValue());
+                        if (!gatt.writeCharacteristic(c)) {
+                            log("   " + t("schreiben abgelehnt", "write refused"));
+                            done(k);
+                        }
+                    } catch (SecurityException ex) {
+                        done(k);
+                    }
+                });
+                addWait(1100);
+            }
+        ops.add(() -> {
+            curProbe = null;
+            advance();
+        });
     }
 
     final Runnable detectTick = new Runnable() {
@@ -1433,6 +1568,9 @@ public class MainActivity extends Activity {
                 appendValues(s, liveProto.d);
             } else s.append(t("kein bekanntes Akku-Protokoll hat geantwortet",
                     "no known battery protocol answered")).append('\n');
+            if (wideInfo != null)
+                s.append(t("Breite Suche: ", "Wide search: ")).append(wideInfo)
+                        .append(hits.isEmpty() ? t(" – keine Antwort", " – no answer") : "").append('\n');
             if (!tried.isEmpty()) {
                 s.append(t("Ohne Antwort probiert:", "Tried without answer:")).append('\n');
                 for (String x : tried) s.append("  ").append(x).append('\n');
