@@ -20,6 +20,37 @@ Im selben Reiter der Weboberfläche (**RS485 / CAN**) steht der Abschnitt **CAN-
   über die Buchse **„UART“**, Updates auch über die Weboberfläche.
 - Wofür: [Akku am CAN-Bus](Akku-CAN-Bus) (Pylontech/SMA/Victron-Protokoll), [RV-C](Fahrzeug-RV-C) (Wohnmobil-CAN), [NMEA 2000](NMEA2000-Boote) (Boote, nur Boots-Edition).
 
+## CAN-Brücke: wer sendet was? *(Beta, ungetestet – nur P4, ab 0.2.70)*
+
+CAN-Nachrichten haben keinen Absender. Beim einfachen Mithören (`mitschnitt can`) sieht man deshalb nie, **welches
+Gerät** eine Nachricht geschickt hat. Die CAN-Brücke löst das: Das Panel sitzt mit **zwei CAN-Anschlüssen** zwischen
+zwei Geräten (z. B. Bedienpult und Netzteil/E-Block), reicht jede Nachricht zur anderen Seite durch und merkt sich, von
+welcher Seite sie kam.
+
+**Das braucht es:** ein P4-Panel (der Chip hat drei CAN-Bausteine), **zwei Transceiver-Module** (z. B. SN65HVD230), vier
+freie Pins. Die Leitung zwischen den beiden Geräten wird aufgetrennt: Seite A an den einen Transceiver, Seite B an den
+anderen. Jede Seite ist dann ein eigener kurzer Bus und braucht ihren **eigenen Abschluss** (120 Ω am Modul).
+
+> **Achtung:** Solange die Brücke nicht läuft (Panel aus, neu gestartet oder `canbruecke stop`), sind die beiden Seiten
+> **getrennt** – das Bedienpult erreicht sein Gerät dann nicht. Die Brücke startet nie von selbst und wird nicht
+> gespeichert. Nur an Bussen einsetzen, bei denen das unkritisch ist (Wohnraum-Bus, nicht Fahrzeug-Antrieb).
+
+**Befehle** (serielle Konsole bzw. Diagnose-Seite):
+
+| Befehl | Wirkung |
+|---|---|
+| `canbruecke start <TX A> <RX A> <TX B> <RX B> [kbit]` | Brücke starten (ohne Angabe 125 kbit/s) |
+| `canbruecke` | Liste: Kennung, von welcher Seite (A/B, P = vom Panel selbst), Anzahl, Abstand, letzter Inhalt |
+| `canbruecke log neu` / `alle` / `aus` | laufende Ausgabe: nur neue bzw. geänderte Inhalte / alles / nichts |
+| `canbruecke stop` | Brücke beenden (Seiten sind danach getrennt) |
+
+**Virtueller Bus:** Solange die Brücke läuft, hängen die Module am CAN-Bus (z. B. Swift/Sterling) an der Brücke statt am
+normalen CAN-Anschluss. Sie sehen die Nachrichten beider Seiten, und was sie senden, geht an beide Seiten – aber nur,
+wenn unter RS485 / CAN das Senden erlaubt ist („nur mithören“ aus). Der normale CAN-Anschluss ruht solange.
+
+Die Brücke ist in der P4-Firmware enthalten, kostet im Ruhezustand keinen Arbeitsspeicher und lässt sich beim
+Selbstbauen mit `-DWITH_CAN_BRIDGE=0` ausbauen.
+
 ## CAN FD selbst einbauen *(Beta, ungetestet – in keiner fertigen Firmware)*
 
 Der CAN-Anschluss des ESP32 (TWAI) kann nur **klassisches CAN 2.0**: höchstens 8 Byte je Nachricht und höchstens

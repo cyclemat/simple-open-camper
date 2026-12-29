@@ -70,3 +70,9 @@ void can_set_tap(void (*fn)(const CanFrame &));
 void can_force_listen(uint32_t bitrate);
 uint32_t can_forced();                         // 0 = nicht erzwungen
 uint32_t can_last_rx_ms();                     // Zeit der letzten Nachricht (millis), 0 = noch keine
+// Virtueller Bus fuer die CAN-Bruecke (can_bridge.cpp): solange er an ist, ruht der eigene Anschluss; Nachrichten
+// kommen ueber can_virtual_rx zu den Abonnenten, can_send geht an "send" (nur wenn Senden erlaubt ist, also nicht
+// "nur mithoeren"). can_virtual_end startet den eigenen Anschluss wieder wie eingestellt.
+void can_virtual_begin(bool (*send)(const CanFrame &), const char *state);
+void can_virtual_end();
+void can_virtual_rx(const CanFrame &f);

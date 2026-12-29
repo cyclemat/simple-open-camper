@@ -41,6 +41,7 @@
 #include "serport.h"
 #include "can.h"
 #include "canfd.h"
+#include "can_bridge.h"   // CAN-Bruecke mit zwei Anschluessen (nur P4), Befehl "canbruecke"
 #include "cibus.h"
 #include "dometic_cibus.h"
 #include "swiftcan.h"
@@ -1054,6 +1055,10 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "mitschnitt") || !strncmp(cmd, "mitschnitt ", 11) || !strcmp(cmd, "sniff") || !strncmp(cmd, "sniff ", 6)) {
     bus_sniff_cmd(cmd + (cmd[0] == 'm' ? 10 : 5));   // CAN/LIN/RS485/NMEA: nur Aenderungen (Diagnose-Seite)
 #endif
+#if WITH_CAN_BRIDGE
+  } else if (!strcmp(cmd, "canbruecke") || !strncmp(cmd, "canbruecke ", 11) || !strcmp(cmd, "canbridge") || !strncmp(cmd, "canbridge ", 10)) {
+    can_bridge_cmd(cmd + (cmd[3] == 'b' && cmd[4] == 'r' && cmd[5] == 'u' ? 10 : 9));   // zwei CAN-Anschluesse, zeigt die Richtung
+#endif
 #if WITH_ARS_SNIFF
   } else if (!strcmp(cmd, "ars") || !strncmp(cmd, "ars ", 4)) {   // ArSilicii-Mitschnitt am TTK-Bus (ars_sniff.h)
     ars_sniff_cmd(cmd + 3);
@@ -1098,6 +1103,9 @@ static void run(const char *cmd) {
 #endif
 #if WITH_BUS_SNIFF
     log_printf("Bus-Mitschnitt (Diagnose-Seite): mitschnitt can [kbit]%s | lin <rx> [baud] | rs485 <rx> [baud] [8e1] | nmea <rx> [baud] | stop\n", WITH_CANFD ? " | canfd" : "");
+#if WITH_CAN_BRIDGE
+    log_printf("CAN-Bruecke (zwei Anschluesse, zeigt wer was sendet): canbruecke start <TX A> <RX A> <TX B> <RX B> [kbit] | canbruecke | canbruecke log neu|alle|aus | canbruecke stop\n");
+#endif
 #endif
     if (WITH_BMS) log_printf("Renogy: renogy scan (Register des verbundenen Renogy-Geraets roh ins Log)\n");
 #if !(defined(BOARD_P4) && BOARD_P4) && !BOARD_CROWPANEL146 && !BOARD_FN28

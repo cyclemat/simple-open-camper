@@ -52,6 +52,7 @@ std::vector<Sub> s_subs;
 int s_next_handle = 1;
 void (*volatile s_tap)(const CanFrame &) = nullptr;   // Fahrzeug-CAN
 uint32_t s_force_br = 0;                     // Fahrzeug-CAN: nur mithoeren mit dieser Bitrate
+bool (*volatile s_virt)(const CanFrame &) = nullptr;   // CAN-Bruecke: virtueller Bus statt des eigenen Anschlusses
 volatile uint32_t s_last_rx = 0;
 std::vector<CanFrame> *s_recent = nullptr;   // nur wenn der Mitschnitt an ist
 size_t s_recent_pos = 0;
@@ -350,7 +351,7 @@ void stop_bus() {
 }
 
 void start_bus() {
-  if (s_running || !s_cfg.on) return;
+  if (s_running || !s_cfg.on || s_virt) return;   // CAN-Bruecke laeuft: der eigene Anschluss ruht
   if (s_cfg.tx < 0 || s_cfg.rx < 0 || s_cfg.tx == s_cfg.rx) {
     set_state("Pins fehlen (RX/TX eintragen)");
     return;
@@ -431,7 +432,7 @@ CanStatus can_status() {
   st.usb_shared = CAN_USB_SHARED;
   if (!s_mtx) return st;
   Lock l;
-  st.running = s_running;
+  st.running = s_running || s_virt;
   st.state = s_state;
   st.rx = s_rx;
   st.tx = s_tx;
@@ -442,6 +443,12 @@ CanStatus can_status() {
 }
 
 bool can_send(const CanFrame &f) {
+  if (auto v = s_virt) {   // CAN-Bruecke: an beide Seiten, nur wenn Senden erlaubt ist
+    if (eff_listen() || f.len > 8 || !v(f)) return false;
+    Lock l;
+    s_tx++;
+    return true;
+  }
   if (!s_running || eff_listen() || f.len > 8) return false;
   if (!drv_send(f)) return false;
   Lock l;
@@ -509,6 +516,25 @@ void can_force_listen(uint32_t bitrate) {
 uint32_t can_forced() { return s_force_br; }
 uint32_t can_last_rx_ms() { return s_last_rx; }
 
+void can_virtual_begin(bool (*send)(const CanFrame &), const char *state) {
+  if (!s_mtx) s_mtx = xSemaphoreCreateRecursiveMutex();
+  stop_bus();
+  s_last_rx = 0;
+  s_virt = send;
+  set_state(state);
+}
+
+void can_virtual_end() {
+  if (!s_virt) return;
+  s_virt = nullptr;
+  set_state("aus");
+  start_bus();
+}
+
+void can_virtual_rx(const CanFrame &f) {
+  if (s_virt) deliver(f);
+}
+
 #else   // ---------------------------------------------------------------- ausgebaut bzw. Board ohne CAN
 
 bool can_available() { return false; }
@@ -527,6 +553,9 @@ void can_monitor(bool) {}
 std::vector<CanFrame> can_recent() { return {}; }
 void can_set_tap(void (*)(const CanFrame &)) {}
 void can_force_listen(uint32_t) {}
+void can_virtual_begin(bool (*)(const CanFrame &), const char *) {}
+void can_virtual_end() {}
+void can_virtual_rx(const CanFrame &) {}
 uint32_t can_forced() { return 0; }
 uint32_t can_last_rx_ms() { return 0; }
 

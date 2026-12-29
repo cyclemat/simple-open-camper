@@ -20,6 +20,36 @@ The same tab of the web interface (**RS485 / CAN**) has the **CAN bus** section 
   the **"UART"** port, updates also via the web interface.
 - Used for: [battery on the CAN bus](EN-Battery-CAN-Bus) (Pylontech/SMA/Victron protocol), [RV-C](EN-Vehicle-RV-C) (RV CAN), [NMEA 2000](EN-NMEA2000-Boats) (boats, Boat Edition only).
 
+## CAN bridge: who sends what? *(beta, untested – P4 only, from 0.2.70)*
+
+CAN messages carry no sender. Plain listening (`mitschnitt can`) therefore never shows **which device** sent a
+message. The CAN bridge solves this: the panel sits between two devices (e.g. control panel and power supply unit) with
+**two CAN ports**, forwards every message to the other side and remembers which side it came from.
+
+**What you need:** a P4 panel (the chip has three CAN controllers), **two transceiver modules** (e.g. SN65HVD230), four
+free pins. Cut the cable between the two devices: side A to one transceiver, side B to the other. Each side is then a
+short bus of its own and needs its **own termination** (120 Ω on the module).
+
+> **Caution:** while the bridge is not running (panel off, restarted or `canbruecke stop`) the two sides are
+> **disconnected** – the control panel cannot reach its device. The bridge never starts on its own and is not stored.
+> Only use it on buses where this is uncritical (habitation bus, not the vehicle drive train).
+
+**Commands** (serial console or diagnostics page):
+
+| Command | Effect |
+|---|---|
+| `canbruecke start <TX A> <RX A> <TX B> <RX B> [kbit]` | start the bridge (125 kbit/s if omitted) |
+| `canbruecke` | list: identifier, which side (A/B, P = sent by the panel itself), count, interval, last content |
+| `canbruecke log neu` / `alle` / `aus` | live output: only new or changed content / everything / nothing |
+| `canbruecke stop` | stop the bridge (the sides are disconnected afterwards) |
+
+**Virtual bus:** while the bridge runs, the modules on the CAN bus (e.g. Swift/Sterling) are attached to the bridge
+instead of the normal CAN port. They see the messages of both sides, and what they send goes to both sides – but only
+if sending is allowed under RS485 / CAN ("listen only" off). The normal CAN port rests meanwhile.
+
+The bridge is part of the P4 firmware, uses no RAM while idle and can be removed in a self-built firmware with
+`-DWITH_CAN_BRIDGE=0`.
+
 ## Building CAN FD yourself *(beta, untested – not in any ready-made firmware)*
 
 The ESP32's CAN port (TWAI) only supports **classic CAN 2.0**: at most 8 bytes per message and at most 1 Mbit/s.
