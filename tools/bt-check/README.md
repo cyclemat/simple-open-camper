@@ -1,6 +1,6 @@
 # SOC BT-Check (Android)
 
-*(Beta – Suchen, Auslesen und Bericht an einem Handy getestet, die Leseanfragen noch nicht / scanning, reading and the report tested on one phone, the read requests not yet)*
+*(Beta – Suchen, Auslesen, Leseanfragen und Bericht an einem Handy mit einem Akku getestet / scanning, reading, read requests and the report tested on one phone with one battery)*
 
 ## Deutsch
 
