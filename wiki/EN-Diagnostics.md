@@ -74,6 +74,6 @@ report we can use to add the device. This replaces the nRF Connect screenshots.
   below it), no Bluetooth address and usually no raw advertising data.
 - **Android app “SOC BT-Check”** – sees everything (address, advertising data and unknown services too) and creates
   the same report: install [`tools/soc-bt-check.apk`](https://github.com/cyclemat/simple-open-camper/tree/beta/tools)
-  by hand. Source code: `tools/bt-check/`. *(Beta, not tested on any phone)*
+  by hand. Source code: `tools/bt-check/`. *(Beta, tested on one phone)*
 
 See also: [Troubleshooting and maintenance](EN-Troubleshooting) · [Tools](EN-Tools)

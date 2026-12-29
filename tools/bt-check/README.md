@@ -1,6 +1,6 @@
 # SOC BT-Check (Android)
 
-*(Beta – gebaut, aber noch an keinem Handy getestet / built, but not yet tested on a phone)*
+*(Beta – Suchen, Auslesen und Bericht an einem Handy getestet, die Leseanfragen noch nicht / scanning, reading and the report tested on one phone, the read requests not yet)*
 
 ## Deutsch
 

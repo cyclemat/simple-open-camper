@@ -75,6 +75,6 @@ mit **Chrome auf Android** und mit Chrome oder Edge am PC/Mac (nicht iPhone/iPad
   darunter eintragen), keine Bluetooth-Adresse und meist keine rohen Werbedaten.
 - **Android-App „SOC BT-Check“** – sieht alles (auch Adresse, Werbedaten und unbekannte Dienste) und erstellt
   denselben Bericht: [`tools/soc-bt-check.apk`](https://github.com/cyclemat/simple-open-camper/tree/beta/tools)
-  von Hand installieren. Quellcode: `tools/bt-check/`. *(Beta, an keinem Handy getestet)*
+  von Hand installieren. Quellcode: `tools/bt-check/`. *(Beta, an einem Handy getestet)*
 
 Siehe auch: [Fehlersuche und Wartung](Fehlersuche) · [Werkzeuge](Werkzeuge)
