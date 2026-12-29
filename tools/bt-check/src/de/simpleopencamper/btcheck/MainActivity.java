@@ -43,6 +43,12 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import de.simpleopencamper.btcheck.proto.BatData;
+import de.simpleopencamper.btcheck.proto.Link;
+import de.simpleopencamper.btcheck.proto.Liontron;
+import de.simpleopencamper.btcheck.proto.Proto;
+import de.simpleopencamper.btcheck.proto.Protos;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -58,7 +64,8 @@ import java.util.UUID;
 /**
  * SOC BT-Check: sucht Bluetooth-LE-Geraete, liest von einem ausgewaehlten Geraet Werbedaten, Dienste, lesbare Werte
  * und mitgeschickte Daten (Notify) aus und gibt alles als Textbericht zum Teilen weiter (WhatsApp, Mail, Discord …).
- * Auf Wunsch schickt die App zusaetzlich die bekannten Leseanfragen gaengiger Akku-Protokolle.
+ * Auf Wunsch probiert die App die Leseanfragen aller bekannten Akku-Protokolle (Paket proto) durch und zeigt bei
+ * einem Treffer die Werte laufend an.
  */
 public class MainActivity extends Activity {
     static final int C_BG = 0xFF0F1215, C_HEAD = 0xFF0B0D10, C_CARD = 0xFF181D22, C_LINE = 0xFF272E36,
@@ -67,31 +74,6 @@ public class MainActivity extends Activity {
     static final int LISTEN_MS = 15000, MAX_NOTIFY_LINES = 300;
     static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     static final String BASE_TAIL = "-0000-1000-8000-00805f9b34fb";
-
-    /** Bekannte reine Leseanfragen (aendern nichts am Geraet). */
-    static final String[] PROBE_NAME = {"LiTime", "JBD", "JK", "Daly"};
-    static final byte[][] PROBE_DATA = {
-            hexBytes("000004011355AA17"),
-            hexBytes("DDA50300FFFD77"),
-            jkFrame(0x96),
-            hexBytes("A58090080000000000000000" + "BD"),
-    };
-
-    /** JK-Rahmen: AA 55 90 EB, Befehl, 14 Nullen, Summe ueber die ersten 19 Byte (zusammen 20 Byte). */
-    static byte[] jkFrame(int cmd) {
-        byte[] f = new byte[20];
-        f[0] = (byte) 0xAA;
-        f[1] = 0x55;
-        f[2] = (byte) 0x90;
-        f[3] = (byte) 0xEB;
-        f[4] = (byte) cmd;
-        int sum = 0;
-        for (int i = 0; i < 19; i++) sum += f[i] & 0xFF;
-        f[19] = (byte) sum;
-        return f;
-    }
-    /** Nur in diese Dienste wird bei „Leseanfragen probieren“ geschrieben. */
-    static final String[] PROBE_SERVICES = {"FFE0", "FFF0", "FF00", "6e400001-b5a3-f393-e0a9-e50e24dcca9e"};
 
     static class Dev {
         BluetoothDevice dev;
@@ -118,12 +100,27 @@ public class MainActivity extends Activity {
     boolean scanning, active, probed;
     String pending, curProbe, report = "";
     long t0;
-    int notifyCount, mtu = 23;
+    int notifyCount, writeCount, mtu = 23;
 
-    LinearLayout pageList, pageReport;
+    // Erkennung und Live-Anzeige
+    static final int LISTEN_PROBE_MS = 5000, POLL_MS = 2000, MAX_WRITE_LINES = 120, MAX_FRAMES = 200;
+    final ArrayDeque<Runnable> wq = new ArrayDeque<>();
+    final List<Proto> cands = new ArrayList<>(), passives = new ArrayList<>();
+    final List<String> tried = new ArrayList<>();
+    final List<byte[]> frames = new ArrayList<>();
+    Proto curProto, liveProto;
+    BatData advData;
+    String pumpKey;
+    int detectIdx;
+    long detectEnd, shownStamp = -1;
+    boolean shownStale;
+    long nextPoll;
+
+    LinearLayout pageList, pageReport, pageBat, batBody;
     Button scanBtn, shareBtn, copyBtn, backBtn;
     Switch probeSw;
-    TextView hint, status, repView;
+    android.widget.EditText codeIn;
+    TextView hint, status, repView, batHead;
     ScrollView repScroll;
     ListView list;
     DevAdapter devAdapter;
@@ -174,7 +171,7 @@ public class MainActivity extends Activity {
         pageList.addView(scanBtn, new LinearLayout.LayoutParams(-1, -2));
 
         probeSw = new Switch(this);
-        probeSw.setText(t("Bekannte Leseanfragen probieren (nur bei Akkus)", "Try known read requests (batteries only)"));
+        probeSw.setText(t("Akku erkennen und Werte anzeigen", "Detect battery and show values"));
         probeSw.setTextColor(C_TXT);
         probeSw.setTextSize(15);
         probeSw.setPadding(dp(4), dp(14), dp(4), dp(2));
@@ -182,18 +179,32 @@ public class MainActivity extends Activity {
             if (!probeSw.isChecked()) return;
             new AlertDialog.Builder(this)
                     .setTitle(t("Leseanfragen senden?", "Send read requests?"))
-                    .setMessage(t("Die App schickt dann die Leseanfragen von LiTime, JBD, JK und Daly an das Gerät. "
-                                    + "Das sind reine Abfragen. Bitte nur bei Akkus einschalten, nicht bei Heizungen "
-                                    + "oder anderen Geräten.",
-                            "The app will then send the read requests of LiTime, JBD, JK and Daly to the device. "
-                                    + "These only query data. Please enable this for batteries only, not for heaters "
-                                    + "or other devices."))
+                    .setMessage(t("Die App probiert dann die Leseanfragen aller Akku-Typen durch, die das Panel kennt "
+                                    + "(JBD, JK, Daly, LiTime und weitere), und zeigt bei einem Treffer die Werte an. "
+                                    + "Das sind reine Abfragen, geschaltet oder verstellt wird nichts. Bitte nur bei "
+                                    + "Akkus einschalten, nicht bei Heizungen oder anderen Geräten.",
+                            "The app will then try the read requests of all battery types the panel knows (JBD, JK, "
+                                    + "Daly, LiTime and more) and shows the values on a match. These only query data, "
+                                    + "nothing is switched or changed. Please enable this for batteries only, not for "
+                                    + "heaters or other devices."))
                     .setPositiveButton(t("Einschalten", "Enable"), null)
                     .setNegativeButton(t("Abbrechen", "Cancel"), (d, w) -> probeSw.setChecked(false))
                     .setOnCancelListener(d -> probeSw.setChecked(false))
                     .show();
         });
         pageList.addView(probeSw);
+
+        codeIn = new android.widget.EditText(this);
+        codeIn.setHint(t("Geräte-Code (nur CTEK, Büttner, JBD mit Passwort)", "Device code (CTEK, Büttner, JBD with password only)"));
+        codeIn.setSingleLine(true);
+        codeIn.setTextSize(14);
+        codeIn.setTextColor(C_TXT);
+        codeIn.setHintTextColor(C_DIM);
+        codeIn.setBackground(box(C_INPUT, 0, 12));
+        codeIn.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
+        clp.setMargins(dp(4), dp(8), dp(4), 0);
+        pageList.addView(codeIn, clp);
 
         hint = text("", 13, C_DIM);
         hint.setPadding(dp(4), dp(6), dp(4), dp(10));
@@ -246,6 +257,34 @@ public class MainActivity extends Activity {
         row.addView(backBtn, lp);
         pageReport.addView(row);
         root.addView(pageReport, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        // Seite 3: erkannter Akku, Werte laufend
+        pageBat = new LinearLayout(this);
+        pageBat.setOrientation(LinearLayout.VERTICAL);
+        pageBat.setPadding(dp(12), dp(12), dp(12), dp(8));
+        pageBat.setVisibility(View.GONE);
+        batHead = text("", 14, C_DIM);
+        batHead.setPadding(dp(4), 0, dp(4), dp(8));
+        pageBat.addView(batHead);
+        batBody = new LinearLayout(this);
+        batBody.setOrientation(LinearLayout.VERTICAL);
+        ScrollView bs = new ScrollView(this);
+        bs.addView(batBody);
+        pageBat.addView(bs, new LinearLayout.LayoutParams(-1, 0, 1));
+        LinearLayout brow = new LinearLayout(this);
+        brow.setPadding(0, dp(10), 0, 0);
+        Button repBtn = pill(t("Bericht", "Report"), C_AMBER, C_DARK);
+        Button endBtn = pill(t("Zurück", "Back"), C_INPUT, C_TXT);
+        repBtn.setOnClickListener(v -> finishCheck());
+        endBtn.setOnClickListener(v -> leaveReport());
+        brow.addView(repBtn, lp);
+        brow.addView(endBtn, lp);
+        pageBat.addView(brow);
+        TextView bn = text(t("„Bericht“ trennt die Verbindung und zeigt den Textbericht zum Teilen.",
+                "\"Report\" disconnects and shows the text report for sharing."), 12, C_DIM);
+        bn.setPadding(dp(4), dp(6), dp(4), 0);
+        pageBat.addView(bn);
+        root.addView(pageBat, new LinearLayout.LayoutParams(-1, 0, 1));
 
         setContentView(root);
         updateScanUi();
@@ -333,6 +372,13 @@ public class MainActivity extends Activity {
     void showReport(boolean on) {
         pageReport.setVisibility(on ? View.VISIBLE : View.GONE);
         pageList.setVisibility(on ? View.GONE : View.VISIBLE);
+        pageBat.setVisibility(View.GONE);
+    }
+
+    void showBat() {
+        pageBat.setVisibility(View.VISIBLE);
+        pageReport.setVisibility(View.GONE);
+        pageList.setVisibility(View.GONE);
     }
 
     void leaveReport() {
@@ -346,7 +392,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (pageReport.getVisibility() == View.VISIBLE) leaveReport();
+        if (pageReport.getVisibility() == View.VISIBLE || pageBat.getVisibility() == View.VISIBLE) leaveReport();
         else super.onBackPressed();
     }
 
@@ -512,6 +558,22 @@ public class MainActivity extends Activity {
         hits.clear();
         ops.clear();
         svcs = new ArrayList<>();
+        wq.clear();
+        cands.clear();
+        passives.clear();
+        tried.clear();
+        frames.clear();
+        curProto = liveProto = null;
+        pumpKey = null;
+        shownStamp = -1;
+        writeCount = 0;
+        advData = null;
+        try {
+            advData = Liontron.fromAdv(d.name == null ? "" : d.name,
+                    d.rec == null ? new byte[0] : d.rec);
+        } catch (Throwable e) {
+            advData = null;
+        }
         notifyCount = 0;
         mtu = 23;
         curProbe = null;
@@ -667,8 +729,10 @@ public class MainActivity extends Activity {
         public void onCharacteristicWrite(BluetoothGatt g, final BluetoothGattCharacteristic c, final int st) {
             h.post(() -> {
                 if (!active) return;
-                if (st != BluetoothGatt.GATT_SUCCESS) log("   " + t("schreiben: Fehler ", "write: error ") + st);
+                if (st != BluetoothGatt.GATT_SUCCESS && writeCount <= MAX_WRITE_LINES)
+                    log("   " + t("schreiben: Fehler ", "write: error ") + st);
                 done("w:" + key(c));
+                pumpDone("w:" + key(c));
             });
         }
 
@@ -687,14 +751,18 @@ public class MainActivity extends Activity {
         h.post(() -> {
             if (!active) return;
             String k = key(c);
+            boolean mine = ("r:" + k).equals(pumpKey);   // von einem Protokoll angefordert
             if (st == BluetoothGatt.GATT_SUCCESS && v != null) {
-                reads.put(k, v);
-                log(t("gelesen ", "read ") + su(c.getUuid()) + " [" + v.length + "]: " + hex(v) + ascii(v));
+                if (!mine) reads.put(k, v);
+                if (!mine || writeCount <= MAX_WRITE_LINES)
+                    log(t("gelesen ", "read ") + su(c.getUuid()) + " [" + v.length + "]: " + hex(v) + ascii(v));
+                if (mine) feed(su(c.getUuid()), v);
             } else {
-                readErr.put(k, String.valueOf(st));
+                if (!mine) readErr.put(k, String.valueOf(st));
                 log(t("lesen ", "read ") + su(c.getUuid()) + ": " + t("Fehler ", "error ") + st);
             }
             done("r:" + k);
+            pumpDone("r:" + k);
         });
     }
 
@@ -711,7 +779,478 @@ public class MainActivity extends Activity {
             if (notifyCount <= MAX_NOTIFY_LINES) log("<< " + u + " [" + v.length + "]: " + hex(v));
             else if (notifyCount == MAX_NOTIFY_LINES + 1)
                 log(t("… weitere Meldungen werden nicht mehr aufgeführt", "… further notifications are not listed"));
+            if (!u.startsWith("2A") && frames.size() < MAX_FRAMES) frames.add(v);
+            feed(u, v);
         });
+    }
+
+    // ------------------------------------------------------------------ Erkennung und Live-Anzeige
+
+    /** Empfangenes an das gerade laufende Protokoll (und an die nur zuhoerenden) weitergeben. */
+    void feed(String chr, byte[] v) {
+        if (liveProto != null) {
+            safeData(liveProto, chr, v);
+            if (liveProto.d.stamp != shownStamp) renderBat();
+            return;
+        }
+        if (curProto != null) safeData(curProto, chr, v);
+        for (Proto p : passives) safeData(p, chr, v);
+    }
+
+    void safeData(Proto p, String chr, byte[] v) {
+        try {
+            p.onData(chr, v, link);
+        } catch (Throwable e) {
+            log("   " + p.id() + ": " + e);
+        }
+    }
+
+    BluetoothGattCharacteristic findChar(String svc, String chr) {
+        for (BluetoothGattService s : svcs) {
+            if (!su(s.getUuid()).equalsIgnoreCase(svc)) continue;
+            for (BluetoothGattCharacteristic c : s.getCharacteristics())
+                if (su(c.getUuid()).equalsIgnoreCase(chr)) return c;
+        }
+        return null;
+    }
+
+    // Schreib-/Lesewarteschlange der Protokolle (laeuft, waehrend der Hauptablauf wartet)
+    final Runnable pumpTimeout = this::pumpNext;
+
+    void pumpAdd(Runnable r) {
+        if (!active || wq.size() > 30) return;
+        wq.add(r);
+        if (pumpKey == null && wq.size() == 1) pumpNext();
+    }
+
+    void pumpNext() {
+        h.removeCallbacks(pumpTimeout);
+        pumpKey = null;
+        if (!active) {
+            wq.clear();
+            return;
+        }
+        Runnable r = wq.poll();
+        if (r != null) r.run();
+    }
+
+    void pumpArm(String k) {
+        pumpKey = k;
+        h.postDelayed(pumpTimeout, 1500);
+    }
+
+    void pumpDone(String k) {
+        if (k.equals(pumpKey)) pumpNext();
+    }
+
+    void gattWrite(final String svc, final String chr, final byte[] data, final boolean forceResp) {
+        pumpAdd(() -> {
+            BluetoothGattCharacteristic c = findChar(svc, chr);
+            if (c == null || gatt == null) {
+                pumpNext();
+                return;
+            }
+            boolean nr = !forceResp
+                    && (c.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0;
+            if (++writeCount <= MAX_WRITE_LINES) log(">> " + chr + ": " + hex(data));
+            else if (writeCount == MAX_WRITE_LINES + 1)
+                log(t("… weitere Anfragen werden nicht mehr aufgeführt", "… further requests are not listed"));
+            String k = "w:" + key(c);
+            pumpArm(k);
+            try {
+                c.setWriteType(nr ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                        : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+                c.setValue(data);
+                if (!gatt.writeCharacteristic(c)) {
+                    log("   " + t("schreiben abgelehnt", "write refused"));
+                    pumpDone(k);
+                }
+            } catch (SecurityException e) {
+                pumpDone(k);
+            }
+        });
+    }
+
+    final Link link = new Link() {
+        public String name() {
+            return cur == null || cur.name == null ? "" : cur.name;
+        }
+
+        public String mac() {
+            return cur == null ? "" : cur.mac.toUpperCase(Locale.US);
+        }
+
+        public byte[] adv() {
+            return cur == null || cur.rec == null ? new byte[0] : cur.rec;
+        }
+
+        byte[] mfr() {
+            byte[] r = adv();
+            int i = 0;
+            while (i < r.length) {
+                int len = r[i] & 0xFF;
+                if (len == 0 || i + 1 + len > r.length) break;
+                if ((r[i + 1] & 0xFF) == 0xFF && len >= 3) {
+                    byte[] o = new byte[len - 1];
+                    System.arraycopy(r, i + 2, o, 0, len - 1);
+                    return o;
+                }
+                i += len + 1;
+            }
+            return null;
+        }
+
+        public int mfrId() {
+            byte[] m = mfr();
+            return m == null ? -1 : (m[0] & 0xFF) | ((m[1] & 0xFF) << 8);
+        }
+
+        public byte[] mfrData() {
+            byte[] m = mfr();
+            if (m == null) return new byte[0];
+            byte[] o = new byte[m.length - 2];
+            System.arraycopy(m, 2, o, 0, o.length);
+            return o;
+        }
+
+        public boolean hasService(String svc) {
+            for (BluetoothGattService s : svcs) if (su(s.getUuid()).equalsIgnoreCase(svc)) return true;
+            return false;
+        }
+
+        public int props(String svc, String chr) {
+            BluetoothGattCharacteristic c = findChar(svc, chr);
+            if (c == null) return 0;
+            int p = c.getProperties(), o = 0;
+            if ((p & BluetoothGattCharacteristic.PROPERTY_READ) != 0) o |= P_READ;
+            if ((p & BluetoothGattCharacteristic.PROPERTY_WRITE) != 0) o |= P_WRITE;
+            if ((p & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0) o |= P_WRITE_NR;
+            if ((p & BluetoothGattCharacteristic.PROPERTY_NOTIFY) != 0) o |= P_NOTIFY;
+            if ((p & BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0) o |= P_INDICATE;
+            return o;
+        }
+
+        public void write(String svc, String chr, byte[] data) {
+            gattWrite(svc, chr, data.clone(), false);
+        }
+
+        public void writeResp(String svc, String chr, byte[] data) {
+            gattWrite(svc, chr, data.clone(), true);
+        }
+
+        public void read(final String svc, final String chr) {
+            pumpAdd(() -> {
+                BluetoothGattCharacteristic c = findChar(svc, chr);
+                if (c == null || gatt == null) {
+                    pumpNext();
+                    return;
+                }
+                String k = "r:" + key(c);
+                pumpArm(k);
+                try {
+                    if (!gatt.readCharacteristic(c)) pumpDone(k);
+                } catch (SecurityException e) {
+                    pumpDone(k);
+                }
+            });
+        }
+
+        public void log(String s) {
+            if (writeCount <= MAX_WRITE_LINES) MainActivity.this.log("   " + s);
+        }
+
+        public long now() {
+            return SystemClock.elapsedRealtime();
+        }
+
+        public String userCode() {
+            return codeIn.getText().toString().trim();
+        }
+    };
+
+    /** Passende Protokolle heraussuchen: die wahrscheinlichsten (Name/Hersteller passt) zuerst. */
+    void pickProtos() {
+        cands.clear();
+        passives.clear();
+        List<Proto> second = new ArrayList<>();
+        for (Proto p : Protos.all()) {
+            int m;
+            try {
+                m = p.match(link);
+            } catch (Throwable e) {
+                m = 0;
+            }
+            if (m <= 0) continue;
+            if (p.passive()) passives.add(p);
+            else if (m >= 2) cands.add(p);
+            else second.add(p);
+        }
+        cands.addAll(second);
+    }
+
+    void beginDetect() {
+        pending = "detect";
+        detectIdx = -1;
+        if (cands.isEmpty() && passives.isEmpty())
+            log(t("Erkennung: kein bekannter Akku-Dienst – nichts gesendet",
+                    "detection: no known battery service – nothing sent"));
+        nextCand();
+    }
+
+    void nextCand() {
+        if (!active) return;
+        for (Proto p : passives)
+            if (p.d.valid) {
+                enterLive(p);
+                return;
+            }
+        detectIdx++;
+        if (detectIdx >= cands.size()) {
+            curProto = null;
+            curProbe = null;
+            advance();
+            return;
+        }
+        curProto = cands.get(detectIdx);
+        curProbe = curProto.id() + " [" + curProto.variant() + "]";
+        setStatus(t("Probiere ", "Trying ") + curProto.id() + " (" + (detectIdx + 1) + "/" + cands.size() + ") …");
+        log("? " + curProbe);
+        detectEnd = SystemClock.elapsedRealtime() + curProto.timeoutMs();
+        nextPoll = SystemClock.elapsedRealtime() + 1000;
+        try {
+            curProto.start(link);
+        } catch (Throwable e) {
+            log("   " + e);
+        }
+        h.postDelayed(detectTick, 150);
+    }
+
+    final Runnable detectTick = new Runnable() {
+        public void run() {
+            if (!active || !"detect".equals(pending) || curProto == null) return;
+            if (curProto.d.valid) {
+                enterLive(curProto);
+                return;
+            }
+            for (Proto p : passives)
+                if (p.d.valid) {
+                    enterLive(p);
+                    return;
+                }
+            // etwa jede Sekunde nachfragen: mehrstufige Protokolle (Anmeldung, Schreibarten) laufen ueber poll()
+            if (SystemClock.elapsedRealtime() >= nextPoll) {
+                nextPoll = SystemClock.elapsedRealtime() + 1000;
+                try {
+                    curProto.poll(link);
+                } catch (Throwable e) {
+                    log("   " + e);
+                }
+            }
+            if (SystemClock.elapsedRealtime() >= detectEnd) {
+                tried.add(curProbe);
+                wq.clear();
+                nextCand();
+            } else h.postDelayed(this, 150);
+        }
+    };
+
+    void enterLive(Proto p) {
+        pending = "live";
+        liveProto = p;
+        curProto = null;
+        curProbe = null;
+        log(t("erkannt: ", "detected: ") + p.id() + " [" + p.variant() + "]");
+        batHead.setText(label(cur) + "\n" + t("Erkannt als ", "Detected as ") + p.id() + "  ·  " + p.variant());
+        showBat();
+        renderBat();
+        h.postDelayed(liveTick, POLL_MS);
+    }
+
+    final Runnable liveTick = new Runnable() {
+        public void run() {
+            if (!active || liveProto == null) return;
+            try {
+                if (!liveProto.passive()) liveProto.poll(link);
+            } catch (Throwable e) {
+                log("   " + e);
+            }
+            renderBat();
+            h.postDelayed(this, POLL_MS);
+        }
+    };
+
+    String num(double v, int dec) {
+        return String.format(de ? Locale.GERMANY : Locale.US, "%." + dec + "f", v);
+    }
+
+    static boolean has(double v) {
+        return !Double.isNaN(v);
+    }
+
+    /** Werte als Zeilen "Bezeichnung: Wert" – fuer den Bericht. */
+    List<String[]> rows(BatData d) {
+        List<String[]> r = new ArrayList<>();
+        final String sp = "\u202F";
+        if (has(d.volt)) r.add(new String[]{t("Spannung", "Voltage"), num(d.volt, 2) + sp + "V"});
+        if (has(d.amp)) r.add(new String[]{t("Strom", "Current"), num(d.amp, 2) + sp + "A"});
+        if (has(d.volt) && has(d.amp))
+            r.add(new String[]{t("Leistung", "Power"), num(d.volt * d.amp, 0) + sp + "W"});
+        if (has(d.remAh)) r.add(new String[]{t("Restkapazität", "Remaining"), num(d.remAh, 2) + sp + "Ah"});
+        if (has(d.fullAh)) r.add(new String[]{t("Kapazität", "Capacity"), num(d.fullAh, 2) + sp + "Ah"});
+        if (d.cycles >= 0) r.add(new String[]{t("Zyklen", "Cycles"), String.valueOf(d.cycles)});
+        if (d.chgOn >= 0) r.add(new String[]{t("Laden", "Charging"), d.chgOn == 1 ? t("an", "on") : t("aus", "off")});
+        if (d.disOn >= 0)
+            r.add(new String[]{t("Entladen", "Discharging"), d.disOn == 1 ? t("an", "on") : t("aus", "off")});
+        for (int i = 0; i < d.temps.length; i++)
+            r.add(new String[]{t("Temperatur ", "Temperature ") + (i + 1), num(d.temps[i], 1) + sp + "°C"});
+        return r;
+    }
+
+    View tile(String name, String val, int color) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(box(C_CARD, C_LINE, 18));
+        c.setPadding(dp(14), dp(12), dp(14), dp(12));
+        TextView v = text(val, 22, color);
+        v.setTypeface(Typeface.DEFAULT_BOLD);
+        c.addView(v);
+        c.addView(text(name, 13, C_DIM));
+        return c;
+    }
+
+    LinearLayout card() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(box(C_CARD, C_LINE, 18));
+        c.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, dp(8), 0, 0);
+        c.setLayoutParams(lp);
+        return c;
+    }
+
+    View kv(String k, String v, int color) {
+        LinearLayout row = new LinearLayout(this);
+        row.setPadding(0, dp(3), 0, dp(3));
+        row.addView(text(k, 14, C_DIM), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView tv = text(v, 14, color);
+        tv.setGravity(Gravity.END);
+        row.addView(tv);
+        return row;
+    }
+
+    void renderBat() {
+        if (liveProto == null) return;
+        BatData d = liveProto.d;
+        boolean stale = SystemClock.elapsedRealtime() - d.stamp > 8000;
+        if (d.stamp == shownStamp && stale == shownStale) return;
+        shownStamp = d.stamp;
+        shownStale = stale;
+        final String sp = "\u202F";
+        batBody.removeAllViews();
+        batBody.setAlpha(stale ? 0.5f : 1f);
+
+        // Ladezustand gross, Fuellstand als Hintergrund von unten
+        if (has(d.soc)) {
+            LinearLayout c = new LinearLayout(this);
+            c.setOrientation(LinearLayout.VERTICAL);
+            boolean low = d.soc < 15;
+            android.graphics.drawable.ClipDrawable fill = new android.graphics.drawable.ClipDrawable(
+                    box(low ? 0x55FF6A5C : 0x4DF3A43B, 0, 18), Gravity.BOTTOM,
+                    android.graphics.drawable.ClipDrawable.VERTICAL);
+            fill.setLevel((int) Math.max(0, Math.min(10000, d.soc * 100)));
+            c.setBackground(new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{box(C_CARD, C_LINE, 18), fill}));
+            c.setPadding(dp(16), dp(18), dp(16), dp(18));
+            TextView big = text(num(d.soc, d.soc == Math.rint(d.soc) ? 0 : 1) + sp + "%", 46, low ? C_RED : C_TXT);
+            big.setTypeface(Typeface.DEFAULT_BOLD);
+            c.addView(big);
+            String sub = t("Ladezustand", "State of charge");
+            if (has(d.remAh) && has(d.fullAh))
+                sub += "  ·  " + num(d.remAh, 1) + sp + "Ah " + t("von", "of") + " " + num(d.fullAh, 1) + sp + "Ah";
+            else if (has(d.remAh)) sub += "  ·  " + num(d.remAh, 1) + sp + "Ah";
+            c.addView(text(sub, 13, C_DIM));
+            batBody.addView(c, new LinearLayout.LayoutParams(-1, -2));
+        }
+
+        // Kacheln in zwei Spalten
+        List<View> tiles = new ArrayList<>();
+        if (has(d.volt)) tiles.add(tile(t("Spannung", "Voltage"), num(d.volt, 2) + sp + "V", C_TXT));
+        if (has(d.amp)) tiles.add(tile(d.amp > 0.05 ? t("Strom (lädt)", "Current (charging)")
+                        : d.amp < -0.05 ? t("Strom (entlädt)", "Current (discharging)") : t("Strom", "Current"),
+                num(d.amp, 2) + sp + "A", d.amp > 0.05 ? 0xFF5BD38A : C_TXT));
+        if (has(d.volt) && has(d.amp))
+            tiles.add(tile(t("Leistung", "Power"), num(d.volt * d.amp, 0) + sp + "W", C_TXT));
+        if (!has(d.soc) && has(d.remAh))
+            tiles.add(tile(t("Restkapazität", "Remaining"), num(d.remAh, 1) + sp + "Ah", C_TXT));
+        if (d.cycles >= 0) tiles.add(tile(t("Zyklen", "Cycles"), String.valueOf(d.cycles), C_TXT));
+        if (d.chgOn >= 0) tiles.add(tile(t("Laden", "Charging"), d.chgOn == 1 ? t("an", "on") : t("aus", "off"),
+                d.chgOn == 1 ? 0xFF5BD38A : C_RED));
+        if (d.disOn >= 0) tiles.add(tile(t("Entladen", "Discharging"),
+                d.disOn == 1 ? t("an", "on") : t("aus", "off"), d.disOn == 1 ? 0xFF5BD38A : C_RED));
+        for (int i = 0; i < d.temps.length; i++)
+            tiles.add(tile(t("Temperatur ", "Temperature ") + (i + 1), num(d.temps[i], 1) + sp + "°C", C_TXT));
+        for (int i = 0; i < tiles.size(); i += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setPadding(0, dp(8), 0, 0);
+            LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, -2, 1);
+            a.setMargins(0, 0, dp(4), 0);
+            row.addView(tiles.get(i), a);
+            LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, -2, 1);
+            b.setMargins(dp(4), 0, 0, 0);
+            if (i + 1 < tiles.size()) row.addView(tiles.get(i + 1), b);
+            else row.addView(new View(this), b);
+            batBody.addView(row);
+        }
+
+        if (d.alarm != null && !d.alarm.isEmpty()) {
+            LinearLayout c = card();
+            c.addView(text(t("Schutzmeldung", "Protection"), 13, C_DIM));
+            c.addView(text(d.alarm, 15, C_RED));
+            batBody.addView(c);
+        }
+
+        if (d.cells.length > 0) {
+            LinearLayout c = card();
+            double mn = 99, mx = 0;
+            for (double v : d.cells) {
+                mn = Math.min(mn, v);
+                mx = Math.max(mx, v);
+            }
+            c.addView(text(t("Zellen", "Cells") + "  ·  " + t("Differenz ", "difference ")
+                    + num((mx - mn) * 1000, 0) + sp + "mV", 13, C_DIM));
+            for (int i = 0; i < d.cells.length; i++)
+                c.addView(kv(t("Zelle ", "Cell ") + (i + 1), num(d.cells[i], 3) + sp + "V",
+                        d.cells.length > 1 && d.cells[i] == mx ? C_AMBER
+                                : d.cells.length > 1 && d.cells[i] == mn ? C_BLUE : C_TXT));
+            batBody.addView(c);
+        }
+
+        if (!d.extra.isEmpty()) {
+            LinearLayout c = card();
+            for (Map.Entry<String, String> e : d.extra.entrySet()) c.addView(kv(e.getKey(), e.getValue(), C_TXT));
+            batBody.addView(c);
+        }
+
+        if (!d.valid || stale) {
+            TextView w = text(t("Keine neuen Daten vom Gerät.", "No new data from the device."), 13, C_RED);
+            w.setPadding(dp(4), dp(8), dp(4), 0);
+            batBody.addView(w);
+        }
+    }
+
+    /** Erkannte Werte als Text fuer den Bericht. */
+    void appendValues(StringBuilder s, BatData d) {
+        if (has(d.soc)) s.append(String.format(Locale.US, "  %-16s %s\n", t("Ladezustand", "SOC"),
+                num(d.soc, 1) + " %"));
+        for (String[] r : rows(d))
+            s.append(String.format(Locale.US, "  %-16s %s\n", r[0], r[1].replace('\u202F', ' ')));
+        for (int i = 0; i < d.cells.length; i++)
+            s.append(String.format(Locale.US, "  %-16s %s V\n", t("Zelle ", "Cell ") + (i + 1), num(d.cells[i], 3)));
+        if (d.alarm != null && !d.alarm.isEmpty())
+            s.append(String.format(Locale.US, "  %-16s %s\n", t("Schutzmeldung", "Protection"), d.alarm));
+        for (Map.Entry<String, String> e : d.extra.entrySet())
+            s.append(String.format(Locale.US, "  %-16s %s\n", e.getKey(), e.getValue()));
     }
 
     /** Nach dem Lesen der Dienste den ganzen Ablauf in die Warteschlange legen. */
@@ -771,63 +1310,16 @@ public class MainActivity extends Activity {
             }
         }
 
+        pickProtos();
+        final int listen = probed ? LISTEN_PROBE_MS : LISTEN_MS;
         ops.add(() -> {
-            setStatus(t("Höre " + LISTEN_MS / 1000 + " s mit, ob das Gerät von selbst sendet …",
-                    "Listening " + LISTEN_MS / 1000 + " s whether the device sends by itself …"));
+            setStatus(t("Höre " + listen / 1000 + " s mit, ob das Gerät von selbst sendet …",
+                    "Listening " + listen / 1000 + " s whether the device sends by itself …"));
             log(t("höre mit", "listening"));
             advance();
         });
-        addWait(LISTEN_MS);
-
-        if (probed) {
-            final List<BluetoothGattCharacteristic> targets = new ArrayList<>();
-            for (BluetoothGattService s : svcs) {
-                String u = su(s.getUuid());
-                boolean ok = false;
-                for (String a : PROBE_SERVICES) if (a.equalsIgnoreCase(u)) ok = true;
-                if (!ok) continue;
-                for (BluetoothGattCharacteristic c : s.getCharacteristics())
-                    if ((c.getProperties() & (BluetoothGattCharacteristic.PROPERTY_WRITE
-                            | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)) != 0) targets.add(c);
-            }
-            if (targets.isEmpty())
-                ops.add(() -> {
-                    log(t("Leseanfragen: kein passender Dienst (FFE0/FFF0/FF00) – nichts gesendet",
-                            "read requests: no matching service (FFE0/FFF0/FF00) – nothing sent"));
-                    advance();
-                });
-            for (int i = 0; i < PROBE_NAME.length; i++) {
-                final String name = PROBE_NAME[i];
-                final byte[] data = PROBE_DATA[i];
-                for (final BluetoothGattCharacteristic c : targets) {
-                    ops.add(() -> {
-                        curProbe = name + " -> " + su(c.getUuid());
-                        setStatus(t("Leseanfrage ", "Read request ") + curProbe + " …");
-                        log(">> " + curProbe + ": " + hex(data));
-                        String k = "w:" + key(c);
-                        arm(k, 2500);
-                        try {
-                            boolean noResp = (c.getProperties()
-                                    & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0;
-                            c.setWriteType(noResp ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-                                    : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
-                            c.setValue(data);
-                            if (!g.writeCharacteristic(c)) {
-                                log("   " + t("schreiben abgelehnt", "write refused"));
-                                done(k);
-                            }
-                        } catch (SecurityException e) {
-                            done(k);
-                        }
-                    });
-                    addWait(1500);
-                }
-            }
-            ops.add(() -> {
-                curProbe = null;
-                advance();
-            });
-        }
+        addWait(listen);
+        if (probed) ops.add(this::beginDetect);
         // Ende: leere Warteschlange -> advance() ruft finishCheck()
     }
 
@@ -849,12 +1341,19 @@ public class MainActivity extends Activity {
         h.removeCallbacks(opTimeout);
         h.removeCallbacks(waitDone);
         h.removeCallbacks(connTimeout);
+        h.removeCallbacks(detectTick);
+        h.removeCallbacks(liveTick);
+        h.removeCallbacks(pumpTimeout);
+        wq.clear();
+        pumpKey = null;
+        curProto = null;
         log(t("fertig", "done"));
         closeGatt();
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         report = buildReport();
         repView.setText(report);
         repScroll.post(() -> repScroll.scrollTo(0, 0));
+        showReport(true);
         setStatus(svcs.isEmpty()
                 ? t("Nicht ausgelesen – siehe Ablauf unten. Bericht trotzdem teilbar.",
                 "Not read – see log below. The report can still be shared.")
@@ -919,12 +1418,37 @@ public class MainActivity extends Activity {
             }
         }
 
-        s.append('\n').append(t("--- Leseanfragen ---", "--- Read requests ---")).append('\n');
-        if (!probed) s.append(t("nicht gesendet (Schalter aus)", "not sent (switch off)")).append('\n');
-        else if (hits.isEmpty()) s.append(t("keine Antwort auf LiTime, JBD, JK, Daly",
-                "no answer to LiTime, JBD, JK, Daly")).append('\n');
-        else for (Map.Entry<String, Integer> e : hits.entrySet())
-                s.append(e.getKey()).append("  ").append(e.getValue()).append(" Byte\n");
+        if (advData != null && advData.valid) {
+            s.append('\n').append(t("--- Werte aus den Werbedaten (Liontron) ---",
+                    "--- Values from advertising data (Liontron) ---")).append('\n');
+            appendValues(s, advData);
+        }
+
+        s.append('\n').append(t("--- Erkennung ---", "--- Detection ---")).append('\n');
+        if (!probed) s.append(t("nicht versucht (Schalter aus)", "not tried (switch off)")).append('\n');
+        else {
+            if (liveProto != null) {
+                s.append(t("Erkannt als: ", "Detected as: ")).append(liveProto.id()).append("  [")
+                        .append(liveProto.variant()).append("]\n");
+                appendValues(s, liveProto.d);
+            } else s.append(t("kein bekanntes Akku-Protokoll hat geantwortet",
+                    "no known battery protocol answered")).append('\n');
+            if (!tried.isEmpty()) {
+                s.append(t("Ohne Antwort probiert:", "Tried without answer:")).append('\n');
+                for (String x : tried) s.append("  ").append(x).append('\n');
+            }
+            for (Map.Entry<String, Integer> e : hits.entrySet())
+                s.append(t("Antwort auf ", "Answer to ")).append(e.getKey()).append("  ").append(e.getValue())
+                        .append(" Byte\n");
+            if (liveProto == null) {
+                List<String> g = Guess.lines(frames, de);
+                if (!g.isEmpty()) {
+                    s.append(t("Vermutungen aus den empfangenen Daten (ungeprüft):",
+                            "Guesses from the received data (unverified):")).append('\n');
+                    for (String x : g) s.append("  ").append(x).append('\n');
+                }
+            }
+        }
 
         s.append('\n').append(t("--- Ablauf ---", "--- Log ---")).append('\n');
         s.append(t("Meldungen vom Gerät: ", "Notifications from device: ")).append(notifyCount).append('\n');

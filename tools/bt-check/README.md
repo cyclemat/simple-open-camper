@@ -1,6 +1,6 @@
 # SOC BT-Check (Android)
 
-*(Beta – Suchen, Auslesen, Leseanfragen und Bericht an einem Handy mit einem Akku getestet / scanning, reading, read requests and the report tested on one phone with one battery)*
+*(Beta – Suchen, Auslesen und Bericht an einem Handy getestet. Die Akku-Erkennung mit Werte-Anzeige (ab 0.2.0) ist nur am PC mit Testdaten geprüft, an keinem Akku / scanning, reading and the report tested on one phone. Battery detection with the value display (from 0.2.0) is only checked on the PC with test data, on no battery)*
 
 ## Deutsch
 
@@ -19,9 +19,20 @@ nRF Connect.
    hört 15 Sekunden mit.
 4. „Teilen“ tippen und den Bericht schicken.
 
-**Schalter „Bekannte Leseanfragen probieren“:** nur bei Akkus einschalten. Die App schickt dann zusätzlich die
-Leseanfragen von LiTime, JBD, JK und Daly an die Dienste `FFE0`, `FFF0` und `FF00` und hält fest, ob eine Antwort
-kommt. Das sind reine Abfragen, die am Akku nichts ändern.
+**Schalter „Akku erkennen und Werte anzeigen“:** nur bei Akkus einschalten. Die App probiert dann die Leseanfragen
+aller Akku-Typen durch, die das Panel kennt, und zeigt bei einem Treffer die Werte laufend an: Ladezustand,
+Spannung, Strom, Leistung, Kapazität, Zellspannungen, Temperaturen, Zyklen, Schalter und Schutzmeldungen. Oben steht,
+als welcher Typ der Akku erkannt wurde – so heißt er auch im Panel. „Bericht“ trennt die Verbindung und zeigt den
+Textbericht mit den erkannten Werten. Das sind reine Abfragen, geschaltet oder verstellt wird nichts.
+
+Bekannte Typen: JBD, JK, Daly/Bulltron, LiTime, ANT, Berger, BT-Battery (PowerBoozt, Wattstunde Nova), Super-B, Power Quarry, Renogy (Akku, Pro, Smart Shunt), Eco-Worthy, Vatrer, Enerdrive/TBS, Offgridtec/Topband/Wattstunde, SmartBat, WattCycle, ECTIVE, intAct, CTEK, Büttner und Liontron.
+Antwortet keiner, sucht die App in den empfangenen Daten nach Feldern, die wie Zellspannungen oder eine
+Gesamtspannung aussehen, und schreibt sie als Vermutung in den Bericht.
+
+**Feld „Geräte-Code“:** nur nötig bei CTEK Battery Sense, Büttner und JBD-Akkus mit Passwort.
+
+**Protokolle nachpflegen:** jedes Protokoll ist eine Klasse in `src/de/simpleopencamper/btcheck/proto/` (reines
+Java, ohne Android) und steht in `ProtosA/B/C`. Prüfen am PC: `test/TestA.java`, `TestB.java`, `TestC.java`.
 
 **Was im Bericht steht:** Name, Bluetooth-Adresse, Signalstärke, rohe Werbedaten, alle Dienste mit ihren Einträgen
 und gelesenen Werten, alle empfangenen Meldungen mit Zeit. Die Adresse kannst du vor dem Teilen aus dem Text löschen.
@@ -45,9 +56,20 @@ the panel as a text report – via WhatsApp, e-mail or Discord. It replaces the 
    listens for 15 seconds.
 4. Tap "Share" and send the report.
 
-**Switch "Try known read requests":** enable for batteries only. The app then also sends the read requests of
-LiTime, JBD, JK and Daly to the services `FFE0`, `FFF0` and `FF00` and records whether an answer arrives. These only
-query data and change nothing on the battery.
+**Switch "Detect battery and show values":** enable for batteries only. The app then tries the read requests of
+all battery types the panel knows and, on a match, shows the values live: state of charge, voltage, current, power,
+capacity, cell voltages, temperatures, cycles, switches and protection messages. The top line says which type was
+detected – the same name the panel uses. "Report" disconnects and shows the text report including the detected
+values. These only query data; nothing is switched or changed.
+
+Known types: JBD, JK, Daly/Bulltron, LiTime, ANT, Berger, BT-Battery (PowerBoozt, Wattstunde Nova), Super-B, Power Quarry, Renogy (battery, Pro, Smart Shunt), Eco-Worthy, Vatrer, Enerdrive/TBS, Offgridtec/Topband/Wattstunde, SmartBat, WattCycle, ECTIVE, intAct, CTEK, Büttner and Liontron.
+If none answers, the app looks for fields in the received data that look like cell voltages or a pack voltage and
+adds them to the report as guesses.
+
+**Field "Device code":** only needed for CTEK Battery Sense, Büttner and JBD batteries with a password.
+
+**Adding protocols:** each protocol is one class in `src/de/simpleopencamper/btcheck/proto/` (plain Java, no
+Android), listed in `ProtosA/B/C`. PC checks: `test/TestA.java`, `TestB.java`, `TestC.java`.
 
 **What the report contains:** name, Bluetooth address, signal strength, raw advertising data, all services with
 their characteristics and read values, all received notifications with time. You can delete the address from the
