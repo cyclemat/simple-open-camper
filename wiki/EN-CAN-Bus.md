@@ -22,6 +22,8 @@ The same tab of the web interface (**RS485 / CAN**) has the **CAN bus** section 
 
 ## CAN bridge: who sends what? *(beta, untested – P4 only, from 0.2.70)*
 
+**➜ Step-by-step guide: [CAN bridge](EN-CAN-Bridge)**
+
 CAN messages carry no sender. Plain listening (`mitschnitt can`) therefore never shows **which device** sent a
 message. The CAN bridge solves this: the panel sits between two devices (e.g. control panel and power supply unit) with
 **two CAN ports**, forwards every message to the other side and remembers which side it came from.

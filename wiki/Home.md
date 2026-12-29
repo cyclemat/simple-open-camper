@@ -117,6 +117,7 @@ Jeder Menüpunkt hat eine Seite mit der Bedienung und der Liste der unterstützt
   - [RS485 und Modbus](RS485)
   - [Solar/Wechselrichter (EPEVER, SRNE)](Solar-Modbus)
   - [CAN-Bus](CAN-Bus)
+    - [CAN-Brücke (wer sendet was?)](CAN-Bruecke)
     - [RV-C](Fahrzeug-RV-C)
     - [Swift / Sterling](Fahrzeug-Swift-Sterling)
     - [Mastervolt MasterBus](Fahrzeug-Mastervolt-MasterBus)

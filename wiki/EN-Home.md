@@ -116,6 +116,7 @@ Each menu item has a page with its operation and the list of supported devices; 
   - [RS485 and Modbus](EN-RS485)
   - [Solar/inverter (EPEVER, SRNE)](EN-Solar-Modbus)
   - [CAN bus](EN-CAN-Bus)
+    - [CAN bridge (who sends what?)](EN-CAN-Bridge)
     - [RV-C](EN-Vehicle-RV-C)
     - [Swift / Sterling](EN-Vehicle-Swift-Sterling)
     - [Mastervolt MasterBus](EN-Vehicle-Mastervolt-MasterBus)

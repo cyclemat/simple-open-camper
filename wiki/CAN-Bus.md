@@ -22,6 +22,8 @@ Im selben Reiter der Weboberfläche (**RS485 / CAN**) steht der Abschnitt **CAN-
 
 ## CAN-Brücke: wer sendet was? *(Beta, ungetestet – nur P4, ab 0.2.70)*
 
+**➜ Schritt-für-Schritt-Anleitung: [CAN-Brücke](CAN-Bruecke)**
+
 CAN-Nachrichten haben keinen Absender. Beim einfachen Mithören (`mitschnitt can`) sieht man deshalb nie, **welches
 Gerät** eine Nachricht geschickt hat. Die CAN-Brücke löst das: Das Panel sitzt mit **zwei CAN-Anschlüssen** zwischen
 zwei Geräten (z. B. Bedienpult und Netzteil/E-Block), reicht jede Nachricht zur anderen Seite durch und merkt sich, von
