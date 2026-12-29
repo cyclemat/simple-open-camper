@@ -1,30 +1,30 @@
-## Zigbee-Treiberliste (zigbee-herdsman-converters 26.147.0)
+## Zigbee-Treiberliste (zigbee-herdsman-converters 26.148.0)
 
 | | |
 |---|---|
-| Geraetedefinitionen | 4820 |
-| Kennungen (Modell/Hersteller) | 7742 |
-| davon Tuya | 833 |
-| Tuya-Datenpunkte erkannt | 4718 von 6774 |
-| Werte zur Laufzeit erzeugt (Liste unvollstaendig) | 281 |
+| Geraetedefinitionen | 4819 |
+| Kennungen (Modell/Hersteller) | 7746 |
+| davon Tuya | 835 |
+| Tuya-Datenpunkte erkannt | 4721 von 6781 |
+| Werte zur Laufzeit erzeugt (Liste unvollstaendig) | 282 |
 | ohne Kennung uebersprungen | 4 |
-| Groesse | 1650 KB von 1984 KB (83.1 %) |
-| davon Definitionen / gemeinsame Bloecke / Index / Texte | 132 KB / 1067 KB (4389 Bloecke) / 91 KB / 360 KB |
+| Groesse | 1650 KB von 1984 KB (83.2 %) |
+| davon Definitionen / gemeinsame Bloecke / Index / Texte | 132 KB / 1067 KB (4392 Bloecke) / 91 KB / 360 KB |
 
 ### Haeufigste Umrechner (fz) – Reihenfolge fuer den Code im Modul
 
 | Umrechner | Geraete |
 |---|---|
-| `fz.on_off` | 2583 |
-| `fz.brightness` | 1721 |
-| `fz.level_config` | 1716 |
-| `fz.power_on_behavior` | 1670 |
-| `fz.color_colortemp` | 1194 |
-| `m:manuSpecificTuya:commandMcuSyncTime/commandMcuGatewayConnectionStatus/commandDataResponse/commandDataReport/commandDataReportAlt/commandActiveStatusReport/commandActiveStatusReportAlt` | 755 |
-| `tuya.fz.mcu_version` | 755 |
-| `m:manuSpecificPhilips2:attributeReport/readResponse` | 589 |
+| `fz.on_off` | 2580 |
+| `fz.brightness` | 1718 |
+| `fz.level_config` | 1713 |
+| `fz.power_on_behavior` | 1667 |
+| `fz.color_colortemp` | 1191 |
+| `m:manuSpecificTuya:commandMcuSyncTime/commandMcuGatewayConnectionStatus/commandDataResponse/commandDataReport/commandDataReportAlt/commandActiveStatusReport/commandActiveStatusReportAlt` | 757 |
+| `tuya.fz.mcu_version` | 757 |
+| `m:manuSpecificPhilips2:attributeReport/readResponse` | 586 |
 | `m:genPowerCfg:attributeReport/readResponse` | 562 |
-| `tuya.fz.datapoints` | 554 |
+| `tuya.fz.datapoints` | 556 |
 | `fz.battery` | 482 |
 | `fz.metering` | 309 |
 | `m:msTemperatureMeasurement:attributeReport/readResponse` | 267 |
@@ -41,8 +41,8 @@
 | `fz.command_on` | 130 |
 | `fz.command_off` | 128 |
 | `lumi.fz.lumi_specific` | 123 |
-| `fz.thermostat` | 120 |
-| `m:hvacThermostat:attributeReport/readResponse` | 117 |
+| `fz.thermostat` | 119 |
+| `m:hvacThermostat:attributeReport/readResponse` | 118 |
 | `fz.command_move_to_level` | 100 |
 | `fz.cover_position_tilt` | 94 |
 | `fz.humidity` | 80 |
