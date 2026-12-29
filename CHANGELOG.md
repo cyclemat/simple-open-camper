@@ -5,6 +5,9 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 
 ## 0.2.70 – in Arbeit
 
+**Neu**
+- 🔎 **SOC BT-Check (Android-App)** *(Beta, gebaut, aber an keinem Handy getestet)*: kleine App, die ein Bluetooth-Gerät (z. B. einen noch nicht unterstützten Akku) ausliest – Werbedaten, Dienste, lesbare Werte, mitgeschickte Meldungen – und alles als Textbericht zum Teilen weitergibt (WhatsApp, E-Mail, Discord). Ersetzt die Bildschirmfotos aus nRF Connect. Auf Wunsch (Schalter, nur bei Akkus) schickt sie die Leseanfragen von LiTime, JBD, JK und Daly und hält fest, ob eine Antwort kommt. Fertige App: `tools/soc-bt-check.apk`, Quellcode und Anleitung: `tools/bt-check/`.
+
 **Behoben**
 - 📖 **Wiki „Fahrzeug Swift/Sterling“ – Aderfarben am Sargent-Stecker berichtigt:** Dort stand „Minus / Masse = Weiß“. Laut Sargent-Händlerunterlage (EC500 mit EC480/EC300) ist der Stecker 6-polig: 1 Plus (Rot), 2 Plus (**Weiß**), 3 Data H (Grün), 4 Data L (Gelb), 5 Minus (Blau), 6 Minus (Schwarz). Wer nach der alten Tabelle angeschlossen hat, bitte nachmessen. *(Von uns an keinem Fahrzeug nachgemessen.)*
 
