@@ -92,8 +92,9 @@ and its control panel switches on ID `00A`. S.O.C. detects this by itself after 
 sends on `00A` like the original control panel. Switchable on the EC480: **interior light**, **awning light**, the
 **battery selection** (switch “Vehicle battery selected”: on = vehicle battery, off = leisure battery – like the button
 on the control panel; it falls back by itself after almost a minute) and from 0.2.66 also **tank heating**, **water
-pump** and **power** (off only after confirmation). There are no dimmers there. New in 0.2.66: **battery current**.
-S.O.C. does not convert the voltages and the outside temperature yet (a second reference value is missing); the inside
+pump** and **power** (off only after confirmation). There are no dimmers there. New in 0.2.66: **battery current**; from 0.2.70
+*(beta)* also the **vehicle and leisure battery voltage** and the current with sign (charging/discharging).
+S.O.C. does not convert the outside temperature yet (a second reference value is missing); the inside
 temperature is measured by the EC480 control panel itself and does not come over the bus.
 
 ## Troubleshooting

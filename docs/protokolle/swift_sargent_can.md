@@ -81,10 +81,12 @@ Befehle 3, 4 und 7 aus einem zweiten Mitschnitt mit Notizen (2026-12-26). Die Ba
 das Netzteil lädt (der Strom in `082` springt dabei).
 
 - Nach dem ersten Tastendruck sendet das Netzteil einmal `0AC` und `0AD` mit Text (ASCII, vermutlich Kennung/Stand).
-- `082`: **Byte 5 = Batteriestrom × 0,1 A** (Bedienteil 3,2 A = `0x20`; sinkt beim Zuschalten von Verbrauchern,
-  springt bei der Batterie-Wahl). Byte 4 = 2 (Richtung? bisher nur Laden gesehen), Bytes 6–7 `02 00` bzw. `01 FF`.
-  Bytes 0–1 und 2–3 Little Endian (um 973 bzw. 997): steigen/fallen mit der Batterie-Wahl wie zwei
-  Batteriespannungen (Bedienteil: Aufbau 14,3–14,4 V) – Umrechnung offen, ein zweiter Messpunkt fehlt.
+- `082`: **Bytes 4–5 (Big Endian) = Batteriestrom, (Rohwert − 512) × 0,1 A**, positiv = laden (544 = 3,2 A wie am
+  Bedienteil, 503 = −0,9 A bei Ladegerät aus, 585 = +7,3 A). Bytes 6–7 liegen um 512 (`02 00`, `01 FF`, `01 FE`),
+  Bedeutung offen.
+  **Bytes 0–1 = Fahrzeugbatterie, Bytes 2–3 = Aufbaubatterie** (Little Endian), **V = (Rohwert − 780) / 15**.
+  An fünf Messpunkten eines Nutzers gegen die Anzeige des EC480 geprüft (964 = 12,3 V, 985 = 13,6 V, 991 = 14,1 V,
+  992/993 = 14,1/13,9 V, 997 = 14,3–14,4 V), Abweichung um 0,1 V.
 - `083`: Bytes 2–3 Außentemperatur-Rohwert (551–554 bei 5,7–5,9 °C; Umrechnung offen, zweiter Messpunkt fehlt),
   Bytes 4–5 um 905–914 – **nicht** die Innentemperatur (die stieg dabei von 14,5 auf 15,7 °C; der Fühler sitzt im
   EC480-Bedienteil und kommt nicht über den Bus). Byte 6 = 173 = Version des Netzteils (Anzeige „PSU173“),
@@ -92,7 +94,12 @@ das Netzteil lädt (der Strom in `082` springt dabei).
   zeigt am EC480 deshalb keine Temperaturen aus `083`.
 - `0D2`: immer `01 02 00 00 00 00 00 00`.
 
-Das Panel erkennt das EC480 nach 5 s Mitlesen (`032` da, `033`/`05B` nie, `082` oder `0D2` da) und sendet dann
+**Ohne angestecktes Bedienteil** (Mitschnitt 2026-12-29) kommt am Bus nur noch `082`; `032`, `05A`, `083` und `0D2`
+fehlen dann. Ob das Bedienteil diese Nachrichten selbst sendet oder das Netzteil sie nur schickt, solange ein
+Bedienteil da ist, ist offen. Ein Schaltbefehl des Satelliten bei angestecktem Bedienteil führte einmal zu „Bus aus“
+(161 Busfehler) – vermutlich Kollision mit dem Bedienteil auf derselben Kennung `00A`, nicht bestätigt.
+
+Das Panel erkennt das EC480 nach 5 s Mitlesen (`033`/`05B` nie, `082` da oder `032` + `0D2` da) und sendet dann
 Befehl 5, 6, 2, 7, 3 und 4 im obigen Format auf `00A` (Versorgung ausschalten nur nach Rückfrage).
 
 ## Bewusst weggelassen

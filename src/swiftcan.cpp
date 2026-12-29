@@ -101,8 +101,10 @@ bool fresh(int k) { return s_ms[k] && millis() - s_ms[k] < LOST_MS; }
 
 // Aeltere Anlage (EC480): sendet nie 033/05B, dafuer 082/0D2. Befehle dann auf 00A statt 00B. Erst nach 5 s Mitlesen
 // entscheiden, damit eine EC6xx-Anlage beim Start nicht kurz als EC480 gilt.
+// Ohne angestecktes Bedienteil kommt am EC480 nur noch 082 (Mitschnitt 2026-12-29: 032/05A/083/0D2 fehlen dann) –
+// 082 allein reicht deshalb zur Erkennung.
 bool ec480() {
-  return s_t0 && millis() - s_t0 > 5000 && s_ms[F032] && !s_ms[F033] && !s_ms[F05B] && (s_ms[F082] || s_ms[F0D2]);
+  return s_t0 && millis() - s_t0 > 5000 && !s_ms[F033] && !s_ms[F05B] && (s_ms[F082] || (s_ms[F032] && s_ms[F0D2]));
 }
 
 // ---- Mitschnitt fuer den seriellen Befehl "swift mit" (Diagnose nur auf Anfrage) ----
@@ -235,8 +237,17 @@ std::vector<SatPoint> sw_points() {
     flag(F05B, 14, "Warmwasser", d[5] == 1 || d[5] == 2);
     flag(F05B, 15, "Warmwasser Boost", d[5] == 2);
   }
-  if (s_ms[F082] && ec480()) {   // EC480: Batteriestrom (Vorzeichen noch unklar, bisher nur Laden gesehen)
-    add(F082, SP_ANALOG, 3, "Aufbaubatterie Strom", SC_CURRENT, "A", s_d[F082][5] / 10.0f, false);
+  if (s_ms[F082] && ec480()) {   // EC480: Spannungen und Batteriestrom
+    const uint8_t *d = s_d[F082];
+    // Spannungen: Byte 0-1 Fahrzeug-, 2-3 Aufbaubatterie (Little-Endian), V = (Rohwert - 780) / 15. An fuenf Messpunkten
+    // eines Nutzers gegen die Anzeige des EC480 geprueft (12,3 ... 14,3 V, Abweichung um 0,1 V).
+    uint16_t r0 = d[0] | (d[1] << 8), r1 = d[2] | (d[3] << 8);
+    add(F082, SP_ANALOG, 1, "Fahrzeugbatterie", SC_VOLTAGE, "V", r0 < 840 || r0 > 1080 ? NAN : (r0 - 780) / 15.0f, false);
+    add(F082, SP_ANALOG, 2, "Aufbaubatterie", SC_VOLTAGE, "V", r1 < 840 || r1 > 1080 ? NAN : (r1 - 780) / 15.0f, false);
+    // Strom: Byte 4-5 Big-Endian, Nullpunkt 512, 0,1 A je Schritt (503 = -0,9 A bei Ladegeraet aus, 585 = +7,3 A,
+    // 544 = 3,2 A wie am Bedienteil). Frueher nur Byte 5 gelesen - das stimmte nur beim Laden unter 25,5 A.
+    int cur = ((d[4] << 8) | d[5]) - 512;
+    add(F082, SP_ANALOG, 3, "Aufbaubatterie Strom", SC_CURRENT, "A", cur < -500 || cur > 500 ? NAN : cur / 10.0f, false);
   }
   if (s_ms[F083] && !ec480()) {   // EC480: 083 traegt keine Temperaturen in Kelvin (siehe oben)
     const uint8_t *d = s_d[F083];
@@ -607,12 +618,20 @@ void swiftcan_cmd(const char *a) {
     int i = atoi(a + 7);
     if (i < 1 || i > 9) {
       SW_OUT("swift schalte <1-9>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2, "
-             "6 Batterie-Wahl, 7 Tankheizung, 8 Pumpe, 9 Versorgung (6–9 nur EC480)\n");
+             "6 Batterie-Wahl, 7 Tankheizung, 8 Pumpe, 9 Versorgung (6–9 nur EC480)\n"
+             "swift schalte <1-9> blind: ohne bekannten Ist-Zustand umschalten (nur EC480, Test ohne Bedienteil)\n");
       return;
     }
     bool cur;
     std::string err;
-    if (!sw_state((uint8_t)i, cur)) {
+    if (strstr(a, "blind")) {
+      // Test "Bedienteil abgezogen": am EC480 verschwinden dann die Schalterzustaende (032) vom Bus. Der Befehl schaltet
+      // nur um wie ein Tastendruck am Bedienteil, deshalb hier ohne Ist-Zustand senden. Nur am EC480 (kurzer Befehl auf
+      // 00A); an der EC6xx lehnt sw_send ohne 033/05B weiter ab.
+      static const uint8_t CMD[10] = {0, 5, 6, 8, 9, 10, 2, 7, 3, 4};
+      if (!ec480()) snprintf(s_last_tx, sizeof s_last_tx, "NICHT gesendet: \"blind\" geht nur am EC480 (082 fehlt)");
+      else sw_send(CMD[i], -1, -1, &err);
+    } else if (!sw_state((uint8_t)i, cur)) {
       sw_switch((uint8_t)i, true, &err);   // merkt den Grund (Ist-Zustand unbekannt)
     } else if (!sw_switch((uint8_t)i, !cur, &err)) {
       // Grund steht schon in s_last_tx

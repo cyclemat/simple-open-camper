@@ -92,7 +92,8 @@ sein Bedienteil schaltet auf der Kennung `00A`. S.O.C. erkennt das nach etwa 5 S
 sendet dann wie das Original-Bedienteil auf `00A`. Am EC480 schaltbar: **Innenlicht**, **Vorzeltlicht**, die
 **Batterie-Wahl** (Schalter „Fahrzeugbatterie gewählt“: an = Fahrzeugbatterie, aus = Aufbaubatterie – wie die Taste am
 Bedienteil; springt nach knapp einer Minute von selbst zurück) und ab 0.2.66 auch **Tankheizung**, **Wasserpumpe** und
-**Versorgung** (aus nur nach Rückfrage). Dimmer gibt es dort nicht. Neu ab 0.2.66: **Batteriestrom**. Spannungen und
+**Versorgung** (aus nur nach Rückfrage). Dimmer gibt es dort nicht. Neu ab 0.2.66: **Batteriestrom**, ab 0.2.70
+*(Beta)* auch **Fahrzeug- und Aufbaubatterie-Spannung** und der Strom mit Vorzeichen (laden/entladen). Die
 Außentemperatur rechnet S.O.C. noch nicht um (es fehlt ein zweiter Vergleichswert); die Innentemperatur misst das
 EC480-Bedienteil selbst, sie kommt nicht über den Bus.
 
