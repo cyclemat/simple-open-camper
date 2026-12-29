@@ -56,4 +56,25 @@ Im Log steht beim Start, über welche Schnittstelle mitgehört wird (z. B. „UA
 Von Hand geht es auch über die serielle Konsole: `mitschnitt can [kbit]`, `mitschnitt lin <rx> [baud]`,
 `mitschnitt rs485 <rx> [baud] [8e1]`, `mitschnitt nmea <rx> [baud]`, `mitschnitt stop`.
 
+## Bluetooth-Gerät auslesen *(Beta, ab 0.2.70)*
+
+Für **alle Bluetooth-Geräte, die das Panel noch nicht kennt** – Akkus, Heizungen, Laderegler, Sensoren, Gasmesser …
+Die Seite verbindet sich direkt mit dem Gerät, liest Dienste, Werte und mitgeschickte Daten und macht daraus einen
+Bericht, mit dem wir das Gerät einbauen können. Das ersetzt die Bildschirmfotos aus nRF Connect.
+
+**[➜ Reiter „Bluetooth-Gerät auslesen“ öffnen](https://cyclemat.github.io/simple-open-camper/diagnose/#bt)** – geht
+mit **Chrome auf Android** und mit Chrome oder Edge am PC/Mac (nicht iPhone/iPad, nicht Firefox).
+
+1. Hersteller-App des Geräts ganz schließen und dicht ans Gerät stellen.
+2. **„Gerät wählen und auslesen“** drücken und im Fenster das Gerät antippen.
+3. Etwa 20 Sekunden warten, dann **„Teilen“** drücken und den Bericht per WhatsApp, Discord oder GitHub schicken.
+
+- **Schalter „Leseanfragen bekannter Akkus senden“** – nur bei Akkus einschalten. Die Seite schickt dann zusätzlich
+  die Leseanfragen von LiTime, JBD, JK und Daly und hält fest, ob eine Antwort kommt. Das sind reine Abfragen.
+- **Grenzen des Browsers:** Er zeigt nur Dienste aus einer festen Liste gängiger Dienste (weitere lassen sich im Feld
+  darunter eintragen), keine Bluetooth-Adresse und meist keine rohen Werbedaten.
+- **Android-App „SOC BT-Check“** – sieht alles (auch Adresse, Werbedaten und unbekannte Dienste) und erstellt
+  denselben Bericht: [`tools/soc-bt-check.apk`](https://github.com/cyclemat/simple-open-camper/tree/beta/tools)
+  von Hand installieren. Quellcode: `tools/bt-check/`. *(Beta, an keinem Handy getestet)*
+
 Siehe auch: [Fehlersuche und Wartung](Fehlersuche) · [Werkzeuge](Werkzeuge)

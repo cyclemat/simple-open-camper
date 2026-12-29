@@ -55,4 +55,25 @@ At the start the log shows which port is being listened on (e.g. “UART3 RX 21 
 also works over the serial console: `mitschnitt can [kbit]`, `mitschnitt lin <rx> [baud]`,
 `mitschnitt rs485 <rx> [baud] [8e1]`, `mitschnitt nmea <rx> [baud]`, `mitschnitt stop`.
 
+## Read a Bluetooth device *(Beta, from 0.2.70)*
+
+For **any Bluetooth device the panel does not know yet** – batteries, heaters, charge controllers, sensors, gas
+gauges … The page connects directly to the device, reads services, values and notified data and turns them into a
+report we can use to add the device. This replaces the nRF Connect screenshots.
+
+**[➜ Open the “Read Bluetooth device” tab](https://cyclemat.github.io/simple-open-camper/diagnose/#bt)** – works with
+**Chrome on Android** and with Chrome or Edge on PC/Mac (not iPhone/iPad, not Firefox).
+
+1. Close the device's manufacturer app completely and stand close to the device.
+2. Press **“Choose device and read”** and tap the device in the window.
+3. Wait about 20 seconds, then press **“Share”** and send the report via WhatsApp, Discord or GitHub.
+
+- **Switch “send the read requests of known batteries”** – enable for batteries only. The page then also sends the
+  read requests of LiTime, JBD, JK and Daly and records whether an answer arrives. These only query data.
+- **Browser limits:** it only shows services from a fixed list of common services (more can be entered in the field
+  below it), no Bluetooth address and usually no raw advertising data.
+- **Android app “SOC BT-Check”** – sees everything (address, advertising data and unknown services too) and creates
+  the same report: install [`tools/soc-bt-check.apk`](https://github.com/cyclemat/simple-open-camper/tree/beta/tools)
+  by hand. Source code: `tools/bt-check/`. *(Beta, not tested on any phone)*
+
 See also: [Troubleshooting and maintenance](EN-Troubleshooting) · [Tools](EN-Tools)
