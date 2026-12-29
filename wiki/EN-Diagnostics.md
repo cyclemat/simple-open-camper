@@ -76,6 +76,7 @@ report we can use to add the device. This replaces the nRF Connect screenshots.
   the same report: install [`tools/soc-bt-check.apk`](https://github.com/cyclemat/simple-open-camper/tree/beta/tools)
   by hand. Source code: `tools/bt-check/`. *(Beta, tested on one phone)*
   From app version 0.2.0 the switch “Detect battery and show values” recognises the battery types the panel knows
-  and shows the values live. *(Beta, only checked on the PC with test data)*
+  and shows the values live. *(Beta, only checked on the PC with test data)* Guide:
+  [SOC BT-Check](EN-BT-Check).
 
 See also: [Troubleshooting and maintenance](EN-Troubleshooting) · [Tools](EN-Tools)

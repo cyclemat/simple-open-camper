@@ -57,6 +57,11 @@ python tools/screenshot.py COM12 image.png    # given file
 - **Local flasher** without internet: `python tools/flasher.py` (or double-click `flasher.bat` in the project folder)
   runs the same flasher on your own computer.
 
+## 🔎 SOC BT-Check (Android app)
+
+Reads a Bluetooth device, recognises known battery types and creates a report for sharing – separate page:
+[SOC BT-Check](EN-BT-Check). *(Beta)*
+
 ## 🖥 Serial console
 
 Commands like `debug`, `log an` or `screenshot` via a terminal at 115200 baud – all commands in

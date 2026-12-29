@@ -205,6 +205,7 @@ Each menu item has a page with its operation and the list of supported devices; 
 ### Technical
 - [Configuration (modules, languages)](EN-Configuration)
 - [Troubleshooting and maintenance](EN-Troubleshooting)
+- [SOC BT-Check (read a Bluetooth device, Android)](EN-BT-Check)
 - [Tools (screenshot, flasher)](EN-Tools)
 - [REST API](EN-REST-API)
 

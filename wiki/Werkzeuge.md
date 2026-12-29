@@ -57,6 +57,11 @@ python tools/screenshot.py COM12 bild.png     # bestimmte Datei
 - **Lokaler Flasher** ohne Internet: `python tools/flasher.py` (oder Doppelklick auf `flasher.bat` im Projektordner)
   startet denselben Flasher auf dem eigenen Rechner.
 
+## 🔎 SOC BT-Check (Android-App)
+
+Liest ein Bluetooth-Gerät aus, erkennt bekannte Akku-Typen und erstellt einen Bericht zum Teilen – eigene Seite:
+[SOC BT-Check](BT-Check). *(Beta)*
+
 ## 🖥 Serielle Konsole
 
 Befehle wie `debug`, `log an` oder `screenshot` über ein Terminal mit 115200 Baud – alle Befehle in der

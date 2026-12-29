@@ -178,6 +178,7 @@
 - [Konfiguration (Module, Sprachen)](Konfiguration)
 - [Fehlersuche und Wartung](Fehlersuche)
 - [Diagnose-Seite (USB im Browser)](Diagnose)
+- [SOC BT-Check (Bluetooth-Gerät auslesen, Android)](BT-Check)
 - [Werkzeuge (Screenshot, Flasher)](Werkzeuge)
 - [REST-API](REST-API)
 
