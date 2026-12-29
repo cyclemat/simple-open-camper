@@ -71,8 +71,17 @@ uint32_t s_ms[F_N];       // Empfangszeit, 0 = noch nie
 float s_pv_v = NAN;       // Solarmodul-Spannung (04E, Unterart 241)
 uint32_t s_t0 = 0;        // Beginn des Mitlesens (Erkennung EC480 erst nach 5 s)
 
+// EC480: nach jedem Befehl (00A) folgen 0AC und 0AD mit festem Text (Kennung). Wer sie sendet, ist offen – fuer den
+// Test "swift schalte <n> blind kennung" merken wir die zuletzt gesehenen (nur im RAM, nichts Festes im Code).
+uint8_t s_idf[2][8];
+volatile bool s_idf_ok[2] = {false, false};
+
 void on_frame(const CanFrame &f) {
   if (f.ext || f.rtr || f.len < 2) return;
+  if ((f.id == 0x0AC || f.id == 0x0AD) && f.len == 8) {
+    memcpy(s_idf[f.id - 0x0AC], f.data, 8);
+    s_idf_ok[f.id - 0x0AC] = true;
+  }
   int k = -1;
   for (int i = 0; i < F_N; i++)
     if (F_ID[i] == f.id) k = i;
@@ -149,7 +158,7 @@ const char *id_name(uint32_t id) {
     case 0x082: return "EC480 Werte (Umrechnung offen)";
     case 0x0D2: return "EC480 (unklar)";
     case 0x0AC:
-    case 0x0AD: return "Kennung Netzteil (Text)";
+    case 0x0AD: return "Kennung (Text, nach jedem Befehl; Absender offen)";
     case 0x032: return "Pumpe/Licht/Versorgung";
     case 0x033: return "Dimmer/Solar";
     case 0x04E: return "Solarregler";
@@ -619,7 +628,9 @@ void swiftcan_cmd(const char *a) {
     if (i < 1 || i > 9) {
       SW_OUT("swift schalte <1-9>: 1 Innenlicht, 2 Vorzeltlicht, 3 Eingangslicht, 4 Dimmer 1, 5 Dimmer 2, "
              "6 Batterie-Wahl, 7 Tankheizung, 8 Pumpe, 9 Versorgung (6–9 nur EC480)\n"
-             "swift schalte <1-9> blind: ohne bekannten Ist-Zustand umschalten (nur EC480, Test ohne Bedienteil)\n");
+             "swift schalte <1-9> blind: ohne bekannten Ist-Zustand umschalten (nur EC480, Test ohne Bedienteil)\n"
+             "swift schalte <1-9> blind kennung: danach 0AC/0AD hinterhersenden wie nach einem Tastendruck am Bedienteil\n"
+             "  (die Kennung lernt der Satellit vom Bus: vorher einmal mit Bedienteil eine Taste druecken, kein Neustart)\n");
       return;
     }
     bool cur;
@@ -630,7 +641,25 @@ void swiftcan_cmd(const char *a) {
       // 00A); an der EC6xx lehnt sw_send ohne 033/05B weiter ab.
       static const uint8_t CMD[10] = {0, 5, 6, 8, 9, 10, 2, 7, 3, 4};
       if (!ec480()) snprintf(s_last_tx, sizeof s_last_tx, "NICHT gesendet: \"blind\" geht nur am EC480 (082 fehlt)");
-      else sw_send(CMD[i], -1, -1, &err);
+      else if (sw_send(CMD[i], -1, -1, &err) && strstr(a, "kennung")) {
+        // Am Bedienteil folgen jedem Befehl 73 ms spaeter 0AC und weitere 82 ms spaeter 0AD (Mitschnitt 2026-12-26).
+        // Test, ob das Netzteil den Befehl nur zusammen mit dieser Kennung annimmt.
+        size_t n = strlen(s_last_tx);
+        if (!s_idf_ok[0] || !s_idf_ok[1]) {
+          snprintf(s_last_tx + n, sizeof s_last_tx - n, " – Kennung 0AC/0AD noch nicht gesehen, NICHT mitgesendet");
+        } else {
+          bool ok = true;
+          for (int k = 0; k < 2; k++) {
+            vTaskDelay(pdMS_TO_TICKS(k ? 82 : 73));
+            CanFrame f;
+            f.id = 0x0AC + k;
+            f.len = 8;
+            memcpy(f.data, s_idf[k], 8);
+            if (!can_send(f)) ok = false;
+          }
+          snprintf(s_last_tx + n, sizeof s_last_tx - n, ok ? " + Kennung 0AC/0AD" : " – Kennung 0AC/0AD: Senden fehlgeschlagen");
+        }
+      }
     } else if (!sw_state((uint8_t)i, cur)) {
       sw_switch((uint8_t)i, true, &err);   // merkt den Grund (Ist-Zustand unbekannt)
     } else if (!sw_switch((uint8_t)i, !cur, &err)) {

@@ -80,7 +80,10 @@ Befehle 3, 4 und 7 aus einem zweiten Mitschnitt mit Notizen (2026-12-26). Die Ba
 48 s von selbst auf die Aufbaubatterie zurück (`032` Byte 1 wird 0 ohne Tastendruck) – sie wählt, welche Batterie
 das Netzteil lädt (der Strom in `082` springt dabei).
 
-- Nach dem ersten Tastendruck sendet das Netzteil einmal `0AC` und `0AD` mit Text (ASCII, vermutlich Kennung/Stand).
+- Nach **jedem** Befehl auf `00A` folgen `0AC` (73 ms später) und `0AD` (weitere 82 ms später) mit immer demselben
+  Text (ASCII, vermutlich Kennung/Stand) – in einem Mitschnitt mit 17 Tastendrücken ohne Ausnahme. Wer sie sendet
+  (Bedienteil als Anhang zum Befehl oder Netzteil als Quittung), ist offen. Test: `swift schalte <n> blind kennung`
+  sendet sie hinterher (der Satellit merkt sich die zuletzt gesehenen).
 - `082`: **Bytes 4–5 (Big Endian) = Batteriestrom, (Rohwert − 512) × 0,1 A**, positiv = laden (544 = 3,2 A wie am
   Bedienteil, 503 = −0,9 A bei Ladegerät aus, 585 = +7,3 A). Bytes 6–7 liegen um 512 (`02 00`, `01 FF`, `01 FE`),
   Bedeutung offen.
