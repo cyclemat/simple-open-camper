@@ -8,7 +8,8 @@ sat_ein_ausgaenge.svg (Relais, Taster, Analog), menue_weboberflaeche.svg (Aufbau
 eblock_nordelettronica.svg (E-Block Nordelettronica am RS485), sat_luefter_4pol/3pol/2pol.svg und
 sat_luefter_kuehlschrank.svg (Luefter), canfd_mcp2518fd.svg (CAN FD am ESP32),
 cibus_lin_anschluss.svg (CI-BUS und LIN-Heizung gleichzeitig),
-cbe_ds300_anschluss.svg (CBE DS-300 an Stecker 17 / J9, eigene Zeichnung).
+cbe_ds300_anschluss.svg (CBE DS-300 an Stecker 17 / J9, eigene Zeichnung),
+can_bruecke_anschluss.svg (CAN-Bruecke: P4 mit zwei Transceivern zwischen zwei Geraeten).
 """
 import os
 
@@ -812,6 +813,66 @@ def cbe_ds300():
     s.save('cbe_ds300_anschluss.svg')
 
 
+def can_bruecke():
+    s = Svg(1100, 730, 'CAN-Brücke: Panel zwischen zwei Geräten · CAN bridge wiring')
+    P12, V3, CANH, CANL, TXC, RXC = RED, '#FF9D94', '#E8D44D', GREEN, AMBER, BLUE
+    # die beiden Geraete
+    s.board(40, 80, 170, 220, 'Seite A', 'z. B. Bedienpult', fill='#2A3038')
+    s.board(890, 80, 170, 220, 'Seite B', 'z. B. Netzteil / E-Block', fill='#2A3038')
+    for k, y, c in (('+12 V', 160, P12), ('Masse', 195, GND), ('CAN-H', 240, CANH), ('CAN-L', 275, CANL)):
+        s.pin(195, y, k, c, 'r', 12.5)
+        s.pin(905, y, k, c, 'l', 12.5)
+    # Versorgung laeuft durch
+    s.t(550, 138, '+12 V und Masse bleiben durchverbunden (gebrückt) · power and ground stay connected', 12.5, TX, 700, 'middle')
+    s.path('M202 160 H898', P12)
+    s.path('M202 195 H898', GND)
+    # CAN ist aufgetrennt
+    s.t(370, 262, 'CAN-H und CAN-L hier aufgetrennt', 12, TX2, anchor='middle')
+    s.t(730, 262, 'CAN lines cut here', 12, TX2, anchor='middle')
+    for y in (240, 275):
+        s.path(f'M240 {y} H500', TX3, 2, '4 7')
+        s.path(f'M600 {y} H860', TX3, 2, '4 7')
+    for x in (500, 600):
+        s.path(f'M{x - 6} 232 L{x + 6} 283', RED, 2.5)
+    # Transceiver und Panel
+    s.board(240, 330, 150, 170, 'Transceiver A', 'z. B. SN65HVD230', fill='#1D2A3F')
+    s.board(710, 330, 150, 170, 'Transceiver B', 'z. B. SN65HVD230', fill='#1D2A3F')
+    s.board(450, 330, 200, 170, 'P4-Panel', 'ESP32-P4')
+    for k, y, c in (('CANH', 420, CANH), ('CANL', 455, CANL)):
+        s.pin(255, y, k, c, 'l', 12)
+        s.pin(845, y, k, c, 'r', 12)
+    logic = (('3V3', '3V3', 400, V3), ('GND', 'GND', 425, GND), ('CTX', 'TX', 450, TXC), ('CRX', 'RX', 475, RXC))
+    for kt, kp, y, c in logic:
+        s.pin(375, y, kt, c, 'r', 12)
+        s.pin(725, y, kt, c, 'l', 12)
+        s.pin(465, y, kp + (' A' if kp in ('TX', 'RX') else ''), c, 'l', 12)
+        s.pin(635, y, kp + (' B' if kp in ('TX', 'RX') else ''), c, 'r', 12)
+        s.path(f'M382 {y} H458', c)
+        s.path(f'M642 {y} H718', c)
+    s.path('M202 240 H230 V420 H248', CANH)
+    s.path('M202 275 H218 V455 H248', CANL)
+    s.path('M898 240 H870 V420 H852', CANH)
+    s.path('M898 275 H882 V455 H852', CANL)
+    for x in (315, 785):
+        s.t(x, 520, '120 Ω bestückt lassen', 11.5, TX2, anchor='middle')
+        s.t(x, 535, 'keep the 120 Ω fitted', 10.5, TX3, anchor='middle')
+    # Masse des Busses an die Panel-Masse
+    s.dot(550, 195, GND)
+    s.path('M550 195 V330', GND, 3.5, '9 6')
+    s.t(560, 312, 'Masse verbinden', 11.5, GND, 700)
+    s.r(40, 550, 1020, 164)
+    legend(s, 60, 574, [(P12, '+12 V (läuft durch)'), (GND, 'Masse / GND'), (CANH, 'CAN-H'), (CANL, 'CAN-L'),
+                        (V3, '3,3 V'), (TXC, 'TX (Panel → CTX)'), (RXC, 'RX (Panel ← CRX)')])
+    s.t(310, 578, 'Wichtig · important', 14, TX, 700)
+    s.t(310, 602, 'Nur CAN-H und CAN-L auftrennen. Plus und Masse laufen durch – die Brücke versorgt kein Gerät.', 12.5, TX)
+    s.t(310, 622, 'Masse des Busses mit der Panel-Masse verbinden. Keine 12 V an einen GPIO oder an 3V3.', 12.5, TX)
+    s.t(310, 642, 'Jede Seite braucht 120 Ω am Transceiver. Vier freie GPIOs, Start: canbruecke start <TX A> <RX A> <TX B> <RX B>', 12.5, TX)
+    s.t(310, 662, 'Läuft die Brücke nicht, sind Seite A und B getrennt (Bedienpult ohne Verbindung).', 12.5, AMBER)
+    s.t(310, 686, 'Cut CAN-H/CAN-L only; power and ground run through. Join bus ground and panel GND. 120 Ω per side.', 11.5, TX2)
+    s.t(310, 702, 'No 12 V on any GPIO. While the bridge is not running, side A and B are disconnected.', 11.5, TX2)
+    s.save('can_bruecke_anschluss.svg')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     wasserwaage()
@@ -827,3 +888,4 @@ if __name__ == '__main__':
     canfd()
     cibus()
     cbe_ds300()
+    can_bruecke()

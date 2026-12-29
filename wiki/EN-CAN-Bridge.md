@@ -34,6 +34,8 @@ milliseconds of delay), and the panel knows for every message where it came from
 
 ## Wiring
 
+![CAN bridge: panel with two transceivers between two devices (wiring diagram)](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/can_bruecke_anschluss.svg)
+
 > **Read first:** while the bridge is not running (panel off, restarted, `canbruecke stop`) the two sides are
 > **disconnected** – the control panel cannot reach its device. Only use it on buses where this is uncritical
 > (habitation bus). **Not** on the drive-train / vehicle CAN of a moving vehicle.
