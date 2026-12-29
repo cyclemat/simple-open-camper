@@ -34,7 +34,7 @@ nichts (außer wenigen Millisekunden Verzögerung), und das Panel weiß bei jede
 
 ## Anschließen
 
-![CAN-Brücke: Panel mit zwei Transceivern zwischen zwei Geräten (Schaltbild)](https://raw.githubusercontent.com/cyclemat/simple-open-camper/beta/docs/bilder/can_bruecke_anschluss.svg)
+![CAN-Brücke: Panel mit zwei Transceivern zwischen zwei Geräten (Schaltbild)](https://raw.githubusercontent.com/cyclemat/simple-open-camper/main/docs/bilder/can_bruecke_anschluss.svg)
 
 > **Vorher lesen:** Solange die Brücke nicht läuft (Panel aus, neu gestartet, `canbruecke stop`), sind die beiden
 > Seiten **getrennt** – das Bedienpult erreicht sein Gerät dann nicht. Nur an Bussen einsetzen, bei denen das

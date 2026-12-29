@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.70 – in Arbeit
+## 0.2.70 – 2026-12-29
 
 **Neu**
 - **CAN-Brücke mit zwei Anschlüssen** *(Beta, an keiner Hardware getestet, nur P4)*: Das Panel sitzt mit zwei
