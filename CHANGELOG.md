@@ -21,6 +21,7 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 🚐 **Sargent EC480 (Swift/Sterling-CAN):** Fahrzeug- und Aufbaubatterie-Spannung werden jetzt angezeigt (Umrechnung an fünf Messpunkten eines Nutzers geprüft), der Batteriestrom hat jetzt ein Vorzeichen (laden/entladen) und stimmt auch beim Entladen. Testbefehl `swift schalte <n> blind kennung` sendet die Kennung des Bedienteils hinterher. Das EC480 wird auch ohne angestecktes Bedienteil erkannt. Neuer Testbefehl `swift schalte <1-9> blind` (schaltet ohne bekannten Zustand um, nur EC480). *(Beta, ungetestet)*
 
 **Behoben**
+- 🧱 Rundes Panel / rundes Zusatzdisplay / Freenove 2,8": Anzeige-Bibliothek LovyanGFX war fest auf 1.3.0 gepinnt; diese Version wurde aus der Paketquelle entfernt, der GitHub-Bau scheiterte. Jetzt wie beim Satelliten `^1.3.0` (baut mit 1.3.2).
 - 📖 **Wiki „Fahrzeug Swift/Sterling“ – Aderfarben am Sargent-Stecker berichtigt:** Dort stand „Minus / Masse = Weiß“. Laut Sargent-Händlerunterlage (EC500 mit EC480/EC300) ist der Stecker 6-polig: 1 Plus (Rot), 2 Plus (**Weiß**), 3 Data H (Grün), 4 Data L (Gelb), 5 Minus (Blau), 6 Minus (Schwarz). Wer nach der alten Tabelle angeschlossen hat, bitte nachmessen. *(Von uns an keinem Fahrzeug nachgemessen.)*
 
 ## 0.2.69 – 2026-12-28
