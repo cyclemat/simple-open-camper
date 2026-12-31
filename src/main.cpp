@@ -37,6 +37,7 @@
 #include "lin_heat.h"
 #include "cibus.h"
 #include "truma_inetx.h"
+#include "truma_inetx_can.h"
 #include "truma_inetbox.h"
 #include "hymer.h"
 #include "hobby.h"
@@ -358,6 +359,7 @@ void setup() {
   masterbus_begin();   // Mastervolt MasterBus am CAN-Bus (nur lesen, Beta) – ab Werk aus
   rvc_begin();         // RV-C am CAN-Bus – ab Werk aus
   n2k_begin();         // NMEA 2000 am CAN-Bus (nur Firmware crowpanel-p4-n2k) – ab Werk aus
+  inetx_can_begin();   // Truma iNet X über CAN (statt Bluetooth) – ab Werk aus, nur mithören (Senden extra freigeben)
   cbe_begin();         // E-Block CBE DS-300 am I2C-Stecker (nur P4) – ab Werk aus
   wsens_begin();       // Sensoren am Kabel (I2C/GPIO, Treiber wie am Satelliten) – ab Werk keiner
   level_begin();       // Wasserwaage (Satellit mit MPU-6050 oder Ruuvi Tag) – ab Werk aus

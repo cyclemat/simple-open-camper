@@ -45,6 +45,7 @@
 #include "cibus.h"
 #include "dometic_cibus.h"
 #include "swiftcan.h"
+#include "truma_inetx_can.h"
 #include "masterbus.h"
 #include "vehcan.h"
 #include <lwip/sockets.h>
@@ -900,6 +901,53 @@ static void run(const char *cmd) {
   } else if (!strcmp(cmd, "can stop")) {
     can_monitor(false);
     log_printf("CAN-Mitschnitt aus\n");
+  } else if (!strncmp(cmd, "inetxcan", 8) && (cmd[8] == 0 || cmd[8] == ' ')) {
+    // Truma iNet X über CAN: Stand/Test. "inetxcan" zeigt, "inetxcan on|off", "inetxcan tx on|off",
+    // "inetxcan auto on|off", "inetxcan write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]"
+    const char *a = cmd + 8;
+    while (*a == ' ') a++;
+    InetxCanStatus s = inetx_can_status();
+    if (!s.available) {
+      log_printf("iNet X (CAN): nicht in dieser Firmware (WITH_TRUMA_INETX_CAN/WITH_CAN)\n");
+    } else if (!*a) {
+      log_printf("iNet X (CAN): %s; Bitrate %lu kbit/s; Broker %s; angemeldet %s 0x%04X; Rahmen %lu; Geräte %u; Senden %s; auto %s\n",
+                 s.state.c_str(), (unsigned long)(s.bitrate / 1000), s.broker_seen ? "gesehen" : "nein",
+                 s.registered ? "ja" : "nein", s.my_addr, (unsigned long)s.ipc_frames, (unsigned)s.devices.size(),
+                 s.tx_allowed ? "erlaubt" : "aus", inetx_can_config().auto_bitrate ? "an" : "aus");
+      for (auto &p : s.params)
+        log_printf("  0x%04X %s.%s = %.2f%s\n", p.src, p.tn.c_str(), p.pn.c_str(), p.value, p.is_switch ? " [Schalter]" : "");
+    } else if (!strcmp(a, "on") || !strcmp(a, "off")) {
+      InetxCanConfig c = inetx_can_config();
+      c.on = !strcmp(a, "on");
+      inetx_can_set_config(c);
+      log_printf("iNet X (CAN): %s\n", c.on ? "an" : "aus");
+    } else if (!strcmp(a, "tx on") || !strcmp(a, "tx off")) {
+      InetxCanConfig c = inetx_can_config();
+      c.tx_allowed = !strcmp(a, "tx on");
+      inetx_can_set_config(c);
+      log_printf("iNet X (CAN): Senden %s\n", c.tx_allowed ? "erlaubt" : "aus");
+    } else if (!strcmp(a, "auto on") || !strcmp(a, "auto off")) {
+      InetxCanConfig c = inetx_can_config();
+      c.auto_bitrate = !strcmp(a, "auto on");
+      inetx_can_set_config(c);
+      log_printf("iNet X (CAN): Bitrate-Autoerkennung %s\n", c.auto_bitrate ? "an" : "aus");
+    } else if (!strncmp(a, "write ", 6)) {
+      char tn[24] = {0}, pn[24] = {0}, val[16] = {0};
+      unsigned dest = 0;
+      int got = sscanf(a + 6, "%23s %23s %15s %x", tn, pn, val, &dest);
+      if (got < 3) {
+        log_printf("Nutzung: inetxcan write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]\n");
+      } else {
+        bool is_bool = !strcmp(val, "on") || !strcmp(val, "off");
+        int32_t v = is_bool ? (!strcmp(val, "on") ? 1 : 0) : atoi(val);
+        std::string err;
+        bool ok = inetx_can_write(tn, pn, v, is_bool, (uint16_t)dest, &err);
+        log_printf("iNet X (CAN) schreiben %s.%s = %s -> %s%s\n", tn, pn, val, ok ? "gesendet" : "FEHLER",
+                   ok ? "" : (" (" + err + ")").c_str());
+      }
+    } else {
+      log_printf("inetxcan: on|off | tx on|off | auto on|off | write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]\n");
+    }
 #endif
   } else if (!strcmp(cmd, "sockets")) {   // belegte lwIP-Sockets (Vorrat ist klein, z. B. 16 fuer alles)
     int used = 0;

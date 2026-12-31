@@ -3,6 +3,17 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.71 – in Arbeit
+
+**Neu**
+- 📡 **Truma iNet X über CAN** *(Beta, an keiner Hardware getestet)*: Das Panel kann die iNet‑X‑Anlage direkt über den
+  CAN‑Bus ansprechen – **ohne Bluetooth zur iNet‑Box**. Immer mitgebaut, aber **ab Werk aus**; nötig ist ein externer
+  CAN‑Transceiver (z. B. SN65HVD230/TJA1051) an freien GPIOs. Reines Mithören ist harmlos; Anmelden, Lesen und Schalten
+  passieren nur mit **„Senden erlaubt"** (ab Werk aus). Die Bitrate wird selbst erkannt (125/250/500 kbit/s) oder manuell
+  gesetzt. Erste Stufe nur über serielle Befehle (`inetxcan …`): Stand ansehen, ein-/ausschalten, Senden freigeben,
+  gefundene Geräte/Parameter (z. B. RVcore‑Schalter) auflisten, einen Parameter testweise schreiben. Web‑Oberfläche und
+  die Kopplung von RVcore‑Schaltern/Batterie im Regel‑Editor folgen.
+
 ## 0.2.70 – 2026-12-29
 
 **Neu**
