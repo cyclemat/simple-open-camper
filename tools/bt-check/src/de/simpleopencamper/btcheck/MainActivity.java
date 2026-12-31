@@ -758,6 +758,9 @@ public class MainActivity extends Activity {
                 if (!mine) reads.put(k, v);
                 if (!mine || writeCount <= MAX_WRITE_LINES)
                     log(t("gelesen ", "read ") + su(c.getUuid()) + " [" + v.length + "]: " + hex(v) + ascii(v));
+                String rv = stdValue(su(c.getUuid()), v);
+                if (!rv.isEmpty() && (!mine || writeCount <= MAX_WRITE_LINES))
+                    log("   \u2192 " + stdName(su(c.getUuid())) + ": " + rv);
                 if (mine) feed(su(c.getUuid()), v);
             } else {
                 if (!mine) readErr.put(k, String.valueOf(st));
@@ -781,6 +784,9 @@ public class MainActivity extends Activity {
             if (notifyCount <= MAX_NOTIFY_LINES) log("<< " + u + " [" + v.length + "]: " + hex(v));
             else if (notifyCount == MAX_NOTIFY_LINES + 1)
                 log(t("… weitere Meldungen werden nicht mehr aufgeführt", "… further notifications are not listed"));
+            String rv = stdValue(u, v);
+            if (!rv.isEmpty() && notifyCount <= MAX_NOTIFY_LINES)
+                log("   \u2192 " + stdName(u) + ": " + rv);
             if (!u.startsWith("2A") && frames.size() < MAX_FRAMES) frames.add(v);
             feed(u, v);
         });
@@ -1534,6 +1540,19 @@ public class MainActivity extends Activity {
             }
         }
 
+        StringBuilder std = new StringBuilder();
+        for (BluetoothGattService sv : svcs)
+            for (BluetoothGattCharacteristic c : sv.getCharacteristics()) {
+                byte[] v = reads.get(key(c));
+                if (v == null) continue;
+                String val = stdValue(su(c.getUuid()), v);
+                if (!val.isEmpty())
+                    std.append(String.format(Locale.US, "  %-16s %s\n", stdName(su(c.getUuid())), val));
+            }
+        if (std.length() > 0)
+            s.append('\n').append(t("--- Standardwerte (Bluetooth) ---", "--- Standard values (Bluetooth) ---"))
+                    .append('\n').append(std);
+
         s.append('\n').append(t("--- Dienste ---", "--- Services ---")).append('\n');
         if (svcs.isEmpty()) s.append(t("(nicht gelesen)", "(not read)")).append('\n');
         for (BluetoothGattService sv : svcs) {
@@ -1550,6 +1569,10 @@ public class MainActivity extends Activity {
                         .append('\n');
                 else if (readErr.containsKey(key(c)))
                     s.append("      = ").append(t("Fehler ", "error ")).append(readErr.get(key(c))).append('\n');
+                if (v != null) {
+                    String stv = stdValue(cu, v);
+                    if (!stv.isEmpty()) s.append("      \u2192 ").append(stv).append('\n');
+                }
             }
         }
 
@@ -1693,5 +1716,36 @@ public class MainActivity extends Activity {
             case "2A50": return "PnP ID";
             default: return "";
         }
+    }
+
+    /**
+     * Lesbare Deutung einer Standard-Characteristic (Device-Information-Service 180A,
+     * Battery Service 180F, Geraetename). Liefert "" fuer alles andere – so wie es die
+     * generischen Hersteller-Apps anzeigen, auch wenn der Akku kein BMS-Protokoll kann.
+     */
+    String stdValue(String u, byte[] v) {
+        if (v == null || v.length == 0) return "";
+        switch (u) {
+            case "2A19": return (v[0] & 0xFF) + " %";
+            case "2A00":   // Device Name
+            case "2A24":   // Model
+            case "2A25":   // Serial
+            case "2A26":   // Firmware
+            case "2A27":   // Hardware
+            case "2A28":   // Software
+            case "2A29":   // Manufacturer
+                return asText(v);
+            default: return "";
+        }
+    }
+
+    /** Druckbarer Text aus einem Byte-Puffer (nicht druckbare Zeichen weglassen). */
+    static String asText(byte[] v) {
+        StringBuilder s = new StringBuilder(v.length);
+        for (byte b : v) {
+            int c = b & 0xFF;
+            if (c >= 0x20 && c < 0x7F) s.append((char) c);
+        }
+        return s.toString().trim();
     }
 }

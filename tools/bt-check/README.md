@@ -33,6 +33,11 @@ Gesamtspannung aussehen, und schreibt sie als Vermutung in den Bericht.
 jeden Schreib-Eintrag des Geräts zu schicken (rund 30 Anfragen, etwa zwei Minuten) und jede Antwort festzuhalten.
 In Dienste für Firmware-Updates schreibt sie nie. Welche Anfragen das sind, zeigt `test/ListRequests.java`.
 
+**Standardwerte (ab 0.2.2):** antwortet kein Akku-Protokoll, deutet die App die allgemeinen Bluetooth-Dienste
+lesbar – Ladestand (2A19) sowie Hersteller, Modell, Firmware, Seriennummer, Hard-/Software aus dem
+Geräte-Informations-Dienst (180A). Das sind genau die „paar Werte“, die auch eine allgemeine Hersteller-App zeigt.
+Sie stehen im Protokoll (`→ …`) und im Bericht unter „Standardwerte (Bluetooth)“.
+
 **Feld „Geräte-Code“:** nur nötig bei CTEK Battery Sense, Büttner und JBD-Akkus mit Passwort.
 
 **Protokolle nachpflegen:** jedes Protokoll ist eine Klasse in `src/de/simpleopencamper/btcheck/proto/` (reines
@@ -73,6 +78,11 @@ adds them to the report as guesses.
 **Wide search (from 0.2.1):** if no known type answers, the app offers to send the read requests of all protocols
 to every writable characteristic of the device (about 30 requests, roughly two minutes) and records every answer.
 It never writes to firmware-update services. `test/ListRequests.java` lists the requests.
+
+**Standard values (from 0.2.2):** if no battery protocol answers, the app decodes the generic Bluetooth services in a
+readable way – battery level (2A19) plus manufacturer, model, firmware, serial and hard-/software from the Device
+Information service (180A). These are exactly the "few values" a generic manufacturer app shows. They appear in the
+log (`→ …`) and in the report under "Standard values (Bluetooth)".
 
 **Field "Device code":** only needed for CTEK Battery Sense, Büttner and JBD batteries with a password.
 
