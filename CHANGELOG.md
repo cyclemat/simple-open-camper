@@ -14,6 +14,17 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   gefundene Geräte/Parameter (z. B. RVcore‑Schalter) auflisten, einen Parameter testweise schreiben. Web‑Oberfläche und
   die Kopplung von RVcore‑Schaltern/Batterie im Regel‑Editor folgen.
 
+**Verbessert**
+- 🔎 **SOC BT-Check 0.2.2: Standard-Bluetooth-Werte lesbar** *(Beta)*: Antwortet kein Akku-Protokoll, deutet die App
+  jetzt die allgemeinen Bluetooth-Dienste lesbar – Ladestand (2A19) sowie Hersteller, Modell, Firmware, Seriennummer
+  und Hard-/Software aus dem Geräte-Informations-Dienst (180A). Das sind genau die „paar Werte", die auch eine
+  generische Hersteller-App zeigt (z. B. beim LiFORCE-Akku, der kein BMS-Protokoll spricht). Sie stehen im Protokoll
+  (`→ …`) und im Bericht unter „Standardwerte (Bluetooth)".
+- 🩺 **CAN-Brücke erkennt eine Seite, die nicht sendet** *(Beta, nur P4)*: Empfängt eine Seite zwar, kann aber kaum
+  senden (viele Fehlversuche, Dauer-Busfehler, Bus-aus), meldet die Brücke das jetzt im Klartext mit Hinweis auf die
+  wahrscheinliche Ursache (CTX/CRX vertauscht oder TX-Leitung lose, GND/3V3 prüfen) – einmal sofort und in der
+  Übersicht `canbruecke`, statt dass man die Zähler selbst deuten muss.
+
 ## 0.2.70 – 2026-12-29
 
 **Neu**

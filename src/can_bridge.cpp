@@ -42,6 +42,7 @@ int s_pin[4] = {-1, -1, -1, -1};   // TX A, RX A, TX B, RX B
 uint32_t s_br = 0, s_t0 = 0;
 uint32_t s_line_ms = 0;
 int s_lines = 0;
+bool s_warned[2] = {false, false};   // Hinweis "sendet nicht" je Seite nur einmal ausgeben
 
 bool timing_for(uint32_t br, twai_timing_config_t &t) {
   switch (br) {
@@ -117,6 +118,26 @@ void line(int side, uint32_t id, bool ext, const uint8_t *d, int len, bool news)
              (unsigned long)((now - s_t0) % 1000), way, (unsigned long)id, len, h);
 }
 
+// Erkennt eine Seite, auf die kaum gesendet werden kann (Transceiver treibt den Bus nicht):
+// es sollte viel zu ihr weitergereicht werden (Gegenseite empfaengt), aber die Sendeversuche scheitern
+// und die Seite meldet Dauer-Busfehler bzw. geht wiederholt in Bus-aus.
+bool tx_broken(int s) {
+  return s_rx[1 - s] > 20 && s_fail[s] > s_fwd[1 - s] && (s_off[s] > 0 || s_err[s] > 1000);
+}
+
+void warn_side(int s) {
+  int txpin = s_pin[s * 2];
+  if (s_rx[s] > 0)
+    log_printf("  ACHTUNG: Seite %c empfängt, kann aber kaum SENDEN (%lu Fehlversuche, Busfehler %lu, Bus aus %lu×). "
+               "Der Transceiver treibt den Bus nicht – meist CTX/CRX vertauscht oder die TX-Leitung lose: "
+               "CTX muss an den TX-Pin (GPIO %d), CRX an den RX-Pin; dazu gemeinsame GND und 3V3 prüfen.\n",
+               SIDE[s], (unsigned long)s_fail[s], (unsigned long)s_err[s], (unsigned long)s_off[s], txpin);
+  else
+    log_printf("  ACHTUNG: Seite %c empfängt nichts und sendet nicht (%lu Fehlversuche). "
+               "Dort kommt nichts an – CANH/CANL, GND, 3V3 und den TX-Pin (GPIO %d) prüfen.\n",
+               SIDE[s], (unsigned long)s_fail[s], txpin);
+}
+
 // vom Panel selbst (Module am virtuellen Bus): an beide Seiten
 bool own_send(const CanFrame &f) {
   if (!s_run || f.len > 8) return false;
@@ -182,6 +203,11 @@ void task(void *) {
           twai_start_v2(s_h[s]);
         }
       }
+      for (int s = 0; s < 2; s++)
+        if (!s_warned[s] && tx_broken(s)) {
+          s_warned[s] = true;
+          warn_side(s);
+        }
     }
     if (!any) vTaskDelay(1);
   }
@@ -244,7 +270,10 @@ void start(int ta, int ra, int tb, int rb, uint32_t br) {
     }
   }
   s_n = 0;
-  for (int s = 0; s < 2; s++) s_rx[s] = s_fwd[s] = s_fail[s] = s_err[s] = s_off[s] = 0;
+  for (int s = 0; s < 2; s++) {
+    s_rx[s] = s_fwd[s] = s_fail[s] = s_err[s] = s_off[s] = 0;
+    s_warned[s] = false;
+  }
   s_own = s_full = s_skip = 0;
   // normalen CAN-Anschluss anhalten, Module an die Bruecke haengen (vor dem Start, damit nichts doppelt ankommt)
   can_virtual_begin(own_send, "läuft über die CAN-Brücke");
@@ -300,6 +329,8 @@ void status() {
   for (int s = 0; s < 2; s++)
     log_printf("  Seite %c: empfangen %lu, weitergereicht %lu, zu dieser Seite nicht sendbar %lu, Busfehler %lu, Bus aus %lu×\n", SIDE[s],
                (unsigned long)s_rx[s], (unsigned long)s_fwd[s], (unsigned long)s_fail[s], (unsigned long)s_err[s], (unsigned long)s_off[s]);
+  for (int s = 0; s < 2; s++)
+    if (tx_broken(s)) warn_side(s);
   if (s_own) log_printf("  vom Panel selbst gesendet (an beide Seiten): %lu\n", (unsigned long)s_own);
   if (s_full) log_printf("  Liste voll: %lu Nachrichten mit weiteren Kennungen nicht gemerkt\n", (unsigned long)s_full);
   if (s_skip) log_printf("  laufende Ausgabe: %lu Zeilen ausgelassen (mehr als 40 je Sekunde)\n", (unsigned long)s_skip);
