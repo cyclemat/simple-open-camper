@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.71 – in Arbeit
+## 0.2.71 – 2026-12-31
 
 **Neu**
 - 📡 **Truma iNet X über CAN** *(Beta, an keiner Hardware getestet)*: Das Panel kann die iNet‑X‑Anlage direkt über den
