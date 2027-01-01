@@ -58,6 +58,8 @@ uint32_t inetx_light_dev_version() { return 0; }
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
+#include "pt_ext.h"      // Elektroblock, Gasflaschen … als Punkte (Kacheln, Regeln)
+#include "sat_proto.h"
 
 static const char *UUID_SUFFIX = "-f3b2-11e8-8eb2-f2801f1b9fd1";
 static const char *UUID_CMD = "fc314001-f3b2-11e8-8eb2-f2801f1b9fd1";
@@ -99,7 +101,10 @@ static const struct { const char *tn, *pn; } PARAMS[P_COUNT] = {
 static const uint16_t ADDR_ALDE = 0x0404;
 static const char *TOPICS[] = {"AirCirculation", "AirHeating", "EnergySrc", "ErrorReset", "RoomClimate", "WaterHeating",
                                "VBat", "System", "Temperature", "GasBtl", "SystemTime", "MobileIdentity",
-                               "AirCooling", "AirDehumid", "AmbientLight"};
+                               "AirCooling", "AirDehumid", "AmbientLight",
+                               // Elektroblock, Batterien, Gasflaschen-Sensoren (siehe XDEFS)
+                               "FreshWater", "GreyWater", "LinePower", "L1Bat", "BatteryMngmt", "PowerSupply",
+                               "Switches", "BluetoothDevice"};
 // Truma Aventa comfort/eco 2. Generation (seit 0.2.28, Beta – Protokollwissen aus omc69/Truma-Aventa2-HomeAssistant-
 // Integration, MIT): spricht selbst iNet X (eigene Bluetooth-Schnittstelle, wirbt mit fc310003) oder haengt an einem
 // iNet-X-Bedienteil. Klimageraet meist an 0x0801. RoomClimate.Mode: 0 aus, 1 Auto, 2 Kuehlen, 3 Heizen (Combi),
@@ -289,12 +294,86 @@ static bool cr_more(CR &r, int64_t n, int64_t i) {
   return i < n;
 }
 
+// ---------------------------------------------------------------- Weitere Werte als Punkte (pt_ext.h)
+// Elektroblock (Tanks, Landstrom, Batterien, Schalter), Bedienteil und Truma-LevelControl-Gasflaschen. Protokollwissen
+// aus darenshaw/Truma-INET-X-HA (GPL-3.0, nur nachgelesen; an echten Fahrzeugen gemessen): Batteriespannungen in
+// 0,1 V, Gasflaschen-Inhalt in 0,1 kg, Gasflaschen-Temperatur in ganzen °C, Tanks in 25-%-Schritten. Die Gasflaschen
+// sind eigene Geraete (0x0601..0x0608, 0x0601 ist die Bluetooth-Verwaltung des Bedienteils) mit gleichem Thema ->
+// je Geraet ein eigener Punkt, benannt nach GasBtl.Name (am Bedienteil vergeben, z. B. "Links").
+namespace {
+struct XDef {
+  const char *tn, *pn;
+  SatPointKind kind;
+  uint8_t cls;
+  const char *unit;
+  float scale;
+  const char *name;
+  uint8_t idx;     // Punktnummer; je Gasflasche + Geraetenummer (1..8)
+  bool per_dev;    // je Gasflaschen-Sensor ein eigener Punkt
+};
+struct XVal { uint16_t src; uint8_t d; double v; uint32_t t; };
+}  // namespace
+static const XDef XDEFS[] = {
+    {"FreshWater", "Level", SP_TANK, SC_LEVEL, "%", 1, "Frischwasser", 1, false},
+    {"GreyWater", "Level", SP_TANK, SC_LEVEL, "%", 1, "Abwasser", 2, false},
+    {"L1Bat", "Voltage", SP_ANALOG, SC_VOLTAGE, "V", 0.1f, "Aufbaubatterie", 1, false},
+    {"VBat", "Voltage", SP_ANALOG, SC_VOLTAGE, "V", 0.1f, "Starterbatterie", 2, false},
+    {"L1Bat", "SoC", SP_ANALOG, SC_NONE, "%", 1, "Aufbaubatterie Ladestand", 3, false},
+    {"BatteryMngmt", "SolarCharging", SP_ANALOG, SC_CURRENT, "A", 0.001f, "Solar-Ladestrom", 4, false},
+    {"LinePower", "Plugged", SP_INPUT, SC_ONOFF, "", 1, "Landstrom (Elektroblock)", 1, false},
+    {"System", "Plugged", SP_INPUT, SC_ONOFF, "", 1, "Landstrom (Bedienteil)", 2, false},
+    {"PowerSupply", "DPlus", SP_INPUT, SC_ONOFF, "", 1, "Motor läuft (D+)", 3, false},
+    {"Switches", "FreshWaterPump", SP_SWITCH, SC_NONE, "", 1, "Wasserpumpe", 1, false},
+    {"Switches", "InternalLights", SP_SWITCH, SC_NONE, "", 1, "Innenlicht", 2, false},
+    {"Switches", "ExternalLights", SP_SWITCH, SC_NONE, "", 1, "Außenlicht", 3, false},
+    {"GasBtl", "FillLevelP", SP_TANK, SC_LEVEL, "%", 1, "Gasflasche", 10, true},
+    {"GasBtl", "FillLevelW", SP_ANALOG, SC_WEIGHT, "kg", 0.1f, "Gasflasche Inhalt", 10, true},
+    {"GasBtl", "Temperature", SP_TEMP, SC_TEMP, "°C", 1, "Gasflasche Temperatur", 10, true},
+    {"BluetoothDevice", "BattLevel", SP_ANALOG, SC_NONE, "%", 1, "Gasflasche Sensor-Batterie", 20, true},
+};
+static const size_t XN = sizeof(XDEFS) / sizeof(XDEFS[0]);
+static std::vector<XVal> s_xv;                   // gemeldete Werte (unter Lock, gekappt)
+static std::map<uint16_t, std::string> s_gas_name;   // Gasflaschen-Sensor -> Bezeichnung am Bedienteil
+static std::atomic<uint32_t> s_xver{1};
+static bool is_gas_dev(uint16_t src) { return (src >> 8) == 0x06 && src != 0x0601; }
+
+// unter Lock aufrufen
+static void store_x(uint16_t src, const std::string &tn, const std::string &pn, double v) {
+  for (size_t d = 0; d < XN; d++) {
+    if (tn != XDEFS[d].tn || pn != XDEFS[d].pn) continue;
+    if (XDEFS[d].per_dev && !is_gas_dev(src)) return;
+    for (auto &x : s_xv)
+      if (x.d == d && (!XDEFS[d].per_dev || x.src == src)) {
+        if (x.v != v || x.src != src) { x.v = v; x.src = src; s_xver++; }
+        x.t = millis();
+        return;
+      }
+    if (s_xv.size() < 48) { s_xv.push_back({src, (uint8_t)d, v, millis()}); s_xver++; }
+    return;
+  }
+}
+
+// Heizungswerte, die ein Klimageraet gemeldet hat, bevor es sich mit AirCooling zu erkennen gab, wieder verwerfen
+// (sonst gingen z. B. Heiz-Sollwerte an die Dachklimaanlage statt an die Combi). Unter Lock.
+static void forget_ac_as_heater(uint16_t src) {
+  auto it = s_owner.find("AirHeating");
+  if (it != s_owner.end() && it->second == src) {
+    s_owner.erase(it);
+    const Param hp[] = {P_ROOM_CUR, P_ROOM_TGT, P_HEAT_ACTIVE, P_HEAT_MODE, P_EXT_TEMP};
+    for (Param p : hp) s_has[p] = false;
+  }
+  it = s_owner.find("AirCirculation");
+  if (it != s_owner.end() && it->second == src) s_owner.erase(it);
+}
+
 // ---------------------------------------------------------------- Werte ablegen
 static void store(uint16_t src, const std::string &tn_in, const std::string &pn, double v) {
   Lock l;
   std::string tn = tn_in;
+  store_x(src, tn_in, pn, v);
   if (tn == "AirCooling" && src && src != ADDR_BROKER && s_ac_addr != src) {
     s_ac_addr = src;
+    forget_ac_as_heater(src);
     s_ver++;
   }
   if (is_ac_src(src) && (tn == "AirHeating" || tn == "AirCirculation"))   // Klimageraet: eigene Namen
@@ -351,12 +430,34 @@ static void parse_value_map(CR &r, uint16_t src, const std::string &tn_outer) {
   if (!vpos || tn.empty() || pn.empty()) return;
   CR v{vpos, r.e};
   if (tn == "ErrorReset" && pn == "ErrCode") { store_errors(v); return; }
+  if (tn == "GasBtl" && pn == "Name") {   // Bezeichnung der Flasche am Bedienteil (Text)
+    std::string s;
+    if (is_gas_dev(src) && cr_str(v, s) && s.size() < 32) {
+      Lock l;
+      auto &cur = s_gas_name[src];
+      if (cur != s) { cur = s; s_xver++; }
+    }
+    return;
+  }
   double d;
   if (cr_num(v, d)) store(src, tn, pn, d);
 }
 
 // Antwort auf die Parameterabfrage: {"topics":[{"tn":..,"parameters":[{pn,v,..},..]},..]}
 static void parse_discovery(CR &r, uint16_t src) {
+  // Vorab: meldet das Geraet AirCooling, ist es ein Klimageraet – vor dem Ablegen wissen, damit dessen AirHeating/
+  // AirCirculation nicht der Combi zugeordnet werden (Reihenfolge der Themen in der Antwort ist beliebig).
+  if (src && src != ADDR_BROKER && src != s_ac_addr) {
+    const uint8_t key[] = {0x6A, 'A', 'i', 'r', 'C', 'o', 'o', 'l', 'i', 'n', 'g'};   // CBOR-Text "AirCooling"
+    for (const uint8_t *p = r.p; p + sizeof(key) <= r.e; p++)
+      if (memcmp(p, key, sizeof(key)) == 0) {
+        Lock l;
+        s_ac_addr = src;
+        forget_ac_as_heater(src);
+        s_ver++;
+        break;
+      }
+  }
   int64_t n;
   if (!cr_open(r, 5, n)) return;
   for (int64_t i = 0; cr_more(r, n, i); i++) {
@@ -644,18 +745,64 @@ static bool startup() {
       discover(a);
       vTaskDelay(pdMS_TO_TICKS(1300));
     }
-    return s_connected;
+  } else {
+    log_i("iNet X: keine Geraeteliste – frage bekannte Adressen");
   }
-  // Keine Liste bekommen: bekannte Adressen der Reihe nach (wie bisher, aber ohne Rundruf)
-  log_i("iNet X: keine Geraeteliste – frage bekannte Adressen");
-  static const uint16_t SEED[] = {0x0101, 0x0201, 0x0401, 0x0402, 0x0403, 0x0404, 0x0405, 0x0406,
-                                  0x0601, 0x0602, 0x0603, 0x0604, 0x0801, 0x0802};   // 0x08xx: Aventa
-  for (uint16_t a : SEED) {
+  // Bekannte Adressen zusaetzlich fragen, die nicht in der Liste stehen: Elektroblock/Klima (0x04nn) und
+  // Gasflaschen-Sensoren (0x06nn) melden sich sonst nur, wenn sich ein Wert aendert, und fehlen teils in der Liste.
+  // Adressen ohne Geraet bleiben einfach unbeantwortet.
+  std::vector<uint16_t> seed = {ADDR_PANEL, ADDR_HEATER};
+  for (uint16_t i = 1; i <= 8; i++) seed.push_back(0x0400 | i);
+  for (uint16_t i = 1; i <= 8; i++) seed.push_back(0x0600 | i);
+  seed.push_back(0x0801);   // Aventa
+  seed.push_back(0x0802);
+  for (uint16_t a : seed) {
+    bool known = a == s_addr;
+    for (uint16_t q : list) known |= q == a;
+    if (known) continue;
     if (!s_connected) return false;
     discover(a);
     vTaskDelay(pdMS_TO_TICKS(400));
   }
   return s_connected;
+}
+
+// Nachzuegler einer haengenden Sitzung abarbeiten und den Empfang zuruecksetzen; false = Verbindung weg
+static bool settle(uint32_t ms) {
+  uint32_t until = millis() + ms;
+  while ((int32_t)(until - millis()) > 0) {
+    Ev e;
+    if (xQueueReceive(s_ev, &e, pdMS_TO_TICKS(50)) != pdTRUE) {
+      if (!s_connected) return false;
+      continue;
+    }
+    if (e.k == EV_DOWN) {
+      xQueueSendToFront(s_ev, &e, 0);
+      return false;
+    }
+    if (e.k != EV_UP) process(e);
+  }
+  portENTER_CRITICAL(&s_rx_mux);
+  s_rx_len = 0;
+  s_rx_need = 0;
+  s_rx_announced = false;
+  portEXIT_CRITICAL(&s_rx_mux);
+  return s_connected;
+}
+
+// Anmelden; haengt die Sitzung, bis zu zweimal auf DERSELBEN Verbindung neu anmelden. Nach dem Trennen verweigert
+// manches Bedienteil neue Verbindungen, bis es stromlos war (Erfahrung aus darenshaw/Truma-INET-X-HA, nur Wissen).
+static bool startup_retry() {
+  for (int i = 0; i < 3; i++) {
+    if (i) {
+      log_w("iNet X: Sitzung haengt – melde neu an (Versuch %d von 3)", i + 1);
+      set_status("Sitzung hängt – melde neu an …");
+      if (!settle(1500)) return false;
+    }
+    if (startup()) return true;
+    if (!s_connected) return false;
+  }
+  return false;
 }
 
 static std::string make_uuid() {
@@ -685,7 +832,7 @@ static void task(void *) {
     Ev e;
     if (xQueueReceive(s_ev, &e, pdMS_TO_TICKS(500)) == pdTRUE) {
       if (e.k == EV_UP) {
-        bool ok = startup();
+        bool ok = startup_retry();
         s_ready = ok && s_connected;
         if (s_ready) {
           set_status("OK");
@@ -716,7 +863,17 @@ static void task(void *) {
         last = s_last_rx_ms;
       }
       if (millis() - last > 10UL * 60 * 1000) {
-        if (!discover(ADDR_HEATER)) s_client->disconnect();
+        if (!discover(ADDR_HEATER)) {   // keine Quittung: erst neu anmelden, trennen nur als letzter Ausweg
+          s_ready = false;
+          if (startup_retry() && s_connected) {
+            s_ready = true;
+            set_status("OK");
+          } else if (s_connected) {
+            set_status("Anmeldung am Bedienteil fehlgeschlagen");
+            s_client->disconnect();
+          }
+          s_ver++;
+        }
         Lock l;
         s_last_rx_ms = millis();
       }
@@ -844,6 +1001,7 @@ void inetx_connect_now() {
 }
 
 // ---------------------------------------------------------------- oeffentliche API
+static void inetx_points_register();   // Punkte "iNet X" (weiter unten)
 void inetx_begin() {
   s_mtx = xSemaphoreCreateRecursiveMutex();
   s_ev = xQueueCreate(24, sizeof(Ev));
@@ -863,6 +1021,7 @@ void inetx_begin() {
   // Der Task (6 KB Stack im knappen internen RAM) entsteht erst, wenn das iNet X eingeschaltet ist
   log_i("iNet X: %s", s_paired ? "gekoppelt" : "nicht gekoppelt");
   inetx_ac_register();   // Klima-Kachel erscheint erst, wenn ein Klimageraet Werte meldet
+  inetx_points_register();   // Punkte erscheinen erst, wenn das Bedienteil solche Werte meldet
 }
 
 static bool s_task_started = false;
@@ -968,6 +1127,60 @@ static void queue_write(const char *tn, const char *pn, int32_t v, uint16_t dest
   s_ver++;
 }
 
+// ---------------------------------------------------------------- Punkte "iNet X" (Elektroblock, Gasflaschen …)
+static std::vector<SatPoint> x_points() {
+  std::vector<SatPoint> r;
+  if (!inetx_enabled()) return r;
+  Lock l;
+  uint32_t now = millis();
+  for (const XVal &x : s_xv) {
+    const XDef &d = XDEFS[x.d];
+    SatPoint p;
+    p.kind = d.kind;
+    p.idx = d.per_dev ? (uint8_t)(d.idx + (x.src & 0x0F)) : d.idx;
+    p.id = sat_point_id(p.kind, p.idx);
+    p.name = tr(d.name);
+    if (d.per_dev) {   // Gasflasche: Bezeichnung vom Bedienteil, sonst die Nummer des Sensors
+      auto it = s_gas_name.find(x.src);
+      char b[8];
+      snprintf(b, sizeof(b), "%u", (unsigned)(x.src & 0x0F));
+      p.name += " ";
+      p.name += it != s_gas_name.end() && !it->second.empty() ? it->second : std::string(b);
+    }
+    p.cls = d.cls;
+    p.unit = d.unit;
+    p.ok = true;
+    p.value = (float)(x.v * d.scale);
+    p.on = x.v != 0;
+    p.age_s = (int32_t)((now - x.t) / 1000);
+    if (!s_ready) p.status = tr("nicht verbunden");
+    r.push_back(p);
+  }
+  return r;
+}
+
+static uint32_t x_version() { return s_xver + (s_ready ? 1 : 0); }
+
+// Schalter des Elektroblocks (Switches.*, Typ 104 als Ganzzahl 1/0) – an das Geraet, das ihn meldet (Beta)
+static bool x_switch(uint8_t idx, bool on, std::string *err) {
+  uint16_t dest = 0;
+  const char *pn = nullptr;
+  {
+    Lock l;
+    for (const XVal &x : s_xv) {
+      const XDef &d = XDEFS[x.d];
+      if (d.kind == SP_SWITCH && d.idx == idx) { dest = x.src; pn = d.pn; break; }
+    }
+  }
+  if (!pn) { if (err) *err = tr("Unbekannter Schalter"); return false; }
+  if (!s_ready) { if (err) *err = tr("iNet X nicht verbunden"); return false; }
+  queue_write("Switches", pn, on ? 1 : 0, dest);
+  return true;
+}
+
+static const PtExt INETX_EXT = {INETX_SAT_ID, "Truma iNet X (Bluetooth)", x_points, x_version, x_switch};
+static void inetx_points_register() { pt_ext_add(&INETX_EXT); }
+
 void inetx_set_heat(bool on, float t, uint8_t mode) {
   if (!on) {
     queue_write("RoomClimate", "Mode", 0);
@@ -1031,8 +1244,9 @@ static bool av_get(TrumaHeatInfo &o) {
   Param fp = m == 5 ? P_ACC_LEVEL : m == 4 ? P_ACH_MODE : P_AC_MODE;
   int f = has(fp) ? (int)val(fp) : 0;
   o.fan = (uint8_t)(f >= 0 && f <= 4 ? f : 0);
-  o.running = (has(P_AC_ACTIVE) && val(P_AC_ACTIVE)) || (has(P_ACH_ACTIVE) && val(P_ACH_ACTIVE)) ||
-              (has(P_ACC_ACTIVE) && val(P_ACC_ACTIVE)) || (has(P_ACD_ACTIVE) && val(P_ACD_ACTIVE));
+  // Active: 0 aus, 1 laeuft, 2 wartet (z. B. Soll erreicht) – "laeuft" nur bei 1
+  o.running = (has(P_AC_ACTIVE) && val(P_AC_ACTIVE) == 1) || (has(P_ACH_ACTIVE) && val(P_ACH_ACTIVE) == 1) ||
+              (has(P_ACC_ACTIVE) && val(P_ACC_ACTIVE) == 1) || (has(P_ACD_ACTIVE) && val(P_ACD_ACTIVE) == 1);
   o.error = s_err;
   o.err_code = s_err;
   o.age_s = s_last_rx_ms ? (int32_t)((millis() - s_last_rx_ms) / 1000) : -1;

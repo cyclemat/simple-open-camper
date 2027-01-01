@@ -12,8 +12,20 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Home Assistant und am Cerbo. Spannung und Strom gibt es bei solchen Akkus nicht. **LiFORCE LiFOHD** („PRINFI…“/
   „PRBASE…“) wird automatisch erkannt, andere Akkus mit diesem Dienst lassen sich von Hand zuordnen. Nur lesen.
   Wiki-Seite „Bluetooth-Akku (nur Ladestand)“.
+- 🚐 **Truma iNet X (Bluetooth): Elektroblock und Gasflaschen** *(Beta, an keiner Anlage getestet)*: Das Panel liest jetzt
+  auch die weiteren Werte, die ein iNet-X-Bedienteil kennt, und zeigt sie als Punkte unter „iNet X“ (für Kacheln,
+  Regeln, Home Assistant): Frisch- und Abwasser, Aufbau- und Starterbatterie (Spannung, Ladestand), Solar-Ladestrom,
+  Landstrom, Motor läuft (D+) sowie je Truma-LevelControl-Gasflasche Füllstand, Inhalt in kg, Temperatur und die
+  Batterie des Sensors (benannt wie am Bedienteil). Die Schalter des Elektroblocks (Wasserpumpe, Innen-, Außenlicht)
+  lassen sich schalten – ob das Bedienteil das annimmt, ist noch ungeprüft. Was eine Anlage nicht hat, erscheint nicht.
 
 **Verbessert**
+- 🚐 **Truma iNet X (Bluetooth): Verbindung stabiler, mehr Geräte gefunden** *(Beta, ungetestet)*: Hängt die Sitzung,
+  meldet sich das Panel bis zu zweimal auf derselben Verbindung neu an, statt gleich zu trennen (manche Bedienteile
+  nehmen nach dem Trennen erst wieder Verbindungen an, wenn sie stromlos waren). Nach der Geräteliste fragt das Panel
+  zusätzlich die üblichen Adressen von Elektroblock, Klimaanlage und Gasflaschen ab, weil diese Geräte sich sonst nur
+  bei einer Änderung melden. Klimaanlage „läuft“ nur noch, wenn sie wirklich läuft (nicht schon beim Warten), und Werte
+  einer Klimaanlage, die sich erst später als solche zu erkennen gibt, landen nicht mehr bei der Heizung.
 - 📡 **Truma iNet X über CAN: drei Betriebsarten** *(Beta, an keiner Hardware getestet)*: Statt nur „an/aus + Senden"
   lässt sich die Betriebsart jetzt fest wählen – **Mithören** (nur passiv zuhören, nichts auf den Bus), **Teilnehmer**
   (vollwertig neben der echten iNet‑Box: anmelden, lesen, bedienen) oder **Master** (das Panel ist selbst Broker +
@@ -32,6 +44,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   läuft (dann wäre der Master-Betrieb nötig).
 
 **Behoben**
+- 📡 **iNet X über CAN (Teilnehmer): Vorstellen beim Broker und Geräte hinter dem Bedienteil** *(Beta, am PC gegen einen
+  nachgebildeten Broker geprüft, nicht am echten Bus)*: Kam die Abfrage „stell dich vor“ des Brokers sehr schnell nach
+  der Anmeldung, blieb sie unbeantwortet. Außerdem wurden nur Klimaanlagen (0x08..) und das Bedienteil nach ihren
+  Werten gefragt – Heizung, Elektroblock und Gasflaschen wären nie abonniert worden. Jetzt werden alle Geräte der
+  Geräteliste und zusätzlich die üblichen Adressen abgefragt.
 - 🔋 **intAct Battery-Guard wurde bei der Suche nie automatisch erkannt**: Der Vergleich mit dem Gerätenamen
   „BLE-VoltageCheck“ konnte nie passen. Jetzt wird er erkannt. *(Beta, ungetestet)*
 

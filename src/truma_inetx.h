@@ -11,6 +11,9 @@
 class NimBLEAdvertisedDevice;
 
 static inline bool inetx_enabled() { return WITH_TRUMA_INETX; }
+// Weitere Werte des Bedienteils (Elektroblock: Tanks, Landstrom, Batterien, Schalter; Gasflaschen-Sensoren) als
+// Punkte "satio:iNet X/…" (pt_ext.h) – Schluessel nie aendern
+#define INETX_SAT_ID "iNet X"
 void inetx_begin();
 uint32_t inetx_version();
 bool inetx_get(TrumaHeatInfo &out);

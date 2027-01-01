@@ -312,12 +312,15 @@ void handle_ipc(const uint8_t *f, size_t n, uint8_t can_sa, uint8_t can_da) {
   uint16_t dst = f[0] | (f[1] << 8);
   uint16_t src = f[2] | (f[3] << 8);
   uint8_t ctrl = f[6], sub = f[16], corr = f[17];
-  uint16_t my;
+  uint16_t my, pend;
   {
     Lk l;
     s_ipc_frames++;
     s_last_rx_ms = millis();
     my = s_my_addr;
+    // Anmeldung angenommen, aber vom Sitzungs-Task noch nicht übernommen: der Broker schickt seine Abfrage
+    // "stell dich vor" unmittelbar hinter der Anmelde-Antwort (wenige ms) – die gilt dann schon der neuen Adresse.
+    pend = s_reg_evt == 1 ? s_reg_addr : 0xFFFF;
     if (src && src != 0xFFFF) {
       bool known = false;
       for (uint16_t d : s_devices) if (d == src) { known = true; break; }
@@ -366,7 +369,7 @@ void handle_ipc(const uint8_t *f, size_t n, uint8_t can_sa, uint8_t can_da) {
   } else if (ctrl == C_MBP && sub == S_INFO) {
     parse_value_map_g(r, src, "");
   } else if (ctrl == C_MBP && sub == S_PDISC) {   // der Broker möchte, dass wir uns vorstellen
-    if (my != 0xFFFF && dst == my) { Lk l; s_pdisc_req = true; s_pdisc_cc = corr; }
+    if ((my != 0xFFFF && dst == my) || (pend != 0xFFFF && dst == pend)) { Lk l; s_pdisc_req = true; s_pdisc_cc = corr; }
   } else if (ctrl == C_MBP && sub == S_PDISC_RESP) {
     bool last = parse_discovery_g(r, src);
     if (last) { Lk l; if (src == s_pdisc_target) s_pdisc_last = true; }
@@ -616,6 +619,8 @@ struct Client {
   bool intro_done = false;       // uns beim Broker vorgestellt
   bool disc_sent = false;        // Geräte-Suche geschickt
   uint32_t disc_t = 0;
+  bool devlist_seen = false;     // Geräteliste vom Broker erhalten
+  bool seeded = false;           // übliche Adressen zusätzlich vorgemerkt
   std::vector<uint16_t> queue;   // Geräte für die Parameter-Suche
   std::vector<uint16_t> asked;   // schon gefragt
   uint32_t pdisc_t = 0;
@@ -625,6 +630,8 @@ void client_reset(Client &c, bool full) {
   c.reg_wait = false;
   c.intro_done = false;
   c.disc_sent = false;
+  c.devlist_seen = false;
+  c.seeded = false;
   c.queue.clear();
   c.asked.clear();
   Lk l;
@@ -704,12 +711,18 @@ void client_tick(Client &c) {
     if (c.reg_wait) {
       int evt;
       uint16_t a, pm, pn;
-      { Lk l; evt = s_reg_evt; s_reg_evt = 0; a = s_reg_addr; pm = s_reg_pv_maj; pn = s_reg_pv_min; }
-      if (evt == 1) {
+      {
+        // in EINEM Schritt übernehmen, damit eine gleich danach eintreffende Abfrage an die neue Adresse nicht in
+        // eine Lücke fällt (weder "angemeldet" noch "Anmeldung wartet")
         Lk l;
-        s_registered = true;
-        s_my_addr = a;
-        if (s_pv_maj == PV_MAX) { s_pv_maj = pm; s_pv_min = pn; }
+        evt = s_reg_evt; s_reg_evt = 0; a = s_reg_addr; pm = s_reg_pv_maj; pn = s_reg_pv_min;
+        if (evt == 1) {
+          s_registered = true;
+          s_my_addr = a;
+          if (s_pv_maj == PV_MAX) { s_pv_maj = pm; s_pv_min = pn; }
+        }
+      }
+      if (evt == 1) {
         c.reg_wait = false;
         c.reg_ok_t = now;
         ev("angemeldet als 0x%04X (Version %u.%u)", a, pm, pn);
@@ -767,20 +780,32 @@ void client_tick(Client &c) {
     c.disc_t = now;
   }
 
-  // 7. neue Geräteliste -> Geräte für die Parameter-Suche vormerken
+  // 7. neue Geräteliste -> Geräte für die Parameter-Suche vormerken. Anders als das Diagnosewerkzeug (fragt nur
+  // CAN-Geräte 0x08nn) fragen wir ALLE: Heizung (TIN 0x02nn), Elektroblock/Klima (CI-BUS 0x04nn), Gasflaschen
+  // (Bluetooth 0x06nn) sitzen hinter dem Panel. Ausgelassen: Broker, Rundruf, CAN-Adapter 0x0800, EOL-PC 0x0844, wir.
+  auto want = [&](uint16_t a) {
+    if (a == 0x0000 || a == 0xFFFF || a == 0x0800 || a == 0x0844 || a == my) return;
+    for (uint16_t q : c.asked) if (q == a) return;
+    for (uint16_t q : c.queue) if (q == a) return;
+    if (c.queue.size() + c.asked.size() < 64) c.queue.push_back(a);
+  };
   {
     Lk l;
     if (s_devlist_new) {
       s_devlist_new = false;
-      for (uint16_t a : s_devlist) {
-        bool can_dev = ((a >> 8) == 0x08 && a != 0x0800) || a == 0x0101;
-        if (!can_dev || a == 0x0844 || a == my) continue;
-        bool seen = false;
-        for (uint16_t q : c.asked) if (q == a) seen = true;
-        for (uint16_t q : c.queue) if (q == a) seen = true;
-        if (!seen) c.queue.push_back(a);
-      }
+      c.devlist_seen = true;
+      for (uint16_t a : s_devlist) want(a);
     }
+  }
+  // Danach die üblichen Adressen gezielt fragen, auch wenn sie nicht in der Liste standen: viele Geräte melden sich
+  // nur bei einer Änderung und bleiben nach einem Neustart sonst stumm. Eine Adresse ohne Gerät kostet nur eine
+  // Nachricht und die Wartezeit. Nummern wechseln beim Neukoppeln -> Bereich durchgehen statt feste Liste.
+  if (!c.seeded && c.disc_sent && (c.devlist_seen || now - c.disc_t > 5000)) {
+    c.seeded = true;
+    want(0x0101);
+    want(0x0201);
+    for (uint16_t i = 1; i <= 8; i++) want(0x0400 | i);
+    for (uint16_t i = 1; i <= 8; i++) want(0x0600 | i);
   }
 
   // 8. Parameter-Suche, immer nur ein Gerät
