@@ -117,6 +117,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 | LevelMate | LevelMate Pro | BT Verbindung | Beta, ungetestet | [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth) |
 | SkyRC / Berger | RVLevel, RVbalance (Wasserwaage) | BT Verbindung | Beta, ungetestet | [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth), [Wasserwaage](Wasserwaage) |
 | HY / Berger | Nivellier-Kreisel (RVLeveler, HY_EasyLevel) · Achslast-Waage (Berger Smart Scale) | BT Verbindung | Beta, ungetestet | [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth) |
+| WitMotion | WT901BLECL, BWT901BLECL5.0, WT9011DCL (Neigungssensor, Wasserwaage) | BT Verbindung | Beta, ungetestet | [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth), [Wasserwaage](Wasserwaage) |
 | HY / Berger | Reifendrucksensor (nur Rohwerte) | BT mithören | Beta, ungetestet, unklar | [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth) |
 | – | MPU-6050 (Wasserwaage), DS18B20, Analog, Kontakte | Kabel am Satelliten | MPU-6050 getestet | [Satelliten: Anschließen](Satelliten-Anschliessen) |
 

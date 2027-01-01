@@ -66,6 +66,17 @@ Kopplung. Alle 3 s lesen:
 - 2A0E Einstellungen: Byte 15 Wechselrichter an. **Schalten:** Block lesen, Byte 15 = 1/0, ganzen Block zurückschreiben
   (laut jameskorzekwa an einem Freedom X 2000 geprüft).
 
+## WitMotion WT901BLECL / BWT901BLECL5.0 / WT9011DCL (Verbindung, nur lesen) – WitMotion-Protokollbeschreibung
+
+- Erkennung am Namen: beginnt mit `WT901BLE` (`WT901BLE67` = WT9011DCL, `WT901BLE68` = WT901BLECL/BWT901BLECL5.0).
+- Dienst `FFE5`, Benachrichtigung auf `FFE4`. Der Sensor sendet von selbst (ab Werk 10 Hz), das Panel schreibt nichts.
+- Paket 20 Byte `55 61`, danach int16 Little Endian: Beschleunigung x/y/z (/32768·16 g), Drehrate x/y/z
+  (/32768·2000 °/s), Winkel Roll/Pitch/Yaw (/32768·180 °). Keine Prüfsumme; Pakete können geteilt oder gebündelt
+  ankommen → puffern und an `55 61` ausrichten. `55 71` = Antwort auf Registerabfragen (wird übersprungen).
+- Die Wasserwaage nutzt die Beschleunigung (wie beim Ruuvi, jede Einbaulage), die Punkte zeigen Roll/Pitch in Grad.
+  Werte außerhalb 0,5–1,5 g (Stoß) werden verworfen, die Beschleunigung wird leicht geglättet.
+- Nicht benutzt: Registerabfragen (`FF AA 27 …` auf `FFE9`, z. B. Akku 0x64) und Einstellbefehle.
+
 ## Verbindungen
 
 Junctek und LevelMate brauchen eine Dauerverbindung; das Panel hält davon höchstens eine (die erste in der Liste).

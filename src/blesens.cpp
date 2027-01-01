@@ -47,6 +47,7 @@ struct Dev {
   float hgt[4] = {NAN, NAN, NAN, NAN};   // HY-Kreisel: Ausgleich je Ecke (cm)
   float kg = NAN, wheel = NAN;           // HY-Waage
   float raw[4] = {NAN, NAN, NAN, NAN};   // HY-Reifendruck: Rohwerte (Spannung, Druck, Temperatur, Beschleunigung)
+  float acc[3] = {NAN, NAN, NAN};        // WitMotion: Beschleunigung in g (geglaettet)
   // Reihum verbinden: naechste Kurzabfrage, Sperre nach Fehlern, letzte Runde
   uint32_t due = 0, retry_at = 0, turn = 0;
   uint8_t fails = 0;
@@ -101,10 +102,10 @@ Dev *find(const std::string &mac) {
 }
 bool needs_conn(uint8_t t) {
   return t == BS_JUNCTEK || t == BS_LEVELMATE || t == BS_XANTREX || t == BS_SKYRC_LEVEL || t == BS_SKYRC_BATT ||
-         t == BS_HY_LEVEL || t == BS_HY_SCALE;
+         t == BS_HY_LEVEL || t == BS_HY_SCALE || t == BS_WITMOTION;
 }
 bool short_conn(uint8_t t) { return t == BS_SKYRC_BATT; }   // verbinden, lesen, trennen
-bool unclear(uint8_t t) { return t >= BS_SKYRC_LEVEL; }      // Protokoll nur aus der App – Rohdaten ins Debug-Log
+bool unclear(uint8_t t) { return t >= BS_SKYRC_LEVEL; }      // Protokoll nur aus der App/Doku – Rohdaten ins Debug-Log
 
 // Debug-Log (nur wenn eingeschaltet): Rohdaten, bei Aenderung hoechstens alle 2 s, sonst jede Minute
 void raw_log(Dev &d, const char *what, const uint8_t *p, size_t n) {
@@ -319,6 +320,7 @@ uint8_t detect(const NimBLEAdvertisedDevice *dev, const std::string &name) {
   if (ln == "rvleveler" || ln.rfind("hy_easylevel", 0) == 0) return BS_HY_LEVEL;
   if (ln.rfind("berger smart scale", 0) == 0 || ln.rfind("hy_pressure_dev", 0) == 0 || ln == "nb-d") return BS_HY_SCALE;
   if (ln.rfind("rvlevel", 0) == 0 || ln.rfind("rvbalance", 0) == 0) return BS_SKYRC_LEVEL;
+  if (ln.rfind("wt901ble", 0) == 0 || ln.rfind("wt9011", 0) == 0) return BS_WITMOTION;   // WT901BLE67/68
   if (ln.rfind("batterysense", 0) == 0 || ln.rfind("batmonitor", 0) == 0 || ln.rfind("bvm02", 0) == 0 ||
       ln.rfind("bvm48", 0) == 0 || ln.rfind("carcell", 0) == 0)
     return BS_SKYRC_BATT;
@@ -395,6 +397,40 @@ void hy_parse(Dev &d) {
   }
 }
 
+// WitMotion: 20-Byte-Paket 55 61, int16 LE: [2..7] Beschleunigung x/y/z (/32768*16 g), [8..13] Drehrate,
+// [14..19] Winkel Roll/Pitch/Yaw (/32768*180 °). Keine Pruefsumme; eine Benachrichtigung kann mehrere Pakete oder ein
+// halbes enthalten -> puffern und an 55 61 ausrichten. Andere Pakete (55 71 = Registerantwort) werden uebersprungen.
+void wit_parse(Dev &d) {
+  while (s_hy_n >= 20) {
+    size_t st = 0;
+    while (st + 1 < s_hy_n && !(s_hy_buf[st] == 0x55 && (s_hy_buf[st + 1] == 0x61 || s_hy_buf[st + 1] == 0x71))) st++;
+    if (st) {
+      memmove(s_hy_buf, s_hy_buf + st, s_hy_n - st);
+      s_hy_n -= st;
+    }
+    if (s_hy_n < 20) return;
+    const uint8_t *q = s_hy_buf;
+    if (q[1] == 0x61) {
+      float g[3], n2 = 0;
+      for (int k = 0; k < 3; k++) {
+        g[k] = s16le(q + 2 + 2 * k) / 32768.0f * 16.0f;
+        n2 += g[k] * g[k];
+      }
+      float roll = s16le(q + 14) / 32768.0f * 180.0f, pitch = s16le(q + 16) / 32768.0f * 180.0f;
+      if (n2 > 0.25f && n2 < 2.25f) {   // 0,5..1,5 g: sonst gerade bewegt oder Unsinn
+        // leicht glaetten (10 Meldungen je Sekunde), damit die Anzeige ruhig steht
+        for (int k = 0; k < 3; k++) d.acc[k] = isnan(d.acc[k]) ? g[k] : d.acc[k] * 0.8f + g[k] * 0.2f;
+        d.side = roll;
+        d.front = pitch;
+        d.ms = millis();
+        s_ver++;
+      }
+    }
+    memmove(s_hy_buf, s_hy_buf + 20, s_hy_n - 20);
+    s_hy_n -= 20;
+  }
+}
+
 void on_notify(NimBLERemoteCharacteristic *ch, uint8_t *p, size_t n, bool) {
   Lock l;
   Dev *d = find(s_conn_mac);
@@ -430,6 +466,13 @@ void on_notify(NimBLERemoteCharacteristic *ch, uint8_t *p, size_t n, bool) {
       s_hy_buf[s_hy_n++] = p[i];
     }
     hy_parse(*d);
+  } else if (d->type == BS_WITMOTION) {
+    raw_log(*d, "FFE4", p, n);
+    for (size_t i = 0; i < n; i++) {
+      if (s_hy_n >= sizeof(s_hy_buf)) s_hy_n = 0;
+      s_hy_buf[s_hy_n++] = p[i];
+    }
+    wit_parse(*d);
   }
 }
 
@@ -547,6 +590,10 @@ std::vector<SatPoint> bs_points() {
         add(SP_TEMP, s + 1, "Temperatur", SC_TEMP, "°C", d.t);
         break;
       }
+      case BS_WITMOTION:
+        add(SP_ANALOG, base, "Neigung seitlich", SC_NONE, "°", d.side);
+        add(SP_ANALOG, base + 1, "Neigung vorn/hinten", SC_NONE, "°", d.front);
+        break;
       case BS_SKYRC_BATT:
         add(SP_ANALOG, base, "Spannung", SC_VOLTAGE, "V", d.volt);
         add(SP_TEMP, s + 1, "Temperatur", SC_TEMP, "°C", d.t);
@@ -628,6 +675,7 @@ const char *blesens_type_name(uint8_t t) {
     case BS_HY_LEVEL: return "Berger/HY Nivellier-Kreisel";
     case BS_HY_SCALE: return "Berger/HY Achslast-Waage";
     case BS_HY_TPMS: return "Berger/HY Reifendruck (roh)";
+    case BS_WITMOTION: return "WitMotion Neigungssensor";
     default: return "?";
   }
 }
@@ -919,6 +967,14 @@ void blesens_connect_now() {
       s_hy_n = 0;
       s_hy_ack = -1;
     }
+  } else if (d.type == BS_WITMOTION) {   // sendet von selbst (10 Hz), wir schicken nichts
+    {
+      Lock l;
+      s_hy_n = 0;
+    }
+    NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xFFE5));
+    NimBLERemoteCharacteristic *ch = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0xFFE4)) : nullptr;
+    if (!ch || !(ch->subscribe(true, on_notify, true) || ch->subscribe(false, on_notify, true))) why = "Dienst FFE5 fehlt";
   } else {
     NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0xAA10));
     int ok = 0;
@@ -1062,6 +1118,17 @@ bool blesens_tilt(const std::string &mac_in, float &front, float &side, int32_t 
   if (isnan(d->front) || isnan(d->side)) return false;
   front = d->front;
   side = d->side;
+  if (age_s) *age_s = (int32_t)((millis() - d->ms) / 1000);
+  return true;
+}
+
+bool blesens_accel(const std::string &mac_in, float *g, int32_t *age_s) {
+  std::string mac = lower(mac_in);
+  Lock l;
+  Dev *d = find(mac);
+  if (!d || d->type != BS_WITMOTION || !d->ms || millis() - d->ms > TILT_FRESH_MS) return false;
+  if (isnan(d->acc[0]) || isnan(d->acc[1]) || isnan(d->acc[2])) return false;
+  for (int k = 0; k < 3; k++) g[k] = d->acc[k];
   if (age_s) *age_s = (int32_t)((millis() - d->ms) / 1000);
   return true;
 }

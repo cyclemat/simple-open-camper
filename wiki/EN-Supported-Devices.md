@@ -118,6 +118,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 | LevelMate | LevelMate Pro | BT connection | beta, untested | [More Bluetooth devices](EN-Sensor-More-Bluetooth) |
 | SkyRC / Berger | RVLevel, RVbalance (spirit level) | BT connection | beta, untested | [More Bluetooth devices](EN-Sensor-More-Bluetooth), [Spirit level](EN-Spirit-Level) |
 | HY / Berger | leveling sensor (RVLeveler, HY_EasyLevel) · axle-load scale (Berger Smart Scale) | BT connection | beta, untested | [More Bluetooth devices](EN-Sensor-More-Bluetooth) |
+| WitMotion | WT901BLECL, BWT901BLECL5.0, WT9011DCL (tilt sensor, spirit level) | BT connection | beta, untested | [More Bluetooth devices](EN-Sensor-More-Bluetooth), [Spirit level](EN-Spirit-Level) |
 | HY / Berger | tyre pressure sensor (raw values only) | BT listen | beta, untested, unclear | [More Bluetooth devices](EN-Sensor-More-Bluetooth) |
 | – | MPU-6050 (spirit level), DS18B20, analog, contacts | cable at a satellite | MPU-6050 tested | [Satellites: wiring](EN-Satellite-Wiring) |
 

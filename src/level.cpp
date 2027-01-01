@@ -195,8 +195,17 @@ static bool read_src(const LevelCfg &c, bool &is_vec, float *val, int32_t *age_s
   }
 #endif
 #if WITH_BLESENS
-  if (c.src.rfind(BLESENS_KEY_PREFIX, 0) == 0) {   // SkyRC-Wasserwaage, HY-Kreisel: Grad wie ein Satellit
-    return blesens_tilt(c.src.substr(strlen(BLESENS_KEY_PREFIX)), val[0], val[1], age_s);
+  if (c.src.rfind(BLESENS_KEY_PREFIX, 0) == 0) {
+    std::string mac = c.src.substr(strlen(BLESENS_KEY_PREFIX));
+    float g[3];
+    if (blesens_accel(mac, g, age_s)) {   // WitMotion: Beschleunigung wie beim Ruuvi (jede Einbaulage)
+      float n = sqrtf(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+      if (n < 0.5f || n > 1.5f) return false;
+      for (int k = 0; k < 3; k++) val[k] = g[k] / n;
+      is_vec = true;
+      return true;
+    }
+    return blesens_tilt(mac, val[0], val[1], age_s);   // SkyRC-Wasserwaage, HY-Kreisel: Grad wie ein Satellit
   }
 #endif
   (void)age_s;

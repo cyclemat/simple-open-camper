@@ -18,6 +18,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Landstrom, Motor läuft (D+) sowie je Truma-LevelControl-Gasflasche Füllstand, Inhalt in kg, Temperatur und die
   Batterie des Sensors (benannt wie am Bedienteil). Die Schalter des Elektroblocks (Wasserpumpe, Innen-, Außenlicht)
   lassen sich schalten – ob das Bedienteil das annimmt, ist noch ungeprüft. Was eine Anlage nicht hat, erscheint nicht.
+- 📐 **WitMotion-Neigungssensor für die Wasserwaage** *(Beta, an keinem Sensor getestet)*: WT901BLECL, BWT901BLECL5.0
+  und WT9011DCL (Name „WT901BLE…“, die Sensoren der App „Level light“) lassen sich unter Sensoren → „Weitere
+  Bluetooth-Geräte“ hinzufügen und als Sensor der Wasserwaage wählen. Das Panel nutzt den Beschleunigungssensor wie
+  beim Ruuvi, die Einbaulage ist also beliebig. Neigung seitlich und vorn/hinten erscheinen auch als Punkte.
 
 **Verbessert**
 - 🚐 **Truma iNet X (Bluetooth): Verbindung stabiler, mehr Geräte gefunden** *(Beta, ungetestet)*: Hängt die Sitzung,

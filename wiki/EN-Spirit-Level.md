@@ -35,7 +35,9 @@ any mounting position, even upright on a wall – set the zero point first, then
 sensors; uses its accelerometer, data format 5). *From 0.2.31 (beta, untested):* a **SkyRC spirit level**
 (RVLevel/RVbalance) or a **Berger/HY leveling sensor** – add it under Sensors →
 [More Bluetooth devices](EN-Sensor-More-Bluetooth), then pick it here; the panel connects via Bluetooth and takes
-the tilt in degrees.
+the tilt in degrees. *From 0.2.72 (beta, untested):* a **WitMotion tilt sensor** WT901BLECL, BWT901BLECL5.0 or
+WT9011DCL (name "WT901BLE…", the sensors of the "Level light" app) – add it the same way; the panel uses its
+accelerometer like with the Ruuvi, so any mounting position works. The sensor sends on its own; the panel sends it nothing.
 
 **Where** the sensor sits does not matter – the vehicle is rigid, the tilt is the same everywhere. The centimetres come
 from the angle and the vehicle dimensions only. What matters is **which way round** it is mounted.

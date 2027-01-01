@@ -19,6 +19,7 @@ ports of a satellite called **"BT-Geräte"** – each with the device name in fr
 | **SkyRC spirit level** RVLevel / RVbalance ("Berger Smart Level" app) *(from 0.2.31)* | connection, read only | tilt side and front/rear in degrees, battery – also usable as sensor for the [spirit level](EN-Spirit-Level) |
 | **SkyRC battery monitor** BatterySense, BatMonitor, BVM02, BVM48, CarCell *(from 0.2.31)* | connection, read only | voltage, temperature |
 | **Berger/HY leveling sensor** RVLeveler, HY_EasyLevel ("Berger Smart" app) *(from 0.2.31)* | connection | tilt side and front/rear in degrees, adjustment per corner in cm, battery, temperature – also usable as sensor for the [spirit level](EN-Spirit-Level) |
+| **WitMotion tilt sensor** WT901BLECL, BWT901BLECL5.0, WT9011DCL (name "WT901BLE…", "Level light" app) *(from 0.2.72, beta, untested)* | connection, read only | tilt side and front/rear in degrees – also usable as sensor for the [spirit level](EN-Spirit-Level) (there via the accelerometer, any mounting position) |
 | **Berger/HY axle-load scale** Berger Smart Scale ("Berger Smart" app) *(from 0.2.31)* | connection | weight in kg at the selected wheel, wheel number, battery |
 | **Berger/HY tyre pressure** ("Berger Smart" app) *(from 0.2.31, beta, untested, unclear)* | listen | **raw values** only: voltage, pressure, temperature, acceleration – the conversion is not known yet, see below |
 

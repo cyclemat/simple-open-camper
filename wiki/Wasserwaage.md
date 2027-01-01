@@ -42,6 +42,10 @@ Möglichkeiten:
 - **SkyRC-Wasserwaage** (RVLevel/RVbalance) oder **Berger/HY Nivellier-Kreisel** *(ab 0.2.31, Beta, ungetestet)* –
   unter Sensoren → [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth) hinzufügen, dann hier als Sensor wählen.
   Das Panel verbindet sich per Bluetooth und übernimmt die Neigung in Grad. Nullpunkt und Assistent wie beim Satelliten.
+- **WitMotion-Neigungssensor** WT901BLECL, BWT901BLECL5.0 oder WT9011DCL (Name „WT901BLE…“, die Sensoren der App
+  „Level light“) *(ab 0.2.72, Beta, ungetestet)* – ebenfalls unter [Weitere Bluetooth-Geräte](Sensor-Weitere-Bluetooth)
+  hinzufügen. Das Panel nutzt seinen Beschleunigungssensor wie beim Ruuvi, die Einbaulage ist also beliebig.
+  Der Sensor sendet von selbst (10 Mal je Sekunde); das Panel schickt ihm nichts.
 
 ### MPU-6050 anschließen
 

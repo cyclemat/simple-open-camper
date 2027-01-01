@@ -9,6 +9,8 @@
 //   SkyRC RVLevel/RVbalance Wasserwaage, SkyRC Batteriewaechter (BatterySense, BVM02 …; Verbindung, FFF2 lesen)
 //   HY Nivellier-Kreisel (RVLeveler, HY_EasyLevel) und Achslast-Waage (Berger Smart Scale; Verbindung, FFF3 Notify)
 //     – beide aus den Berger-Apps (nur Protokollwissen, Apps nicht frei lizenziert), seit 0.2.31
+//   WitMotion WT901BLECL / BWT901BLECL5.0 / WT9011DCL (Name "WT901BLE…"; Verbindung, Dienst FFE5, FFE4 Notify,
+//     Paket 55 61) – WitMotion-Protokollbeschreibung „Bluetooth 5.0 communication protocol“, seit 0.2.72
 // Ab Werk aus (keine Geraete). Einrichten: Weboberflaeche → Sensoren → „Weitere Bluetooth-Geräte“ → Suchen → Antippen.
 // Werte wie die Anschluesse eines Satelliten "BT-Geräte" (pt_ext.h). Hoechstens ein Geraet mit Verbindung gleichzeitig –
 // mehrere kommen reihum dran (Batteriewaechter nur kurz zum Lesen, Wasserwaagen-Sensor bevorzugt).
@@ -34,10 +36,13 @@ enum BleSensType : uint8_t {
   BS_NONE = 0, BS_GOVEE = 1, BS_INKBIRD = 2, BS_XIAOMI = 3, BS_BM2 = 4, BS_JUNCTEK = 5, BS_LEVELMATE = 6, BS_XANTREX = 7,
   BS_SKYRC_LEVEL = 8, BS_SKYRC_BATT = 9, BS_HY_LEVEL = 10, BS_HY_SCALE = 11,
   BS_HY_TPMS = 12,   // nur Werbepaket, Rohwerte (Umrechnung unbekannt)
-  BS_LAST = BS_HY_TPMS
+  BS_WITMOTION = 13, // WitMotion WT901BLE / WT9011DCL Neigungssensor (Verbindung, FFE4 Notify)
+  BS_LAST = BS_WITMOTION
 };
 #define BLESENS_KEY_PREFIX "blesens:"
-static inline bool blesens_is_tilt_type(uint8_t t) { return t == BS_SKYRC_LEVEL || t == BS_HY_LEVEL; }
+static inline bool blesens_is_tilt_type(uint8_t t) {
+  return t == BS_SKYRC_LEVEL || t == BS_HY_LEVEL || t == BS_WITMOTION;
+}
 
 struct BleSensView {
   std::string mac, name;
@@ -69,6 +74,8 @@ void blesens_connect_now();
 void blesens_ble_loop();
 // Wasserwaage (level.cpp): Neigung in Grad (vorn/hinten, seitlich) eines Nivellier-Sensors. false = kein aktueller Wert.
 bool blesens_tilt(const std::string &mac, float &front, float &side, int32_t *age_s);
+// Wasserwaage: Beschleunigung in g (Sensor-Achsen) – nur Sensoren, die sie liefern (WitMotion). false = keine.
+bool blesens_accel(const std::string &mac, float *g, int32_t *age_s);
 #else
 static inline void blesens_begin() {}
 static inline const char *blesens_type_name(uint8_t) { return ""; }
@@ -86,4 +93,5 @@ static inline bool blesens_want_connect() { return false; }
 static inline void blesens_connect_now() {}
 static inline void blesens_ble_loop() {}
 static inline bool blesens_tilt(const std::string &, float &, float &, int32_t *) { return false; }
+static inline bool blesens_accel(const std::string &, float *, int32_t *) { return false; }
 #endif

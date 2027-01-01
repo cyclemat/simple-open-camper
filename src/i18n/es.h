@@ -3858,4 +3858,5 @@
 {"iNet X nicht verbunden", "iNet X no conectado"},  // iNet X Elektroblock/Gasflasche (truma_inetx.cpp)
 {"Unbekannter Schalter", "Interruptor desconocido"},  // iNet X Elektroblock/Gasflasche (truma_inetx.cpp)
 {"Sitzung hängt – melde neu an …", "Sesión bloqueada – registrando de nuevo …"},  // iNet X Elektroblock/Gasflasche (truma_inetx.cpp)
+{"WitMotion Neigungssensor", "Sensor de inclinación WitMotion"},  // Wasserwaage BT-Sensor (blesens.cpp)
 // clang-format on

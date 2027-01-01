@@ -19,6 +19,7 @@ Satelliten **„BT-Geräte“** in der Geräteliste – je Gerät mit seinem Nam
 | **SkyRC-Wasserwaage** RVLevel / RVbalance (App „Berger Smart Level“) *(ab 0.2.31)* | Verbindung, nur lesen | Neigung seitlich und vorn/hinten in Grad, Akku – auch als Sensor der [Wasserwaage](Wasserwaage) |
 | **SkyRC-Batteriewächter** BatterySense, BatMonitor, BVM02, BVM48, CarCell *(ab 0.2.31)* | Verbindung, nur lesen | Spannung, Temperatur |
 | **Berger/HY Nivellier-Kreisel** RVLeveler, HY_EasyLevel (App „Berger Smart“) *(ab 0.2.31)* | Verbindung | Neigung seitlich und vorn/hinten in Grad, Ausgleich je Ecke in cm, Akku, Temperatur – auch als Sensor der [Wasserwaage](Wasserwaage) |
+| **WitMotion-Neigungssensor** WT901BLECL, BWT901BLECL5.0, WT9011DCL (Name „WT901BLE…“, App „Level light“) *(ab 0.2.72, Beta, ungetestet)* | Verbindung, nur lesen | Neigung seitlich und vorn/hinten in Grad – auch als Sensor der [Wasserwaage](Wasserwaage) (dort über den Beschleunigungssensor, Einbaulage beliebig) |
 | **Berger/HY Achslast-Waage** Berger Smart Scale (App „Berger Smart“) *(ab 0.2.31)* | Verbindung | Gewicht in kg am gewählten Rad, Rad-Nummer, Akku |
 | **Berger/HY Reifendruck** (App „Berger Smart“) *(ab 0.2.31, Beta, ungetestet, unklar)* | mithören | nur **Rohwerte**: Spannung, Druck, Temperatur, Beschleunigung – die Umrechnung ist noch unbekannt, siehe unten |
 
