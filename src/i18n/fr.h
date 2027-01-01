@@ -3846,4 +3846,5 @@
 {"Warmwasser Störung", "Défaut du chauffe-eau"},  // RV-C Heizung/Warmwasser (rvc.cpp)
 {"RV-C-Gerät %u Störung", "Défaut de l’appareil RV-C %u"},  // RV-C Heizung/Warmwasser (rvc.cpp)
 {"Fehlercode", "Code d’erreur"},  // RV-C Heizung/Warmwasser (rvc.cpp)
+{"Bluetooth-Akku (nur Ladestand)", "Batterie Bluetooth (niveau de charge seul)"},  // Akku-Typ nur Ladestand (bms.cpp)
 // clang-format on

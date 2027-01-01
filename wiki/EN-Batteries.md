@@ -39,6 +39,7 @@ item: [Power Stations](EN-Power-Stations). Victron devices and Cerbo GX:
 | [Eco-Worthy](EN-Battery-Eco-Worthy) | Bluetooth, connection | ✓ | beta, not tested on any battery |
 | [ECTIVE / Olys / Antarion Solar](EN-Battery-ECTIVE) | Bluetooth, connection | PV, battery, load | beta, untested |
 | [intAct Battery-Guard](EN-Battery-Intact) | Bluetooth, connection | voltage | beta, untested |
+| [Bluetooth battery (charge level only)](EN-Battery-Charge-Level), e.g. LiFORCE | Bluetooth, connection | charge level | beta, untested in the panel |
 | [Enerdrive / TBS Dashboard](EN-Battery-Enerdrive) | Bluetooth, connection | Omnicharge Solar as "Renogy charge controller" | ePRO & co. beta, untested (route B QuickLink) |
 | [KA Solar (KickAss MPPT)](EN-Battery-KA-Solar) (charge controller) | Bluetooth, connection | PV, battery, load · load switchable | beta, not tested on any controller |
 | [JBD / Xiaoxiang](EN-Battery-JBD) | Bluetooth, connection · also RS485 | ✓ | tested by a user (Supervolt Polar) |

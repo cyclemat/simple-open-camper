@@ -275,6 +275,18 @@
 #define BMS_INTACT_ON 1
 #endif
 #endif
+// Bluetooth-Akku, nur Ladestand: fuer Akkus, deren Bluetooth-Modul kein BMS-Protokoll spricht und nur den Standard-
+// Dienst "Battery Service" (0x180F, Merkmal 0x2A19 = Ladestand in %) anbietet – z. B. LiFORCE LiFOHD (Modul EHOLDER
+// BT502, Name "PRINFI…"/"PRBASE…", Hersteller insolvent, App nicht mehr erhaeltlich). Nur lesen, keine Spannung/kein
+// Strom. Erkennung LiFORCE am Namen + Dienst FFE0, sonst von Hand fuer jedes Geraet mit 180F. BETA (Bluetooth-Seite
+// mit SOC BT-Check an einem LiFORCE-Akku gesehen, der Treiber im Panel an keinem Geraet getestet).
+#ifndef BMS_GATTSOC_ON
+#if PANEL_SATELLITE
+#define BMS_GATTSOC_ON 0
+#else
+#define BMS_GATTSOC_ON 1
+#endif
+#endif
 // Liontron LiFePO4 mit EKOcast (Telink-Funkchip, Hersteller-ID 0x0211): Werte offen in Werbepaketen, keine Verbindung,
 // kein Passwort. BETA, ungetestet. Nach der Liontron-Doku "BLE ADV protocol" (2024) und dem Victron-Treiber von der
 // EKOcast-Seite (nur Protokollwissen, eigene Umsetzung). docs/protokolle/liontron_ekocast.md. Aeltere Liontron mit
@@ -358,7 +370,8 @@ enum BmsModel : uint8_t {
   BMS_INTACT = 54,     // intAct Battery-Guard GL10 ("BLE-VoltageCheck", Service 1814/2A53, nur Spannung), nur lesen, BETA
   BMS_ICECO = 55,      // Iceco Zwei-Zonen-Kuehlbox (Dienst FFF0, ASCII, Dauerverbindung), BETA
   BMS_BTBAT = 56,      // "BT-Battery": PowerBoozt, Wattstunde Nova (Dienst FFF0, ASCII ":0154…~"), nur lesen; Nova BETA
-  BMS_KASOLAR = 57     // KA Solar / KickAss MPPT (Modbus-RTU Adresse 1 ueber FFE0/FFE1, nur von Hand zuzuordnen), BETA
+  BMS_KASOLAR = 57,    // KA Solar / KickAss MPPT (Modbus-RTU Adresse 1 ueber FFE0/FFE1, nur von Hand zuzuordnen), BETA
+  BMS_GATTSOC = 58     // Bluetooth-Akku nur mit Ladestand (Standard-Dienst 180F/2A19, z. B. LiFORCE), nur lesen, BETA
 };
 
 // Geraeteart (bestimmt die Kachel: Akku/Shunt = Batteriewaechter, sonst Solar, Ladebooster, Wechselrichter)

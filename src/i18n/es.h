@@ -3846,4 +3846,5 @@
 {"Warmwasser Störung", "Avería del calentador de agua"},  // RV-C Heizung/Warmwasser (rvc.cpp)
 {"RV-C-Gerät %u Störung", "Avería del dispositivo RV-C %u"},  // RV-C Heizung/Warmwasser (rvc.cpp)
 {"Fehlercode", "Código de error"},  // RV-C Heizung/Warmwasser (rvc.cpp)
+{"Bluetooth-Akku (nur Ladestand)", "Batería Bluetooth (solo nivel de carga)"},  // Akku-Typ nur Ladestand (bms.cpp)
 // clang-format on

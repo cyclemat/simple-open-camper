@@ -902,25 +902,71 @@ static void run(const char *cmd) {
     can_monitor(false);
     log_printf("CAN-Mitschnitt aus\n");
   } else if (!strncmp(cmd, "inetxcan", 8) && (cmd[8] == 0 || cmd[8] == ' ')) {
-    // Truma iNet X über CAN: Stand/Test. "inetxcan" zeigt, "inetxcan on|off", "inetxcan tx on|off",
-    // "inetxcan auto on|off", "inetxcan write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]"
+    // Truma iNet X über CAN: Stand/Test. "inetxcan" zeigt, "inetxcan on|off",
+    // "inetxcan mode listen|client|master", "inetxcan tx on|off", "inetxcan auto on|off",
+    // "inetxcan sa <Adresse>", "inetxcan name <16 Hex>|auto",
+    // "inetxcan write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]"
     const char *a = cmd + 8;
     while (*a == ' ') a++;
     InetxCanStatus s = inetx_can_status();
     if (!s.available) {
       log_printf("iNet X (CAN): nicht in dieser Firmware (WITH_TRUMA_INETX_CAN/WITH_CAN)\n");
     } else if (!*a) {
-      log_printf("iNet X (CAN): %s; Bitrate %lu kbit/s; Broker %s; angemeldet %s 0x%04X; Rahmen %lu; Geräte %u; Senden %s; auto %s\n",
-                 s.state.c_str(), (unsigned long)(s.bitrate / 1000), s.broker_seen ? "gesehen" : "nein",
-                 s.registered ? "ja" : "nein", s.my_addr, (unsigned long)s.ipc_frames, (unsigned)s.devices.size(),
-                 s.tx_allowed ? "erlaubt" : "aus", inetx_can_config().auto_bitrate ? "an" : "aus");
+      InetxCanConfig c = inetx_can_config();
+      log_printf("iNet X (CAN): %s\n", s.state.c_str());
+      log_printf("  Betriebsart %s, Senden %s, Bitrate %lu kbit/s (auto %s)\n", inetx_can_mode_name(s.mode),
+                 s.tx_allowed ? "erlaubt" : "aus", (unsigned long)(s.bitrate / 1000), c.auto_bitrate ? "an" : "aus");
+      log_printf("  eigene Adresse %u%s, NAME %08lX%08lX%s\n", s.sa, s.sa_ok ? "" : " (noch nicht bestätigt)",
+                 (unsigned long)(c.name >> 32), (unsigned long)(c.name & 0xFFFFFFFF), c.name ? "" : " (automatisch)");
+      if (s.pv_maj == 0xFFFF) log_printf("  Broker %s%s, Protokollversion noch nicht ausgehandelt\n",
+                                         s.broker_alive ? "da" : s.broker_seen ? "verstummt" : "nicht gesehen",
+                                         s.broker_missing ? " (andere Geräte senden Lebenszeichen – ohne iNet-Box läuft kein Broker)" : "");
+      else log_printf("  Broker %s, Protokollversion %u.%u%s\n", s.broker_alive ? "da" : "verstummt", s.pv_maj, s.pv_min,
+                      s.incompatible ? " (zu neu)" : "");
+      log_printf("  angemeldet %s 0x%04X, IPC-Rahmen %lu, Geräte %u, Lebenszeichen von:", s.registered ? "ja" : "nein",
+                 s.my_addr, (unsigned long)s.ipc_frames, (unsigned)s.devices.size());
+      for (uint8_t p : s.hb_peers) log_printf(" %u", p);
+      log_printf("\n");
+      for (auto &e : s.events) log_printf("  · %s\n", e.c_str());
       for (auto &p : s.params)
         log_printf("  0x%04X %s.%s = %.2f%s\n", p.src, p.tn.c_str(), p.pn.c_str(), p.value, p.is_switch ? " [Schalter]" : "");
+    } else if (!strncmp(a, "sa ", 3)) {
+      long v = strtol(a + 3, nullptr, 0);
+      if (v < 1 || v > 253 || v == 68) {
+        log_printf("Adresse 1–253 (nicht 68 = Broker), z. B. 234 wie das Truma-Diagnosegerät oder 128–247 frei\n");
+      } else {
+        InetxCanConfig c = inetx_can_config();
+        c.sa = (uint8_t)v;
+        inetx_can_set_config(c);
+        log_printf("iNet X (CAN): eigene Adresse %ld (Adressanspruch wird neu gesendet)\n", v);
+      }
+    } else if (!strncmp(a, "name ", 5)) {
+      InetxCanConfig c = inetx_can_config();
+      if (!strcmp(a + 5, "auto")) c.name = 0;
+      else c.name = strtoull(a + 5, nullptr, 16);
+      inetx_can_set_config(c);
+      log_printf("iNet X (CAN): NAME %s\n", c.name ? "gesetzt" : "automatisch");
     } else if (!strcmp(a, "on") || !strcmp(a, "off")) {
       InetxCanConfig c = inetx_can_config();
       c.on = !strcmp(a, "on");
       inetx_can_set_config(c);
       log_printf("iNet X (CAN): %s\n", c.on ? "an" : "aus");
+    } else if (!strncmp(a, "mode", 4) && (a[4] == 0 || a[4] == ' ')) {
+      const char *m = a + 4;
+      while (*m == ' ') m++;
+      InetxCanConfig c = inetx_can_config();
+      int nm = -1;
+      if (!strcmp(m, "listen") || !strcmp(m, "mithoeren")) nm = INETX_CAN_LISTEN;
+      else if (!strcmp(m, "client") || !strcmp(m, "teilnehmer")) nm = INETX_CAN_CLIENT;
+      else if (!strcmp(m, "master")) nm = INETX_CAN_MASTER;
+      if (nm < 0) {
+        log_printf("Betriebsart: listen | client | master (aktuell %s)\n", inetx_can_mode_name(c.mode));
+      } else {
+        c.mode = (uint8_t)nm;
+        inetx_can_set_config(c);
+        log_printf("iNet X (CAN): Betriebsart %s%s\n", inetx_can_mode_name(c.mode),
+                   c.mode != INETX_CAN_LISTEN && !c.tx_allowed ? " (zum Senden noch 'inetxcan tx on')" : "");
+      }
     } else if (!strcmp(a, "tx on") || !strcmp(a, "tx off")) {
       InetxCanConfig c = inetx_can_config();
       c.tx_allowed = !strcmp(a, "tx on");
@@ -946,7 +992,7 @@ static void run(const char *cmd) {
                    ok ? "" : (" (" + err + ")").c_str());
       }
     } else {
-      log_printf("inetxcan: on|off | tx on|off | auto on|off | write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]\n");
+      log_printf("inetxcan: on|off | mode listen|client|master | tx on|off | auto on|off | sa <Adresse> | name <16 Hex>|auto | write <Thema> <Parameter> <Wert|on|off> [Ziel-hex]\n");
     }
 #endif
   } else if (!strcmp(cmd, "sockets")) {   // belegte lwIP-Sockets (Vorrat ist klein, z. B. 16 fuer alles)

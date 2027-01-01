@@ -3,6 +3,38 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.72 – in Arbeit
+
+**Neu**
+- 🔋 **Bluetooth-Akku (nur Ladestand)** *(Beta, im Panel an keinem Gerät getestet)*: neuer Akku-Typ für Akkus, deren
+  Bluetooth-Modul kein BMS-Protokoll spricht und nur den Ladestand über den allgemeinen Bluetooth-Dienst (180F) meldet.
+  Das Panel zeigt den Ladestand als Akku-Kachel (dazu Firmware und Seriennummer, wenn vorhanden), nutzbar in Regeln,
+  Home Assistant und am Cerbo. Spannung und Strom gibt es bei solchen Akkus nicht. **LiFORCE LiFOHD** („PRINFI…“/
+  „PRBASE…“) wird automatisch erkannt, andere Akkus mit diesem Dienst lassen sich von Hand zuordnen. Nur lesen.
+  Wiki-Seite „Bluetooth-Akku (nur Ladestand)“.
+
+**Verbessert**
+- 📡 **Truma iNet X über CAN: drei Betriebsarten** *(Beta, an keiner Hardware getestet)*: Statt nur „an/aus + Senden"
+  lässt sich die Betriebsart jetzt fest wählen – **Mithören** (nur passiv zuhören, nichts auf den Bus), **Teilnehmer**
+  (vollwertig neben der echten iNet‑Box: anmelden, lesen, bedienen) oder **Master** (das Panel ist selbst Broker +
+  Bedienteil, sodass **keine iNet‑Box/kein iNet‑X‑Display** mehr nötig ist). Mithören ist ab Werk eingestellt und
+  harmlos; Teilnehmer und Master senden nur mit zusätzlich gesetztem „Senden erlaubt" (ab Werk aus). Umschalten über
+  `inetxcan mode listen|client|master`. Master ist vorerst ein Gerüst und verhält sich passiv, bis ein echter
+  CAN‑Mitschnitt zeigt, wie die Geräte ohne iNet‑Box am Bus reden.
+- 📡 **iNet X über CAN: Teilnehmer-Modus neu aufgebaut, damit das Schreiben ankommt** *(Beta, an keiner Hardware
+  getestet)*: Die erste Fassung hätte der Broker nicht angenommen. Jetzt folgt der Ablauf dem des Truma-Diagnosewerkzeugs:
+  Übertragung mit Handshake (RTS/CTS) an den Broker statt Rundruf, Antwort auf Sendungen an uns (Freigabe und
+  Empfangsquittung), eigenes Lebenszeichen jede Sekunde, Adressanspruch, Anmeldung mit Aushandlung der
+  Protokollversion, Vorstellen beim Broker, Geräte‑ und Parametersuche nacheinander, Abonnieren der gefundenen Themen.
+  Geschrieben wird direkt an das Gerät, dem der Parameter gehört. Bitrate‑Suche beginnt bei 500 kbit/s (dann 250,
+  1000, 125). Eigene Adresse und Kennung lassen sich seriell ändern (`inetxcan sa …`, `inetxcan name …`), die Übersicht
+  `inetxcan` zeigt Broker, Version, Lebenszeichen und die letzten Ereignisse – und erkennt, wenn am Bus gar kein Broker
+  läuft (dann wäre der Master-Betrieb nötig).
+
+**Behoben**
+- 🔋 **intAct Battery-Guard wurde bei der Suche nie automatisch erkannt**: Der Vergleich mit dem Gerätenamen
+  „BLE-VoltageCheck“ konnte nie passen. Jetzt wird er erkannt. *(Beta, ungetestet)*
+
 ## 0.2.71 – 2026-12-31
 
 **Neu**
@@ -15,7 +47,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   die Kopplung von RVcore‑Schaltern/Batterie im Regel‑Editor folgen.
 
 **Verbessert**
-- 🔎 **SOC BT-Check 0.2.2: Standard-Bluetooth-Werte lesbar** *(Beta)*: Antwortet kein Akku-Protokoll, deutet die App
+- 🔎 **SOC BT-Check 0.2.2: Standard-Bluetooth-Werte lesbar** *(am 01.01.2027 an einem LiFORCE-Akku mit einem Samsung
+  S23 bestätigt)*: Antwortet kein Akku-Protokoll, deutet die App
   jetzt die allgemeinen Bluetooth-Dienste lesbar – Ladestand (2A19) sowie Hersteller, Modell, Firmware, Seriennummer
   und Hard-/Software aus dem Geräte-Informations-Dienst (180A). Das sind genau die „paar Werte", die auch eine
   generische Hersteller-App zeigt (z. B. beim LiFORCE-Akku, der kein BMS-Protokoll spricht). Sie stehen im Protokoll

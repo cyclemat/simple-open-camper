@@ -99,6 +99,7 @@
     - [Eco-Worthy](Akku-Eco-Worthy)
     - [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE)
     - [intAct Battery-Guard](Akku-Intact)
+    - [Bluetooth-Akku (nur Ladestand)](Akku-Ladestand)
     - [Enerdrive / TBS Dashboard](Akku-Enerdrive)
     - [JBD / Xiaoxiang](Akku-JBD)
     - [KA Solar (KickAss MPPT)](Akku-KA-Solar)

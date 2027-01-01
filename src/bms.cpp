@@ -74,6 +74,7 @@ const char *bms_model_text(BmsModel m) {
     case BMS_NBUS: return "Büttner / Dometic (N-BUS-Kabel)";
     case BMS_CTEK: return "CTEK Battery Sense";
     case BMS_INTACT: return "intAct Battery-Guard";
+    case BMS_GATTSOC: return "Bluetooth-Akku (nur Ladestand)";
     case BMS_ECTIVE: return "ECTIVE / Olys / Antarion Solar";
     case BMS_KASOLAR: return "KA Solar (KickAss MPPT)";
     case BMS_TBS: return "Enerdrive / TBS Dashboard";
@@ -2888,6 +2889,42 @@ static bool intact_connect(Bat &b, NimBLEClient *c) {
 }
 #endif
 
+#if BMS_GATTSOC_ON
+// Bluetooth-Akku nur mit Ladestand (BETA). Standard-Dienst Battery Service 0x180F, Merkmal 0x2A19 = Ladestand in %
+// (1 Byte, 0–100). Die Abfrage liest den Wert; ein Notify ist nicht noetig (die Verbindung wird danach getrennt).
+// Nur lesen, es wird nie geschrieben. Wer kein 180F/2A19 hat, bekommt eine klare Meldung.
+static bool gattsoc_connect(Bat &b, NimBLEClient *c) {
+  NimBLERemoteService *svc = c->getService(NimBLEUUID((uint16_t)0x180F));
+  NimBLERemoteCharacteristic *bl = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)0x2A19)) : nullptr;
+  if (!bl || !bl->canRead()) {
+    std::string mac = b.mac;
+    Lock l;
+    if (Bat *bb = find_mac(mac)) bb->status = "Kein Batteriestand-Dienst (180F/2A19)";
+    logf("%s: Bluetooth-Akku – Dienst 180F / Merkmal 2A19 fehlt oder nicht lesbar", b.name.c_str());
+    return false;
+  }
+  b.wr = bl;   // nur damit die Poll-Schleife das Geraet aufgreift und den Wert liest; geschrieben wird nie
+  b.next_poll = millis();
+  if (b.firmware.empty() || b.serial.empty()) {   // einmal: Firmware/Seriennummer aus Device Information (180A)
+    if (NimBLERemoteService *di = c->getService(NimBLEUUID((uint16_t)0x180A))) {
+      auto rd = [di](uint16_t u) -> std::string {
+        NimBLERemoteCharacteristic *ch = di->getCharacteristic(NimBLEUUID(u));
+        if (!ch || !ch->canRead()) return "";
+        std::string s = ch->readValue();
+        std::string o;
+        for (char ch2 : s) if ((unsigned char)ch2 >= 0x20 && (unsigned char)ch2 < 0x7F) o += ch2;
+        return o;
+      };
+      if (b.firmware.empty()) b.firmware = rd(0x2A26);
+      if (b.serial.empty()) b.serial = rd(0x2A25);
+    }
+  }
+  if (b.model_text.empty()) b.model_text = "Bluetooth-Akku (nur Ladestand)";
+  logf("%s: Bluetooth-Akku (nur Ladestand) verbunden (180F/2A19)", b.name.c_str());
+  return true;
+}
+#endif
+
 #if BMS_ECTIVE_ON
 // ECTIVE / Olys / Antarion Solar (BETA, an keinem Gerät getestet). Transport aus der App com.xuaya.olyssolar
 // dekompiliert (jadx): serielles BLE-Profil Dienst 0x18F0, Notify 0x2AF0, Schreiben 0x2AF1. Notify abonnieren,
@@ -3467,10 +3504,18 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
 #endif
 #if BMS_INTACT_ON
     // intAct Battery-Guard: Dienst 1814 (Running Speed and Cadence) UND Name "BLE-VoltageCheck". Der Dienst allein
-    // wuerde echte Lauf-/Schrittsensoren fangen, darum zusaetzlich der exakte Name.
-    if (model == BMS_UNKNOWN && un == "BLE-VoltageCheck" &&
+    // wuerde echte Lauf-/Schrittsensoren fangen, darum zusaetzlich der exakte Name. (un ist in Grossbuchstaben –
+    // vorher stand hier "BLE-VoltageCheck" und konnte nie passen.)
+    if (model == BMS_UNKNOWN && un == "BLE-VOLTAGECHECK" &&
         dev->isAdvertisingService(NimBLEUUID((uint16_t)0x1814)))
       model = BMS_INTACT;
+#endif
+#if BMS_GATTSOC_ON
+    // LiFORCE LiFOHD (Modul EHOLDER BT502): Name "PRINFI…"/"PRBASE…" UND beworbener Dienst FFE0. Das Modul spricht
+    // kein BMS-Protokoll (mit SOC BT-Check geprueft), liefert nur den Ladestand ueber 180F/2A19.
+    if (model == BMS_UNKNOWN && (un.rfind("PRINFI", 0) == 0 || un.rfind("PRBASE", 0) == 0) &&
+        dev->isAdvertisingService(NimBLEUUID((uint16_t)0xFFE0)))
+      model = BMS_GATTSOC;
 #endif
 #if BMS_BTBAT_ON
     // PowerBoozt / Wattstunde Nova: Name "BT-Battery" (oft mit Leerzeichen aufgefuellt) zusammen mit Dienst FFF0
@@ -3660,6 +3705,7 @@ bool bms_on_adv(const NimBLEAdvertisedDevice *dev) {
       case BMS_BUETTNER: on = BMS_BUETTNER_ON; break;
       case BMS_CTEK: on = BMS_CTEK_ON; break;
       case BMS_INTACT: on = BMS_INTACT_ON; break;
+      case BMS_GATTSOC: on = BMS_GATTSOC_ON; break;
       case BMS_ECTIVE: on = BMS_ECTIVE_ON; break;
       case BMS_KASOLAR: on = BMS_KASOLAR_ON; break;
       case BMS_TBS: on = BMS_TBS_ON; break;
@@ -4003,6 +4049,9 @@ void bms_connect_now() {
 #endif
 #if BMS_INTACT_ON
     case BMS_INTACT: good = intact_connect(copy, c); break;
+#endif
+#if BMS_GATTSOC_ON
+    case BMS_GATTSOC: good = gattsoc_connect(copy, c); break;
 #endif
 #if BMS_INDUS_ON
     case BMS_INDUS: good = indus_connect(copy, c); break;
@@ -7183,6 +7232,31 @@ void bms_poll_now() {
       b->flags = 0;
       b->status = "Keine Spannung empfangen";
       if (!b->has) logf("%s: intAct – keine Spannung empfangen", b->name.c_str());
+    }
+    s_ver++;
+    return;   // selbst abgeschlossen
+#endif
+#if BMS_GATTSOC_ON
+  } else if (model == BMS_GATTSOC) {
+    // Bluetooth-Akku nur mit Ladestand: 2A19 lesen (1 Byte, 0–100 %). Keine Spannung, kein Strom. BETA. Nur Lesen.
+    int soc = -1;
+    if (wr && wr->canRead()) {
+      NimBLEAttValue v = wr->readValue();
+      if (v.length() >= 1 && v.data()[0] <= 100) soc = v.data()[0];
+    }
+    Lock l;
+    Bat *b = find_mac(mac);
+    if (!b) return;
+    b->last_ms = millis();
+    if (soc >= 0) {
+      b->soc = soc;
+      b->flags = 0x01 | (soc <= 10 ? 0x08 : 0);
+      b->has = true;
+      b->status = "Verbunden";
+    } else {
+      b->flags = 0;
+      b->status = "Kein Ladestand gelesen";
+      if (!b->has) logf("%s: Bluetooth-Akku – kein Ladestand gelesen", b->name.c_str());
     }
     s_ver++;
     return;   // selbst abgeschlossen

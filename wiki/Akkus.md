@@ -38,6 +38,7 @@
 | [Eco-Worthy](Akku-Eco-Worthy) | Bluetooth, Verbindung | ✓ | Beta, an keinem Akku getestet |
 | [ECTIVE / Olys / Antarion Solar](Akku-ECTIVE) | Bluetooth, Verbindung | PV, Akku, Last | Beta, ungetestet |
 | [intAct Battery-Guard](Akku-Intact) | Bluetooth, Verbindung | Spannung | Beta, ungetestet |
+| [Bluetooth-Akku (nur Ladestand)](Akku-Ladestand), z. B. LiFORCE | Bluetooth, Verbindung | Ladestand | Beta, im Panel ungetestet |
 | [Enerdrive / TBS Dashboard](Akku-Enerdrive) | Bluetooth, Verbindung | Omnicharge Solar als „Renogy Laderegler" | ePRO & Co. Beta, ungetestet (Weg B QuickLink) |
 | [KA Solar (KickAss MPPT)](Akku-KA-Solar) (Laderegler) | Bluetooth, Verbindung | PV, Akku, Last · Last schaltbar | Beta, an keinem Regler getestet |
 | [JBD / Xiaoxiang](Akku-JBD) | Bluetooth, Verbindung · auch RS485 | ✓ | von Nutzer getestet (Supervolt Polar) |

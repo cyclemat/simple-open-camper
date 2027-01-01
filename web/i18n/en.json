@@ -1772,6 +1772,7 @@
  "KA Solar / KickAss MPPT (ungetestet)": "KA Solar / KickAss MPPT (untested)",
  "Enerdrive / TBS (ePRO/QuickLink, ungetestet)": "Enerdrive / TBS (ePRO/QuickLink, untested)",
  "intAct Battery-Guard (ungetestet)": "intAct Battery-Guard (untested)",
+ "Bluetooth-Akku, nur Ladestand (ungetestet)": "Bluetooth battery, charge level only (untested)",
  "Akkus": "Batteries",
  "Batteriewächter": "Battery monitors",
  "Laden – Laderegler, Ladebooster, Wechselrichter": "Charging – charge controllers, DC-DC chargers, inverters",
