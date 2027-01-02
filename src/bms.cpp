@@ -1383,17 +1383,19 @@ static bool jbd_connect(Bat &b, NimBLEClient *c) {
 }
 
 #if BMS_BTBAT_ON
-// "BT-Battery" (PowerBoozt, Wattstunde Nova): Dienst FFF0, Antworten FFF1. Anfragen an FFF1 bei MAC 10:23:81/60:6E:41
-// (Nova; auch ein PowerBoozt 200 Ah mit 10:23:81 antwortet so), sonst an FFF2. Bleibt die Antwort aus, probiert die
-// Abfrage die andere.
+// "BT-Battery" (PowerBoozt, Wattstunde Nova): Dienst FFF0. Neuere Wattstunde Nova (App com.ble.wattstunde) schreiben UND
+// empfangen auf FFF6 (eine Charakteristik); aeltere PowerBoozt/Nova nutzen Notify FFF1, Schreiben FFF1 bei MAC
+// 10:23:81/60:6E:41 (auch ein PowerBoozt 200 Ah mit 10:23:81), sonst FFF2. Bleibt die Antwort aus, probiert die andere.
 static bool btbat_fff1(const std::string &mac) {
   return !strncasecmp(mac.c_str(), "10:23:81", 8) || !strncasecmp(mac.c_str(), "60:6E:41", 8);
 }
 static bool btbat_connect(Bat &b, NimBLEClient *c) {
+  // Neue Wattstunde Nova (Core/Base): Schreiben und Notify auf FFF6 – zuerst probieren
+  if (generic_connect(b, c, 0xFFF0, 0xFFF6, 0xFFF6, "BT-Battery FFF6")) return true;
   uint16_t first = btbat_fff1(b.mac) ? 0xFFF1 : 0xFFF2;
   if (generic_connect(b, c, 0xFFF0, 0xFFF1, first, "BT-Battery")) return true;
   if (generic_connect(b, c, 0xFFF0, 0xFFF1, first == 0xFFF1 ? 0xFFF2 : 0xFFF1, "BT-Battery")) return true;
-  logf("%s: Dienst FFF0 mit FFF1 fehlt", b.name.c_str());
+  logf("%s: Dienst FFF0 mit FFF6 bzw. FFF1 fehlt", b.name.c_str());
   return false;
 }
 #endif
@@ -6937,8 +6939,9 @@ void bms_poll_now() {
 #if BMS_BTBAT_ON
   } else if (model == BMS_BTBAT) {
     // Nur diese eine Leseanfrage; der erste Versuch geht an die Characteristic aus btbat_connect, der zweite an die andere
+    // (FFF1/FFF2). Bei der neuen Nova (FFF6) gibt es nur die eine Charakteristik – dann nicht umschalten.
     for (int attempt = 0; attempt < 2 && !ok; attempt++) {
-      if (attempt) {
+      if (attempt && wr->getUUID() != NimBLEUUID((uint16_t)0xFFF6)) {
         NimBLERemoteService *svc = cl && cl->isConnected() ? cl->getService(NimBLEUUID((uint16_t)0xFFF0)) : nullptr;
         bool was1 = wr->getUUID() == NimBLEUUID((uint16_t)0xFFF1);
         NimBLERemoteCharacteristic *o = svc ? svc->getCharacteristic(NimBLEUUID((uint16_t)(was1 ? 0xFFF2 : 0xFFF1))) : nullptr;

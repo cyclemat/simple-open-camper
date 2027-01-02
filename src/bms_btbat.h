@@ -1,7 +1,8 @@
 // Akkus, die sich als "BT-Battery" melden (PowerBoozt, Wattstunde Nova, Caratec): Rahmen lesen und auswerten.
 // Ohne Arduino/NimBLE, damit sich der Teil am PC testen laesst (tools/test_btbat.cpp).
 //
-// Dienst FFF0, Antworten auf FFF1, Anfrage ":015150000EFE~" an FFF1 oder FFF2 (je nach Funkmodul).
+// Dienst FFF0. Neue Wattstunde Nova (App com.ble.wattstunde): Schreiben UND Notify auf FFF6. Aeltere PowerBoozt/Nova:
+// Antworten auf FFF1, Anfrage an FFF1 oder FFF2 (je nach Funkmodul). Anfrage immer ":015150000EFE~".
 // Antwort ":" + Hex-Text + "~", dazwischen koennen Nullbytes und davor "AT\r\n" des Funkmoduls stehen. Als Bytes:
 //   [0..1] 01 54 · [3] Schluessel · [12] 16 Zellen je 2 (mV) · [44] Zustand 2 · [48] 4 Temperaturen je 1 (-40 °C) ·
 //   [54] Strom 4 (mA, Bit 31 = entladen) · [62] Spannung 2 (mV) · [67] Zyklen 2 · [69] Ladestand · [70] Nennkap. 4 (mAh)
