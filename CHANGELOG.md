@@ -3,7 +3,7 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
-## 0.2.72 – in Arbeit
+## 0.2.72 – 2027-01-02
 
 **Neu**
 - ☀️ **Victron SolarSense 750** *(Beta, an keinem Gerät getestet)*: Das Panel liest den Solar-Messfühler per Bluetooth mit
