@@ -1,1 +1,1 @@
-{"name": "Victron-Display CYD 2,8\" (Victron Edition)", "version": "0.2.71", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32", "parts": [{"path": "../../../release/victron-display-cyd.bin", "offset": 0}]}]}
+{"name": "Victron-Display CYD 2,8\" (Victron Edition)", "version": "0.2.73", "new_install_prompt_erase": false, "new_install_improv_wait_time": 0, "builds": [{"chipFamily": "ESP32", "parts": [{"path": "../../../release/victron-display-cyd.bin", "offset": 0}]}]}
