@@ -3,6 +3,24 @@
 Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen dieselbe Versionsnummer
 (`src/soc_version.h`). Neueste Version oben. *Beta* = eingebaut, aber noch nicht an echter Hardware getestet.
 
+## 0.2.73 – 2027-01-02
+
+**Behoben**
+- 🌀 **Lüfter (PC-Lüfter) am Satelliten: an manchen Boards kam kein PWM-Signal** *(Beta, von einem Tester an echtem
+  ESP32-C3 gemeldet, Fix noch nicht bestätigt)*: Auf dem ESP32-C3 ließ sich die 25-kHz-PWM mit 10-Bit-Auflösung je nach
+  LEDC-Takt nicht starten – dann blieb der Ausgang an allen Pins stumm. Jetzt wird die Auflösung absteigend
+  (10 → 9 → 8 Bit) probiert und das Ergebnis ins serielle Log geschrieben (GPIO, Frequenz, Bit bzw. „PWM startet nicht“),
+  damit sich so ein Fehler sofort erkennen lässt.
+- 🌐 **Webinterface kippte nach dem Koppeln eines Bluetooth-Akkus in den Demo-Mode** *(von einem Tester gemeldet)*:
+  `/api/devices` (und die übrigen Geräte-/Such-Abfragen) bauten die Antwort in einem String im knappen internen RAM
+  auf – war der durch eine aktive Bluetooth-Verbindung belegt, kam eine leere/abgebrochene Antwort zurück und die
+  Oberfläche zeigte nur noch Demo-Daten. Die Antworten werden jetzt direkt ins PSRAM serialisiert.
+- 🔋 **Wattstunde Nova (Core/Base): verbunden, aber keine Werte** *(Beta, von einem Tester an echter Nova gemeldet, Fix
+  noch nicht bestätigt)*: Die neuere Nova (App „WATTSTUNDE NOVA“) sendet und empfängt auf der Charakteristik **FFF6** –
+  das Panel hat aber nur das ältere FFF1/FFF2 der PowerBoozt/Nova abonniert und bekam deshalb nie einen Datenrahmen.
+  Jetzt wird zuerst FFF6 (Schreiben und Notify auf einer Charakteristik) versucht, sonst wie bisher FFF1/FFF2. Die
+  Datenfelder (Zellen, Strom, Spannung, SoC, Temperatur, Zyklen, Kapazität) waren bereits richtig.
+
 ## 0.2.72 – 2027-01-02
 
 **Neu**
@@ -61,20 +79,6 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Geräteliste und zusätzlich die üblichen Adressen abgefragt.
 - 🔋 **intAct Battery-Guard wurde bei der Suche nie automatisch erkannt**: Der Vergleich mit dem Gerätenamen
   „BLE-VoltageCheck“ konnte nie passen. Jetzt wird er erkannt. *(Beta, ungetestet)*
-- 🌀 **Lüfter (PC-Lüfter) am Satelliten: an manchen Boards kam kein PWM-Signal** *(Beta, von einem Tester an echtem
-  ESP32-C3 gemeldet, Fix noch nicht bestätigt)*: Auf dem ESP32-C3 ließ sich die 25-kHz-PWM mit 10-Bit-Auflösung je nach
-  LEDC-Takt nicht starten – dann blieb der Ausgang an allen Pins stumm. Jetzt wird die Auflösung absteigend
-  (10 → 9 → 8 Bit) probiert und das Ergebnis ins serielle Log geschrieben (GPIO, Frequenz, Bit bzw. „PWM startet nicht“),
-  damit sich so ein Fehler sofort erkennen lässt.
-- 🌐 **Webinterface kippte nach dem Koppeln eines Bluetooth-Akkus in den Demo-Mode** *(von einem Tester gemeldet)*:
-  `/api/devices` (und die übrigen Geräte-/Such-Abfragen) bauten die Antwort in einem String im knappen internen RAM
-  auf – war der durch eine aktive Bluetooth-Verbindung belegt, kam eine leere/abgebrochene Antwort zurück und die
-  Oberfläche zeigte nur noch Demo-Daten. Die Antworten werden jetzt direkt ins PSRAM serialisiert.
-- 🔋 **Wattstunde Nova (Core/Base): verbunden, aber keine Werte** *(Beta, von einem Tester an echter Nova gemeldet, Fix
-  noch nicht bestätigt)*: Die neuere Nova (App „WATTSTUNDE NOVA“) sendet und empfängt auf der Charakteristik **FFF6** –
-  das Panel hat aber nur das ältere FFF1/FFF2 der PowerBoozt/Nova abonniert und bekam deshalb nie einen Datenrahmen.
-  Jetzt wird zuerst FFF6 (Schreiben und Notify auf einer Charakteristik) versucht, sonst wie bisher FFF1/FFF2. Die
-  Datenfelder (Zellen, Strom, Spannung, SoC, Temperatur, Zyklen, Kapazität) waren bereits richtig.
 
 ## 0.2.71 – 2026-12-31
 
