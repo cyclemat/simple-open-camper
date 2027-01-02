@@ -66,6 +66,10 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   LEDC-Takt nicht starten – dann blieb der Ausgang an allen Pins stumm. Jetzt wird die Auflösung absteigend
   (10 → 9 → 8 Bit) probiert und das Ergebnis ins serielle Log geschrieben (GPIO, Frequenz, Bit bzw. „PWM startet nicht“),
   damit sich so ein Fehler sofort erkennen lässt.
+- 🌐 **Webinterface kippte nach dem Koppeln eines Bluetooth-Akkus in den Demo-Mode** *(von einem Tester gemeldet)*:
+  `/api/devices` (und die übrigen Geräte-/Such-Abfragen) bauten die Antwort in einem String im knappen internen RAM
+  auf – war der durch eine aktive Bluetooth-Verbindung belegt, kam eine leere/abgebrochene Antwort zurück und die
+  Oberfläche zeigte nur noch Demo-Daten. Die Antworten werden jetzt direkt ins PSRAM serialisiert.
 - 🔋 **Wattstunde Nova (Core/Base): verbunden, aber keine Werte** *(Beta, von einem Tester an echter Nova gemeldet, Fix
   noch nicht bestätigt)*: Die neuere Nova (App „WATTSTUNDE NOVA“) sendet und empfängt auf der Charakteristik **FFF6** –
   das Panel hat aber nur das ältere FFF1/FFF2 der PowerBoozt/Nova abonniert und bekam deshalb nie einen Datenrahmen.

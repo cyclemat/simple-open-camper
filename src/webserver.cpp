@@ -166,6 +166,26 @@ static esp_err_t send_err(httpd_req_t *req, const char *status, const std::strin
 
 static esp_err_t send_ok(httpd_req_t *req) { return send_json(req, "{\"ok\":true}"); }
 
+// Grosse JSON-Antworten (z. B. /api/devices): direkt in den PSRAM serialisieren statt in den knappen internen RAM.
+// Der JSON-Baum liegt ohnehin im PSRAM (s_ps) – so liegt auch die fertige Ausgabe dort, und eine aktive BLE-
+// Verbindung/Suche kann die Antwort nicht mehr durch internen RAM-Mangel abschneiden (sonst: Demo-Mode).
+static esp_err_t send_json_doc(httpd_req_t *req, JsonDocument &d, const char *status = nullptr) {
+  size_t n = measureJson(d);
+  char *buf = (char *)heap_caps_malloc(n + 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!buf) {   // kein PSRAM frei: alter Weg (interner RAM)
+    std::string s;
+    serializeJson(d, s);
+    return send_json(req, s, status);
+  }
+  size_t w = serializeJson(d, buf, n + 1);
+  if (status) httpd_resp_set_status(req, status);
+  httpd_resp_set_type(req, "application/json");
+  httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+  esp_err_t r = httpd_resp_send(req, buf, w);
+  heap_caps_free(buf);
+  return r;
+}
+
 static std::string query(httpd_req_t *req, const char *key) {
   char q[160] = {0}, v[64] = {0};
   if (httpd_req_get_url_query_str(req, q, sizeof(q)) != ESP_OK) return "";
@@ -417,9 +437,7 @@ static esp_err_t h_info(httpd_req_t *req) {
   d["feat"]["wxpage"] = (bool)WITH_WEATHERPAGE;  // Seiten-Art "Wetter" (ui/ui_weatherpage.cpp)
   d["feat"]["alpage"] = (bool)WITH_ALARMPAGE;    // Seiten-Art "Alarmanlage" (ui/ui_alarmpage.cpp)
   d["feat"]["planpage"] = (bool)WITH_PLANPAGE;   // Seiten-Art "Grundriss" (ui/ui_planpage.cpp)
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // ---------------------------------------------------------------- Victron-Hilfen
@@ -932,9 +950,7 @@ static esp_err_t h_devices(httpd_req_t *req) {
     o["online"] = v.age_s == 0;
     vic_state(o["state"].to<JsonObject>(), v);
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // ---------------------------------------------------------------- Layout
@@ -954,9 +970,7 @@ static esp_err_t h_gxov_levels(httpd_req_t *req) {
     o["tank"] = l.tank;
     o["value"] = gxov_level_value(l);
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 #endif
 
@@ -1286,9 +1300,7 @@ static esp_err_t h_settings_get(httpd_req_t *req) {
   d["display"]["ring_bri"] = st.ring_bri;
 #endif
   d["net"]["web_mode"] = st.web_mode;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 static esp_err_t h_settings_post(httpd_req_t *req) {
@@ -1467,9 +1479,7 @@ static esp_err_t h_wifi_get(httpd_req_t *req) {
       o["secure"] = n.secure;
     }
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"devices":true}: Geraeteliste neu holen, sonst Zustaende neu abfragen
@@ -1544,9 +1554,7 @@ static esp_err_t h_truma_get(httpd_req_t *req) {
     o["rssi"] = f.rssi;
     o["configured"] = f.configured;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // Aktionen: {"interval":10} {"scan":true} {"measure":"mac"|""} {"add":{"mac","type","name"}}
@@ -1610,9 +1618,7 @@ static esp_err_t h_mopeka_get(httpd_req_t *req) {
     o["button"] = f.button;
     o["configured"] = f.configured;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // Aktionen: {"scan":true} {"add":{"mac","name","tank"}} {"remove":"mac"} {"rename":{"mac","name"}}
@@ -1678,9 +1684,7 @@ static esp_err_t h_hymer_get(httpd_req_t *req) {
       o["hymer"] = c.score >= 2;
     }
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"login":{"user","pass","brand","qr","basic"}} | {"forget_cloud":true}
@@ -1859,9 +1863,7 @@ static esp_err_t h_heat_get(httpd_req_t *req) {
     if (cc.dev >= CI_DOMETIC_RC) ci["raw"] = dometic_ci_info();
   }
 #endif
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // Aktionen: {"src":"cpplus"|"inetx"|"inetbox"|"alde", "heat":{"on","target","mode"}, "water":"off|eco|hot|boost",
@@ -2074,9 +2076,7 @@ static esp_err_t h_victron_get(httpd_req_t *req) {
     o["rssi"] = f.rssi;
     o["configured"] = f.configured;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // Aktionen: {"scan":true} {"add":{"mac","key","name"}} {"key":{"mac","key"}} {"remove":"mac"} {"rename":{"mac","name"}}
@@ -2158,9 +2158,7 @@ static esp_err_t h_bms_get(httpd_req_t *req) {
   }
   JsonArray bl = d["log"].to<JsonArray>();
   for (auto &line : bms_log()) bl.add(line);
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"on":bool} | {"scan":true} | {"add":{mac,addr_type,name,model,cap,cells[,pin]}} | {"remove":mac} | {"rename":{mac,name}}
@@ -2230,9 +2228,7 @@ static esp_err_t h_zbd_get(httpd_req_t *req) {
       for (auto &s : x.values) v.add(s);
     }
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"on":bool} | {"permit":Sekunden} | {"send":{"c":…}} (beliebiger Befehl ans Modul, siehe zb_link.h)
@@ -2316,9 +2312,7 @@ static esp_err_t h_dbglog_get(httpd_req_t *req) {
     o["name"] = x.name;
     o["size"] = x.size;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 #if WITH_TAILSCALE
@@ -2336,9 +2330,7 @@ static esp_err_t h_ts_get(httpd_req_t *req) {
   d["name"] = t.name;
   d["has_key"] = t.has_key;
   d["peers"] = t.peers;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 static esp_err_t h_ts_post(httpd_req_t *req) {
@@ -2412,9 +2404,7 @@ static esp_err_t h_shb_get(httpd_req_t *req) {
     o["rssi"] = x.rssi;
     o["configured"] = x.configured;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 static esp_err_t h_shb_post(httpd_req_t *req) {
@@ -2485,9 +2475,7 @@ static esp_err_t h_halink_get(httpd_req_t *req) {
   d["ha"] = i.ha_name;
   d["subs"] = i.subs;
   d["imports"] = i.imports;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_halink_post(httpd_req_t *req) {
   size_t len;
@@ -2578,9 +2566,7 @@ static esp_err_t h_hobby_get(httpd_req_t *req) {
     o["unit"] = p.unit;
     put(o, "v", p.value);
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"ble_on","uart_on","uart","rx","tx"} | {"box":{"mac","type"}} | {"forget":true} | {"switch":{"idx","on"}}
@@ -2640,9 +2626,7 @@ static esp_err_t h_cw_get(httpd_req_t *req) {
     o["type"] = x.type;
     o["rssi"] = x.rssi;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // {"on":bool} | {"pick":{"mac","type"}} | {"forget":true}
 static esp_err_t h_cw_post(httpd_req_t *req) {
@@ -2705,9 +2689,7 @@ static esp_err_t h_ipx_get(httpd_req_t *req) {
   d["what"] = what;
   d["result"] = ipixel_last_result();
   d["slot"] = ipixel_sync_slot();
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static uint32_t ipx_color(JsonVariantConst v, uint32_t def) {
   if (v.is<uint32_t>()) return v.as<uint32_t>() & 0xFFFFFF;
@@ -2777,9 +2759,7 @@ static esp_err_t h_lp_get(httpd_req_t *req) {
   d["port"] = lippert_port();
   d["status"] = lippert_status();
   d["n"] = lippert_count();
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // {"on":bool,"host":"..","port":n} – fehlende Felder bleiben
 static esp_err_t h_lp_post(httpd_req_t *req) {
@@ -2806,9 +2786,7 @@ static esp_err_t h_sl_get(httpd_req_t *req) {
   d["on"] = seelevel_on();
   d["coach"] = seelevel_coach();
   d["status"] = seelevel_status();
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_sl_post(httpd_req_t *req) {
   size_t len;
@@ -2832,9 +2810,7 @@ static esp_err_t h_sk_get(httpd_req_t *req) {
   d["ctl"] = starlink_ctl();
   d["host"] = starlink_host();
   d["status"] = starlink_status();
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_sk_post(httpd_req_t *req) {
   size_t len;
@@ -2857,9 +2833,7 @@ static esp_err_t h_sk_post(httpd_req_t *req) {
 static esp_err_t h_weather_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   weather_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_weather_post(httpd_req_t *req) {
   size_t len;
@@ -2929,9 +2903,7 @@ static esp_err_t h_gps_get(httpd_req_t *req) {
   st["time"] = i.time_set;
   st["lines"] = i.lines;
   st["bad"] = i.bad;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben}} | {"arm":true|false} | {"pin":"1234"|""} (Code setzen/entfernen)
 //      | {"phone":{"lat","lon","alt","acc","t"}} (Standort vom Handy, App „GPS erneuern“; t = Unixzeit des Handys)
@@ -2995,9 +2967,7 @@ static esp_err_t h_nbus_get(httpd_req_t *req) {
   st["frames"] = i.frames;
   st["bad"] = i.bad;
   st["nad"] = i.last_nad;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben}}
 static esp_err_t h_nbus_post(httpd_req_t *req) {
@@ -3048,9 +3018,7 @@ static esp_err_t h_mc_get(httpd_req_t *req) {
   st["data"] = i.data;
   st["frames"] = i.frames;
   st["timeouts"] = i.timeouts;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben}}
 static esp_err_t h_mc_post(httpd_req_t *req) {
@@ -3110,9 +3078,7 @@ static esp_err_t h_modem_get(httpd_req_t *req) {
   st["name"] = i.name;
   st["ip"] = i.ip;
   st["up"] = i.up_s;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben; "pin":"" loescht die PIN}}
 static esp_err_t h_modem_post(httpd_req_t *req) {
@@ -3203,9 +3169,7 @@ static esp_err_t h_mesh_get(httpd_req_t *req) {
     x["s"] = n.sname;
     x["pa"] = n.pos.ms ? (int32_t)((now - n.pos.ms) / 1000) : -1;   // Alter der Position in s, -1 = keine
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben}} | {"test":"Text","to":"…"}
 static esp_err_t h_mesh_post(httpd_req_t *req) {
@@ -3268,9 +3232,7 @@ static esp_err_t h_cc_get(httpd_req_t *req) {
   if (i.khz) st["khz"] = i.khz;
   st["edges"] = i.edges;
   if (i.edges_s >= 0) st["eps"] = (int)(i.edges_s + 0.5f);
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben}}
 static esp_err_t h_cc_post(httpd_req_t *req) {
@@ -3329,9 +3291,7 @@ static esp_err_t h_canfd_get(httpd_req_t *req) {
   st["bus_errors"] = i.bus_errors;
   st["rec"] = i.rec;
   st["tec"] = i.tec;
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"cfg":{… fehlende Felder bleiben}}
 static esp_err_t h_canfd_post(httpd_req_t *req) {
@@ -3405,9 +3365,7 @@ static esp_err_t h_cbe_get(httpd_req_t *req) {
     if (isnan(st.val[i])) xa.add(nullptr); else xa.add(roundf(st.val[i] * 10) / 10);
   }
   if (c.on && !query(req, "scan").empty()) d["scan"] = cbe_scan();
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // {"cfg":{..}} speichert; {"set":{"out":0..2,"on":bool}} schaltet (0 12 V, 1 Pumpe, 2 Kuehlschrank; alt: "pump":bool)
 static esp_err_t h_cbe_post(httpd_req_t *req) {
@@ -3468,9 +3426,7 @@ static esp_err_t h_ws_get(httpd_req_t *req) {
 #else
   o["p4bus"] = false;
 #endif
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_ws_post(httpd_req_t *req) {
   size_t len;
@@ -3493,9 +3449,7 @@ static esp_err_t h_ws_post(httpd_req_t *req) {
 static esp_err_t h_mqu_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   mqtt_user_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_mqu_post(httpd_req_t *req) {
   size_t len;
@@ -3523,9 +3477,7 @@ static esp_err_t h_mqu_post(httpd_req_t *req) {
 static esp_err_t h_psw_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   pswitch_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_psw_post(httpd_req_t *req) {
   size_t len;
@@ -3567,9 +3519,7 @@ static esp_err_t h_bs_get(httpd_req_t *req) {
     o["rssi"] = x.rssi;
   }
   d["search"] = blesens_searching();
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // {"search":bool} | {"add":{"mac","type","at","name"}} | {"remove":"mac"} | {"key":{"mac","hex"}}
 static esp_err_t h_bs_post(httpd_req_t *req) {
@@ -3633,9 +3583,7 @@ static esp_err_t h_votronic_get(httpd_req_t *req) {
     o["key"] = v.key;
     o["name"] = v.name;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"ble_on","uart_on","uart","rx","pin"} | {"sbc":{"mac","type"}} | {"forget":true}
@@ -3776,9 +3724,7 @@ static esp_err_t h_can_get(httpd_req_t *req) {
     if (!isnan(n.anc_brg)) an["brg"] = roundf(n.anc_brg);
   }
 #endif
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 static esp_err_t h_can_post(httpd_req_t *req) {
@@ -4053,9 +3999,7 @@ static esp_err_t h_vehcan_get(httpd_req_t *req) {
       o["act"] = x.act;
     }
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"cfg":{on,file,type}} | {"learn":"ruhe|aktion|zurueck|suche|stopp","br":500000} | {"save":{"point":"tuer_fl","i":0}}
@@ -4212,9 +4156,7 @@ static esp_err_t h_rs485_get(httpd_req_t *req) {
     o["done"] = fw.done;
     o["size"] = fw.size;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // POST /api/rs485/satfw?sat=<Kennung>, Inhalt = Firmware (.bin) des Satelliten: ins PSRAM, dann uebertraegt der
@@ -4333,9 +4275,7 @@ static esp_err_t h_audio_get(httpd_req_t *req) {
     JsonArray sa = d["sounds"].to<JsonArray>();
     for (auto &f : audio_sounds()) sa.add(f);
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"on","vol","alert_vol"} | {"cmd":"play|toggle|stop|next|prev","idx"} | {"tone":0..2} | {"sound":"datei.mp3"}
@@ -4418,9 +4358,7 @@ static esp_err_t h_level_get(httpd_req_t *req) {
     o["name"] = x.name;
   }
   level_state_json(d["now"].to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"on","src","type","yaw","mirror","track","hitch","wb","ramp","tol"} | {"zero":true} | {"wiz":"start|front|right|done|cancel"}
@@ -4469,9 +4407,7 @@ static esp_err_t h_level_post(httpd_req_t *req) {
 static esp_err_t h_alarm_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   alarm_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_alarm_post(httpd_req_t *req) {
   size_t len;
@@ -4489,9 +4425,7 @@ static esp_err_t h_alarm_post(httpd_req_t *req) {
 static esp_err_t h_rules_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   rules_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // {"rules":[…],"ws":{…}} speichern | {"enable":{"i":n,"on":bool}} | {"run":n} (sofort ausfuehren)
 // Virtuelle Schalter: {"add":"Name"} -> {"ok":true,"key":"vsw:3"}, {"remove":"vsw:3"}, {"rename":{"key":"vsw:3","name":"…"}}
@@ -4541,9 +4475,7 @@ static esp_err_t h_rules_post(httpd_req_t *req) {
 static esp_err_t h_notify_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   notify_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_notify_post(httpd_req_t *req) {
   size_t len;
@@ -4642,9 +4574,7 @@ static esp_err_t h_sat_get(httpd_req_t *req) {
     o["name"] = c.name;
     o["rssi"] = c.rssi;
   }
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 // {"forget":"<id>"} {"password":"..."}
@@ -4758,9 +4688,7 @@ static esp_err_t h_cerbo_get(httpd_req_t *req) {
 #if WITH_GXOUT
   gx_out_status(d["gxout"].to<JsonObject>());   // kurz; die ganze Auswahl liefert /api/gxout
 #endif
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 
 #if WITH_GXOUT
@@ -4768,9 +4696,7 @@ static esp_err_t h_cerbo_get(httpd_req_t *req) {
 static esp_err_t h_gxout_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   gx_out_json(d.to<JsonObject>());
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 static esp_err_t h_gxout_post(httpd_req_t *req) {
   size_t len;
@@ -5120,9 +5046,7 @@ static esp_err_t h_auth_get(httpd_req_t *req) {
   JsonDocument d(&s_ps);
   d["setup"] = !s_pw_set;
   d["authed"] = web_authed(req);
-  std::string s;
-  serializeJson(d, s);
-  return send_json(req, s);
+  return send_json_doc(req, d);   // Ausgabe in den PSRAM serialisieren (nicht in den knappen internen RAM)
 }
 // POST {"pw":"…"} = anmelden | {"old":"…","new":"…"} = Passwort festlegen/aendern (erstes Mal mit "panelsat")
 static esp_err_t h_auth_post(httpd_req_t *req) {
