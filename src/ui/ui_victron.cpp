@@ -134,6 +134,12 @@ VicTileText ui_vic_tile_text(const VictronInfo &v, bool small, bool big) {
     case VIC_SOLAR: {
       t.value = isnan(v.pv_w) ? "–" : std::to_string((int)lroundf(v.pv_w)) + "\xE2\x80\xAFW";
       t.accent = (!isnan(v.pv_w) && v.pv_w > 0) ? C_AMBER : C_TEXT2;
+      if (victron_is_solarsense(v)) {   // SolarSense 750: Einstrahlung, Zelltemperatur, Ertrag
+        t.sub = ui_num(v.irr, 0, "W/m²");
+        if (!small) t.sub += "  ·  " + ui_num(v.cell_t, 1, "°C");
+        if (big) t.sub += tr("  ·  heute ") + ui_num(v.yield_kwh, 2, "kWh");
+        break;
+      }
       t.sub = victron_state_text(v.state);
       if (!small) t.sub += "  ·  " + ui_num(v.bat_v, 1, "V");
       if (big) t.sub += tr("  ·  heute ") + ui_num(v.yield_kwh, 2, "kWh");
@@ -321,7 +327,9 @@ std::string ui_vic_summary(const VictronInfo &v) {
   if (!v.has) return v.status;
   if (v.age_s < 0 || v.age_s > stale_s(v)) return "kein Empfang";
   switch (v.kind) {
-    case VIC_SOLAR: return ui_num(v.pv_w, 0, "W") + ", " + ui_num(v.bat_v, 2, "V") + ", " + victron_state_text(v.state);
+    case VIC_SOLAR:
+      if (victron_is_solarsense(v)) return ui_num(v.pv_w, 0, "W") + ", " + ui_num(v.irr, 0, "W/m²");
+      return ui_num(v.pv_w, 0, "W") + ", " + ui_num(v.bat_v, 2, "V") + ", " + victron_state_text(v.state);
     case VIC_SHUNT:
       if (victron_is_sense(v)) return ui_num(v.bat_v, 2, "V") + ", " + ui_num(v.aux, 1, "°C");
       return ui_num(v.soc, 0, "%") + ", " + ui_num(v.bat_v, 2, "V") + ", " + ui_num(v.bat_i, 1, "A");
@@ -875,6 +883,11 @@ static int row_titles(const VictronInfo &v, const char **t) {
   VicKind k = v.kind;
   switch (k) {
     case VIC_SOLAR: {
+      if (victron_is_solarsense(v)) {   // SolarSense 750 (misst nur)
+        static const char *b[] = {"Einstrahlung", "Zelltemperatur", "Ertrag heute", "Empfang"};
+        memcpy(t, b, sizeof(b));
+        return 4;
+      }
       static const char *a[] = {"Batteriespannung", "Ladestrom", "Ertrag heute", "Ladephase", "Laststrom", "Empfang"};
       memcpy(t, a, sizeof(a));
       return 6;
@@ -987,6 +1000,13 @@ static std::string reception(const VictronInfo &v) {
 static void row_values(const VictronInfo &v, std::string *val, int n) {
   switch (v.kind) {
     case VIC_SOLAR:
+      if (victron_is_solarsense(v)) {
+        val[0] = ui_num(v.irr, 0, "W/m²");
+        val[1] = ui_num(v.cell_t, 1, "°C");
+        val[2] = ui_num(v.yield_kwh, 2, "kWh");
+        val[3] = reception(v);
+        break;
+      }
       val[0] = ui_num(v.bat_v, 2, "V");
       val[1] = ui_num(v.bat_i, 1, "A");
       val[2] = ui_num(v.yield_kwh, 2, "kWh");
@@ -1386,7 +1406,7 @@ void ui_vic_open(const std::string &key) {
   if (remote(key, v) || v.bms) {   // Cerbo GX/Satellit: eingerichtet wird dort; Akkus: PIN/Entfernen nur in den Einstellungen
     lv_obj_add_flag(row, LV_OBJ_FLAG_HIDDEN);
   } else {
-    ui_button(row, ICON_LOCK, "Schlüssel ändern", false, v_key_cb, nullptr);
+    if (v.model != VICTRON_MODEL_SOLARSENSE) ui_button(row, ICON_LOCK, "Schlüssel ändern", false, v_key_cb, nullptr);
     if (vctl_supported(v.record)) ui_button(row, ICON_LINK, "PIN", false, v_pin_cb, nullptr);
     lv_obj_t *rm = ui_button(row, ICON_CLOSE, "Entfernen", false, v_remove_cb, nullptr);
     for (uint32_t i = 0; i < lv_obj_get_child_cnt(rm); i++) lv_obj_set_style_text_color(lv_obj_get_child(rm, i), C_RED, 0);

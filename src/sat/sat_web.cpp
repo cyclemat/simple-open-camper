@@ -469,7 +469,8 @@ static void h_state() {
     JsonObject o = vf.add<JsonObject>();
     o["mac"] = f.mac;
     o["name"] = f.name;
-    o["vtype"] = vic_type(victron_kind_of_record(f.record));
+    o["vtype"] = vic_type(victron_kind_of(f.record, f.model));
+    if (f.model == VICTRON_MODEL_SOLARSENSE) o["nokey"] = true;   // SolarSense: ohne Schluessel
     o["rssi"] = f.rssi;
     o["configured"] = f.configured;
   }

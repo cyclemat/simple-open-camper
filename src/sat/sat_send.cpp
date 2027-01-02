@@ -105,7 +105,7 @@ static std::vector<Snap> collect() {
     s.type = SAT_T_VICTRON;
     s.mac = v.mac;
     s.name = v.name;
-    s.model = victron_kind_text(v.kind);
+    s.model = victron_is_solarsense(v) ? "SolarSense 750" : victron_kind_text(v.kind);
     s.kind = v.kind == VIC_SOLAR ? "solar" : v.kind == VIC_SHUNT ? "shunt" : v.kind == VIC_DCDC ? "dcdc" : "";
     fill(s, v);
     out.push_back(std::move(s));

@@ -34,6 +34,29 @@ an der Aventa bzw. am iNet X **„Gerät hinzufügen“** wählen. Sobald die Av
 
 Protokollwissen aus omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
 
+## Elektroblock und Gasflaschen *(seit 0.2.72, Beta, an keiner Anlage getestet)*
+
+Kennt das iNet-X-Bedienteil weitere Geräte, zeigt das Panel deren Werte als Punkte unter **„iNet X“** – für Kacheln,
+Regeln und Home Assistant. Was eine Anlage nicht meldet, erscheint nicht.
+
+- **Elektroblock** (z. B. Nordelettronica NE315, Schaudt EBL; laut Truma nur mit dem iNet X Pro Panel):
+  Frisch- und Abwasser, Aufbau- und Starterbatterie (Spannung), Ladestand und **Strom der Aufbaubatterie**
+  (+ = Laden), **Nennkapazität** (mit Batterietyp AGM/Gel/Blei/LiFePO4 im Namen – die Zuordnung der Typen ist nur
+  vermutet), Solar-Ladestrom, Landstrom, Motor läuft (D+), **12-V-Versorgung**, **Hauptschalter**,
+  **Abwasserheizung** (nur Anzeige, „an“ heißt eingeschaltet, nicht unbedingt heizend; wird evtl. auch ohne Heizung
+  gemeldet).
+- **Schalter** Wasserpumpe, Innenlicht, Außenlicht – ob das Bedienteil das Schalten annimmt, ist noch ungeprüft.
+- **Truma LevelControl** je Gasflasche: Füllstand, Inhalt in kg, Temperatur, Batterie des Sensors (benannt wie am
+  Bedienteil).
+- Die Faktoren für **Ströme** (1/1000 A) sind noch an keinem Fahrzeug mit echtem Ladestrom bestätigt.
+
+> ⚠️ **Vorsicht beim Licht-Schalter:** Prüfe, was sonst noch am Lichtkreis hängt. Schaltest du das Licht aus, geht
+> dort angeschlossenes auch aus – etwa ein Satellit oder ein anderer ESP32. Versorgt er gerade die Verbindung zum
+> iNet X, lässt sich das Licht aus der Ferne nicht wieder einschalten (nur noch am Bedienteil oder am Fahrzeugschalter).
+> Solche Geräte an eine Versorgung hängen, die immer an bleibt.
+
+Protokollwissen zu Elektroblock und Gasflaschen aus darenshaw/Truma-INET-X-HA (GPL-3.0, nur das Wissen übernommen).
+
 ---
 
 ← Zurück zu [Heizung](Heizung)

@@ -2895,16 +2895,27 @@ static void vic_found_cb(lv_event_t *e) {
     ui_toast("Dieses Gerät ist schon eingerichtet.");
     return;
   }
+  std::string fname = f.name.empty() ? std::string(f.model == VICTRON_MODEL_SOLARSENSE ? "SolarSense 750"
+                                                   : victron_kind_text(victron_kind_of(f.record, f.model)))
+                                     : f.name;
+  if (f.model == VICTRON_MODEL_SOLARSENSE) {   // sendet unverschluesselt: ohne Schluessel einrichten
+    std::string err = victron_add(f.mac, "", f.name);
+    ui_toast(err.empty() ? "Eingerichtet. Die Werte erscheinen in wenigen Sekunden." : err.c_str());
+    if (err.empty()) offer_tile(VICTRON_KEY_PREFIX + lower_mac(f.mac), fname);
+    return;
+  }
   InputOptions o;
-  o.title = tr("Schlüssel für ") + (f.name.empty() ? std::string(victron_kind_text(victron_kind_of_record(f.record))) : f.name);
+  o.title = tr("Schlüssel für ") + fname;
   o.hint = "32 Zeichen aus VictronConnect: Einstellungen > Produktinfo > Instant Readout > Details anzeigen.";
   o.max_len = 47;
-  o.on_ok = [f](const std::string &key, bool) {
+  o.on_ok = [f, fname](const std::string &key, bool) {
+    if (key.find_first_not_of(" \t") == std::string::npos) {   // leer waere "ohne Schluessel" (nur SolarSense)
+      ui_toast("Der Schlüssel muss 32 Zeichen lang sein (0–9, a–f)");
+      return;
+    }
     std::string err = victron_add(f.mac, key, f.name);
     ui_toast(err.empty() ? "Eingerichtet. Die Werte erscheinen in wenigen Sekunden." : err.c_str());
-    if (err.empty())
-      offer_tile(VICTRON_KEY_PREFIX + lower_mac(f.mac),
-                 f.name.empty() ? std::string(victron_kind_text(victron_kind_of_record(f.record))) : f.name);
+    if (err.empty()) offer_tile(VICTRON_KEY_PREFIX + lower_mac(f.mac), fname);
   };
   ui_input_open(o);
 }
@@ -3234,7 +3245,10 @@ static void build_victron() {
     if (s_vic_found.empty()) ui_label(fg, "Noch nichts gefunden. Ist Bluetooth am Gerät eingeschaltet?", F_BODY, C_TEXT2);
     for (size_t i = 0; i < s_vic_found.size(); i++) {
       const VictronFound &f = s_vic_found[i];
-      std::string title = f.name.empty() ? std::string(victron_kind_text(victron_kind_of_record(f.record))) + " " + f.mac : f.name;
+      std::string title = !f.name.empty() ? f.name
+                          : f.model == VICTRON_MODEL_SOLARSENSE
+                              ? std::string("SolarSense 750 ") + f.mac
+                              : std::string(victron_kind_text(victron_kind_of(f.record, f.model))) + " " + f.mac;
       const char *q = f.rssi > -65 ? "stark" : f.rssi > -80 ? "mittel" : "schwach";
       char v[64];
       snprintf(v, sizeof(v), "%s%s", f.configured ? tr("eingerichtet, ") : "", q);

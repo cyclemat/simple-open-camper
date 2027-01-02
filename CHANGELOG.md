@@ -6,6 +6,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 ## 0.2.72 – in Arbeit
 
 **Neu**
+- ☀️ **Victron SolarSense 750** *(Beta, an keinem Gerät getestet)*: Das Panel liest den Solar-Messfühler per Bluetooth mit
+  – geschätzte Leistung der Anlage, Ertrag heute, Einstrahlung (W/m²) und Zelltemperatur. Er sendet unverschlüsselt,
+  deshalb wird beim Einrichten kein Schlüssel abgefragt (Editor, Panel, Satellit, Victron-Display). In der
+  Energiefluss-Übersicht zählt er nicht zur Solarleistung der Laderegler. Datenaufbau nach victron-ble (Unlicense),
+  am PC mit einem echten Mitschnitt geprüft.
 - 🔋 **Bluetooth-Akku (nur Ladestand)** *(Beta, im Panel an keinem Gerät getestet)*: neuer Akku-Typ für Akkus, deren
   Bluetooth-Modul kein BMS-Protokoll spricht und nur den Ladestand über den allgemeinen Bluetooth-Dienst (180F) meldet.
   Das Panel zeigt den Ladestand als Akku-Kachel (dazu Firmware und Seriennummer, wenn vorhanden), nutzbar in Regeln,
@@ -15,7 +20,8 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
 - 🚐 **Truma iNet X (Bluetooth): Elektroblock und Gasflaschen** *(Beta, an keiner Anlage getestet)*: Das Panel liest jetzt
   auch die weiteren Werte, die ein iNet-X-Bedienteil kennt, und zeigt sie als Punkte unter „iNet X“ (für Kacheln,
   Regeln, Home Assistant): Frisch- und Abwasser, Aufbau- und Starterbatterie (Spannung, Ladestand), Solar-Ladestrom,
-  Landstrom, Motor läuft (D+) sowie je Truma-LevelControl-Gasflasche Füllstand, Inhalt in kg, Temperatur und die
+  Landstrom, Motor läuft (D+), Strom und Nennkapazität (mit Batterietyp) der Aufbaubatterie, 12-V-Versorgung,
+  Hauptschalter, Abwasserheizung (nur Anzeige) sowie je Truma-LevelControl-Gasflasche Füllstand, Inhalt in kg, Temperatur und die
   Batterie des Sensors (benannt wie am Bedienteil). Die Schalter des Elektroblocks (Wasserpumpe, Innen-, Außenlicht)
   lassen sich schalten – ob das Bedienteil das annimmt, ist noch ungeprüft. Was eine Anlage nicht hat, erscheint nicht.
 - 📐 **WitMotion-Neigungssensor für die Wasserwaage** *(Beta, an keinem Sensor getestet)*: WT901BLECL, BWT901BLECL5.0

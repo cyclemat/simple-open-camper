@@ -87,6 +87,17 @@ VicKind victron_kind_of_record(uint8_t record) {
   }
 }
 
+VicKind victron_kind_of(uint8_t record, uint16_t model) {
+  if (model == VICTRON_MODEL_SOLARSENSE) return VIC_SOLAR;
+  return victron_kind_of_record(record);
+}
+
+static bool key_empty(const uint8_t k[16]) {
+  for (int i = 0; i < 16; i++)
+    if (k[i]) return false;
+  return true;
+}
+
 // ---------------------------------------------------------------- Speicher
 static void save_config() {
   Lock l;
@@ -164,6 +175,24 @@ struct BitReader {
 
 static float s16(int32_t raw, float scale) { return raw == 0x7FFF ? NAN : raw * scale; }
 static float u16(uint32_t raw, float scale) { return raw == 0xFFFF ? NAN : raw * scale; }
+
+// SolarSense 750 (nach keshavdv/victron-ble 0.9.4, Unlicense): unverschluesselt ab Byte 10, Bitfelder LSB zuerst:
+// 32 + 8 Bit unbekannt, Leistung 20 Bit W, Ertrag heute 20 Bit x10 Wh, Einstrahlung 14 Bit x0,1 W/m²,
+// Zelltemperatur 11 Bit x0,1 - 60 °C, Rest 1/8/1/7 Bit unbekannt. Alle Bits 1 = nicht verfuegbar.
+static bool parse_solarsense(const uint8_t *p, size_t n, VictronInfo &v) {
+  if (n < 16) return false;
+  BitReader b(p, n);
+  b.u(32);
+  b.u(8);
+  uint32_t w = b.u(20), y = b.u(20), irr = b.u(14), t = b.u(11);
+  v.pv_w = w == 0xFFFFF ? NAN : (float)w;
+  v.yield_kwh = y == 0xFFFFF ? NAN : y * 0.01f;
+  v.irr = irr == 0x3FFF ? NAN : irr * 0.1f;
+  v.cell_t = t == 0x7FF ? NAN : t * 0.1f - 60.0f;
+  v.bat_v = v.bat_i = v.load_i = NAN;
+  v.state = v.error = -1;
+  return true;
+}
 
 static bool parse_record(uint8_t record, const uint8_t *p, size_t n, VictronInfo &v) {
   BitReader b(p, n);
@@ -353,9 +382,28 @@ void victron_on_adv(const std::string &mac_in, const uint8_t *md, size_t len, in
     d.v.rssi = rssi;
     d.v.model = model;
     d.v.record = record;
-    d.v.kind = victron_kind_of_record(record);
+    d.v.kind = victron_kind_of(record, model);
     if (d.have_iv && iv == d.last_iv && d.v.has) {
       d.when_ms = millis();  // gleiche Daten wie zuletzt – nur "lebt noch" merken
+      return;
+    }
+    if (model == VICTRON_MODEL_SOLARSENSE) {   // unverschluesselt: kein Schluessel, Byte 9 ist keine Schluesselpruefung
+      VictronInfo nv = d.v;
+      if (!parse_solarsense(md + HDR_LEN, len - HDR_LEN, nv)) return;
+      nv.has = true;
+      nv.status = "OK";
+      d.v = nv;
+      d.last_iv = iv;
+      d.have_iv = true;
+      d.when_ms = millis();
+      s_ver++;
+      return;
+    }
+    if (key_empty(d.key)) {   // ohne Schluessel eingerichtet (nur fuer Geraete ohne Verschluesselung gedacht)
+      if (d.v.status != "Schlüssel fehlt") {
+        d.v.status = "Schlüssel fehlt";
+        s_ver++;
+      }
       return;
     }
     if (md[9] != d.key[0]) {
@@ -583,7 +631,9 @@ std::string victron_add(const std::string &mac_in, const std::string &kh, const 
   std::string mac = lower(mac_in);
   if (mac.size() != 17) return "Ungültige Bluetooth-Adresse";
   VicDev d;
-  if (!parse_key(kh, d.key)) return "Der Schlüssel muss 32 Zeichen lang sein (0–9, a–f)";
+  // Leerer Schluessel = ohne Schluessel (SolarSense sendet unverschluesselt); gespeichert als 16 Nullbytes
+  bool nokey = kh.find_first_not_of(" \t") == std::string::npos;
+  if (!nokey && !parse_key(kh, d.key)) return "Der Schlüssel muss 32 Zeichen lang sein (0–9, a–f)";
   {
     Lock l;
     for (auto &o : s_devs)
@@ -593,10 +643,13 @@ std::string victron_add(const std::string &mac_in, const std::string &kh, const 
     for (auto &f : s_found)
       if (f.mac == mac) {
         d.v.record = f.record;
-        d.v.kind = victron_kind_of_record(f.record);
+        d.v.kind = victron_kind_of(f.record, f.model);
         d.v.model = f.model;
       }
-    d.name = name.empty() ? (d.v.kind != VIC_UNKNOWN ? victron_kind_text(d.v.kind) : "Victron") : name.substr(0, 32);
+    const char *def = d.v.model == VICTRON_MODEL_SOLARSENSE ? "SolarSense 750"
+                      : d.v.kind != VIC_UNKNOWN                ? victron_kind_text(d.v.kind)
+                                                               : "Victron";
+    d.name = name.empty() ? std::string(def) : name.substr(0, 32);
     d.v.status = "Warte auf Daten …";
     s_devs.push_back(d);
     s_ver++;

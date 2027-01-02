@@ -341,7 +341,8 @@ void collect(Data &d) {
   for (auto &v : all) {
     if (!fresh(v)) continue;
     bool gx = cerbo_is_key(v.key);
-    if (v.kind == VIC_SOLAR && v.key != "cerbo:solar") (gx ? gx_sol : ble_sol).push_back(v);
+    // SolarSense 750 misst nur (geschaetzte Leistung) – nicht zu den Solarreglern zaehlen
+    if (v.kind == VIC_SOLAR && v.key != "cerbo:solar" && !victron_is_solarsense(v)) (gx ? gx_sol : ble_sol).push_back(v);
     if (v.kind == VIC_DCDC) (gx ? gx_dcdc : ble_dcdc).push_back(v);
     if (gx) continue;
     if ((v.kind == VIC_SHUNT && !victron_is_sense(v)) || v.kind == VIC_LITHIUM) take(B_BATT, v);

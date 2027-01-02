@@ -107,11 +107,21 @@ struct VictronInfo {
   int16_t lv_ramp = 0;
   // Musik (VIC_AUDIO): state 0 aus / 1 spielt / 2 Pause, note = Titel bzw. Hinweis, soc = Lautstaerke %
   int au_idx = -1, au_count = 0;
+  // SolarSense 750 (VIC_SOLAR, model 0xC050): Einstrahlung W/m² und Zelltemperatur °C; pv_w = geschaetzte Leistung der
+  // Anlage, yield_kwh = Ertrag heute. NAN = nicht gemeldet.
+  float irr = NAN, cell_t = NAN;
 };
 
 // Smart Battery Sense meldet sich als Batteriemonitor (0x02), aber ohne Ladezustand und Strom
 inline bool victron_is_sense(const VictronInfo &v) {
   return v.kind == VIC_SHUNT && !v.gx && __builtin_isnan(v.soc) && __builtin_isnan(v.bat_i);
+}
+
+// SolarSense 750: misst nur (Einstrahlung, geschaetzte Leistung), laedt nicht – nie zur Solarleistung der Regler zaehlen.
+// Sendet unverschluesselt (kein Schluessel), Datensatztyp 0xFF, Erkennung nur ueber die Modell-ID.
+#define VICTRON_MODEL_SOLARSENSE 0xC050
+inline bool victron_is_solarsense(const VictronInfo &v) {
+  return v.kind == VIC_SOLAR && !v.gx && v.model == VICTRON_MODEL_SOLARSENSE;
 }
 
 struct VictronFound {
@@ -154,6 +164,7 @@ void victron_remove(const std::string &mac);
 void victron_rename(const std::string &mac, const std::string &name);
 
 VicKind victron_kind_of_record(uint8_t record);
+VicKind victron_kind_of(uint8_t record, uint16_t model);   // wie oben, erkennt zusaetzlich Geraete an der Modell-ID
 const char *victron_kind_text(VicKind k);
 const char *victron_meter_text(int meter);   // "Kühlschrank", "Lichtmaschine", ... (0 = "")          // "Solarregler", "Batteriemonitor", ...
 #define VIC_STATE_ECO_ON 1005   // eigener Zustand: Wechselrichter im ECO-Modus, laeuft gerade (Last da)

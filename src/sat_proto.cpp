@@ -116,6 +116,8 @@ void sat_to_json(JsonObject o, const VictronInfo &v) {
       put(o, "pv", v.pv_w, 1);
       put(o, "yield", v.yield_kwh);
       put(o, "load", v.load_i, 10);
+      put(o, "irr", v.irr, 10);    // SolarSense 750
+      put(o, "ct", v.cell_t, 10);
       break;
     case VIC_SHUNT:
       put(o, "soc", v.soc, 10);
@@ -151,6 +153,8 @@ void sat_from_json(JsonObjectConst o, VictronInfo &v) {
   v.pv_w = getf(o, "pv");
   v.yield_kwh = getf(o, "yield");
   v.load_i = getf(o, "load");
+  v.irr = getf(o, "irr");
+  v.cell_t = getf(o, "ct");
   v.soc = getf(o, "soc");
   v.consumed_ah = getf(o, "consumed");
   v.remaining_min = o["remaining"] | -1;
@@ -405,7 +409,9 @@ size_t sat_adv_encode(uint8_t *out, size_t cap, const MopekaInfo &m) {
 }
 
 size_t sat_adv_encode(uint8_t *out, size_t cap, const VictronInfo &v) {
-  if (!header(out, cap, 11, SAT_T_VICTRON, v.mac, (v.has ? 1 : 0) | (v.error > 0 ? 8 : 0))) return 0;
+  if (!header(out, cap, 11, SAT_T_VICTRON, v.mac,
+              (v.has ? 1 : 0) | (v.error > 0 ? 8 : 0) | (victron_is_solarsense(v) ? 16 : 0)))   // 16 = SolarSense
+    return 0;
   uint8_t *p = out + ADV_HDR;
   memset(p, 0xFF, 11);
   p[0] = (uint8_t)v.kind;
@@ -534,6 +540,7 @@ bool sat_adv_decode(const uint8_t *in, size_t len, const uint8_t key[16], const 
       v.remaining_min = -1;
       v.aux_mode = 3;
       if (v.kind == VIC_SOLAR) {
+        if (flags & 16) v.model = VICTRON_MODEL_SOLARSENSE;   // misst nur
         v.pv_w = fu16(r16(p + 6), 1);
         v.yield_kwh = fu16(r16(p + 8), 100);
       } else if (v.kind == VIC_SHUNT) {

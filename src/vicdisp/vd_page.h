@@ -362,7 +362,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.tra){const f=S.truma.found[+d.tra];const n=prompt('Name, z. B. „Flasche links“','Gasflasche '+(S.truma.sensors.length+1));if(n!=null)act('/api/truma',{add:{mac:f.mac,addr_type:f.addr_type,name:n}},'Eingerichtet.')}
  if(d.vip){const p=prompt('PIN aus VictronConnect zum Schalten (ab Werk 000000)',d.pin||'000000');if(p!==null)act('/api/victron',{pin:{mac:d.vip,pin:p.trim()}},'PIN gespeichert.')}
  if(d.vik){const k=prompt('Schlüssel (32 Zeichen)');if(k)act('/api/victron',{key:{mac:d.vik,key:k.replace(/[\s:-]/g,'')}},'Schlüssel gespeichert.')}
- if(d.via){const f=S.victron.found[+d.via];const k=prompt('Schlüssel (32 Zeichen) für '+(f.name||f.mac));if(k){const n=prompt('Name',f.name||'Victron');act('/api/victron',{add:{mac:f.mac,key:k.replace(/[\s:-]/g,''),name:n||''}},'Eingerichtet.')}}
+ if(d.via){const f=S.victron.found[+d.via];const k=f.nokey?'':prompt('Schlüssel (32 Zeichen) für '+(f.name||f.mac));if(f.nokey||k){const n=prompt('Name',f.name||'Victron');act('/api/victron',{add:{mac:f.mac,key:k.replace(/[\s:-]/g,''),name:n||''}},'Eingerichtet.')}}
 });
 $('#bUpd').onclick=async()=>{if(!confirm('In den Update-Modus starten? Die Anzeige ist bis zum Update (oder 15 Minuten) aus.'))return;
  try{await post('/api/updater',{});toast('Starte den Updater … die Seite lädt gleich neu.');setTimeout(()=>location.reload(),12000)}catch(e){toast(e.message,true)}};

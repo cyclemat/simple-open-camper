@@ -532,6 +532,11 @@ static void vic_state(JsonObject st, const VictronInfo &v) {
     put(st, "pv", v.pv_w, 1);
     put(st, "yield", v.yield_kwh);
     put(st, "load", v.load_i, 10);
+    if (victron_is_solarsense(v)) {   // SolarSense 750: misst nur
+      st["sense"] = true;
+      put(st, "irr", v.irr, 10);
+      put(st, "ct", v.cell_t, 10);
+    }
   } else if (v.kind == VIC_SHUNT) {
     put(st, "soc", v.soc, 10);
     put(st, "consumed", v.consumed_ah, 10);
@@ -2050,7 +2055,8 @@ static esp_err_t h_victron_get(httpd_req_t *req) {
     o["mac"] = v.mac;
     o["name"] = v.name;
     o["vtype"] = vic_type(v.kind);
-    o["kind_text"] = victron_kind_text(v.kind);
+    o["kind_text"] = victron_is_solarsense(v) ? "SolarSense 750" : victron_kind_text(v.kind);
+    if (v.model == VICTRON_MODEL_SOLARSENSE) o["nokey"] = true;   // sendet unverschluesselt
     if (vctl_supported(v.record)) o["pin"] = vctl_pin(v.mac);   // Orion: per Bluetooth schaltbar (PIN aus VictronConnect)
     vic_state(o["state"].to<JsonObject>(), v);
   }
@@ -2060,7 +2066,11 @@ static esp_err_t h_victron_get(httpd_req_t *req) {
     o["mac"] = f.mac;
     o["name"] = f.name;
     o["model"] = f.model;
-    o["vtype"] = vic_type(victron_kind_of_record(f.record));
+    o["vtype"] = vic_type(victron_kind_of(f.record, f.model));
+    if (f.model == VICTRON_MODEL_SOLARSENSE) {
+      o["nokey"] = true;   // SolarSense: unverschluesselt, ohne Schluessel einrichten
+      if (f.name.empty()) o["name"] = "SolarSense 750";
+    }
     o["rssi"] = f.rssi;
     o["configured"] = f.configured;
   }

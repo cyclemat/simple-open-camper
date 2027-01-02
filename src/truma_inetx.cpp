@@ -320,9 +320,18 @@ static const XDef XDEFS[] = {
     {"VBat", "Voltage", SP_ANALOG, SC_VOLTAGE, "V", 0.1f, "Starterbatterie", 2, false},
     {"L1Bat", "SoC", SP_ANALOG, SC_NONE, "%", 1, "Aufbaubatterie Ladestand", 3, false},
     {"BatteryMngmt", "SolarCharging", SP_ANALOG, SC_CURRENT, "A", 0.001f, "Solar-Ladestrom", 4, false},
+    // Strom: Drahttyp 12 (32 Bit mit Vorzeichen, + = Laden), 1/1000 A laut HA-Integration (Faktor nicht belegt)
+    {"L1Bat", "Current", SP_ANALOG, SC_CURRENT, "A", 0.001f, "Aufbaubatterie Strom", 5, false},
+    {"L1Bat", "NomCapacity", SP_ANALOG, SC_NONE, "Ah", 1, "Aufbaubatterie Nennkapazität", 6, false},
+    // Batterietyp: kein eigener Punkt (idx 0), erscheint im Namen der Nennkapazitaet. Reihenfolge nur vermutet.
+    {"L1Bat", "Type", SP_ANALOG, SC_NONE, "", 1, "", 0, false},
     {"LinePower", "Plugged", SP_INPUT, SC_ONOFF, "", 1, "Landstrom (Elektroblock)", 1, false},
     {"System", "Plugged", SP_INPUT, SC_ONOFF, "", 1, "Landstrom (Bedienteil)", 2, false},
     {"PowerSupply", "DPlus", SP_INPUT, SC_ONOFF, "", 1, "Motor läuft (D+)", 3, false},
+    {"PowerSupply", "12VPower", SP_INPUT, SC_ONOFF, "", 1, "12-V-Versorgung", 4, false},
+    {"PowerSupply", "MainSwitch", SP_INPUT, SC_ONOFF, "", 1, "Hauptschalter", 5, false},
+    // vermutlich Frostschutzheizung des Abwassertanks; nur lesen (Schalten unbekannt), "an" = eingeschaltet
+    {"Switches", "GWHeatingMode", SP_INPUT, SC_ONOFF, "", 1, "Abwasserheizung", 6, false},
     {"Switches", "FreshWaterPump", SP_SWITCH, SC_NONE, "", 1, "Wasserpumpe", 1, false},
     {"Switches", "InternalLights", SP_SWITCH, SC_NONE, "", 1, "Innenlicht", 2, false},
     {"Switches", "ExternalLights", SP_SWITCH, SC_NONE, "", 1, "Außenlicht", 3, false},
@@ -1133,8 +1142,15 @@ static std::vector<SatPoint> x_points() {
   if (!inetx_enabled()) return r;
   Lock l;
   uint32_t now = millis();
+  const char *bat_type = nullptr;   // L1Bat.Type: 0 AGM, 1 Gel, 2 Blei, 3 LiFePO4 (Reihenfolge vermutet, Beta)
+  for (const XVal &x : s_xv)
+    if (!XDEFS[x.d].idx) {
+      static const char *T[] = {"AGM", "Gel", "Blei", "LiFePO4"};
+      if (x.v >= 0 && x.v <= 3) bat_type = T[(int)x.v];
+    }
   for (const XVal &x : s_xv) {
     const XDef &d = XDEFS[x.d];
+    if (!d.idx) continue;   // nur Zusatzangabe (Batterietyp)
     SatPoint p;
     p.kind = d.kind;
     p.idx = d.per_dev ? (uint8_t)(d.idx + (x.src & 0x0F)) : d.idx;
@@ -1146,6 +1162,11 @@ static std::vector<SatPoint> x_points() {
       snprintf(b, sizeof(b), "%u", (unsigned)(x.src & 0x0F));
       p.name += " ";
       p.name += it != s_gas_name.end() && !it->second.empty() ? it->second : std::string(b);
+    }
+    if (bat_type && !strcmp(d.pn, "NomCapacity")) {
+      p.name += " (";
+      p.name += tr(bat_type);
+      p.name += ")";
     }
     p.cls = d.cls;
     p.unit = d.unit;

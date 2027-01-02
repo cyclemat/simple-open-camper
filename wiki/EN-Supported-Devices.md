@@ -83,7 +83,7 @@ the log; see [Troubleshooting](EN-Troubleshooting)). Device missing? →
 
 | Manufacturer | Devices | Link | Status | Page |
 |---|---|---|---|---|
-| Victron | SmartSolar MPPT, SmartShunt/BMV, Orion Smart/XS, Phoenix Inverter Smart, Blue Smart/Phoenix Smart Charger, Smart BatteryProtect | BT listen (Orion: also switching) | released (Orion switching and Phoenix: beta) | [Victron via Bluetooth](EN-Victron-Bluetooth) |
+| Victron | SmartSolar MPPT, SmartShunt/BMV, Orion Smart/XS, Phoenix Inverter Smart, Blue Smart/Phoenix Smart Charger, Smart BatteryProtect, SolarSense 750 | BT listen (Orion: also switching) | released (Orion switching, Phoenix and SolarSense: beta) | [Victron via Bluetooth](EN-Victron-Bluetooth) |
 | Victron | Cerbo GX with MultiPlus/Quattro, solar, chargers, relays | Wi-Fi / MQTT | released | [Cerbo GX](EN-Victron-Cerbo-GX) |
 | Votronic | battery computer, Smart Shunt, solar controllers SR/MPP, chargers VBCS/VAC, boosters VCC | BT connection (S-BC) · cable (display link) | beta, untested | [Votronic](EN-Votronic) |
 | EPEVER | Tracer (MPPT), iPower (inverter) | RS485 (Modbus) | beta, untested | [Solar/inverter](EN-Solar-Modbus) |

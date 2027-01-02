@@ -34,6 +34,31 @@ choose **"Add device"** on the Aventa or the iNet X. As soon as the Aventa repor
 
 Protocol knowledge from omc69/Truma-Aventa2-HomeAssistant-Integration (MIT).
 
+## Electrical block and gas cylinders *(since 0.2.72, beta, not tested on any installation)*
+
+If the iNet X control panel knows further devices, the panel shows their values as points under **"iNet X"** – for
+tiles, rules and Home Assistant. Anything an installation does not report does not appear.
+
+- **Electrical block** (e.g. Nordelettronica NE315, Schaudt EBL; according to Truma only with the iNet X Pro Panel):
+  fresh and grey water, leisure and starter battery (voltage), state of charge and **leisure battery current**
+  (+ = charging), **rated capacity** (with battery type AGM/gel/lead-acid/LiFePO4 in the name – the type mapping is
+  only assumed), solar charging current, shore power, engine running (D+), **12 V supply**, **main switch**,
+  **grey water heating** (display only; "on" means switched on, not necessarily heating; may be reported even without
+  a heater).
+- **Switches** water pump, interior light, exterior light – whether the control panel accepts switching is not yet
+  verified.
+- **Truma LevelControl** per gas cylinder: level, contents in kg, temperature, sensor battery (named as on the control
+  panel).
+- The factors for **currents** (1/1000 A) have not yet been confirmed on a vehicle with a real charging current.
+
+> ⚠️ **Careful with the light switch:** check what else is on the light circuit. Switching the light off also switches
+> off anything connected to it – such as a satellite or another ESP32. If that device carries the link to the iNet X,
+> the light can no longer be switched back on remotely (only on the control panel or the vehicle's own switch). Power
+> such devices from a supply that always stays on.
+
+Protocol knowledge about the electrical block and gas cylinders from darenshaw/Truma-INET-X-HA (GPL-3.0, knowledge
+only).
+
 ---
 
 ← Back to [Heating](EN-Heating)

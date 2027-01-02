@@ -441,6 +441,11 @@ static Item vic_item(const VictronInfo &v, const std::string &key) {
   }
   switch (v.kind) {
     case VIC_SOLAR:
+      if (victron_is_solarsense(v)) {   // SolarSense 750: geschaetzte Leistung und Einstrahlung
+        it.value = num(v.pv_w, 0, "W") + (isnan(v.irr) ? std::string("") : "  ·  " + num(v.irr, 0, "W/m²"));
+        it.accent = (!isnan(v.pv_w) && v.pv_w > 5) ? C_AMBER : C_TEXT2;
+        break;
+      }
       it.value = num(v.pv_w, 0, "W") + (isnan(v.yield_kwh) ? std::string("") : "  ·  " + num(v.yield_kwh, 2, "kWh"));
       it.accent = (!isnan(v.pv_w) && v.pv_w > 5) ? C_AMBER : C_TEXT2;
       break;
@@ -1926,7 +1931,7 @@ void gx_collect(GxVal *b) {
         gx_take(b, G_AC, v);
       }
       if (v.kind == VIC_CHARGER) gx_take(b, G_MULTI, v);
-      if (v.kind == VIC_SOLAR) {
+      if (v.kind == VIC_SOLAR && !victron_is_solarsense(v)) {   // SolarSense misst nur, laedt nicht
         pv += v.pv_w;
         yield += v.yield_kwh;
         nsol++;

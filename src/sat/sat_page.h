@@ -484,7 +484,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.hys)act('/api/hymer',{switch:d.hys,on:d.on==='1'});
  if(d.vir&&confirm('Gerät entfernen?'))act('/api/victron',{remove:d.vir});
  if(d.vik){const k=prompt('Schlüssel (32 Zeichen)');if(k)act('/api/victron',{key:{mac:d.vik,key:k.replace(/[\s:-]/g,'')}},'Schlüssel gespeichert.')}
- if(d.via){const f=S.victron.found[+d.via];const k=prompt('Schlüssel (32 Zeichen) für '+(f.name||f.mac));if(k){const n=prompt('Name',f.name||'Victron');act('/api/victron',{add:{mac:f.mac,key:k.replace(/[\s:-]/g,''),name:n||''}},'Eingerichtet.')}}
+ if(d.via){const f=S.victron.found[+d.via];const k=f.nokey?'':prompt('Schlüssel (32 Zeichen) für '+(f.name||f.mac));if(f.nokey||k){const n=prompt('Name',f.name||'Victron');act('/api/victron',{add:{mac:f.mac,key:k.replace(/[\s:-]/g,''),name:n||''}},'Eingerichtet.')}}
 });
 $('#bUpd').onclick=async()=>{if(!confirm('In den Update-Modus starten? Das Gerät ist bis zum Update (oder 15 Minuten) nicht erreichbar wie gewohnt.'))return;
  try{await post('/api/updater',{});toast('Starte den Updater … die Seite lädt gleich neu.');setTimeout(()=>location.reload(),12000)}catch(e){toast(e.message,true)}};

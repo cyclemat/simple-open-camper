@@ -3903,4 +3903,13 @@
 {"Unbekannter Schalter", "Unknown switch"},  // iNet X Elektroblock/Gasflasche (truma_inetx.cpp)
 {"Sitzung hängt – melde neu an …", "Session stuck – registering again …"},  // iNet X Elektroblock/Gasflasche (truma_inetx.cpp)
 {"WitMotion Neigungssensor", "WitMotion tilt sensor"},  // Wasserwaage BT-Sensor (blesens.cpp)
+{"Einstrahlung", "Irradiance"},  // Victron SolarSense 750 (victron.cpp, ui_victron.cpp)
+{"Zelltemperatur", "Cell temperature"},  // Victron SolarSense 750 (victron.cpp, ui_victron.cpp)
+{"Schlüssel fehlt", "Key missing"},  // Victron SolarSense 750 (victron.cpp, ui_victron.cpp)
+{"Aufbaubatterie Strom", "Leisure battery current"},  // iNet X Elektroblock (truma_inetx.cpp)
+{"Aufbaubatterie Nennkapazität", "Leisure battery rated capacity"},  // iNet X Elektroblock (truma_inetx.cpp)
+{"12-V-Versorgung", "12 V supply"},  // iNet X Elektroblock (truma_inetx.cpp)
+{"Abwasserheizung", "Grey water heating"},  // iNet X Elektroblock (truma_inetx.cpp)
+{"Gel", "Gel"},  // iNet X Elektroblock (truma_inetx.cpp)
+{"Blei", "Lead-acid"},  // iNet X Elektroblock (truma_inetx.cpp)
 // clang-format on

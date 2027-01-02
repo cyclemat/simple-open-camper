@@ -589,6 +589,7 @@ void h_state() {
     o["mac"] = f.mac;
     o["name"] = f.name;
     o["rssi"] = f.rssi;
+    if (f.model == VICTRON_MODEL_SOLARSENSE) o["nokey"] = true;   // SolarSense: ohne Schluessel
     o["configured"] = f.configured;
   }
   send_json(d);

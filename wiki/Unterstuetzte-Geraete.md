@@ -82,7 +82,7 @@ erkannt, die Bedeutung der Werte ist aber noch nicht sicher – kann funktionier
 
 | Hersteller | Geräte | Weg | Stand | Seite |
 |---|---|---|---|---|
-| Victron | SmartSolar MPPT, SmartShunt/BMV, Orion Smart/XS, Phoenix Inverter Smart, Blue Smart/Phoenix Smart Charger, Smart BatteryProtect | BT mithören (Orion: auch schalten) | freigegeben (Orion schalten und Phoenix: Beta) | [Victron per Bluetooth](Victron-Bluetooth) |
+| Victron | SmartSolar MPPT, SmartShunt/BMV, Orion Smart/XS, Phoenix Inverter Smart, Blue Smart/Phoenix Smart Charger, Smart BatteryProtect, SolarSense 750 | BT mithören (Orion: auch schalten) | freigegeben (Orion schalten, Phoenix und SolarSense: Beta) | [Victron per Bluetooth](Victron-Bluetooth) |
 | Victron | Cerbo GX mit MultiPlus/Quattro, Solar, Ladegeräte, Relais | WLAN / MQTT | freigegeben | [Cerbo GX](Victron-Cerbo-GX) |
 | Votronic | Batteriecomputer, Smart Shunt, Solarregler SR/MPP, Ladegeräte VBCS/VAC, Ladebooster VCC | BT Verbindung (S-BC) · Kabel (Display-Link) | Beta, ungetestet | [Votronic](Votronic) |
 | EPEVER | Tracer (MPPT), iPower (Wechselrichter) | RS485 (Modbus) | Beta, ungetestet | [Solar/Wechselrichter](Solar-Modbus) |
