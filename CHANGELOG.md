@@ -61,6 +61,11 @@ Alle Firmwares (Panels, Satelliten, Victron-Display, Zigbee-Modul) tragen diesel
   Geräteliste und zusätzlich die üblichen Adressen abgefragt.
 - 🔋 **intAct Battery-Guard wurde bei der Suche nie automatisch erkannt**: Der Vergleich mit dem Gerätenamen
   „BLE-VoltageCheck“ konnte nie passen. Jetzt wird er erkannt. *(Beta, ungetestet)*
+- 🌀 **Lüfter (PC-Lüfter) am Satelliten: an manchen Boards kam kein PWM-Signal** *(Beta, von einem Tester an echtem
+  ESP32-C3 gemeldet, Fix noch nicht bestätigt)*: Auf dem ESP32-C3 ließ sich die 25-kHz-PWM mit 10-Bit-Auflösung je nach
+  LEDC-Takt nicht starten – dann blieb der Ausgang an allen Pins stumm. Jetzt wird die Auflösung absteigend
+  (10 → 9 → 8 Bit) probiert und das Ergebnis ins serielle Log geschrieben (GPIO, Frequenz, Bit bzw. „PWM startet nicht“),
+  damit sich so ein Fehler sofort erkennen lässt.
 
 ## 0.2.71 – 2026-12-31
 

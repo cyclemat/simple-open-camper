@@ -277,6 +277,7 @@ struct State {
   // Luefter: v[0] Drehzahl, v[1] Leistung (Soll), v[2] Temperatur der Quelle
   bool fan_pwm = false, fan_run = false, fan_win = false, fan_fault = false;
   uint8_t fan_pct = 0, fan_out = 0;              // Soll-Leistung, ausgegebene Leistung (Anlauf/Messfenster 100 %)
+  uint8_t fan_bits = 10;                         // tatsaechliche PWM-Aufloesung (je nach Chip/LEDC-Takt 10..8 Bit)
   uint32_t fan_kick = 0, fan_stall = 0, fan_meas = 0;   // Anlauf bis, Stillstand seit, letzte Drehzahlmessung
 #endif
 };
@@ -1400,17 +1401,29 @@ float tach_take(int i) {
 bool fan_tacho(const Cfg &c) { return c.p2 >= 0 && c.mode != 3; }
 void fan_write(const Cfg &c, State &s, uint8_t pct) {
   if (!s.fan_pwm) return;
-  uint32_t duty = (uint32_t)pct * 1023 / 100;
-  ledcWrite(c.p1, c.inv ? 1023 - duty : duty);
+  uint32_t max = (1u << s.fan_bits) - 1;
+  uint32_t duty = (uint32_t)pct * max / 100;
+  ledcWrite(c.p1, c.inv ? max - duty : duty);
   s.fan_out = pct;
 }
 void fan_setup(int i, const Cfg &c, State &s) {
   uint32_t hz = c.mode == 1 ? 25000 : constrain((int)c.hz, 20, 40000);
-  s.fan_pwm = c.p1 >= 0 && ledcAttach(c.p1, hz, 10);
+  // Aufloesung absteigend versuchen: 10 Bit bei 25 kHz klappt je nach Chip/LEDC-Takt nicht immer (z. B. ESP32-C3),
+  // dann braucht es weniger Bits. So kommt auf allen Boards ein PWM-Signal heraus.
+  s.fan_pwm = false;
+  for (uint8_t bits = 10; bits >= 8; bits--) {
+    if (c.p1 >= 0 && ledcAttach(c.p1, hz, bits)) {
+      s.fan_bits = bits;
+      s.fan_pwm = true;
+      break;
+    }
+  }
   if (!s.fan_pwm) {
     s.status = "PWM startet nicht (GPIO " + String(c.p1) + ")";
+    log_w("Lüfter %d: PWM startet nicht (GPIO %d, %u Hz)", i + 1, c.p1, (unsigned)hz);
     return;
   }
+  log_i("Lüfter %d: PWM GPIO %d, %u Hz, %u Bit", i + 1, c.p1, (unsigned)hz, (unsigned)s.fan_bits);
   fan_write(c, s, 0);
   if (fan_tacho(c)) {
     pinMode(c.p2, INPUT_PULLUP);
